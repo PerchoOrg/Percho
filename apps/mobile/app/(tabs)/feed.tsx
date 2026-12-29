@@ -136,7 +136,9 @@ import {
 	type DeckFocus,
 	type PlaceFocus,
 	type SwipeHistory,
+	focusDeck,
 	narrowPool,
+	narrowedPlace,
 	placeButtonLabel,
 	placeDeck,
 	placeHeader,
@@ -462,9 +464,10 @@ function swipeHistory(): SwipeHistory {
 export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	/**
 	 * The one place the page is of — none on the main feed, and none for a
-	 * `list` (phase742), a search's result cut from the whole pool by id.
+	 * `list` (phase742), a search's result cut from the whole pool by id, or
+	 * for a metro area's cities (phase1470), cut from it by their slugs.
 	 */
-	const place = focus?.kind === "list" ? undefined : focus;
+	const place = narrowedPlace(focus);
 	const { width } = useWindowDimensions();
 	const inPlace = focus !== undefined;
 	const buried = useBuried(inPlace);
@@ -798,9 +801,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			setDeck(
 				focus.kind === "list"
 					? placeList(focus.id).cards
-					: placeDeck(
-							placePool(dealPool(), focus, testHomesRef.current),
-							focus.kind,
+					: focusDeck(
+							place
+								? placePool(dealPool(), place, testHomesRef.current)
+								: dealPool(),
+							focus,
 							swipeHistory(),
 						),
 			);
@@ -910,9 +915,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (focus.kind === "list") return;
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
-			const more = placeDeck(
-				placePool(dealPool(), focus, testHomesRef.current),
-				focus.kind,
+			const more = focusDeck(
+				place ? placePool(dealPool(), place, testHomesRef.current) : dealPool(),
+				focus,
 				swipeHistory(),
 			).filter((c) => !have.has(c.id));
 			if (more.length > 0) setDeck((d) => [...d, ...more]);

@@ -1,11 +1,15 @@
 /**
- * What the share button does for a community, a city or a home (phase335).
+ * What the share button does for a community, a city, a metro area or a home
+ * (phase335).
  * Kept apart from `share-link.ts` so that file's tests never load
  * react-native.
  *
  * A buyer gets iOS's share sheet with the link, at once. A signed-in agent
  * gets Percho's own panel first (phase637, `AgentSharePanel`): the link, or
- * the film as a file for the apps that take no link. Never a home's film.
+ * the film as a file for the apps that take no link. Never a home's film, and
+ * not a metro area's: the server makes a file of a community's or a city's
+ * film only (`ShareVideo`), so an area goes out as its link, the agent's name
+ * on it.
  */
 import { Platform, Share } from "react-native";
 import { useAgentStore } from "../../state/agent";
@@ -49,7 +53,11 @@ export function openShareSheet(
 		onShared?.();
 	};
 	const agent = useAgentStore.getState().agent;
-	if (!agent?.canShareVideo || target.kind === "home") {
+	if (
+		!agent?.canShareVideo ||
+		target.kind === "home" ||
+		target.kind === "area"
+	) {
 		sendLink(target, sent);
 		return;
 	}

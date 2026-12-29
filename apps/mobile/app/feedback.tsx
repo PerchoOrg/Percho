@@ -4,9 +4,10 @@
  * Two ways in, one screen:
  *   · "Send feedback" — Idea / Problem / Question, then the message. The
  *     hint in the box follows the choice.
- *   · "Something wrong on this page?" at the foot of a community's or a
- *     city's page (`communityId` / `cityId` + `name`): the place is named
- *     at the top and the message is a problem with that page; no choice.
+ *   · "Something wrong on this page?" at the foot of a community's, a
+ *     city's or a metro area's page (`communityId` / `cityId` / `areaId` +
+ *     `name`): the place is named at the top and the message is a problem
+ *     with that page; no choice.
  *
  * Up to three screenshots from the library. Anyone may send: the reply
  * goes to the account's email when there is one, else to an address typed
@@ -43,6 +44,7 @@ import {
 	type Screenshot,
 	sendFeedback,
 } from "../lib/feedback/api";
+import { feedbackPlace } from "../lib/feedback/place";
 import { haptics } from "../lib/haptics";
 import { useAuthStore } from "../state/auth";
 import { colors, radii } from "../theme/tokens";
@@ -74,9 +76,11 @@ export default function Feedback() {
 	const params = useLocalSearchParams<{
 		communityId?: string;
 		cityId?: string;
+		areaId?: string;
 		name?: string;
 	}>();
-	const onPage = Boolean(params.communityId || params.cityId);
+	const place = feedbackPlace(params);
+	const onPage = place.screen !== "you";
 	const accountEmail = useAuthStore((s) => s.session?.user.email) ?? null;
 
 	const [kind, setKind] = useState<FeedbackKind>(onPage ? "problem" : "idea");
@@ -108,9 +112,7 @@ export default function Feedback() {
 			kind,
 			body: body.trim(),
 			...(!accountEmail && typedEmail ? { email: typedEmail } : {}),
-			screen: params.communityId ? "community" : params.cityId ? "city" : "you",
-			...(params.communityId ? { communityId: params.communityId } : {}),
-			...(params.cityId ? { cityId: params.cityId } : {}),
+			place,
 			screenshots: shots,
 		});
 		if (!r.ok) {

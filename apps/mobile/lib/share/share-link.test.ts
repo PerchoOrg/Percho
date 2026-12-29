@@ -31,6 +31,41 @@ describe("shareUrl", () => {
 		).toBe("https://www.percho.co/watch/city/suwanee-ga");
 	});
 
+	it("sends a metro area to its film page", () => {
+		const area = {
+			kind: "area",
+			slug: "greater-atlanta-ga",
+			name: "Greater Atlanta",
+		} as const;
+		expect(shareUrl(area)).toBe(
+			"https://www.percho.co/watch/area/greater-atlanta-ga",
+		);
+		expect(shareUrl(area, "jane-doe")).toBe(
+			"https://www.percho.co/watch/area/greater-atlanta-ga?agent=jane-doe",
+		);
+		expect(shareContent(area)).toEqual({
+			url: "https://www.percho.co/watch/area/greater-atlanta-ga",
+		});
+	});
+
+	it("opens a metro area's link on the deck with its card in front", () => {
+		for (const path of [
+			"/watch/area/greater-atlanta-ga",
+			"/area/greater-atlanta-ga",
+			"https://www.percho.co/watch/area/greater-atlanta-ga?agent=jane-doe",
+		]) {
+			expect(appPathForSharedPath(path)).toBe(
+				"/feed?shared=area:greater-atlanta-ga",
+			);
+		}
+		expect(parseSharedParam("area:greater-atlanta-ga")).toEqual({
+			kind: "area",
+			slug: "greater-atlanta-ga",
+		});
+		// Nothing under an area's page is a shared film.
+		expect(appPathForSharedPath("/area/greater-atlanta-ga/x")).toBeNull();
+	});
+
 	it("names the agent who shares a community or a city, never on a home", () => {
 		expect(
 			shareUrl(

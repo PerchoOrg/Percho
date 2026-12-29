@@ -1,6 +1,6 @@
 /**
  * `/area/[slug]` — a metro area: its film, its Facts, and its tiles — where
- * in it to live, cost, commute, weather, schools, life (phase1461).
+ * in it to live, cost, commute, weather (phase1461).
  *
  * The destination of a metro area card's Explore (owner, 2026-12-28:
  * 「现在做都会区的卡片和页面」). Built as the city's page is — the same hero, the
@@ -9,11 +9,15 @@
  * that open sheets, the sources at the foot (`components/area/AreaBody.tsx`).
  * `?open=<tile>` opens on that tile's sheet, as a city's does.
  *
- * No Map and no Share on the film: the map's marks are cities and
- * communities, and the site has no film page for an area to send.
+ * At a city's parity since phase1470 (owner 2026-12-29, of what a city's page
+ * has and this one lacked: 「都做」): the film's photographs behind the Photos ·
+ * Video switch and in the viewer; Map — an area has no mark of its own on the
+ * map, so it opens centred on the area's point, as a community's does; Share,
+ * its film page on the site (`/watch/area/<slug>`); and on the band "Browse
+ * cities ›", the deck of its cities that have a film.
  */
 import type { AreaDetailDTO } from "@percho/shared/area";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -26,14 +30,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { AreaBody } from "../../components/area/AreaBody";
 import { NameBand } from "../../components/community/NameBand";
+import { PhotoViewer } from "../../components/community/PhotoViewer";
+import { AreaDeckLink } from "../../components/community/PlaceDeckLink";
 import { TourHero } from "../../components/community/TourHero";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useStatusBacking } from "../../components/page-bar/status-backing";
 import { areaDetailUrl } from "../../lib/api/base";
+import { areaCitySlugs } from "../../lib/area/page";
+import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
 import { backOrFeed } from "../../lib/share/back-or-feed";
+import { openShareSheet } from "../../lib/share/share-sheet";
 import { useSavedStore } from "../../state/saved";
 import { toggleLike } from "../../state/verdict";
 import { colors } from "../../theme/tokens";
@@ -51,9 +60,11 @@ export default function AreaScreen() {
 		slug ? (peekJson<AreaDetailDTO>(areaDetailUrl(slug)) ?? null) : null,
 	);
 	const [error, setError] = useState<string | null>(null);
+	// The still open full screen, by its place in the page's photos.
+	const [viewing, setViewing] = useState<number | null>(null);
 	// The film at the whole screen, in place, as the city page's.
 	const [filmFull, setFilmFull] = useState(false);
-	const status = useStatusBacking(filmFull);
+	const status = useStatusBacking(filmFull || viewing !== null);
 	const scroller = useRef<ScrollView>(null);
 	const toggleFilmFull = () => {
 		if (!filmFull) scroller.current?.scrollTo({ y: 0, animated: false });
@@ -121,6 +132,9 @@ export default function AreaScreen() {
 	// What the band says under the name: the kind word, then the state. Put
 	// in the buyer's language as it is drawn, part by part.
 	const where = ["Metro area", data.state].filter(Boolean).join(" · ");
+	const photos = wallPhotos(data);
+	const center = data.center;
+	const citySlugs = areaCitySlugs(data.parts ?? []);
 
 	return (
 		<View style={styles.root}>
@@ -142,6 +156,9 @@ export default function AreaScreen() {
 					subtitles={parseSubtitles(data.subtitles)}
 					frameCredits={parseSubtitles(data.frameCredits)}
 					showPlace
+					photos={photos}
+					photosFirst
+					onOpenPhoto={setViewing}
 					expanded={filmFull}
 					onToggleExpand={toggleFilmFull}
 					title={{ name: data.name, where: data.state }}
@@ -150,6 +167,35 @@ export default function AreaScreen() {
 					onToggleSave={() => {
 						if (verdictPlace) toggleLike(verdictPlace);
 					}}
+					// Map: by point, as a community's — the map draws no mark for
+					// a metro area to be found by — at the whole area's span.
+					{...(center
+						? {
+								map: {
+									onPress: () =>
+										router.navigate({
+											pathname: "/(tabs)/search",
+											params: {
+												focusLat: String(center.lat),
+												focusLng: String(center.lng),
+												focusKind: "area",
+											},
+										}),
+									label: `Show ${data.name} on the map`,
+								},
+							}
+						: {})}
+					// Share: the area's film page on the site, which opens here
+					// when the buyer has the app.
+					onShare={() =>
+						openShareSheet({
+							kind: "area",
+							slug: data.slug,
+							name: data.name,
+							...(data.posterUrl ? { image: data.posterUrl } : {}),
+							where: data.state,
+						})
+					}
 				/>
 
 				<View style={styles.body} onLayout={status.onBodyLayout}>
@@ -157,11 +203,34 @@ export default function AreaScreen() {
 						onLayout={status.onBandLayout}
 						name={data.name}
 						place={where}
+						// The way into the area's own deck: its cities that have a
+						// film. The pill draws itself only when one is in the pool.
+						{...(citySlugs.length > 0
+							? {
+									deck: (
+										<AreaDeckLink
+											focus={{
+												kind: "area",
+												id: data.slug,
+												name: data.name,
+												citySlugs,
+											}}
+										/>
+									),
+								}
+							: {})}
 					/>
 					<AreaBody data={data} width={width} open={open} />
 				</View>
 			</ScrollView>
 			{status.backing}
+			{viewing !== null && (
+				<PhotoViewer
+					photos={photos}
+					initialIndex={viewing}
+					onClose={() => setViewing(null)}
+				/>
+			)}
 		</View>
 	);
 }

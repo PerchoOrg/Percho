@@ -5,8 +5,10 @@
  * and never in `geoUnits` — every reader of `geoUnits` takes a unit for a
  * city (the search map, the ranking, the score's anchors). Its card is a
  * city's card in every way a buyer sees, bar the kind word; what differs is
- * where things lead: its own page (`/area/<slug>`), and none of a city's
- * (the page after the film, the city's deck of communities, a share link).
+ * where things lead: its own page (`/area/<slug>`) and its own share link
+ * (`/watch/area/<slug>`, phase1470), and none of a city's (the page after the
+ * film, the city's deck of communities). Its page has a deck of its own, its
+ * cities' cards (`areaCities`, `place-deck.ts`).
  *
  * PURE.
  */

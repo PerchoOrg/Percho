@@ -178,8 +178,12 @@ describe("a metro area's card", () => {
 		}
 	});
 
-	it("has no share link", () => {
-		expect(shareTargetForCard(card)).toBeNull();
+	it("shares its own film page, by its page's slug", () => {
+		expect(shareTargetForCard(card)).toEqual({
+			kind: "area",
+			slug: "greater-atlanta-ga",
+			name: card.unit.name,
+		});
 	});
 
 	it("is found by a shared `area:` ref, and by nothing else", () => {

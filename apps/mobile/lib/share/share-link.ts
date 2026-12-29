@@ -1,12 +1,13 @@
 /**
- * Share links (phase335) — one URL per community or city, the same URL in
- * both directions.
+ * Share links (phase335) — one URL per community, city or metro area, the
+ * same URL in both directions.
  *
  * Owner's use case: an agent sends a city or community card to a buyer, and
  * the buyer explores everything else from there. So the link is a web page
  * that plays the film and nothing else, with one button to the app
  * (`www.percho.co/watch/c/<slug>`, `/watch/city/<slug>` — phase336; the owner
- * did not want a shared link to open the full web page), AND a universal
+ * did not want a shared link to open the full web page; `/watch/area/<slug>`
+ * for a metro area since phase1467), AND a universal
  * link: `app.json` claims `www.percho.co` and the site's
  * `apple-app-site-association` hands `/watch/*`, `/c/*` and `/city/*` to the
  * app, so a buyer WITH the app lands in the deck with that card in front.
@@ -33,13 +34,15 @@ export type ShareTarget =
 			where?: string;
 	  }
 	| { kind: "city"; slug: string; name: string; image?: string; where?: string }
+	/** A metro area, by its page's slug (phase1470; owner 2026-12-29: 「都做」). */
+	| { kind: "area"; slug: string; name: string; image?: string; where?: string }
 	/** A home, by its listing id (phase404.12, owner: 「加房子分享」). */
 	| { kind: "home"; id: string; name: string };
 
 /**
  * What a deck card shares, or null when it has no page to open: a trade-off
- * card, or a city unit with no city page behind it. A metro area's card too
- * (phase1461): the site has no film page for one, so its corner has no share.
+ * card, or a city unit with no city page behind it. A metro area's card
+ * shares its own film page (phase1470; it had none until phase1467).
  */
 export function shareTargetForCard(card: FeedCardV3): ShareTarget | null {
 	if (card.kind === "community") {
@@ -53,6 +56,9 @@ export function shareTargetForCard(card: FeedCardV3): ShareTarget | null {
 	}
 	if (card.kind === "listing") {
 		return { kind: "home", id: card.id, name: card.priceLabel || card.address };
+	}
+	if (card.kind === "area" && card.unit.areaSlug) {
+		return { kind: "area", slug: card.unit.areaSlug, name: card.unit.name };
 	}
 	if (card.kind === "area" && card.unit.citySlug) {
 		return { kind: "city", slug: card.unit.citySlug, name: card.unit.name };
@@ -73,9 +79,8 @@ export function shareUrl(target: ShareTarget, agentSlug?: string): string {
 	}
 	const slug = encodeURIComponent(target.slug);
 	const by = agentSlug ? `?agent=${encodeURIComponent(agentSlug)}` : "";
-	return target.kind === "community"
-		? `${SHARE_HOST}/watch/c/${slug}${by}`
-		: `${SHARE_HOST}/watch/city/${slug}${by}`;
+	const at = { community: "c", city: "city", area: "area" }[target.kind];
+	return `${SHARE_HOST}/watch/${at}/${slug}${by}`;
 }
 
 /**
@@ -103,9 +108,10 @@ export type SharedRef = { kind: "community" | "city" | "area"; slug: string };
  * (`https://www.percho.co/c/x`) or a bare path, so the scheme and host are
  * stripped first.
  *
- * Every community or city link — the shared film (`/watch/c/<slug>`,
- * `/watch/city/<slug>`), the web pages (`/c/<slug>`, its `/feed`,
- * `/city/<slug>`) — opens the SWIPE DECK with that card on top (phase337,
+ * Every community, city or metro area link — the shared film
+ * (`/watch/c/<slug>`, `/watch/city/<slug>`, `/watch/area/<slug>`), the web
+ * pages (`/c/<slug>`, its `/feed`, `/city/<slug>`, `/area/<slug>`) — opens the
+ * SWIPE DECK with that card on top (phase337,
  * owner: "跳转到app的explore页面 不是swipe的页面"); the buyer swipes on from
  * it into everything else. Query and hash are dropped.
  */
@@ -118,6 +124,8 @@ export function appPathForSharedPath(path: string): string | null {
 	if (community?.[1]) return `/feed?shared=community:${community[1]}`;
 	const city = /^(?:\/watch)?\/city\/([^/]+)\/?$/.exec(bare);
 	if (city?.[1]) return `/feed?shared=city:${city[1]}`;
+	const area = /^(?:\/watch)?\/area\/([^/]+)\/?$/.exec(bare);
+	if (area?.[1]) return `/feed?shared=area:${area[1]}`;
 	// A shared home opens its own page — which sends a build without homes
 	// on to the feed (`app/listing/[id].tsx`).
 	const home = /^\/watch\/home\/([^/]+)\/?$/.exec(bare);

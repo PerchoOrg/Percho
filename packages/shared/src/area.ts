@@ -6,8 +6,9 @@
  *   - its CARD in the feed: a geo unit of level "area" (`apps/mobile/lib/feed/
  *     geo-unit.ts`), sent in the feed pool's `areas` field — a field of its
  *     own, so that a build from before it reads none of them. Such a unit has
- *     `areaSlug` and never `citySlug`: nothing that opens a city's page, its
- *     places or its share link is offered an area.
+ *     `areaSlug` and never `citySlug`: nothing that opens a city's page or
+ *     its places is offered an area. Its own film is shared by its own link
+ *     (`/watch/area/<slug>`, phase1467).
  *   - its PAGE: `GET /api/mobile/area/<slug>`, `AreaDetailDTO` below.
  *
  * The card's four figures are the same for every area and come from national
