@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 20:40 UTC — phase1464.7: Edmonds's, Shoreline's, Woodinville's and Renton's boards on /review; all six cities are waiting for the owner
+
+**Objective**: the last four of the six cities of phase1464, each to a board.
+
+**Actions**: photographs, tags, script and plan for the four; the lines and pictures then set by hand and planned again. Boards: Edmonds (29 pictures, 114.5 s), Shoreline (27, 116.5 s), Woodinville (27, 107.5 s), Renton (27, 115 s); with Lynnwood (27, 107 s) and Mercer Island (24, 103.5 s), six in review. Every picture on them opens. No code changed.
+
+**Decisions**:
+- Renton's jobs line is told over the Boeing factory by the water; its airport line (flights may pass at night) is the drawback the film names.
+- Renton's line on McKnight Middle School keeps the school's only usable photograph, where a tree stands in front of the building. The owner may refuse it; there is no other to put in its place.
+
+**Issues**: resolve again took homes for the old for landmarks: Edmonds Landing (Edmonds) and Cristwood Park (Shoreline), taken out by hand. In Shoreline one photograph carried a stock agency's mark and one looked like a render; neither is used.
+
+**Learnings**: to their boards the six cost about $17: $16.43 in the ledgers from 18:05 UTC (Google Maps $14.63, Gemini $1.80), and the first searches of Mercer Island and Lynnwood before it, reckoned at $0.35 each. The voice and the page's places come after a pass, about $1 a city on the first six.
+
+**Next steps**: after each pass, refresh `city_geo_units` and read the card and the page. With the owner, still unanswered: the six communities the board loop lost to the empty credit, the loop's outage rule, and starting the loop again.
+
 ## 2026-12-29 19:30 UTC — phase1464: Lynnwood's and Mercer Island's boards on /review; a home for the old is no development; "$2,000,001" is the Census's way of writing "or more"
 
 **Objective**: owner 2026-12-29: 「再做几个seattle周边的城市 mercer island lynwood 等」. Those two, and by his 「可以」 (about $18 for the four, quoted on the measured cost of the first six: $4.56 a city) Edmonds, Shoreline, Woodinville and Renton.
