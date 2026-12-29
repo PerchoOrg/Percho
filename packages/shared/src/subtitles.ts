@@ -15,6 +15,10 @@ export interface FilmSubtitle {
   to: number;
   /** The words as spoken. */
   text: string;
+  /** The first line of a sentence (phase1451); the phone lays a sentence's lines again. */
+  starts?: true;
+  /** The words with the script's commas, where they have any. */
+  punctuated?: string;
 }
 
 /** The phrase on screen at `at` (0..1 of the film), or null between lines. */

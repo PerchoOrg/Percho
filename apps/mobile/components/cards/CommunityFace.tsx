@@ -149,7 +149,7 @@ import type { FilmSubtitle } from "@percho/shared/subtitles";
  * history.
  */
 import { LinearGradient } from "expo-linear-gradient";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	type LayoutChangeEvent,
 	Text as NativeText,
@@ -178,6 +178,7 @@ import { aroundStopAt } from "../../lib/community/around";
 import { homesButtonWords } from "../../lib/feed/place-deck";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
+import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
 import {
 	AGENT_TAP_TARGET,
 	DECK_TAP_TARGET,
@@ -186,7 +187,7 @@ import {
 	type TapSlot,
 	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
-import { useSubtitles } from "../../lib/lang/films";
+import { useSubtitles } from "../../lib/lang/use-subtitles";
 import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -283,8 +284,15 @@ const ACTION_LABEL_LINE = 14;
 /** One button: its disc and its word. */
 export const ACTION_CELL = ACTION_DISC + ACTION_LABEL_GAP + ACTION_LABEL_LINE;
 export const ACTION_GAP = 14;
-/** What the name's block keeps clear on its right when the column is there. */
-const INFO_RIGHT_WITH_ACTIONS = ACTIONS_RIGHT + ACTIONS_WIDTH + 8;
+/**
+ * What the name's block keeps clear on its right when the column is there: the
+ * lowest button — its disc, in the column's middle, which is wider than
+ * "Explore" and "Homes" under it (phase1451) — and 8 of air. "Community"
+ * fills the column.
+ */
+const INFO_RIGHT_BESIDE_DISC =
+	ACTIONS_RIGHT + (ACTIONS_WIDTH + ACTION_DISC) / 2 + 8;
+const INFO_RIGHT_BESIDE_COLUMN = ACTIONS_RIGHT + ACTIONS_WIDTH + 8;
 
 /**
  * The place pill's right edge: clear of the corner discs and 8pt of air.
@@ -504,7 +512,18 @@ export function CommunityFace({
 	 * Stored with its card, as the place is, and for the same reason.
 	 */
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
-	const words = useSubtitles(card.videoUrl, card.subtitles ?? NO_WORDS);
+	/** How wide the line is on this phone, once laid out. */
+	const [wordRoom, setWordRoom] = useState(0);
+	const onInfoLayout = useCallback((e: LayoutChangeEvent) => {
+		// Nothing while the page after the film is up and the block is gone.
+		const { width } = e.nativeEvent.layout;
+		if (width > 0) setWordRoom(width);
+	}, []);
+	const words = useSubtitles(
+		card.videoUrl,
+		card.subtitles ?? NO_WORDS,
+		wordRoom,
+	);
 	const subtitles = useMemo(
 		() => (nameAbove && subtitlesOn && !lines ? words : []),
 		[nameAbove, subtitlesOn, lines, words],
@@ -1072,10 +1091,16 @@ export function CommunityFace({
 			    the top-left corner, which the place pill now owns. As an eyebrow
 			    it takes no width from the row, so the name keeps all of it. */}
 			<View
+				onLayout={onInfoLayout}
 				style={[
 					styles.info,
 					showAround && styles.gone,
-					(!!onExplore || !!deck) && { right: INFO_RIGHT_WITH_ACTIONS },
+					(!!onExplore || !!deck) && {
+						right:
+							onExplore || deck?.label === "Homes"
+								? INFO_RIGHT_BESIDE_DISC
+								: INFO_RIGHT_BESIDE_COLUMN,
+					},
 				]}
 			>
 				{subtitles.length > 0 ? (
@@ -1526,10 +1551,9 @@ const styles = StyleSheet.create({
 		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
 		// 2026-12-13: 「辨识度不高」 in the labels' own face), at 15 pt since
 		// 2026-12-20 so a line holds more (`/demos/film-subtitles-v11`). The
-		// worker cuts each line to fit this face at this size (`captions.py`
-		// `_ADVANCE`, `MAX_EM`).
+		// lines are laid to this face and size in `lib/feed/subtitles.ts`.
 		fontFamily: fonts.display,
-		fontSize: 15,
+		fontSize: SUBTITLE_SIZE,
 		lineHeight: 20,
 		fontWeight: "600",
 		color: "#FFFFFF",
