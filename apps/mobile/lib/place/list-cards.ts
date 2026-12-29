@@ -23,7 +23,7 @@ export function placeOfPath(path: string): SharedRef | null {
  * not hold; a list that does not name it opens on it alone.
  */
 export function listCards(
-	pool: Pick<FeedPool, "communities" | "geoUnits">,
+	pool: Pick<FeedPool, "communities" | "geoUnits" | "areas">,
 	paths: readonly string[],
 	tappedPath: string,
 	tapped: FeedCardV3,
