@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:22 UTC — phase1455: a new community film opens on its own gate again
+
+**Objective**: owner, having passed the ten boards: 「有一个小问题但是很普遍 社区的入口/名字照片 经常出现在第二张 而不是第一张 你看看怎么回事」. Part: the board; layer: pictures.
+
+**Cause**: the gate first is the scheduler's order (`amenityOrder`, his 「第二张是大门应该放到第一个」 of phase1045), and the films told over chosen photographs since phase1419 do not go through it. Their first picture is the one the chooser names, "at a glance what this place is", which is mostly the air view; the rest keep the order of the stops, where the gate leads, so it came second. Of 21 new films that show a gate, twelve had it second on their first board (he had moved it himself in most since); of 389 films told before, 372 open on it.
+
+**Actions**: `readPicks` opens on the gate where a picture of it is chosen, else on the picture named. No word of the prompt changed.
+
+**Not touched**: films passed already. Gate second still: Harbour Point, Peachtree Station, Delmont, Raintree Forest, Chimney Oaks.
+
 ## 2026-12-29 10:21 UTC — phase1454.1: a city spelled two ways would have stopped the feed's daily city refresh from tomorrow
 
 **Found** by running `refresh_city_geo_units()` by hand after phase1454's migration: "duplicate key … city:mcdonough-ga". Not that change: the first insert, as it has stood since 2026-12-07, groups by the exact spelling, and "Mcdonough, GA" got its first cover at 08:30 UTC today beside the 165 communities of "McDonough, GA". The last good refresh was today's 05:00; every one after would have failed without a word, and the feed's cities stayed as they were.

@@ -270,6 +270,11 @@ export const TRACKS = {
             en: 'A new film plays as many usable photographs of the community itself as there are, however few: the least of three is gone. With none at all it still waits for footage.',
             zh: '小区自己能用的照片有几张用几张，不再要求至少 3 张。一张都没有时，仍然等素材。',
           },
+          {
+            since: '2026-12-29T10:22',
+            en: 'A new film opens on the community’s own gate or name sign where one is among its photographs, as the films on show do; else on the photograph chosen to open it.',
+            zh: '新片选到小区自己的大门或名牌照片时，用它开场，和在线的片子一样；没有时，才用选图时挑的开场照片。',
+          },
         ],
       },
     ],
