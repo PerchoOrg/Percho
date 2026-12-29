@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 18:32 UTC — phase1466: a subtitle takes one more word where it nearly fits; Bothell
+
+**Objective**: the owner: 「你去看看bothell 的字幕 开头几句感觉还是没有尽量占满」.
+
+**Found**: his phone does not have phase1459: it waited for his word, and the update since (phase1458's) went without it. There Bothell reads "At Bothell Landing, you can bike" (75%) | "across the Sammamish River" (67%) | "or put a kayak in the water" (62%). With phase1459 it still opened on 81%: "car-free" was 1.4% too wide, and "water" went to a line of its own.
+
+**Actions**: `lib/feed/subtitles.ts`: every line may run over by 5% and is drawn at 14.3 pt (`LINE_OVER`), a sentence's last by 8%, at 13.9. `subtitle-lines.ts`: what a short last line costs grows as it gets shorter (0.08 at nothing, 0 at three tenths; it was 0.04 whatever its length), so "Villa Rica" goes down together and not "Rica" alone.
+
+**Measured** (every film on show, English, 307 pt), phase1459 → now: lines that go on 89.7% → 93.9% full; under 85% of the width 22.9% → 8.9%; under 75% 2.4% → 0.6%; a last line under a fifth 678 → 562 of ~21,000. One line in seven or so is drawn smaller than 15.
+
+**Checks**: typecheck, lint, unreachable, mobile 1635, web 3430.
+
+**Next steps**: 「ota」 for this and phase1459 together, on phase1458's tags.
+
 ## 2026-12-29 18:18 UTC — phase1465: a metro area's page has the city page's skeleton — one Facts card, tiles with sheets, Sources at the foot
 
 **Objective**: the owner on `/demos/area-card-page-v1`: 「基本没啥问题 但是explore页面需要整体和city community保持一致 你再设计设计」. The card stands; the PAGE was a design of its own (a row of four small figures, a "Sources:" line under them, the parts written out with link chips, eight Facts cards one under another). Layer: page.

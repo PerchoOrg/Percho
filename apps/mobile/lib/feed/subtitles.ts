@@ -124,8 +124,13 @@ export function subtitleEm(text: string): number {
 	return em;
 }
 
-/** A sentence's last line may run over by this: `adjustsFontSizeToFit` draws it at 14.3 pt, not 15. */
-const LAST_LINE_OVER = 1.05;
+/**
+ * How far a line may run over its room (phase1466): `adjustsFontSizeToFit` draws
+ * it at 14.3 pt, not 15, sooner than send a word that nearly fits to the next.
+ * A sentence's last line goes to 13.9, so that no word is left alone.
+ */
+const LINE_OVER = 1.05;
+const LAST_LINE_OVER = 1.08;
 
 /**
  * The lines as wide as this phone has room for (phase1451; owner, 2026-12-29:
@@ -152,7 +157,7 @@ export function laidSubtitles(
 		fillLines(
 			sentence,
 			subtitleEm,
-			maxEm,
+			maxEm * LINE_OVER,
 			words === english,
 			maxEm * LAST_LINE_OVER,
 		).map(([from, to, text]) => ({ from, to, text })),

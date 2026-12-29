@@ -51,7 +51,8 @@ interface Piece {
 const NAME = 0.04;
 const SMALL_WORD = 0.02;
 const FIGURE_FIRST = 0.03;
-const LONE_REMAINDER = 0.04;
+/** A last line of next to nothing; less as it nears three tenths of the width. */
+const LONE_REMAINDER = 0.08;
 /** Where the script has a comma, the cutter's own `_PAUSE_SAVING`. */
 const PAUSE = -0.01;
 
@@ -141,7 +142,7 @@ export function fillLines(
       const line =
         j === all.length
           ? i > 0 && share < 0.3
-            ? LONE_REMAINDER
+            ? LONE_REMAINDER * (1 - share / 0.3)
             : 0
           : short * short + (all[j]?.cost ?? 0);
       const cost = line + (best[j]?.cost ?? 0);
