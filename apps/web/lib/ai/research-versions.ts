@@ -15,8 +15,11 @@
  * told, and is no number of its own (phase1315). What those five changed is in
  * the facts' own history (`content/versions.ts`, `facts`).
  *
- * It begins at 1 with the wording of 2026-12-27, as every track does
- * (`content/versions.ts`, phase1390).
+ * Every wording so far is version 1 (phase1420). They were numbered 1 to 8,
+ * and since phase1390 only the last of them was version 1. Owner 2026-12-28:
+ * 「如果片子里的地方基本没啥变化 你从系统里应该不区分旧版和新版 都是v1」, then
+ * 「调研全部归成v1」. The number a place's research had is kept on its stamp
+ * (`content_stamps.was`).
  *
  * Change what the prompt asks and its test fails until the new wording has a
  * row here: the next number where the research comes out otherwise, a `same`
@@ -49,33 +52,92 @@ export interface ResearchVersion {
 export const RESEARCH_VERSIONS: readonly ResearchVersion[] = [
   {
     v: 1,
-    key: 'abcad9c',
-    since: '2026-12-27',
-    en: 'Five numbered steps: the community’s own site; the film’s places (no chains, the three schools however far); the page’s places, local ones first and of chains only where the weekly errands are done; where the community sits, in one sentence and three to five places farther out; a last pass over every name. The facts are an ask of their own.',
-    zh: '五个编号的步骤：小区官网；片子的地方（不放连锁，三所学校再远也列）；页面的地方，先列本地的，连锁只留每周办事真去的；它在哪，一句话加 3–5 个更远的地方；最后把所有名字过一遍。facts 另外单独问。',
+    key: 'a7fa3c8',
+    since: '2026-08-19',
+    en: 'The community’s own site first, then the places nearby that its film tells.',
+    zh: '先看小区官网，再列片子要讲的周边地方。',
+    same: [
+      {
+        key: '770b290',
+        since: '2026-08-19',
+        en: 'Places with nothing to look at are skipped: waste sites, car washes, bank branches.',
+        zh: '没什么可看的地方不列：垃圾站、洗车店、银行网点。',
+      },
+      {
+        key: 'cd50429',
+        since: '2026-08-20',
+        en: 'Elementary, middle and high school each asked for by name.',
+        zh: '小学、初中、高中分别点名要。',
+      },
+      {
+        key: 'd4a222b',
+        since: '2026-08-20',
+        en: 'The address of the community’s own site is kept.',
+        zh: '记下小区官网的网址。',
+      },
+      {
+        key: '39da431',
+        since: '2026-12-04',
+        en: 'Up to 25 more places around, for the community’s page.',
+        zh: '另外再列最多 25 个周边地方，给小区页面用。',
+      },
+      {
+        key: '3cf4a8d',
+        since: '2026-12-12',
+        en: 'A full sentence for each of the places around: what it is and what you use it for.',
+        zh: '每个周边地方写一整句：是什么、去干什么。',
+      },
+      {
+        key: 'c5832bf',
+        since: '2026-12-22',
+        en: 'No chains in the film; the three schools however far they are.',
+        zh: '片子不放连锁；三所学校再远也列。',
+      },
+      {
+        key: 'f32d3e8',
+        since: '2026-12-23',
+        en: 'The facts began to be asked for inside this prompt.',
+        zh: 'facts 开始放在这个 prompt 里一起问。',
+      },
+      {
+        key: '4b29ff1',
+        since: '2026-12-23',
+        en: 'A fact never calls a school “zoned” or “assigned”.',
+        zh: 'fact 里不说某所学校是「划片」或「分配」的。',
+      },
+      {
+        key: 'b5c0685',
+        since: '2026-12-24',
+        en: 'A school’s line says what it is and how near, never whom it serves.',
+        zh: '学校那一行只说是什么学校、多近，不说招谁。',
+      },
+      {
+        key: '3e7fde3',
+        since: '2026-12-25',
+        en: 'The facts asked by a list, up to five a side.',
+        zh: 'facts 按清单问，每边最多 5 条。',
+      },
+      {
+        key: 'b15abc4',
+        since: '2026-12-25',
+        en: 'The facts are no longer asked for here: they are an ask of their own.',
+        zh: 'facts 不在这里问了，另外单独问。',
+      },
+      {
+        key: 'fd9a7ee',
+        since: '2026-12-27',
+        en: 'The age rule of a 55+ community is no longer asked for here: it is one of the facts.',
+        zh: '55+ 小区的年龄规定不在这里问了，归到 facts。',
+      },
+      {
+        key: 'abcad9c',
+        since: '2026-12-27',
+        en: 'Put in order as five numbered steps. The page’s places are local ones first, and of chains only where the weekly errands are done. Where the community sits is asked too, in a sentence and three to five places farther out.',
+        zh: '整理成五个编号的步骤。页面的地方先列本地的，连锁只留每周办事真去的；多问一句它在哪，加 3–5 个更远的地方。',
+      },
+    ],
   },
 ];
-
-/**
- * The wordings before version 1 (phase1390; numbered 1 to 7 until then, their
- * history in `docs/pipelines/versions-before-launch.md`): a stored prompt with
- * one of these keys is an older one, whatever day it was asked.
- */
-const BEFORE_THE_FIRST: ReadonlySet<string> = new Set([
-  'a7fa3c8',
-  '770b290',
-  'cd50429',
-  'd4a222b',
-  '39da431',
-  '3cf4a8d',
-  'c5832bf',
-  'f32d3e8',
-  '4b29ff1',
-  'b5c0685',
-  '3e7fde3',
-  'b15abc4',
-  'fd9a7ee',
-]);
 
 /**
  * What tells one wording from another: the prompt from "STEP 1" on, where the
@@ -95,8 +157,7 @@ export const newestResearchKey = (): string => {
   return last?.same?.at(-1)?.key ?? last?.key ?? '';
 };
 
-/** The version a stored prompt's key is a wording of, 0 for one before the first; undefined when no list knows it. PURE. */
+/** The version a stored prompt's key is a wording of; undefined when no list knows it. PURE. */
 export function researchVersionOf(key: string): number | undefined {
-  if (BEFORE_THE_FIRST.has(key)) return 0;
   return RESEARCH_VERSIONS.find((r) => r.key === key || r.same?.some((w) => w.key === key))?.v;
 }
