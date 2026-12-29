@@ -440,6 +440,10 @@ export interface MapPlaceDTO {
   name: string;
   lat: number;
   lng: number;
+  /** A city's alone: what its card on the map says and shows (phase1468). */
+  state?: string;
+  county?: string;
+  posterUrl?: string;
 }
 
 /**
@@ -464,7 +468,16 @@ export async function mapPlaces(): Promise<MapPlaceDTO[]> {
   }
   for (const f of films.values()) {
     const at = coord(f.place.lat, f.place.lng);
-    if (at) places.push({ kind: 'city', slug: f.slug, name: f.place.name, ...at });
+    if (!at) continue;
+    places.push({
+      kind: 'city',
+      slug: f.slug,
+      name: f.place.name,
+      ...at,
+      ...(f.place.state ? { state: f.place.state } : {}),
+      ...(f.place.county ? { county: f.place.county } : {}),
+      posterUrl: f.posterUrl,
+    });
   }
   return places;
 }

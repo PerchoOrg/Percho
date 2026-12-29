@@ -66,6 +66,7 @@ const COMMUNITY_LABEL_H = 30;
 const COMMUNITY_LABEL_GAP = -1;
 const COMMUNITY_COL_H = COMMUNITY_PAD + COMMUNITY_LABEL_GAP + COMMUNITY_LABEL_H;
 const COMMUNITY_ANCHOR = { x: 0.5, y: COMMUNITY_PAD / 2 / COMMUNITY_COL_H };
+const NAME_ANCHOR = { x: 0.5, y: 0.5 };
 /** The photo inside the 26pt dot's 2pt ring (`communityDot`). */
 const COMMUNITY_PHOTO = 22;
 
@@ -202,6 +203,48 @@ export function CountMark({
 	);
 }
 
+/**
+ * A city's name, or a metro area's, that opens (phase1468). Owner, 2026-12-29:
+ * 「点放大后击不了城市或者都会区」. A tap brings its card up, as a community's
+ * mark does. On a label of its own, where a name that is only geography is grey
+ * type: it says it can be tapped, and it lies over communities' photographs,
+ * which bare type cannot be read on.
+ */
+export function PlaceNameMark({
+	coordinate,
+	name,
+	active,
+	onPress,
+}: {
+	coordinate: LatLng;
+	name: string;
+	/** Its card is the one up on the rail. */
+	active: boolean;
+	onPress: () => void;
+}) {
+	return (
+		<Marker
+			// Not tracked, so a change of drawing is a new mark.
+			key={active ? "on" : "off"}
+			coordinate={coordinate}
+			// The middle, on Android too: taps are measured from it (`offName`).
+			anchor={NAME_ANCHOR}
+			zIndex={active ? 3 : 2}
+			tracksViewChanges={STATIC_MARK_TRACKS}
+			onPress={onPress}
+		>
+			<View style={[markStyles.openLabel, active && markStyles.openLabelOn]}>
+				<Text
+					style={[markStyles.openName, active && markStyles.openNameOn]}
+					numberOfLines={1}
+				>
+					{name}
+				</Text>
+			</View>
+		</Marker>
+	);
+}
+
 export const markStyles = StyleSheet.create({
 	// ── Mini marks: community photo dots & home price chips ───────────────────
 	// The owner's pick after seeing tiles and teardrops on the phone
@@ -285,23 +328,40 @@ export const markStyles = StyleSheet.create({
 		textShadowRadius: 3,
 	},
 	placeMark: { alignItems: "center" },
+	// 22 since phase1468; it was 28 (owner, 2026-12-29: 「感觉那个绿色的点…
+	// 有点大」). The reach of a tap is `clusterAt`'s, not the dot's.
 	placeDot: {
-		minWidth: 28,
-		height: 28,
-		paddingHorizontal: 7,
-		borderRadius: 14,
+		minWidth: 22,
+		height: 22,
+		paddingHorizontal: 5,
+		borderRadius: 11,
 		backgroundColor: colors.accent,
-		borderWidth: 2,
+		borderWidth: 1.5,
 		borderColor: colors.surface,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	placeCount: {
 		...textStyles.caption,
-		fontSize: 13,
+		fontSize: 12,
 		fontWeight: "700",
+		letterSpacing: 0,
 		color: colors.surface,
 	},
+	// Its size is what `offName` measures a tap by.
+	openLabel: {
+		height: 22,
+		paddingHorizontal: 7,
+		borderRadius: 11,
+		borderWidth: 1,
+		borderColor: colors.pos,
+		backgroundColor: colors.surface,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	openLabelOn: { borderColor: colors.ink },
+	openName: { ...textStyles.caption, fontWeight: "700", color: colors.pos },
+	openNameOn: { color: colors.ink },
 	placeName: {
 		...textStyles.caption,
 		marginTop: 2,

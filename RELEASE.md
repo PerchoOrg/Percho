@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-29
+- App: on the Search map, a city's name can be tapped. Its card comes up at the bottom, and the card opens the city's page with its tour. Metro areas work the same way once their tours are showing. The green dots with a number are smaller. In the app's next update
 - App: a city you find in Search now opens on its card, with the tour playing and whole, as a neighborhood does. Swipe on for the rest of what you found; Explore is the button on the card. Places in Saved, Recent, Compare and "You may also like" open the same way. In the next app update
 - App: a link someone shares with you opens the place's card even when its tour went up after you opened the app. It used to land on the Explore page. In the next app update
 - Shared links: a city tour opened from a shared link shows its figures whole on a phone. The start of a number could be cut off at the left edge
