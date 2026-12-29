@@ -25,7 +25,9 @@ async function main() {
   // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
   const result = await addArea(createClient(url, key) as any, { name, state, core });
   if ('error' in result) throw new Error(result.message);
-  console.log(`${result.slug} added (an area: on no card and no page) — ${result.id}`);
+  console.log(
+    `${result.slug} added (an area: on no card until its film is put on show) — ${result.id}`,
+  );
 }
 
 main().catch((err) => {

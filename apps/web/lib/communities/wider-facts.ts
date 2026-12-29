@@ -50,7 +50,7 @@
  * 但是可以展示一些公开的数据侧面反映好坏」).
  *
  * What is found is kept (`city_facts`, `metro_area_facts`) and shown on
- * /review. A city's page prints its own (phase1386); an area has no page yet.
+ * /review. A city's page prints its own (phase1386), and an area's (phase1461).
  *
  * PURE. Change what an ask says and `versions.test.ts` wants a new row for
  * its track (`city.facts`, `area.facts`: the ask and the plain-words pass are

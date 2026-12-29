@@ -20,12 +20,23 @@ import { syntheticHomes } from '@/lib/feed/ranked/synthetic-homes';
 export interface Catalogue {
   communities: PoolCommunityDTO[];
   cities: GeoUnitDTO[];
+  /**
+   * The metro areas on show (phase1461), carried through as the pool endpoint
+   * sent them. Not ranked and not among `cities`: an area is no item of the
+   * deck's order, and nothing is measured from it.
+   */
+  areas: GeoUnitDTO[];
   homes: PoolListingDTO[];
 }
 
 interface PoolBody {
   done: boolean;
-  pool: { geoUnits: GeoUnitDTO[]; communities: PoolCommunityDTO[]; listings: PoolListingDTO[] };
+  pool: {
+    geoUnits: GeoUnitDTO[];
+    communities: PoolCommunityDTO[];
+    listings: PoolListingDTO[];
+    areas?: GeoUnitDTO[];
+  };
 }
 
 const PAGE = 40;
@@ -71,6 +82,8 @@ async function read(stage: number, homes: boolean): Promise<Catalogue> {
   return {
     communities: first.pool.communities,
     cities: first.pool.geoUnits,
+    // On the first page alone, which is the one read here.
+    areas: first.pool.areas ?? [],
     homes: all.filter((h) => {
       if (seen.has(h.id)) return false;
       seen.add(h.id);

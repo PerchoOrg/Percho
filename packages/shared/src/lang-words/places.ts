@@ -415,6 +415,13 @@ export const PLACES: Readonly<Record<string, Said>> = {
   'Tour photos by {x}, via Google Maps.': ['片中照片由 {x} 拍摄，来自 Google 地图。', '투어 사진: {x}, Google 지도 제공.', 'Fotos del recorrido de {x}, vía Google Maps.', 'Ảnh trong phim của {x}, qua Google Maps.'],
   'Something wrong on this page?': ['这页有错？', '잘못된 내용이 있나요?', '¿Algo está mal en esta página?', 'Trang này có gì sai?'],
   "Couldn't load this city.": ['这个城市没加载出来。', '도시 정보를 불러오지 못했어요.', 'No se pudo cargar esta ciudad.', 'Không tải được thành phố này.'],
+  // A metro area's page (phase1461): its parts, then its Facts under these heads
+  "Couldn't load this metro area.": ['这个都会区没加载出来。', '광역권 정보를 불러오지 못했어요.', 'No se pudo cargar esta área metropolitana.', 'Không tải được vùng đô thị này.'],
+  'Where to live': ['住在哪一片', '어디에 살까', 'Dónde vivir', 'Sống ở đâu'],
+  Work: ['工作', '일자리', 'Trabajo', 'Việc làm'],
+  Costs: ['开销', '비용', 'Costos', 'Chi phí'],
+  Weather: ['天气', '날씨', 'Clima', 'Thời tiết'],
+  'Sources: {x}': ['数据来源：{x}', '출처: {x}', 'Fuentes: {x}', 'Nguồn: {x}'],
   "Couldn't load this neighbourhood.": ['这个小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudo cargar esta comunidad.', 'Không tải được khu này.'],
   "What's nearby": ['附近有什么', '주변 정보', 'Qué hay cerca', 'Gần đây có gì'],
 

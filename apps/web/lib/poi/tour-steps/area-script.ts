@@ -653,9 +653,9 @@ export function settleAreaLines(
 }
 
 /**
- * An area's `profile`, in a city's shape. Only `film` is real: an area has no page yet
- * (owner 2026-12-24: 「先做视频本身 review过后再做explore 页面」), so the page's
- * parts are empty until that page is made.
+ * An area's `profile`, in a city's shape. Only `film` is real: an area had no page when
+ * this was written (owner 2026-12-24: 「先做视频本身 review过后再做explore 页面」), and
+ * the page it has since phase1461 reads its figures, Facts and research, not this.
  */
 function areaProfile(area: { name: string; state: string }, research: AreaResearch, film: unknown) {
   const line = (

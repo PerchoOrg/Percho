@@ -47,6 +47,13 @@ export interface GeoUnit {
 	/** The slug of the city's page, `/city/<slug>` — present with the film. */
 	citySlug?: string;
 	/**
+	 * The slug of a METRO AREA's page, `/area/<slug>` (phase1461). Only a unit
+	 * of level "area" has it, and such a unit never has `citySlug`: it comes in
+	 * the pool's `areas`, apart from `geoUnits`, whose readers take every unit
+	 * for a city.
+	 */
+	areaSlug?: string;
+	/**
 	 * One entry per place in the city's film, for the card's place label and
 	 * dashed progress bar — the community card's `tourSegments`, same shape.
 	 */

@@ -149,7 +149,7 @@ export async function addCity(
  * of `metro_areas`, its own table since phase1303 (owner 2026-12-25: 「都会区
  * 要有自己的表」), with working tables mirrored from the city's so every later
  * step — photos, plan, clips, the cut, the board — is the city film's
- * (`filmedAsCity`). On no card until its own is made. No limits and no
+ * (`filmedAsCity`). On no card until its film is put on show (phase1461). No limits and no
  * county: an area is not an administrative thing. Its centre is its core
  * city's, from the Census Bureau.
  *

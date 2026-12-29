@@ -42,12 +42,16 @@ interface Piece {
   cost: number;
 }
 
-/** Costs in the worker's units: how far a line falls short of full, squared. */
-const INSIDE = 0.04;
-const NAME = 0.3;
-const SMALL_WORD = 0.12;
-const FIGURE_FIRST = 0.25;
-const LONE_REMAINDER = 0.12;
+/**
+ * Costs in the worker's units: how far a line falls short of full, squared. A
+ * full line comes first (owner, 2026-12-29, on "You can walk to Publix from |
+ * Mirror Lake Villa Rica": 「第一句还是很多这种一半的」): a name is broken sooner
+ * than a line is left a fifth empty. These only choose between lines about as full.
+ */
+const NAME = 0.04;
+const SMALL_WORD = 0.02;
+const FIGURE_FIRST = 0.03;
+const LONE_REMAINDER = 0.04;
 /** Where the script has a comma, the cutter's own `_PAUSE_SAVING`. */
 const PAUSE = -0.01;
 
@@ -84,7 +88,6 @@ function pieces(lines: readonly SpokenLine[]): Piece[] {
           glue,
           from: start,
           cost:
-            (first ? 0 : INSIDE) +
             (last.endsWith(',') ? PAUSE : 0) +
             (CAPITAL.test(last) && CAPITAL.test(w) && !first ? NAME : 0) +
             (/^\d/.test(w) ? FIGURE_FIRST : 0) +
@@ -103,12 +106,16 @@ function pieces(lines: readonly SpokenLine[]): Piece[] {
  * `spoken` is for the language of the voice: a line comes when its first word is
  * said. In any other there is no such moment, and the sentence's time is shared
  * out by how long each line is to read.
+ *
+ * `lastMax` is how far a sentence's last line may run, where the reader draws
+ * it a little smaller sooner than leave a word over for a line of its own.
  */
 export function fillLines(
   sentence: readonly SpokenLine[],
   width: (text: string) => number,
   max: number,
   spoken: boolean,
+  lastMax = max,
 ): SpokenLine[] {
   const all = pieces(sentence);
   const end = sentence[sentence.length - 1]?.[1] ?? 0;
@@ -128,7 +135,8 @@ export function fillLines(
     for (let j = i + 1; j <= all.length; j++) {
       const share = width(textOf(i, j)) / max;
       // Past the width; a piece too wide by itself still has a line.
-      if (share > 1 && j > i + 1) break;
+      if (share > lastMax / max && j > i + 1) break;
+      if (share > 1 && j > i + 1 && j < all.length) continue;
       const short = Math.max(0, 1 - share);
       const line =
         j === all.length

@@ -68,6 +68,14 @@ export interface GeoUnitDTO {
   tourSegments?: Array<{ name: string; endFraction: number }>;
   /** The film's subtitles (phase990); absent when it has none. */
   subtitles?: FilmSubtitle[];
+  /** Who took each Google photo, on the frame (phase1067); absent when none. */
+  frameCredits?: FilmSubtitle[];
+  /**
+   * A metro area's unit only (phase1461, `lib/cities/area-detail.ts`): the
+   * slug of its page. Such a unit never has `citySlug` — nothing that opens a
+   * city's page, its places or its share link is offered an area.
+   */
+  areaSlug?: string;
   /** The place line and figures the phone prints under a filmed city's card (phase378). */
   glance?: PlaceGlance;
   communityCount: number;

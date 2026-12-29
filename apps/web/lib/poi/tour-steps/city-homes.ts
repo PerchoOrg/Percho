@@ -16,7 +16,7 @@
  *
  *   and for a city the feed does not cover — every one outside Georgia —
  *       →  the developments of homes Google Maps holds inside its limits
- *          (phase1459; Bothell's, the first, were named by hand).
+ *          (phase1462; Bothell's, the first, were named by hand).
  *
  * Which photos is the feed's call (`pickCommunityMedia` reads `ImageOf`), and
  * each goes through `tag`, where one home on its own is dropped like anywhere

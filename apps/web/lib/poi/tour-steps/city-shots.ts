@@ -82,7 +82,7 @@ const SCHOOLS_TRIED = 4;
 const SCHOOL_PHOTOS = 6;
 
 /**
- * The schools to look for on the map (phase1459): of each level — elementary,
+ * The schools to look for on the map (phase1462): of each level — elementary,
  * middle, high — with no usable photograph among the city's places, the ones
  * the profile ranks, best first. Bothell's film named high schools alone:
  * research had given one elementary and one middle school, with one photograph

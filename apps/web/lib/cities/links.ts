@@ -50,7 +50,7 @@ const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
   // Northshore School District (phase1454), across the King–Snohomish line as
   // the city is; refuses a script (403), confirmed by search.
   'bothell, wa': 'https://www.nsd.org/',
-  // The other cities around Seattle (phase1459); all but Seattle's refuse a
+  // The other cities around Seattle (phase1462); all but Seattle's refuse a
   // script (403), confirmed by search. Sammamish is Lake Washington's in its
   // north and Issaquah's in its south: the one with more schools in it.
   'bellevue, wa': 'https://bsd405.org/',

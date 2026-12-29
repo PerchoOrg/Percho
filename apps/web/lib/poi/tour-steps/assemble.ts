@@ -2,9 +2,10 @@
  * `assemble` step — turn the planned shot list into a `tour_assemblies` row
  * for the render worker to concat.
  */
+import { readAreaCard } from '@/lib/cities/area-figures';
 import { creditOf } from '@/lib/feed/photo-credits';
 import { scriptOntoRow } from './city-draft';
-import { type TourScope, assembliesTableOf, filmedAsCity, ownerOf } from './scope';
+import { type TourScope, assembliesTableOf, cityTablesOf, filmedAsCity, ownerOf } from './scope';
 import { type RunRow, type TourDb, asJson, saveStep, setRunStatus } from './shared';
 
 /** The date an off-air cut carries: older than any film on show. */
@@ -17,16 +18,16 @@ export const isOffAir = (createdAt: string) => Date.parse(createdAt) === Date.pa
  * Put an off-air cut on show (phase843): date it now, so it is the newest
  * ready film of its place. A city created by the pipeline is `inactive` until
  * its first film is put on show; this is where it becomes `active`.
+ *
+ * An area's too since phase1461, when it got a card and a page — but only
+ * once its card's figures are stored (`pnpm area:figures`): an area on show
+ * without them would be on no card, and its page would have none to print.
  */
 export async function putOnShow(
   sb: TourDb,
   scope: TourScope,
   assemblyId: string,
 ): Promise<{ ok: true } | { error: string; message: string }> {
-  // An area is on no card and has no page (phase1262): its cut stays off air.
-  if (scope.kind === 'area') {
-    return { error: 'not_shown', message: "An area's film is not put on show yet." };
-  }
   const { data: row } = (await sb
     .from(assembliesTableOf(scope))
     .select(`id, status, created_at, ${scope.idColumn}`)
@@ -40,14 +41,28 @@ export async function putOnShow(
   }
   if (!isOffAir(row.created_at))
     return { error: 'on_show', message: 'This cut is already on show.' };
+  if (scope.kind === 'area') {
+    const { data: area } = (await sb
+      .from('metro_areas')
+      .select('page_data')
+      .eq('id', row[scope.idColumn] as string)
+      .maybeSingle()) as unknown as { data: { page_data: unknown } | null };
+    if (!readAreaCard(area?.page_data)) {
+      return {
+        error: 'no_figures',
+        message:
+          'This area has no card figures stored — run `pnpm area:figures <slug>` first; its card is made of them.',
+      };
+    }
+  }
   const { error } = await sb
     .from(assembliesTableOf(scope))
     .update({ created_at: new Date().toISOString() })
     .eq('id', assemblyId);
   if (error) return { error: 'update_failed', message: error.message };
-  if (scope.kind === 'city') {
+  if (scope.kind !== 'community') {
     await sb
-      .from('cities')
+      .from(cityTablesOf(scope).place)
       .update({ status: 'active' })
       .eq('id', row[scope.idColumn] as string)
       .eq('status', 'inactive');

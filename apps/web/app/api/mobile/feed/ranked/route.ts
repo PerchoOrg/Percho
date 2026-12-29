@@ -112,6 +112,9 @@ export const POST = timed('/api/mobile/feed/ranked', 'POST', async function POST
         geoUnits: catalogue.cities,
         communities: pick(catalogue.communities, order.community),
         listings: pick(homes, order.home),
+        // The metro areas on show, whole and unranked, as the pool endpoint
+        // sends them on its first page (phase1461).
+        ...(catalogue.areas.length > 0 ? { areas: catalogue.areas } : {}),
       },
     },
     { headers: HEADERS },

@@ -81,6 +81,11 @@ export function cityDetailUrl(slug: string): string {
 	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`;
 }
 
+/** `/api/mobile/area/<slug>` — a metro area's page (phase1461; `AreaDetailDTO`). */
+export function areaDetailUrl(slug: string): string {
+	return `${apiBase()}/api/mobile/area/${encodeURIComponent(slug)}`;
+}
+
 /** `/api/mobile/city/<slug>/around` — the same page after a city's film (phase714). */
 export function cityAroundUrl(slug: string): string {
 	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`;
