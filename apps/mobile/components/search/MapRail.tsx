@@ -45,7 +45,7 @@ export interface MapRailCard {
 	/** Its page's route — also what identifies it to the map's tap resolver. */
 	path: string;
 	/** Leads the second line; left out where every card is a community. */
-	kind?: PlaceKind;
+	kind?: PlaceKind | "metro";
 	lines: PlaceLines;
 	thumbUrl?: string;
 	mlsNumber?: string;
@@ -128,7 +128,12 @@ export function MapRail({
 						<PlaceRow
 							{...(c.thumbUrl ? { imageUrl: c.thumbUrl } : {})}
 							lines={c.lines}
-							{...(c.kind ? { kindWord: KIND_WORD[c.kind] } : {})}
+							{...(c.kind
+								? {
+										kindWord:
+											c.kind === "metro" ? "Metro area" : KIND_WORD[c.kind],
+									}
+								: {})}
 							{...(foot ? { foot } : {})}
 							{...(c.picked !== undefined
 								? {

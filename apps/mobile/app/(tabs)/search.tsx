@@ -151,8 +151,10 @@ import { hasLink } from "@percho/shared/lookup";
  * Owner, 2026-12-29: 「点放大后击不了城市或者都会区」. A filmed city was one of
  * the green dots, and once a tap had flown in to it there was only its name,
  * which took no tap. Now, as a community's mark does, its name brings its card
- * up on the rail and the card opens it. A city with no film has nothing to
- * open, and stays a grey name. (Metro areas: with their page, not in this OTA.)
+ * up on the rail and the card opens it: a filmed city's, from the city band in;
+ * a metro area's (`pool.areas`, those on show) while the map shows counts,
+ * under the count nearest its middle. A city with no film has nothing to open,
+ * and stays a grey name.
  *
  * ── No lens chips (phase411) ────────────────────────────────────────────────
  * From phase196 a chip row under the search pill recoloured the map by one
@@ -250,6 +252,7 @@ import {
 	offName,
 	placesInView,
 	runsInto,
+	underNearestCount,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
 import { matchPlaces } from "../../lib/search/typed";
@@ -818,10 +821,38 @@ export default function SearchTab() {
 	);
 	const placesNamed = region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
 
-	/** The names that open, where they are written: filmed cities, from the
-	 *  city band in. */
+	/** The names that open, where they are written: filmed cities from the city
+	 *  band in, metro areas while the map shows counts. */
 	const openNames = useMemo((): OpenName[] => {
-		if (searching || !cityBand) return [];
+		if (searching) return [];
+		if (!cityBand) {
+			return (pool.areas ?? []).flatMap((u) =>
+				u.areaSlug
+					? {
+							path: `/area/${u.areaSlug}`,
+							name: u.name,
+							...underNearestCount(
+								u.centroid,
+								placeClusters,
+								region,
+								mapSize,
+								placesNamed,
+							),
+							card: {
+								kind: "metro" as const,
+								lines: {
+									...cityLines({
+										name: u.name,
+										...(u.glance ? { glance: u.glance } : {}),
+									}),
+									where: u.state,
+								},
+								...(u.heroUrl ? { thumbUrl: u.heroUrl } : {}),
+							},
+						}
+					: [],
+			);
+		}
 		return placesInView(livePlaces, region).flatMap((p) => {
 			if (p.kind !== "city") return [];
 			// Its figures are on its card in the pool.
@@ -844,7 +875,17 @@ export default function SearchTab() {
 				},
 			};
 		});
-	}, [searching, cityBand, pool.geoUnits, livePlaces, region]);
+	}, [
+		searching,
+		cityBand,
+		pool.areas,
+		pool.geoUnits,
+		livePlaces,
+		placeClusters,
+		placesNamed,
+		region,
+		mapSize,
+	]);
 
 	/** The name a tap fell on. It lies over the marks, so there it comes first. */
 	const nameAt = (tap: LatLng): OpenName | undefined =>
