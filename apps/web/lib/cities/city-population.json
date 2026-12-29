@@ -30,6 +30,11 @@
       "zips": 1,
       "limits": 2560
     },
+    "bellevue-wa": {
+      "people": 151854,
+      "basis": "limits",
+      "limits": 151854
+    },
     "bothell-wa": {
       "people": 48161,
       "basis": "limits",
@@ -189,6 +194,11 @@
       "zips": 1,
       "limits": 2666
     },
+    "issaquah-wa": {
+      "people": 40051,
+      "basis": "limits",
+      "limits": 40051
+    },
     "jasper-ga": {
       "people": 21143,
       "basis": "zip",
@@ -216,6 +226,11 @@
       "byZip": 104587,
       "zips": 2,
       "limits": 33036
+    },
+    "kirkland-wa": {
+      "people": 92175,
+      "basis": "limits",
+      "limits": 92175
     },
     "lawrenceville-ga": {
       "people": 276177,
@@ -301,6 +316,11 @@
       "zips": 1,
       "limits": 16887
     },
+    "redmond-wa": {
+      "people": 73256,
+      "basis": "limits",
+      "limits": 73256
+    },
     "rome-ga": {
       "people": 77643,
       "basis": "zip",
@@ -315,12 +335,22 @@
       "zips": 2,
       "limits": 92833
     },
+    "sammamish-wa": {
+      "people": 67455,
+      "basis": "limits",
+      "limits": 67455
+    },
     "sandy-springs-ga": {
       "people": 108080,
       "basis": "limits",
       "byZip": 31133,
       "zips": 4,
       "limits": 108080
+    },
+    "seattle-wa": {
+      "people": 737015,
+      "basis": "limits",
+      "limits": 737015
     },
     "smyrna-ga": {
       "people": 83059,
