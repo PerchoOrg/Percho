@@ -774,6 +774,12 @@ export const TRACKS = {
         en: 'No people. A photograph whose description has anyone in it — a crowd, a game, a pedestrian — is not offered to an area’s film, stricter than a city’s, which keeps a street with passers-by. And the opening is a clear view of the skyline where a named sight has one.',
         zh: '照片里不要有人：描述里出现人的照片（人群、比赛、一个行人）都不给都会区片用，比城市片严（城市片允许街上有路人）。片头优先用点名地标里清晰的天际线全景。',
       },
+      {
+        v: 8,
+        since: '2026-12-29T09:24',
+        en: 'The area’s rules for pictures — no people, nothing taken too near — are held where its photographs are pooled, so a refused photograph is never replaced by one that breaks them; and a photograph the Curator reads as people in front is out too, whatever its description says.',
+        zh: '都会区的选图规则（不要有人、不要拍得太近）改在图库这一层执行，所以打回一张照片后换上来的也必须守规则；另外，编排时判定「人在前景」的照片也排除，不管文字描述里有没有提到人。',
+      },
     ],
   },
 } as const satisfies Record<string, Track>;
