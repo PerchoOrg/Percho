@@ -24,6 +24,7 @@ with everything said, sent, liked and passed on.
 ### 2026-12-29
 - App: tour subtitles fill the line better still. A line no longer stops short to keep a place's name in one piece, and a word that nearly fits is taken in by making the line slightly smaller. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: on the Search map, a city's name can be tapped. Its card comes up at the bottom, and the card opens the city's page with its tour. Metro areas work the same way once their tours are showing. The green dots with a number are smaller. In the app's next update
+- App: on the Search map, each neighborhood's photo now stands exactly on its place. Every one was drawn a little to the right, so where photos sit close together a tap could bring up the one beside it. In the app's next update
 - App: wherever you tap a place, you see its card first, with the tour playing and whole: Search, the map, Saved, Recent, Compare, "You may also like", an address you looked up, an agent's list of picks, a message, the neighborhood a home is in. The card looks just as it does in the feed, with a button to go back; swipe on for the rest of the list. Explore is the button on the card. In the next app update
 - App: a link someone shares with you opens the place's card even when its tour went up after you opened the app. It used to land on the Explore page. In the next app update
 - Shared links: a city tour opened from a shared link shows its figures whole on a phone. The start of a number could be cut off at the left edge

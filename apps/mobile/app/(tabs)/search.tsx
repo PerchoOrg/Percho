@@ -177,6 +177,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Keyboard,
+	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -763,6 +764,24 @@ export default function SearchTab() {
 		}
 		pressMark(best.path);
 	};
+	/** Where the finger last came down, in the map's own points. */
+	const finger = useRef<{ x: number; y: number } | null>(null);
+	/**
+	 * A press on a mark. Where two frames lie over each other MapKit gives the
+	 * tap to either, the one under as readily as the one on top, and reports
+	 * that mark's own point as the tap's: a tap on a city's name could bring up
+	 * a community beside it (phase1468). So on iPhone the finger decides.
+	 */
+	const claimPress = (path: string) => {
+		if (Platform.OS !== "ios" || !finger.current || !mapRef.current) {
+			pressMark(path);
+			return;
+		}
+		mapRef.current
+			.coordinateForPoint(finger.current)
+			.then((coord) => claimTap(coord))
+			.catch(() => pressMark(path));
+	};
 
 	const onMapPress = (e: MapPressEvent) => {
 		tapLog("wire: map press");
@@ -1243,6 +1262,13 @@ export default function SearchTab() {
 						h: e.nativeEvent.layout.height,
 					})
 				}
+				onTouchStart={(e) => {
+					// The map fills the screen from its corner: page points are its own.
+					finger.current = {
+						x: e.nativeEvent.pageX,
+						y: e.nativeEvent.pageY,
+					};
+				}}
 			>
 				{/* The tap gesture wraps the MAP, not an overlay on top of it: an
 				    overlay would take the touches the map needs for pan and
@@ -1268,7 +1294,7 @@ export default function SearchTab() {
 							const id = e.nativeEvent.id;
 							tapLog("wire: marker press (map level)", id);
 							if (id?.startsWith("community:")) {
-								openCommunity(id.slice("community:".length));
+								claimPress(`/community/${id.slice("community:".length)}`);
 							}
 						}}
 						onPress={onMapPress}
@@ -1363,7 +1389,7 @@ export default function SearchTab() {
 								coordinate={{ latitude: n.lat, longitude: n.lng }}
 								name={n.name}
 								active={upCard === n.path}
-								onPress={() => pressMark(n.path)}
+								onPress={() => claimPress(n.path)}
 							/>
 						))}
 						{candidates.map((c) =>
@@ -1450,7 +1476,7 @@ export default function SearchTab() {
 											active={upCard === `/community/${c.slug}`}
 											onPress={() => {
 												tapLog("wire: marker press", c.slug);
-												openCommunity(c.slug);
+												claimPress(`/community/${c.slug}`);
 											}}
 										/>
 									) : null,
