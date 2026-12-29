@@ -1,179 +1,182 @@
 /**
- * The body of a metro area's page (phase1461), under its film and its name:
+ * The body of a metro area's page, under its film and its name — a city's
+ * page, part for part (owner 2026-12-29: 「explore页面需要整体和city community
+ * 保持一致」):
  *
- *     $403K        32 min       47            116        the card's four figures
- *     median price avg commute  days at 90°F  wet days…  and who says them
+ *     Facts                All 23 ›     every fact of the area, one block
  *
- *     Where to live                 the area's parts: what each is known for,
- *       Northside …                 and its cities — one with a page opens it
+ *     Where to live ›   Cost ›          tiles of one figure and one line,
+ *     5 parts           $403K           two across; each opens its sheet
+ *     Commute ›         Weather ›
+ *     …
  *
- *     Homes · Schools · Work …      its Facts, a block a group, in the order
- *                                   they arrive
+ *     Sources ›                         who says the figures
  *
- * Little here is drawn for the area alone: the figures are a row of four as
- * its card has them, a part's cities its chips, and each group of Facts
- * the block a city's page prints (`FactsBlock`) under the group's heading. A
- * page with no parts or no facts is shorter; none of it is filled in.
+ * Nothing here is drawn for the area alone: the block is `FactsBlock`, the
+ * tiles `Tile` in the city's grid, a sheet is set in the community sheets'
+ * own blocks and rows (`sheetParts`) and ends in the facts of its topic as
+ * the Facts sheet lists them (`FactsLists`). Which tiles there are and what
+ * each sheet holds is `areaTiles`. Until this it was a design of its own
+ * (phase1461): a row of four figures, a line of sources mid-page, the parts
+ * as a list with chips, and a Facts block a group.
+ *
+ * No Tools (`Resources`), no reviews and no "Something wrong on this page?":
+ * an area has no links on file, and no endpoint takes a review or a report
+ * of one.
  */
-import type { AreaDetailDTO, AreaPart } from "@percho/shared/area";
+import type { AreaDetailDTO } from "@percho/shared/area";
 import { router } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import {
-	factGroupTitle,
-	factSections,
+	AREA_TILE_KEYS,
+	type AreaTile,
+	type AreaTileKey,
+	allFacts,
+	areaTiles,
 	figureSources,
 } from "../../lib/area/page";
-import { colors, radii } from "../../theme/tokens";
-import { textStyles } from "../../theme/typography";
+import { colors } from "../../theme/tokens";
+import { BottomSheet } from "../BottomSheet";
 import { Text } from "../Text";
-import { FactsBlock } from "../community/Facts";
+import { CreditsFoot } from "../community/CreditsFoot";
+import { GAP, PAGE_PAD, Tile, parts } from "../community/ExploreParts";
+import { sheetParts } from "../community/ExploreSheets";
+import { FactsBlock, FactsLists } from "../community/Facts";
 
-function Part({ part }: { part: AreaPart }) {
+/** What a tile's sheet holds, top to bottom: the parts, the figures, the topic's facts. */
+function AreaSheet({
+	tile,
+	onCity,
+}: { tile: AreaTile; onCity: (slug: string) => void }) {
+	const { figures, facts } = tile.sheet;
+	const sources = figureSources(figures);
 	return (
-		<View style={styles.part}>
-			<Text style={styles.partName}>{part.name}</Text>
-			{!!part.knownFor && <Text style={styles.partFor}>{part.knownFor}</Text>}
-			{part.cities.length > 0 && (
-				<View style={styles.chips}>
-					{part.cities.map((c) =>
-						c.slug ? (
+		<ScrollView
+			contentContainerStyle={sheetParts.body}
+			showsVerticalScrollIndicator={false}
+		>
+			<Text style={sheetParts.title}>{tile.label}</Text>
+			{tile.sheet.parts.map((p) => (
+				<View key={p.name} style={sheetParts.block}>
+					<Text style={sheetParts.rowTitle}>{p.name}</Text>
+					{!!p.knownFor && <Text style={sheetParts.rowNote}>{p.knownFor}</Text>}
+					{p.cities.map((c) => {
+						const { slug } = c;
+						return (
+							// A city with a page of its own on Percho opens it; another is its name.
 							<Pressable
 								key={c.name}
 								style={({ pressed }) => [
-									styles.chip,
-									styles.chipLink,
-									pressed && styles.dim,
+									sheetParts.rankRow,
+									pressed && styles.pressed,
 								]}
-								onPress={() => router.push(`/city/${c.slug}`)}
-								accessibilityRole="link"
-								accessibilityLabel={c.name}
+								onPress={() => slug && onCity(slug)}
+								disabled={!slug}
+								accessibilityRole={slug ? "link" : "text"}
 							>
-								<Text style={[styles.chipTxt, styles.chipLinkTxt]}>
-									{c.name} ›
+								<Text style={parts.rowName} numberOfLines={1}>
+									{c.name}
+									{!!slug && <Text style={styles.linkMark}> ›</Text>}
 								</Text>
 							</Pressable>
-						) : (
-							// A city with no page of its own on Percho: its name.
-							<View key={c.name} style={styles.chip}>
-								<Text style={styles.chipTxt}>{c.name}</Text>
-							</View>
-						),
+						);
+					})}
+				</View>
+			))}
+			{figures.length > 0 && (
+				<View style={sheetParts.block}>
+					{figures.map((f) => (
+						<View key={f.label} style={sheetParts.rankRow}>
+							<Text style={sheetParts.rowNote}>{f.label}</Text>
+							<Text style={[sheetParts.rankValue, sheetParts.homesValue]}>
+								{f.value}
+							</Text>
+						</View>
+					))}
+					{sources.length > 0 && (
+						<Text style={sheetParts.caption}>
+							Sources: {sources.join(" · ")}
+						</Text>
 					)}
 				</View>
 			)}
-		</View>
+			<FactsLists facts={facts} />
+		</ScrollView>
 	);
 }
 
-export function AreaBody({ data }: { data: AreaDetailDTO }) {
-	const figures = data.figures ?? [];
-	const parts = data.parts ?? [];
-	const sources = figureSources(figures);
-	const { sides, rest } = factSections(data.facts ?? [], parts.length > 0);
+export function AreaBody({
+	data,
+	width,
+	open,
+}: {
+	data: AreaDetailDTO;
+	/** What the body is laid out in: the screen. */
+	width: number;
+	/** A tile's key: the page opens on that tile's sheet. */
+	open?: string | undefined;
+}) {
+	const [sheet, setSheet] = useState<AreaTileKey | null>(null);
+	const tiles = useMemo(() => areaTiles(data), [data]);
+	const facts = useMemo(() => allFacts(data.facts ?? []), [data.facts]);
+	const sources = figureSources(data.figures ?? []).join(" · ");
+
+	// As a city's page: open the sheet of the tile named, once the area is in
+	// — and only a tile the page draws.
+	useEffect(() => {
+		const key = AREA_TILE_KEYS.find((k) => k === open);
+		if (key && tiles.some((t) => t.key === key)) setSheet(key);
+	}, [tiles, open]);
+
+	// Floored, so two halves and their gap never round up past the row.
+	const half = Math.floor((width - PAGE_PAD * 2 - GAP) / 2);
+	const opened = tiles.find((t) => t.key === sheet);
+
 	return (
 		<>
-			{figures.length > 0 && (
-				<View style={styles.figures}>
-					{/* The card's own row of four, as the feed prints it over the film: the
-					    community page's band sets a label in capitals in a narrow box, and
-					    "AVG COMMUTE" broke inside the word. */}
-					<View style={styles.figureRow}>
-						{figures.map((f, i) => (
-							<View
-								key={f.label}
-								style={[styles.figure, i > 0 && styles.figureRule]}
-							>
-								<Text
-									style={styles.figureValue}
-									numberOfLines={1}
-									adjustsFontSizeToFit
-								>
-									{f.value}
-								</Text>
-								<Text style={styles.figureLabel} numberOfLines={2}>
-									{f.label}
-								</Text>
-							</View>
-						))}
-					</View>
-					{sources.length > 0 && (
-						<Text style={styles.sources}>Sources: {sources.join(" · ")}</Text>
-					)}
-				</View>
-			)}
+			{/* Every fact of the area in one block, before the figures, as on a
+			    city's page; its groups are the tiles' sheets. */}
+			<FactsBlock name={data.name} slug={data.slug} facts={facts} />
 
-			{parts.length > 0 && (
-				<>
-					<Text style={styles.sectionHead}>Where to live</Text>
-					{parts.map((p) => (
-						<Part key={p.name} part={p} />
-					))}
-					{sides && (
-						<FactsBlock name={data.name} slug={data.slug} facts={sides} />
-					)}
-				</>
-			)}
+			{/* Two across; an odd one out stays half the row, at the left. */}
+			<View style={parts.grid}>
+				{tiles.map((t) => (
+					<Tile
+						key={t.key}
+						label={t.label}
+						figure={t.figure}
+						line={t.line}
+						width={half}
+						onPress={() => setSheet(t.key)}
+					/>
+				))}
+			</View>
 
-			{rest.map((g) => (
-				<FactsBlock
-					key={g.topic}
-					title={factGroupTitle(g.topic)}
-					name={data.name}
-					slug={data.slug}
-					facts={g}
-				/>
-			))}
+			{/* The film's photo credits are on the film; the DTO carries none. */}
+			{!!sources && <CreditsFoot sources={sources} google={[]} />}
+
+			<BottomSheet
+				visible={sheet !== null}
+				detent="large"
+				onClose={() => setSheet(null)}
+			>
+				{opened && (
+					<AreaSheet
+						tile={opened}
+						onCity={(slug) => {
+							setSheet(null);
+							router.push(`/city/${slug}`);
+						}}
+					/>
+				)}
+			</BottomSheet>
 		</>
 	);
 }
 
 const styles = StyleSheet.create({
-	figures: { marginTop: 18 },
-	figureRow: { flexDirection: "row" },
-	figure: { flex: 1, paddingHorizontal: 8 },
-	figureRule: {
-		borderLeftWidth: StyleSheet.hairlineWidth,
-		borderLeftColor: colors.border,
-	},
-	figureValue: {
-		fontSize: 20,
-		fontWeight: "700",
-		color: colors.band,
-		letterSpacing: -0.3,
-	},
-	figureLabel: { ...textStyles.note, color: colors.ink3, marginTop: 2 },
-	sources: { ...textStyles.note, color: colors.ink3, marginTop: 8 },
-	// The city page's section head.
-	sectionHead: {
-		...textStyles.sectionHead,
-		color: colors.ink,
-		marginTop: 26,
-		marginBottom: 10,
-	},
-	part: {
-		paddingVertical: 12,
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
-	},
-	partName: { ...textStyles.headline, color: colors.ink },
-	partFor: {
-		...textStyles.footnote,
-		lineHeight: 20,
-		color: colors.ink2,
-		marginTop: 3,
-	},
-	// The community page's chips.
-	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
-	chip: {
-		paddingHorizontal: 11,
-		paddingVertical: 7,
-		borderRadius: radii.pill,
-		backgroundColor: colors.surface,
-		borderWidth: StyleSheet.hairlineWidth,
-		borderColor: colors.border,
-	},
-	chipLink: { borderColor: colors.accent },
-	chipTxt: { ...textStyles.footnote, fontSize: 16, color: colors.ink },
-	chipLinkTxt: { color: colors.accent, fontWeight: "600" },
-	dim: { opacity: 0.6 },
+	pressed: { opacity: 0.6 },
+	// The city sheets' mark on a row that is a link.
+	linkMark: { color: colors.accent },
 });

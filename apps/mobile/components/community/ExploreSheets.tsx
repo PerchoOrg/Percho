@@ -778,3 +778,11 @@ const styles = StyleSheet.create({
 	},
 	dateDay: { ...textStyles.title2, fontSize: 21, color: colors.ink },
 });
+
+/**
+ * The sheets' own type and layout — the body's padding, the title, a block,
+ * a row's title and note, a figure at a row's right, a caption — for a sheet
+ * drawn outside this file: a metro area's (phase1465), so that it is set in
+ * what a community's is.
+ */
+export const sheetParts = styles;

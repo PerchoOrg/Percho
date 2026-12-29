@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 18:18 UTC — phase1465: a metro area's page has the city page's skeleton — one Facts card, tiles with sheets, Sources at the foot
+
+**Objective**: the owner on `/demos/area-card-page-v1`: 「基本没啥问题 但是explore页面需要整体和city community保持一致 你再设计设计」. The card stands; the PAGE was a design of its own (a row of four small figures, a "Sources:" line under them, the parts written out with link chips, eight Facts cards one under another). Layer: page.
+
+**Read first** (an agent's map of `CityBody`, `ExploreBody`, `CommunityBody`): both pages are `TourHero` → `NameBand` → ONE `FactsBlock` → `parts.grid` of half-width `Tile`s each opening a `BottomSheet` → Tools → reviews → `CreditsFoot` → `WrongOnPage`. The area's shared only the hero, the band and the Facts component.
+
+**Actions** (`apps/mobile`): `components/area/AreaBody.tsx` written again from those parts — one `FactsBlock` of every group's facts; tiles Where to live ("5 parts"), Cost (the median price), Commute, Weather ("47 days" · "at 90°F · 116 wet days a year"), Schools and Life (a count of facts, the first one's line); each tile's sheet in `ExploreSheets`' own styles (`sheetParts`, now exported): the parts with their cities as rows — a city with a page is a "›" row to it — or the figure with its source, then that topic's Facts by `FactsLists` (the Good to know / Trade-off lists, taken out of `FactsSheet` where they were written twice); `CreditsFoot` at the foot. The tiles are one pure function, `areaTiles` (`lib/area/page.ts`, tests). `?open=<tile>` as a city's. Five new strings with their rows. The wire is unchanged.
+
+**Seen** in the simulator against the local server: the page, three sheets, and Alpharetta's page beside it (`/demos/area-page-v2`).
+
+**Still unlike a city's page, and why**: no Tools, reviews or "wrong on this page" (no data or endpoint for an area); no Photos · Video switch, Map or Share on the film; no pill in the band. And on main a city's Explore opens its page INSIDE the card (`CardPage`, the drawer on hold) where an area's opens `/area/<slug>` — the drawer has no area branch.
+
+**Issue, mine**: the first simulator build read production, not the local server — Metro's cache kept an older `EXPO_PUBLIC_API_BASE`; `--reset-cache` when that variable changes.
+
 ## 2026-12-29 18:04 UTC — phase1458.2: on phones — a city film at the whole screen keeps its figures; a school's rank names its publisher
 
 **Objective**: owner 2026-12-29: 「ota」, for phase1458 (figures cut at the whole screen); the line on a city's schools of phase1454 goes with it, as he was told at 11:10 UTC.
