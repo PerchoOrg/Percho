@@ -6,7 +6,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "render-worker"))
 
-from captions import MAX_EM, film_narration, line_cues, split_line, text_width  # noqa: E402
+from captions import MAX_EM, film_narration, line_cues, split_line, text_width, with_extras  # noqa: E402
 
 WOODSTOCK = (
     "Woodstock is an 1897 railroad city ranked first in Georgia, "
@@ -199,3 +199,34 @@ def test_a_name_is_not_cut_when_the_line_can_hold_it():
     assert any("Sims Lake Park" in x for x in lines)
     lines = split_line("Morning mist drifts in over Settles Bridge Park and its truss bridge.")
     assert any("Settles Bridge Park" in x for x in lines)
+
+
+def test_a_hundred_and_fifty_is_one_figure():
+    for spoken, shown in [
+        ("over a hundred and fifty independent vendors.", "over 150 independent vendors"),
+        ("All two hundred and eighty-three homes share the pool.", "All 283 homes share the pool"),
+        ("by day it nearly doubles to one hundred and twenty-two thousand people.", "by day it nearly doubles to 122,000 people"),
+        ("the neighborhood’s hundred and five acres.", "the neighborhood’s 105 acres"),
+        ("between a hundred and two hundred homes.", "between 100 and 200 homes"),
+        ("a hundred and a few more.", "100 and a few more"),
+    ]:
+        assert " ".join(split_line(spoken, 10 * MAX_EM)) == shown, spoken
+
+
+def test_a_cue_says_where_a_sentence_starts_and_how_it_is_written():
+    text = "You can swim here, play pickleball on one of four courts, or play tennis. It is quiet."
+    cues = line_cues(text, 0.0, 9.0)
+    assert [c["text"] for c in cues if c.get("starts")] == [cues[0]["text"], "It is quiet"]
+    said = [c.get("punctuated", c["text"]) for c in cues]
+    assert " ".join(said) == "You can swim here, play pickleball on one of 4 courts, or play tennis It is quiet"
+    assert all("," not in c["text"] for c in cues)
+
+
+def test_stored_cues_take_the_same_extras_or_are_refused():
+    text = "You can swim here, play pickleball on one of four courts, or play tennis."
+    cues = line_cues(text, 3.0, 9.0)
+    bare = [{k: c[k] for k in ("start_s", "end_s", "text")} for c in cues]
+    assert with_extras([text], bare) == cues
+    assert with_extras([text], bare[:-1]) is None
+    # The film had no room for its last line, which was not said.
+    assert with_extras([text, "It is quiet."], bare) == cues

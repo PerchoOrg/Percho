@@ -23,7 +23,7 @@ import {
   putOnFilm,
   sha,
 } from './film';
-import { sentenceStarts, sentencesOf } from './sentences';
+import { breakable, sentenceStarts, sentencesOf } from './sentences';
 
 const lineSchema = z.object({ text: z.string().min(1) });
 
@@ -69,7 +69,9 @@ export async function fetchLangServed(lang: Exclude<Lang, 'en'>): Promise<LangSe
   for (const [uid, subtitles] of films) {
     const lines = filmLinesSchema.safeParse(byFilm.get(sha(filmSource(subtitles))));
     const placed = lines.success ? putOnFilm(subtitles, lines.data) : null;
-    if (placed) out[uid] = placed;
+    // The phone breaks Chinese where the server says it may (phase1451).
+    if (placed)
+      out[uid] = lang === 'zh' ? placed.map(([a, b, text]) => [a, b, breakable(text)]) : placed;
   }
   return { words, films: out };
 }

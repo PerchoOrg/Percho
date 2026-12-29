@@ -23,6 +23,8 @@ const cueSchema = z.object({
   start_s: z.number().nonnegative(),
   end_s: z.number().nonnegative(),
   text: z.string().trim().min(1),
+  starts: z.literal(true).optional().catch(undefined),
+  punctuated: z.string().trim().min(1).optional().catch(undefined),
 });
 const cuesSchema = z.array(z.unknown());
 
@@ -48,6 +50,8 @@ export function filmSubtitles(
       from: round(Math.min(cue.data.start_s / seconds, 1)),
       to: round(Math.min(cue.data.end_s / seconds, 1)),
       text: cue.data.text,
+      ...(cue.data.starts ? { starts: true as const } : {}),
+      ...(cue.data.punctuated ? { punctuated: cue.data.punctuated } : {}),
     });
   }
   return out.sort((a, b) => a.from - b.from);

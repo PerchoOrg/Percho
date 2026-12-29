@@ -24,6 +24,20 @@ describe('filmSubtitles', () => {
     ]);
   });
 
+  it('says where a sentence starts and how a phrase is written, where the cue does', () => {
+    const subs = filmSubtitles(
+      [
+        { start_s: 0, end_s: 2.1, text: 'You can swim', starts: true, punctuated: 'You can swim,' },
+        { start_s: 2.1, end_s: 4.2, text: 'or play', starts: 'no', punctuated: 4 },
+      ],
+      CLIPS,
+    );
+    expect(subs).toEqual([
+      { from: 0, to: 0.2, text: 'You can swim', starts: true, punctuated: 'You can swim,' },
+      { from: 0.2, to: 0.4, text: 'or play' },
+    ]);
+  });
+
   it('measures the body cut without the end card an older row assumes', () => {
     const old = CLIPS.map(({ poi_name, duration_s }) => ({ poi_name, duration_s }));
     const cues = [{ start_s: 0, end_s: 2.1, text: 'One.' }];

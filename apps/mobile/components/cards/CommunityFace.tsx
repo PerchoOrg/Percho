@@ -149,7 +149,13 @@ import type { FilmSubtitle } from "@percho/shared/subtitles";
  * history.
  */
 import { LinearGradient } from "expo-linear-gradient";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+} from "react";
 import {
 	type LayoutChangeEvent,
 	Text as NativeText,
@@ -179,6 +185,7 @@ import { aroundStopAt } from "../../lib/community/around";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import { homesButtonWords } from "../../lib/feed/place-deck";
+import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
 import { filmEdge } from "../../lib/gesture/drawer";
 import {
 	AGENT_TAP_TARGET,
@@ -188,7 +195,7 @@ import {
 	type TapSlot,
 	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
-import { useSubtitles } from "../../lib/lang/films";
+import { useSubtitles } from "../../lib/lang/use-subtitles";
 import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -276,8 +283,13 @@ const ACTION_DISC = 46;
 const ACTION_LABEL_GAP = 5;
 const ACTION_LABEL_LINE = 14;
 const ACTION_GAP = 14;
-/** What the name's block keeps clear on its right when the column is there. */
-const INFO_RIGHT_WITH_ACTIONS = ACTIONS_RIGHT + ACTIONS_WIDTH + 8;
+/**
+ * What the name's block keeps clear on its right when the column is there: the
+ * lowest button's disc, which stands in the column's middle, and 8 of air
+ * (phase1451; it was the whole column, which only "Community" above fills).
+ */
+const INFO_RIGHT_WITH_ACTIONS =
+	ACTIONS_RIGHT + (ACTIONS_WIDTH + ACTION_DISC) / 2 + 8;
 
 /**
  * The place pill's right edge: clear of the corner discs and 8pt of air.
@@ -491,7 +503,18 @@ export function CommunityFace({
 	 * Stored with its card, as the place is, and for the same reason.
 	 */
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
-	const words = useSubtitles(card.videoUrl, card.subtitles ?? NO_WORDS);
+	/** How wide the line is on this phone, once laid out. */
+	const [wordRoom, setWordRoom] = useState(0);
+	const onInfoLayout = useCallback((e: LayoutChangeEvent) => {
+		// Nothing while the page after the film is up and the block is gone.
+		const { width } = e.nativeEvent.layout;
+		if (width > 0) setWordRoom(width);
+	}, []);
+	const words = useSubtitles(
+		card.videoUrl,
+		card.subtitles ?? NO_WORDS,
+		wordRoom,
+	);
 	const subtitles = useMemo(
 		() => (nameAbove && subtitlesOn && !lines ? words : []),
 		[nameAbove, subtitlesOn, lines, words],
@@ -1047,6 +1070,7 @@ export function CommunityFace({
 			    the top-left corner, which the place pill now owns. As an eyebrow
 			    it takes no width from the row, so the name keeps all of it. */}
 				<View
+					onLayout={onInfoLayout}
 					style={[
 						styles.info,
 						showAround && styles.gone,
@@ -1055,8 +1079,9 @@ export function CommunityFace({
 				>
 					{subtitles.length > 0 ? (
 						// The narrator's words where the name was (phase990), one line
-						// filled to the width (phase997) — the worker cuts the lines to
-						// fit; one that runs over shrinks a little rather than wrap.
+						// filled to the width (phase997) as this phone has it
+						// (phase1451); one that runs over shrinks a little rather than
+						// wrap.
 						// Between two spoken lines the place is empty.
 						<View style={styles.subtitleBox} pointerEvents="none">
 							<NativeText
@@ -1439,10 +1464,9 @@ const styles = StyleSheet.create({
 		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
 		// 2026-12-13: 「辨识度不高」 in the labels' own face), at 15 pt since
 		// 2026-12-20 so a line holds more (`/demos/film-subtitles-v11`). The
-		// worker cuts each line to fit this face at this size (`captions.py`
-		// `_ADVANCE`, `MAX_EM`).
+		// lines are laid to this face and size in `lib/feed/subtitles.ts`.
 		fontFamily: fonts.display,
-		fontSize: 15,
+		fontSize: SUBTITLE_SIZE,
 		lineHeight: 20,
 		fontWeight: "600",
 		color: "#FFFFFF",

@@ -17,11 +17,14 @@ face down to 15 pt off `/demos/film-subtitles-v11` so a line holds more):
   or inside a name, and a sentence's last word is not left alone, where a
   little less on the line (or, at most, one more line) avoids it; it prefers
   to end where the script has a comma;
-- no commas or full stops on screen; a semicolon or colon starts a new line;
+- no commas or full stops in a line's text; a semicolon or colon starts a new
+  line. The phone lays the lines again to its own width (phase1451), so each
+  one also says whether it starts a sentence and, where the script has commas,
+  how it is written with them (owner, 2026-12-29: 「加」);
 - a figure the script spells out for the voice is shown in digits (owner,
   2026-12-13: 「数字应该用阿拉伯数字」): "four hundred eight thousand dollars" is
   "$408,000", "forty-four percent" "44%", "nineteenth-century" "19th-century".
-  "two and a half" is "2.5". A lone "one" ("one of the oldest"), "zero"
+  "two and a half" is "2.5", "a hundred and fifty" "150". A lone "one" ("one of the oldest"), "zero"
   ("a zero-entry pool") and "half" stay words.
 
 Each line is given the share of the spoken line's time its SPOKEN letters are
@@ -141,7 +144,11 @@ class _Word:
     #: The comma, colon or semicolon after it in the script, if any.
     mark: str = ""
     figure: bool = False
-
+    #: The words as shown, with the script's commas between them; "" when that
+    #: is `shown`.
+    written: str = ""
+    #: The first line of a sentence.
+    starts: bool = False
 
 
 def text_width(text: str) -> float:
@@ -197,6 +204,17 @@ def _mark(word: str) -> str:
     return word[-1] if word[-1] in _PAUSE_PUNCT else ""
 
 
+def _and_carries_on(nums: list[str], raw: list[str], j: int) -> bool:
+    """Whether raw[j] is the "and" inside a number: "a hundred and fifty", but
+    not "between a hundred and two hundred"."""
+    if not nums or nums[-1] not in _SCALES or raw[j].lower() != "and" or j + 1 >= len(raw):
+        return False
+    if _shown(raw[j + 1]).split("-")[0].lower() not in _CARDINAL:
+        return False
+    after = _shown(raw[j + 2]).lower() if j + 2 < len(raw) and raw[j + 1][-1] not in _EDGE_PUNCT else ""
+    return not (nums[-1] == "hundred" and after == "hundred")
+
+
 def _figures(raw: list[str]) -> list[_Word]:
     """A sentence's words, with each spelled-out figure turned into digits."""
     out: list[_Word] = []
@@ -232,6 +250,9 @@ def _figures(raw: list[str]) -> list[_Word]:
             spoken.append(word)
             j += 1
         while j < len(raw):
+            if _and_carries_on(nums, raw, j):
+                spoken.append(raw[j])
+                j += 1
             ps = _shown(raw[j]).split("-")
             k = 0
             while k < len(ps) and (ps[k].lower() in _CARDINAL or ps[k].lower() in _SCALES):
@@ -323,7 +344,11 @@ def _join(words: list[_Word]) -> _Word:
         w.shown + (w.mark if w.mark and k + 1 < len(words) and words[k + 1].figure else "")
         for k, w in enumerate(words)
     )
-    return _Word(shown, " ".join(w.spoken for w in words), words[-1].mark, any(w.figure for w in words))
+    written = " ".join(
+        (w.written or w.shown) + ("," if w.mark == "," and k + 1 < len(words) else "")
+        for k, w in enumerate(words)
+    )
+    return _Word(shown, " ".join(w.spoken for w in words), words[-1].mark, any(w.figure for w in words), written)
 
 
 def _units(words: list[_Word], max_em: float) -> list[_Word]:
@@ -407,8 +432,39 @@ def _phrases(text: str, max_em: float) -> list[_Word]:
     for sentence in _SENTENCE_END.split(" ".join(text.split())):
         raw = [w for w in sentence.replace("—", " ").replace("–", " ").split() if _shown(w)]
         if raw:
-            out.extend(_fill(_units(_figures(raw), max_em), max_em))
+            lines = _fill(_units(_figures(raw), max_em), max_em)
+            lines[0].starts = True
+            # A sentence's end has no mark on screen; a comma at a line's end is
+            # kept, since the phone may lay the next words beside it.
+            for line in lines[:-1]:
+                line.written = (line.written or line.shown) + ("," if line.mark == "," else "")
+            out.extend(lines)
     return out
+
+
+def _extras(phrase: _Word) -> dict[str, Any]:
+    """What the phone needs to lay the line again: where a sentence starts, and
+    the words with their commas where they have any."""
+    return {
+        **({"starts": True} if phrase.starts else {}),
+        **({"punctuated": phrase.written} if phrase.written and phrase.written != phrase.shown else {}),
+    }
+
+
+def with_extras(texts: list[str], cues: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
+    """Stored cues with what phase1451 adds, or None when these spoken lines
+    would be cut otherwise now. A line of the script the film had no room to say
+    has no cues and is passed over. PURE."""
+    out: list[dict[str, Any]] = []
+    for text in texts:
+        phrases = _phrases(text, MAX_EM)
+        said = cues[len(out) : len(out) + len(phrases)]
+        if [p.shown for p in phrases] == [c.get("text") for c in said]:
+            out.extend(
+                {"start_s": c["start_s"], "end_s": c["end_s"], "text": c["text"], **_extras(p)}
+                for c, p in zip(said, phrases)
+            )
+    return out if len(out) == len(cues) else None
 
 
 def split_line(text: str, max_em: float = MAX_EM) -> list[str]:
@@ -452,6 +508,7 @@ def line_cues(
             "start_s": round(start + bounds[i], 2),
             "end_s": round(start + bounds[i + 1], 2),
             "text": phrase.shown,
+            **_extras(phrase),
         }
         for i, phrase in enumerate(phrases)
         if bounds[i + 1] > bounds[i]
