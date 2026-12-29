@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:38 UTC — phase1457: Cloudflare Stream was full; the 466 replaced cuts are deleted — 1,999 to 1,347 of 2,000 minutes
+
+**Objective**: owner: 「video storage 满了 清理一波」.
+
+**Found**: 1,993 of 2,000 minutes at 10:33 UTC and 1,999 at 10:35, with the boards he had just passed being cut. 654 minutes were replaced cuts, 455 of the 466 replaced by the retelling of 2026-12-28; the nightly job takes a cut a day after it was replaced, so it would have offered 14 of the 466.
+
+**Actions**: `prune-superseded-films.ts --days 0.25 --apply`, by hand, dry first. Asked before it ran: none of the 466 on show, none on a page we serve, and each of the 466 films has its newest cut ready on Stream. The ids are in `~/Library/Logs/percho-prune-films.log`; every video as it stood before is in `~/Library/Logs/percho-stream-before-prune-2026-12-29.json`.
+
+**Checked after**: 466 gone, all 774 videos in use still there; no render failed for want of space. (Cartersville's failure at 08:24 is the 544 of phase1450.1.)
+
+**Kept**: 10 cuts on demo pages, 18 in a buyer's kept taste, 1 watched since; drafts cut off air (about 100 minutes); 147 videos no row names (85 minutes, June to September mostly), which may be somebody's upload (CLAUDE.md §3.8).
+
+**Known**: these films cannot go back to the cut before the one on show. A batch that makes every film again needs its own clearing: a night's run is a day late for it.
+
+**Next steps**: none. 653 minutes are free, about 480 community films.
+
 ## 2026-12-29 10:33 UTC — phase1451.2: OTA — the subtitles to the phone's own width, with commas; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
 
 **Owner**: 「ota」, to phase1451.1.
