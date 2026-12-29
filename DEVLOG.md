@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 01:02 UTC — phase1430: what stopped the cities' films is mended — a clip that would not be bought is not counted, a place with nothing to say does not hold a board, a place just added and a school get their line, and the board says why it stopped
+
+**Objective**: owner 2026-12-28, of the four in phase1428: 「按照你的建议修」.
+
+**Actions**
+- `onlyMadeSeedance` (`lib/cities/film.ts`), read by `script` and `plan` for a script the pipeline wrote: a new Seedance ask is a photo from the start, only a made clip counts toward the three, a fourth plays as its photo. Woodstock's draft, timed again with nothing written: from "4 shots play as Seedance" to no problem, 27 shots, one clip.
+- `cityPageGaps`: a place whose `pois.note` is `''` (asked, nothing worth saying) is a note; one never asked for still holds the page. `film:review live` reads which is which.
+- `city:around`: a place added in the same run is asked for with the rest (it was missed since phase1344); a school with no line gets its grades from `k12_schools` by `gradesLine` ("Public school, grades 3 to 5"), matched by its name and its city; one not on the list is left empty.
+- `whyStopped` (`lib/review/mac.ts`, out of `mac-report`): the board says the page's own gaps, not the last line printed.
+- `/demos/place-sentences-v2`: the thirteen new sentences beside today's blanks. Not written to the database: his look first.
+
+**Decisions**
+- No prompt changed. Asked again as it stands, the prompt wrote all ten that the batch of phase1344 had left empty, twice over: why the batch left them is not known.
+- `same` wordings of `city.film.rules` v2 and `around.notes` v1, not new versions: the render already played such a shot as a photo, and the sentence's ask is the same.
+- Other levels: an area's film is planned by the same `city-plan`, so it has the Seedance rule. A community's plan has its own quota and its page has no such gate: neither was touched.
+- The script's prompt still offers "at most 3" Seedance shots. An ask now changes nothing; taking the words out changes the prompt and wants a trial first.
+
+**Issues**
+- Boards passed at 00:48 UTC, before this was on main: Atlanta, Braselton, Calhoun, Dacula and Marietta are on show with their boards at `live` for the same reason as Kennesaw's; Canton's ended by itself; Conyers' was sent back and is v6 on /review.
+- `rank.test.ts` fails its 400 ms while the Mac renders (load 90) and passes when it does not.
+
+**Next steps**: the reference checkout pulled and `mac-report` started again; the six boards ended; Woodstock planned to a board; the thirteen written on his word. The batch stays stopped.
+
 ## 2026-12-29 00:56 UTC — phase1429: an area film says ten figures at most, never a run of places each with its number (`area.script` v5); a film can be told again over the photographs it has (`--keep-photos`)
 
 **Objective**: the owner on `/demos/area-figures-v1`: the lines' direction and density 「可以」; the card 「如果一句没有三个数字 卡片感觉不用变」 — the card stays as it is drawn, none of the three drawings is built. Layer: LINES (the script's prompt). The two films are told again over the same photographs: no picture changes, no new board.

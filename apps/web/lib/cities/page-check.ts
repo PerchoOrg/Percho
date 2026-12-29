@@ -32,6 +32,8 @@ export interface PlaceForCheck {
   name: string;
   photoUrl?: string | null;
   summary?: string | null;
+  /** Its sentence was asked for and there was nothing worth saying (phase1344). */
+  nothingToSay?: boolean;
 }
 
 /** The Tools a city's links lack. PURE. */
@@ -59,9 +61,14 @@ export function cityPageGaps(page: {
     const places = page.kinds.flatMap((k) => k.places);
     if (places.length === 0) blocking.push('no highlights');
     const noPhoto = places.filter((p) => !p.photoUrl).map((p) => p.name);
-    const noNote = places.filter((p) => !p.summary?.trim()).map((p) => p.name);
+    const silent = places.filter((p) => !p.summary?.trim());
+    const noNote = silent.filter((p) => !p.nothingToSay).map((p) => p.name);
+    const nothing = silent.filter((p) => p.nothingToSay).map((p) => p.name);
     if (noPhoto.length) blocking.push(`highlights without a photo: ${noPhoto.join(', ')}`);
     if (noNote.length) blocking.push(`highlights without a sentence: ${noNote.join(', ')}`);
+    // An empty sentence is an answer (phase1344), told and not held: until
+    // phase1430 it kept Kennesaw's board from ending with its film on show.
+    if (nothing.length) notes.push(`nothing worth saying of: ${nothing.join(', ')}`);
     const thin = page.kinds.filter((k) => k.places.length < THIN_KIND);
     if (thin.length)
       notes.push(`thin kinds: ${thin.map((k) => `${k.label} ${k.places.length}`).join(', ')}`);

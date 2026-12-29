@@ -615,7 +615,7 @@ async function runBoardCommand(
   const { newestOffAirCut, openBoard, ownShotsOf, passBoard, planIsTheBoards, refusedOn, scopeOf } =
     await import('../../apps/web/lib/review/boards.js');
   const { retellingRun } = await import('../../apps/web/lib/poi/tour-steps/city-draft.js');
-  const { askedBoard, boardTourArgs, failedStep, swapNote } = await import(
+  const { askedBoard, boardTourArgs, failedStep, swapNote, whyStopped } = await import(
     '../../apps/web/lib/review/mac.js'
   );
   const finish = (ok: boolean, message: string) => closeCommand(db, cmd.id, ok, message);
@@ -694,22 +694,8 @@ async function runBoardCommand(
     // A step that fails stops the tour with exit 1; a render the worker could
     // not finish is printed `assemble … FAILED`, behind its progress notes,
     // and exits 0 (phase1112).
-    const failed = failedStep(lines);
-    if (run.status === 0 && !failed) return null;
-    // The step that stopped and what it printed after, on one line
-    // (phase1022.11): Loganville's board read only `"error": {` — the first
-    // line of a 402 whose message said Gemini's credit was gone.
-    const lastStep = lines.findLastIndex((l) => /^\w+ … /.test(l));
-    const stepTail =
-      lastStep >= 0 ? lines.slice(lastStep).join(' ').replace(/\s+/g, ' ') : undefined;
-    return (
-      lines.find((l) => l.startsWith('stopped:')) ??
-      failed ??
-      stepTail ??
-      lines.filter((l) => /FAILED|error/i.test(l)).at(-1) ??
-      lines.at(-1) ??
-      (run.error ? run.error.message : `exit ${run.status}`)
-    );
+    if (run.status === 0 && !failedStep(lines)) return null;
+    return whyStopped(lines) ?? (run.error ? run.error.message : `exit ${run.status}`);
   };
   say(`board ${target} for ${slug} (board ${board.id})`);
   const started = new Date().toISOString();

@@ -17,6 +17,7 @@ import {
   type FilmPhoto,
   type FilmShot,
   buildCityFilm,
+  onlyMadeSeedance,
   swapRejectedPhotos,
 } from '@/lib/cities/film';
 import { pipelineWrote } from '@/lib/cities/film-draft';
@@ -202,6 +203,11 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   if (swaps.swapped.length > 0) {
     profile = { film: { ...profile.film, lines: swaps.lines } };
     await storeScript(sb, run, script.from, profile.film);
+  }
+
+  // No new Seedance clip is bought for a script the pipeline wrote (phase1430).
+  if (written) {
+    profile = { film: { ...profile.film, lines: onlyMadeSeedance(profile.film.lines, photos) } };
   }
 
   let film = buildCityFilm({ profile, photos });
