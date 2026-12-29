@@ -40,8 +40,11 @@ export function ReviewsSection({
 	/** The signed-in person's own review, in any status. */
 	myStatus: ReviewStatus | null;
 	onWrite: () => void;
-	/** Opens the upload screen for this place. */
-	onUpload: () => void;
+	/**
+	 * Opens the upload screen for this place. Absent for a metro area: an
+	 * upload is filed under a community or a city, and the button is not drawn.
+	 */
+	onUpload?: (() => void) | undefined;
 }) {
 	return (
 		<View style={styles.block}>
@@ -102,14 +105,19 @@ export function ReviewsSection({
 							: "Live here? Tell buyers what it's like…"}
 				</Text>
 			</Pressable>
-			<Pressable
-				style={({ pressed }) => [styles.upload, pressed && styles.fieldPressed]}
-				accessibilityRole="button"
-				onPress={onUpload}
-			>
-				<CameraGlyph />
-				<Text style={styles.uploadText}>Upload photos or videos</Text>
-			</Pressable>
+			{onUpload && (
+				<Pressable
+					style={({ pressed }) => [
+						styles.upload,
+						pressed && styles.fieldPressed,
+					]}
+					accessibilityRole="button"
+					onPress={onUpload}
+				>
+					<CameraGlyph />
+					<Text style={styles.uploadText}>Upload photos or videos</Text>
+				</Pressable>
+			)}
 		</View>
 	);
 }

@@ -49,6 +49,7 @@ import type { GlanceCell } from "@percho/shared/glance";
 import { abbreviateAddress } from "./abbreviate-address";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
+import { isMetroArea } from "./metro-area";
 import { openingProgress } from "./opening";
 import type { TradeoffAnswer } from "./signals";
 
@@ -106,6 +107,8 @@ export interface PlaceBlockModel {
 	cells: readonly GlanceCell[];
 	/** The page a figure opens, or null — then the figures are text. */
 	explore: { kind: "community" | "city"; slug: string } | null;
+	/** A metro area's card (phase1461): the kind word is "Metro area". */
+	metro?: boolean;
 	/** What the Map button's label names. */
 	mapName: string;
 	/** Geo-unit id for `?focus=`, or null. The FALLBACK target — `mapPoint`
@@ -377,6 +380,23 @@ export function placeBlockModel({
 			// unit says neither: the server names one from the city's own row,
 			// and without it the line is the city alone.
 			const place = card.unit.glance?.place;
+			// A metro area (phase1461) is drawn as a city is, under its own
+			// kind word and over its state. Its figures are text and it has no
+			// Map: both lead to a city's page or a city's mark.
+			if (isMetroArea(card.unit)) {
+				const cells = card.unit.glance?.cells ?? [];
+				return {
+					...EMPTY,
+					activeCardId: card.id,
+					kind: "city-tour",
+					metro: true,
+					lead: place?.lead ?? card.unit.name,
+					rest: place?.rest ?? "",
+					cells,
+					named: { name: card.unit.name, where: card.unit.state, cells },
+					mapName: card.unit.name,
+				};
+			}
 			return {
 				...EMPTY,
 				activeCardId: card.id,

@@ -23,6 +23,10 @@ export function withoutHidden(
 		...pool,
 		// A city's card is its unit under the composer's `area-` id.
 		geoUnits: pool.geoUnits.filter((u) => !hidden.has(`area-${u.id}`)),
+		// A metro area's card is its unit under the same id.
+		...(pool.areas
+			? { areas: pool.areas.filter((u) => !hidden.has(`area-${u.id}`)) }
+			: {}),
 		communities: pool.communities.filter((c) => !hidden.has(c.id)),
 		listings: pool.listings.filter((l) => !hidden.has(l.id)),
 	};

@@ -163,6 +163,7 @@ import { CardCorner } from "../../components/cards/CardCorner";
 import { PriorityRows } from "../../components/you/PriorityRows";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { unitHref, unitInPool } from "../../lib/feed/metro-area";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
@@ -271,12 +272,11 @@ function RecentTile({
 /** The page a RECENT tile opens, if the place has one. */
 function recentHref(
 	entry: RecentEntry,
-	citySlugOf: (unitId: string) => string | undefined,
+	unitHrefOf: (unitId: string) => string | undefined,
 ): string | undefined {
 	if (entry.kind === "community") return `/community/${entry.id}`;
 	if (entry.kind === "listing") return `/listing/${entry.id}`;
-	const slug = entry.geoUnitId ? citySlugOf(entry.geoUnitId) : undefined;
-	return slug ? `/city/${slug}` : undefined;
+	return entry.geoUnitId ? unitHrefOf(entry.geoUnitId) : undefined;
 }
 
 export default function YouTab() {

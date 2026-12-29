@@ -1,6 +1,7 @@
 /**
- * "Something wrong on this page?" — the last line of a community's page and
- * a city's (phase665; owner 2026-12-04: 「要做」). It opens the feedback
+ * "Something wrong on this page?" — the last line of a community's page, a
+ * city's and a metro area's (phase665; owner 2026-12-04: 「要做」; an area's
+ * since phase1470). It opens the feedback
  * screen with the place named, so a wrong price, school or photo reaches us
  * with the page it was on. Anyone may send; no sign-in.
  */
@@ -15,7 +16,8 @@ export function WrongOnPage({
 }: {
 	place:
 		| { communityId: string; name: string }
-		| { cityId: string; name: string };
+		| { cityId: string; name: string }
+		| { areaId: string; name: string };
 }) {
 	return (
 		<Pressable

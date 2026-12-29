@@ -358,6 +358,11 @@ interface CommunityFaceProps {
 	tag?: string;
 	saveKind?: SavedKind;
 	/**
+	 * No page after the film (phase1461): a metro area wears a city's face,
+	 * and that page is read by a city's slug.
+	 */
+	noAround?: boolean;
+	/**
 	 * Lines under the name — a home's specs, then its address and FMLS number
 	 * (`lib/feed/home-film-card.ts`). A community and a city have none.
 	 */
@@ -391,6 +396,7 @@ export function CommunityFace({
 	deckGesture,
 	tag = "COMMUNITY",
 	saveKind = "community",
+	noAround = false,
 	lines,
 	onShare,
 	onWatched,
@@ -866,6 +872,7 @@ export function CommunityFace({
 	const cityFilm = saveKind === "area";
 	const aroundOn =
 		(saveKind === "community" || cityFilm) &&
+		!noAround &&
 		!!card.videoUrl &&
 		!card.spotlightBy;
 	const around = useCommunityAround(

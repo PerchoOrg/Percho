@@ -126,6 +126,32 @@ function SheetList({
 	);
 }
 
+/**
+ * Every line of the two sides under its head, each with its sentence and
+ * where it comes from: what the place's sheet holds, a card of picks once it
+ * is opened, and the foot of a sheet of a metro area's page (phase1465) — the
+ * facts of that tile's topic. A side with no line has no head.
+ */
+export function FactsLists({ facts }: { facts: PlaceFacts }) {
+	const tradeOff = useTradeOff("place");
+	return (
+		<>
+			{facts.good.length > 0 && (
+				<>
+					<Text style={[styles.sheetHead, styles.plusInk]}>Good to know</Text>
+					<SheetList facts={facts.good} side="good" />
+				</>
+			)}
+			{facts.watch.length > 0 && (
+				<>
+					<Text style={[styles.sheetHead, styles.minusInk]}>{tradeOff}</Text>
+					<SheetList facts={facts.watch} side="watch" />
+				</>
+			)}
+		</>
+	);
+}
+
 /** Every fact of one place, with the sentence under it and where it comes from. */
 export function FactsSheet({
 	name,
@@ -138,7 +164,6 @@ export function FactsSheet({
 	onClose: () => void;
 }) {
 	const count = facts.good.length + facts.watch.length;
-	const tradeOff = useTradeOff("place");
 	return (
 		<BottomSheet visible={name !== null} detent="large" onClose={onClose}>
 			{name !== null && (
@@ -147,22 +172,7 @@ export function FactsSheet({
 					<Text style={styles.sheetSub}>
 						{count} facts about the place itself, each with where it comes from.
 					</Text>
-					{facts.good.length > 0 && (
-						<>
-							<Text style={[styles.sheetHead, styles.plusInk]}>
-								Good to know
-							</Text>
-							<SheetList facts={facts.good} side="good" />
-						</>
-					)}
-					{facts.watch.length > 0 && (
-						<>
-							<Text style={[styles.sheetHead, styles.minusInk]}>
-								{tradeOff}
-							</Text>
-							<SheetList facts={facts.watch} side="watch" />
-						</>
-					)}
+					<FactsLists facts={facts} />
 				</ScrollView>
 			)}
 		</BottomSheet>
@@ -231,19 +241,23 @@ export function FactsCard({
  * The block on the place's own page, under its name and above its tiles:
  * two lines a side, and the sheet behind "All N ›". Nothing where research
  * found no fact.
+ *
+ * `title` is from the days a metro area's page printed one block a group of
+ * its Facts (phase1461); it prints one block now, as a city's does.
  */
 export function FactsBlock({
 	name,
 	slug,
 	facts,
-}: { name: string; slug: string; facts: PlaceFacts }) {
+	title = "Facts",
+}: { name: string; slug: string; facts: PlaceFacts; title?: string }) {
 	const [open, setOpen] = useState(false);
 	const count = facts.good.length + facts.watch.length;
 	if (count === 0) return null;
 	return (
 		<View style={[styles.card, styles.block]}>
 			<View style={styles.cardHead}>
-				<Text style={styles.blockTitle}>Facts</Text>
+				<Text style={styles.blockTitle}>{title}</Text>
 				<FactsButton
 					all
 					count={count}
@@ -273,7 +287,6 @@ export function FactsInCard({
 	onOpen,
 }: { facts: PlaceFacts; onOpen: () => void }) {
 	const [open, setOpen] = useState(false);
-	const tradeOff = useTradeOff("place");
 	return (
 		<View style={styles.inCard}>
 			<View style={styles.cardHead}>
@@ -300,22 +313,7 @@ export function FactsInCard({
 			</View>
 			{open ? (
 				<View style={styles.opened}>
-					{facts.good.length > 0 && (
-						<>
-							<Text style={[styles.sheetHead, styles.plusInk]}>
-								Good to know
-							</Text>
-							<SheetList facts={facts.good} side="good" />
-						</>
-					)}
-					{facts.watch.length > 0 && (
-						<>
-							<Text style={[styles.sheetHead, styles.minusInk]}>
-								{tradeOff}
-							</Text>
-							<SheetList facts={facts.watch} side="watch" />
-						</>
-					)}
+					<FactsLists facts={facts} />
 				</View>
 			) : (
 				<FactsHalves facts={facts} limit={2} />

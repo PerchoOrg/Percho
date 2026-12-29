@@ -330,6 +330,10 @@ type OpenName = {
 const FOCUS_POINT_DELTA = {
 	community: { latitudeDelta: 0.025, longitudeDelta: 0.018 },
 	home: { latitudeDelta: 0.02, longitudeDelta: 0.017 },
+	// A metro area's page (phase1470): the whole area, at the span the map
+	// opens on (`METRO_REGION`) — its point is a downtown, not a street to
+	// land on.
+	area: { latitudeDelta: 0.55, longitudeDelta: 0.45 },
 } as const;
 
 /** The deep-link flight's shape (owner, 2026-09-15: "add some effect like
@@ -934,7 +938,11 @@ export default function SearchTab() {
 			longitude: lng,
 			// A film's place is one spot, as a home is.
 			...FOCUS_POINT_DELTA[
-				focusKind === "home" || focusKind === "place" ? "home" : "community"
+				focusKind === "home" || focusKind === "place"
+					? "home"
+					: focusKind === "area"
+						? "area"
+						: "community"
 			],
 		};
 		const t = setTimeout(() => {
