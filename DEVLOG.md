@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 21:42 UTC — phase1468.2: OTA — the Search map's city names and marks; 1.3.0 (44) and 1.2.0 (36)
+
+**Owner**: 「ota」, asked after the offset of the marks was put to him.
+
+**Sent**: phase1468 and phase1468.1 in one, five files, on phase1466.1's tags: 44 → `8f817a67-3c19-4fa4-b181-8b9c8e447bec`, 36 → `5931ed1b-c234-4de7-a2e4-ac42611c6ab9`.
+
+**Next bases: 44 `ota/8f817a67-3c19-4fa4-b181-8b9c8e447bec`, 36 `ota/5931ed1b-c234-4de7-a2e4-ac42611c6ab9`.** An OTA on an older tag takes this off phones.
+
+**Not in it**: metro areas on the map (those builds have no page for one; main has it), phase1469 (on them a city's card opens the city's page, not its film's card).
+
+**Checks**: before each, the fingerprint, tsc, tests (1554, 1547), the newest update live being its base; the bundle has production's server and no local one; after, what production serves each runtime is the update sent. 44's code was driven in a simulator (phase1468.1), 36's was not.
+
+**Learnings**: Metro's cache in the shared `$TMPDIR` can carry a local build's `EXPO_PUBLIC_API_BASE` into another build: give an OTA a `TMPDIR` of its own and look for `localhost:31` in the bundle. In a script with `pipefail`, `strings … | grep -q` fails when it finds: count instead.
+
 ## 2026-12-29 20:40 UTC — phase1464.7: Edmonds's, Shoreline's, Woodinville's and Renton's boards on /review; all six cities are waiting for the owner
 
 **Objective**: the last four of the six cities of phase1464, each to a board.
@@ -60,7 +74,7 @@ rotation, not on the way in.
 
 **Verified**: in a simulator with 44's code and production's server: eight taps in Atlanta's thickest part all brought up what was tapped, 0–1 pt from its point (41 before); both ends and the lower edge of Brookhaven's label; Suwanee's label, card and page; names under the marks at street zoom. The same eight on main's code, where Suwanee's card opens its film's card (phase1469). Typecheck, lint, unreachable, mobile tests (1674). **Not seen on Android, on Send picks' map or on his phone.**
 
-**Not sent**: the OTA waits for the owner's word. It goes to 1.3.0 (44) and 1.2.0 (36), on phase1466.1's tags, without metro areas: those builds have no page for one.
+**Sent since** (phase1468.2): it went to 1.3.0 (44) and 1.2.0 (36), on phase1466.1's tags, without metro areas: those builds have no page for one.
 
 **Left as it was**: the reach of a tap (64 pt), which no longer has an offset to cover. The pin for a place out of a film ("Map" on a card's label) has the same fault: drawn some 76 pt right of its place.
 
