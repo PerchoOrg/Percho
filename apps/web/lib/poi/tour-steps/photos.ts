@@ -545,8 +545,9 @@ export function enhanceTargets(photos: Array<{ id: string; enhanced_status: stri
  * Photos enhanced before the tagger found their map pins or laid-on words, so
  * the enhance job had nothing to take out (phase1012). PURE.
  *
- * The site, school and FMLS fetches queue a photo for enhancement as they
- * insert it; the tagger answers seconds to minutes later. Dacula's Del Mar
+ * Until phase1474 the site, school and FMLS fetches queued a photo for
+ * enhancement as they inserted it; the tagger answers seconds to minutes
+ * later. Dacula's Del Mar
  * Club aerial kept its pin that way (enhanced 18:44:59, pins tagged 18:45:11),
  * as did 30 other photos tagged on 2026-12-12. A finished enhance whose meta
  * says nothing of the pins or words it was owed goes back in the queue; the

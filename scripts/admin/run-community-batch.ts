@@ -79,8 +79,9 @@
  *   own `.env.local` goes stale (Canton lost a run to one, phase956).
  *
  * Options: --parallel N (default 3) for plan → assemble, which the render
- * workers bound; --api-parallel N (default 6) for research → tag, which only
- * waits on Gemini and Places; --logs <dir> (default /tmp/tour-batch); --fresh
+ * workers bound; --api-parallel N (default 6; 24 with --board, a city's 2) for
+ * research → tag, and to the plan with --board, which only waits on Gemini,
+ * Places and Codex; --logs <dir> (default /tmp/tour-batch); --fresh
  * to research a community again (one researched before keeps its research).
  * Each community's full output goes to <logs>/<slug>.log; read it only when
  * its line says FAILED.
@@ -280,7 +281,9 @@ async function main() {
   const replan = argv.includes('--replan');
   if (city || board || render || replan) referenceEnv();
   const parallel = Number(flag(argv, 'parallel') ?? (city ? 2 : 3));
-  const apiParallel = Number(flag(argv, 'api-parallel') ?? (city ? 2 : 6));
+  // A board is ~27 minutes of waiting on others, and the photos of about 57
+  // communities are enlarged in an hour: 24 at once keeps up with that (phase1474).
+  const apiParallel = Number(flag(argv, 'api-parallel') ?? (city ? 2 : board ? 24 : 6));
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
   const valued = new Set([
     flag(argv, 'parallel'),
@@ -558,11 +561,17 @@ async function main() {
   }
   if (board || render) {
     // One stage a call, as a city's: to the plan (the board is next), or the
-    // render of the plan the owner saw.
+    // render of the plan the owner saw. A board opens as its plan lands, not
+    // when the last of the batch has (phase1474).
     const queue = [...slugs];
-    const worker = async () => {
+    const worker = async (_: unknown, i: number) => {
+      // Past the first six, one more board every 20 s: 24 begun together ask
+      // Google for a thousand photos in the same minute, and it refuses past ~500.
+      if (board && i > 5) await new Promise((r) => setTimeout(r, (i - 5) * 20_000));
       for (let slug = queue.shift(); slug; slug = queue.shift()) {
-        finish(slug, await tour(slug, render ? RENDER : TO_PLAN), render ? 'second' : 'first');
+        const code = await tour(slug, render ? RENDER : TO_PLAN);
+        const ok = finish(slug, code, render ? 'second' : 'first');
+        if (ok && board) await openBoards(sb, 'community', [slug]);
       }
     };
     await Promise.all(
@@ -570,7 +579,6 @@ async function main() {
     );
     const ready = slugs.filter((s) => results.get(s)?.ok);
     if (ready.length === 0) return;
-    if (board) await openBoards(sb, 'community', ready);
     console.log(
       board
         ? `\nnext: pnpm film:review board <name> ${ready.join(' ')}`

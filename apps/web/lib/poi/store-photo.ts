@@ -1,9 +1,12 @@
 /**
  * Put one fetched picture into the library: the file under
- * `poi/<poi>/<hash32><ext>`, and its `poi_photos` row — pending, queued for
- * enhancement. Every source that brings its own bytes ends here (a
- * community's site, a school's, a city's, Commons, the FMLS galleries); until
- * phase1025 each wrote these twenty lines itself.
+ * `poi/<poi>/<hash32><ext>`, and its `poi_photos` row — pending, and not yet
+ * queued for enhancement: `tag` queues what its filter keeps, as it does for
+ * Google's photos (phase524). Queued here, 43% of these photos were enlarged
+ * and then refused (phase1474: 10,621 of 24,944 in six days). Every source that
+ * brings its own bytes ends here (a community's site, a school's, a city's,
+ * Commons, the FMLS galleries); until phase1025 each wrote these twenty lines
+ * itself.
  *
  * What differs between sources stays with them: where the bytes come from,
  * what counts as a copy, and what a failure means (a note, a skip, a throw) —
@@ -64,7 +67,6 @@ export async function storePoiPhoto(
       attribution: photo.attribution,
       // Pending, always: a person or the tagger decides what is shown.
       status: 'pending',
-      enhanced_status: 'queued',
     })
     .select('id')
     .single();

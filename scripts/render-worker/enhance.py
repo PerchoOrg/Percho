@@ -25,9 +25,12 @@ CLI (also how the worker calls it):
 from __future__ import annotations
 
 import argparse
+import fcntl
 import functools
 import json
 import os
+import shutil
+import sys
 from pathlib import Path
 
 import cv2
@@ -87,6 +90,50 @@ PRESETS = {
 }
 
 
+# CoreML's own copy of the net, compiled, kept between runs (phase1474). Without
+# a place to keep it onnxruntime writes a new 64 MB model into the temp folder
+# and compiles it for every process — and the worker starts one a photo, about
+# 2,000 an hour. On 2026-12-29 that filled the disk: eighteen photos failed with
+# "Saving the CoreML model failed", and films were left waiting for them.
+COREML_CACHE = Path.home() / ".cache/percho-coreml"
+
+
+def coreml_cache_dir(ort_version: str) -> Path:
+    """Where this model's compiled copy is kept. onnxruntime knows a cached model
+    by its path alone, so another file or another onnxruntime gets its own."""
+    st = ESRGAN_ONNX.stat()
+    return COREML_CACHE / f"{ESRGAN_ONNX.stem}-{st.st_size}-{int(st.st_mtime)}-ort{ort_version}"
+
+
+def with_kept_model(cache: Path, make):
+    """`make(cache)`, where the first process to come compiles the model into
+    `cache` and every later one opens what is there.
+
+    Six workers start at once: one that opened a copy another was still writing
+    would fail, so the first compile holds a lock and marks the folder `ready`
+    when it is whole. A folder without that mark is a compile that died, and is
+    made again. If the kept copy cannot be used at all (a full disk, a folder
+    half cleaned away), the model is compiled for this run alone, as before."""
+    ready = cache / "ready"
+    try:
+        if ready.exists():
+            return make(cache)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        with open(cache.parent / f"{cache.name}.lock", "w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if not ready.exists():
+                shutil.rmtree(cache, ignore_errors=True)
+                cache.mkdir()
+                made = make(cache)
+                ready.touch()
+                return made
+        return make(cache)
+    except Exception as exc:  # noqa: BLE001 — the photo matters more than the copy
+        print(f"[enhance] kept CoreML model not used: {exc}", file=sys.stderr)
+        ready.unlink(missing_ok=True)
+        return make(None)
+
+
 @functools.lru_cache(maxsize=1)
 def _esrgan_session():
     """Real-ESRGAN x2 onnxruntime session, or None if unavailable.
@@ -106,7 +153,17 @@ def _esrgan_session():
     available = ort.get_available_providers()
     providers = [p for p in ("CoreMLExecutionProvider", "CUDAExecutionProvider",
                              "CPUExecutionProvider") if p in available]
-    return ort.InferenceSession(str(ESRGAN_ONNX), opts, providers=providers)
+
+    def session(cache: Path | None):
+        return ort.InferenceSession(str(ESRGAN_ONNX), opts, providers=[
+            (p, {"ModelCacheDirectory": str(cache)})
+            if cache and p == "CoreMLExecutionProvider" else p
+            for p in providers
+        ])
+
+    if "CoreMLExecutionProvider" not in providers:
+        return session(None)
+    return with_kept_model(coreml_cache_dir(ort.__version__), session)
 
 
 def _esrgan_tile(sess, tile: np.ndarray) -> np.ndarray:

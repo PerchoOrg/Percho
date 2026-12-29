@@ -256,7 +256,7 @@ async function loadSource(s: QueueSource) {
 }
 
 /** Boards the Mac makes at once: `BOARD_PARALLEL` in `scripts/admin/mac-report.ts`. */
-const FILMS_AT_ONCE = 5;
+const FILMS_AT_ONCE = 8;
 
 /**
  * The films themselves: boards passed on /review, waiting for the Mac to make
@@ -307,7 +307,7 @@ async function loadFilms(): Promise<Omit<QueueSnapshot, 'error'>> {
   return {
     id: 'films',
     label: 'Films to make',
-    hint: 'Boards passed on Review. The Mac makes five at a time and puts each on show when it is done. A board you sent back goes first.',
+    hint: 'Boards passed on Review. The Mac makes eight at a time and puts each on show when it is done. A board you sent back goes first.',
     worker: 'mac-report',
     waiting: waiting.count,
     active: active.count,
