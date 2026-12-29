@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-29
+- App: on the Search map, a metro area's name shows while the map is zoomed out. Tapping it brings up the area's card at the bottom, and tapping that opens its tour. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again.
 - App: metro areas. Greater Atlanta and Greater Seattle each have a card in the feed and a page of their own, and a link that can be shared. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again; the card comes within the first dozen cards the first time, and near the top after that.
 
 ## v1.18 — Message an agent without leaving the app

@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 22:12 UTC — phase1473: OTA — metro areas' names on the Search map; 1.3.0 (44) and 1.2.0 (36), narrow
+
+**Owner**: told the map's metro areas were not in the phones' update (phase1472), 「做这个」.
+
+**Sent**: the part of phase1468 the bases were sent without, now that they hold the area's card and page — three files on phase1472's tags: `search.tsx` (while the map shows counts, each area on show is a name under the count nearest its middle, with its card on the rail: "Metro area · GA", its four figures), `MapRail.tsx` (the rail's kind word "Metro area"), `list-cards.ts` (a list reads `pool.areas` too). The code is main's, put on the bases by hand. 44 → `baa2ade4-25dc-4b76-bfaa-2745e6441bca`, 36 → `cf4fae24-fd48-42df-92f5-676f8a8f92d7`.
+
+**Next bases: 44 `ota/baa2ade4-25dc-4b76-bfaa-2745e6441bca`, 36 `ota/cf4fae24-fd48-42df-92f5-676f8a8f92d7`.** An OTA on an older tag takes this off phones. Script and patch: `~/.config/percho/session-notes/area-card-2026-12-28/ota2/`.
+
+**Checks**: rehearsed on both first. Before each: the patch seen applied, the area's card and page and every earlier update not lost, no drawer, the fingerprint, tsc, tests (1615, 1608), the newest update live being its base, the bundle holding production's server only; after, what production lists for each runtime is the update sent; each tag differs from its base by the three files. 44's code was driven in a simulator against production before publishing: the Search map shows GREATER ATLANTA with its card on the rail, and the card opens the area's film card (Back, Explore, Share). 36's was not. **Not seen on his phone.**
+
 ## 2026-12-29 21:57 UTC — phase1472: Greater Atlanta and Greater Seattle on show, and on phones — OTA to 1.3.0 (44) and 1.2.0 (36), narrow
 
 **Owner**: on `/demos/area-page-v3` 「可以 线上线」 (先上线), then 「ota」.
