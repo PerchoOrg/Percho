@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 11:11 UTC — phase1459: a full subtitle line comes before a whole name
+
+**Objective**: the owner, the update of phase1451.2 on his phone, with Mirror Lake Villa Rica's first line, "You can walk to Publix from": 「第一句还是很多这种一半的」.
+
+**Found**: not the old lines — the new ones. `fillLines`' weights kept a name on one line (0.3) and a cue's own words together (0.04), so "Mirror Lake Villa Rica" went down whole and left the line 65% full. At his phone's 307 pt a quarter of the lines that go on (24.8%), and of the opening ones (24.3%), were under three quarters. I had measured the average (83%) and not the short ones.
+
+**Actions**: `packages/shared/src/subtitle-lines.ts`: name 0.3 → 0.04, a figure first 0.25 → 0.03, a small word last 0.12 → 0.02, a short remainder 0.12 → 0.04, a cue's own words 0: they only choose between lines about as full. The phone lets a sentence's last line run over by 5% and draws it at 14.3 pt, sooner than leave a word over (`lastMax`).
+
+**Measured** (688 films, English, 307 pt): under three quarters 24.8% → 2.4%, opening lines 24.3% → 2.5%, 22,527 → 21,758 lines; at 269 pt 24.5% → 3.8%; Chinese at 307 23.2% → 2.2%. What it costs: a name broken over two lines about one line in twelve (was 2.7%), and a last line under a fifth of the width 216 → 674.
+
+**Also changes**: the client's picks page and the Spotlight player in the app, which fill their lines with the same function: fuller there too, without the 5%.
+
+**Checks**: `pnpm check` green.
+
+**Next steps**: 「ota」, on phase1451.2's tags; rehearsed.
+
 ## 2026-12-29 10:57 UTC — phase1458: a city film at the whole screen no longer loses its figures at the side
 
 **Owner**, on Bothell's page at the whole screen: 「explore全屏的时候会截掉文字」 — "32,421 Jobs in Bothell" without its first digit.

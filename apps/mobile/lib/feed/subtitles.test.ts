@@ -62,6 +62,26 @@ describe("laidSubtitles", () => {
 		}
 	});
 
+	it("fills a line sooner than keep a name whole", () => {
+		// His capture of 2026-12-29: "You can walk to Publix from", a third empty.
+		const publix = parseSubtitles([
+			{ from: 0, to: 0.02, text: "You can walk to Publix", starts: true },
+			{ from: 0.02, to: 0.05, text: "from Mirror Lake Villa Rica" },
+		]);
+		expect(laidSubtitles(publix, publix, 307 / 15).map((l) => l.text)).toEqual([
+			"You can walk to Publix from Mirror",
+			"Lake Villa Rica",
+		]);
+	});
+
+	it("draws a sentence a little smaller sooner than leave its last word over", () => {
+		const text = "Older homes surround Main Street";
+		const one = parseSubtitles([{ from: 0, to: 0.1, text, starts: true }]);
+		const wide = subtitleEm(text);
+		expect(laidSubtitles(one, one, wide / 1.04)).toHaveLength(1);
+		expect(laidSubtitles(one, one, wide / 1.08)).toHaveLength(2);
+	});
+
 	it("shows the script's commas inside a line and not at its end", () => {
 		const list = parseSubtitles([
 			{
