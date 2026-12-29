@@ -138,6 +138,13 @@ export const TRACKS = {
         since: '2026-12-27T07:30',
         en: 'What a buyer could do there, starting with a verb; written from everything on file about the place and read by a second call; no sentence where nothing is known. Not a school’s: its sentence never says whose school it is.',
         zh: '写买家在那里能做什么，动词开头；依据库里关于这个地方的所有记录来写，再由第二次调用核对；什么都不知道的就不写。学校不写，也不说归谁上。',
+        same: [
+          {
+            since: '2026-12-29T00:55',
+            en: 'A place added while a city goes on show is asked for with the rest, and a school nothing is said of gets its grades from the state’s list. The ask did not change.',
+            zh: '城市上线时新加的地方，跟其他地方一起写；没有介绍的学校，按州名单写上年级。问法没有变。',
+          },
+        ],
       },
     ],
   },
@@ -551,6 +558,13 @@ export const TRACKS = {
         since: '2026-12-28T23:15',
         en: 'The film opens on the photograph its views choose — a centre, a crowd or a street, outside, by day, unbent — not on the widest frame a word called aerial; a city with none fit to open on is named in the film’s notes. A place’s photographs are offered outside before a room, light before dark. A Homes or Commute line that still holds one picture long takes more from its section’s own — other neighbourhoods’ houses, a road, a station or the city seen wide — and with none of those the town’s centre from outside: a tax or a bus has no place of its own to show.',
         zh: '开场用「读图补充」选出来的那张：镇中心、人群或街，室外、白天、不变形；不再按描述里有没有 aerial 这个词取最宽的一张。库里没有够格开场照片的城市，会在片子的备注里点名。每个地方给写稿的照片，室外排在室内前面，亮的排在暗的前面。住房或通勤的句子如果一张图还是停得太久，就从本段自己的图里再取：别的小区的房子、道路、车站、城市全景；都没有就用镇中心的外景。税、巴士这类事没有自己的地方可拍。',
+        same: [
+          {
+            since: '2026-12-29T00:55',
+            en: 'A shot the writer asks a new Seedance clip for is planned as a photo: the render never bought one. Only clips already made count toward the three; a fourth plays as its photo and the film is not refused.',
+            zh: '写稿时要新做的 Seedance，编排时就当普通照片，渲染本来就不会去买。只有已经做好的 clip 才算进「最多三个」；第四个改用照片，不再拒绝出片。',
+          },
+        ],
       },
     ],
   },

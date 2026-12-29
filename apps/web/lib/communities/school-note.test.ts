@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { schoolNote } from './school-note';
+import { gradesLine, schoolNote } from './school-note';
 
 /** Lines that were on show on 2026-12-24, and what each says now. */
 const SAID: [was: string, now: string][] = [
@@ -64,5 +64,20 @@ describe('schoolNote', () => {
 
   it('says the same thing twice over', () => {
     for (const [, now] of SAID) expect(schoolNote(now)).toBe(now);
+  });
+});
+
+describe('gradesLine', () => {
+  it('says the grades of a public school the list holds', () => {
+    expect(gradesLine('3-5')).toBe('Public school, grades 3 to 5');
+    expect(gradesLine('PK-2')).toBe('Public school, pre-K to grade 2');
+    expect(gradesLine('PK-K')).toBe('Public school, pre-K to kindergarten');
+    expect(gradesLine('K-8', true)).toBe('Public charter school, kindergarten to grade 8');
+  });
+
+  it('is left as it is by schoolNote, and is nothing for a range it cannot read', () => {
+    expect(schoolNote('Public school, grades 3 to 5')).toBe('Public school, grades 3 to 5');
+    expect(gradesLine(null)).toBeNull();
+    expect(gradesLine('UG')).toBeNull();
   });
 });

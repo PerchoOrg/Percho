@@ -36,6 +36,17 @@ describe('cityPageGaps', () => {
     expect(gaps.blocking).toEqual(['highlights without a sentence: Windsor Stables']);
   });
 
+  it('tells a place asked for with nothing to say, without holding the page', () => {
+    const silent = { ...place('Kennesaw Marketplace', { summary: '' }), nothingToSay: true };
+    const gaps = cityPageGaps({
+      links: allTools,
+      hasLimits: true,
+      kinds: [{ label: 'Shopping', places: [place('a'), place('b'), place('c'), silent] }],
+    });
+    expect(gaps.blocking).toEqual([]);
+    expect(gaps.notes).toEqual(['nothing worth saying of: Kennesaw Marketplace']);
+  });
+
   it('tells a thin kind without holding the page', () => {
     const six = ['a', 'b', 'c', 'd', 'e', 'f'].map((n) => place(n));
     const gaps = cityPageGaps({

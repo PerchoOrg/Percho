@@ -41,6 +41,22 @@ const OF_HOMES =
 
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/**
+ * A school's line from the state's list, where research said nothing of it
+ * (phase1430): "Public school, grades 3 to 5". Null for a range it cannot read. PURE.
+ */
+export function gradesLine(range: string | null, charter = false): string | null {
+  const m = /^(PK|KG?|\d{1,2})\s*-\s*(KG?|\d{1,2})$/i.exec(range?.trim() ?? '');
+  if (!m?.[1] || !m[2]) return null;
+  const said = (g: string) =>
+    /^pk$/i.test(g) ? 'pre-K' : /^k/i.test(g) ? 'kindergarten' : String(Number(g));
+  const [from, to] = [said(m[1]), said(m[2])];
+  const school = charter ? 'Public charter school' : 'Public school';
+  return /^\d+$/.test(from)
+    ? `${school}, grades ${from} to ${to}`
+    : `${school}, ${from} to ${/^\d+$/.test(to) ? `grade ${to}` : to}`;
+}
+
 export function schoolNote(note: string): string {
   if (!CLAIMS.test(note)) return note;
   let s = note.trim();

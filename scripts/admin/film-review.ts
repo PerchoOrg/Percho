@@ -757,10 +757,19 @@ async function cityToolsGaps(slug: string): Promise<string[]> {
 async function cityPageAfterFilm(slug: string) {
   const page = await fetchCityAround(slug);
   const { data: city } = await sb.from('cities').select('boundary').eq('slug', slug).single();
+  const kinds = page?.kinds ?? [];
+  const silent = kinds.flatMap((k) => k.places.flatMap((p) => (p.summary ? [] : [p.id])));
+  // The page leaves out an empty note as it does one never asked for; only the row tells them apart.
+  const { data: asked, error } = await sb.from('pois').select('id').in('id', silent).eq('note', '');
+  if (error) throw new Error(`${slug}: notes read failed: ${error.message}`);
+  const nothing = new Set((asked ?? []).map((p) => p.id as string));
   return cityPageGaps({
     links: page?.links ?? [],
     hasLimits: !!city?.boundary,
-    kinds: page?.kinds ?? [],
+    kinds: kinds.map((k) => ({
+      ...k,
+      places: k.places.map((p) => ({ ...p, nothingToSay: nothing.has(p.id) })),
+    })),
   });
 }
 

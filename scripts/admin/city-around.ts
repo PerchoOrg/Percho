@@ -43,6 +43,7 @@ import { askWords } from '../../apps/web/lib/ai/words.js';
 import { type KnownPlace, parseKnownPlaces } from '../../apps/web/lib/cities/known.js';
 import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
 import { aroundKind, fetchCityAround } from '../../apps/web/lib/communities/around.js';
+import { gradesLine } from '../../apps/web/lib/communities/school-note.js';
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
 import { bucketFromPlace } from '../../apps/web/lib/poi/community-tour.js';
 import { CITY_SCOPE } from '../../apps/web/lib/poi/entity-scope.js';
@@ -53,6 +54,7 @@ import { fetchPhotosForPoi } from '../../apps/web/lib/poi/poi-actions-core.js';
 import { isReligiousPlace } from '../../apps/web/lib/poi/religious-content.js';
 import { nameKey } from '../../apps/web/lib/poi/stored-places.js';
 import { tagPoiPhoto } from '../../apps/web/lib/poi/vision-tagger.js';
+import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -213,6 +215,8 @@ async function main() {
   // just linked; any other is looked up once, by name, inside the limits.
   const known = dry || notesOnly ? [] : await knownPlaces(sb, city, fill ? slug : null);
   const gained: string[] = [];
+  /** Not in `near`, which was read before they were added: their sentences are owed too. */
+  const fresh: Near[] = [];
   /** What research said of each: what its sentence is written from. */
   const says = new Map<string, string>();
   for (const k of known) {
@@ -273,10 +277,11 @@ async function main() {
           },
           { onConflict: 'google_place_id' },
         )
-        .select('id')
+        .select('id, note')
         .single();
       if (pErr || !poi) continue;
       poiId = poi.id as string;
+      fresh.push({ id: poiId, raw_place: place, note: poi.note });
     }
     if (!place) continue;
     if (!linked.has(poiId)) {
@@ -342,26 +347,29 @@ async function main() {
 
   // One sentence for every place the page may list that has none: the linked
   // ones inside the limits, and the film's own wherever they are.
-  const byId = new Map(near.map((r) => [r.id, r]));
+  const byId = new Map([...fresh, ...near].map((r) => [r.id, r]));
   const farFilm = [...inFilm].filter((id) => !byId.has(id));
   if (farFilm.length > 0) {
     const { data: rows } = await sb.from('pois').select('id, raw_place, note').in('id', farFilm);
     for (const r of (rows ?? []) as Row[]) byId.set(r.id, r);
   }
-  const wanting = [...new Set([...inside.map((r) => r.id), ...inFilm])]
+  const unsaid = [...new Set([...inside, ...fresh].map((r) => r.id).concat([...inFilm]))]
     .map((id) => byId.get(id))
     .filter(
       (r): r is Row =>
         !!r?.raw_place &&
         r.note === null &&
-        aroundKind(
-          r.raw_place.primaryType ?? null,
-          r.raw_place.types ?? [],
-          bucketFromPlace(r.raw_place),
-          r.raw_place.displayName?.text ?? '',
-        ) !== 'schools' &&
         (inFilm.has(r.id) || linked.get(r.id) === 'candidate' || linked.get(r.id) === 'approved'),
     );
+  const isSchool = (p: PlaceResult) =>
+    aroundKind(
+      p.primaryType ?? null,
+      p.types ?? [],
+      bucketFromPlace(p),
+      p.displayName?.text ?? '',
+    ) === 'schools';
+  const wanting = unsaid.filter((r) => !isSchool(r.raw_place as PlaceResult));
+  const schools = unsaid.filter((r) => isSchool(r.raw_place as PlaceResult));
   let written = 0;
   if (!dry && wanting.length > 0) {
     const { lines, refused } = await writePlaceLines(
@@ -379,8 +387,43 @@ async function main() {
       if (!uErr) written += 1;
     }
   }
+  // A school is not a place to do something (phase1344): its line is its
+  // grades, from the state's list (phase1430). One not on it — a private
+  // school — is left empty, asked and nothing to say.
+  if (!dry && schools.length > 0) {
+    const listed = await readAllPages<{
+      name: string;
+      city: string | null;
+      grade_range: string | null;
+      school_type: string | null;
+    }>((from, to) =>
+      sb
+        .from('k12_schools')
+        .select('name, city, grade_range, school_type')
+        .eq('state', city.state ?? 'GA')
+        .order('id')
+        .range(from, to),
+    );
+    for (const r of schools) {
+      const p = r.raw_place as PlaceResult;
+      const same = listed.filter(
+        (s) =>
+          s.name.toLowerCase() === (p.displayName?.text ?? '').toLowerCase() &&
+          !!s.city &&
+          (p.formattedAddress ?? '').includes(`, ${s.city}, `),
+      );
+      const only = same.length === 1 ? same[0] : undefined;
+      const note = only ? gradesLine(only.grade_range, only.school_type === 'charter') : null;
+      const { error: uErr } = await sb
+        .from('pois')
+        .update({ note: note ?? '' })
+        .eq('id', r.id)
+        .is('note', null);
+      if (!uErr && note) written += 1;
+    }
+  }
   console.log(
-    `notes … ${wanting.length} place(s) without one, ${dry ? 'none written (dry)' : `${written} written`}`,
+    `notes … ${unsaid.length} place(s) without one, ${dry ? 'none written (dry)' : `${written} written`}`,
   );
 }
 

@@ -227,6 +227,32 @@ export function swapRejectedPhotos(
   return { lines: out, swapped };
 }
 
+/**
+ * The script's shots with Seedance only where a clip is already made, three at
+ * most: a new one is not bought (owner 2026-12-19: 「不用新的seedance」), so an
+ * ask for one plays as a photo from the start. Counted as asked, Woodstock's
+ * plan was refused for three clips its render would never have made
+ * (phase1430). A made clip past the third plays as its photo too. PURE.
+ */
+export function onlyMadeSeedance<
+  L extends { shots?: ReadonlyArray<{ photo?: string; seedance?: boolean }> },
+>(lines: readonly L[], photos: readonly Pick<FilmPhoto, 'id' | 'seedanceReady'>[]): L[] {
+  let clips = 0;
+  return lines.map((line) => ({
+    ...line,
+    shots: line.shots?.map((s) => {
+      if (s.seedance === false) return s;
+      const made =
+        !!s.photo && photos.some((p) => p.seedanceReady && p.id.startsWith(s.photo ?? ''));
+      if (made && clips < MAX_SEEDANCE_SHOTS) {
+        clips += 1;
+        return s;
+      }
+      return made || s.seedance ? { ...s, seedance: false } : s;
+    }),
+  }));
+}
+
 export function buildCityFilm(input: {
   /** Only its script is read: a draft's film stands for a whole profile here. */
   profile: Pick<CityProfile, 'film'>;

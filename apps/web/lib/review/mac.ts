@@ -139,6 +139,27 @@ export function failedStep(lines: readonly string[]): string | undefined {
 }
 
 /**
+ * Why a board's command stopped, for the board: from everything it printed,
+ * trimmed, its errors last. PURE.
+ */
+export function whyStopped(lines: readonly string[]): string | undefined {
+  // The step that stopped and what it printed after, on one line
+  // (phase1022.11): Loganville's board read only `"error": {` — the first
+  // line of a 402 whose message said Gemini's credit was gone.
+  const lastStep = lines.findLastIndex((l) => /^\w+ … /.test(l));
+  return (
+    lines.find((l) => l.startsWith('stopped:')) ??
+    failedStep(lines) ??
+    // `film:review live` says in words that a page is not whole; without this
+    // Kennesaw's board showed the last line printed, a warning (phase1430).
+    lines.find((l) => /: (?:NOT put on show|page after the film NOT whole) — /.test(l)) ??
+    (lastStep >= 0 ? lines.slice(lastStep).join(' ').replace(/\s+/g, ' ') : undefined) ??
+    lines.filter((l) => /FAILED|error/i.test(l)).at(-1) ??
+    lines.at(-1)
+  );
+}
+
+/**
  * What a re-planned board says of the shots that left it with no mark of its
  * reviewer's (phase1280): their photo was refused on another film. The board's
  * own note is kept where nobody marked it. Null for a plain send-back. PURE.

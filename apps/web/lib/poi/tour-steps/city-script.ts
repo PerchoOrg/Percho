@@ -42,7 +42,13 @@ import { resolve } from 'node:path';
 import { askJson, askLong } from '@/lib/cities/ask';
 import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
 import { cityFilmFacts } from '@/lib/cities/facts';
-import { type CityFilm, type FilmPhoto, buildCityFilm, lineSeconds } from '@/lib/cities/film';
+import {
+  type CityFilm,
+  type FilmPhoto,
+  buildCityFilm,
+  lineSeconds,
+  onlyMadeSeedance,
+} from '@/lib/cities/film';
 import { filmScriptSchema } from '@/lib/cities/film-draft';
 import { type CityHighlight, KIND_CHAPTER, highlightsOf } from '@/lib/cities/highlights';
 import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
@@ -2270,6 +2276,8 @@ export async function runCityScript(
     // film (phase1022): the draft is not sent back. So does one whose long
     // Life leaves another section under its share, which `plan` refuses (phase1300).
     const dropped: string[] = [];
+    // Timed as `plan` will time it: no new Seedance clip (phase1430).
+    lines = onlyMadeSeedance(lines, filmPhotos);
     while (!direction) {
       const trial = cityProfileSchema.safeParse({
         ...fundamentals.data,

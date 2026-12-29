@@ -4,6 +4,7 @@ import {
   type FilmPhoto,
   buildCityFilm,
   lineSeconds,
+  onlyMadeSeedance,
   speechSeconds,
   spokenWords,
   swapRejectedPhotos,
@@ -445,5 +446,39 @@ describe('swapRejectedPhotos', () => {
     expect(swapped[0]).toContain('left out');
     const film = buildCityFilm({ profile: profileOf(lines), photos: school });
     expect(film.problems).toEqual([]);
+  });
+});
+
+describe('onlyMadeSeedance', () => {
+  const asks = (...shots: { photo: string; seedance?: boolean }[]) => [{ shots }];
+
+  it("plays Woodstock's three new asks as photos and keeps its one made clip", () => {
+    const [line] = onlyMadeSeedance(
+      asks(
+        { photo: 'aaaaaaaa', seedance: true },
+        { photo: 'bbbbbbbb', seedance: true },
+        { photo: 'dddddddd' },
+        { photo: 'eeeeeeee', seedance: true },
+      ),
+      photos,
+    );
+    expect(line?.shots.map((s) => s.seedance)).toEqual([false, false, undefined, false]);
+  });
+
+  it('keeps three made clips and plays the fourth as its photo; one told not to play is not counted', () => {
+    const made = ['11111111', '22222222', '33333333', '44444444', '55555555'].map((id) =>
+      photo(id, { seedanceReady: true }),
+    );
+    const [line] = onlyMadeSeedance(
+      asks({ photo: '11111111', seedance: false }, ...made.slice(1).map((p) => ({ photo: p.id }))),
+      made,
+    );
+    expect(line?.shots.map((s) => s.seedance)).toEqual([
+      false,
+      undefined,
+      undefined,
+      undefined,
+      false,
+    ]);
   });
 });

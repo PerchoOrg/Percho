@@ -1,7 +1,7 @@
 import { OFF_AIR_AT } from '@/lib/poi/tour-steps/assemble';
 import { describe, expect, it } from 'vitest';
 import { newestOffAirCut, planIsTheBoards } from './boards';
-import { boardTourArgs, failedStep } from './mac';
+import { boardTourArgs, failedStep, whyStopped } from './mac';
 
 describe('failedStep', () => {
   it('finds a failure printed behind the progress notes (Hoschton, 2026-12-21)', () => {
@@ -141,5 +141,32 @@ describe('planIsTheBoards (phase1308)', () => {
     expect(await planIsTheBoards(withPlan(['a', 'x', 'c']), board)).toBe(false);
     expect(await planIsTheBoards(withPlan(['b', 'a', 'c']), board)).toBe(false);
     expect(await planIsTheBoards(withPlan(['a', 'b']), board)).toBe(false);
+  });
+});
+
+describe('whyStopped', () => {
+  it("says what Kennesaw's page lacks, not the warning printed last", () => {
+    const why =
+      'kennesaw-ga: page after the film NOT whole — highlights without a sentence: Publix';
+    expect(
+      whyStopped([
+        'kennesaw-ga: on show — 12a94cd6',
+        'kennesaw-ga: notes … 0 place(s) without one, 0 written',
+        why,
+        '[around] communities near the places not read Invariant: incrementalCache missing',
+      ]),
+    ).toBe(why);
+  });
+
+  it('puts a stopped step and what it printed after on one line', () => {
+    expect(whyStopped(['script … ', '"error": {', '"message": "credit is gone"'])).toBe(
+      'script … "error": { "message": "credit is gone"',
+    );
+  });
+
+  it('falls to the last error, then to the last line', () => {
+    expect(whyStopped(['Error: no film', 'at main'])).toBe('Error: no film');
+    expect(whyStopped(['one', 'two'])).toBe('two');
+    expect(whyStopped([])).toBeUndefined();
   });
 });
