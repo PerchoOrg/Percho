@@ -203,7 +203,8 @@ export interface SoldFacts {
 }
 
 export interface BuildInputs {
-  communities: readonly BuildCommunity[];
+  /** Everyone the ranks are against: every community with words or a size. */
+  communities: readonly Pick<BuildCommunity, 'city' | 'residents_count' | 'attributes'>[];
   schools: readonly BuildSchool[];
   zhvi: ZhviExtract;
   /** Keyed by lower-case county name. */

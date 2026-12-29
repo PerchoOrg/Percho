@@ -187,18 +187,30 @@ async function main() {
   }
   const sb = createClient(url, serviceKey);
 
-  // Ranks are against everyone, so everyone is read even to build one profile.
-  const [rows, schoolRows, costs, schoolPois] = await Promise.all([
-    pageAll<Row>((from, to) =>
-      sb
+  // Ranks are against everyone, but of everyone they take only the words and the
+  // size. One page used to read all 23,000 rows whole, stored pages included; with
+  // eight films finishing together that stopped the database on 2026-12-29 (phase1476).
+  const [rows, ranked, schoolRows, costs, schoolPois] = await Promise.all([
+    pageAll<Row>((from, to) => {
+      const read = sb
         .from('communities')
         .select(
           'id, slug, name, builder, city, county, lat, lng, residents_count, attributes, nextdoor_url, website, profile',
         )
-        .eq('status', 'active')
-        .order('id')
-        .range(from, to),
-    ),
+        .eq('status', 'active');
+      return (ALL ? read : read.in('slug', SLUGS)).order('id').range(from, to);
+    }),
+    ALL
+      ? null
+      : pageAll<Pick<Row, 'city' | 'residents_count' | 'attributes'>>((from, to) =>
+          sb
+            .from('communities')
+            .select('city, residents_count, attributes')
+            .eq('status', 'active')
+            .or('residents_count.not.is.null,attributes.not.is.null')
+            .order('id')
+            .range(from, to),
+        ),
     pageAll<{
       name: string;
       level: string | null;
@@ -367,7 +379,7 @@ async function main() {
     ),
   );
   // The pages this run is for — what is read a community at a time is read for these.
-  const wanted = ALL ? rows : rows.filter((c) => SLUGS.includes(c.slug));
+  const wanted = rows;
 
   // What was found about the place itself (phase1210): every fact is kept in
   // `community_facts`, and a page prints of the newest answer what is in plain
@@ -477,7 +489,7 @@ async function main() {
   }
 
   const ctx = buildContext({
-    communities,
+    communities: ranked ?? communities,
     schools,
     zhvi,
     costs,
@@ -494,10 +506,10 @@ async function main() {
     asOf: new Date().toISOString().slice(0, 10),
   });
   console.log(
-    `${communities.length} communities, ${schools.length} scored schools, ${zhvi.cities.length} cities (Zillow ${zhvi.asOf}), ${costs.size} counties`,
+    `${(ranked ?? communities).length} communities, ${schools.length} scored schools, ${zhvi.cities.length} cities (Zillow ${zhvi.asOf}), ${costs.size} counties`,
   );
 
-  const targets = ALL ? communities : communities.filter((c) => SLUGS.includes(c.slug));
+  const targets = communities;
   const missing = ALL ? [] : SLUGS.filter((s) => !targets.some((c) => c.slug === s));
   if (missing.length > 0)
     throw new Error(`No active community with slug "${missing.join('", "')}"`);

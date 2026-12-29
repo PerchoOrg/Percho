@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 23:49 UTC — phase1476: one community's page no longer reads every community; what stopped the database at 23:13
+
+**Objective**: find why production's database stopped answering 23:13:40–23:33 UTC on 2026-12-29 (owner: 「你先查查到底哪里出了问题」) and take the cause away.
+**Found**: the minute check read 111 ms at 23:12:00 and nothing at 23:13:00; every write stopped within the same two seconds (23:13:38–40). The load by files a minute was ordinary (248 busier minutes that day). What was not: `community:profile <slug>`, run by the `explore` step as each film finishes, read all 23,495 active communities whole, stored pages included — 23–24 reads of 0.5 s, some 200 MB of pages touched each. phase1474 had taken films at once from five to eight on the Mac at 23:07:20; the first round finished together, six pages were built 23:12:37–23:13:39, the last write one second before the stop. The owner's dashboard shows memory at 83 % on Small (2 GB). After the restart the same read was over half of all the database's working time, and memory went from 52 % to 81 % with 280–544 MB of swap in the minutes the renders came back.
+**Proven and not**: the timing and the cost are measured. That memory ran out at 23:13:40 is inferred: the restart cleared the database's own statistics and its log cannot be read from here.
+**Actions**: `scripts/admin/upsert-community-profile.ts` reads whole rows only for the communities it builds; of everyone it takes the three columns the ranks use, from the 8,393 that have words or a size. `--all` reads as before.
+**Verified**: ten communities built dry by the old and the new code: every page the same to the letter. What is read of `communities` for one page: about 129 MB → 1.3 MB; the ten pages in 13.4 s → 4.4 s. (A first comparison was empty: zsh passed the names as one word and the script stopped before building any.)
+**Learnings**: a step's whole-table read is paid once a film, and films finish together: raising how many run at once multiplies it.
+**Next steps**: Supabase Small → Medium is the owner's click (it restarts the database). `community_home_facts` and `community_page_data` are still read whole for each page; cheap beside this one.
+
 ## 2026-12-29 22:48 UTC — phase1474: batches made faster — 24 boards at once, photos judged before they are enlarged, eight films at a time, one CoreML model kept; on a branch, for the owner's look
 
 **Objective**: his goal is the whole of KW North Atlanta's list (603 names). His word on the plan: 「按照你的新方案把这四处先改了，改好之后让我 review 完了开始做调研」. Not merged, no worker started again: he looks first.
