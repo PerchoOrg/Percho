@@ -321,6 +321,8 @@ export function cardsInOrder(lines: readonly DraftLine[]): DraftLine[] {
     })) as NonNullable<DraftLine['shots']>;
     const cards = (line.shots ?? [])
       .flatMap((shot) => (shot.callout ? [shot.callout] : []))
+      // A card is a figure: one that names a part of the area is not drawn (phase1424).
+      .filter((card) => /\d/.test(String(card.big ?? '')))
       .flatMap((card) => {
         const said = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
         const at = said ? say.indexOf(said) : -1;
@@ -531,7 +533,6 @@ THE PHOTOGRAPHS
 CARDS
 - What the voice says, the screen prints: every figure a line says gets a card on the photograph that is on screen as it is said. One card a photograph. The two ends of a range are ONE card: {"type":"stat","big":"$230K–$740K","label":"typical home · East Point to Brookhaven","source":"Zillow, 2026","said":"$230,000"}.
 - A card is a figure. A line that says none — a part of the area, a weekend — has no card.
-- The film draws a line's cards as one block, a row a figure. Cards of one line that measure the same thing end in the same words ("Marietta · typical home", "Alpharetta · typical home"): the block says them once.
 - A figure's card is {"type":"stat","big":"$460K","label":"Marietta · typical home","source":"Zillow, 2026","said":"$460,000"}: "big" at most 12 characters, "label" the city or the thing first, "said" the exact words of the line that say it.
 
 THE OPENING
@@ -812,8 +813,6 @@ export async function runAreaScript(
     const filmOf = (ls: readonly DraftLine[]) =>
       areaProfile({ name: area.name, state }, research, {
         lines: ls.map((l) => storedLine(l, byShort, area.name)),
-        // A line's figures are one card that lists them and stays (`held-cards.ts`).
-        cards: 'line',
       });
     // A film past its length gives up the last line of its longest chapter,
     // never a chapter's second: the draft is not sent back.

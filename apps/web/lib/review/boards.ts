@@ -85,7 +85,7 @@ interface PlanShot {
   callout?: {
     big?: string;
     label?: string;
-    /** A line's figures as one card (`lib/cities/held-cards.ts`): the rows `up`..`to` arrive on this photograph. */
+    /** A plan of phase1424–1443 may hold a line's figures as one list card: the rows `up`..`to` arrived on this photograph. */
     rows?: Array<{ big: string; label: string }>;
     up?: number;
     to?: number;

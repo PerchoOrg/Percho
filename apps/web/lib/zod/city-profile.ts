@@ -271,9 +271,9 @@ export const cityProfileSchema = z.object({
      */
     signature: z.string().min(2).max(14).optional(),
     /**
-     * `line`: a line's figures are drawn as one card that lists them and stays
-     * while its pictures change (`lib/cities/held-cards.ts`) — an area film's
-     * way. Left out, each figure is a card on its own photograph.
+     * Read by nothing since phase1444. `line` once drew a line's figures as one
+     * card listing them (phase1424); the owner, of it: 「不要那种一行接一行数字的
+     * 形式」 (2026-12-29). Kept so that the scripts stored with it still parse.
      */
     cards: z.literal('line').optional(),
   }),

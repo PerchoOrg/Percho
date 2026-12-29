@@ -696,6 +696,14 @@ export const TRACKS = {
         since: '2026-12-29T07:45',
         en: 'It opens as a local would put it to a visitor, over the opening view and with no figure ("When someone says they live in Atlanta, they might live nowhere near this skyline"); the two figures that prove it begin line two. Its photographs are an area’s, not a neighbourhood’s: the scale of a place — a skyline, a view from the air, a whole street, a full stadium — and never a close picture of a few people at a market stall, in a classroom or on a playground.',
         zh: '开头像当地人对来客说话，配开场全景，不带数字（「有人说自己住在 Atlanta，可能离这片天际线很远」）；证明这句话的两个数字放到第二句开头。照片要都会区的尺度，不是社区的：天际线、航拍、整条街、坐满的球场；不用市场摊位前几个人、教室里、游乐场这种过于生活化的近景。',
+        same: [
+          {
+            key: 'd6c27e9',
+            since: '2026-12-29T08:30',
+            en: 'The writer is no longer told that a line’s cards are drawn as one block: they are not.',
+            zh: '不再告诉写稿的「一句的几张卡片会画成一块」，因为已经不这样画了。',
+          },
+        ],
       },
     ],
   },
@@ -747,6 +755,12 @@ export const TRACKS = {
         since: '2026-12-29T07:48',
         en: 'A picture taken too near is not offered to an area’s film: a room, or a few people at a stall, a counter, a classroom, a playground. A place with nothing else is not shown.',
         zh: '拍得太近的照片不给都会区片用：室内，或者摊位前、柜台前、教室里、游乐场上的几个人。一个地方只有这种图，就不出现在片子里。',
+      },
+      {
+        v: 6,
+        since: '2026-12-29T08:30',
+        en: 'No list card. A line’s figures are no longer one card with a row a figure; each figure is its own card on the photograph that is up as it is said, as it was before version 3. Cards that name no figure stay out.',
+        zh: '不要列表卡片了：一句里的几个数字不再排成一张卡片里的几行，每个数字还是单独一张卡片，出在说到它时的那张照片上（和第 3 版之前一样）。没有数字的卡片照旧不出。',
       },
     ],
   },
