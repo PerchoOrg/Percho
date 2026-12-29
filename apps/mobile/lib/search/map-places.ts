@@ -23,6 +23,10 @@ export interface MapPlace {
 	name: string;
 	lat: number;
 	lng: number;
+	/** A city's alone, for its card (phase1468); absent from an older server. */
+	state?: string;
+	county?: string;
+	posterUrl?: string;
 }
 
 export interface PlaceCluster {
@@ -51,7 +55,17 @@ export function parseMapPlaces(raw: unknown): MapPlace[] {
 		if (typeof slug !== "string" || typeof name !== "string") continue;
 		if (typeof lat !== "number" || !Number.isFinite(lat)) continue;
 		if (typeof lng !== "number" || !Number.isFinite(lng)) continue;
-		out.push({ kind, slug, name, lat, lng });
+		const { state, county, posterUrl } = r;
+		out.push({
+			kind,
+			slug,
+			name,
+			lat,
+			lng,
+			...(typeof state === "string" ? { state } : {}),
+			...(typeof county === "string" ? { county } : {}),
+			...(typeof posterUrl === "string" ? { posterUrl } : {}),
+		});
 	}
 	return out;
 }
@@ -110,6 +124,84 @@ export function clusterAt<C extends { lat: number; lng: number }>(
 		if (d <= radiusPt && (!best || d < best.d)) best = { c, d };
 	}
 	return best?.c;
+}
+
+/** The label of a name that opens (`PlaceNameMark`): half its height, a tracked capital's width, and what is left at each end. */
+const LABEL_HALF_H = 11;
+const LABEL_LETTER = 9;
+const LABEL_END = 8;
+
+/**
+ * How far a tap fell from the label of a name that opens, in screen points: 0
+ * on it, else the way to its edge. A label is a long thin thing: measured from
+ * its middle, as a mark is, a tap on the end of "Peachtree Corners" would be 80
+ * points off.
+ */
+export function offName(
+	at: { name: string; lat: number; lng: number },
+	tap: { latitude: number; longitude: number },
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+): number {
+	const dx =
+		(Math.abs(at.lng - tap.longitude) / region.longitudeDelta) * mapSize.w;
+	const dy =
+		(Math.abs(at.lat - tap.latitude) / region.latitudeDelta) * mapSize.h;
+	return Math.hypot(
+		Math.max(0, dx - (at.name.length * LABEL_LETTER) / 2 - LABEL_END),
+		Math.max(0, dy - LABEL_HALF_H),
+	);
+}
+
+/** Whether a name written at its point would run into the label of one that opens. */
+export function runsInto(
+	name: { name: string; lat: number; lng: number },
+	label: { name: string; lat: number; lng: number },
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+): boolean {
+	// Half of each: a label as long as the two together, to the name's middle.
+	const both = { ...label, name: label.name + name.name };
+	return (
+		offName(
+			both,
+			{ latitude: name.lat, longitude: name.lng },
+			region,
+			mapSize,
+		) < 8
+	);
+}
+
+/** From the middle of a count's dot to the middle of a label under it, and further where the dot's own name is between. */
+const UNDER_DOT = 24;
+const UNDER_NAMED = 40;
+
+/**
+ * Where a metro area's name is written while the map shows counts: under the
+ * count nearest its middle, which it would otherwise lie across. Its own point
+ * when no count is near.
+ */
+export function underNearestCount(
+	at: { lat: number; lng: number },
+	clusters: readonly PlaceCluster[],
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+	/** A dot that is one place has its name under it (`CountMark`). */
+	named: boolean,
+): { lat: number; lng: number } {
+	const near = clusterAt(
+		clusters,
+		{ latitude: at.lat, longitude: at.lng },
+		region,
+		mapSize,
+		72,
+	);
+	if (!near) return { lat: at.lat, lng: at.lng };
+	const down = named && near.name ? UNDER_NAMED : UNDER_DOT;
+	return {
+		lat: near.lat - (down * region.latitudeDelta) / mapSize.h,
+		lng: near.lng,
+	};
 }
 
 /**
