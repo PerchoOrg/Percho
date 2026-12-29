@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 21:57 UTC — phase1472: Greater Atlanta and Greater Seattle on show, and on phones — OTA to 1.3.0 (44) and 1.2.0 (36), narrow
+
+**Owner**: on `/demos/area-page-v3` 「可以 线上线」 (先上线), then 「ota」.
+
+**On show**: `pnpm film:review live greater-atlanta-ga --area --assembly 3d23973b-e777-4fee-9dad-2c222b09f7b2` → "on show — 3d23973b"; `… greater-seattle-wa --area --assembly 5b57b3d3-c8e0-4ebf-a851-1fe679f109f1` → "on show — 5b57b3d3". Each by its cut's id: Seattle's is the cut of the board he passed (v9); Atlanta's the cut made after his pass without its last photograph. Both rows `active`. Checked on production: the feed's first page carries `pool.areas` with both ($403K · 32 min · 47 · 116; $725K · 30 min · 4 · 156); `/api/mobile/area/<slug>` answers with figures, eight groups of Facts, five parts, photos, links and the three details; `/watch/area/<slug>` is 200.
+
+**Why narrow, not from main**: the phones' code is the line of `ota/<group>` tags the other thread has laid patch on patch (phase1471.1 the newest); main still holds app work that is not on phones and some that is on hold (the crime line, Android's). So the area's card and page went as one patch on the newest update of each runtime — the three area commits' app files (`4eb992b69`, `c981149ad`, `cd2eab00f`; phase1467's app half is the drawer's, which the bases never had) applied three-way on `ota/132885be…`, 47 files. What the bases differ in was mended on them: the Explore tap and a shared link keep the bases' own code with an area's branch beside it; `askPlaceCard` answers nothing for an area; the area screen without Android's status backing, which the bases do not have; the shared contract as main has it. The 1.2.0 base differs from the 1.3.0 one in nine files the patch does not touch: one patch fits both.
+
+**Sent**: 44 → `dbb7edad-80f9-42a5-8cee-44ed42b9dbcc`, 36 → `798957f3-177d-4e4e-a452-eab5cac83625`.
+
+**Next bases: 44 `ota/dbb7edad-80f9-42a5-8cee-44ed42b9dbcc`, 36 `ota/798957f3-177d-4e4e-a452-eab5cac83625`.** An OTA on an older tag takes the metro areas off phones. Script and patch: `~/.config/percho/session-notes/area-card-2026-12-28/ota/` (`run.sh`, `patch44.diff`), made from `/tmp/percho-scratch/ota1471/run.sh` with every one of its "not lost" checks kept.
+
+**Checks**: rehearsed on both first (`DRY=1`). Before each: the patch seen applied, nothing of the earlier updates lost, no drawer, the fingerprint (`41f0fa0a…`, `18e8bc6a…`), tsc, tests (1615, 1608), the newest update live being its base, the bundle holding production's server and no local one; after, what production lists for each runtime is the update sent; each tag differs from its base by the 47 app files and nothing else. 44's code was driven in a simulator against production before publishing: the area's card (its share button), its page top to bottom, the Cost sheet, "Browse cities" (Atlanta's card). 36's was not. **Not seen on his phone.**
+
+**Not in it**: metro areas on the Search map (phase1468 left them out of the bases; still out); the 37 / 34 / 33 runtimes (the other thread's last three updates went to the two newest alone, as he asked; they read no `pool.areas` and show no area).
+
+**Issue, mine**: a background retry I had left running (the log-only merge of the on-show entry, waiting on `rank.test.ts`'s timing) kept trying to switch branches in this same checkout while the OTA was prepared; its checkouts were refused and it changed nothing, but it should not have been alive — stopped, and this entry carries what it was to log.
+
 ## 2026-12-29 21:48 UTC — phase1471.1: OTA — the first look at a place is its card; 1.3.0 (44) and 1.2.0 (36)
 
 **Owner**: 「ota」, asked for phases 1469 and 1471 on the two newest versions.
