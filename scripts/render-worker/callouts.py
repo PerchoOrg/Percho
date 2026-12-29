@@ -18,6 +18,10 @@ only draws what it is handed. Three kinds:
   count — a figure that changed: it counts up beside a small line chart.
   list  — a line's figures in one block, a row each: it arrives once and stays
           while the line's pictures change behind it (`_list_block`).
+  mark  — a place's name, where it lies, or a few words: small, and it fades in
+          where it stands (`_mark_block`).
+  compare — two places and a figure each, set side by side, arriving whole and
+          once (`_compare_block`).
 
 A place NAME is not drawn here: the phone draws it in the card's place pill,
 as it does for every community film (phase329; phase174 took community labels
@@ -41,7 +45,7 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 FPS = 30
 #: Nothing is drawn until the crossfade into the clip (0.5s) has finished.
@@ -53,6 +57,12 @@ COUNT_MAX_S = 2.6
 COUNT_MIN_S = 1.2
 #: What a counter leaves of its clip: its arrival before, a held result after.
 COUNT_REST_S = 2.4
+#: A mark fades in where it stands: nothing rises, nothing grows.
+FADE_S = 0.3
+#: The arrow of a mark, by where the place lies from the middle of its area: north is up.
+BEARINGS = {"n": 90, "ne": 45, "e": 0, "se": -45, "s": -90, "sw": -135, "w": 180, "nw": 135}
+SOFT = (225, 228, 229)
+ARROW = (228, 187, 121)
 # Between two rows of a list that arrive on the same clip.
 ROW_APART_S = 0.9
 
@@ -254,6 +264,9 @@ def anim_seconds(callout: dict[str, Any], clip_seconds: float) -> float:
     """When the callout has finished arriving; the frame after this is held."""
     if callout.get("type") == "count":
         return ARRIVE_S + 0.3 + count_seconds(clip_seconds) + 0.1
+    if callout.get("type") in ("mark", "compare"):
+        # Held from the clip before: its one frame is the whole of it.
+        return 0.0 if callout.get("held") else ARRIVE_S + FADE_S + 0.1
     if callout.get("type") == "list":
         coming = int(callout.get("to", 0)) - int(callout.get("up", 0))
         return ARRIVE_S + 0.4 + ELEMENT_S + 0.1 + ROW_APART_S * max(0, coming - 1)
@@ -424,6 +437,122 @@ def _list_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
         c.stamp(credit_fn, frame(0.36), rise=0)
 
 
+def _still(callout: dict[str, Any], t: float) -> float:
+    """How far in a mark is: whole from the first frame when the clip before held it."""
+    if callout.get("held"):
+        return 1.0
+    return min(1.0, max(0.0, (t - ARRIVE_S) / FADE_S))
+
+
+def _shadowed(layer: Image.Image, w: int) -> Image.Image:
+    """Small words over any picture: a soft dark edge under them, since a mark has no card to sit on."""
+    edge = layer.getchannel("A").filter(ImageFilter.GaussianBlur(max(2, round(w * 0.007))))
+    under = Image.new("RGBA", layer.size, WASH + (0,))
+    under.putalpha(edge.point(lambda v: min(255, round(v * 1.5))))
+    return Image.alpha_composite(under, layer)
+
+
+def _arrow(size: int, bearing: str) -> Image.Image:
+    """A thin arrow pointing where a place lies, north up, drawn large and brought down."""
+    big = size * SUPERSAMPLE
+    patch = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    d = ImageDraw.Draw(patch)
+    a = math.radians(BEARINGS[bearing])
+    mid, reach, stroke = big / 2, big * 0.40, max(2, round(big * 0.10))
+    tip = (mid + reach * math.cos(a), mid - reach * math.sin(a))
+    tail = (mid - reach * math.cos(a), mid + reach * math.sin(a))
+    d.line([tail, tip], fill=ARROW + (255,), width=stroke)
+    for turn in (150, -150):
+        b = a + math.radians(turn)
+        d.line([tip, (tip[0] + reach * 0.75 * math.cos(b), tip[1] - reach * 0.75 * math.sin(b))],
+               fill=ARROW + (255,), width=stroke)
+    return patch.resize((size, size), Image.LANCZOS)
+
+
+def _mark_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
+    """`mark`: where the viewer is — a place's name and where it lies, or a few words.
+
+    The owner, of a film whose figures had been thinned and still read as a
+    list: 「不是很好」 (2026-12-29). What someone new to an area loses first is
+    not a figure but where things are, so the screen names the place and its
+    direction, lightly: a third the weight of a figure's card, no rule, and it
+    fades in where it stands. `held` is the mark of a clip whose line's clip
+    before carried one too: it is there from the first frame, so the two
+    change in place with the crossfade.
+    """
+    w, h = c.w, c.h
+    a = _still(callout, t)
+    if a <= 0:
+        return
+    name = str(callout.get("name", ""))
+    note = str(callout.get("note") or "")
+    bearing = callout.get("bearing") if callout.get("bearing") in BEARINGS else None
+    mx = round(w * 0.055)
+    x = round(w * 0.12) if bearing else mx
+    wide = round(w * 0.745) - x
+    nfont = _fit(name, lambda px: _sans(px, "Semibold"), round(w * 0.048), wide, round(w * 0.036))
+    sfont = _sans(round(w * 0.035), "Regular")
+    note_h = round(sfont.size * 1.45) if note else 0
+    y = round(h * 0.68) - round(nfont.size * 1.25) - note_h
+    _scrim(c, a * 0.7)
+
+    def words(layer: Image.Image) -> None:
+        d = ImageDraw.Draw(layer)
+        d.text((x, y), _wrap(name, nfont, wide, 1)[0], font=nfont, fill=WHITE + (255,))
+        if note:
+            d.text((x, y + round(nfont.size * 1.25)), _wrap(note, sfont, wide, 1)[0], font=sfont,
+                   fill=SOFT + (245,))
+        if bearing:
+            size = round(w * 0.05)
+            patch = _arrow(size, bearing)
+            layer.alpha_composite(patch, (mx, y + round((nfont.size * 1.2 - size) / 2)))
+        layer.paste(_shadowed(layer, w))
+
+    c.stamp(words, a, rise=0, on_layer=True)
+
+
+def _compare_block(c: _Canvas, callout: dict[str, Any], t: float) -> None:
+    """`compare`: what the rows measure, then a place and its figure a row, and who says so.
+
+    The film's one comparison of figures. It arrives whole — both places, both
+    figures — and stays over the clips that tell it (`held` on each after the
+    first); nothing is added to it and it does not come again.
+    """
+    w, h = c.w, c.h
+    a = _still(callout, t)
+    rows = [(str(r.get("label", "")), str(r.get("big", ""))) for r in callout.get("rows") or []]
+    if a <= 0 or not rows:
+        return
+    left, right = round(w * 0.06), round(w * 0.72)
+    hfont = _sans(round(w * 0.040), "Semibold")
+    lfont = _sans(round(w * 0.041), "Medium")
+    bfont = _serif(round(w * 0.049))
+    sfont = _sans(round(w * 0.029), "Regular")
+    heading = str(callout.get("heading") or "")
+    source = str(callout.get("source") or "")
+    row_h = round(bfont.size * 1.5)
+    head_h = round(hfont.size * 1.9) if heading else 0
+    source_h = round(sfont.size * 2.0) if source else 0
+    y = round(h * 0.70) - (head_h + row_h * len(rows) + source_h)
+    _scrim(c, a * 0.85)
+
+    def words(layer: Image.Image) -> None:
+        d = ImageDraw.Draw(layer)
+        if heading:
+            d.text((left, y), _wrap(heading, hfont, right - left, 1)[0], font=hfont, fill=WHITE + (255,))
+        for i, (label, big) in enumerate(rows):
+            base = y + head_h + i * row_h + bfont.getmetrics()[0]
+            d.text((right, base), big, font=bfont, fill=WHITE + (255,), anchor="rs")
+            room = right - left - _PROBE.textlength(big, font=bfont) - round(w * 0.04)
+            d.text((left, base), _wrap(label, lfont, room, 1)[0], font=lfont, fill=SOFT + (255,), anchor="ls")
+        if source:
+            d.text((left, y + head_h + row_h * len(rows) + round(sfont.size * 0.5)),
+                   _wrap(source, sfont, right - left, 1)[0], font=sfont, fill=WHITE + (200,))
+        layer.paste(_shadowed(layer, w))
+
+    c.stamp(words, a, rise=0, on_layer=True)
+
+
 def _count_block(c: _Canvas, callout: dict[str, Any], t: float, clip_seconds: float) -> None:
     """`count`: a small line chart, the counter under it, then what it counts."""
     w, h = c.w, c.h
@@ -542,6 +671,10 @@ def draw_callout(callout: dict[str, Any], w: int, h: int, t: float, clip_seconds
         _count_block(c, callout, t, clip_seconds)
     elif kind == "list":
         _list_block(c, callout, t)
+    elif kind == "mark":
+        _mark_block(c, callout, t)
+    elif kind == "compare":
+        _compare_block(c, callout, t)
     return c.img
 
 

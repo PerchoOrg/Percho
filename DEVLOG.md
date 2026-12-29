@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 02:33 UTC — phase1433: the worker draws a place mark and one comparison — for a demo of Greater Atlanta told Codex's second way
+
+**Objective**: the owner on `/demos/area-film-design-v1`: 「b」, 「给我出个Atlanta的demo 先不做Seattle」 — telling B ("how Atlanta fits together": a local explaining it, two prices only) with the screen it was paired with. A demo first: one real cut of Greater Atlanta from a TRIAL copy of its run, Codex's fourteen lines as written, over the film's own photographs. The script's prompt is not changed until he has seen it.
+
+**Actions** (`scripts/render-worker/callouts.py`, tests): two kinds the worker draws when it is handed them, and nothing hands them yet.
+- `mark` — a place's name, a line under it (where it lies, or "Rail"), an arrow by bearing, north up; or a few words alone. A third the weight of a figure's card: 4.8% of the width, no rule, no rise, a soft dark edge under the letters since it has no card to sit on. It fades in where it stands.
+- `compare` — what is measured, a place and its figure a row (figure at the right), the credit. It arrives whole.
+- `held` on either: the clip before carried it, so it is whole from the first frame and two marks change in place with the crossfade.
+
+**Not done here**: the film schema and the script know neither kind; the demo's cards are put on the trial run's shots by hand (`~/.config/percho/session-notes/area-card-2026-12-28/design/`). If he takes this telling: `area.script` written anew, the two kinds in `cityFilmCalloutSchema`, the cards by rule.
+
 ## 2026-12-29 01:39 UTC — phase1432: the owner on the two retold area films: 「不是很好 你再让codex设计设计」 — Codex's diagnosis and two designs (`/demos/area-film-design-v1`)
 
 **Objective**: he did not say which part. Codex was given everything (his words at each turn, both films' lines and cards as cut, Greater Atlanta's photographs line by line, how the card is drawn) and asked to diagnose first, then design the telling twice and the screen twice, each telling as a full Atlanta narration over the same photographs. Brief and answer: `~/.config/percho/session-notes/area-card-2026-12-28/design/codex-design-prompt.txt`, `codex-design.md`. Nothing written; no film touched.
