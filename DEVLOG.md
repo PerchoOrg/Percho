@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 14:57 UTC — phase1462.2: Redmond's, Sammamish's and Issaquah's boards on /review; all six cities around Seattle are waiting for the owner
+
+**Objective**: the last three of the six cities the owner ordered (2026-12-29 10:51 UTC, 「开始」).
+**Actions**: no code. Each city: photos to tags, the script, then its pictures looked over and set by hand on the run (`step_results.script.film.lines`), then `plan` and a board.
+- Redmond, run `0598bc7b`, board `5c4f99d1` v1: 14 lines, 29 pictures, 116 s.
+- Sammamish, run `f886ae91`, board `fc08ce98` v1: 15 lines, 31 pictures, 116 s.
+- Issaquah, run `2ab8c3a5`, board `835f3b42` v1: 15 lines, 30 pictures, 120 s.
+**Decisions**: soft pictures, children as the subject and pictures of another place were refused for these cities only (`city_poi_photos`, nothing deleted); interiors and car parks were left unused. Schools named are ones with a photograph of the school itself. Sammamish's aerial from Commons was refused: its file is Lake Sammamish State Park, which is in Issaquah. "Past the 1889 depot" was cut from an Issaquah line: no source says the trail passes it.
+**Issues**:
+- `plan` said "this city has no film script" for Redmond: a hand-set shot label was over 40 characters, so the stored film no longer passed its schema. The message hides the cause.
+- The background queue for four cities was stopped at its two-hour limit during Sammamish's tagging. Nothing was lost: a tagged photo is stored as it is done, and the enhance queue is in the database. The remaining steps were run one at a time.
+- The script step still picks interiors for shops, schools and restaurants when outdoor pictures of the same place are there (7 of Issaquah's 29).
+**Learnings**: outside Georgia the `listings` step finds too few developments with houses in the picture. Each of the three needed neighbourhoods fetched by name (`city:photos <slug> place "<name>" --homes`): Klahanie and Trossachs, Issaquah Highlands and Squak Mountain.
+**Next steps**: the owner's pass on six boards. After each: check it is on show, run `rpc/refresh_city_geo_units`, check the card and the page. The full-screen fix (phase1458) waits for his "ota".
+
 ## 2026-12-29 13:36 UTC — phase1462.1: a shelter is no development of homes; Seattle's and Kirkland's boards on /review
 
 **Found** on Seattle: the search for developments answered with two villages of tiny homes for people without a home, and Plymouth Housing, which houses them. None was in a line; they were taken out of the city's places, and `developmentName` refuses their kind (tiny homes, shelter, supportive, transitional, affordable, a name that ends in "Housing").
