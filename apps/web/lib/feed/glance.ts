@@ -241,7 +241,9 @@ export function communityGlance(
 function medianHomeCell(compare: CityFundamentals['compare']): GlanceCell | null {
   const row = compare.rows.find((r) => /median home value/i.test(r.label));
   if (!row) return null;
-  return { value: usdShort(row.city.value), label: PRICE_LABEL, topic: 'cost' };
+  // "$2,000,000+" is the Census Bureau's open top bracket: "$2M+" here too.
+  const more = row.city.display.endsWith('+') ? '+' : '';
+  return { value: `${usdShort(row.city.value)}${more}`, label: PRICE_LABEL, topic: 'cost' };
 }
 
 /** "Graduate in 4 years · class of 2025" → "graduate in 4 years". */

@@ -56,4 +56,15 @@ describe('developmentName (phase1462)', () => {
       expect(developmentName(name, type), name).toBeNull();
     }
   });
+
+  it('is no home for the old (phase1464)', () => {
+    const health = ['point_of_interest', 'health', 'service', 'establishment'];
+    expect(developmentName('Aljoya Mercer Island', 'service', health)).toBeNull();
+    expect(developmentName('Covenant Living at the Shores', 'service', health)).toBeNull();
+    expect(developmentName('Aegis Living Mercer Island', 'health')).toBeNull();
+    expect(developmentName('Brookdale Senior Community', 'service')).toBeNull();
+    expect(developmentName('Evergreen Townhomes', 'service', ['service', 'establishment'])).toBe(
+      'Evergreen Townhomes',
+    );
+  });
 });

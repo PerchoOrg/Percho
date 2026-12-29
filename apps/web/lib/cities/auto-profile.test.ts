@@ -52,6 +52,11 @@ describe('censusBlocks', () => {
     expect(b.stats[0]).toEqual({ label: 'Population', value: '92,833', note: '2020 census' });
     expect(b.growth.takeaway).toBe('+5% from 2010 to 2020');
   });
+  it('prints the open top bracket of a median as one, not as a price', () => {
+    const top = censusBlocks({ ...roswell, city: { ...place, medianHomeValue: 2_000_001 } });
+    expect(top.compare.rows[2]?.city).toEqual({ value: 2_000_001, display: '$2,000,000+' });
+    expect(b.compare.rows[2]?.city.display).toBe('$567,100');
+  });
   it("says so when a figure is the state's own", () => {
     expect(takeaway(101, 100)).toBe("about the state's");
   });
