@@ -100,6 +100,24 @@ export function schoolsToFind(
   });
 }
 
+/** Words any school may have in its name. */
+const SCHOOL_WORDS = new Set(
+  'the of at and school elementary primary middle high junior senior academy international public'.split(
+    ' ',
+  ),
+);
+
+/** Whether two names are one school's: "Frantz Coe Elementary School" is "Coe Elementary" on the map. PURE. */
+export function sameSchool(a: string, b: string): boolean {
+  const words = (name: string) =>
+    name
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length > 2 && !SCHOOL_WORDS.has(w));
+  const other = words(b);
+  return words(a).some((w) => other.includes(w));
+}
+
 interface Beat {
   chapter: string;
   shots: string[];
@@ -478,8 +496,7 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
       }).catch(() => []);
       const as = place?.displayName?.text ?? '';
       // Another school than the one asked for is not it.
-      const word = name.split(/\s+/)[0]?.toLowerCase() ?? '';
-      if (schoolLevel(as) !== level || !as.toLowerCase().includes(word)) {
+      if (schoolLevel(as) !== level || !sameSchool(name, as)) {
         schools.push({ level, school: name, found: as ? `the map answered ${as}` : 'nothing' });
         continue;
       }

@@ -3,7 +3,7 @@
  * (phase868: Milton's horse-country beat stood on one stable).
  */
 import { describe, expect, it } from 'vitest';
-import { isStreetPicture, kindOf, researchBeats, schoolsToFind } from './city-shots';
+import { isStreetPicture, kindOf, researchBeats, sameSchool, schoolsToFind } from './city-shots';
 
 describe('kindOf', () => {
   it('searches a Google type as a plural', () => {
@@ -81,5 +81,14 @@ describe('schoolsToFind (phase1462)', () => {
   it('asks for nothing where every level is pictured, or none is ranked', () => {
     expect(schoolsToFind(ranked, ['A Elementary', 'B Middle School', 'C High School'])).toEqual([]);
     expect(schoolsToFind([], [])).toEqual([]);
+  });
+});
+
+describe('sameSchool (phase1462)', () => {
+  it('knows a school by its own words, not by what every school is called', () => {
+    expect(sameSchool('Frantz Coe Elementary School', 'Coe Elementary School')).toBe(true);
+    expect(sameSchool('Fernwood Elementary', 'Fernwood Elementary School')).toBe(true);
+    expect(sameSchool('Fernwood Elementary', 'Westhill Elementary School')).toBe(false);
+    expect(sameSchool('International School', 'Tyee Middle School')).toBe(false);
   });
 });

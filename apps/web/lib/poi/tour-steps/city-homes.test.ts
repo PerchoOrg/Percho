@@ -50,6 +50,8 @@ describe('developmentName (phase1462)', () => {
       ['Emerald Crest Apartments', 'condominium_complex'],
       ['The Villas at Beardslee', 'apartment_complex'],
       ['Keller Williams Realty Bothell', 'real_estate_agency'],
+      ['Cloverleaf Tiny Home Village', 'service'],
+      ['Plymouth Housing', 'non_profit_organization'],
     ] as const) {
       expect(developmentName(name, type), name).toBeNull();
     }
