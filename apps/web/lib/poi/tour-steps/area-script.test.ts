@@ -9,6 +9,7 @@ import {
   areaScriptPlaces,
   areaScriptPrompt,
   cardsInOrder,
+  hasPeople,
   keptPhotographs,
   openOnAView,
   overKeptPhotographs,
@@ -610,5 +611,24 @@ describe('a picture taken too near for an area (phase1441)', () => {
       'Aerial view of a suburban residential neighborhood street',
     ])
       expect(tooNear(view)).toBe(false);
+  });
+});
+
+describe('an area film shows no people (phase1445)', () => {
+  it('knows a picture with anyone in it by its description', () => {
+    for (const d of [
+      'Main entrance courtyard of the Ponce City Market shopping center with a pedestrian walking toward it',
+      'A view of the Phillip Beard Stadium field and adjacent school building during a football game',
+      'An outdoor amphitheatre venue at dusk, showing the stage structure and a crowd',
+      'A sunny day at a public park splash pad with water features and children playing',
+    ])
+      expect(hasPeople(d)).toBe(true);
+    for (const d of [
+      'Stone steps and terrace overlooking the Atlanta city skyline from Piedmont Park',
+      'MARTA train at North Springs subway station platform',
+      'Aerial view of a suburban residential neighborhood street featuring modern single-family homes.',
+      'A dirt trail leading through lush trees toward a calm, wide river.',
+    ])
+      expect(hasPeople(d)).toBe(false);
   });
 });
