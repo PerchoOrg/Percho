@@ -282,10 +282,11 @@ export const TRACKS = {
     versions: [
       {
         v: 1,
-        key: '6154061',
+        // `6154061` for its first hour: it took a skyline for another place, and what it had answered was asked again.
+        key: 'b59af78',
         since: '2026-12-28T23:40',
-        en: 'One question of each photograph that came with a home for sale and could play as the community itself: is its subject clearly another place, the town’s square or a shopping centre? Any doubt is the community’s.',
-        zh: '房源带来的、可能当成小区自己画面的照片，每张问一句：主体是不是明显在别处，比如镇中心、购物中心？拿不准就算小区自己的。',
+        en: 'One question of each photograph that came with a home for sale and could play as the community itself: is its subject one of the town’s places — its square, its shops, a university, a stadium? Everything else is the community’s, a view over its homes with the skyline behind them too, and so is any doubt.',
+        zh: '房源带来的、可能当成小区自己画面的照片，每张问一句：主体是不是镇上的地方：镇中心、商店、大学、体育场？其余都算小区自己的，包括背景带天际线的航拍；拿不准也算自己的。',
       },
     ],
   },
