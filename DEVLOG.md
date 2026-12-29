@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 07:48 UTC — phase1442: ten more new communities by sales: eight boards on /review, two stopped
+
+**Objective**: owner, having passed the 22 before: 「不用多加规则了 … 再跑10个」. The question of a private home's pool, proposed in the entry on the seven boards, is **not to be built**: he takes such photographs out himself.
+
+**Actions**: `tour:batch … --board`, ranks 184 to 211, 06:30 to 07:46 UTC, from the session's own worktree (all eight of the pool were claimed). On /review: Sun City Peachtree, Delmont, Mallards Landing, Huntley Hills, The Charles, Champions Run, Marina Bay, Dunwoody Club Forest. Stopped: Chatham (three photographs, all of a building site), Oakhurst Manor (2 usable).
+
+**Told to him**: Dunwoody Club Forest's line says it was built with no pool or courts while pictures 4 and 5 are labelled its own; Delmont's 4, 6 and 7 look like Garden Hills' pool and playground and the Duck Pond.
+
+**Next steps**: his pass; about 130 are left to rank 500.
+
 ## 2026-12-29 07:46 UTC — phase1441: an area film opens as a local would say it, and its photographs are an area's, not a neighbourhood's (`area.script` v7)
 
 **Objective**: the owner on Greater Atlanta's board v9. Of its first line ("Of 6.5 million people who call Atlanta home, only 530,000 live inside city limits."): 「没有之前那版的好 就是住这的人。。。」 — he means phase1433's "When someone says they live in Atlanta, they might live nowhere near this skyline." And of its pictures: 「都会区和community不一样 最好不要有那种市场里几个人那种过于生活化的照片」.
