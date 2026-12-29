@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 09:45 UTC — phase1451: Greater Atlanta cut again without its last photograph; Greater Seattle's board by the same rules — the log
+
+**Greater Atlanta**: `--steps plan,generate,assemble --off-air` on the passed run `7dbc8744` → re-telling run `add61916`, cut `3d23973b` (Stream `665bf6c25f5da9fa58844dd48407a304`), off air. Read against the cut before it: 28 photographs → 27, the one gone the food hall's corridor, the rest the same in the same order; eleven cards, every one a single figure. The last line plays over the Beltline alone, 7.5 s. It was planned from the branch's code while the merge of phase1449 waited on `rank.test.ts`'s timing (load average 67); the merge went in once the check passed, and the reference checkout was pulled so the Mac's own re-plans hold the rule.
+
+**Greater Seattle** (owner: 「做seattle」): `--steps script,plan` on `a8a86d3f` → re-telling run `ff0216a9`, board `17ecea25` v8 in review. 14 lines, 29 photographs of 25 places, 109 s, 15 figures (one over the note's fourteen). It opens "Someone who says they live in Greater Seattle might be down in Tacoma." over the skyline from Kerry Park; one soft photograph (One88 Condominium, 355 across).
+
+**Known, not mended**: Atlanta's property-tax line has no card (the writer's `said` did not match the line); Seattle's writer said "$471,000" where the ear rule asks for a round figure; the "figure the facts do not hold" note still fires on rounded figures.
+
+**Next steps**: his pass on Seattle's board; then both films' place on a card and a page (the server half), and on show on his word.
+
 ## 2026-12-29 09:41 UTC — phase1450: a Homes section is not brought to its share with the centre of town; the last eighteen cities' boards, ten of them made again
 
 **Objective**: owner 2026-12-29: 「跑完」. All 47 of the cities the pipeline wrote now have a film from their Facts, on show or on /review.
