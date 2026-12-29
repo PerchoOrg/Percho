@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 04:03 UTC — phase1435: the next ten communities by sales: seven boards on /review, three stopped for want of their own photographs; what the review of them found
+
+**Objective**: owner: 「做下10个 然后你再review」, on phase1431 as merged. Before it, of a check on lines about rent, dues and membership I had proposed: 「避免加不必要的死规则」, and whether what I had found of Sexton Woods was 「咬文嚼字 还是发现了系统性问题」. Counted, it was the former (rent in 2 of 582 films on show, dues in 11), and nothing was built.
+
+**Actions**: `tour:batch … --board`, ranks 154 to 180, 03:06 to 03:58 UTC. On /review: Fairview Lake, Hidden Hills, Mundy Mill, Casteel, Peachtree Station, Dunwoody North, Brittany. Stopped by the floor of three (`OWN_PICTURES_LEAST`, its first use): Parkside at Grayson 1, Argonne Forest 2, The Enclave at Whitewater Creek 2; their photographs looked at, and it is so. Raintree Forest's line and Fact said "permanent residency" for "a permanent resident of Raintree Forest": both mended by hand.
+
+**What was found**: a private home's pool or room plays as the community's own. By eye, on contact sheets of the 22 new boards: a back-yard pool in five (Hidden Hills, Peachtree Station, Brittany, Kingswood, Sherwood Forest), a home's room in four (Fairview Lake, Casteel, Preserve at Dove Creek, Sherwood Forest), eight films in all; a few are a judgment. The feed labels both `Pool`, and the tagger's words say "community swimming pool". `tag.elsewhere` asks only whether a picture is the town's.
+
+**Not a fault**: no film of the seven says "address"; no community lost its photographs to the wait; three of seven say how far Atlanta is, 39% of the films on show do.
+
+**Issues**: the floor is asked at `plan`, after Google's photographs are paid for.
+
+**Next steps**: on his word, `tag.elsewhere` asks of a home's own pool or room too, tried first on these known photographs.
+
 ## 2026-12-29 02:50 UTC — phase1434: ten more cities' films told again from their Facts, a board each on /review; none passed
 
 **Objective**: owner 2026-12-28, told that the photographs change with the lines (110 of 249 in the first nine): 「1 再跑10个review」.
