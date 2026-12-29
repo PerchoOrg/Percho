@@ -340,6 +340,7 @@ export default function CityScreen() {
 					subtitles={subtitles}
 					frameCredits={frameCredits}
 					showPlace
+					figures
 					photos={photos}
 					photosFirst
 					onOpenPhoto={setViewing}
