@@ -126,6 +126,21 @@ export async function fetchCityReviews(
   return projectCommunityReviews((data ?? []) as ReviewRow[]);
 }
 
+/** A metro area's approved reviews — the same rows again, about an area (phase1467). */
+export async function fetchAreaReviews(
+  supabase: SupabaseClient<Database>,
+  metroAreaId: string,
+): Promise<CommunityReviewsDTO | null> {
+  const { data, error } = await supabase
+    .from('community_reviews')
+    .select('id, rating, dimensions, body, status, updated_at')
+    .eq('metro_area_id', metroAreaId)
+    .eq('status', 'approved')
+    .order('updated_at', { ascending: false });
+  if (error) throw new Error(`area reviews fetch failed: ${error.message}`);
+  return projectCommunityReviews((data ?? []) as ReviewRow[]);
+}
+
 export async function fetchCommunityReviews(
   supabase: SupabaseClient<Database>,
   communityId: string,

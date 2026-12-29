@@ -588,6 +588,7 @@ export type Database = {
           id: string
           install_id: string
           kind: string
+          metro_area_id: string | null
           os: string | null
           screen: string
           screenshot_paths: string[]
@@ -606,6 +607,7 @@ export type Database = {
           id?: string
           install_id: string
           kind: string
+          metro_area_id?: string | null
           os?: string | null
           screen: string
           screenshot_paths?: string[]
@@ -624,6 +626,7 @@ export type Database = {
           id?: string
           install_id?: string
           kind?: string
+          metro_area_id?: string | null
           os?: string | null
           screen?: string
           screenshot_paths?: string[]
@@ -642,6 +645,13 @@ export type Database = {
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_feedback_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
             referencedColumns: ["id"]
           },
         ]
@@ -2327,6 +2337,7 @@ export type Database = {
           created_at: string
           dimensions: Json
           id: string
+          metro_area_id: string | null
           rating: number
           reviewed_at: string | null
           status: string
@@ -2340,6 +2351,7 @@ export type Database = {
           created_at?: string
           dimensions?: Json
           id?: string
+          metro_area_id?: string | null
           rating: number
           reviewed_at?: string | null
           status?: string
@@ -2353,6 +2365,7 @@ export type Database = {
           created_at?: string
           dimensions?: Json
           id?: string
+          metro_area_id?: string | null
           rating?: number
           reviewed_at?: string | null
           status?: string
@@ -2372,6 +2385,13 @@ export type Database = {
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_reviews_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
             referencedColumns: ["id"]
           },
         ]

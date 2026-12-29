@@ -5,7 +5,9 @@
  * `fetchAreaUnits` for the areas on show, each a geo unit of level "area" sent
  * in the pool's `areas` field. The area's page asks `fetchAreaDetail` for the
  * film, the card's four figures with who says each, the area's Facts in their
- * eight groups and its parts as research divides it.
+ * eight groups and its parts as research divides it — and, as a city's page
+ * has them (phase1467), what each figure opens, the film's photographs, the
+ * centre for the map, its links and its approved reviews.
  *
  * An area is on show when its row is `active` (`putOnShow` makes it so with
  * its first film), it has a ready cut — the newest, as a city's — and its
@@ -19,6 +21,8 @@
  * read as anon.
  */
 import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
+import { fetchCityFilmPhotos } from '@/lib/communities/photos';
+import { fetchAreaReviews } from '@/lib/communities/reviews';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
 import { photoCredits } from '@/lib/feed/photo-credits';
@@ -37,7 +41,13 @@ import {
   type AreaPart,
 } from '@percho/shared/area';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
-import { type AreaCardFigures, areaFigureCells, readAreaCard } from './area-figures';
+import {
+  type AreaCardFigures,
+  areaFigureCells,
+  areaFigureDetail,
+  readAreaCard,
+} from './area-figures';
+import { areaLinks } from './area-links';
 import { type AreaPart as ResearchedPart, parseAreaResearch } from './area-research';
 
 /** The feed's id for an area: what a save of its card is keyed on. */
@@ -252,7 +262,7 @@ export async function fetchAreaDetail(
   const service = createUncachedServiceClient();
   const { data: area, error } = await (opts.offShow ? service : anon)
     .from('metro_areas')
-    .select('id, slug, name, state, states, page_data')
+    .select('id, slug, name, state, states, lat, lng, website, page_data')
     .eq('slug', slug)
     .in('status', opts.offShow ? ['active', 'inactive'] : ['active'])
     .maybeSingle();
@@ -261,6 +271,7 @@ export async function fetchAreaDetail(
 
   let film: AreaFilm | null = null;
   let parts: AreaPart[] = [];
+  let photos: NonNullable<AreaDetailDTO['photos']> = [];
   try {
     const { data: cut } = await service
       .from('metro_area_tour_assemblies')
@@ -275,6 +286,9 @@ export async function fetchAreaDetail(
       .maybeSingle();
     const row = cut as unknown as CutRow | null;
     film = row ? areaFilm(row) : null;
+    // An area's film is cut from the same photographs table as a city's, so
+    // its stills are read the same way. Never throws.
+    if (row && film) photos = await fetchCityFilmPhotos(row.ordered_clips);
     if (row) {
       // The parts the film itself was written from, so the page and the film name the same ones.
       const researched = await researchedParts(service, row.run_id);
@@ -302,7 +316,19 @@ export async function fetchAreaDetail(
       console.warn('[area] facts unavailable', err);
       return [] as AreaFactGroup[];
     });
+  // Read with the anon client on purpose, as a city's are: RLS hands it
+  // approved rows only. An area not on show has no reviews to read.
+  const reviews = await fetchAreaReviews(anon, area.id).catch((err) => {
+    console.warn('[area] reviews unavailable', err);
+    return null;
+  });
+  const detail = card ? areaFigureDetail(card) : undefined;
+  const links = areaLinks(
+    area,
+    facts.flatMap((g) => [...g.good, ...g.watch].map((f) => f.source)),
+  );
   return {
+    id: area.id,
     slug: area.slug,
     name: area.name,
     state: area.state,
@@ -314,5 +340,10 @@ export async function fetchAreaDetail(
     figures: card ? areaFigureCells(card) : [],
     facts,
     parts,
+    ...(detail ? { detail } : {}),
+    ...(photos.length > 0 ? { photos } : {}),
+    ...(area.lat !== null && area.lng !== null ? { center: { lat: area.lat, lng: area.lng } } : {}),
+    ...(links.length > 0 ? { links } : {}),
+    ...(reviews ? { reviews } : {}),
   };
 }

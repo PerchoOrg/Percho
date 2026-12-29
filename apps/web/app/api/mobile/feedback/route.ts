@@ -1,12 +1,12 @@
 /**
  * POST /api/mobile/feedback — a message from the app (phase665).
  *
- *   body { installId, kind, body, email?, screen, communityId? | cityId?,
+ *   body { installId, kind, body, email?, screen, communityId? | cityId? | areaId?,
  *          appVersion?, appBuild?, os?, screenshots: [{ mime }] }
  *   → 200 { id, uploads: [{ url, contentType }] } | 400 | 429 | 500 | 502
  *
- * The You tab's "Send feedback" and a community's or city's "Something wrong
- * on this page?" (owner 2026-12-04). Anyone may send; a session token, when
+ * The You tab's "Send feedback" and a community's, a city's or a metro area's
+ * (phase1467) "Something wrong on this page?" (owner 2026-12-04). Anyone may send; a session token, when
  * sent, stamps the user and gives the reply address when none was typed.
  *
  * Screenshots are PUT by the app to the signed targets returned here, into
@@ -81,6 +81,9 @@ export const POST = timed('/api/mobile/feedback', 'POST', async function POST(re
     install_id: f.installId,
     community_id: f.communityId ?? null,
     city_id: f.cityId ?? null,
+    // Only named for an area's page: a message from anywhere else is stored
+    // without the column, as before it existed.
+    ...(f.areaId ? { metro_area_id: f.areaId } : {}),
     screen: f.screen,
     app_version: f.appVersion ?? null,
     app_build: f.appBuild ?? null,

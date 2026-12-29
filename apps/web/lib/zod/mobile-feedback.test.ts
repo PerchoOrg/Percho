@@ -41,6 +41,16 @@ describe('mobileFeedbackSchema', () => {
     expect(mobileFeedbackSchema.safeParse({ ...page, cityId: PLACE }).success).toBe(false);
   });
 
+  it('takes an area, and never beside another place', () => {
+    const page = { ...base, kind: 'problem', screen: 'area', areaId: PLACE };
+    expect(mobileFeedbackSchema.parse(page).areaId).toBe(PLACE);
+    expect(mobileFeedbackSchema.safeParse({ ...page, cityId: PLACE }).success).toBe(false);
+    expect(mobileFeedbackSchema.safeParse({ ...page, communityId: PLACE }).success).toBe(false);
+    expect(mobileFeedbackSchema.safeParse({ ...page, areaId: 'greater-atlanta-ga' }).success).toBe(
+      false,
+    );
+  });
+
   it('refuses a kind or an entry it does not know', () => {
     expect(mobileFeedbackSchema.safeParse({ ...base, kind: 'praise' }).success).toBe(false);
     expect(mobileFeedbackSchema.safeParse({ ...base, screen: 'feed' }).success).toBe(false);

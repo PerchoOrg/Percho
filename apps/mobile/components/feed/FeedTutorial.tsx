@@ -2,7 +2,8 @@
  * The feed's first-visit tutorial (phase416): one thing a step since phase989
  * (owner, 2026-12-12: 「一次一个」), and three steps since phase1084 — the
  * card (the swipe), the heart, and since phase1326 the swipe up to the
- * place's page, which is done on the card to be done with.
+ * place's page, which is done on the card to be done with. With the in-card
+ * page set aside (`PAGE_IN_CARD`) the third is the Explore button, as before.
  *
  * The steps are data (`lib/feed/tutorial.ts`). This file only knows where on
  * the card each control is — which it reads from the same constants the card
@@ -25,6 +26,12 @@ import { useTutorialStore } from "../../state/tutorial";
 import { colors } from "../../theme/tokens";
 import { type TutorialBox, TutorialOverlay, padded } from "../TutorialOverlay";
 import { CORNER_DISC, CORNER_GAP, CORNER_INSET } from "../cards/CardCorner";
+import {
+	ACTIONS_BOTTOM,
+	ACTIONS_RIGHT,
+	ACTIONS_WIDTH,
+	ACTION_CELL,
+} from "../cards/CommunityFace";
 
 interface FeedTutorialProps {
 	/** The card in front, in the coordinates of the view this fills. */
@@ -63,6 +70,13 @@ function windowsFor(
 		width: card.width,
 		height: DRAWER_STRIP,
 	};
+	// Explore: the lowest button of the column at the card's lower right.
+	const explore: TutorialBox = {
+		x: card.x + card.width - ACTIONS_RIGHT - ACTIONS_WIDTH,
+		y: card.y + card.height - ACTIONS_BOTTOM - ACTION_CELL,
+		width: ACTIONS_WIDTH,
+		height: ACTION_CELL,
+	};
 	switch (target) {
 		// The swipe is the whole card's: no window, the words and the arrows in
 		// the middle of the page (phase994 — a lit card left no room for them).
@@ -74,6 +88,8 @@ function windowsFor(
 			return [padded(disc(shared ? 1 : 0))];
 		case "page":
 			return [bar];
+		case "explore":
+			return [padded(explore)];
 	}
 }
 
