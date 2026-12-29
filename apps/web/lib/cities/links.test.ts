@@ -78,6 +78,26 @@ describe('cityLinks', () => {
     expect(other.some((l) => l.label === 'Property records')).toBe(false);
   });
 
+  it.each([
+    ['Edmonds', 'Snohomish', 'https://www.edmonds.wednet.edu/'],
+    ['Lynnwood', 'Snohomish', 'https://www.edmonds.wednet.edu/'],
+    ['Mercer Island', 'King', 'https://www.mercerislandschools.org/'],
+    ['Renton', 'King', 'https://www.rentonschools.us/'],
+    ['Shoreline', 'King', 'https://www.shorelineschools.org/'],
+    ['Woodinville', 'King', 'https://www.nsd.org/'],
+  ])('has every tool for %s, WA (phase1464)', (name, county, district) => {
+    const found = cityLinks({
+      name,
+      state: 'WA',
+      county,
+      lat: 47.7,
+      lng: -122.3,
+      website: 'https://x.gov/',
+    });
+    expect(missingTools(found)).toEqual([]);
+    expect(found.find((l) => l.label === 'School district')?.url).toBe(district);
+  });
+
   it('leaves out what it has no verified page for', () => {
     const bare = cityLinks({ name: 'Nowhere', county: null, lat: null, lng: null, website: null });
     expect(bare.map((l) => l.label)).toEqual([

@@ -160,6 +160,11 @@ export const COUNTY_LINKS: Readonly<
     assessor: 'https://www.rockdalecountyga.gov/board-of-assessors/',
     district: 'https://www.rockdaleschools.org/',
   },
+  // phase1464: Edmonds and Lynnwood.
+  'snohomish, wa': {
+    site: 'https://snohomishcountywa.gov/',
+    assessor: 'https://snohomishcountywa.gov/5167/Assessor',
+  },
   // phase1022.7: city wave 2 (Loganville). The district refuses a script (403);
   // confirmed by search.
   walton: {
@@ -196,11 +201,17 @@ export const CITY_SITES: Readonly<Record<string, string>> = {
 export const REDFIN_CITIES: Readonly<Record<string, string>> = {
   'bellevue, wa': 'https://www.redfin.com/city/1387/WA/Bellevue',
   'bothell, wa': 'https://www.redfin.com/city/29439/WA/Bothell',
+  'edmonds, wa': 'https://www.redfin.com/city/5357/WA/Edmonds',
   'issaquah, wa': 'https://www.redfin.com/city/8645/WA/Issaquah',
   'kirkland, wa': 'https://www.redfin.com/city/9148/WA/Kirkland',
+  'lynnwood, wa': 'https://www.redfin.com/city/10421/WA/Lynnwood',
+  'mercer island, wa': 'https://www.redfin.com/city/11460/WA/Mercer-Island',
   'redmond, wa': 'https://www.redfin.com/city/14913/WA/Redmond',
+  'renton, wa': 'https://www.redfin.com/city/14975/WA/Renton',
   'sammamish, wa': 'https://www.redfin.com/city/15735/WA/Sammamish',
   'seattle, wa': 'https://www.redfin.com/city/16163/WA/Seattle',
+  'shoreline, wa': 'https://www.redfin.com/city/16399/WA/Shoreline',
+  'woodinville, wa': 'https://www.redfin.com/city/20001/WA/Woodinville',
   acworth: 'https://www.redfin.com/city/81/GA/Acworth',
   alpharetta: 'https://www.redfin.com/city/438/GA/Alpharetta',
   atlanta: 'https://www.redfin.com/city/30756/GA/Atlanta',
