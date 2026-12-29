@@ -624,6 +624,13 @@ export const TRACKS = {
         en: 'A card is a figure: a line that says none — a part of the area, a weekend — has no card, and the cards that named the parts are gone. Cards of one line that measure the same thing end in the same words, which the film says once over them.',
         zh: '卡片只给数字：讲片区、讲周末的句子没有数字就不出卡片，原来写片区名字的卡片不要了。同一句里量同一件事的几张卡片，后半句用一样的词（「Marietta · typical home」），片子里只在上面写一次。',
       },
+      {
+        v: 5,
+        key: 'f1ec502',
+        since: '2026-12-29T00:54',
+        en: 'A film, not a table: ten figures at most, a line says one figure or the two ends of a range (one card), never a run of places each with its own number, and at least four lines say none. Budget is the spread of the typical home and then its middle; property tax is its range across the counties; the districts with the highest figure share one figure; the work and the weather have one figure each.',
+        zh: '是片子不是表格：全片最多十个数字；一句只说一个数字，或一个区间的两头（一张卡片）；不再「A 城多少、B 城多少、C 城多少」；至少四句没有数字。预算讲房价从哪到哪、再讲中间；房产税讲各县的区间；分数最高的几个学区共用一个数字；工作和天气各一个数字。',
+      },
     ],
   },
   'area.film.rules': {
@@ -655,6 +662,13 @@ export const TRACKS = {
         since: '2026-12-28T23:56',
         en: 'One card a line. A line’s figures are one card that lists them, a row arriving as each is said, and it stays while the line’s photographs change behind it; a line’s one figure is the card it was; a card with no figure in it is not drawn. Before, every photograph brought a card of its own.',
         zh: '一句旁白最多一张卡片：一句里的几个数字列在同一张卡片里，说到哪个出哪一行，卡片停着不动，照片在后面换；一句只有一个数字时和以前一样；没有数字的卡片不画。以前是每张照片蹦一张。',
+        same: [
+          {
+            since: '2026-12-29T00:54',
+            en: 'A film can be told again over the photographs it has (`--keep-photos`): the same pictures in the same order under the same lines, new words and cards. A film made new is planned as before.',
+            zh: '片子可以在原有照片上重讲（`--keep-photos`）：照片、顺序、每句配哪几张都不变，只换旁白和卡片。新做的片子编排方式不变。',
+          },
+        ],
       },
     ],
   },

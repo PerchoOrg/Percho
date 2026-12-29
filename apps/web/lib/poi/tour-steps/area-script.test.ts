@@ -9,7 +9,9 @@ import {
   areaScriptPlaces,
   areaScriptPrompt,
   cardsInOrder,
+  keptPhotographs,
   openOnAView,
+  overKeptPhotographs,
   reopened,
   settleAreaLines,
   showsDwellings,
@@ -527,5 +529,47 @@ describe("a draft settled into an area film's lines", () => {
       ['commute', 'Station.'],
       ['living', 'Lake.'],
     ]);
+  });
+});
+
+describe('a film told again over its own photographs (phase1429)', () => {
+  const kept = [
+    {
+      chapter: 'budget',
+      say: 'old words',
+      shots: [
+        { photo: 'aaaaaaaa', callout: { type: 'stat', big: '$230K', label: 'x' } },
+        { photo: 'bbbbbbbb' },
+      ],
+    },
+    { chapter: 'costs', say: 'old words too', shots: [{ photo: 'cccccccc' }] },
+  ] as never;
+
+  it('tells the writer each line’s photographs, in order, with the place each shows', () => {
+    const said = keptPhotographs(kept, new Map([['aaaaaaaa', { place: 'East Point' }]]) as never);
+    expect(said).toContain('THE PHOTOGRAPHS ARE ALREADY CHOSEN');
+    expect(said).toContain('1. [budget] aaaaaaaa (East Point) · bbbbbbbb');
+    expect(said).toContain('2. [costs] cccccccc');
+  });
+
+  it('keeps the film’s pictures and chapters whatever the writer sent, with the writer’s words and cards', () => {
+    const card = { type: 'stat', big: '$230K–$700K', label: 'typical home', said: '$230,000' };
+    const over = overKeptPhotographs(
+      [
+        {
+          chapter: 'where',
+          say: 'From $230,000 to $700,000.',
+          shots: [{ photo: 'zzzzzzzz', callout: card }],
+        },
+        { chapter: 'costs', say: 'No figure here.', shots: [] },
+      ] as never,
+      kept,
+    );
+    expect(over?.map((l) => l.chapter)).toEqual(['budget', 'costs']);
+    expect(over?.[0]?.shots?.map((s) => s.photo)).toEqual(['aaaaaaaa', 'bbbbbbbb']);
+    expect(over?.[0]?.shots?.[0]?.callout).toEqual(card);
+    expect(over?.[0]?.say).toBe('From $230,000 to $700,000.');
+    // A draft with a line more or fewer is not this film's.
+    expect(overKeptPhotographs([{ say: 'one', shots: [] }] as never, kept)).toBeNull();
   });
 });
