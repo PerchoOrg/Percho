@@ -152,6 +152,11 @@
       "zips": 2,
       "limits": 32426
     },
+    "edmonds-wa": {
+      "people": 42853,
+      "basis": "limits",
+      "limits": 42853
+    },
     "ellijay-ga": {
       "people": 29650,
       "basis": "zip",
@@ -260,6 +265,11 @@
       "zips": 1,
       "limits": 14127
     },
+    "lynnwood-wa": {
+      "people": 38568,
+      "basis": "limits",
+      "limits": 38568
+    },
     "mableton-ga": {
       "people": 40834,
       "basis": "limits",
@@ -280,6 +290,11 @@
       "byZip": 112249,
       "zips": 2,
       "limits": 29051
+    },
+    "mercer-island-wa": {
+      "people": 25748,
+      "basis": "limits",
+      "limits": 25748
     },
     "milton-ga": {
       "people": 41296,
@@ -351,6 +366,11 @@
       "people": 737015,
       "basis": "limits",
       "limits": 737015
+    },
+    "shoreline-wa": {
+      "people": 58608,
+      "basis": "limits",
+      "limits": 58608
     },
     "smyrna-ga": {
       "people": 83059,
