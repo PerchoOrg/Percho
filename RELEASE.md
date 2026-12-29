@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-29
+- Shared links: a city tour opened from a shared link shows its figures whole on a phone. The start of a number could be cut off at the left edge
 - App: on a city's page, a tour played full screen shows its figures whole. The start of a number could be cut off at the left edge. In the app's next update
 - App: a tour's subtitles now fill the line up to the buttons, whatever the size of your phone, in all five languages. They used to be cut for the smallest phone and stopped halfway across, a few words at a time. English subtitles have their commas back. On phones now: close the app and open it again
 - App: some numbers in the subtitles were written wrong ("100 and 50 shops"). They now read as they are said (150)

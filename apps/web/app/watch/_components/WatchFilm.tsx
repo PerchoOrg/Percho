@@ -29,7 +29,8 @@ import { FilmMark } from '@/app/_components/FilmMark';
 import { attachHls } from '@/app/_components/attach-hls';
 import { VISION } from '@/lib/copy/site';
 import type { WatchCta } from '@/lib/share/app-links';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { figureFrameCss } from '@percho/shared/figure-frame';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 
 export type WatchFilmProps = {
   name: string;
@@ -38,6 +39,12 @@ export type WatchFilmProps = {
   /** Under the place's name on the end card: a community's "Milton, GA". */
   where?: string | null;
   film: { url: string; poster: string | null } | null;
+  /**
+   * Figures are burned into the film (a city's): it fills the screen without
+   * trimming one at the side (`figureFrame`), ending just short of the foot,
+   * under the name and the button.
+   */
+  figures?: boolean;
   cta: WatchCta;
   /**
    * Small print under the button — a shared HOME's listing brokerage, FMLS
@@ -65,7 +72,19 @@ export type WatchFilmProps = {
   };
 };
 
-export function WatchFilm({ name, line, where, film, cta, footnote, agent }: WatchFilmProps) {
+/** The frame of a film with figures in it; the same on every screen, so built once. */
+const FIGURES = figureFrameCss();
+
+export function WatchFilm({
+  name,
+  line,
+  where,
+  film,
+  figures = false,
+  cta,
+  footnote,
+  agent,
+}: WatchFilmProps) {
   const ref = useRef<HTMLVideoElement | null>(null);
   const [muted, setMuted] = useState(true);
   /**
@@ -182,7 +201,10 @@ export function WatchFilm({ name, line, where, film, cta, footnote, agent }: Wat
   };
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-black text-white">
+    <div
+      className="relative h-[100dvh] w-full overflow-hidden bg-black text-white"
+      style={figures ? (FIGURES.box as CSSProperties) : undefined}
+    >
       {film ? (
         <video
           ref={ref}
@@ -201,8 +223,15 @@ export function WatchFilm({ name, line, where, film, cta, footnote, agent }: Wat
           // cost he was shown: a phone is narrower than the film's 135:197, so
           // about a sixth goes off each side, and the figures in its lower
           // half can sit under the name and button. phase336.3 had shown it
-          // whole, black below, after "左边被truncate了一部分".
-          className="absolute inset-0 h-full w-full object-cover"
+          // whole, black below, after "左边被truncate了一部分". A city's
+          // figures begin at its left edge since phase1410, inside that sixth
+          // (owner 2026-12-29: 「分享在网页的视频也有这个问题 也得修」).
+          className={
+            figures
+              ? 'absolute max-w-none object-cover'
+              : 'absolute inset-0 h-full w-full object-cover'
+          }
+          style={figures ? FIGURES.film : undefined}
         />
       ) : null}
       {/* Percho's mark over every shared film, unless the agent paid it away (phase932). */}

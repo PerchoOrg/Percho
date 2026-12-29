@@ -1,3 +1,4 @@
+import { type FilmFrame, figureFrame } from "@percho/shared/figure-frame";
 import { type FilmSubtitle, subtitleAt } from "@percho/shared/subtitles";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 /**
@@ -57,7 +58,6 @@ import { awayDistance } from "../../lib/community/explore";
 import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
 import { androidFilmBuffer } from "../../lib/media/buffer";
-import { type FilmFrame, figureFrame } from "../../lib/media/figure-frame";
 import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { portraitFrame } from "../../lib/media/portrait";

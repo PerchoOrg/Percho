@@ -56,6 +56,7 @@ export default async function WatchCityPage({
       // The film fills the screen (phase705): under it, the name and the button.
       line={null}
       film={city.videoUrl ? { url: city.videoUrl, poster: city.posterUrl ?? null } : null}
+      figures
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
         agent: Array.isArray(named) ? named[0] : named,

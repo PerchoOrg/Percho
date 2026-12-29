@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 11:03 UTC — phase1458.1: the same on a shared link's page — a city film fills the screen and keeps its figures
+
+**Owner**: 「分享在网页的视频也有这个问题 也得修」. `/watch/city/<slug>` fills the screen by his word of phase705 (「铺满」), which trims a sixth off each side; the figures moved into that sixth on 2026-12-28.
+
+**Actions**: the rule moved to `packages/shared/src/figure-frame.ts`; the page takes it as CSS (`figureFrameCss`), right before any script has run. A city's page alone: a community's film and a home's fill the screen as before.
+
+**Checked** in Chrome: nine window sizes, each the same to half a pixel as the app's numbers.
+
+**A slip of mine**: phase1458 was merged on a red check — my command went on past it. The one failure was the ranking's time limit (815 ms against 400) with the Mac at a load of 250; run alone it passes, and nothing was broken by it. The merge now stops on a failed check.
+
 ## 2026-12-29 10:57 UTC — phase1458: a city film at the whole screen no longer loses its figures at the side
 
 **Owner**, on Bothell's page at the whole screen: 「explore全屏的时候会截掉文字」 — "32,421 Jobs in Bothell" without its first digit.
