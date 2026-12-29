@@ -511,6 +511,13 @@ export const TRACKS = {
         en: 'Told from the city’s Facts. The writer is given what the city’s page prints of them, less what is still to come; at least half the lines tell one, each in the section it belongs to, and each line keeps the facts it rests on. Homes and Commute keep one line of figures each. A trade-off is told only as the catch of a good thing, two lines at most, never first or last. Line 1 is the city in one sentence, by research’s reading of it, never its population; the past only for what is left of it to see or use. Cards print a fact’s own figure first and no building’s square feet. Research’s hook, tone, opening and trade-offs are not given to the writer. Each photograph comes with where it was taken from, its light and what it is of; the opening photograph is given to the writer, not chosen by it; under the first three lines the pictures are outside and by day. A city with no facts yet is told as before.',
         zh: '按城市 Facts 来讲。写稿拿到页面上印的 Facts（还没发生的不给）；至少一半的句子讲 Fact，各进它该在的那一段，每句记下它讲的是哪条。住房和通勤各只留一句数字。不好的事只作为一件好事后面的代价来讲，全片最多两句，不放开头结尾。第一句用一句话说这座城是什么样（按调研的角度），不讲人口；过去只讲今天还看得到、用得上的。字卡优先印 Fact 里的数字，不印建筑面积。调研定的钩子、语气、开场和取舍不再给写稿。每张照片带上从哪拍的、什么光、拍的是什么；开场那张直接告诉写稿，不让它自己挑；前三句的配图要室外、白天。还没有 Facts 的城市照旧。',
       },
+      {
+        v: 3,
+        key: '5c40fdc',
+        since: '2026-12-29T06:16',
+        en: 'A section is as long as its good pictures carry: Schools, Homes and Commute are one or two lines each. Until now each was told in two lines of 14 words or more and had to fill 15% of the film, so a school with one photograph was spoken of for nine seconds.',
+        zh: '每一段有多少好照片就讲多长：学校、住房、通勤各一到两句。以前每段必须两句、每句 14 个词以上、占全片 15%，只有一张照片的学校也要讲九秒。',
+      },
     ],
   },
   'city.cards': {
@@ -572,6 +579,12 @@ export const TRACKS = {
             zh: '写稿时要新做的 Seedance，编排时就当普通照片，渲染本来就不会去买。只有已经做好的 clip 才算进「最多三个」；第四个改用照片，不再拒绝出片。',
           },
         ],
+      },
+      {
+        v: 3,
+        since: '2026-12-29T06:16',
+        en: 'No section is held longer to fill a share of the film. A photograph taken out for the people in it gives way to another good one of the same place, where there is one.',
+        zh: '不再为了凑满某一段的时长把照片拉长。因为有人而去掉的照片，同一地点还有好的就补上一张。',
       },
     ],
   },

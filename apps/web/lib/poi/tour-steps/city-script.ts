@@ -19,7 +19,7 @@
  *     film's rule since 2026-12-24, owner: 「内容要丰富 有好的照片可以展示生活的
  *     不要浪费」);
  *   - the film is told in chapters — Overview, Schools, Homes, Commute, Life —
- *     each one block and at least 15% of the film, opening on the overview,
+ *     each one block, opening on the overview,
  *     in an order no other city's film uses;
  *   - one to two minutes; the city's history is one line unless it is the story;
  *   - not a template: what leads is whatever is true of THIS city only.
@@ -1811,7 +1811,7 @@ ${viewed ? `- THE FIRST THREE LINES ARE THE FILM'S FACE. Each photo below says w
     Overview section: "overview" first, then any of "signature", "history", "growth", "future"
     Schools section: "schools"      Homes section: "homes"      Commute section: "commute"
     Life section: any of "daily", "outdoor", "downtown", "events"
-  "overview", "schools", "homes" and "commute" are required. The film OPENS on the Overview section. Every section must be at least 15% of the film — some 17 seconds, 30 words or more between a section's two lines: the Overview has 2 or 3 lines, Schools, Homes and Commute have 2 each, of 14 words or more, and LIFE HAS THE REST — a line for every place people go that has a good picture, usually 4 to 6 of them: the market, the parks, the library, what is on.
+  "overview", "schools", "homes" and "commute" are required. The film OPENS on the Overview section. A section is as long as its good pictures carry, and no longer: the Overview has 2 or 3 lines, Schools, Homes and Commute one or two each, and LIFE HAS THE REST — a line for every place people go that has a good picture, usually 4 to 6 of them: the market, the parks, the library, what is on.
 - A place marked "research: hero" with a good picture is ALWAYS told, whatever else is left out: it is what the city is known by.
 - THE ORDER of the four sections after the Overview is yours to choose for THIS city — put first what its spine needs first.${
     input.usedOrders.length
@@ -2273,8 +2273,7 @@ export async function runCityScript(
       ),
     );
     // A film past its length loses a line of a three-line section, never the
-    // film (phase1022): the draft is not sent back. So does one whose long
-    // Life leaves another section under its share, which `plan` refuses (phase1300).
+    // film (phase1022): the draft is not sent back.
     const dropped: string[] = [];
     // Timed as `plan` will time it: no new Seedance clip (phase1430).
     lines = onlyMadeSeedance(lines, filmPhotos);
@@ -2285,14 +2284,11 @@ export async function runCityScript(
       });
       if (!trial.success) break;
       const trialCut = buildCityFilm({ profile: trial.data, photos: filmPhotos });
-      const why =
-        trialCut.seconds > MAX_FILM_S
-          ? `the film ran ${Math.round(trialCut.seconds)} s, past ${MAX_FILM_S}`
-          : trialCut.problems.find((p) => p.includes('a section needs'));
-      const drop = why ? lineToDrop(lines) : -1;
+      if (trialCut.seconds <= MAX_FILM_S) break;
+      const drop = lineToDrop(lines);
       if (drop < 0) break;
       dropped.push(
-        `line ${drop + 1} ("${(lines[drop]?.say ?? '').slice(0, 60)}…") left out — ${why}`,
+        `line ${drop + 1} ("${(lines[drop]?.say ?? '').slice(0, 60)}…") left out — the film ran ${Math.round(trialCut.seconds)} s, past ${MAX_FILM_S}`,
       );
       lines = lines.filter((_, i) => i !== drop);
     }

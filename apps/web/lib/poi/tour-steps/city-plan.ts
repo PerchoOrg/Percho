@@ -22,7 +22,12 @@ import {
 } from '@/lib/cities/film';
 import { pipelineWrote } from '@/lib/cities/film-draft';
 import { directCityFilm } from '@/lib/cities/motion';
-import { describesPeople, readCityPhotoPool, streetWithPassersBy } from '@/lib/cities/photo-pool';
+import {
+  type PoolPhoto,
+  describesPeople,
+  readCityPhotoPool,
+  streetWithPassersBy,
+} from '@/lib/cities/photo-pool';
 import { type Verdict, approvalChanges, cityVerdict } from '@/lib/cities/photo-verdict';
 import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdict-store';
 import { swapMarked } from '@/lib/review/city-swap';
@@ -36,8 +41,10 @@ import {
   curateBatch,
 } from '../tour-orchestrator/curator';
 import { voiceForCommunity } from '../tour-orchestrator/narration';
+import { PLACE_PICTURES } from '../tour-orchestrator/told-script';
 import { type PhotoAnnotation, type PhotoMeta, annotationSchema } from '../tour-orchestrator/types';
 import { readScript, storeScript } from './city-draft';
+import { STRONG } from './city-script';
 import { cityTablesOf } from './scope';
 import { type RunRow, type TourDb, mustWrite } from './shared';
 import { showsPeople } from './shots';
@@ -68,6 +75,53 @@ export function withoutPeople<L extends { say: string; shots: ReadonlyArray<{ ph
     return { ...line, shots: kept };
   });
   return { lines: out, dropped, held };
+}
+
+/**
+ * A photograph taken out of a line, and another good one of the same place in
+ * its stead, card and all (phase1436): Woodstock's amphitheater lost one with
+ * people in it and held the other nine seconds with five more in the library.
+ * Of a scene the film does not show, before one it does; none where the place
+ * has no good one left, and the line plays what it has. PURE.
+ */
+export function refilled<
+  L extends { shots: ReadonlyArray<{ photo: string }> },
+  P extends { id: string; poiId: string; usable: boolean; score: number; scene?: string },
+>(
+  /** The lines as they were, and without what was taken out. */
+  was: readonly L[],
+  now: readonly L[],
+  pool: readonly P[],
+  /** Photos already tried: never again. */
+  gone: ReadonlySet<string>,
+): { lines: L[]; put: string[] } {
+  const find = (photo: string) => pool.find((p) => p.id.startsWith(photo));
+  const shown = now.flatMap((l) => l.shots.flatMap((s) => find(s.photo) ?? []));
+  const put: string[] = [];
+  const lines = was.map((line, i) => {
+    const kept = new Set(now[i]?.shots.map((s) => s.photo));
+    const shots = line.shots.flatMap((s) => {
+      if (kept.has(s.photo)) return [s];
+      const place = find(s.photo)?.poiId;
+      const good = pool.filter(
+        (p) =>
+          p.poiId === place &&
+          p.usable &&
+          p.score >= STRONG &&
+          ![...gone].some((g) => p.id.startsWith(g)) &&
+          !shown.some((x) => x.id === p.id),
+      );
+      const scenes = new Set(shown.map((x) => x.scene));
+      const best = (of: readonly P[]) => [...of].sort((a, b) => b.score - a.score)[0];
+      const next = best(good.filter((p) => !p.scene || !scenes.has(p.scene))) ?? best(good);
+      if (!next || shown.filter((x) => x.poiId === place).length >= PLACE_PICTURES) return [];
+      shown.push(next);
+      put.push(next.id.slice(0, 8));
+      return [{ ...s, photo: next.id }];
+    });
+    return { ...line, shots };
+  });
+  return { lines, put };
 }
 
 export interface CityPlan {
@@ -225,36 +279,52 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
 
   // Direct it: engine and move per shot, by the code that directs a community
   // tour, and a Seedance prompt for the shots the script spends one on.
-  const { annotations, metas, judged } = await readShots(sb, film.shots);
+  let looked = await readShots(sb, film.shots);
 
   // A shot whose photo the Curator now sees people in leaves a script the
-  // pipeline wrote (phase1022.3); the film is stored without it, so the
+  // pipeline wrote (phase1022.3), and another of its place takes its turn
+  // (phase1436), looked at in the same way; the film is stored so, and the
   // owner's board and the cut agree. A passer-by on a street stays (phase872).
   if (written) {
-    const withPeople = new Set(
-      film.shots
-        .filter((s) => {
-          const a = annotations.get(s.photo_id);
-          const d = metas.get(s.photo_id)?.description ?? '';
-          return (
-            !judged.has(s.photo_id) &&
-            (showsPeople(a, { description: d }) || describesPeople(d)) &&
-            !streetWithPassersBy(d, a)
-          );
-        })
-        .map((s) => s.photo_id),
-    );
-    const trimmed = withoutPeople(profile.film.lines, (photo) =>
-      [...withPeople].some((id) => id.startsWith(photo)),
-    );
-    if (trimmed.dropped.length > 0) {
-      profile = { film: { ...profile.film, lines: trimmed.lines } };
+    const gone = new Set<string>();
+    const said: string[] = [];
+    let pool: PoolPhoto[] | undefined;
+    for (;;) {
+      const { annotations, metas, judged } = looked;
+      const withPeople = new Set(
+        film.shots
+          .filter((s) => {
+            const a = annotations.get(s.photo_id);
+            const d = metas.get(s.photo_id)?.description ?? '';
+            return (
+              !judged.has(s.photo_id) &&
+              (showsPeople(a, { description: d }) || describesPeople(d)) &&
+              !streetWithPassersBy(d, a)
+            );
+          })
+          .map((s) => s.photo_id),
+      );
+      const trimmed = withoutPeople(profile.film.lines, (photo) =>
+        [...withPeople].some((id) => id.startsWith(photo)),
+      );
+      if (trimmed.dropped.length === 0) {
+        said.push(...trimmed.held);
+        break;
+      }
+      for (const photo of trimmed.dropped) gone.add(photo);
+      pool ??= await readCityPhotoPool(sb, run.entity_id, city.name, {}, run.scope);
+      const { lines, put } = refilled(profile.film.lines, trimmed.lines, pool, gone);
+      profile = { film: { ...profile.film, lines: onlyMadeSeedance(lines, photos) } };
       await storeScript(sb, run, script.from, profile.film);
       film = buildCityFilm({ profile, photos });
-      film.warnings.push(`left out ${trimmed.dropped.join(', ')}: people in the picture`);
+      said.push(
+        `left out ${trimmed.dropped.map((id) => id.slice(0, 8)).join(', ')}: people in the picture${put.length ? ` — ${put.join(', ')} of the same place instead` : ''}`,
+      );
+      looked = await readShots(sb, film.shots);
     }
-    film.warnings.push(...trimmed.held);
+    film.warnings.push(...said);
   }
+  const { annotations, metas } = looked;
   let directed = directCityFilm({ shots: film.shots, annotations, metas, seedanceReady });
   // A script the pipeline wrote (phase849) asks for Seedance from a photo's
   // description; the Curator has now looked at the photo itself. A shot it

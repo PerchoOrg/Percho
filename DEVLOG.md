@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 06:19 UTC — phase1436: a city's film is no longer padded — no section held longer to fill 15% of it, and a photograph taken out gives way to another good one of its place (`city.script` v3, `city.film.rules` v3)
+
+**Owner** 2026-12-28, of the photographs held long in the nineteen films told again: 「有好照片，但是没有用，还是说根本就没有好照片？如果根本就找不到好的照片，那不要硬凑 不能用别的学校的照片」; to the three mends: 「可以」, 「不凑」, 「不用刻意添加这个规则 … 如果有合适的素材 你放进去给我看 我过 没有的话也不用刻意加死规则」.
+
+**Measured** (reads only): 13 photographs held 8 s or more in 8 of the 19, and 4 home values over no home. Thirteen of the seventeen had no better photograph of the thing in the library; four had one lying unused, three of them in films where `plan` had taken a picture out for the people in it and put nothing back.
+
+**Actions**
+- The floor is gone: `MIN_SECTION_SHARE`, `shortSections`, `sectionStretch`, and the prompt's "Every section must be at least 15% … 2 each, of 14 words or more". It was room for a section's name on the card's bar (phase354), which the card has not drawn since phase1410. Schools, Homes and Commute are one or two lines.
+- `refilled` (`city-plan.ts`): a photograph taken out for its people gives way to another good one of the same place, looked at in the same way; none where there is none.
+- No rule was added about whose photograph goes under what, on his word.
+
+**Tried first, nothing written**: Woodstock, Decatur and Smyrna by the new wording. Over 6 s: Woodstock 2 → 1 (9 → 6.3 s), Decatur 0 → 0, Smyrna 2 → 1 (9.5 → 8.3 s: Campbell High keeps one photograph and the writer still gave it fifteen words).
+
+**Other levels**: an area's film is timed by the same `buildCityFilm`, so it is not stretched either; its prompt never asked for the 15%. A community's film never had the floor.
+
+**Next steps**: the three opened as boards for his eye; then the 28 cities left, on his word. Films on show are not redone.
+
 ## 2026-12-29 04:03 UTC — phase1435: the next ten communities by sales: seven boards on /review, three stopped for want of their own photographs; what the review of them found
 
 **Objective**: owner: 「做下10个 然后你再review」, on phase1431 as merged. Before it, of a check on lines about rent, dues and membership I had proposed: 「避免加不必要的死规则」, and whether what I had found of Sexton Woods was 「咬文嚼字 还是发现了系统性问题」. Counted, it was the former (rent in 2 of 582 films on show, dues in 11), and nothing was built.
