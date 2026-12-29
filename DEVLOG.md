@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 00:27 UTC — phase1426: a view over an in-town neighborhood with the skyline behind it is the neighborhood's own (`tag.elsewhere`); the first new communities are boards on /review
+
+**Objective**: mend what the session of phase1425 found of phase1419: of 35 photographs `tag.elsewhere` sent away in six communities, ten were the community's own, eight of them aerials with Atlanta's towers behind. By the count of phase1419, 356 of the 1,300 waiting are in town.
+
+**Cause**: the ask named "a city skyline" among the different places and "whatever stands in the background" two lines down; the list won.
+
+**Actions**: what is the town's is a closed list now and everything else is the community's, a view over its homes with the skyline behind it said by name. Tried on every photograph whose answer is known (`elsewhere-trial2.mts` in the session notes of phase1419, twice the same): 16 of 16 of another place found, 0 of 48 of the community's own sent away, the ten down to two (two signs that name Zoo Atlanta), 24 of the other 25 (the one missed, a county park's sign, is caught by its name, `namesOtherPlace`). A first mend with the list left open took a mountain and a ball field for other places. Still version 1: the wording it takes the place of stood for an hour, and what it had answered is cleared, to be asked again.
+
+**The first new communities**: Lake Arrowhead (#14 by sales; 26 pictures, 89 s), Traditions of Braselton (#21; 19, 67 s), Aria (#83; 26, 90 s) and Sexton Woods (#108, in town; 26, 89 s) are boards v1 on /review; each opens on itself, its schools together and named, where it sits said early, no line sent back at the end. Planned before this mend: a photograph of theirs with the skyline behind may have been passed over. Dacula Bluff (drawn at random deep in the list, #1622) stopped at its plan with no picture of its own: its six listing photographs are aerials of single homes with pins. Raintree Forest (#1413) is taken in its place.
+
+**Learnings**: a community's own photographs cannot be judged by their count alone; under about ten, look before Maps is paid. A waiting loop of mine asked `pgrep -f` for words its own command held, and waited for itself.
+
+**Next steps**: his answers on the five.
+
 ## 2026-12-29 00:24 UTC — phase1420: all research is version 1; a new community film made with its photographs chosen first, tried on six
 
 **Objective**: owner 2026-12-28, shown 1,861 of 1,911 researched communities as "older": 「如果片子里的地方基本没啥变化 你从系统里应该不区分旧版和新版 都是v1」, and in another thread the same day 「调研全部归成v1」. Then, of how a new film is made: 「我觉得还是先选照片好 … 根据旁白选照片会局限照片并且可能选不到合适的」, 「你查查新community的逻辑是怎么样的」. Part: the records of research; the second is a reading.
