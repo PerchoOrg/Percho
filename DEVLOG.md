@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:17 UTC — phase1453: ten more new communities by sales, all ten on /review; Delmont's wrong pictures taken out
+
+**Objective**: owner: 「再跑10个新的」; and of Delmont's three pictures of other places, 「你来做这个」.
+
+**Actions**
+- `tour:batch … --board`, ranks 218 to 241, 09:01 to 10:14 UTC: The Retreat at Sterling on the Lake, Harbour Point, Sweet Bottom Plantation, The Georgian, Rockfern Place, Wildwood, Ellard, Heron Bay, Ritz Carlton Residences, Hawthorne Station. None stopped; Rockfern Place and Hawthorne Station have one picture of their own each.
+- Delmont: v2 had been passed before the marks went in, so it rendered and went on show, and was sent back from there (`changeShown`): Garden Hills' pool and playground and the Duck Pond, then a second picture of the pond that took its place. v5 has five pictures, all its own.
+
+**Told to him**: Heron Bay's picture 3 is a model home off the builder's floor-plan page, labelled its clubhouse; its picture 2 is a dark patio.
+
+**Next steps**: his pass; about 120 are left to rank 500.
+
 ## 2026-12-29 10:13 UTC — phase1451.1: the phone lays the subtitles to its own width, one row, with the script's commas — built, not sent to phones
 
 **Objective**: the owner: 「一行」, 「加」 off v14, after 「按钮下面不留空 字幕右边就是按钮 能不能根据手机实际宽度动态调整呢」 (phases 1446, 1448, 1449).
