@@ -65,39 +65,15 @@ export interface PlaceFocus {
 /**
  * What a place's page may be opened on: a place — or, since phase742, a
  * `list`: the places of a list somewhere in the app, in its order
- * (`primeList`). A list's `name` is what its header says ("16 places").
+ * (`primeList`), or one place alone.
  */
 export type DeckFocus = PlaceFocus | { kind: "list"; id: string; name: string };
 
-/** Which list a deck was opened from: a search's result, Saved, … */
-export type ListFrom = "search" | "saved" | "recent" | "alike" | "compare";
-
 /**
- * What a list's deck says: under the count in its header, and past its last
- * card. And the tab it belongs to.
+ * The tab a list is on, which stays lit under its deck. "messages" is an
+ * agent's Agent tab too: people are on it, whichever the bar has.
  */
-export const LIST_WORDS: Record<
-	ListFrom,
-	{ under: string; end: string; tab: string }
-> = {
-	search: {
-		under: "From your search",
-		end: "That’s the end of what you found",
-		tab: "search",
-	},
-	saved: { under: "Saved", end: "That’s all of them for now", tab: "saved" },
-	recent: { under: "Recent", end: "That’s all of them for now", tab: "you" },
-	alike: {
-		under: "You may also like",
-		end: "That’s all of them for now",
-		tab: "feed",
-	},
-	compare: {
-		under: "Compare",
-		end: "That’s all of them for now",
-		tab: "saved",
-	},
-};
+export type ListTab = "feed" | "search" | "saved" | "messages" | "you";
 
 /**
  * A list handed to the page that opens over it: its cards, in order, and the
@@ -112,22 +88,22 @@ export const LIST_WORDS: Record<
 interface PlaceList {
 	cards: readonly FeedCardV3[];
 	start: number;
-	from: ListFrom;
+	tab: ListTab;
 }
-const NO_LIST: PlaceList = { cards: [], start: 0, from: "search" };
+const NO_LIST: PlaceList = { cards: [], start: 0, tab: "search" };
 const lists = new Map<string, PlaceList>();
 
 /** Keeps the list and answers its id, for the page's `id` param. */
 export function primeList(
 	cards: readonly FeedCardV3[],
 	start: number,
-	from: ListFrom,
+	tab: ListTab,
 ): string {
 	const id = `list-${lists.size + 1}`;
 	lists.set(id, {
 		cards,
 		start: Math.max(0, Math.min(cards.length - 1, start)),
-		from,
+		tab,
 	});
 	return id;
 }
@@ -261,16 +237,16 @@ export function placeBandAccessibilityLabel(
  *
  * Read from the page's own pool, which carries the city's unit and the
  * neighbourhood's row; the place's name alone until it has landed.
+ *
+ * A list says nothing: each of its cards is under its own name, as on the
+ * feed (`deckNamed`), and past the last there is only the way back.
  */
 export function placeHeader(
 	focus: DeckFocus,
 	pool: Pick<FeedPool, "geoUnits" | "communities">,
 ): { title: string; subtitle: string } {
 	if (focus.kind === "list") {
-		return {
-			title: focus.name,
-			subtitle: LIST_WORDS[placeList(focus.id).from].under,
-		};
+		return { title: "", subtitle: "" };
 	}
 	const holds = placeLinkLabel(focus);
 	if (focus.kind === "city") {

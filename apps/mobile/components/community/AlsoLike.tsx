@@ -87,7 +87,7 @@ export function AlsoLike({
 							openPlace(
 								ranked.map((r) => `/community/${r.slug}`),
 								`/community/${c.slug}`,
-								"alike",
+								"feed",
 							)
 						}
 						accessibilityRole="button"

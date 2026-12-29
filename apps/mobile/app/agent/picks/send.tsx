@@ -60,6 +60,7 @@ import {
 	newHomesSummary,
 	sendText,
 } from "../../../lib/agent/picks";
+import { openPlace } from "../../../lib/place/open-card";
 import { makeUuid } from "../../../lib/uuid";
 import { useAgentStore } from "../../../state/agent";
 import { colors, radii, redline } from "../../../theme/tokens";
@@ -226,10 +227,13 @@ export default function SendHomesScreen() {
 							<Pressable
 								style={styles.place}
 								onPress={() =>
-									router.push({
-										pathname: "/community/[slug]",
-										params: { slug: place.slug },
-									})
+									void openPlace(
+										groups.flatMap((g) =>
+											g.place ? `/community/${g.place.slug}` : [],
+										),
+										`/community/${place.slug}`,
+										"messages",
+									)
 								}
 								accessibilityRole="button"
 								accessibilityLabel={place.name}

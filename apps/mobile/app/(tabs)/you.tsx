@@ -418,7 +418,7 @@ export default function YouTab() {
 									openPlace(
 										strip.flatMap((x) => hrefOf(x) ?? []),
 										href,
-										"recent",
+										"you",
 									)
 								}
 							/>

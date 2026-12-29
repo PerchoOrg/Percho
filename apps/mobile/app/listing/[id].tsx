@@ -118,6 +118,7 @@ import { useRates } from "../../lib/listing/rates";
 import { buildRoomGroups } from "../../lib/listing/rooms";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
+import { openPlace } from "../../lib/place/open-card";
 import { useAuthStore } from "../../state/auth";
 import { useEventQueue } from "../../state/event-queue";
 import { useFunnelStore } from "../../state/funnel";
@@ -431,7 +432,7 @@ function ListingExploreScreen() {
 						? { features: home.communityFeatures }
 						: {})}
 					{...(home?.communityUnits ? { units: home.communityUnits } : {})}
-					onOpen={(slug) => router.push(`/community/${slug}`)}
+					onOpen={(slug) => void openPlace([], `/community/${slug}`, "feed")}
 				/>
 
 				{/* ——— After you move in (phase130) — absent when no approved card ——— */}
@@ -530,7 +531,7 @@ function ListingExploreScreen() {
 								accessibilityRole="button"
 								onPress={() => {
 									setMoreOpen(false);
-									router.push(`/community/${community.slug}`);
+									void openPlace([], `/community/${community.slug}`, "feed");
 								}}
 							>
 								<Text style={styles.moreLabel} numberOfLines={1}>
