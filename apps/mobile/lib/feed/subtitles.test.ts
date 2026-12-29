@@ -1,6 +1,6 @@
 import { subtitleAt } from "@percho/shared/subtitles";
 import { describe, expect, it } from "vitest";
-import { parseSubtitles } from "./subtitles";
+import { laidSubtitles, parseSubtitles, subtitleEm } from "./subtitles";
 
 describe("parseSubtitles", () => {
 	it("keeps the phrases in film order", () => {
@@ -39,5 +39,63 @@ describe("parseSubtitles", () => {
 		expect(subtitleAt(subs, 0.3)).toBeNull();
 		expect(subtitleAt(subs, 0.4)?.text).toBe("Two.");
 		expect(subtitleAt(subs, 0.6)).toBeNull();
+	});
+});
+
+describe("laidSubtitles", () => {
+	// Flowery Branch as the worker cut it: 246 pt of a 390 pt phone's card.
+	const cut = parseSubtitles([
+		{ from: 0, to: 0.02, text: "Flowery Branch", starts: true },
+		{ from: 0.02, to: 0.04, text: "ranked 22nd statewide" },
+		{ from: 0.04, to: 0.06, text: "Older homes surround", starts: true },
+		{ from: 0.06, to: 0.07, text: "Main Street" },
+	]);
+
+	it("fills this phone's line and never runs two sentences together", () => {
+		// 307 pt: what a 428 pt phone has beside the buttons.
+		expect(laidSubtitles(cut, cut, 307 / 15)).toEqual([
+			{ from: 0, to: 0.04, text: "Flowery Branch ranked 22nd statewide" },
+			{ from: 0.04, to: 0.07, text: "Older homes surround Main Street" },
+		]);
+		for (const line of laidSubtitles(cut, cut, 200 / 15)) {
+			expect(subtitleEm(line.text)).toBeLessThanOrEqual(200 / 15);
+		}
+	});
+
+	it("shows the script's commas inside a line and not at its end", () => {
+		const list = parseSubtitles([
+			{
+				from: 0,
+				to: 0.1,
+				text: "You can swim here",
+				punctuated: "You can swim here,",
+				starts: true,
+			},
+			{ from: 0.1, to: 0.2, text: "pickleball and tennis nearby" },
+		]);
+		expect(laidSubtitles(list, list, 40).map((l) => l.text)).toEqual([
+			"You can swim here, pickleball and tennis nearby",
+		]);
+		expect(laidSubtitles(list, list, 14).map((l) => l.text)).toEqual([
+			"You can swim here",
+			"pickleball and tennis nearby",
+		]);
+	});
+
+	it("starts a translated line's sentence where the English one starts", () => {
+		const zh = [
+			{ from: 0, to: 0.04, text: "Flowery Branch 排在全州第22位" },
+			{ from: 0.04, to: 0.06, text: "主街周围" },
+			{ from: 0.06, to: 0.07, text: "是老房子" },
+		];
+		expect(laidSubtitles(zh, cut, 307 / 15).map((l) => l.text)).toEqual([
+			"Flowery Branch 排在全州第22位",
+			"主街周围 是老房子",
+		]);
+	});
+
+	it("leaves a film that does not say where its sentences start", () => {
+		const old = parseSubtitles([{ from: 0, to: 0.1, text: "As it was" }]);
+		expect(laidSubtitles(old, old, 5)).toBe(old);
 	});
 });

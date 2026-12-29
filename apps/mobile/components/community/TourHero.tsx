@@ -52,7 +52,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { awayDistance } from "../../lib/community/explore";
-import { useSubtitles } from "../../lib/lang/films";
+import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
+import { useSubtitles } from "../../lib/lang/use-subtitles";
 import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
@@ -207,6 +208,8 @@ const LINE_BOTTOM = 12;
 const LINE_HIT = 28;
 /** Line → the bottom row. */
 const FOOT_GAP = 10;
+/** A film with no subtitles; one array, so its lines are not laid at every tick. */
+const NO_WORDS: readonly FilmSubtitle[] = [];
 /** The subtitle's line, which the switch's words share. */
 const SUBTITLE_LINE = 20;
 /** The full-screen disc: the top row's 36, a size down. */
@@ -414,7 +417,9 @@ export function TourHero(props: TourHeroProps) {
 				? segments[activeIndex]
 				: undefined;
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
-	const words = useSubtitles(videoUrl, subtitles ?? []);
+	/** How wide the line is beside the switch on this phone, once laid out. */
+	const [wordRoom, setWordRoom] = useState(0);
+	const words = useSubtitles(videoUrl, subtitles ?? NO_WORDS, wordRoom);
 	const spoken =
 		videoUrl && subtitlesOn && !showingPhotos && words.length > 0
 			? { text: subtitleAt(words, ratio)?.text ?? "" }
@@ -624,7 +629,11 @@ export function TourHero(props: TourHeroProps) {
 				]}
 				pointerEvents="box-none"
 			>
-				<View style={styles.footLeft} pointerEvents="none">
+				<View
+					style={styles.footLeft}
+					pointerEvents="none"
+					onLayout={(e) => setWordRoom(e.nativeEvent.layout.width)}
+				>
 					{expanded && title && (
 						<View style={styles.titleBlock}>
 							<Text style={styles.titleName} numberOfLines={1}>
@@ -842,11 +851,9 @@ const styles = StyleSheet.create({
 		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
 		// 2026-12-13: 「辨识度不高」 in the labels' own face), at 15 pt since
 		// 2026-12-20 so a line holds more (`/demos/film-subtitles-v11`). The
-		// worker cuts each line to fit this face at this size (`captions.py`
-		// `_ADVANCE`, `MAX_EM`) — 246 pt, which the row beside the switch
-		// still has on a 390 pt phone.
+		// lines are laid to this face and size in `lib/feed/subtitles.ts`.
 		fontFamily: fonts.display,
-		fontSize: 15,
+		fontSize: SUBTITLE_SIZE,
 		lineHeight: SUBTITLE_LINE,
 		fontWeight: "600",
 		color: "#FFFFFF",
