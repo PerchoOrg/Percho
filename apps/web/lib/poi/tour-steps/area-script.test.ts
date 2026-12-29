@@ -15,6 +15,7 @@ import {
   reopened,
   settleAreaLines,
   showsDwellings,
+  tooNear,
 } from './area-script';
 import { strongOf, unhurried } from './city-script';
 
@@ -590,5 +591,24 @@ describe('a film told again over its own photographs (phase1429)', () => {
     expect(over?.[0]?.say).toBe('From $230,000 to $700,000.');
     // A draft with a line more or fewer is not this film's.
     expect(overKeptPhotographs([{ say: 'one', shots: [] }] as never, kept)).toBeNull();
+  });
+});
+
+describe('a picture taken too near for an area (phase1441)', () => {
+  it('is a room or a few people at a stall, never a view of the place', () => {
+    for (const near of [
+      'A wide shot of a produce stall at the Atlanta State Farmers Market',
+      'An interior view of a vibrant public market, showing produce displays and patrons shopping',
+      'Orchestra class in session at Discovery High School',
+      'A playground area in Decatur Legacy Park featuring modern climbing structures',
+    ])
+      expect(tooNear(near)).toBe(true);
+    for (const view of [
+      'Stone steps and terrace overlooking the Atlanta city skyline from Piedmont Park',
+      'MARTA train at North Springs subway station platform',
+      'Exterior view of Ponce City Market brick building under a clear sky',
+      'Aerial view of a suburban residential neighborhood street',
+    ])
+      expect(tooNear(view)).toBe(false);
   });
 });

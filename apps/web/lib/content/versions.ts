@@ -737,6 +737,12 @@ export const TRACKS = {
         en: 'Sharpness counts. A photograph is measured by how many of its own pixels cross the frame once it is cut upright: under 700 it is soft. A place offers its sharp photographs before its soft ones, and the film opens on the first named sight that has a sharp wide view taken by day (before: the first sight’s highest-marked wide view, whatever its size or light).',
         zh: '清晰度算数。照片裁成竖屏后横向还剩多少像素：不到 700 算「偏糊」。每个地方先给清晰的图，再给偏糊的；片头用调研点名的地标里第一个有「清晰、白天」全景的那个（以前是第一个地标里评分最高的全景，不管大小和光线）。',
       },
+      {
+        v: 5,
+        since: '2026-12-29T07:48',
+        en: 'A picture taken too near is not offered to an area’s film: a room, or a few people at a stall, a counter, a classroom, a playground. A place with nothing else is not shown.',
+        zh: '拍得太近的照片不给都会区片用：室内，或者摊位前、柜台前、教室里、游乐场上的几个人。一个地方只有这种图，就不出现在片子里。',
+      },
     ],
   },
 } as const satisfies Record<string, Track>;

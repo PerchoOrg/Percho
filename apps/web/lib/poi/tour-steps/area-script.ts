@@ -206,8 +206,21 @@ const byDay = (p: PoolPhoto) =>
     p.description,
   );
 
-/** A photograph the film may show: not a chain's front under another place's name (`showsAChain`). */
-const mayShow = (p: PoolPhoto) => p.usable && !showsAChain(p.description, p.place);
+/**
+ * A picture taken too near for an area's film (phase1441): a room, or a few
+ * people at a stall, a counter, a classroom's desks, a playground. Owner
+ * 2026-12-29: 「都会区和community不一样 最好不要有那种市场里几个人那种过于生活化的
+ * 照片」 — and the writer, told so, still put a produce stall and a market's
+ * aisle under the sales tax. So it is not offered. PURE.
+ */
+export const tooNear = (description: string) =>
+  /\b(interior|indoors?|inside|stalls?|counters?|deli|aisles?|classroom|class in session|playground|splash pad|food hall|dining room|tables?)\b/i.test(
+    description,
+  );
+
+/** A photograph the film may show: not a chain's front under another place's name (`showsAChain`), nor one taken too near. */
+const mayShow = (p: PoolPhoto) =>
+  p.usable && !showsAChain(p.description, p.place) && !tooNear(p.description);
 
 export function areaScriptPlaces(
   places: readonly AreaPlace[],
