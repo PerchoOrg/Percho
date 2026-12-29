@@ -285,11 +285,13 @@ const ACTION_LABEL_LINE = 14;
 const ACTION_GAP = 14;
 /**
  * What the name's block keeps clear on its right when the column is there: the
- * lowest button's disc, which stands in the column's middle, and 8 of air
- * (phase1451; it was the whole column, which only "Community" above fills).
+ * lowest button — its disc, in the column's middle, which is wider than
+ * "Explore" and "Homes" under it (phase1451) — and 8 of air. "Community"
+ * fills the column.
  */
-const INFO_RIGHT_WITH_ACTIONS =
+const INFO_RIGHT_BESIDE_DISC =
 	ACTIONS_RIGHT + (ACTIONS_WIDTH + ACTION_DISC) / 2 + 8;
+const INFO_RIGHT_BESIDE_COLUMN = ACTIONS_RIGHT + ACTIONS_WIDTH + 8;
 
 /**
  * The place pill's right edge: clear of the corner discs and 8pt of air.
@@ -1074,7 +1076,12 @@ export function CommunityFace({
 					style={[
 						styles.info,
 						showAround && styles.gone,
-						(exploreButton || !!deck) && { right: INFO_RIGHT_WITH_ACTIONS },
+						(exploreButton || !!deck) && {
+							right:
+								exploreButton || deck?.label === "Homes"
+									? INFO_RIGHT_BESIDE_DISC
+									: INFO_RIGHT_BESIDE_COLUMN,
+						},
 					]}
 				>
 					{subtitles.length > 0 ? (
