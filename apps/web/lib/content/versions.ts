@@ -265,6 +265,11 @@ export const TRACKS = {
             en: 'A new film is not begun with fewer than three usable photographs of the community itself; it waits for footage. The community’s own photographs are waited for until they are enlarged, where some were counted out as too small. Where it sits is given to the writer as the city and county it is in and the miles, with nothing of what its address says.',
             zh: '小区自己能用的照片不到 3 张，新片先不做，等素材。小区自己的照片等放大完再排，以前有些没放大完就被当成太小而淘汰。给写手的位置资料只说在哪个市、哪个县、离周围多远，不再提地址写的是哪里。',
           },
+          {
+            since: '2026-12-29T07:56',
+            en: 'A new film plays as many usable photographs of the community itself as there are, however few: the least of three is gone. With none at all it still waits for footage.',
+            zh: '小区自己能用的照片有几张用几张，不再要求至少 3 张。一张都没有时，仍然等素材。',
+          },
         ],
       },
     ],
