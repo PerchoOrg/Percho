@@ -1331,7 +1331,9 @@ export function fillStills(
                 : [],
           )
       ).find(free) ??
-      places
+      // Not to bring a section to its share (phase1450): the town's centre was put
+      // under three Homes lines in ten for that, and nothing is padded with it.
+      (thin.size > 0 ? [] : places)
         .filter((p) => p.general || ['downtown', 'signature', 'history'].includes(p.chapter ?? ''))
         .flatMap((p) => p.photos)
         .find((ph) => free(ph) && !/\b(interior|inside|indoor|lobby)\b/i.test(ph.description));
@@ -1358,7 +1360,8 @@ export function fillStills(
         }
       }
       if (!spare && (line.chapter === 'commute' || line.chapter === 'homes')) {
-        spare = spareView() ?? ofItsSection();
+        spare =
+          (thin.size > 0 && line.chapter === 'homes' ? undefined : spareView()) ?? ofItsSection();
         at = shots.length;
       }
       if (!spare) break;

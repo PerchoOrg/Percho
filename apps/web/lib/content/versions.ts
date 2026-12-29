@@ -603,6 +603,13 @@ export const TRACKS = {
         since: '2026-12-29T06:47',
         en: 'A section short of about 15% of the film is given more good pictures of its places first, then held a little longer, spread over all its pictures and none past five seconds. What is still short stays so.',
         zh: '某一段不到全片 15% 左右时，先补它那些地点的好照片，再把每张都稍微放久一点，单张不超过五秒；还不够就不强求。',
+        same: [
+          {
+            since: '2026-12-29T09:41',
+            en: 'The pictures that bring Homes to its share are of houses: the centre of town, which had crept under it, is no longer taken for that.',
+            zh: '给住房段补的照片只用住宅，不再拿镇中心的照片去补。',
+          },
+        ],
       },
     ],
   },

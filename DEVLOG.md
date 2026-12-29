@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 09:41 UTC — phase1450: a Homes section is not brought to its share with the centre of town; the last eighteen cities' boards, ten of them made again
+
+**Objective**: owner 2026-12-29: 「跑完」. All 47 of the cities the pipeline wrote now have a film from their Facts, on show or on /review.
+
+**Issue, of my own making in phase1437**: the second run of `fillStills`, for the sections short of their share, fell through to its last resort, the town's centre from outside. Pictures of no home under a Homes line went from 10 of 93 (the first eighteen films) to 24 of 84 (these eighteen), in ten films; home values printed over a courthouse, a museum, Six Flags. The owner had said 「没有的话 那不要硬凑」.
+
+**Resolution**: that run takes another picture of a place the line shows, or another neighbourhood's houses; with neither, the section stays short. The first run, for a picture held long, is as it was. Tried with nothing written: Jefferson and Mableton over houses alone; Winder (8% Homes) and Dahlonega (12%), which have next to no photographs of homes, told in short lines.
+
+**Next steps**: those of the ten the owner has not passed are written again and boarded. The films already passed stay.
+
 ## 2026-12-29 09:31 UTC — phase1449: demo — one row, with the script's commas (`/demos/film-subtitles-v14`)
 
 **Objective**: the owner, off v13: 「一行 逗号加了我看看」. One row at a time is decided; the commas are to be seen first.
