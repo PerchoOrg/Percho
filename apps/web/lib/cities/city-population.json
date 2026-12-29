@@ -336,6 +336,11 @@
       "basis": "limits",
       "limits": 73256
     },
+    "renton-wa": {
+      "people": 106785,
+      "basis": "limits",
+      "limits": 106785
+    },
     "rome-ga": {
       "people": 77643,
       "basis": "zip",
@@ -434,6 +439,11 @@
       "byZip": 48261,
       "zips": 1,
       "limits": 18338
+    },
+    "woodinville-wa": {
+      "people": 13069,
+      "basis": "limits",
+      "limits": 13069
     },
     "woodstock-ga": {
       "people": 109380,
