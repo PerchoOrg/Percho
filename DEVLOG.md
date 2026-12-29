@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 19:01 UTC — phase1466.1: OTA — fuller subtitle lines; 1.3.0 (44) and 1.2.0 (36) only
+
+**Owner**: 「ota」; then, with 44 on its way: 「只做最新两个版本就行了」.
+
+**Sent**: phase1459 and phase1466 together, three files, on phase1458's tags. The loop over five was stopped once 44 was out and tagged. The second is 36, the newest on the App Store before it; 1.2.1 (37) is newer by number but was never released (TestFlight).
+
+**Next bases: 44 `ota/b7a8de1a-5774-42de-b3e5-d2b7617df111`, 36 `ota/05d30356-176e-4a96-ab75-023349951249`.** 37, 34 and 33 stay on phase1458's (`ota/60bef403-a640-4261-89df-36e146a1c49b`, `ota/ac0967e1-9eeb-48aa-a536-176ca4f63040`, `ota/1096f823-0b05-45a2-b7f7-7097b0ce9d34`): rehearsed, not sent. They keep the subtitles of phase1451.2.
+
+**Checks**: before each, the fingerprint, tsc, tests (1550, 1543), the newest update live being its base. Bothell looked at in a 428 pt simulator with 44's bundle.
+
+**Not in it**: the drawer (phase1326), the crime line (phase1398), both on hold.
+
 ## 2026-12-29 18:57 UTC — phase1468: on the Search map a city's name and a metro area's open; the green counts are smaller
 
 **Objective**: the owner: 「搜索tab的地图视角 点放大后击不了城市或者都会区 而且感觉那个绿色的点带你有点大」.

@@ -22,6 +22,7 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-29
+- App: tour subtitles fill the line better still. A line no longer stops short to keep a place's name in one piece, and a word that nearly fits is taken in by making the line slightly smaller. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: on the Search map, a city's name can be tapped. Its card comes up at the bottom, and the card opens the city's page with its tour. Metro areas work the same way once their tours are showing. The green dots with a number are smaller. In the app's next update
 - App: a city you find in Search now opens on its card, with the tour playing and whole, as a neighborhood does. Swipe on for the rest of what you found; Explore is the button on the card. Places in Saved, Recent, Compare and "You may also like" open the same way. In the next app update
 - App: a link someone shares with you opens the place's card even when its tour went up after you opened the app. It used to land on the Explore page. In the next app update
