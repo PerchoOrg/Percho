@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 06:52 UTC — phase1437: a section's 15% is back as a mark to aim at — reached with more pictures first, then a little time over all of them, none past five seconds (`city.script` v4, `city.film.rules` v4)
+
+**Owner** 2026-12-28, of phase1436 taking the 15% out: 「这条规则一定程度上平衡了几个部分 打下一个好的基础 不要删 有咩有别的解决方案 比如补照片不强求这个 可以上下浮动？」
+
+**Found**: he is right. In the three films made without it Schools and Commute fell to 12–14% and Smyrna's Life rose to 45% (32% before). And the fault was not the share but how it was filled: all of a section's missing seconds went on the LAST picture of each line, so Woodstock High's one photograph stood for its line's six seconds and three more.
+
+**Actions**
+- `MIN_SECTION_SHARE`, `shortSections`, `sectionStretch` back. A section far short is now brought up to three seconds toward it, where before it was left alone.
+- `fillStills` runs a second time for the sections short of it (`thinSections`): another good picture of a place a line already shows, sooner than for others.
+- `buildCityFilm` gives the seconds half at a time, each line's last picture first, none past `HOLD_MAX_S` (5 s). What is still short stays short, a note.
+- The prompt asks for about 15% again, two lines for Schools, Homes and Commute, and says it is a mark, not a floor.
+- `refilled` of phase1436 stays.
+
+**Tried, nothing written** (Woodstock, Smyrna, Hoschton, Canton): Schools and Commute at 13–16%, but Smyrna's Schools at 11% in one of two writings; no picture held past 5 s for the share. One line in each of three films still speaks 7.5 to 8.5 s over a school's only good photograph: that is the sentence, not the share, and no rule was added for it.
+
+**Other levels**: an area's film is timed by the same code and gets the same; a community's has no such share.
+
+**Next steps**: Woodstock v6, Decatur v3 and Smyrna v7, passed as made without the share, stay as they are. The 28 cities left, on his word.
+
 ## 2026-12-29 06:19 UTC — phase1436: a city's film is no longer padded — no section held longer to fill 15% of it, and a photograph taken out gives way to another good one of its place (`city.script` v3, `city.film.rules` v3)
 
 **Owner** 2026-12-28, of the photographs held long in the nineteen films told again: 「有好照片，但是没有用，还是说根本就没有好照片？如果根本就找不到好的照片，那不要硬凑 不能用别的学校的照片」; to the three mends: 「可以」, 「不凑」, 「不用刻意添加这个规则 … 如果有合适的素材 你放进去给我看 我过 没有的话也不用刻意加死规则」.

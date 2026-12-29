@@ -518,6 +518,13 @@ export const TRACKS = {
         en: 'A section is as long as its good pictures carry: Schools, Homes and Commute are one or two lines each. Until now each was told in two lines of 14 words or more and had to fill 15% of the film, so a school with one photograph was spoken of for nine seconds.',
         zh: '每一段有多少好照片就讲多长：学校、住房、通勤各一到两句。以前每段必须两句、每句 14 个词以上、占全片 15%，只有一张照片的学校也要讲九秒。',
       },
+      {
+        v: 4,
+        key: '424bc2f',
+        since: '2026-12-29T06:47',
+        en: 'Every section takes about 15% of the film again, two lines for Schools, Homes and Commute, so that the parts stay even: a mark to aim at, not a floor. One with few good pictures may come in under it.',
+        zh: '每一段还是占全片 15% 左右，学校、住房、通勤各两句，让几个部分保持平衡。这是目标，不是硬性下限：好照片少的那一段可以少一点。',
+      },
     ],
   },
   'city.cards': {
@@ -585,6 +592,12 @@ export const TRACKS = {
         since: '2026-12-29T06:16',
         en: 'No section is held longer to fill a share of the film. A photograph taken out for the people in it gives way to another good one of the same place, where there is one.',
         zh: '不再为了凑满某一段的时长把照片拉长。因为有人而去掉的照片，同一地点还有好的就补上一张。',
+      },
+      {
+        v: 4,
+        since: '2026-12-29T06:47',
+        en: 'A section short of about 15% of the film is given more good pictures of its places first, then held a little longer, spread over all its pictures and none past five seconds. What is still short stays so.',
+        zh: '某一段不到全片 15% 左右时，先补它那些地点的好照片，再把每张都稍微放久一点，单张不超过五秒；还不够就不强求。',
       },
     ],
   },

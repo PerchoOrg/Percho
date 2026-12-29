@@ -11,7 +11,7 @@ import {
   parseAreaResearch,
   schoolFacts,
 } from './area-research';
-import { AREA_FILM_CHAPTERS, sectionOf, sectionOrder } from './chapters';
+import { AREA_FILM_CHAPTERS, sectionOf, sectionOrder, shortSections } from './chapters';
 
 describe('an area', () => {
   it('is a row whose geo unit says so', () => {
@@ -55,6 +55,7 @@ describe('an area', () => {
       'Costs',
       'Life',
     ]);
+    expect(shortSections(lines.map((chapter) => ({ chapter, seconds: 9 })))).toEqual([]);
   });
 });
 

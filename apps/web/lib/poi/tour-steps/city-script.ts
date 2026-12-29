@@ -19,7 +19,7 @@
  *     film's rule since 2026-12-24, owner: 「内容要丰富 有好的照片可以展示生活的
  *     不要浪费」);
  *   - the film is told in chapters — Overview, Schools, Homes, Commute, Life —
- *     each one block, opening on the overview,
+ *     each one block and about 15% of the film, opening on the overview,
  *     in an order no other city's film uses;
  *   - one to two minutes; the city's history is one line unless it is the story;
  *   - not a template: what leads is whatever is true of THIS city only.
@@ -40,7 +40,7 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { askJson, askLong } from '@/lib/cities/ask';
-import { chapterProblems, sectionOf, sectionOrder } from '@/lib/cities/chapters';
+import { chapterProblems, sectionOf, sectionOrder, sectionStretch } from '@/lib/cities/chapters';
 import { cityFilmFacts } from '@/lib/cities/facts';
 import {
   type CityFilm,
@@ -1168,6 +1168,8 @@ export function twoAPlace<L extends DraftLine>(
 
 /** The least a picture stays on screen: under it a film feels hurried (owner 2026-12-25: 「节奏感觉有点赶 不是很沉浸」, of cuts that held each for 2.5 s). */
 const STILL_S = 3.3;
+/** The same in a section short of its share, whose pictures `buildCityFilm` then holds longer. */
+const THIN_STILL_S = 2.8;
 
 /**
  * No line shows more pictures than its words give time to look at: a line's
@@ -1269,11 +1271,25 @@ const saysItsPlace = (p: PoolPhoto) =>
  * has no place of its own, and Conyers, with two photographs of homes in all,
  * told four of them over one photograph each for eight to ten seconds. PURE.
  */
+/** The sections of a draft that come in under their share of it. PURE. */
+export function thinSections(lines: readonly DraftLine[]): Set<string> {
+  return new Set(
+    sectionStretch(
+      lines.map((l) => ({
+        chapter: l.chapter,
+        seconds: lineSeconds(l.say ?? '', l.shots?.length ?? 0),
+      })),
+    ).keys(),
+  );
+}
+
 export function fillStills(
   lines: readonly DraftLine[],
   places: readonly ScriptPlace[],
   short: (id: string) => string,
   views: readonly PoolPhoto[] = [],
+  /** Sections short of their share: their lines take another picture sooner (phase1437). */
+  thin: ReadonlySet<string> = new Set(),
 ): DraftLine[] {
   const placeOf = new Map(places.flatMap((p) => p.photos.map((ph) => [short(ph.id), p] as const)));
   const poiOf = new Map(
@@ -1322,8 +1338,9 @@ export function fillStills(
     // A line stores four shots at the most, none held for less than it takes to look.
     while (
       shots.length < 4 &&
-      held(shots.length) > TOLD_STILL_AIM_S &&
-      held(shots.length + 1) >= STILL_S
+      (thin.has(sectionOf(line.chapter ?? '')?.key ?? '')
+        ? held(shots.length + 1) >= THIN_STILL_S
+        : held(shots.length) > TOLD_STILL_AIM_S && held(shots.length + 1) >= STILL_S)
     ) {
       let at = shots.length;
       let spare: PoolPhoto | undefined;
@@ -1811,7 +1828,7 @@ ${viewed ? `- THE FIRST THREE LINES ARE THE FILM'S FACE. Each photo below says w
     Overview section: "overview" first, then any of "signature", "history", "growth", "future"
     Schools section: "schools"      Homes section: "homes"      Commute section: "commute"
     Life section: any of "daily", "outdoor", "downtown", "events"
-  "overview", "schools", "homes" and "commute" are required. The film OPENS on the Overview section. A section is as long as its good pictures carry, and no longer: the Overview has 2 or 3 lines, Schools, Homes and Commute one or two each, and LIFE HAS THE REST — a line for every place people go that has a good picture, usually 4 to 6 of them: the market, the parks, the library, what is on.
+  "overview", "schools", "homes" and "commute" are required. The film OPENS on the Overview section. Every section takes about 15% of the film — some 17 seconds, 30 words or more between a section's two lines — so that no part is told at the cost of another: the Overview has 2 or 3 lines, Schools, Homes and Commute have 2 each, and LIFE HAS THE REST. It is a mark to aim at, not a floor: a section with many good pictures may run over, and one with few comes in under it before a photo is talked over for long. Life is a line for every place people go that has a good picture, usually 4 to 6 of them: the market, the parks, the library, what is on.
 - A place marked "research: hero" with a good picture is ALWAYS told, whatever else is left out: it is what the city is known by.
 - THE ORDER of the four sections after the Overview is yours to choose for THIS city — put first what its spine needs first.${
     input.usedOrders.length
@@ -2232,13 +2249,18 @@ export async function runCityScript(
     // A draft taken from an earlier run was timed then: its cards have lost
     // their "said" words and would all be dropped by timing them again.
     const timed = opts.draft !== undefined && attempts === 0;
+    // …and a section short of its share with more of its places' pictures (phase1437).
+    const evenly = (drafted: DraftLine[]) => {
+      const filled = fillStills(drafted, offered, short, aerials);
+      return fillStills(filled, offered, short, aerials, thinSections(filled));
+    };
     let lines = paceCards(
       cardOffClosing(
         (timed ? (l: DraftLine[]) => l : timeCallouts)(
           settleEnds(
             withClosing(
               orderBySaying(
-                fillStills(
+                evenly(
                   commutePictures(
                     unhurried(
                       threeAPlace(
@@ -2251,9 +2273,6 @@ export async function runCityScript(
                     short,
                     aerials,
                   ),
-                  offered,
-                  short,
-                  aerials,
                 ),
                 live,
                 short,
