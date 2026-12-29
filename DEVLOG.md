@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 00:11 UTC — phase1425: demo — phase1419 as merged, tested on six communities beside their films on show (`/demos/new-films-test-v1`); nothing changed
+
+**Objective**: owner 2026-12-28, of new films with their photographs chosen first: 「用最新的方案 测试」.
+
+**Actions**: the plan step of main `51a0e3597` run on six communities as if none had a film, every write swallowed, a photograph's readings kept in memory. The page has each film's lines over their photographs, new beside on show, and the 35 photographs `tag.elsewhere` sent away. Small copies in `demo-assets/new-films-test-v1/`.
+
+**What it shows**: 24.2 pictures (on show 24.5), 84 s (84), 7% of lines under ten words (10%), where it sits in the first line of six of six, every film opening on the community itself. Of the community itself 5.8 pictures against 8.2.
+
+**Issues**: `tag.elsewhere` was wrong of 10 of the 35: eight aerials of in-town neighborhoods with the skyline behind, two of the Historic Grant Park sign. Told to phase1419's session. A line of Fox Hills tells a neighbor's story, in the film on show too.
+
+**Next steps**: `tag.elsewhere` mended before in-town communities are begun in a batch (356 of the 1,300); his look at the page.
+
 ## 2026-12-28 23:58 UTC — phase1424: an area film has one card a line — a line's figures are a list that arrives once and stays (`area.film.rules` v3, `area.script` v4)
 
 **Objective**: the owner on the sample of phase1421 (`/demos/card-list-v1`): 「逐行出」 — one card a line, its rows arriving as each figure is said. Layer: the film's RULES (how its cards are drawn) and one sentence of the script's prompt; no line, photograph or research is touched.
