@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:39 UTC — phase1456: the board loop goes down to rank 500
+
+**Objective**: owner, shown the coverage (633 communities on show, 24.4% of a year's FMLS volume; 120 more to rank 500 bring it to 27.3%, about $92): 「一口气跑完前500」.
+
+**Actions**: `com.percho.board-loop.plist` runs `board-loop.ts --through-rank 500`: ten an hour at the most, each ten on /review as it is done, waiting by itself where the Codex plan or Gemini's credit gives out. Ranks 1 to 250 hold nothing more to begin.
+
+**Also**: the gate first on five films passed before phase1455 (Harbour Point, Peachtree Station, Delmont, Raintree Forest, Chimney Oaks), the same pictures and words, back on /review.
+
+**Next steps**: his pass, ten by ten. At rank 500 the job finds nothing and waits; going further is his word and a price.
+
 ## 2026-12-29 10:33 UTC — phase1451.2: OTA — the subtitles to the phone's own width, with commas; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
 
 **Owner**: 「ota」, to phase1451.1.
