@@ -45,6 +45,25 @@ rotation, not on the way in.
 
 **Next steps**: after each pass, refresh `city_geo_units` and read the card and the page. With the owner, still unanswered: the six communities the board loop lost to the empty credit, the loop's outage rule, and starting the loop again.
 
+## 2026-12-29 19:38 UTC — phase1468.1: a community's mark on the Search map stands on its place, and a tap is read from the finger
+
+**Objective**: phase1468's OTA. Its rehearsal, on 44's code against production, had a tap on Brookhaven's name bring up a community beside it, and a tap on one photograph its neighbour.
+
+**What it was** (read off the view tree with lldb, and off `tapLog` in a simulator):
+- **Every community's photograph was drawn 41 pt right of its place and 5 below.** Fabric drops a view that draws nothing, and Apple Maps sizes a mark by the first view left: 100 marks of 100 had a 26×26 frame, the dot's, with the dot at (41, 5) of its 108 pt column. A tap on a photograph was measured from the true point, so among Atlanta's it went to a neighbour. This is the "46 pt" of 2026-11-28, read once on the owner's phone as "right 38, below 6" and covered by widening the reach from 36 pt to 64 (phase418).
+- Where two marks' frames overlap, MapKit gives the tap to either, and reports that mark's own point as the tap's.
+- `wire: gesture tap` never fired, as on his phone. A press's `position` is (0, 0) on Apple Maps.
+
+**Actions** (`apps/mobile`):
+- `CommunityMark`: its box is not collapsable, and on iPhone is the 36 pt pad alone, its middle on the place, the name hung below. Android keeps the column its anchor is reckoned from. Send picks' map draws the same mark, so it changes too.
+- `search.tsx`: where the finger came down is kept (`onTouchStart` round the map), and a press on a mark is resolved from there (`claimPress`), on iPhone only.
+
+**Verified**: in a simulator with 44's code and production's server: eight taps in Atlanta's thickest part all brought up what was tapped, 0–1 pt from its point (41 before); both ends and the lower edge of Brookhaven's label; Suwanee's label, card and page; names under the marks at street zoom. The same eight on main's code, where Suwanee's card opens its film's card (phase1469). Typecheck, lint, unreachable, mobile tests (1674). **Not seen on Android, on Send picks' map or on his phone.**
+
+**Not sent**: the OTA waits for the owner's word. It goes to 1.3.0 (44) and 1.2.0 (36), on phase1466.1's tags, without metro areas: those builds have no page for one.
+
+**Left as it was**: the reach of a tap (64 pt), which no longer has an offset to cover. The pin for a place out of a film ("Map" on a card's label) has the same fault: drawn some 76 pt right of its place.
+
 ## 2026-12-29 19:30 UTC — phase1464: Lynnwood's and Mercer Island's boards on /review; a home for the old is no development; "$2,000,001" is the Census's way of writing "or more"
 
 **Objective**: owner 2026-12-29: 「再做几个seattle周边的城市 mercer island lynwood 等」. Those two, and by his 「可以」 (about $18 for the four, quoted on the measured cost of the first six: $4.56 a city) Edmonds, Shoreline, Woodinville and Renton.

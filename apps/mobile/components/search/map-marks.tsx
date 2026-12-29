@@ -63,6 +63,7 @@ export function withAlpha(hex: string, alpha: number): string {
  */
 const COMMUNITY_PAD = 36;
 const COMMUNITY_LABEL_H = 30;
+const COMMUNITY_LABEL_W = 108;
 const COMMUNITY_LABEL_GAP = -1;
 const COMMUNITY_COL_H = COMMUNITY_PAD + COMMUNITY_LABEL_GAP + COMMUNITY_LABEL_H;
 const COMMUNITY_ANCHOR = { x: 0.5, y: COMMUNITY_PAD / 2 / COMMUNITY_COL_H };
@@ -117,7 +118,16 @@ export function CommunityMark({
 			zIndex={active ? 3 : picked ? 2 : 1}
 			onPress={onPress}
 		>
-			<View style={markStyles.markWrap} accessibilityLabel={name}>
+			{/* Not collapsable: a view that draws nothing is dropped, and Apple
+			    Maps sizes a mark by the first view left. That was the 26pt dot,
+			    41pt into its column: every photograph stood 41pt right of its
+			    place and 5 below, and a tap on it was measured from there
+			    (phase1468; seen on the owner's phone 2026-11-28). */}
+			<View
+				collapsable={false}
+				style={markStyles.communityBox}
+				accessibilityLabel={name}
+			>
 				{/* The pad is the real tap target — transparent, finger-sized. */}
 				<View style={markStyles.markPad}>
 					<View
@@ -157,7 +167,7 @@ export function CommunityMark({
 				{/* The label slot is ALWAYS in the layout so the mark sits at the
 				    same offset whether or not its words are shown — they come and
 				    go with zoom, and the marks must not hop when they do. */}
-				<View style={markStyles.markLabelBox}>
+				<View style={[markStyles.markLabelBox, markStyles.communityLabelBox]}>
 					{labelled ? (
 						// Two lines, not one: "Medlock Bridge Village" is a real
 						// community name and no single line at a sane map width
@@ -258,6 +268,22 @@ export const markStyles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	// An iPhone's community mark is its pad alone, the dot's middle on the
+	// place, and its name hangs below: a frame as wide as the name would take
+	// its neighbours' taps. Android draws a mark as a picture of its whole box,
+	// so there it is the column that `COMMUNITY_ANCHOR` places.
+	communityBox:
+		Platform.OS === "ios"
+			? { width: COMMUNITY_PAD, height: COMMUNITY_PAD }
+			: { alignItems: "center" },
+	communityLabelBox:
+		Platform.OS === "ios"
+			? {
+					position: "absolute",
+					top: COMMUNITY_PAD,
+					left: (COMMUNITY_PAD - COMMUNITY_LABEL_W) / 2,
+				}
+			: {},
 	// Reserved whether or not the words are drawn — see note in the marker.
 	// TWO lines' worth, reserved whether one is used or none: the marker has
 	// no `anchor`, so iOS centres this whole column on the coordinate and a
@@ -268,7 +294,7 @@ export const markStyles = StyleSheet.create({
 	// truncation (owner, 2026-09-14: "a lot of truncated").
 	markLabelBox: {
 		height: COMMUNITY_LABEL_H,
-		width: 108,
+		width: COMMUNITY_LABEL_W,
 		alignItems: "center",
 		marginTop: COMMUNITY_LABEL_GAP,
 	},
