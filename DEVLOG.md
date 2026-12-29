@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 12:02 UTC — phase1459: six more cities around Seattle, on the owner's word; Bellevue's board on /review; homes and schools found by the pipeline outside Georgia
+
+**Owner**: Bothell passed and on show (「很不错」); 「你能把西雅图这几个城市都做了吗？」, then 「开始」 to six named with their price (~$4 each, ~$24): Seattle, Bellevue, Kirkland, Redmond, Sammamish, Issaquah.
+
+**State**: research, profile and Facts done for all six, no failure (12 to 15 Facts each). Bellevue: run `db69bb21`, board `ff934222-b34f-4887-bc8c-3d702580951b` v2, 13 lines, 33 pictures, 113 s. The others follow one at a time, each looked over before its board.
+
+**What was mended for them**
+- **Homes** (`city-homes.ts`, the `listings` step): a city outside Georgia has no FMLS galleries, and Bothell's developments were named by hand. The step now searches the map for them, inside the limits, four photographs at least, twelve at most; `developmentName` takes the builder off the name and refuses offices and buildings of flats to rent. Bellevue: 11 developments, 80 photographs. Georgia's cities are as before.
+- **Schools** (`city-shots.ts`): of a level (elementary, middle, high) with no usable photograph, the best-ranked schools of the profile are looked for on the map, four at most. Every city's; the question the step asks is unchanged, and `city.shots` holds the question alone, so no version. Bellevue had every level already.
+- The six cities' Redfin pages, school districts and people.
+
+**My pass over Bellevue**: 35 soft pictures refused for this city (under 500 of their own pixels across once upright, where the place holds two sharp ones), and eleven more by eye. Three sections written again by the `section` step, the arrangement settled with `script --draft`. One line dropped (the farm's), the film being two seconds over two minutes.
+
+**Learnings**: a city's film does not weigh sharpness as an area's does since phase1438 (`isSoft`); the refusal here is by hand (`~/.config/percho/session-notes/seattle-cities-2026-12-29/tidy.py`). Whether a city's `script` should offer sharp pictures first, for every city, is the owner's to say.
+
+**Known**: the median home value in the films is ACS 2020–2024, as every city's; Bellevue's reads $1,340,300 there and $1,508,500 in the newest one-year count, which is what the owner was quoted.
+
 ## 2026-12-29 11:03 UTC — phase1458.1: the same on a shared link's page — a city film fills the screen and keeps its figures
 
 **Owner**: 「分享在网页的视频也有这个问题 也得修」. `/watch/city/<slug>` fills the screen by his word of phase705 (「铺满」), which trims a sixth off each side; the figures moved into that sixth on 2026-12-28.
