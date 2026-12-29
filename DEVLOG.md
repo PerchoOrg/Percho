@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 02:40 UTC — phase1433: the demo cut — Greater Atlanta told Codex's second way, from a trial run
+
+**Actions**: reference checkout pulled, the nine workers restarted by `render-drain`. `design/trial-b.mts`: a copy of the retelling run `e2aef11e` as trial run `05cf39bf` (`step_results.trial`, dated 2026-09-01 so that no step takes it for the area's newest; no `assemble`/`generate` result carried), Codex's fourteen lines over the film's 34 photographs in their order (checked: the same ids, the same order), the lines timed by `buildCityFilm`, each shot's engine and move the ones it had, and the marks put on by line and photograph. Then `--steps generate,assemble --off-air`: cut `ab104c98` (Stream `8128807c07a7d2ed2ac98a86f79f0aa5`), 103.6 s where the film before it ran 114. Eight frames looked at: marks with their arrows, the price comparison whole over two lines. The trial's `content_stamps` rows deleted.
+
+**Known of the demo**: the lines are Codex's as written, not yet held against sources (the two prices are the film's own, Zillow November 2026). Line 5 (a Decatur address and its schools) is over photographs of Decatur, Forsyth and a Gwinnett high school — the pictures were chosen for another line. `generate` rendered clips anew at the new lengths (the photographs' clip rows are shared; the cuts already made are not touched by it). The comparison is faint over a pale house front.
+
+**Next steps**: the owner's look. Greater Seattle is not made (「先不做Seattle」).
+
 ## 2026-12-29 02:33 UTC — phase1433: the worker draws a place mark and one comparison — for a demo of Greater Atlanta told Codex's second way
 
 **Objective**: the owner on `/demos/area-film-design-v1`: 「b」, 「给我出个Atlanta的demo 先不做Seattle」 — telling B ("how Atlanta fits together": a local explaining it, two prices only) with the screen it was paired with. A demo first: one real cut of Greater Atlanta from a TRIAL copy of its run, Codex's fourteen lines as written, over the film's own photographs. The script's prompt is not changed until he has seen it.
