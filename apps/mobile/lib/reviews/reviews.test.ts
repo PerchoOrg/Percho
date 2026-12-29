@@ -6,8 +6,27 @@ import {
 	REVIEW_BODY_MAX,
 	draftProblem,
 	parseDimensions,
+	placeColumn,
+	reviewKind,
 	reviewMonth,
 } from "./reviews";
+
+describe("placeColumn", () => {
+	it("files a review under its kind's own column", () => {
+		expect(placeColumn({ kind: "community", id: "c" })).toBe("community_id");
+		expect(placeColumn({ kind: "city", id: "c" })).toBe("city_id");
+		expect(placeColumn({ kind: "area", id: "a" })).toBe("metro_area_id");
+	});
+});
+
+describe("reviewKind", () => {
+	it("reads the screen's param, a community's when it names nothing", () => {
+		expect(reviewKind("area")).toBe("area");
+		expect(reviewKind("city")).toBe("city");
+		expect(reviewKind(undefined)).toBe("community");
+		expect(reviewKind("county")).toBe("community");
+	});
+});
 
 describe("draftProblem", () => {
 	it("needs a rating and a real paragraph", () => {

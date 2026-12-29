@@ -14,7 +14,9 @@
  *
  * Since phase742 it also opens on a `list` — the places a screen lists, from
  * the one tapped, which is how every place outside the feed opens
- * (`lib/place/open-card.ts`).
+ * (`lib/place/open-card.ts`) — and since
+ * phase1470 on a metro area's cities ("Browse cities ›" on its page), their
+ * pages' slugs in `cities`.
  */
 import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
@@ -22,14 +24,15 @@ import { parsePlaceFocus } from "../lib/feed/place-deck";
 import FeedScreen from "./(tabs)/feed";
 
 export default function PlaceScreen() {
-	const { kind, id, name } = useLocalSearchParams<{
+	const { kind, id, name, cities } = useLocalSearchParams<{
 		kind?: string;
 		id?: string;
 		name?: string;
+		cities?: string;
 	}>();
 	const focus = useMemo(
-		() => parsePlaceFocus({ kind, id, name }),
-		[kind, id, name],
+		() => parsePlaceFocus({ kind, id, name, cities }),
+		[kind, id, name, cities],
 	);
 	if (!focus) return <Redirect href="/feed" />;
 	return <FeedScreen focus={focus} />;

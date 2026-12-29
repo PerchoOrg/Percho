@@ -93,6 +93,7 @@ import {
 	CITY_COMPARE_MIN,
 	citySlugsOf,
 } from "../../lib/city/compare-visuals";
+import { isMetroArea, unitHref, unitInPool } from "../../lib/feed/metro-area";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { cityLines } from "../../lib/place/lines";
@@ -253,7 +254,9 @@ export default function SavedTab() {
 	 */
 	const placeLineFor = useCallback(
 		(unitId: string): string | undefined => {
-			const geo = pool.geoUnits.find((u) => u.id === unitId);
+			const geo = unitInPool(pool, unitId);
+			// A metro area is in no one county: its name and its state.
+			if (geo && isMetroArea(geo)) return `${geo.name}, ${geo.state}`;
 			const place = geo?.glance?.place;
 			if (place) return [place.lead, place.rest].filter(Boolean).join(" · ");
 			const county = countyOf(unitId)?.name;
@@ -261,7 +264,7 @@ export default function SavedTab() {
 			const line = [city, county && `${county} County`].filter(Boolean);
 			return line.length > 0 ? line.join(" · ") : undefined;
 		},
-		[pool.geoUnits, countyOf],
+		[pool, countyOf],
 	);
 
 	// The rows are fetched as soon as the saved list is known; opening the tab
@@ -273,11 +276,32 @@ export default function SavedTab() {
 		return items.map((item): ShelfEntry => {
 			if (item.kind === "area") {
 				const unit = areaUnitId(item.id);
-				const geo = pool.geoUnits.find((u) => u.id === unit);
+				// A city's unit, or a metro area's (phase1461).
+				const geo = unitInPool(pool, unit);
 				const placeLine = placeLineFor(unit);
 				// The pool has not answered yet: what this area was last time.
 				const kept = keptAreas[item.id];
 				if (!geo && kept) return kept;
+				const href = unitHref(geo);
+				if (geo && isMetroArea(geo)) {
+					// Its tile is a city's, over its state alone.
+					return {
+						id: item.id,
+						kind: "area",
+						place: geo.name,
+						center: geo.centroid,
+						lines: {
+							...cityLines({
+								name: geo.name,
+								...(geo.glance ? { glance: geo.glance } : {}),
+							}),
+							where: geo.state,
+						},
+						...(placeLine ? { placeLine } : {}),
+						...(geo.heroUrl ? { thumbUrl: geo.heroUrl } : {}),
+						...(href ? { href } : {}),
+					};
+				}
 				const county = geo?.glance?.place.rest ?? countyOf(unit)?.name;
 				return {
 					id: item.id,
@@ -296,7 +320,7 @@ export default function SavedTab() {
 					...(placeLine ? { placeLine } : {}),
 					// The flat views draw an area as a tile: its photo, its page.
 					...(geo?.heroUrl ? { thumbUrl: geo.heroUrl } : {}),
-					...(geo?.citySlug ? { href: `/city/${geo.citySlug}` } : {}),
+					...(href ? { href } : {}),
 				};
 			}
 			const r = rows[item.id];
@@ -314,7 +338,7 @@ export default function SavedTab() {
 				...(r.center ? { center: r.center } : {}),
 			};
 		});
-	}, [items, rows, keptAreas, pool.geoUnits, countyOf, placeLineFor]);
+	}, [items, rows, keptAreas, pool, countyOf, placeLineFor]);
 
 	useEffect(() => {
 		for (const e of savedEntries) {
@@ -337,12 +361,15 @@ export default function SavedTab() {
 	/**
 	 * The saved cities that cannot be picked for a comparison: those with no
 	 * page of their own. Cities are compared by their pages; the county table
-	 * that took any two of them went in phase1083.
+	 * that took any two of them went in phase1083. A metro area's page is not
+	 * a city's, so it is not picked either (phase1461).
 	 */
 	const unpickable = useMemo(
 		() =>
 			new Set(
-				entries.filter((e) => e.kind === "area" && !e.href).map((e) => e.id),
+				entries
+					.filter((e) => e.kind === "area" && !e.href?.startsWith("/city/"))
+					.map((e) => e.id),
 			),
 		[entries],
 	);

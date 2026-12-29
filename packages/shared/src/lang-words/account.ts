@@ -576,6 +576,12 @@ export const ACCOUNT: Readonly<Record<string, Said>> = {
     'Ya reseñaste esta ciudad. Al guardar, la nueva versión volverá a revisión.',
     'Bạn đã đánh giá thành phố này. Khi lưu, bản mới sẽ được duyệt lại.',
   ],
+  "You've reviewed this metro area before. Saving sends the new version back for approval.": [
+    '你评价过这个都会区。保存后新版本会重新审核。',
+    '이 광역권을 이미 리뷰하셨어요. 저장하면 새 내용이 다시 검토됩니다.',
+    'Ya reseñaste esta área metropolitana. Al guardar, la nueva versión volverá a revisión.',
+    'Bạn đã đánh giá vùng đô thị này. Khi lưu, bản mới sẽ được duyệt lại.',
+  ],
   'Only people who live or have lived here, please. Reviews are shown without your name.': [
     '只限住在或住过这里的人。评价不显示你的名字。',
     '현재 살거나 살았던 분만 작성해 주세요. 이름은 표시되지 않아요.',

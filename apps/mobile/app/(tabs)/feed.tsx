@@ -120,6 +120,7 @@ import {
 } from "../../lib/feed/generate-feed";
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
+import { isMetroArea } from "../../lib/feed/metro-area";
 import { isAskedOf } from "../../lib/feed/opening";
 import {
 	blockNamesCard,
@@ -131,7 +132,9 @@ import {
 	type DeckFocus,
 	type PlaceFocus,
 	type SwipeHistory,
+	focusDeck,
 	narrowPool,
+	narrowedPlace,
 	placeButtonLabel,
 	placeDeck,
 	placeHeader,
@@ -452,9 +455,10 @@ function swipeHistory(): SwipeHistory {
 export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	/**
 	 * The one place the page is of — none on the main feed, and none for a
-	 * `list` (phase742), a search's result cut from the whole pool by id.
+	 * `list` (phase742), a search's result cut from the whole pool by id, or
+	 * for a metro area's cities (phase1470), cut from it by their slugs.
 	 */
-	const place = focus?.kind === "list" ? undefined : focus;
+	const place = narrowedPlace(focus);
 	const { width } = useWindowDimensions();
 	const inPlace = focus !== undefined;
 	const buried = useBuried(inPlace);
@@ -787,9 +791,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			setDeck(
 				focus.kind === "list"
 					? placeList(focus.id).cards
-					: placeDeck(
-							placePool(dealPool(), focus, testHomesRef.current),
-							focus.kind,
+					: focusDeck(
+							place
+								? placePool(dealPool(), place, testHomesRef.current)
+								: dealPool(),
+							focus,
 							swipeHistory(),
 						),
 			);
@@ -899,9 +905,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (focus.kind === "list") return;
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
-			const more = placeDeck(
-				placePool(dealPool(), focus, testHomesRef.current),
-				focus.kind,
+			const more = focusDeck(
+				place ? placePool(dealPool(), place, testHomesRef.current) : dealPool(),
+				focus,
 				swipeHistory(),
 			).filter((c) => !have.has(c.id));
 			if (more.length > 0) setDeck((d) => [...d, ...more]);
@@ -1634,18 +1640,27 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					// A city with a film wears the community card's face — its place
 					// label, its progress bar, its bottom row (phase329: "要保持一致").
 					const film = cityFilmCard(card);
-					const toCity = card.unit.citySlug
+					// A metro area's card is a city's (phase1461), and Explore
+					// opens its own page.
+					const metro = isMetroArea(card.unit);
+					const toCity = card.unit.areaSlug
 						? () => {
 								emitGesture("explore_tap", card);
-								router.push(`/city/${card.unit.citySlug}`);
+								router.push(`/area/${card.unit.areaSlug}`);
 							}
-						: undefined;
+						: card.unit.citySlug
+							? () => {
+									emitGesture("explore_tap", card);
+									router.push(`/city/${card.unit.citySlug}`);
+								}
+							: undefined;
 					if (film) {
 						return (
 							<CommunityFace
 								card={film}
-								tag="CITY"
+								tag={metro ? "METRO AREA" : "CITY"}
 								saveKind="area"
+								noAround={metro}
 								nameAbove={
 									page.rows !== "none" && blockNamesCard(card, inPlace)
 								}
@@ -2078,8 +2093,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					emitGesture("explore_tap", top);
 					router.push(`/community/${top.slug}`);
 				}
-				// The city card's link, to the city's page (phase327).
-				if (top && top.kind === "area" && top.unit.citySlug) {
+				// A metro area's card, to its own page (phase1461); the city
+				// card's link, to the city's page (phase327).
+				if (top && top.kind === "area" && top.unit.areaSlug) {
+					emitGesture("explore_tap", top);
+					router.push(`/area/${top.unit.areaSlug}`);
+				} else if (top && top.kind === "area" && top.unit.citySlug) {
 					emitGesture("explore_tap", top);
 					router.push(`/city/${top.unit.citySlug}`);
 				}

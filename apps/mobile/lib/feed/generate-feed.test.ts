@@ -1300,3 +1300,142 @@ describe("cf scores", () => {
 		expect(order().slice(0, 3)).toEqual(["x", "y", "z"]);
 	});
 });
+
+// ─── metro areas (phase1461) ──────────────────────────────────────────────────
+
+describe("metro areas — `pool.areas`", () => {
+	const metro = (slug: string, name: string): GeoUnit => ({
+		...unit(slug, "area", name),
+		videoUrl: `https://videodelivery.net/${slug}/manifest/video.m3u8`,
+		areaSlug: slug,
+	});
+	const ATLANTA = metro("greater-atlanta-ga", "Greater Atlanta");
+	const SEATTLE = metro("greater-seattle-wa", "Greater Seattle");
+	const filmed = (slug: string, name: string): GeoUnit => ({
+		...unit(slug, "city", name),
+		videoUrl: `https://videodelivery.net/${slug}/manifest/video.m3u8`,
+		citySlug: slug,
+	});
+	const cities = [
+		filmed("suwanee-ga", "Suwanee"),
+		filmed("milton-ga", "Milton"),
+	];
+	const pool: FeedPool = {
+		...POOL,
+		geoUnits: cities,
+		areas: [ATLANTA, SEATTLE],
+	};
+	const films = (count: number, over = {}) =>
+		gen(4, { listings: false, pool, count, seenIds: NO_QUESTIONS, ...over });
+	const metroIds = (cards: readonly FeedCardV3[]) =>
+		cards.flatMap((c) => (c.kind === "area" && c.unit.areaSlug ? [c.id] : []));
+
+	it("deals the areas before any city, one to a geo slot, in the server's order", () => {
+		const { cards } = films(12);
+		const geo = cards.filter((c) => c.kind === "area").map((c) => c.id);
+		expect(geo.slice(0, 2)).toEqual([
+			"area-area:greater-atlanta-ga",
+			"area-area:greater-seattle-wa",
+		]);
+		expect(new Set(geo.slice(2))).toEqual(
+			new Set(["area-city:suwanee-ga", "area-city:milton-ga"]),
+		);
+		// The films deck's rhythm is kept: a geo card, then three communities.
+		expect(cards.slice(0, 5).map((c) => c.kind)).toEqual([
+			"area",
+			"community",
+			"community",
+			"community",
+			"area",
+		]);
+	});
+
+	it("shows each area once while there is anything not yet shown", () => {
+		const { cards, exhausted } = films(4 + POOL.communities.length);
+		expect(exhausted).toBe(false);
+		expect(metroIds(cards)).toHaveLength(2);
+		expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+	});
+
+	it("goes on to the cities once the areas have been seen", () => {
+		const { cards } = films(1, {
+			seenIds: [
+				...NO_QUESTIONS,
+				"area-area:greater-atlanta-ga",
+				"area-area:greater-seattle-wa",
+			],
+		});
+		expect(cards[0]).toMatchObject({ kind: "area", unit: { level: "city" } });
+	});
+
+	it("deals an area where the pool has no filmed city at all", () => {
+		// No geo slot in this deck: the area takes a community's, from the
+		// fourth card, and never two running.
+		const { cards } = films(8, { pool: { ...pool, geoUnits: [] } });
+		expect(cards.map((c) => c.kind)).toEqual([
+			"community",
+			"community",
+			"community",
+			"area",
+			"community",
+			"area",
+			"community",
+			"community",
+		]);
+		expect(metroIds(cards)).toHaveLength(2);
+	});
+
+	it("deals each area once in the deck with homes, which has no geo slot", () => {
+		const { cards } = gen(4, { pool, count: 24 });
+		expect(metroIds(cards)).toEqual([
+			"area-area:greater-atlanta-ga",
+			"area-area:greater-seattle-wa",
+		]);
+		expect(cards.slice(0, 3).some((c) => c.kind === "area")).toBe(false);
+		// No city: that deck never had one.
+		expect(countKind(cards, "area")).toBe(2);
+	});
+
+	it("brings an area round again with the cities once every film was shown", () => {
+		const count = 4 * (4 + POOL.communities.length);
+		const { cards, exhausted } = films(count);
+		expect(cards).toHaveLength(count);
+		expect(exhausted).toBe(true);
+		expect(metroIds(cards).length).toBeGreaterThan(2);
+		// Never the same card twice running.
+		expect(cards.some((c, i) => i > 0 && cards[i - 1]?.id === c.id)).toBe(
+			false,
+		);
+	});
+
+	it("is the deck it was without `areas`", () => {
+		const without: FeedPool = { ...POOL, geoUnits: cities };
+		const a = gen(4, { listings: false, pool: without, count: 20 });
+		const b = gen(4, {
+			listings: false,
+			pool: { ...without, areas: [] },
+			count: 20,
+		});
+		expect(b.cards.map((c) => c.id)).toEqual(a.cards.map((c) => c.id));
+		expect(metroIds(a.cards)).toEqual([]);
+	});
+
+	it("rerankTail leaves an area in the slot it was dealt", () => {
+		const { cards } = films(12);
+		const liked = applySwipe(
+			EMPTY_SIGNALS,
+			cards.find((c) => c.id === "area-city:milton-ga") as FeedCardV3,
+			"right",
+		);
+		const next = rerankTail(cards, 0, liked, pool);
+		expect(next).toHaveLength(cards.length);
+		expect(new Set(next.map((c) => c.id))).toEqual(
+			new Set(cards.map((c) => c.id)),
+		);
+		for (const [i, card] of cards.entries()) {
+			if (card.kind === "area" && card.unit.areaSlug) {
+				expect(next[i]).toBe(card);
+			}
+		}
+	});
+});

@@ -13,8 +13,9 @@
  *
  * Pure: no react, no store, no clock — same contract as the rest of `lib/feed`.
  */
-import type { FeedCardV3 } from "./card-types";
+import type { AreaCardV3, FeedCardV3 } from "./card-types";
 import type { FeedPool } from "./generate-feed";
+import { isMetroArea } from "./metro-area";
 
 /** What the buyer has already been shown, and what they turned down. */
 export interface SwipeHistory {
@@ -62,11 +63,92 @@ export interface PlaceFocus {
 }
 
 /**
+ * A metro area's cities (phase1470): the area by its page's slug, and the
+ * slugs of its cities' pages in the order its page lists them. Like a `list`
+ * it is cut from the whole pool the phone holds, which has every filmed city
+ * on every answer — the server narrows nothing to it.
+ */
+export interface AreaFocus {
+	kind: "area";
+	id: string;
+	name: string;
+	citySlugs: readonly string[];
+}
+
+/**
  * What a place's page may be opened on: a place — or, since phase742, a
  * `list`: the places of a list somewhere in the app, in its order
- * (`primeList`), or one place alone.
+ * (`primeList`), or one place alone; or, since phase1470, a metro area's
+ * cities.
  */
-export type DeckFocus = PlaceFocus | { kind: "list"; id: string; name: string };
+export type DeckFocus =
+	| PlaceFocus
+	| { kind: "list"; id: string; name: string }
+	| AreaFocus;
+
+/**
+ * The one place the server narrows a pool to — none for a `list` or a metro
+ * area's cities, which are cut from the whole pool.
+ */
+export function narrowedPlace(
+	focus: DeckFocus | undefined,
+): PlaceFocus | undefined {
+	return focus?.kind === "city" || focus?.kind === "community"
+		? focus
+		: undefined;
+}
+
+/**
+ * A metro area's cities that have a film, as the cards the feed deals for
+ * them: the pool's city units whose page is among `citySlugs`, in that order.
+ * A city of the area with no film is not in the pool and not here; the area's
+ * own card never is.
+ */
+export function areaCities(
+	pool: Pick<FeedPool, "geoUnits">,
+	citySlugs: readonly string[],
+): AreaCardV3[] {
+	const bySlug = new Map(
+		pool.geoUnits.flatMap((u) =>
+			u.level === "city" && u.citySlug ? [[u.citySlug, u] as const] : [],
+		),
+	);
+	return [...new Set(citySlugs)].flatMap((slug) => {
+		const unit = bySlug.get(slug);
+		return unit ? [{ kind: "area", id: `area-${unit.id}`, unit }] : [];
+	});
+}
+
+/** The deck a focus opens on, from the pool its page holds (`placeDeck`). */
+export function focusDeck(
+	pool: FeedPool,
+	focus: DeckFocus,
+	history: SwipeHistory,
+): FeedCardV3[] {
+	// A list is dealt whole by `placeList`, never from a pool: it has no deck here.
+	if (focus.kind === "list") return [];
+	return placeDeck(
+		pool,
+		focus.kind,
+		history,
+		focus.kind === "area" ? focus.citySlugs : [],
+	);
+}
+
+/** A deck focus as the `/place` route's params carry it, and back (`parsePlaceFocus`). */
+export function placeParams(focus: PlaceFocus | AreaFocus): {
+	kind: string;
+	id: string;
+	name: string;
+	cities?: string;
+} {
+	return {
+		kind: focus.kind,
+		id: focus.id,
+		name: focus.name,
+		...(focus.kind === "area" ? { cities: focus.citySlugs.join(",") } : {}),
+	};
+}
 
 /**
  * The tab a list is on, which stays lit under its deck. "messages" is an
@@ -119,6 +201,7 @@ export function placeList(id: string): PlaceList {
  * and the server's own answer replaces it when it lands.
  */
 export function narrowPool(pool: FeedPool, focus: PlaceFocus): FeedPool {
+	// Built field by field: a place's deck has no metro areas (`pool.areas`).
 	if (focus.kind === "city") {
 		return {
 			geoUnits: pool.geoUnits.filter((u) => u.id === focus.id),
@@ -149,6 +232,8 @@ export function placeWithin(
 	pool: FeedPool,
 ): PlaceFocus | null {
 	if (card.kind === "area") {
+		// A metro area is not a place with a deck of its own (phase1461).
+		if (isMetroArea(card.unit)) return null;
 		return pool.communities.some((c) => c.geoUnitId === card.unit.id)
 			? { kind: "city", id: card.unit.id, name: card.unit.name }
 			: null;
@@ -203,6 +288,9 @@ export function placeBandLabel(focus: PlaceFocus, homes?: number): string {
 	return `${homes} ${homes === 1 ? "home" : "homes"} for sale`;
 }
 
+/** What the button on a metro area's name band says: its cities' deck (phase1470). */
+export const AREA_BAND_LABEL = "Browse cities";
+
 /**
  * The same on the page after a film, on the button's two lines (phase1338):
  * "16 homes / for sale".
@@ -244,6 +332,8 @@ export function placeHeader(
 	if (focus.kind === "list") {
 		return { title: "", subtitle: "" };
 	}
+	// The area's name over what the deck holds, as a city's over "Communities".
+	if (focus.kind === "area") return { title: focus.name, subtitle: "Cities" };
 	const holds = placeLinkLabel(focus);
 	if (focus.kind === "city") {
 		const unit = pool.geoUnits.find((u) => u.id === focus.id);
@@ -269,11 +359,25 @@ export function parsePlaceFocus(params: {
 	kind?: string | string[];
 	id?: string | string[];
 	name?: string | string[];
+	/** A metro area's cities: their pages' slugs, comma-joined (`placeParams`). */
+	cities?: string | string[];
 }): DeckFocus | null {
-	const { kind, id, name } = params;
-	if (kind !== "city" && kind !== "community" && kind !== "list") return null;
+	const { kind, id, name, cities } = params;
+	if (
+		kind !== "city" &&
+		kind !== "community" &&
+		kind !== "list" &&
+		kind !== "area"
+	)
+		return null;
 	if (typeof id !== "string" || id.length === 0) return null;
-	return { kind, id, name: typeof name === "string" ? name : "" };
+	const named = typeof name === "string" ? name : "";
+	if (kind === "area") {
+		const citySlugs =
+			typeof cities === "string" ? cities.split(",").filter(Boolean) : [];
+		return { kind, id, name: named, citySlugs };
+	}
+	return { kind, id, name: named };
 }
 
 /**
@@ -285,12 +389,19 @@ export function parsePlaceFocus(params: {
  * ALL of the place, in `freshFirst`'s order. A neighbourhood passed weeks ago
  * is still here, last: the buyer asked for this place, and a page of three
  * that shows two reads as broken.
+ *
+ * A metro area's deck (`citySlugs`, phase1470) is its cities' cards and
+ * nothing else — no community, no home — in the order its page lists them,
+ * seen or not: the buyer reads the same order on the page they came from.
  */
 export function placeDeck(
 	pool: FeedPool,
-	kind: PlaceFocus["kind"],
+	kind: PlaceFocus["kind"] | AreaFocus["kind"],
 	history: SwipeHistory,
+	/** A metro area's cities (`AreaFocus.citySlugs`); read for `area` alone. */
+	citySlugs: readonly string[] = [],
 ): FeedCardV3[] {
+	if (kind === "area") return areaCities(pool, citySlugs);
 	return [
 		...(kind === "city" ? freshFirst(pool.communities, history) : []),
 		...freshFirst(pool.listings, history),

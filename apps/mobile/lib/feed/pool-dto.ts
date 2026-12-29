@@ -352,6 +352,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const heroUrl = str(raw.heroUrl);
 	const videoUrl = str(raw.videoUrl);
 	const citySlug = str(raw.citySlug);
+	const areaSlug = str(raw.areaSlug);
 	const segments = tourSegments(raw.tourSegments);
 	// Same shape, same checks: a chapter bar with a bad boundary is as wrong
 	// as a place bar with one.
@@ -371,6 +372,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(heroUrl ? { heroUrl } : {}),
 		...(videoUrl ? { videoUrl } : {}),
 		...(citySlug ? { citySlug } : {}),
+		...(areaSlug ? { areaSlug } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(chapters.length > 0 ? { tourChapters: chapters } : {}),
 		...(subs.length > 0 ? { subtitles: subs } : {}),
@@ -725,6 +727,14 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 	const geoUnits = Array.isArray(pool.geoUnits) ? pool.geoUnits : [];
 	const listings = Array.isArray(pool.listings) ? pool.listings : [];
 	const communities = Array.isArray(pool.communities) ? pool.communities : [];
+	// The metro areas' cards (phase1461), a field of their own. Only one with a
+	// film and a page is a card: this deck has no other face for an area.
+	const areas = (Array.isArray(pool.areas) ? pool.areas : [])
+		.map(parseGeoUnit)
+		.filter(
+			(u): u is GeoUnit =>
+				u !== null && u.level === "area" && !!u.areaSlug && !!u.videoUrl,
+		);
 
 	const parsedListings = listings
 		.map(parseListing)
@@ -741,6 +751,7 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 				.filter((c): c is CommunityCardV3 => c !== null),
 			dimPhotos: dimPhotos(pool.dimPhotos),
 			roomPhotos: roomPhotos(pool.roomPhotos),
+			...(areas.length > 0 ? { areas } : {}),
 		},
 		done: raw?.done === true,
 	};

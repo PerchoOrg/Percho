@@ -28,9 +28,11 @@ import {
 } from "../../hooks/use-page-collapse";
 import {
 	REVIEW_BODY_MAX,
+	REVIEW_NOUN,
 	type ReviewPlace,
 	draftProblem,
 	fetchMyReview,
+	reviewKind,
 	submitReview,
 } from "../../lib/reviews/reviews";
 import { useAuthStore } from "../../state/auth";
@@ -80,14 +82,14 @@ export default function ReviewScreen() {
 	const { id, name, kind } = useLocalSearchParams<{
 		id: string;
 		name?: string;
-		/** "city" for a city's review; a community's when absent. */
+		/** "city" or "area" for a city's or a metro area's review; a community's when absent. */
 		kind?: string;
 	}>();
 	const place = useMemo(
-		(): ReviewPlace => ({ kind: kind === "city" ? "city" : "community", id }),
+		(): ReviewPlace => ({ kind: reviewKind(kind), id }),
 		[kind, id],
 	);
-	const noun = place.kind === "city" ? "city" : "neighbourhood";
+	const noun = REVIEW_NOUN[place.kind];
 	const title = name ?? `This ${noun}`;
 	const uid = useAuthStore((s) => s.session?.user.id);
 

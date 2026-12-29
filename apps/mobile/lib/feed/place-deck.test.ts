@@ -11,9 +11,13 @@ import type {
 } from "./card-types";
 import type { FeedPool } from "./generate-feed";
 import {
+	type AreaFocus,
 	type SwipeHistory,
+	areaCities,
+	focusDeck,
 	homesButtonWords,
 	narrowPool,
+	narrowedPlace,
 	parsePlaceFocus,
 	placeBandAccessibilityLabel,
 	placeBandLabel,
@@ -23,6 +27,7 @@ import {
 	placeLinkAccessibilityLabel,
 	placeLinkLabel,
 	placeList,
+	placeParams,
 	placeWithin,
 	primeList,
 	withoutSwipedAway,
@@ -384,5 +389,101 @@ describe("a list's places as a deck (phase742)", () => {
 
 	it("is empty for a page reopened cold", () => {
 		expect(placeList("list-of-another-launch").cards).toEqual([]);
+	});
+});
+
+describe("a metro area's cities as a deck (phase1470)", () => {
+	const unit = (slug: string | undefined, id = `city:${slug}`) => ({
+		...city(id).unit,
+		...(slug ? { citySlug: slug } : {}),
+	});
+	const metro = {
+		...city("area:greater-atlanta-ga").unit,
+		level: "area" as const,
+		areaSlug: "greater-atlanta-ga",
+	};
+	const POOL: FeedPool = {
+		geoUnits: [
+			unit("suwanee-ga"),
+			unit("alpharetta-ga"),
+			unit("decatur-ga"),
+			// A city with no film has no page, and no card here.
+			unit(undefined, "city:milton-ga"),
+		],
+		areas: [metro],
+		listings: [home("h1", "edinburgh")],
+		communities: [edinburgh, windward],
+	};
+	const FOCUS: AreaFocus = {
+		kind: "area",
+		id: "greater-atlanta-ga",
+		name: "Greater Atlanta",
+		citySlugs: ["decatur-ga", "roswell-ga", "suwanee-ga", "decatur-ga"],
+	};
+
+	it("deals the area's cities that are in the pool, in the page's order, each once", () => {
+		expect(ids(areaCities(POOL, FOCUS.citySlugs))).toEqual([
+			"area-city:decatur-ga",
+			"area-city:suwanee-ga",
+		]);
+	});
+
+	it("is city cards only: no community, no home, not the area's own card", () => {
+		const deck = focusDeck(POOL, FOCUS, {
+			// Seen or passed, the page's order stands.
+			seenIds: new Set(["area-city:decatur-ga"]),
+			passedIds: new Set(["area-city:suwanee-ga"]),
+		});
+		expect(ids(deck)).toEqual(["area-city:decatur-ga", "area-city:suwanee-ga"]);
+		expect(
+			deck.every((c) => c.kind === "area" && c.unit.level === "city"),
+		).toBe(true);
+		expect(deck[0]).toEqual({
+			kind: "area",
+			id: "area-city:decatur-ga",
+			unit: POOL.geoUnits[2],
+		});
+	});
+
+	it("is empty when none of its cities has a film, or it names none", () => {
+		expect(areaCities(POOL, ["roswell-ga", "milton-ga"])).toEqual([]);
+		expect(areaCities(POOL, [])).toEqual([]);
+		expect(placeDeck(POOL, "area", NOTHING)).toEqual([]);
+		expect(areaCities({ geoUnits: [] }, FOCUS.citySlugs)).toEqual([]);
+	});
+
+	it("travels in the route's params and back", () => {
+		const params = placeParams(FOCUS);
+		expect(params).toEqual({
+			kind: "area",
+			id: "greater-atlanta-ga",
+			name: "Greater Atlanta",
+			cities: "decatur-ga,roswell-ga,suwanee-ga,decatur-ga",
+		});
+		expect(parsePlaceFocus(params)).toEqual(FOCUS);
+		// A page reopened without them has an empty deck, and says so.
+		expect(parsePlaceFocus({ kind: "area", id: "x" })).toEqual({
+			kind: "area",
+			id: "x",
+			name: "",
+			citySlugs: [],
+		});
+		expect(placeParams({ kind: "city", id: SUWANEE, name: "Suwanee" })).toEqual(
+			{ kind: "city", id: SUWANEE, name: "Suwanee" },
+		);
+	});
+
+	it("is headed by the area's name over what it holds, and narrows no pool", () => {
+		expect(placeHeader(FOCUS, POOL)).toEqual({
+			title: "Greater Atlanta",
+			subtitle: "Cities",
+		});
+		expect(narrowedPlace(FOCUS)).toBeUndefined();
+		expect(
+			narrowedPlace({ kind: "list", id: "finder", name: "" }),
+		).toBeUndefined();
+		expect(narrowedPlace(undefined)).toBeUndefined();
+		const suwanee = { kind: "city", id: SUWANEE, name: "Suwanee" } as const;
+		expect(narrowedPlace(suwanee)).toBe(suwanee);
 	});
 });

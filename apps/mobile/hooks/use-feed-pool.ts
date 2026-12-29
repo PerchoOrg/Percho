@@ -142,6 +142,8 @@ const ASK_TIMEOUT_MS = 5_000;
  * the server did not say.
  */
 export async function askPlaceCard(ref: SharedRef): Promise<FeedCardV3 | null> {
+	// The server narrows a pool to a city or a community, not to a metro area.
+	if (ref.kind === "area") return null;
 	try {
 		const res = await fetchWithin(
 			feedPoolUrl({
@@ -185,6 +187,8 @@ function mergePool(prev: FeedPool, next: FeedPool): FeedPool {
 		// Geo units are the full city set on every response, not a page, so the
 		// newest response wins rather than accumulating duplicates.
 		geoUnits: next.geoUnits.length > 0 ? next.geoUnits : prev.geoUnits,
+		// The metro areas likewise: every one of them on every response.
+		areas: next.areas && next.areas.length > 0 ? next.areas : prev.areas,
 		listings: byId(prev.listings, next.listings),
 		communities: byId(prev.communities, next.communities),
 		// Trade-off door photos ACCUMULATE, newest winning a key it fills. Each
