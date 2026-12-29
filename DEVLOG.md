@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:01 UTC — phase1450.1: the 47 cities' films are all told from their Facts: 30 on show, 17 boards on /review
+
+**Actions**: the ten boards of phase1450 written again and opened (09:42 to 09:59 UTC, no failure): Stone Mountain v7, Jefferson v4, Mableton v6, Winder v4, Rome v5, Tucker v6, Ellijay v7, Stockbridge v7, Grayson v7, Dahlonega v5. Beside them wait Monroe v10, Lithonia v3, Villa Rica v6, Jasper v3, Fairburn v6, Ball Ground v4 and Norcross v6. Lilburn v8 is on show. Cartersville v9, passed, had stopped on a 544 from Storage while clips were fetched; asked again, it is on show.
+
+**What came of them**: Jefferson, Mableton, Winder and Rome hold houses alone under Homes. Six of the ten still show something else there, and the libraries say why: good photographs of homes — Stockbridge 0, Lithonia 0 (its apartments aside), Ellijay and Dahlonega none of a neighbourhood, Tucker and Villa Rica of one place each. Stockbridge is the thinnest: five pictures held past 6 s.
+
+**Told to him**: Stone Mountain 9 and 12, filed under its trail, are snowed peaks of some other place; Mableton 28 is a badge ("Best Employer"), not Lindley Middle.
+
+**Next steps**: his pass of the seventeen. Photographs of homes for the small cities, and of schools, are the one thing left that no rule can mend: a source and its price, on his word.
+
 ## 2026-12-29 09:45 UTC — phase1451: Greater Atlanta cut again without its last photograph; Greater Seattle's board by the same rules — the log
 
 **Greater Atlanta**: `--steps plan,generate,assemble --off-air` on the passed run `7dbc8744` → re-telling run `add61916`, cut `3d23973b` (Stream `665bf6c25f5da9fa58844dd48407a304`), off air. Read against the cut before it: 28 photographs → 27, the one gone the food hall's corridor, the rest the same in the same order; eleven cards, every one a single figure. The last line plays over the Beltline alone, 7.5 s. It was planned from the branch's code while the merge of phase1449 waited on `rank.test.ts`'s timing (load average 67); the merge went in once the check passed, and the reference checkout was pulled so the Mac's own re-plans hold the rule.
