@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:09 UTC — phase1452: demo — a metro area's feed card, in the real app (`/demos/area-feed-card-v1`)
+
+**Objective**: the owner, his review of the two area boards done (both passed and cut: Greater Atlanta `3d23973b`, Greater Seattle `5b57b3d3`, off air): 「area feed card 给我demo」. His standing word on it (2026-12-28): figures set B, 「要用统一风格的卡片 和city community一样」.
+
+**Actions**: a branch that is NOT for main (`demo/area-feed-card`, local; its diff kept as `~/.config/percho/session-notes/area-card-2026-12-28/feedcard/demo-branch.patch`): a geo unit of level `area` drawn by the city card's own path (`cityFilmCard` → `CommunityFace`, the place block above it) with two real changes — the kind word "Metro area" (`place-block.ts` `metro`, `PlaceBlock.tsx`), the film's tag "METRO AREA", both with rows in `lang-words/cards.ts` — and one demo-only: `sharedCardInPool` answers `shared=city:<area slug>` from a fixture (`demo-areas.json`, made by `feedcard/fixture.mts` from each area's newest cut with the server's own `tourSegments` / `filmSubtitles` / `photoCredits`; the four figures by hand, Codex's values). Its bundle put into the kept 1.3.0 simulator build, installed on the spare iPhone 17e, driven by a copy of the store-shots UI test: six screenshots, three a film.
+
+**Seen**: the card is the city's card — tag, name, state, four figures, the film with its place pill, subtitles, figure cards and bar. Nothing new was drawn.
+
+**Not built**: the server sends no area unit (a new pool field, so old builds ignore it); the phone deals geo cards only at the finest level; the figures by code (Realtor.com via FRED, ACS, NOAA); the area's page (Explore leads nowhere); on show; OTA. All on his word.
+
 ## 2026-12-29 10:01 UTC — phase1450.1: the 47 cities' films are all told from their Facts: 30 on show, 17 boards on /review
 
 **Actions**: the ten boards of phase1450 written again and opened (09:42 to 09:59 UTC, no failure): Stone Mountain v7, Jefferson v4, Mableton v6, Winder v4, Rome v5, Tucker v6, Ellijay v7, Stockbridge v7, Grayson v7, Dahlonega v5. Beside them wait Monroe v10, Lithonia v3, Villa Rica v6, Jasper v3, Fairburn v6, Ball Ground v4 and Norcross v6. Lilburn v8 is on show. Cartersville v9, passed, had stopped on a 544 from Storage while clips were fetched; asked again, it is on show.
