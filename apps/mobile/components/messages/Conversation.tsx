@@ -16,7 +16,6 @@ import type {
 	MessagePlace,
 	ThreadItem,
 } from "@percho/shared/messages";
-import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import {
 	FlatList,
@@ -31,6 +30,7 @@ import {
 	threadRows,
 	waitingState,
 } from "../../lib/messages/thread";
+import { openPlace } from "../../lib/place/open-card";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { AnswerMark, CoverMarks } from "../CoverMarks";
@@ -255,12 +255,7 @@ function Place({ place, mine }: { place: MessagePlace; mine: boolean }) {
 	return (
 		<Pressable
 			style={[styles.place, mine ? styles.right : styles.left]}
-			onPress={() =>
-				router.push({
-					pathname: "/community/[slug]",
-					params: { slug: place.slug },
-				})
-			}
+			onPress={() => void openPlace([], `/community/${place.slug}`, "messages")}
 			accessibilityRole="button"
 		>
 			{place.cover ? (

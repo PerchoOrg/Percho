@@ -278,13 +278,17 @@ export function homeSpecCells(card: ListingCardV3): GlanceCell[] {
  *     Edinburgh                Suwanee, GA      a neighbourhood in a city's deck
  *
  * A community from a server without its own figures keeps the line's lead
- * and figures under its name. Null for anything else — a home in its
- * neighbourhood's deck carries everything on its card (phase826).
+ * and figures under its name. A city or a metro area in a list's deck is
+ * named as on the feed too (phase1471; owner, 2026-12-29: 「点击后应该和真实的
+ * feed和卡上面的数字文字卡一摸一样 除了左上角的返回键」) — it stood under "1 place ·
+ * From your search", with its name on the film. Null for anything else — a
+ * home in its neighbourhood's deck carries everything on its card (phase826).
  */
 export function deckNamed(
 	card: FeedCardV3 | undefined,
 	model: PlaceBlockModel,
 ): PlaceBlockModel["named"] {
+	if (card?.kind === "area") return model.named;
 	if (card?.kind !== "community") return null;
 	return (
 		model.named ?? { name: card.name, where: model.lead, cells: model.cells }
@@ -294,18 +298,16 @@ export function deckNamed(
 /**
  * Whether the block over this card writes the card's own name (phase990) —
  * then the film need not, and shows its subtitles there instead. A community
- * is named when the server sends its named figures, and always in a place's
- * own deck (`deckNamed`); a city on the feed always (phase801), but in a
- * place's deck the block is the deck's title, not the city's.
+ * is named when the server sends its named figures, and always in a deck
+ * opened over the feed (`deckNamed`); a city always (phase801, phase1471).
  */
 export function blockNamesCard(
 	card: FeedCardV3,
-	/** The feed is showing a place's own deck or a search's result. */
+	/** The feed is showing a place's own deck or a list's. */
 	inDeck: boolean,
 ): boolean {
 	if (card.kind === "community") return inDeck || !!card.glance?.named;
-	if (card.kind === "area") return !inDeck;
-	return false;
+	return card.kind === "area";
 }
 
 /**

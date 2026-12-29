@@ -224,7 +224,6 @@ import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
 import { samplerEnabled } from "../../lib/feed/dev-sampler";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
-import { primeList } from "../../lib/feed/place-deck";
 import {
 	communityFeatures,
 	scoreContext,
@@ -232,6 +231,8 @@ import {
 } from "../../lib/feed/place-score";
 import { lookupImage, lookupRowLines } from "../../lib/lookup/result";
 import { cityLines, communityLines, homeLines } from "../../lib/place/lines";
+import { placeOfPath } from "../../lib/place/list-cards";
+import { openCards, openPlace } from "../../lib/place/open-card";
 import {
 	type MapRegion,
 	type SchoolPin,
@@ -442,26 +443,23 @@ export default function SearchTab() {
 				: null,
 		[finder.entries, finderFilters, finderKind, answered],
 	);
-	const openFound = (cards: readonly FinderEntry["card"][], index: number) => {
-		primeList(
-			cards.map((c) => c.id),
-			index,
-		);
+	const noteOpen = (places: number, index: number) =>
 		trackUsage({
 			type: "finder_open",
-			places: cards.length,
+			places,
 			index,
 			conditions: groupsOn(finderFilters),
 			kind: finderKind,
 		});
-		router.push({
-			pathname: "/place",
-			params: {
-				kind: "list",
-				id: "finder",
-				name: `${cards.length} ${cards.length === 1 ? "place" : "places"}`,
-			},
-		});
+	/** A tile of the list: the deck of what the list holds, from it. */
+	const openFound = (cards: readonly FinderEntry["card"][], index: number) => {
+		noteOpen(cards.length, index);
+		openCards(cards, index, "search");
+	};
+	/** A place the search or the map shows: its card, among theirs. */
+	const openAmong = (paths: readonly string[], path: string) => {
+		noteOpen(paths.length, Math.max(paths.indexOf(path), 0));
+		void openPlace(paths, path, "search");
 	};
 
 	const [query, setQuery] = useState("");
@@ -632,17 +630,15 @@ export default function SearchTab() {
 		tapLog("open", path);
 		// A mark opened off a typed search is that search leading somewhere.
 		if (searching) remember();
-		// A community with a film opens its film (phase1083), as its tile in
-		// the list does: in a deck of the rail's filmed communities, from this
-		// one — or on its own, when the rail holds no card for it.
-		const film = filmedByPath.get(path);
-		if (film) {
-			const rail = railCards.flatMap((c) => filmedByPath.get(c.path) ?? []);
-			const at = rail.indexOf(film);
-			openFound(at < 0 ? [film] : rail, Math.max(at, 0));
-			return;
-		}
-		router.push(path);
+		// A community opens its film (phase1083), as its tile in the list does:
+		// in a deck of the rail's communities, from this one — or on its own,
+		// when the rail holds no card for it. A home opens its page.
+		if (placeOfPath(path)) {
+			openAmong(
+				railCards.map((c) => c.path),
+				path,
+			);
+		} else router.push(path);
 	};
 	/**
 	 * What a tap on a mark does, on every wire (phase503): browsing, it brings
@@ -1010,21 +1006,6 @@ export default function SearchTab() {
 		() => new Map(pool.communities.map((c) => [c.id, c])),
 		[pool.communities],
 	);
-	/**
-	 * Those of them with a film to play, by the path of their page — what
-	 * decides whether a community opens on its film or on that page
-	 * (phase1083; owner, 2026-12-20: 「全部按照推荐的做」 — the same community
-	 * opened its film from the list and its Explore page from the map's card).
-	 */
-	const filmedByPath = useMemo(
-		() =>
-			new Map(
-				pool.communities
-					.filter((c) => c.videoUrl)
-					.map((c) => [`/community/${c.slug}`, c]),
-			),
-		[pool.communities],
-	);
 
 	// ── The preview rail ──────────────────────────────────────────────────────
 	// The marks in view, as cards. The viewport feed reads 20% past each edge;
@@ -1200,17 +1181,14 @@ export default function SearchTab() {
 		(c) => !localIds.has(c.id),
 	);
 	/**
-	 * The films among the communities found, in the order of their rows — the
-	 * deck a filmed row opens in. The server finds by more than the name and
-	 * the city (a ZIP, a school), so a community it adds may be one the phone
-	 * holds a film for: that row opens the film too (phase1083), and only a
-	 * community with no film opens its page.
+	 * The places found, in the order of their rows — the deck a row opens in:
+	 * the cities first, then the communities (phase1469; a city's row opened
+	 * its Explore page until then, where a community's opened its film).
 	 */
-	const foundFilms = [
-		...localFound.map((e) => e.card),
-		...serverOnly.flatMap(
-			(c) => filmedByPath.get(`/community/${c.slug}`) ?? [],
-		),
+	const foundPaths = [
+		...(hits?.cities ?? []).map((c) => `/city/${c.slug}`),
+		...localFound.map((e) => `/community/${e.card.slug}`),
+		...serverOnly.map((c) => `/community/${c.slug}`),
 	];
 	const hitCount =
 		localFound.length +
@@ -1744,7 +1722,7 @@ export default function SearchTab() {
 											})}
 											onPress={() => {
 												remember();
-												router.push(`/city/${c.slug}`);
+												openAmong(foundPaths, `/city/${c.slug}`);
 											}}
 										/>
 									);
@@ -1753,8 +1731,8 @@ export default function SearchTab() {
 								{(localFound.length > 0 || serverOnly.length > 0) && (
 									<Text style={styles.groupTitle}>Communities</Text>
 								)}
-								{/* A filmed one opens its film, in a deck of what was
-								    found — as a tile in the list does (「片子」). */}
+								{/* Each opens its film, in a deck of what was found — as a
+								    tile in the list does (「片子」). */}
 								{localFound.map((e, i) => (
 									<PlaceRow
 										key={`c-${e.id}`}
@@ -1764,7 +1742,7 @@ export default function SearchTab() {
 										lines={communityLines(e.card)}
 										onPress={() => {
 											remember();
-											openFound(foundFilms, i);
+											openAmong(foundPaths, `/community/${e.card.slug}`);
 										}}
 									/>
 								))}
@@ -1777,9 +1755,7 @@ export default function SearchTab() {
 										lines={communityLines(c)}
 										onPress={() => {
 											remember();
-											const film = filmedByPath.get(`/community/${c.slug}`);
-											if (film) openFound(foundFilms, foundFilms.indexOf(film));
-											else router.push(`/community/${c.slug}`);
+											openAmong(foundPaths, `/community/${c.slug}`);
 										}}
 									/>
 								))}

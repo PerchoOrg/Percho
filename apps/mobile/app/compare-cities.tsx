@@ -37,6 +37,7 @@ import {
 	buildCityCompareVisuals,
 	buildCityInShort,
 } from "../lib/city/compare-visuals";
+import { openPlace } from "../lib/place/open-card";
 import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
@@ -141,7 +142,13 @@ export default function CompareCitiesScreen() {
 					>
 						<CompareHero
 							places={places}
-							onOpen={(slug) => router.push(`/city/${slug}`)}
+							onOpen={(slug) =>
+								openPlace(
+									places.map((p) => `/city/${p.id}`),
+									`/city/${slug}`,
+									"saved",
+								)
+							}
 						/>
 						<CompareKey places={places} />
 						{short.length > 0 && <InShort lines={short} places={places} />}

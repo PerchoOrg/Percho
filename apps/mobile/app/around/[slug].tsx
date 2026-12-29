@@ -41,6 +41,7 @@ import {
 	regionFrame,
 } from "../../lib/community/around";
 import { PAGE_BAR_ROW, PAGE_BAR_TOP_GAP } from "../../lib/page-bar";
+import { openPlace } from "../../lib/place/open-card";
 import { useAroundStore } from "../../state/around";
 import { colors, fonts } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -127,7 +128,12 @@ export default function AroundScreen() {
 		const view = beside(picked);
 		if (view) map.current?.animateToRegion(view, MOVE_MS);
 	};
-	const toCommunity = (to: string) => router.push(`/community/${to}`);
+	const toCommunity = (to: string) =>
+		void openPlace(
+			(picked?.near ?? []).map((n) => `/community/${n.slug}`),
+			`/community/${to}`,
+			"feed",
+		);
 
 	return (
 		<View style={styles.screen}>

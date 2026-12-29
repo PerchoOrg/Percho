@@ -172,6 +172,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Got it': ['知道了', '알겠어요', 'Entendido', 'Đã hiểu'],
   "You've seen everything in your area — widen it?": ['这一带都看完了，要不要扩大范围？', '이 지역은 다 보셨어요. 범위를 넓혀볼까요?', 'Ya viste todo en tu zona. ¿La ampliamos?', 'Bạn đã xem hết khu này. Mở rộng ra nhé?'],
   "That's the end of what you found": ['找到的都看完了', '찾은 곳은 여기까지예요', 'Eso es todo lo que encontraste', 'Bạn đã xem hết kết quả'],
+  "That's all of them for now": ['目前就这些', '지금은 여기까지예요', 'Eso es todo por ahora', 'Hiện chỉ có vậy'],
   "That's all of {t} for now": ['{t}目前就这些', '{t}: 지금은 여기까지예요', 'Eso es todo en {t} por ahora', 'Hiện {t} chỉ có vậy'],
   'this place': ['这里', '이곳', 'este lugar', 'nơi này'],
   Back: ['返回', '뒤로', 'Atrás', 'Quay lại'],

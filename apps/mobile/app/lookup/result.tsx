@@ -47,6 +47,7 @@ import {
 	tileLines,
 } from "../../lib/lookup/result";
 import { homeLines } from "../../lib/place/lines";
+import { openPlace } from "../../lib/place/open-card";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
@@ -57,14 +58,8 @@ function openHome(id: string | undefined) {
 	if (id) router.push({ pathname: "/listing/[id]", params: { id } });
 }
 
-/** A place's own page: a city's or a community's. */
-function openPlace(t: PickTile) {
-	router.push(
-		t.kind === "city"
-			? { pathname: "/city/[slug]", params: { slug: t.slug } }
-			: { pathname: "/community/[slug]", params: { slug: t.slug } },
-	);
-}
+const tilePath = (t: PickTile) =>
+	`/${t.kind === "city" ? "city" : "community"}/${t.slug}`;
 
 export default function LookupResultScreen() {
 	const { q = "" } = useLocalSearchParams<{ q?: string }>();
@@ -123,6 +118,12 @@ export default function LookupResultScreen() {
 
 	const view = lookupView(result);
 	const send = (t: PickTile) => setSending(t);
+	/** A place's card, among the filmed ones the page offers with it. */
+	const openTile = (t: PickTile) => {
+		const beside =
+			view.kind === "standIn" && view.lead ? [view.lead, ...view.rest] : [];
+		void openPlace(beside.map(tilePath), tilePath(t), "search");
+	};
 
 	/** A place drawn large: its tour, or its picture when it has none. */
 	const big = (t: PickTile & { miles?: number }) => (
@@ -140,7 +141,7 @@ export default function LookupResultScreen() {
 				/>
 			)}
 			<View style={styles.nameRow}>
-				<Pressable style={styles.nameText} onPress={() => openPlace(t)}>
+				<Pressable style={styles.nameText} onPress={() => openTile(t)}>
 					<Text style={styles.name}>{t.name}</Text>
 					<Text style={styles.muted}>{tileLines(t).where}</Text>
 				</Pressable>
@@ -202,7 +203,7 @@ export default function LookupResultScreen() {
 							) : null}
 							<Pressable
 								style={[isAgent ? styles.outline : styles.primary, styles.half]}
-								onPress={() => openPlace(view.card)}
+								onPress={() => openTile(view.card)}
 								accessibilityRole="button"
 							>
 								<Text
@@ -234,7 +235,7 @@ export default function LookupResultScreen() {
 									{...(isAgent
 										? { right: <SendPill onPress={() => send(t)} /> }
 										: {})}
-									onPress={() => openPlace(t)}
+									onPress={() => openTile(t)}
 								/>
 							))}
 						</View>

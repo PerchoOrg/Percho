@@ -7,7 +7,7 @@ import type { WorkPlace } from "@percho/shared/community-profile";
  * `/compare-communities?ids=a,b[,c]` — 2–5 saved communities side by side.
  *
  * Pushed from the Saved tab. Each community re-fetches its detail (the store
- * keeps ids only). Tap a photograph → that community's page.
+ * keeps ids only). Tap a photograph → that community's card (phase1469).
  *
  * The screen the owner settled on 2026-12-23 (`/demos/compare-v8`, phase1210;
  * his words are in `lib/community/compare-rows.ts`): the places' photographs
@@ -65,6 +65,7 @@ import {
 	workFor,
 } from "../lib/community/compare-rows";
 import type { CommunityDetailDTO } from "../lib/community/detail-dto";
+import { openPlace } from "../lib/place/open-card";
 import { trackUsage } from "../lib/usage/track";
 import { useFinderStore } from "../state/finder";
 import { colors, radii } from "../theme/tokens";
@@ -226,7 +227,12 @@ export default function CompareCommunitiesScreen() {
 							places={places}
 							onOpen={(id) => {
 								const c = communities.find((x) => x.id === id);
-								if (c) router.push(`/community/${c.slug}`);
+								if (!c) return;
+								void openPlace(
+									communities.map((x) => `/community/${x.slug}`),
+									`/community/${c.slug}`,
+									"saved",
+								);
 							}}
 						/>
 					</View>

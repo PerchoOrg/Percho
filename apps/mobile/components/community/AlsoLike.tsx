@@ -2,7 +2,8 @@
  * "You may also like" — the three filmed neighbourhoods most like this one,
  * side by side at the foot of its Explore page (phase469; the owner's pick
  * "A" on `/demos/also-like-v2`, with 「不用给原因」: a photo, the name and the
- * city, no reason). Each opens its own Explore page.
+ * city, no reason). Each opens its card, in a deck of the dozen (phase1469;
+ * owner, 2026-12-29: 「进feed」); it was its own Explore page.
  *
  * The same white card as the page's others, without a › — there is nothing
  * behind it to open. "Show others" in its corner swaps in the next three of
@@ -11,7 +12,6 @@
  * others to show. Nothing at all while the pool is loading or when no other
  * place qualifies.
  */
-import { router } from "expo-router";
 import { useState } from "react";
 import {
 	Image,
@@ -22,6 +22,7 @@ import {
 } from "react-native";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
+import { openPlace } from "../../lib/place/open-card";
 import { useFeedSession } from "../../state/feed-session";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -81,7 +82,13 @@ export function AlsoLike({
 							{ width: photoW },
 							pressed && styles.pressed,
 						]}
-						onPress={() => router.push(`/community/${c.slug}`)}
+						onPress={() =>
+							openPlace(
+								ranked.map((r) => `/community/${r.slug}`),
+								`/community/${c.slug}`,
+								"feed",
+							)
+						}
 						accessibilityRole="button"
 						accessibilityLabel={`${c.name}, ${c.city}`}
 					>

@@ -15,13 +15,14 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { feedPoolUrl, feedRankedUrl } from "../lib/api/base";
-import type { FunnelStage } from "../lib/feed/card-types";
+import type { FeedCardV3, FunnelStage } from "../lib/feed/card-types";
 import { samplerEnabled } from "../lib/feed/dev-sampler";
 import { EMPTY_POOL, type FeedPool } from "../lib/feed/generate-feed";
 import { readStoredPool, storePool, storedPool } from "../lib/feed/pool-cache";
 import { parsePoolResponse } from "../lib/feed/pool-dto";
 import type { RankedBody } from "../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PAGE_RETRIES } from "../lib/feed/ratios";
+import { type SharedRef, sharedCardInPool } from "../lib/share/share-link";
 
 /** The feed endpoint's own ceiling (`lib/zod/feed-pool.ts`). */
 const SAMPLER_PAGE_SIZE = 40;
@@ -127,6 +128,42 @@ let lastWhole: FeedPool | null = null;
 /** The whole pool as last read, or null before any screen has read it. */
 export function wholePool(): FeedPool | null {
 	return lastWhole;
+}
+
+/** A buyer is waiting on the tap: past this the place opens its page instead. */
+const ASK_TIMEOUT_MS = 5_000;
+
+/**
+ * One place's card, asked of the server by name (phase1469) — for a place the
+ * phone's pool does not hold. The pool is read once, as the app opens, so a
+ * place put on show since is not in it, and it opened on its Explore page
+ * from a shared link and from Search (owner, 2026-12-29, with Bothell: on show
+ * at 10:42, the app open since 10:35). Null when the place has no film, or
+ * the server did not say.
+ */
+export async function askPlaceCard(ref: SharedRef): Promise<FeedCardV3 | null> {
+	try {
+		const res = await fetchWithin(
+			feedPoolUrl({
+				stage: 4,
+				offset: 0,
+				limit: FIRST_PAGE_SIZE,
+				videosOnly: true,
+				listings: false,
+				focus: {
+					kind: ref.kind,
+					// A city's unit id (`cityUnitId` on the server).
+					id: ref.kind === "city" ? `city:${ref.slug}` : ref.slug,
+				},
+			}),
+			undefined,
+			ASK_TIMEOUT_MS,
+		);
+		if (!res.ok) return null;
+		return sharedCardInPool(parsePoolResponse(await res.json()).pool, ref);
+	} catch {
+		return null;
+	}
 }
 
 export function primePlacePool(

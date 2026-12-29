@@ -96,6 +96,7 @@ import {
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { cityLines } from "../../lib/place/lines";
+import { openPlace } from "../../lib/place/open-card";
 import { type Lifted, lift, withLifted } from "../../lib/saved/lifted";
 import { areaUnitId } from "../../lib/saved/rows";
 import {
@@ -452,10 +453,21 @@ export default function SavedTab() {
 		closeSelect();
 	};
 
-	/** A tile in a flat view: a pick while selecting, otherwise its page. */
+	/**
+	 * A tile: a pick while selecting; otherwise a home's page, or a place's
+	 * card in a deck of the places on the tab (phase1469).
+	 */
 	const pressTile = (t: SavedTile) => {
 		if (selecting) return togglePick(t.id, t.kind);
-		if (t.href) return router.push(t.href as never);
+		if (t.href && t.kind === "listing") return router.push(t.href as never);
+		if (t.href) {
+			void openPlace(
+				tiles.flatMap((x) => x.href ?? []),
+				t.href,
+				"saved",
+			);
+			return;
+		}
 		// An area with no page of its own opens on the Search map, as its shelf
 		// header does.
 		if (t.kind === "area") {
