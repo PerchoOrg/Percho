@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 00:45 UTC — phase1428: demo — the sentence under a place, before and now, for the 61 places that have none (`/demos/place-sentences-v1`); why Woodstock's plan and Kennesaw's board stopped; nothing changed
+
+**Objective**: owner 2026-12-28: 「用最新的规则做city好像卡住了 查查原因」, then of Kennesaw's page check 「是regression吗」, 「修之前给我看之前好的 和现在"坏的"对比」, 「给我看网页上review的那种对比 我不知道这个问题是不是一个真的问题」.
+
+**Found** (reads only)
+- **Woodstock** (corrects phase1423's entry): one of the four photographs has a ready Seedance clip (`62016a46`), not four. The other three were asked for new by the writer (`seedance: true`; one of them failed on 2026-12-14). A city's render runs with `--no-seedance` and would play those three as Ken Burns, but `buildCityFilm` counts them before that, and `plan` refuses. The script's prompt still offers "at most 3" and does not say which photographs hold a clip already.
+- **Kennesaw**: a regression of phase1344 against the gate of phase964. Since phase1344 an empty `pois.note` is an answer, a school is not asked, and a place `--fill` has just added is missed (`near` is read before it is added; the old code wrote its line as it was added). The gate counts all three. Kennesaw is the first city passed since.
+- The board shows `incrementalCache missing` because `mac-report`'s `failure` falls to the output's last line, and a caught warning of phase1338 is that line.
+- On the 55 cities of the batch's list: 61 places without a sentence on 32 of them; 58 empty, 3 never asked. 22 of the 38 cities not begun have at least one, and so do two of the seven waiting boards (Calhoun, Braselton).
+- `schoolNote` (phase1226) cuts "for college" out of "prepares teenage students for college, trade careers": the line reads broken on Kennesaw Mountain High. How many others: not counted.
+
+**Actions**: the page: each place's card before (`notes-before-v2.json`) and now, in four groups by my own reading: 10 had something to say, 3 never asked, 4 old lines do not match the place, 44 said little more than its kind or address.
+
+**Next steps**: his word on whether it is worth mending, and on the gate letting a deliberate empty through; then Woodstock's count.
+
 ## 2026-12-29 00:40 UTC — phase1427: the two area films cut with one card a line; the owner: too many figures, the card top-heavy — demo of fewer figures and three card drawings (`/demos/area-figures-v1`)
 
 **Done first**: the reference checkout pulled to main and the nine render workers restarted by `render-drain` (phase1418's wider label and phase1424's list card). The two films' plans were given one card a line by `oneCardALine` — cards only, a check that nothing else of a shot changed, each plan saved before (`~/.config/percho/session-notes/area-card-2026-12-28/held/`) — and cut again off air: Greater Atlanta `19992756` (29 cards → 10), Greater Seattle `512787ab` (31 → 11). Frames of Atlanta's cut looked at: the list arrives once, stays, a row a picture.
