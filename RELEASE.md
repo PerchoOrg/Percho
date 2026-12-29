@@ -6,6 +6,21 @@
 
 ---
 
+## v1.19 — Metro areas: see the whole region before you choose where in it to live
+
+Greater Atlanta and Greater Seattle now have a tour of their own, for someone
+moving there from elsewhere who has not picked a side of town yet. The tour is
+told the way a local would explain the place: how the area divides, what homes
+cost from one end to the other, where the work is and how people get to it,
+what it costs to live there and what a year of weather is like. Its card in the
+app says "Metro area" and carries four figures: median price, average commute,
+days at 90°F and wet days a year. Its page has the tour, its photos, the facts
+worth knowing, the parts of the area with their cities, prices and commutes
+county by county, the weather month by month, useful links, and reviews.
+
+### 2026-12-29
+- App: metro areas. Greater Atlanta and Greater Seattle each have a card in the feed and a page of their own, and a link that can be shared. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again; the card comes within the first dozen cards the first time, and near the top after that.
+
 ## v1.18 — Message an agent without leaving the app
 
 Asking an agent about a neighborhood used to mean writing an email. Now the
