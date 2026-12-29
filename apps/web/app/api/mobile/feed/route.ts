@@ -10,7 +10,7 @@
  *
  *   GET /api/mobile/feed?stage=1&offset=0&limit=12
  *   → { stage, offset, limit, done,
- *       pool: { geoUnits, listings, communities } }
+ *       pool: { geoUnits, listings, communities, areas? } }
  *
  * **§0.2 listing hard gate, enforced here as well as on the client.** Defence
  * in depth: the client gate is not the only one, because "no listings before
@@ -34,6 +34,7 @@
 
 import { spotlightCredits } from '@/lib/agent-films/server';
 import { bgmPublicUrl } from '@/lib/bgm/storage';
+import { fetchAreaUnits } from '@/lib/cities/area-detail';
 import { type CityFilm, fetchCityFilms } from '@/lib/cities/detail';
 import type { BrowseCard } from '@/lib/feed/browse-card';
 import {
@@ -117,6 +118,15 @@ interface FeedPoolResponse {
      * `pickRoomPhotos`.
      */
     roomPhotos?: Record<string, DimPhoto[]>;
+    /**
+     * The metro areas on show, each a unit of level "area" (phase1461,
+     * `lib/cities/area-detail.ts`). A field of its own, not more `geoUnits`:
+     * an app from before it reads none of them, where it would have drawn an
+     * area as a city and opened a city's page for it. Sent whole with the
+     * first page of an unfocused pool and with no other — a place's own pool
+     * is that place's — and omitted when no area is on show.
+     */
+    areas?: GeoUnitDTO[];
   };
 }
 
@@ -321,7 +331,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
   const needsCommunityPage = needsCommunities && (!videosOnly || needsListingRows);
   const filmsClient = createUncachedServiceClient();
 
-  const [pageRows, cityUnits, communities, verticalVideos, cityFilms] = await Promise.all([
+  const [pageRows, cityUnits, communities, verticalVideos, cityFilms, areas] = await Promise.all([
     needsListingRows
       ? videosOnly
         ? fetchBrowseCardsVideosOnly(offset, limit, listingPlace)
@@ -349,6 +359,8 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     focus && !focus.unitId
       ? Promise.resolve(new Map<string, CityFilm>())
       : fetchCityFilms(filmsClient, focus?.unitId),
+    // Uncached like the films, and a function of the URL alone like the rest.
+    focus === null && offset === 0 ? fetchAreaUnits(filmsClient) : Promise.resolve([]),
   ]);
   // Which communities have a film, for `videosOnly` (the phone) and
   // `videoFirst` (the dev sampler). Read from the films above: it used to be a
@@ -685,6 +697,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
       communities: orderedCommunities,
       ...(Object.keys(doorPhotos.dims).length > 0 ? { dimPhotos: doorPhotos.dims } : {}),
       ...(Object.keys(doorPhotos.rooms).length > 0 ? { roomPhotos: doorPhotos.rooms } : {}),
+      ...(areas.length > 0 ? { areas } : {}),
     },
   };
 

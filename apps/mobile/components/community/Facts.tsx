@@ -235,19 +235,23 @@ export function FactsCard({
  * The block on the place's own page, under its name and above its tiles:
  * two lines a side, and the sheet behind "All N ›". Nothing where research
  * found no fact.
+ *
+ * A metro area's page prints one block a group of its Facts (phase1461),
+ * each under the group's heading (`title`) where a place's says "Facts".
  */
 export function FactsBlock({
 	name,
 	slug,
 	facts,
-}: { name: string; slug: string; facts: PlaceFacts }) {
+	title = "Facts",
+}: { name: string; slug: string; facts: PlaceFacts; title?: string }) {
 	const [open, setOpen] = useState(false);
 	const count = facts.good.length + facts.watch.length;
 	if (count === 0) return null;
 	return (
 		<View style={[styles.card, styles.block]}>
 			<View style={styles.cardHead}>
-				<Text style={styles.blockTitle}>Facts</Text>
+				<Text style={styles.blockTitle}>{title}</Text>
 				<FactsButton
 					all
 					count={count}

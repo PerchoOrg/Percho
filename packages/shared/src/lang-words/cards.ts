@@ -13,6 +13,9 @@ export const CARDS: Readonly<Record<string, Said>> = {
   Communities: ['小区', '커뮤니티', 'Comunidades', 'Khu dân cư'],
   City: ['城市', '도시', 'Ciudad', 'Thành phố'],
   CITY: ['城市', '도시', 'CIUDAD', 'THÀNH PHỐ'],
+  // A metro area's card (phase1461): "Greater Atlanta"
+  'Metro area': ['都会区', '광역권', 'Área metropolitana', 'Vùng đô thị'],
+  'METRO AREA': ['都会区', '광역권', 'ÁREA METROPOLITANA', 'VÙNG ĐÔ THỊ'],
   Cities: ['城市', '도시', 'Ciudades', 'Thành phố'],
   Home: ['房子', '주택', 'Casa', 'Nhà'],
   Homes: ['房子', '매물', 'Casas', 'Nhà'],
@@ -49,6 +52,13 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'to Atlanta': ['到亚特兰大', '애틀랜타까지', 'a Atlanta', 'đến Atlanta'],
   'to Seattle': ['到西雅图', '시애틀까지', 'a Seattle', 'đến Seattle'],
   'to airport': ['到机场', '공항까지', 'al aeropuerto', 'đến sân bay'],
+  // A metro area's figures (phase1461)
+  'avg commute': ['平均通勤', '평균 통근', 'trayecto medio', 'đi làm trung bình'],
+  'days at 90°F': ['90°F 以上的天数', '90°F 이상인 날', 'días a 90°F', 'ngày từ 90°F'],
+  'wet days a year': ['每年雨雪天数', '연간 비·눈 오는 날', 'días de lluvia al año', 'ngày mưa mỗi năm'],
+  '{n} min avg commute': ['平均通勤 {n} 分钟', '평균 통근 {n}분', '{n} min de trayecto medio', 'đi làm trung bình {n} phút'],
+  '{n} days at 90°F': ['{n} 天在 90°F 以上', '90°F 이상 {n}일', '{n} días a 90°F', '{n} ngày từ 90°F'],
+  '{n} wet days a year': ['每年 {n} 天雨雪', '연간 비·눈 {n}일', '{n} días de lluvia al año', '{n} ngày mưa mỗi năm'],
   // The same figures in a line: "$725K median price · Top-rated schools"
   '{n} median price': ['中位房价 {n}', '중간 집값 {n}', 'precio típico {n}', 'giá trung vị {n}'],
   '{n} year built': ['{n} 年建', '{n}년 준공', 'construido en {n}', 'xây năm {n}'],

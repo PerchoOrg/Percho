@@ -13,9 +13,25 @@ const fixture = JSON.parse(
   ),
 ) as { pool: { communities: PoolCommunityDTO[]; geoUnits: GeoUnitDTO[] } };
 
+/** A metro area on show, as the pool endpoint sends it (phase1461). */
+const AREA = {
+  id: 'area:greater-atlanta-ga',
+  level: 'area',
+  name: 'Greater Atlanta',
+  state: 'GA',
+  centroid: { lat: 33.76, lng: -84.42 },
+  areaSlug: 'greater-atlanta-ga',
+  videoUrl: 'https://videodelivery.net/x/manifest/video.m3u8',
+  glance: { place: { lead: 'Greater Atlanta', rest: '' }, cells: [] },
+  communityCount: 0,
+  sampleCommunityNames: [],
+  stats: {},
+} satisfies GeoUnitDTO;
+
 const loadCatalogue = vi.fn(async (opts: { homes: boolean; synthetic?: number }) => ({
   communities: fixture.pool.communities,
   cities: fixture.pool.geoUnits,
+  areas: [AREA],
   homes:
     opts.synthetic !== undefined
       ? syntheticHomes(opts.synthetic, fixture.pool.communities, fixture.pool.geoUnits)
@@ -53,6 +69,10 @@ describe('POST /api/mobile/feed/ranked', () => {
     expect(body.order.home).toEqual([]);
     expect(body.pool.communities.length).toBe(12);
     expect(body.pool.geoUnits.length).toBe(fixture.pool.geoUnits.length);
+    // An area is carried through whole: no city among the units, no item of the order.
+    expect(body.pool.areas).toEqual([AREA]);
+    expect(body.pool.geoUnits.map((u: { id: string }) => u.id)).not.toContain(AREA.id);
+    expect(JSON.stringify(body.order)).not.toContain(AREA.id);
     expect(loadCatalogue).toHaveBeenLastCalledWith({ stage: 4, homes: false });
   });
 

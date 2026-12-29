@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 11:28 UTC — phase1461: a metro area's card in the feed and its page — built, both halves; nothing on show
+
+**Objective**: the owner on `/demos/area-feed-card-v1`: 「挂牌价中位 - 统一用median price」「其他没问题 做吧」. The card's first figure is labelled as every card's price is; the rest as shown. Build the card and the page for real. On show and OTA stay his word.
+
+**The contract** (`packages/shared/src/area.ts`): an area's card is a geo unit of level `area` with `areaSlug` and never `citySlug`, sent in a NEW field of the pool, `pool.areas` — a build from before it reads none of them (in `geoUnits` it would be drawn as a city, opened as a city, and used as a distance anchor). Its page is `GET /api/mobile/area/<slug>`, `AreaDetailDTO`: the film, four figures with who says each, Facts in the eight groups in the page's order (`AREA_FACT_GROUPS`), the area's parts with their cities.
+
+**Server** (`apps/web`, `scripts/admin`):
+- `lib/cities/area-figures.ts` — the four figures BY CODE, the same for every area: Realtor.com's median listing price as FRED publishes it (`MEDLISPRI<cbsa>`), the ACS mean travel time to work, NOAA's 1991–2020 normals at the busiest airport's station (days at 90°F, wet days). Kept at `metro_areas.page_data.card`, each with its date and source; `pnpm area:figures <slug…> [--dry]`. The Census Bureau's own API sent this Mac to a page asking for a key, so the commute falls back to Census Reporter's copy of the same survey (B08013 over B08303 — how S0801's mean is made); `CENSUS_API_KEY` is optional.
+- `lib/cities/area-detail.ts` — `fetchAreaUnits` (active areas with a ready cut and figures) and `fetchAreaDetail`; the feed route sends `pool.areas` on the first page of an unfocused pool; the ranked route and its catalogue carry it through, unranked. `app/api/mobile/area/[slug]/route.ts`.
+- On show: `putOnShow` takes an area (refused with `no_figures` when none is stored; else the cut re-dated and the row `active`); `film:review live <slug> --area`. A rendered area board still ends "cut, off air" (`mac-report.ts`): going on show is by hand.
+- `AREAS_OFF_SHOW=1`, never in production: a developer's own server also serves areas not yet on show, to look at a card and a page in a simulator.
+
+**App** (`apps/mobile`): `FeedPool.areas` parsed and carried (merge, hidden, never a place's deck); in a geo slot an unseen area is dealt before a city, each once, and comes round with the cities after; where the mix has no geo slot, from the fourth card in a community's slot. Drawn by the city card's own components — the kind word "Metro area", the film's tag "METRO AREA" — with every city-only path guarded (no "around" fetch, no page after the film, no card page, no place deck, no share link: the site has no page for one). Saved and Recent open `/area/<slug>`; `shared=area:<slug>`. The page: `app/area/[slug].tsx`, `components/area/AreaBody.tsx` — film, name, the four figures with their sources, "Where to live" (parts; a city with a page is a link), Facts a group a block. Words in five languages.
+
+**Made by two agents at once** (server, app) against the contract, in this checkout; I read their reports, ran both together, and mended: the commute's second source and its caller's name (Census Reporter refuses an unnamed one); the page's figures drawn as the card's row (the community page's band broke "AVG COMMUTE" inside the word).
+
+**Verified**: `pnpm check`; the figures stored for both areas ($403K · 32 min · 47 · 116; $725K · 30 min · 4 · 156 — Codex's hand values of phase1418, now by code). In the simulator against a local server with `AREAS_OFF_SHOW=1`: the feed deals Greater Atlanta in its first geo slot (third card) on a second launch — on the first after an update the head of the deck is the cached one and the area comes about twelfth; card → Explore → page for both areas; screenshots on `/demos/area-card-page-v1`.
+
+**Not done / known**: nothing is on show (`metro_areas.status` inactive) and no OTA — his word. /review still says of an area's cut "on no card yet". The page's Facts, parts and sources are English only (an area's page text is in no translation step). Weather stations are listed for two CBSAs. A liked area's unit goes to the ranked request as a liked unit and matches no city there.
+
 ## 2026-12-29 11:24 UTC — phase1460: the eight cities whose films were written by hand are told from their Facts; the other 47 are all on show; no new cities after these
 
 **Owner** 2026-12-29: of the last seventeen boards, 「照片够的先过 不够的用相关性稍强的顶一顶也过 覆盖率更重要」; of the eight hand-written films, told that they do not use the Facts, 「必须要用facts 做好这8个 不再做新的city」.
@@ -57,7 +77,6 @@ rotation, not on the way in.
 **Checks**: `pnpm check` green.
 
 **Next steps**: 「ota」, on phase1451.2's tags; rehearsed.
-
 ## 2026-12-29 11:03 UTC — phase1458.1: the same on a shared link's page — a city film fills the screen and keeps its figures
 
 **Owner**: 「分享在网页的视频也有这个问题 也得修」. `/watch/city/<slug>` fills the screen by his word of phase705 (「铺满」), which trims a sixth off each side; the figures moved into that sixth on 2026-12-28.
@@ -113,7 +132,6 @@ rotation, not on the way in.
 **Actions**: `readPicks` opens on the gate where a picture of it is chosen, else on the picture named. No word of the prompt changed.
 
 **Not touched**: films passed already. Gate second still: Harbour Point, Peachtree Station, Delmont, Raintree Forest, Chimney Oaks.
-
 ## 2026-12-29 10:21 UTC — phase1454.1: a city spelled two ways would have stopped the feed's daily city refresh from tomorrow
 
 **Found** by running `refresh_city_geo_units()` by hand after phase1454's migration: "duplicate key … city:mcdonough-ga". Not that change: the first insert, as it has stood since 2026-12-07, groups by the exact spelling, and "Mcdonough, GA" got its first cover at 08:30 UTC today beside the 165 communities of "McDonough, GA". The last good refresh was today's 05:00; every one after would have failed without a word, and the feed's cities stayed as they were.

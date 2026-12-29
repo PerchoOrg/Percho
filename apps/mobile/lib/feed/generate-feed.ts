@@ -41,6 +41,7 @@ import type {
 import { TRADEOFFS } from "./content";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
+import { isMetroArea, metroAreaCard } from "./metro-area";
 import {
 	asks,
 	asksTradeoff,
@@ -85,6 +86,12 @@ import { EMPTY_SIGNALS, isLayerSuppressed } from "./signals";
 /** Server-supplied inventory. */
 export interface FeedPool {
 	geoUnits: readonly GeoUnit[];
+	/**
+	 * The metro areas with a film (phase1461), in the order the server sent
+	 * them. Never among `geoUnits`: every reader of those takes a unit for a
+	 * city. Absent from an older server, and from a place's own deck.
+	 */
+	areas?: readonly GeoUnit[];
 	listings: readonly ListingCardV3[];
 	communities: readonly CommunityCardV3[];
 	/**
@@ -387,6 +394,8 @@ interface FillContext {
 	seen: Set<string>;
 	level: GeoLevel | null;
 	geoRanked: readonly GeoUnit[];
+	/** The metro areas, as the server ordered them (`FeedPool.areas`). */
+	areas: readonly GeoUnit[];
 	communityRanked: readonly CommunityCardV3[];
 	listingRanked: readonly ListingCardV3[];
 	/**
@@ -696,6 +705,7 @@ export function lightHouseQuestion(
 			seen: new Set(),
 			level: null,
 			geoRanked: [],
+			areas: [],
 			communityRanked: rankCommunities(
 				pool.communities,
 				signals,
@@ -1352,7 +1362,20 @@ function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
 	return null;
 }
 
+/**
+ * The first metro area not yet dealt, in the server's order (phase1461).
+ * Not ranked and not scored: there are a handful, and each is shown once
+ * before the cities take the slot.
+ */
+function pickMetroArea(ctx: FillContext): FeedCardV3 | null {
+	const unit = firstUnseen(ctx.areas, (u) => `area-${u.id}`, ctx.seen, 0);
+	return unit === null ? null : metroAreaCard(unit);
+}
+
 function pickGeo(ctx: FillContext, rotate: number): FeedCardV3 | null {
+	// A metro area before a city: the wider frame first, one to a slot.
+	const area = pickMetroArea(ctx);
+	if (area !== null) return area;
 	if (ctx.level === null) return null;
 	const units = unitsAtLevel(ctx.geoRanked, ctx.level).filter(
 		(u) => !isLayerSuppressed(ctx.signals, u.level),
@@ -1529,8 +1552,10 @@ function loopedFallback(
 		ctx.level !== null &&
 		!isLayerSuppressed(ctx.signals, ctx.level)
 	) {
+		// The metro areas come round with the cities, each when it is the one
+		// shown longest ago.
 		const u = stalest(
-			unitsAtLevel(ctx.geoRanked, ctx.level),
+			[...ctx.areas, ...unitsAtLevel(ctx.geoRanked, ctx.level)],
 			(x) => `area-${x.id}`,
 		);
 		if (u !== null) {
@@ -1596,7 +1621,8 @@ function loopMixFor(ctx: FillContext, mix: readonly Slot[]): readonly Slot[] {
 	if (ctx.level === null) return mix;
 	if (mix.some((s) => s.fill !== "geo" && s.fill !== "community")) return mix;
 	const citySlots = mix.filter((s) => s.fill === "geo").length;
-	const cities = unitsAtLevel(ctx.geoRanked, ctx.level).length;
+	const cities =
+		unitsAtLevel(ctx.geoRanked, ctx.level).length + ctx.areas.length;
 	if (citySlots === 0 || cities === 0) return mix;
 	const perCity = Math.round(ctx.communityRanked.length / cities);
 	if (perCity <= (mix.length - citySlots) / citySlots) return mix;
@@ -1686,6 +1712,9 @@ function kindAllowedForFill(
 	return trailingRun(emitted, kind) < (limits.get(slot.fill) ?? 2);
 }
 
+/** Where a metro area may first stand in a deck that has no geo slot: the fourth card. */
+const METRO_AREA_FROM = 3;
+
 export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 	const { stage, signals, pool, count } = input;
 	const rotate0 = input.rotate ?? 0;
@@ -1718,6 +1747,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		seen,
 		level,
 		geoRanked: rankGeoUnits(geoUnits, score, signals, input.search),
+		areas: pool.areas ?? [],
 		communityRanked: rankCommunities(
 			pool.communities,
 			signals,
@@ -1738,6 +1768,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 	const cards: FeedCardV3[] = [];
 	let exhausted = false;
 	const runLimit = runLimitsFor(mix);
+	const hasGeoSlot = mix.some((s) => s.fill === "geo");
 
 	for (let i = 0; i < count; i++) {
 		const wanted = rotate0 + i;
@@ -1767,7 +1798,17 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		if (picked === null) continue;
 		const { slot, rotate } = picked;
 
-		let card = fillSlot(ctx, slot, rotate);
+		// A deck with no geo slot (the one with homes) still shows each metro
+		// area once: in a community's slot, from the fourth card on, never two
+		// running.
+		const metro =
+			!hasGeoSlot &&
+			slot.fill === "community" &&
+			wanted >= METRO_AREA_FROM &&
+			cards[cards.length - 1]?.kind !== "area"
+				? pickMetroArea(ctx)
+				: null;
+		let card = metro ?? fillSlot(ctx, slot, rotate);
 		if (!isFresh(ctx, card)) card = null;
 
 		if (card !== null && !rhythmAllows(cards, card, runLimit)) {
@@ -1872,7 +1913,10 @@ export function rerankTail(
 	for (const kind of ["listing", "community", "area"] as const) {
 		const at: number[] = [];
 		for (let i = from; i < deck.length; i++) {
-			if (deck[i]?.kind === kind) at.push(i);
+			const card = deck[i];
+			// A metro area is not ranked: it keeps the slot it was dealt.
+			if (card?.kind === "area" && isMetroArea(card.unit)) continue;
+			if (card?.kind === kind) at.push(i);
 		}
 		if (at.length < 2) continue;
 		const cards = at.map((i) => deck[i] as FeedCardV3);

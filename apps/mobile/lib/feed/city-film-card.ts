@@ -15,6 +15,7 @@
  * play, and `AreaFace` still draws it.
  */
 import type { AreaCardV3, CommunityCardV3, FeedCardV3 } from "./card-types";
+import { isMetroArea } from "./metro-area";
 
 export function cityFilmCard(card: AreaCardV3): CommunityCardV3 | null {
 	const { unit } = card;
@@ -22,7 +23,7 @@ export function cityFilmCard(card: AreaCardV3): CommunityCardV3 | null {
 	return {
 		kind: "community",
 		id: card.id,
-		slug: unit.citySlug ?? unit.id,
+		slug: unit.citySlug ?? unit.areaSlug ?? unit.id,
 		name: unit.name,
 		city: unit.name,
 		state: unit.state,
@@ -46,12 +47,16 @@ export function cityFilmCard(card: AreaCardV3): CommunityCardV3 | null {
 /**
  * Where the card's page after the film opens its map (phase714): the
  * `/around/[slug]` params — a community by its id, a city's film by the
- * slug its card reads the places by. Null for a card with no such page.
+ * slug its card reads the places by. Null for a card with no such page — a
+ * metro area's among them: its film has no page after it (phase1461).
  */
 export function aroundRouteParams(
 	card: FeedCardV3 | undefined,
 ): { slug: string; scope?: "city" } | null {
 	if (card?.kind === "community") return { slug: card.id };
-	const film = card?.kind === "area" ? cityFilmCard(card) : null;
+	const film =
+		card?.kind === "area" && !isMetroArea(card.unit)
+			? cityFilmCard(card)
+			: null;
 	return film ? { slug: film.slug, scope: "city" } : null;
 }

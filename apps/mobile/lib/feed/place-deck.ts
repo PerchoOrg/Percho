@@ -15,6 +15,7 @@
  */
 import type { FeedCardV3 } from "./card-types";
 import type { FeedPool } from "./generate-feed";
+import { isMetroArea } from "./metro-area";
 
 /** What the buyer has already been shown, and what they turned down. */
 export interface SwipeHistory {
@@ -94,6 +95,7 @@ export function listStart(): number {
  * and the server's own answer replaces it when it lands.
  */
 export function narrowPool(pool: FeedPool, focus: PlaceFocus): FeedPool {
+	// Built field by field: a place's deck has no metro areas (`pool.areas`).
 	if (focus.kind === "city") {
 		return {
 			geoUnits: pool.geoUnits.filter((u) => u.id === focus.id),
@@ -124,6 +126,8 @@ export function placeWithin(
 	pool: FeedPool,
 ): PlaceFocus | null {
 	if (card.kind === "area") {
+		// A metro area is not a place with a deck of its own (phase1461).
+		if (isMetroArea(card.unit)) return null;
 		return pool.communities.some((c) => c.geoUnitId === card.unit.id)
 			? { kind: "city", id: card.unit.id, name: card.unit.name }
 			: null;

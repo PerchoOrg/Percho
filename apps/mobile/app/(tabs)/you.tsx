@@ -163,6 +163,7 @@ import { CardCorner } from "../../components/cards/CardCorner";
 import { PriorityRows } from "../../components/you/PriorityRows";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { unitHref, unitInPool } from "../../lib/feed/metro-area";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
@@ -198,7 +199,8 @@ import { textStyles } from "../../theme/typography";
  *
  * The rest of the tile opens the place's page (phase496; owner: 「you里面
  * history的小区也要能点击进去」). A city is a page only once it has a film
- * (`citySlug`); without one its tile stays still.
+ * (`citySlug`); without one its tile stays still. A metro area opens its own
+ * page (phase1461).
  */
 function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 	const bringBack = useFeedSession((s) => s.bringBack);
@@ -266,12 +268,11 @@ function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 /** The page a RECENT tile opens, if the place has one. */
 function recentHref(
 	entry: RecentEntry,
-	citySlugOf: (unitId: string) => string | undefined,
+	unitHrefOf: (unitId: string) => string | undefined,
 ): string | undefined {
 	if (entry.kind === "community") return `/community/${entry.id}`;
 	if (entry.kind === "listing") return `/listing/${entry.id}`;
-	const slug = entry.geoUnitId ? citySlugOf(entry.geoUnitId) : undefined;
-	return slug ? `/city/${slug}` : undefined;
+	return entry.geoUnitId ? unitHrefOf(entry.geoUnitId) : undefined;
 }
 
 export default function YouTab() {
@@ -403,10 +404,7 @@ export default function YouTab() {
 							<RecentTile
 								key={e.id}
 								entry={e}
-								href={recentHref(
-									e,
-									(unit) => pool.geoUnits.find((u) => u.id === unit)?.citySlug,
-								)}
+								href={recentHref(e, (unit) => unitHref(unitInPool(pool, unit)))}
 							/>
 						))}
 					</ScrollView>
