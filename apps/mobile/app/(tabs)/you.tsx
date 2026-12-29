@@ -168,6 +168,7 @@ import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
+import { openPlace } from "../../lib/place/open-card";
 import { answeredRows } from "../../lib/you/answered";
 import { nameInitials } from "../../lib/you/initial";
 import { prioritySummary } from "../../lib/you/priority-summary";
@@ -197,12 +198,16 @@ import { textStyles } from "../../theme/typography";
  * this row is showing. A row with no verdict — a film only shown (phase822) —
  * lights its heart from Saved, for a place hearted before it fell off the list.
  *
- * The rest of the tile opens the place's page (phase496; owner: 「you里面
- * history的小区也要能点击进去」). A city is a page only once it has a film
- * (`citySlug`); without one its tile stays still. A metro area opens its own
- * page (phase1461).
+ * The rest of the tile opens the place (phase496; owner: 「you里面
+ * history的小区也要能点击进去」): its card, in a deck of the strip's places
+ * (phase1469); a home's page. A city is a page only once it has a film
+ * (`citySlug`); without one its tile stays still.
  */
-function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
+function RecentTile({
+	entry,
+	href,
+	onOpen,
+}: { entry: RecentEntry; href?: string; onOpen: (href: string) => void }) {
 	const bringBack = useFeedSession((s) => s.bringBack);
 	const saved = useSavedStore((s) => s.isSaved(entry.id));
 	const liked =
@@ -221,7 +226,7 @@ function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 			style={styles.recentCard}
 			disabled={!href}
 			onPress={() => {
-				if (href) router.push(href as never);
+				if (href) onOpen(href);
 			}}
 			accessibilityRole={href ? "link" : undefined}
 			accessibilityLabel={entry.title}
@@ -321,6 +326,10 @@ export default function YouTab() {
 		enabled: true,
 	});
 
+	const strip = recent.slice(0, RECENT_SHOWN);
+	const hrefOf = (e: RecentEntry) =>
+		recentHref(e, (unit) => unitHref(unitInPool(pool, unit)));
+
 	/**
 	 * The place questions answered, as the doors chosen read (phase427) — each
 	 * a chip that can be taken back (phase1167).
@@ -400,11 +409,18 @@ export default function YouTab() {
 						style={styles.strip}
 						contentContainerStyle={styles.stripContent}
 					>
-						{recent.slice(0, RECENT_SHOWN).map((e) => (
+						{strip.map((e) => (
 							<RecentTile
 								key={e.id}
 								entry={e}
-								href={recentHref(e, (unit) => unitHref(unitInPool(pool, unit)))}
+								href={hrefOf(e)}
+								onOpen={(href) =>
+									openPlace(
+										strip.flatMap((x) => hrefOf(x) ?? []),
+										href,
+										"recent",
+									)
+								}
 							/>
 						))}
 					</ScrollView>

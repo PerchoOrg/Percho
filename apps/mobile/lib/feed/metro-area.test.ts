@@ -212,7 +212,7 @@ describe("a metro area's card", () => {
 			seenIds: new Set<string>(),
 			passedIds: new Set<string>(),
 		};
-		for (const kind of ["city", "community", "list"] as const) {
+		for (const kind of ["city", "community"] as const) {
 			expect(
 				placeDeck(pool, kind, history).some((c) => c.kind === "area"),
 			).toBe(false);

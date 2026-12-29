@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 18:49 UTC — phase1469: a place found, linked, saved or suggested opens on its card in the feed
+
+**Objective**: owner: 「如果我想看到从卡片上看 通过搜索做不到 总会到explore页面 并且分享后的链接打开也是explore 问题在于explore的视频不是自动播放 并且全屏后还被截断了一部分」. Three changes put to him; 「其他没问题 改吧」, and of Saved and "You may also like", which I had proposed to leave on Explore: 「进feed」.
+
+**Cause**: a city's row in Search always pushed `/city/<slug>`. A shared link looked for its card in the pool the phone read as the app opened; the server answers `done: true` on the first page, so a place put on show since was "not there" at once and its page opened (`mobile_events`: app open 10:35, Bothell on show 10:42, searched 10:48, link 10:49).
+
+**Actions** (`apps/mobile`, no server change):
+- `lib/place/open-card.ts` (`openPlace`, `openCards`) and `lib/place/list-cards.ts`: a tap opens `/place` over the cards of the list it was made in, on the one tapped. A card the phone does not hold is asked of the server by name (`askPlaceCard`, 5 s at most); with none there either, the page opens as before.
+- Used by Search (city and community rows, map cards), Saved, Recent, "You may also like", the two comparisons, and the empty search's "Watch its tour". A shared link asks the same way before it falls to the page.
+- `lib/feed/place-deck.ts`: a list holds its cards under an id of its own, so one list can open over another; the header's second line, the end line and the lit tab follow where it came from (`LIST_WORDS`).
+- `hooks/use-buried.ts`: a deck with two or more over it puts its cards away — each holds three film players, and iOS stops at about sixteen.
+
+**Left on the page**: a Community Picks page's "Explore this…", an address looked up, "About X" rows, a home's community block, a place in a message, the Around map's neighbours, a metro area's city rows; and any place with no film.
+
+**Seen** in the simulator, production data: Search → Bothell's card → Explore → back → back; Suwanee and on through what was found; the shared link; Saved; Recent; three suggestions deep and back; Compare. Bothell taken out of the phone's pool in a throwaway build (his case): link and Search both open the card. Walking found one bug the tests had not: Recent names a community by its id, so its deck held only the cities (2 of 6) — `sharedCardInPool` takes either now, with a test.
+
+**Issue, not this change's, open**: a card can go blank and stay blank until the deck is dragged. Reanimated 4.5 hands a style that has stood still for a second back to React and forgets it after two; if the JS thread is held up across that second it only forgets, and the card has no height. Seen twice with this Mac at a load over 100; made certain with a 2.6 s stall 0.9 s after the deck mounts. Not seen on a phone. A resting height and place on the card's own frame did not mend it (more of the card is drawn by animated styles), and was taken out. The lead: `FORCE_REACT_RENDER_FOR_SETTLED_ANIMATIONS` off, for the whole app, a change of its own.
+
+**Risk for the next OTA, any session's**: Metro's cache in `$TMPDIR/metro-cache` is shared by every worktree and keeps the `EXPO_PUBLIC_API_BASE` it was built with. At 10:15 PST a build against `localhost:3111` was in it, and my production build took it and read nothing. The last OTA (10:04) went out before that. Bundle with a `TMPDIR` of its own (or `--clear-cache`) and look for `localhost` in the bundle before publishing.
+
+**Next**: on his 「ota」, narrow from the five tags of phase1458.2.
+
 ## 2026-12-29 18:41 UTC — phase1467: the in-card page set aside — every place opens its own page; the server half of an area page at a city's parity
 
 **Objective**: the owner on `/demos/area-page-v2`: tiles 「注意不要为了加方块而加」; Schools and Life 「已经有facts all 不要重复信息」; what a city's page has and an area's lacks 「都做」; and of main's in-card page (the drawer of phase1326, never sent to phones) 「把拉出的那个新版本放到一边 展示统一都是单独页面」.

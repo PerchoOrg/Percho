@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-29
+- App: a city you find in Search now opens on its card, with the tour playing and whole, as a neighborhood does. Swipe on for the rest of what you found; Explore is the button on the card. Places in Saved, Recent, Compare and "You may also like" open the same way. In the next app update
+- App: a link someone shares with you opens the place's card even when its tour went up after you opened the app. It used to land on the Explore page. In the next app update
 - Shared links: a city tour opened from a shared link shows its figures whole on a phone. The start of a number could be cut off at the left edge
 - App: on a city's page, a tour played full screen shows its figures whole. The start of a number could be cut off at the left edge. On phones now: close the app and open it again
 - App: a tour's subtitles now fill the line up to the buttons, whatever the size of your phone, in all five languages. They used to be cut for the smallest phone and stopped halfway across, a few words at a time. English subtitles have their commas back. On phones now: close the app and open it again
