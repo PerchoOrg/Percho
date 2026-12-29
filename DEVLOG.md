@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 13:36 UTC — phase1462.1: a shelter is no development of homes; Seattle's and Kirkland's boards on /review
+
+**Found** on Seattle: the search for developments answered with two villages of tiny homes for people without a home, and Plymouth Housing, which houses them. None was in a line; they were taken out of the city's places, and `developmentName` refuses their kind (tiny homes, shelter, supportive, transitional, affordable, a name that ends in "Housing").
+
+**Also**: a school is matched by its own words (`sameSchool`): the map's "Coe Elementary School" was refused as "Frantz Coe Elementary School".
+
+**Seattle**: run `2e8070a2`, board `66cb2c1f-4fed-411c-949f-5e2049f2167b` v1, 14 lines, 29 pictures, 116 s. Pike Place Market was dropped by `resolve` (the map files it as a neighborhood) and put back by hand; the opening is a Commons photograph of the Space Needle (CC BY 4.0).
+**Kirkland**: run `5f8689de`, board `02b9e33c-dce5-42a3-8bb7-3f2b5d695c29` v1, 13 lines, 23 pictures, 99 s. Its first draft opened on a bus platform with its schools indoors; eleven places were fetched by hand (the docks, the lakefront parks, two schools, three developments), and six lines are mine, from its Facts and its profile.
+
+**How the pictures are set**: on the run's own script (`arrange.py` in the session notes), as a reviewer's order is; the script step put its own first and last picture back each time.
+
+**Issues**: the Mac's disk was full from about 13:15 to 13:29 UTC, no command could start; it came back by itself (12 GB), nothing was deleted and no step was lost.
+
+**Next steps**: Redmond, Sammamish, Issaquah, a board each; the owner's pass of the three.
+
 ## 2026-12-29 12:02 UTC — phase1462: six more cities around Seattle, on the owner's word; Bellevue's board on /review; homes and schools found by the pipeline outside Georgia
 
 **Owner**: Bothell passed and on show (「很不错」); 「你能把西雅图这几个城市都做了吗？」, then 「开始」 to six named with their price (~$4 each, ~$24): Seattle, Bellevue, Kirkland, Redmond, Sammamish, Issaquah.
