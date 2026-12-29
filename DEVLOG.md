@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 02:50 UTC — phase1434: ten more cities' films told again from their Facts, a board each on /review; none passed
+
+**Objective**: owner 2026-12-28, told that the photographs change with the lines (110 of 249 in the first nine): 「1 再跑10个review」.
+
+**Actions**: the next ten by sales, `script,plan --no-seedance` on a re-telling run of the one on show, then `openBoard` (driver `batch/ten.sh` beside the first one's): Roswell v2, Decatur v2, Acworth v2, Gainesville v6, Dallas v4, Brookhaven v2, Lawrenceville v1, Hoschton v3, Smyrna v6, Loganville v6. 02:26 to 02:47 UTC, about two minutes each, no failure. Every line but one is new; 139 of the 279 photographs were not in the film on show; eight of the ten open on another photograph.
+
+**Seen on the boards, told to him, nothing changed**
+- Hoschton 18 is a news poster with its headline ("WJMS awarded…"). Map pins are drawn on Acworth 13, Dallas 16, Hoschton 9 and 11.
+- The same picture twice: Acworth 1 and 9 (two rows of one photograph), Loganville 20 and 24.
+- Loganville 7 is a pond under Loganville High School's line, 8.5 s; Lawrenceville 8, a stone tower filed under Central Gwinnett High School, may be another place.
+- Roswell's SAT card prints the state's 509 large over Roswell High, whose own is 538.
+- A home value over what is no home: Decatur (the courthouse), Lawrenceville (the seminary), Smyrna (a park). `script` notes these and does not act on them.
+- Lawrenceville's line 8 says "take the kids swimming".
+
+**Next steps**: his pass of the ten, and of Conyers v6 and Woodstock v5. The other 28 wait for his word.
+
 ## 2026-12-29 02:40 UTC — phase1433: the demo cut — Greater Atlanta told Codex's second way, from a trial run
 
 **Actions**: reference checkout pulled, the nine workers restarted by `render-drain`. `design/trial-b.mts`: a copy of the retelling run `e2aef11e` as trial run `05cf39bf` (`step_results.trial`, dated 2026-09-01 so that no step takes it for the area's newest; no `assemble`/`generate` result carried), Codex's fourteen lines over the film's 34 photographs in their order (checked: the same ids, the same order), the lines timed by `buildCityFilm`, each shot's engine and move the ones it had, and the marks put on by line and photograph. Then `--steps generate,assemble --off-air`: cut `ab104c98` (Stream `8128807c07a7d2ed2ac98a86f79f0aa5`), 103.6 s where the film before it ran 114. Eight frames looked at: marks with their arrows, the price comparison whole over two lines. The trial's `content_stamps` rows deleted.
