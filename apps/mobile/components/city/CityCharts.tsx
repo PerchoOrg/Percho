@@ -217,6 +217,12 @@ export function SchoolLadder({
 	education,
 }: { education: CityDetailDTO["education"] }) {
 	const { columns, colleges } = schoolColumns(education.schools);
+	// "in Washington" → "Washington": the state the ranks above are of.
+	const ranked = columns.flatMap((c) => c.schools).filter((s) => s.rank);
+	const rankedIn = ranked[0]?.scope?.replace(/^in /, "") ?? "Georgia";
+	const rankedBy = [
+		...new Set(ranked.map((s) => s.source.name.replace(" & World Report", ""))),
+	].join(", ");
 	return (
 		<View style={styles.card}>
 			{columns.length > 0 && (
@@ -234,7 +240,7 @@ export function SchoolLadder({
 									onPress={() => openSource(s.source.url)}
 									disabled={!s.source.url}
 									accessibilityRole="link"
-									accessibilityLabel={`${s.name}${s.rank ? `, ${s.rank} in Georgia` : ""} — ${cite(s.source)}`}
+									accessibilityLabel={`${s.name}${s.rank ? `, ${s.rank} in ${rankedIn}` : ""} — ${cite(s.source)}`}
 								>
 									{!!s.rank && (
 										<Text
@@ -256,8 +262,10 @@ export function SchoolLadder({
 					))}
 				</View>
 			)}
-			{columns.length > 0 && (
-				<Text style={styles.cardFoot}>Rank in Georgia · U.S. News</Text>
+			{ranked.length > 0 && (
+				<Text
+					style={styles.cardFoot}
+				>{`Rank in ${rankedIn} · ${rankedBy}`}</Text>
 			)}
 			{/* Why some of "Suwanee's" schools are another county's — one line,
 			    where the reader meets them (it was buried in the sources). */}
