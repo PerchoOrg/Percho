@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 09:04 UTC — phase1446: a phone's two-picture JPEG no longer stops a plan; the last eighteen cities' films begun
+
+**Objective**: owner 2026-12-29: 「跑完」, the 18 cities left.
+
+**Issue**: Stone Mountain, Lilburn and Monroe came to their boards; Jefferson's `plan` stopped, twice: "curator 400: … the file or media data is empty, corrupted, or malformed". Its eight unread photographs asked one at a time: one refused, a QuikTrip of 4 MB (`218b47fb`), a whole JPEG with a second picture held in it (an MPF block, as phones write).
+
+**Resolution**: `onePicture` (`curator.ts`): such a file is written again as its first picture alone before it is sent; any other goes as it is. The stored file is not touched. City and community plans both read photographs here.
+
+**Next steps**: the batch goes on from Jefferson.
+
 ## 2026-12-29 08:34 UTC — phase1445: an area film shows no people (`area.film.rules` v7); what happened to its boards meanwhile
 
 **Objective**: the owner: 「大都会的照片里不要有人」.

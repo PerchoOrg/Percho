@@ -267,17 +267,31 @@ interface UploadedFile {
 }
 
 /**
+ * A phone's JPEG can hold a second picture after the first (an MPF block), and
+ * the model refuses the file as malformed, the whole batch with it: one of a
+ * QuikTrip stopped Jefferson's plan (phase1446). Such a file is written again
+ * as its first picture alone; any other is sent as it is.
+ */
+export async function onePicture(bytes: Uint8Array): Promise<Uint8Array> {
+  // The block stands in the header, before the picture's own data.
+  if (!Buffer.from(bytes.subarray(0, 65_536)).includes('MPF\0')) return bytes;
+  const { default: sharp } = await import('sharp');
+  return new Uint8Array(await sharp(bytes).keepExif().jpeg({ quality: 92 }).toBuffer());
+}
+
+/**
  * Files API, resumable protocol. Images are ACTIVE the moment the upload
  * finalizes (only video needs polling), so there is nothing to wait on.
  */
 async function uploadFile(photo: CuratorPhoto, apiKey: string): Promise<UploadedFile> {
+  const bytes = await onePicture(photo.bytes);
   const start = await fetch(FILES_UPLOAD_URL, {
     method: 'POST',
     headers: {
       'x-goog-api-key': apiKey,
       'X-Goog-Upload-Protocol': 'resumable',
       'X-Goog-Upload-Command': 'start',
-      'X-Goog-Upload-Header-Content-Length': String(photo.bytes.byteLength),
+      'X-Goog-Upload-Header-Content-Length': String(bytes.byteLength),
       'X-Goog-Upload-Header-Content-Type': photo.mime_type,
       'content-type': 'application/json',
     },
@@ -293,11 +307,11 @@ async function uploadFile(photo: CuratorPhoto, apiKey: string): Promise<Uploaded
     method: 'POST',
     headers: {
       'x-goog-api-key': apiKey,
-      'Content-Length': String(photo.bytes.byteLength),
+      'Content-Length': String(bytes.byteLength),
       'X-Goog-Upload-Offset': '0',
       'X-Goog-Upload-Command': 'upload, finalize',
     },
-    body: photo.bytes as BodyInit,
+    body: bytes as BodyInit,
   });
   if (!done.ok) {
     throw new Error(`files.upload ${done.status}: ${(await done.text()).slice(0, 200)}`);

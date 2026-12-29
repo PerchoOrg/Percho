@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import {
   CURATOR_CHUNK,
@@ -6,6 +7,7 @@ import {
   buildCuratorPrompt,
   curatorChunks,
   extractJsonArray,
+  onePicture,
   parseCuratorResponse,
   renderPhotoBatch,
 } from './curator';
@@ -107,5 +109,30 @@ describe('curatorChunks (phase366.9)', () => {
     const chunks = curatorChunks(photos);
     expect(chunks.map((c) => c.length)).toEqual([CURATOR_CHUNK, CURATOR_CHUNK, 1]);
     expect(chunks.flat()).toEqual(photos);
+  });
+});
+
+describe('onePicture (phase1446)', () => {
+  const jpeg = () =>
+    sharp({ create: { width: 40, height: 30, channels: 3, background: '#888' } })
+      .jpeg()
+      .toBuffer();
+
+  it('sends a plain JPEG as it is', async () => {
+    const plain = new Uint8Array(await jpeg());
+    expect(await onePicture(plain)).toBe(plain);
+  });
+
+  it("writes a phone's two-picture JPEG again as its first picture alone", async () => {
+    const plain = await jpeg();
+    const block = Buffer.concat([
+      Buffer.from([0xff, 0xe2, 0, 8]),
+      Buffer.from('MPF\0'),
+      Buffer.alloc(2),
+    ]);
+    const two = Buffer.concat([plain.subarray(0, 2), block, plain.subarray(2), plain]);
+    const out = Buffer.from(await onePicture(new Uint8Array(two)));
+    expect(out.includes('MPF\0')).toBe(false);
+    expect(await sharp(out).metadata()).toMatchObject({ width: 40, height: 30, format: 'jpeg' });
   });
 });
