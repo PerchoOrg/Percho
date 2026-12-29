@@ -511,6 +511,30 @@ describe('fillStills (phase1300)', () => {
       'pavilion',
     ]);
   });
+  it('brings a section to its share with houses, never with the centre of town (phase1450)', () => {
+    const at = (name: string, chapter: string, ...photos: string[]): ScriptPlace => ({
+      ...place(name, []),
+      chapter: chapter as ScriptPlace['chapter'],
+      photos: photos.map(
+        (id) =>
+          ({ id, score: 0.9, poiId: name, description: `Aerial view of ${chapter}` }) as PoolPhoto,
+      ),
+    });
+    const square = at('square', 'downtown', 'courthouse', 'depot');
+    const lines = [{ say: long, chapter: 'homes', shots: [{ photo: 'elm1' }] }];
+    const homes = new Set(['homes']);
+    const elm = at('elm', 'homes', 'elm1');
+    expect(shown(fillStills(lines, [elm, square], short, [], homes))).toEqual(['elm1']);
+    const oak = at('oak', 'homes', 'oak1');
+    const houses = (p: ScriptPlace) => ({
+      ...p,
+      photos: p.photos.map((ph) => ({ ...ph, description: 'Aerial view of houses' })),
+    });
+    expect(shown(fillStills(lines, [elm, houses(oak), square], short, [], homes))).toEqual([
+      'elm1',
+      'oak1',
+    ]);
+  });
   it('leaves a short line, a place with no good photo left and a view of the city as they are', () => {
     expect(shown(fillStills(film('A short line.', 'gate'), [park], short))).toEqual(['gate']);
     const weak = place('hall', [
