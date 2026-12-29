@@ -79,8 +79,11 @@ export const PLACE_PICTURES = 3;
 /** A film runs to here and no further — under two minutes: a line of its longest chapter is left out past it. */
 const MAX_FILM_S = 120;
 const ATTEMPTS = 2;
-/** What a film says in numbers (owner 2026-12-29: 「太多数字了 像是罗列facts的感觉」). */
-const MAX_FIGURES = 10;
+/**
+ * What a film says in numbers at most. Owner 2026-12-29, of 26: 「太多数字了 像是罗列facts的感觉」;
+ * of ten and under, told as a list of places: 「不是很好」; of two: 「旁白矫枉过正 facts和数字过于少了」.
+ */
+const MAX_FIGURES = 14;
 
 /** A fact of the area's page as the writer is given it, under the chapter its group belongs to. */
 export interface AreaPageFact {
@@ -171,11 +174,37 @@ export function showsDwellings(description: string): boolean {
  * scene's place among the offered. PURE.
  */
 function withBestView(strong: readonly PoolPhoto[], offered: readonly PoolPhoto[]): PoolPhoto[] {
-  const view = strong.filter((p) => isWideView(p.description)).sort((a, b) => b.score - a.score)[0];
+  const view = sharpFirst(
+    strong.filter((p) => isWideView(p.description)).sort((a, b) => b.score - a.score),
+  )[0];
   if (!view || offered.some((p) => p.id === view.id)) return [...offered];
   const scene = (p: PoolPhoto) => p.scene ?? p.id;
   return [view, ...offered.filter((p) => scene(p) !== scene(view))].slice(0, PHOTOS_PER_PLACE);
 }
+
+/**
+ * How many of a photograph's own pixels cross the frame once it is cut upright
+ * (9:16) to fill a phone. The owner, of a film whose every photograph the
+ * tagger had marked 0.90 or over: 「整体感觉照片质量还是不够好 尤其是头几个」
+ * (2026-12-29) — it opened on a 1616×1080 skyline, 608 of its pixels across a
+ * 1080 frame, and its homes were 1024×768 galleries, 432 across.
+ */
+export const uprightWidth = (p: Pick<PoolPhoto, 'width' | 'height'>): number | null =>
+  p.width && p.height ? Math.round(Math.min(p.width, (p.height * 9) / 16)) : null;
+/** Blown up to more than half again its size: it reads as blurred. */
+export const isSoft = (p: Pick<PoolPhoto, 'width' | 'height'>) =>
+  (uprightWidth(p) ?? SOFT_UNDER) < SOFT_UNDER;
+const SOFT_UNDER = 700;
+/** The sharp before the soft, each group in the order it came. PURE. */
+const sharpFirst = <P extends Pick<PoolPhoto, 'width' | 'height'>>(photos: readonly P[]): P[] => [
+  ...photos.filter((p) => !isSoft(p)),
+  ...photos.filter(isSoft),
+];
+/** Taken in daylight, by what its description says. */
+const byDay = (p: PoolPhoto) =>
+  !/\b(night|dusk|sunset|sunrise|evening|twilight|illuminated|lit up|fireworks)\b/i.test(
+    p.description,
+  );
 
 /** A photograph the film may show: not a chain's front under another place's name (`showsAChain`). */
 const mayShow = (p: PoolPhoto) => p.usable && !showsAChain(p.description, p.place);
@@ -197,7 +226,11 @@ export function areaScriptPlaces(
         // A Budget line is spoken over homes, whatever else a development's photos hold.
         (place.chapter !== 'budget' || showsDwellings(p.description)),
     );
-    const photos = withBestView(strongOf(own), offeredPhotos(strongOf(own), PHOTOS_PER_PLACE));
+    // A place with sharp pictures offers those: of twice as many, the sharp first.
+    const photos = withBestView(
+      strongOf(own),
+      sharpFirst(offeredPhotos(strongOf(own), PHOTOS_PER_PLACE * 2)).slice(0, PHOTOS_PER_PLACE),
+    );
     return photos.length
       ? [{ name: place.name, city: place.city, chapter: place.chapter, shows: place.shows, photos }]
       : [];
@@ -231,7 +264,10 @@ export function areaScriptPlaces(
     const own = pool.filter(
       (p) => p.usable && p.poiId === home.poi_id && showsHomes(p.description),
     );
-    const photos = offeredPhotos(strongOf(own), PLACE_PICTURES);
+    const photos = sharpFirst(offeredPhotos(strongOf(own), PLACE_PICTURES * 2)).slice(
+      0,
+      PLACE_PICTURES,
+    );
     return photos.length
       ? [
           {
@@ -318,7 +354,13 @@ export function areaOpenings(places: readonly AreaScriptPlace[]): PoolPhoto[] {
     .map((p) =>
       p.photos.filter((ph) => isWideView(ph.description)).sort((a, b) => b.score - a.score),
     );
-  return (views.find((v) => v.length > 0) ?? []).slice(0, OPENINGS);
+  // The film's face is sharp and taken by day (phase1438): the first sight that has such a
+  // view opens the film, and only where none has does the first sight's best, as before.
+  const clear = views.map((v) => v.filter((p) => !isSoft(p) && byDay(p)));
+  return (clear.find((v) => v.length > 0) ?? views.find((v) => v.length > 0) ?? []).slice(
+    0,
+    OPENINGS,
+  );
 }
 
 /**
@@ -428,33 +470,34 @@ ${AREA_FILM_CHAPTERS.map(
         `${p.name} — ${p.city} [researched for: ${p.chapter}] ${p.shows}\n${p.photos
           .map(
             (ph) =>
-              `    ${short(ph.id)} [${ph.score.toFixed(2)}]${isWideView(ph.description) ? ' (wide view)' : ''}: ${ph.description}`,
+              `    ${short(ph.id)} [${ph.score.toFixed(2)}]${isWideView(ph.description) ? ' (wide view)' : ''}${isSoft(ph) ? ' (SOFT)' : ''}: ${ph.description}`,
           )
           .join('\n')}`,
     )
     .join('\n');
-  return `Write the narration of a short film about ${area} for someone who is moving there from another part of the country and has not chosen where in it to live. It is spoken by one calm voice over photographs. After it they should know how the area divides, roughly which part fits their budget and their drive to work, what living here costs and what a year here is like.
+  return `Write the narration of a short film about ${area} for someone who is moving there from another part of the country and has not chosen where in it to live. It is spoken by one calm voice over photographs: someone who has lived there a long time EXPLAINING HOW THE PLACE FITS TOGETHER to a newcomer. After it they should know how the area divides, roughly which part fits their budget and their drive to work, what living here costs and what a year here is like.
 
 THE FILM
 - Five chapters, in this order, each told together: ${sections}.
 - Fourteen lines: five for "where" — it is the question they came with — three for "living", and two for each of the other chapters.
 - Unhurried. The film runs about 1 minute 50 seconds and is 175 to 190 words in all, counted the ordinary way: the voice leaves room for the pictures. A line is ONE thought in one or two short spoken sentences, 11 to 15 words.
-- It is a film, not a table. The whole film says TEN figures at most, counting each number said. A line says one figure, or two that are heard as one thing — a pair set against each other (the area and its core city), the two ends of a range ("from about $230,000 to $740,000"). Never three; never a run of places each with its own number ("$230,000 in East Point, $260,000 in Stone Mountain, $370,000 in Lawrenceville"): that is heard as a list read out, and the area's page has the list. Where FACTS has a figure for each of several places, say how far they spread, name where the low end and the high end lie, and tell what the difference is like. At least four lines say no figure at all.
+- EXPLAIN, DO NOT REPORT. Every line tells the newcomer something they could not have seen in the photograph and would not have guessed from outside: what locals call a thing and what it means, how two places stand to each other, why a fact changes where one would look for a home. A line never describes its picture ("Marietta keeps its old depot"), never reads out a report ("trade, transportation and utilities lead employment"), and never strings places together ("from East Point through Stone Mountain to Lawrenceville"): a line names two places at most.
+- AND EVERY LINE STANDS ON A FACT from FACTS or THE PARTS — a figure, a name, how a thing is run, what reaches where. No line is only a mood, a question to the viewer or advice. The film says TEN TO FOURTEEN figures in all, counting each number said, and every chapter says at least one. A line says one figure, or two that are heard as one thing — a pair set against each other (the area and its core city; two tax rates), the two ends of a range ("from about $230,000 to $740,000"). Never three, and never a run of places each with its own number: the area's page has the list.
 - Each chapter's first sentence makes sense to someone who jumped straight to that chapter.
 
 WHAT EACH CHAPTER TELLS
 The viewer asked these questions. Answer each from FACTS, one thing at a time: a line that hurries through three facts is heard as none.
-- where: line one, how many people live in the area and how few of them in the core city. Lines two and three, the parts: where each lies, the two or three cities that stand for it, and WHAT IT IS LIKE THERE — from THE PARTS and from what its photographs show (a river, a square with a concert on, office towers, a main street of restaurants). The parts a newcomer hears of first get the room; a part with little to say is named with its neighbour. Never a list of highways. Lines four and five, the public schools, where FACTS has them: line four, how they are run — how many districts, by county or by city, which cities run their own. Line five, the two or three districts whose figure is the highest, each named with the part of the area it serves, and ONE figure for them all — the highest of them, or how far they stand over the state's — never a figure a district: never "best", "top" or "strong", and never a district whose figure is under the state's. If FACTS has no schools, two more lines on the parts.
+- where: line one, the thing an outsider gets wrong first, with its two figures: how many people say they live here and how few of them live in the core city itself ("Of the 6.5 million people who call Atlanta home, only about 530,000 live in the city."). Lines two and three, how the area divides, as locals say it (a ring road and its name, a lake, a river, a county line — from THE PARTS): what lies on each side, the city or two that stand for a side, and what sets living there apart — from THE PARTS (a downtown of its own, rail, how far from the core, what homes run to), never from what the photograph already shows. The parts a newcomer hears of first get the room. Never a list of highways. Lines four and five, the public schools, where FACTS has them: line four, how they are run — how many districts, by county or by city, which cities run their own. Line five, the two or three districts whose figure is the highest, each named with the part of the area it serves, and ONE figure for them all — the highest of them, or how far they stand over the state's — never a figure a district: never "best", "top" or "strong", and never a district whose figure is under the state's. If FACTS has no schools, two more lines on the parts.
 - budget: line one, how far the typical home's price spreads across the area — its low end and its high end, and where each lies. Line two, the middle: the one figure most of the area sits near, the cities there, and what kind of home that is (from their photographs: a street of houses, townhomes, towers of condos).
-- commute: line one, the work — its largest industry and its two largest employers by name, with one figure: how many jobs the area holds. Line two, getting to it — where the job centres are, what rail reaches and what it does not, with one figure: the average trip, or the share who drive alone.
+- commute: line one, where the work is — the job centres by name and what is at each (an airport, a hospital district, office towers), with one figure: how many jobs the area holds, or how many its largest employer has. Line two, getting to it — where the job centres are, what rail reaches and what it does not, with one figure: the average trip, or the share who drive alone.
 - costs: the income tax and the sales tax in one line; in the other, what a typical owner pays in property tax a year — the range across its counties, naming the lowest and the highest.
-- living: lines one and two, the year's weather. One for the summer and the winter, with one figure — how many days reach 90°F — and the rest in words: the nights, the snow, the rain. One for what the averages do not say, from FACTS: the damp, the pollen, the smoke, the cloudy days, how early it is dark in December, the storms. Line three, where weekends go, naming three places.
+- living: lines one and two, the year's weather. One for the summer and the winter, with one figure — how many days reach 90°F — and the rest in words: the nights, the snow, the rain. One for what the averages do not say, from FACTS, with its figure where FACTS has one: the damp, the pollen, the smoke, the cloudy days, how early it is dark in December, the storms. Line three, where weekends go, naming three places.
 
 HOW IT IS SAID
 - For the ear. A long number is said short — "6.5 million people", "530,000", never "6,482,182". Money is rounded as people say it — "about $270,000", "around $460,000", never "$268,494" — and a card prints it the same way ("$270K"). A rate, a count of minutes or of days is said as the fact has it, as digits ("4.99 percent", "32 minutes").
 - The sentence does not name its source ("Zillow put…", "the Census counted…"): the card carries the source. No "estimated", no "approximately", no year unless the fact is about a date.
 - Say only figures that are in FACTS, and build no line on a figure whose source is an agent's or a broker's own page: a government, a transit agency or a data publisher's.
-- Plain statements a local would nod at. No selling ("vibrant", "booming", "best", "perfect"), no advice ("you should"), no warnings and no complaints: say what is so and let the figure speak. A fact that sounds like a drawback (a long drive, a hot summer, a high tax) is said as plainly as any other, never dwelt on.
+- The voice of someone explaining their own place: "locals call it…", "…have downtowns of their own", "…which is why…" — but never "we", "our" or "I": "locals", "people here". Plain statements a local would nod at. No selling ("vibrant", "booming", "best", "perfect"), no advice ("you should"), no warnings and no complaints: say what is so and let the figure speak. A fact that sounds like a drawback (a long drive, a hot summer, a high tax) is said as plainly as any other, never dwelt on.
 - Never say who lives in a place (no race, ethnicity, nationality, religion, age, income class, "families") and nothing about crime or safety.
 - Name the cities. The area's own name is said in the first line and seldom after.
 
@@ -467,6 +510,8 @@ THE PHOTOGRAPHS
 - A line about what homes cost is spoken over photographs of HOMES, in the cities it names where PLACES has them (the places marked HOMES) — never over a park, a city hall or a market.
 - Use the ids from PLACES. Never the same photograph twice in the film; no more than two photographs of one place under a line, nor ${PLACE_PICTURES} of it in the whole film.
 - The film's first photograph is one of OPENING. Its last is a wide view too.
+- THE FIRST TWO LINES ARE THE FILM'S FACE: their photographs are taken outside and by day — no dusk, no night, no room — and none of them is marked (SOFT).
+- A photograph marked (SOFT) is a small picture that looks blurred when it fills a phone: take it only where the line's place has no other, and never two of them under one line.
 - Read each photograph's description: do not put a picture under words it does not show.
 - The number in brackets is how good a picture it is, 1 the best. Of two that fit a line, take the higher; one under ${STRONG.toFixed(2)} only when nothing else shows what the line says.
 

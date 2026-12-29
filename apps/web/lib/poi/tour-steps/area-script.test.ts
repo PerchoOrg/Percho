@@ -137,7 +137,7 @@ describe('the places an area script may show', () => {
       prompt.indexOf('Atlanta Public Schools: 939'),
     );
     expect(prompt).toContain("never a district whose figure is under the state's");
-    expect(prompt).toContain('commute: line one, the work');
+    expect(prompt).toContain('commute: line one, where the work is');
     // A leaning, not a rule: nothing refuses a picture for it.
     expect(prompt).toContain('a picture taken through glass tends to carry its reflections');
     expect(prompt).toContain('lean to the first');
@@ -426,7 +426,7 @@ describe("an area film's opening", () => {
       chapter: 'where' as const,
       shows: '',
       photos: [
-        photo(1, 'Bridge', { description: 'A wide view of the skyline at sunset', score: 0.9 }),
+        photo(1, 'Bridge', { description: 'A wide view of the skyline', score: 0.9 }),
         photo(2, 'Bridge', { description: 'Visitors sitting on a wall', score: 0.95 }),
       ],
     },
@@ -451,6 +451,25 @@ describe("an area film's opening", () => {
     expect(
       areaOpenings([none, park as (typeof places)[number]]).map((p) => p.id.slice(0, 8)),
     ).toEqual(['00000003']);
+  });
+
+  it('is sharp and taken by day where a sight has such a view (phase1438)', () => {
+    const [bridge, park] = places as [(typeof places)[number], (typeof places)[number]];
+    const of = (description: string, size: object) => ({
+      ...bridge,
+      photos: [{ ...(bridge.photos[0] as PoolPhoto), description, ...size }],
+    });
+    const ids = (first: (typeof places)[number]) =>
+      areaOpenings([first, park]).map((p) => p.id.slice(0, 8));
+    // A skyline at sunset, or one 608 pixels across once cut upright, gives way to the next sight's.
+    expect(ids(of('A wide view of the skyline at sunset', {}))).toEqual(['00000003']);
+    expect(ids(of('A wide view of the skyline', { width: 1616, height: 1080 }))).toEqual([
+      '00000003',
+    ]);
+    // Where no sight has a clear one, the first sight's best opens it, as before.
+    expect(
+      areaOpenings([of('A wide view of the skyline at sunset', {})]).map((p) => p.id.slice(0, 8)),
+    ).toEqual(['00000001']);
   });
 
   it('is put in front when the draft opens on something else, and shown once', () => {

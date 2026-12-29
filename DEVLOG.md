@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 07:13 UTC — phase1438: an area film is EXPLAINED, on facts, with ten to fourteen figures; its photographs are sharp where a place has sharp ones (`area.script` v6, `area.film.rules` v4)
+
+**Objective**: the owner on the demo cut of phase1433 (Codex's telling B, place marks, two figures): 「屏幕style不要变」, 「整体感觉照片质量还是不够好 尤其是头几个」, 「旁白矫枉过正 facts和数字过于少了」, and 「不要demo 出review board给我看」. So: the telling he chose, with its facts and figures back; the figure card as it was; better pictures; a board, not a sample. Layers: LINES and PICTURES — a new board and his pass. Greater Atlanta only (「先不做Seattle」).
+
+**The screen**: nothing new. The `mark` and `compare` kinds of phase1433 stay in the worker, handed by nothing.
+
+**The lines** (`area-script.ts`, the prompt): the voice is someone who has lived there explaining how the place fits together. EXPLAIN, DO NOT REPORT — a line says what could not be seen in the picture or guessed from outside; it never describes its photograph, reads out a report or strings places together (two places a line at most). AND EVERY LINE STANDS ON A FACT: ten to fourteen figures, every chapter at least one; one figure a line, or a pair / the ends of a range; no line that is only a mood, a question or advice. Line one is what an outsider gets wrong, with its two figures. Never "we" or "our". The note for too many figures is at fourteen.
+
+**The pictures**: the tagger's mark could not tell them apart — all 34 of the film's were 0.90 or over. What differed was size: cut upright to fill a phone, the opening skyline (1616×1080) had 608 of its own pixels across a 1080 frame, and the homes of the Budget lines (1024×768 galleries) 432. `uprightWidth` / `isSoft` (under 700): a place offers its sharp photographs before its soft ones; the writer sees `(SOFT)` and takes one only where a place has no other, never under the first two lines, which are outside and by day; the film opens on the first named sight that has a sharp wide view by day (`areaOpenings`), and on the first sight's best as before only where none has.
+
+**Tried first, nothing written** (Greater Atlanta): 14 lines, 191 words, 15 figures; opens on the skyline from Piedmont Park's terrace (4032×3024) in place of the Jackson Street Bridge at sunset; 27 of 34 photographs 1,000 pixels or more across, 4 soft (homes whose place has no other).
+
+**Known**: the area's pool has no sharp daytime skyline from the sight research names first; most lent communities' home photographs are 1024 wide, so a Budget line can still show a soft one. Better opening material would be a new fetch (Commons has large skylines) — not done, to be put to the owner if the board's first pictures still fall short.
+
+**Other levels**: a city's and a community's film do not measure sharpness; `uprightWidth` is exported for them.
+
 ## 2026-12-29 06:52 UTC — phase1437: a section's 15% is back as a mark to aim at — reached with more pictures first, then a little time over all of them, none past five seconds (`city.script` v4, `city.film.rules` v4)
 
 **Owner** 2026-12-28, of phase1436 taking the 15% out: 「这条规则一定程度上平衡了几个部分 打下一个好的基础 不要删 有咩有别的解决方案 比如补照片不强求这个 可以上下浮动？」
