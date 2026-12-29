@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 19:30 UTC — phase1464: Lynnwood's and Mercer Island's boards on /review; a home for the old is no development; "$2,000,001" is the Census's way of writing "or more"
+
+**Objective**: owner 2026-12-29: 「再做几个seattle周边的城市 mercer island lynwood 等」. Those two, and by his 「可以」 (about $18 for the four, quoted on the measured cost of the first six: $4.56 a city) Edmonds, Shoreline, Woodinville and Renton.
+
+**Actions**: school, county and market links for the six (phase1464.1, already on main); their census populations. Research, resolve, profile and facts run for all six. Boards: Lynnwood (27 pictures, 107 s), Mercer Island (24 pictures, 104 s). The other four are being made.
+
+**Issues**:
+- The `listings` step's homes for a city outside Georgia: all four of Mercer Island's answers and two of Lynnwood's were retirement communities.
+- Mercer Island's median home value came as 2,000,001. In the Census tables a median in the open top bracket is its floor plus one dollar, so the page and a card would have printed a price nobody measured.
+- Gemini's prepaid credit ran out at 19:16 UTC (402) and was topped up by the owner by 19:24. Edmonds's photos stopped half read; five passed community films failed at the voice and were asked for again (`retryBoard`); the board loop spent the one try of six communities.
+
+**Resolution**:
+- `developmentName` refuses what the map files under `health`, or whose name says living, senior, retirement or memory care (phase1464.3). It does not know every one: "Edmonds Landing" and "Village Life" say nothing of it by name or type, and were taken out by hand.
+- `medianUsd` prints the three top codes (income 250,001, home value 2,000,001, rent 3,501) as "$2,000,000+"; the card says "$2M+" (phase1464.5). Mercer Island's stored figure was corrected by hand; no city on show held one.
+
+**Learnings**: resolve took the sculpture "Cedar Dreams" for "Cedar Creek Memory Care Community"; a landmark that is a work of art wants its name read back. The board loop's outage rule (`outageOf`) did not know this 402: what is kept of a failure is cut at 256 characters, and those held only "[elsewhere] … not read: 402".
+
+**Next steps**: Edmonds, Shoreline, Woodinville and Renton to their boards; after each pass, `city_geo_units` refreshed so its card is in the feed. With the owner: the six communities the loop lost, and the rule itself.
+
 ## 2026-12-29 19:16 UTC — phase1471: the first look at a place is always its card; a card from a list is the feed's own, with a back button
 
 **Objective**: the owner on phase1469's list of what still opened Explore: 「原则是 如果没看过这个地方 第一眼永远应该是feed」; and on the picture of Search → Bothell: 「点击后应该和真实的feed和卡上面的数字文字卡一摸一样 除了左上角的返回键」.
