@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 01:37 UTC — phase1431: a new film's own photographs are waited for, it is begun with three at least, and where it sits is told without its address; the first five new communities told again
+
+**Objective**: owner, on my review of the first five new boards: of "Your address says X, but you're in Y" in four of five, 「修」; of a school past seven miles that no picture shows going unnamed, 「不是个问题吗 7英里已经很远了」 (left as it is); of a floor on a community's own pictures, 「3张」. Part: the board and the lines; layer: pictures and lines.
+
+**Actions**
+- `whereFacts` (`tour-steps/opening-where.ts`): the city and county a community is in (`insideOf`, tested) and the miles; no more "the city in its address" or "outside X's city limits". No word of the prompt changed.
+- `plan`: a new film with fewer than three usable pictures of the community itself (`OWN_PICTURES_LEAST`) stops as `no_community_footage`, before its facts are looked up. A send-back, a fill, and a community the owner let have a film without are not asked.
+- `settleEnhancements` (`run-community-tour.ts`): the community's own places are waited for whatever `photos` listed; a read that failed is no longer taken for "nothing pending".
+
+**What was found**: I had told the owner Raintree Forest held one usable picture of its own and 37 too low in resolution. Wrong: `tag` waited only for the places `photos` had listed, and `ingest` and `listings` make the community's own places after it. Its Google photographs were all held already, so nothing was waited for, and 34 photographs were measured before they were enlarged. Planned again it has six of its own among 24 pictures. The others lost few: Traditions 4, Lake Arrowhead 2, Chestatee 1, The Georgia Club 1.
+
+**The five**: Lake Arrowhead, Traditions, Aria and Sexton Woods told again over the same pictures in the same order; Raintree Forest planned again and told. None says "address". The floor has stopped nobody yet: it is held by typecheck, not by a run.
+
+**Issues**: Raintree's first three lines are its membership and the pool's wristbands: its Facts hold nothing good of the community itself, only of two parks. Traditions says Jefferson, Georgia, and no distance.
+
+**Other levels** (§11.6): a city's and an area's film do not use `whereFacts` or the floor; the wait is the community's own places only.
+
+**Next steps**: his look at the five. The ten of the other batch hold lines by the old wording of where they sit: told again before he reads them, on his word.
+
 ## 2026-12-29 01:28 UTC — phase1430.2: Kennesaw's board ended by the rules as they are; the thirteen sentences are not written, on the owner's word
 
 **Owner**, of the thirteen (`/demos/place-sentences-v2`): 「有增加内容，但是看上去也没有很强的说服力」, and whether the prompt broke a rule or is only flexible; then 「收尾」 to: the thirteen not written, the prompt as it is, Kennesaw ended.

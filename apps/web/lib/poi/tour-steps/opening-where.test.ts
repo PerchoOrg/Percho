@@ -5,7 +5,7 @@ import {
   sentenceToSay,
   wrongWay,
 } from '../tour-orchestrator/opening-where';
-import { citiesToName, roomToSay, sideOf, withOpening } from './opening-where';
+import { citiesToName, insideOf, roomToSay, sideOf, withOpening } from './opening-where';
 
 const fox = { lat: 33.9452, lng: -84.4423 };
 const cities = [
@@ -44,6 +44,20 @@ describe('where a community lies, by coordinates', () => {
       'Smyrna',
     ]);
     expect(citiesToName(fox, 'Savannah', cities).map((c) => c.name)).not.toContain('Savannah');
+  });
+});
+
+describe('the city and the county it is in, as a fact', () => {
+  const placed = { county: 'DeKalb', addressCity: 'Atlanta', insideAddressCity: false };
+  it('says where it is, and nothing of its address or of whose limits it is outside', () => {
+    expect(insideOf({ ...placed, insideOther: 'Chamblee' })).toBe(
+      'It is in Chamblee, in DeKalb County.',
+    );
+    expect(insideOf({ ...placed, insideOther: null })).toBe('It is in DeKalb County.');
+    expect(insideOf({ ...placed, insideAddressCity: true, insideOther: null })).toBe(
+      'It is in Atlanta, in DeKalb County.',
+    );
+    expect(insideOf({ ...placed, county: null, insideOther: null })).toBeNull();
   });
 });
 

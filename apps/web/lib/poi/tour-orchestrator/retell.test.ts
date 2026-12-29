@@ -192,9 +192,7 @@ describe('told from the Facts, in parts', () => {
       { side: 'good', line: 'You can sail on the lake', why: 'It is 195 acres', source: 'a' },
       { side: 'watch', line: 'The lake club is for members', why: 'It costs extra', source: 'b' },
     ],
-    where: [
-      'Downtown Alpharetta, the city in its address, lies about 3 miles by road to the southwest.',
-    ],
+    where: ['Downtown Alpharetta lies about 3 miles by road to the southwest.'],
     seconds: 60,
     year: 2026,
     unseenSchools: [],
@@ -219,7 +217,7 @@ describe('told from the Facts, in parts', () => {
     expect(p).toContain('[c1] + You can sail on the lake. It is 195 acres');
     expect(p).toContain('THE GOOD AND THE NOT SO GOOD');
     // Where it sits is a fact among the community's own, with a word on using it.
-    expect(p).toContain('[f1] Downtown Alpharetta, the city in its address, lies about 3 miles');
+    expect(p).toContain('[f1] Downtown Alpharetta lies about 3 miles');
     expect(p).toContain('place it for them with one or two of the facts on where it is');
     expect(p).not.toContain('WHERE IT SITS');
     expect(p).toContain('PART — the community itself\n1. Windward Lake');
