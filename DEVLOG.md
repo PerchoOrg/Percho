@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 01:28 UTC — phase1430.2: Kennesaw's board ended by the rules as they are; the thirteen sentences are not written, on the owner's word
+
+**Owner**, of the thirteen (`/demos/place-sentences-v2`): 「有增加内容，但是看上去也没有很强的说服力」, and whether the prompt broke a rule or is only flexible; then 「收尾」 to: the thirteen not written, the prompt as it is, Kennesaw ended.
+
+**Measured** (nothing written): the 58 places with an empty sentence asked three times more by the same prompt with what is on file. Empty all three times 25, sometimes 15, written all three 18. So the prompt broke no rule: "if all you could say is what its kind already says, answer with an empty string" is ours (phase1344), not the owner's, and what counts as that is the model's to judge. Why the batch left the 18 empty is not known: its answers were not kept.
+
+**Actions**: `city:around kennesaw-ga --notes` (Big Shanty Elementary: "Public school, grades 3 to 5"; its two new shops empty, nothing known of them), then the board's `live` asked again with its own cut named: v4 is at `show`, `12a94cd6` on show.
+
+**Next steps**: Conyers v6 and Woodstock v5 wait on /review. The 38 cities not begun wait for his word.
+
 ## 2026-12-29 01:11 UTC — phase1429: the two area films told again over their own photographs — cut, off air
 
 **Actions**: `pnpm tour <area> --area --run <id> --steps script,plan,generate,assemble --keep-photos --off-air` for both (the cut run is carried to a re-telling run by the command itself). Greater Atlanta: run `e2aef11e`, cut `8a9746f8` (Stream `9bed4f96b91b68e4c2869134262e0e9d`), 7 figures on 6 cards. Greater Seattle: run `a8a86d3f`, cut `7bea98f5` (Stream `78f4e1768657a04a24e8f4bf77c0db5c`), 10 figures on 8 cards. Each cut's 34 photographs read against the plan it was told from: the same, in the same order. Both dated off air; `metro_areas.status` unchanged.
