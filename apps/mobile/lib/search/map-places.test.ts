@@ -5,9 +5,12 @@ import {
 	clusterPlaces,
 	namesThatFit,
 	nearestTo,
+	offName,
 	parseMapPlaces,
 	placesInView,
 	regionAround,
+	runsInto,
+	underNearestCount,
 	zoomRegionFor,
 } from "./map-places";
 
@@ -46,6 +49,88 @@ describe("parseMapPlaces", () => {
 		]);
 		expect(parseMapPlaces(null)).toEqual([]);
 		expect(parseMapPlaces({ places: "no" })).toEqual([]);
+	});
+});
+
+describe("a name that opens (phase1468)", () => {
+	// 400 × 800 pt over 0.2° × 0.4°: 2000 pt a degree each way.
+	const region = {
+		latitude: 34,
+		longitude: -84,
+		latitudeDelta: 0.4,
+		longitudeDelta: 0.2,
+	};
+	const pt = 1 / 2000;
+	const at = { name: "Peachtree Corners", lat: 34, lng: -84 };
+	const off = (right: number, below: number) =>
+		offName(
+			at,
+			{ latitude: 34 - below * pt, longitude: -84 + right * pt },
+			region,
+			SIZE,
+		);
+
+	it("takes a tap anywhere along the name, and says how far the others fell", () => {
+		expect(off(0, 0)).toBe(0);
+		expect(off(80, 5)).toBe(0);
+		expect(off(-80, -5)).toBe(0);
+		expect(off(0, 31)).toBeCloseTo(20);
+		expect(off(120, 0)).toBeGreaterThan(20);
+	});
+
+	it("is written under the count nearest its middle, clear of that place's own name", () => {
+		const count = (right: number, name?: string) => ({
+			key: `${right}`,
+			lat: 34,
+			lng: -84 + right * pt,
+			count: name ? 1 : 9,
+			spanLat: 0,
+			spanLng: 0,
+			...(name ? { name } : {}),
+		});
+		const under = (
+			clusters: ReturnType<typeof count>[],
+			named: boolean,
+		): { right: number; below: number } => {
+			const to = underNearestCount(at, clusters, region, SIZE, named);
+			return {
+				right: Math.round((to.lng + 84) / pt),
+				below: Math.round((34 - to.lat) / pt),
+			};
+		};
+		expect(under([count(40), count(-60)], true)).toEqual({
+			right: 40,
+			below: 24,
+		});
+		expect(under([count(10, "Seattle")], false).below).toBe(24);
+		expect(under([count(10, "Seattle")], true).below).toBe(40);
+		// None near: its own point.
+		expect(under([count(90)], true)).toEqual({ right: 0, below: 0 });
+	});
+
+	it("knows when a grey name would run into it", () => {
+		const lake = (right: number, below: number) => ({
+			name: "Berkeley Lake",
+			lat: 34 - below * pt,
+			lng: -84 + right * pt,
+		});
+		expect(runsInto(lake(80, 0), at, region, SIZE)).toBe(true);
+		expect(runsInto(lake(200, 0), at, region, SIZE)).toBe(false);
+		expect(runsInto(lake(0, 30), at, region, SIZE)).toBe(false);
+	});
+
+	it("keeps what a city's card says, when the server sends it", () => {
+		const city = {
+			kind: "city",
+			slug: "seattle-wa",
+			name: "Seattle",
+			lat: 47.6,
+			lng: -122.33,
+			state: "WA",
+			county: "King",
+			posterUrl: "https://x/p.jpg",
+		};
+		expect(parseMapPlaces({ places: [city] })).toEqual([city]);
 	});
 });
 

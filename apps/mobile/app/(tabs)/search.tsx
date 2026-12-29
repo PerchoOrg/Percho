@@ -95,8 +95,9 @@ import { hasLink } from "@percho/shared/lookup";
  * where it is one figure with a frame around it. Don't re-add it here
  * without a third instruction that says so in as many words.
  *
- * County and city are geography, not controls: their names are labels, and
- * a tap on either does nothing (a county's opened a pill until phase1083).
+ * A county is geography, not a control: its name is a label, and a tap on it
+ * does nothing (it opened a pill until phase1083). So was a city's until
+ * phase1468 — see "Cities and metro areas open" below.
  * City boundaries stay undrawn — there is still no city polygon in the
  * product (TIGER Places deferred again, owner 2026-09-13: "先不用").
  *
@@ -145,6 +146,15 @@ import { hasLink } from "@percho/shared/lookup";
  * the mark each card belongs to. It is not the sheet the notes above are
  * about — it is one card high, and the map stays the subject. A typed search
  * keeps its sheet and its direct taps.
+ *
+ * ── Cities and metro areas open (phase1468) ─────────────────────────────────
+ * Owner, 2026-12-29: 「点放大后击不了城市或者都会区」. A filmed city was one of
+ * the green dots, and once a tap had flown in to it there was only its name,
+ * which took no tap. Now, as a community's mark does, its name brings its card
+ * up on the rail and the card opens it: a filmed city's, from the city band in;
+ * a metro area's (`pool.areas`, those on show) while the map shows counts,
+ * under the count nearest its middle. A city with no film has nothing to open,
+ * and stays a grey name.
  *
  * ── No lens chips (phase411) ────────────────────────────────────────────────
  * From phase196 a chip row under the search pill recoloured the map by one
@@ -203,6 +213,7 @@ import {
 	CountMark,
 	MARK_LABEL_DELTA,
 	MARK_TAP_RADIUS_PX,
+	PlaceNameMark,
 	markStyles,
 	withAlpha,
 } from "../../components/search/map-marks";
@@ -239,6 +250,10 @@ import { foundAmong } from "../../lib/search/finder-answer";
 import {
 	clusterAt,
 	clusterPlaces,
+	offName,
+	placesInView,
+	runsInto,
+	underNearestCount,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
 import { matchPlaces } from "../../lib/search/typed";
@@ -286,6 +301,19 @@ function tapLog(what: string, detail?: unknown): void {
 	if (!__DEV__) return;
 	console.warn(`[map-tap] ${what}`, detail === undefined ? "" : detail);
 }
+
+/** How far outside its label a name still takes the tap, in screen points.
+ *  Little: past it, the tap is for the photograph beside it. */
+const NAME_REACH_PX = 4;
+
+/** A name on the map that opens, with its card on the rail (phase1468). */
+type OpenName = {
+	path: string;
+	name: string;
+	lat: number;
+	lng: number;
+	card: Omit<MapRailCard, "path">;
+};
 
 /** Landing spans for the `?focusLat=` deep link — the feed header's Map
  *  button on a community / home card (owner, 2026-09-14: land on the card's
@@ -654,6 +682,14 @@ export default function SearchTab() {
 	 * zoom flipped a mark between working and not.
 	 */
 	const claimTap = (tap: LatLng | undefined, fallbackSlug?: string) => {
+		// One tap reaches several wires: after the one that flew in to a green
+		// dot, the rest are that same tap, on a map that has moved.
+		if (tap && Date.now() - lastPlaceZoom.current < 800) return;
+		const name = tap && nameAt(tap);
+		if (name) {
+			pressMark(name.path);
+			return;
+		}
 		if (tap && zoomToPlace(tap)) return;
 		if (!shown || !(searching || cityBand)) {
 			tapLog("ignored", { marks: !!shown, searching, cityBand });
@@ -764,12 +800,81 @@ export default function SearchTab() {
 	);
 	const placesNamed = region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
 
+	/** The names that open, where they are written: filmed cities from the city
+	 *  band in, metro areas while the map shows counts. */
+	const openNames = useMemo((): OpenName[] => {
+		if (searching) return [];
+		if (!cityBand) {
+			return (pool.areas ?? []).flatMap((u) =>
+				u.areaSlug
+					? {
+							path: `/area/${u.areaSlug}`,
+							name: u.name,
+							...underNearestCount(
+								u.centroid,
+								placeClusters,
+								region,
+								mapSize,
+								placesNamed,
+							),
+							card: {
+								kind: "metro" as const,
+								lines: {
+									...cityLines({
+										name: u.name,
+										...(u.glance ? { glance: u.glance } : {}),
+									}),
+									where: u.state,
+								},
+								...(u.heroUrl ? { thumbUrl: u.heroUrl } : {}),
+							},
+						}
+					: [],
+			);
+		}
+		return placesInView(livePlaces, region).flatMap((p) => {
+			if (p.kind !== "city") return [];
+			// Its figures are on its card in the pool.
+			const unit = pool.geoUnits.find((u) => u.citySlug === p.slug);
+			const thumbUrl = p.posterUrl ?? unit?.heroUrl;
+			return {
+				path: `/city/${p.slug}`,
+				name: p.name,
+				lat: p.lat,
+				lng: p.lng,
+				card: {
+					kind: "area" as const,
+					lines: cityLines({
+						name: p.name,
+						...(p.state ? { state: p.state } : {}),
+						...(p.county ? { county: p.county } : {}),
+						...(unit?.glance ? { glance: unit.glance } : {}),
+					}),
+					...(thumbUrl ? { thumbUrl } : {}),
+				},
+			};
+		});
+	}, [
+		searching,
+		cityBand,
+		pool.areas,
+		pool.geoUnits,
+		livePlaces,
+		placeClusters,
+		placesNamed,
+		region,
+		mapSize,
+	]);
+
+	/** The name a tap fell on. It lies over the marks, so there it comes first. */
+	const nameAt = (tap: LatLng): OpenName | undefined =>
+		openNames.find((n) => offName(n, tap, region, mapSize) <= NAME_REACH_PX);
+
 	/** A tap on a live-place mark flies in to it (phase536) — true when one
-	 *  was hit, so the tap is not read as anything else. One tap reaches
-	 *  several wires; the window keeps it one flight. */
+	 *  was hit, so the tap is not read as anything else. `claimTap`'s window
+	 *  keeps it one flight. */
 	const lastPlaceZoom = useRef(0);
 	const zoomToPlace = (tap: LatLng): boolean => {
-		if (Date.now() - lastPlaceZoom.current < 800) return true;
 		const hit = clusterAt(placeClusters, tap, region, mapSize);
 		if (!hit) return false;
 		lastPlaceZoom.current = Date.now();
@@ -870,19 +975,33 @@ export default function SearchTab() {
 		return () => clearTimeout(t);
 	}, [focusLat, focusLng, focusKind, mapReady]);
 
-	/** City NAME LABELS, not pins: in-view cities, drawn in the city band and
-	 *  put away at street zoom where the marks' own words take over. A city
-	 *  is geography here — the label takes no tap. */
+	/** The names of in-view cities with no film: geography, no tap. Drawn in
+	 *  the city band and put away at street zoom, where the marks' own words
+	 *  take over. A filmed city's is in `openNames`, and has the room where the
+	 *  two would run together. */
 	const cityLabels = useMemo(() => {
 		if (!cityBand || marksLabelled) return [];
 		const latPad = (region.latitudeDelta / 2) * 1.1;
 		const lngPad = (region.longitudeDelta / 2) * 1.1;
+		const filmed = new Set(livePlaces.map((p) => p.slug));
 		return pool.geoUnits.filter(
 			(u) =>
+				!(u.citySlug && filmed.has(u.citySlug)) &&
+				!openNames.some((n) =>
+					runsInto({ name: u.name, ...u.centroid }, n, region, mapSize),
+				) &&
 				Math.abs(u.centroid.lat - region.latitude) <= latPad &&
 				Math.abs(u.centroid.lng - region.longitude) <= lngPad,
 		);
-	}, [cityBand, marksLabelled, region, pool.geoUnits]);
+	}, [
+		cityBand,
+		marksLabelled,
+		region,
+		mapSize,
+		pool.geoUnits,
+		livePlaces,
+		openNames,
+	]);
 
 	const hits = search.result;
 
@@ -916,8 +1035,11 @@ export default function SearchTab() {
 	// The marks in view, as cards. The viewport feed reads 20% past each edge;
 	// a card for a mark that is off the glass would be a card for nothing.
 	const railCards = useMemo((): MapRailCard[] => {
+		const named = placesInView(openNames, region).map(
+			(n): MapRailCard => ({ path: n.path, ...n.card }),
+		);
 		const feed = mapFeed;
-		if (searching || !cityBand || !feed) return [];
+		if (searching || !cityBand || !feed) return named;
 		const inView = (lat?: number, lng?: number) =>
 			lat !== undefined &&
 			lng !== undefined &&
@@ -935,6 +1057,7 @@ export default function SearchTab() {
 						...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
 					}),
 				),
+			...named,
 			...(homesBand ? feed.listings : [])
 				.filter((l) => inView(l.lat, l.lng))
 				.map(
@@ -947,7 +1070,7 @@ export default function SearchTab() {
 					}),
 				),
 		];
-	}, [mapFeed, searching, cityBand, homesBand, region, filmedById]);
+	}, [mapFeed, searching, cityBand, homesBand, region, filmedById, openNames]);
 	/** The mark last tapped, or the card last swiped to. */
 	const [activeMark, setActiveMark] = useState<string | null>(null);
 	/** The card that is up: that one while it is still in view, else the
@@ -1225,6 +1348,15 @@ export default function SearchTab() {
 							>
 								<Text style={styles.cityLabel}>{u.name}</Text>
 							</Marker>
+						))}
+						{openNames.map((n) => (
+							<PlaceNameMark
+								key={n.path}
+								coordinate={{ latitude: n.lat, longitude: n.lng }}
+								name={n.name}
+								active={upCard === n.path}
+								onPress={() => pressMark(n.path)}
+							/>
 						))}
 						{candidates.map((c) =>
 							c.lat !== undefined && c.lng !== undefined ? (

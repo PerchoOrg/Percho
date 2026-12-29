@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 18:57 UTC — phase1468: on the Search map a city's name and a metro area's open; the green counts are smaller
+
+**Objective**: the owner: 「搜索tab的地图视角 点放大后击不了城市或者都会区 而且感觉那个绿色的点带你有点大」.
+
+**What it was**: a filmed city was one of the green dots; a tap flew in to it, and there was only its name, a label that took no tap by the rule of 2026-09-13 ("geography, not controls" — written when no city had a film). A metro area was nowhere on the map.
+
+**Actions** (`apps/mobile`, and one field set on the server):
+- A filmed city's name is a small label of its own (white, green edge — `PlaceNameMark`), from the city band in, at street zoom too. A tap brings its card up on the rail, after the communities' ("City", its figures); the card opens the city: on its film, in a deck of the rail's places, by phase1469's rule (on a phone without phase1469, its page). It works as a community's mark does (phase503).
+- A metro area's name (`pool.areas`, so only one on show) is the same label while the map shows counts, under the count nearest its middle; its card says "Metro area" and opens `/area/<slug>`.
+- A city with no film keeps its grey name and takes no tap; it gives way where it would run into a label (Berkeley Lake by Peachtree Corners).
+- The counts are 22 pt, were 28 — on Search, Send picks and an agent's homes map alike (`CountMark` is one drawing). What a tap reaches is as before (44 pt from the middle).
+- `mapPlaces` sends a city's state, county and poster: the pool has none of the cities around Seattle, whose cards would have had no picture. An app from before reads past them.
+- In `claimTap` the window after a flight comes first now: the same tap's second wire would otherwise be read on the map it had flown to, and could bring up a city's card.
+
+**Decisions**: bare green type was tried first and could not be read over the communities' photographs. His 2026-09-14 word against white behind names was about the communities', dozens at a time; a city's label is one, and is a button.
+
+**Verified**: in a simulator, against a local server with `AREAS_OFF_SHOW=1`: the country, Greater Atlanta, Greater Seattle, the city band and the street; taps on the end of a label (the city), on the photograph beside it (the community), on a dot (flies in), on a city's card and an area's (their pages). No 46 pt offset seen there. `pnpm check`, but for one timing test (`rank.test.ts`, a page of homes ranked in under 400 ms) that ran over with the Mac at a load of 300 and passes alone. **Not seen on Android or on his phone.**
+
+**Known**: no metro area is on show, so none is on the map yet — his word. The app's half needs an OTA, narrow while the drawer (phase1326) is on hold — his word too.
+
+**Learnings**: the spare iPhone 17e is shared by sessions: another one installed its build on it while I was driving mine, and each stopped the other's test. Make a simulator of your own (`simctl create`), and delete it after. `EXPO_PUBLIC_*` are kept in Metro's cache: a bundle for another server needs its own `TMPDIR`.
+
 ## 2026-12-29 18:49 UTC — phase1469: a place found, linked, saved or suggested opens on its card in the feed
 
 **Objective**: owner: 「如果我想看到从卡片上看 通过搜索做不到 总会到explore页面 并且分享后的链接打开也是explore 问题在于explore的视频不是自动播放 并且全屏后还被截断了一部分」. Three changes put to him; 「其他没问题 改吧」, and of Saved and "You may also like", which I had proposed to leave on Explore: 「进feed」.
