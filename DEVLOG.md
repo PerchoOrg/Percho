@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 01:11 UTC — phase1429: the two area films told again over their own photographs — cut, off air
+
+**Actions**: `pnpm tour <area> --area --run <id> --steps script,plan,generate,assemble --keep-photos --off-air` for both (the cut run is carried to a re-telling run by the command itself). Greater Atlanta: run `e2aef11e`, cut `8a9746f8` (Stream `9bed4f96b91b68e4c2869134262e0e9d`), 7 figures on 6 cards. Greater Seattle: run `a8a86d3f`, cut `7bea98f5` (Stream `78f4e1768657a04a24e8f4bf77c0db5c`), 10 figures on 8 cards. Each cut's 34 photographs read against the plan it was told from: the same, in the same order. Both dated off air; `metro_areas.status` unchanged.
+
+**Issues**: the script's note "a figure the facts do not hold" still fires on rounded figures (6.5 for 6,482,182; 230000 for a Zillow value) — a note only, known since phase1407, not mended here.
+
+**Next steps**: the owner's look at the two cuts; then the area's card and page (the server half first), and the films on show on his word.
+
 ## 2026-12-29 01:02 UTC — phase1430: what stopped the cities' films is mended — a clip that would not be bought is not counted, a place with nothing to say does not hold a board, a place just added and a school get their line, and the board says why it stopped
 
 **Objective**: owner 2026-12-28, of the four in phase1428: 「按照你的建议修」.
