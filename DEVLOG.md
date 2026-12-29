@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 07:56 UTC — phase1443: a new film uses what photographs of its own a community has; the least of three is gone
+
+**Objective**: owner, having passed the eight boards: 「社区里的素材 有几个用几个 少了也没办法 不用block」. It takes back his 「3张」 of phase1431.
+
+**Actions**: `OWN_PICTURES_LEAST` and its stop are out of `plan`. The older rule stands: a community with no usable photograph at all stops, unless he has let it have a film without (phase1068). Parkside at Grayson, Argonne Forest, The Enclave at Whitewater Creek and Oakhurst Manor, stopped by the floor, are planned from the photographs they hold; Chatham has none.
+
+**What was found**: Delmont's pictures 4 and 6 are Garden Hills' pool and playground, by the library's own photographs of the two (the red truck, the timber pavilion), and 7 looks to be the Duck Pond. All three came with homes for sale as "Community". Its own pool is picture 5, off the builder's page.
+
 ## 2026-12-29 07:48 UTC — phase1442: ten more new communities by sales: eight boards on /review, two stopped
 
 **Objective**: owner, having passed the 22 before: 「不用多加规则了 … 再跑10个」. The question of a private home's pool, proposed in the entry on the seven boards, is **not to be built**: he takes such photographs out himself.

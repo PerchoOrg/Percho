@@ -695,21 +695,6 @@ async function planFilm(
   // again of the shots the script kept.
   const nothingOfIt = telling && !keep ? await withoutFootage() : null;
   if (nothingOfIt) return nothingOfIt;
-  // A new film with next to nothing of its own is a film of the parks around it
-  // (Raintree Forest: one picture of eighteen, phase1431). Counted of every
-  // strong picture it holds, before anything is looked up for it.
-  if (
-    telling &&
-    !keep &&
-    !opts.fill &&
-    ownShotsOf() < OWN_PICTURES_LEAST &&
-    !(await filmWithoutOwnFootage(sb, run.entity_id))
-  ) {
-    return {
-      error: 'no_community_footage',
-      message: `${ownShotsOf()} usable picture(s) of the community itself, ${OWN_PICTURES_LEAST} at least for a new film; find footage of the community before filming it`,
-    };
-  }
 
   // The photographs are chosen first and the lines written over them (phase1419).
   let told: Awaited<ReturnType<typeof tellFilm>> | undefined;
@@ -1181,8 +1166,6 @@ export async function chooseBgm(
  */
 /** Schools within this of the community are said when the film cannot show them. */
 const UNSEEN_SCHOOL_RADIUS_M = SEVEN_MILES_M;
-/** Usable pictures of the community itself a new film is begun with (owner 2026-12-28: 「3张」). */
-const OWN_PICTURES_LEAST = 3;
 
 async function writeNarration(
   sb: TourDb,
