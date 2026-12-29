@@ -1892,7 +1892,7 @@ export async function runCityScript(
   run: RunRow,
   /**
    * `dry`: write nothing and return the lines — for trying the writer on a
-   * city whose profile was written by hand, given as `fundamentals`.
+   * city with other `fundamentals`.
    * `draft`: a draft the writer already wrote (a run's `script.draft`) taken
    * as its answer, no call made — Canton's first draft was refused on a rule
    * since lifted, and the call after it came back empty twice.
@@ -1905,32 +1905,21 @@ export async function runCityScript(
   const saved = run.step_results.profile as
     | { fundamentals?: unknown; signature?: { name?: string; what?: string } | null }
     | undefined;
-  const fundamentals = cityFundamentalsSchema.safeParse(opts.fundamentals ?? saved?.fundamentals);
-  if (!fundamentals.success) {
-    return { error: 'no_profile', message: 'Run the profile step first.' };
-  }
   const { data: city } = await sb
     .from('cities')
     .select('id, slug, name, state, profile')
     .eq('id', run.entity_id)
     .maybeSingle();
   if (!city) return { error: 'not_found', message: 'No such city.' };
-
-  // A profile researched by hand is never replaced: only a city whose profile
-  // this pipeline wrote (some run of it carries a `script` result) is redone.
-  // Here since phase875 — `profile` only reads, and now runs on such a city.
-  if (city.profile && !opts.dry) {
-    const { count } = await sb
-      .from('city_tour_runs')
-      .select('id', { count: 'exact', head: true })
-      .eq('city_id', city.id)
-      .not('step_results->script', 'is', null);
-    if (!count) {
-      return {
-        error: 'hand_written_profile',
-        message: `${city.name}'s profile was researched by hand (scripts/admin/city-profiles/${city.slug}.json) — the pipeline does not replace it.`,
-      };
-    }
+  // The eight cities whose profile was researched by hand have no `profile`
+  // step: theirs is on the row, and stays there as it is — a cut changes the
+  // row's film alone (`rowOnCut`). They kept their hand-written films until
+  // phase1460 (owner 2026-12-29: 「必须要用facts 做好这8个」).
+  const fundamentals = cityFundamentalsSchema.safeParse(
+    opts.fundamentals ?? saved?.fundamentals ?? city.profile,
+  );
+  if (!fundamentals.success) {
+    return { error: 'no_profile', message: 'Run the profile step first.' };
   }
 
   const pool = await readCityPhotoPool(

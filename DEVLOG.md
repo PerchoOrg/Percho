@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 11:24 UTC — phase1460: the eight cities whose films were written by hand are told from their Facts; the other 47 are all on show; no new cities after these
+
+**Owner** 2026-12-29: of the last seventeen boards, 「照片够的先过 不够的用相关性稍强的顶一顶也过 覆盖率更重要」; of the eight hand-written films, told that they do not use the Facts, 「必须要用facts 做好这8个 不再做新的city」.
+
+**The seventeen**: ten had nearer photographs put in first (five from our own community library, linked to the city: Champions Run for Lithonia, Hidden Hills for Stone Mountain, Chandler Run for Tucker, Coosawattee for Ellijay, Mirror Lake for Villa Rica), two of snowed peaks under Stone Mountain Trail refused as not the place, and all were passed in his name. All on show, each the cut that was passed. Stockbridge has no photograph of a neighbourhood anywhere: the weakest.
+
+**The eight** (Alpharetta, Buford, Cumming, Duluth, Johns Creek, Peachtree Corners, Sugar Hill, Suwanee)
+- `script` no longer refuses a profile researched by hand (the guard of phase843): it reads its figures from the row. The row's page stays word for word: a cut changes the film alone (`rowOnCut`), as long as `profile` is not run on the new run. Their profiles as they were: `eight-profiles-before.json` in the session notes.
+- Tried first on the runs of November: Suwanee came out at 48 s over 11 photographs. Those runs hold no `highlights` (the places research says a city is known by), and a place not named is not offered to the writer: 13 photographs of 188. So each is researched again (Codex), its places resolved, its photographs topped up, then written. The Facts are not asked again.
+- **Suwanee**, v1 on /review: 15 lines, 8 telling a fact, 34 photographs, 111 s. About $1.8 (127 photographs and 25 lookups from Google, 150 tags).
+
+**Next steps**: the other seven the same way, about $13; every one waits for the owner, none is passed for him. No new city films.
+
 ## 2026-12-29 11:11 UTC — phase1459: a full subtitle line comes before a whole name
 
 **Objective**: the owner, the update of phase1451.2 on his phone, with Mirror Lake Villa Rica's first line, "You can walk to Publix from": 「第一句还是很多这种一半的」.
