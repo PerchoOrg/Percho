@@ -38,6 +38,13 @@ rotation, not on the way in.
 **Told to him**: Dunwoody Club Forest's line says it was built with no pool or courts while pictures 4 and 5 are labelled its own; Delmont's 4, 6 and 7 look like Garden Hills' pool and playground and the Duck Pond.
 
 **Next steps**: his pass; about 130 are left to rank 500.
+## 2026-12-29 07:48 UTC — phase1441: a picture taken too near is not offered to an area's film (`area.film.rules` v5)
+
+**Issue**: with `area.script` v7 on main, Greater Atlanta's board v10 opened as he asked ("When someone says they live in Atlanta…") — and still put a produce stall and a market's aisle with shoppers under the sales tax line: the very pictures he had named. The writer, told in words, kept them, because those were what the two markets research gave the Costs chapter had.
+
+**Resolution**: a rule where the photographs are offered, not a sentence (`tooNear` in `mayShow`, `area-script.ts`): a room, or people at a stall, a counter, a classroom, a playground, by what the tagger wrote of the picture. A place with nothing else is not offered. Test on the four pictures of the last two boards it should catch and four views it must not.
+
+**Risk**: it reads descriptions, so a wide view whose description says "interior" (an airport's atrium) is left out too; the airport has others.
 
 ## 2026-12-29 07:46 UTC — phase1441: an area film opens as a local would say it, and its photographs are an area's, not a neighbourhood's (`area.script` v7)
 
