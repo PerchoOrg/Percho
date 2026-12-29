@@ -182,12 +182,17 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		// The feed must actually send that target somewhere, or the link is dead
 		// in the stack (a Pressable inside the pan gesture never fires — RNGH
 		// #3172), which is exactly how the old inert heart shipped.
-		// Since phase1326 the page is inside the card, and it goes there.
+		// Since phase1326 the page is inside the card, and it goes there — where
+		// a card has one (`PAGE_IN_CARD`); where none has, to the place's own
+		// page, a community's by its slug.
 		const feed = readFileSync("app/(tabs)/feed.tsx", "utf8");
 		const branch = feed.slice(feed.indexOf("target === EXPLORE_TAP_TARGET"));
-		expect(branch.slice(0, branch.indexOf("router.push(`/city/"))).toContain(
-			"drawer.setOpen(true)",
-		);
+		const toCity = branch.slice(0, branch.indexOf("router.push(`/city/"));
+		expect(toCity).toContain("drawer.setOpen(true)");
+		expect(toCity).toContain("router.push(`/community/${top.slug}`)");
+		expect(toCity).toContain("router.push(`/area/");
+		// The deck is handed the drawer, and its swipe up, only with the switch on.
+		expect(feed).toContain("{...(PAGE_IN_CARD ? { drawer } : {})}");
 		expect(feed).toContain("tapSlot={args.tapSlot}");
 	});
 

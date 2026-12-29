@@ -13,7 +13,24 @@ export interface CardPlace {
 	name: string;
 }
 
-export function cardPlace(card: FeedCardV3 | undefined): CardPlace | null {
+/**
+ * The in-card page is set aside (owner, 2026-12-29: 「把拉出的那个新版本放到一边
+ * 展示统一都是单独页面」). Off, no card has a page inside it: every place opens
+ * the same way, as its own page — `/community/<slug>`, `/city/<slug>`,
+ * `/area/<slug>` — nothing draws, arms or teaches the drawer, and a swipe up
+ * does nothing, as before phase1326. The drawer's code (`use-card-drawer.ts`,
+ * `CardPage.tsx`, `lib/gesture/drawer.ts`) is kept, so that turning this on
+ * brings it back whole.
+ *
+ * Typed `boolean`, not `false`: what reads it is both branches of live code.
+ */
+export const PAGE_IN_CARD: boolean = false;
+
+export function cardPlace(
+	card: FeedCardV3 | undefined,
+	inCard = PAGE_IN_CARD,
+): CardPlace | null {
+	if (!inCard) return null;
 	if (card?.kind === "community") {
 		return { kind: "community", slug: card.slug, name: card.name };
 	}

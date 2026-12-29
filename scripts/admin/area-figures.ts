@@ -1,7 +1,9 @@
 /**
  * Fetch the four figures of a metro area's card and keep them (phase1461):
  * median listing price (Realtor.com, on FRED), average commute (Census ACS),
- * days at 90°F and wet days a year (NOAA's 1991–2020 normals). See
+ * days at 90°F and wet days a year (NOAA's 1991–2020 normals) — and what the
+ * area's page opens from them (phase1467): the price and the commute of each
+ * county, and the station's twelve months. See
  * `apps/web/lib/cities/area-figures.ts` for each source and how it is read.
  *
  * Usage, from apps/web (source .env.local first; `CENSUS_API_KEY` is used
@@ -39,7 +41,7 @@ async function main() {
   for (const slug of slugs) {
     const { data: area, error } = await sb
       .from('metro_areas')
-      .select('id, name, cbsa_code, page_data')
+      .select('id, name, cbsa_code, counties, page_data')
       .eq('slug', slug)
       .maybeSingle();
     if (error) throw new Error(`${slug}: ${error.message}`);
@@ -50,6 +52,27 @@ async function main() {
     console.log(`${slug} — ${area.name} (CBSA ${area.cbsa_code ?? 'none'})`);
     for (const cell of areaFigureCells(found.card)) {
       console.log(`  ${cell.value.padEnd(8)} ${cell.label.padEnd(16)} ${cell.source}`);
+    }
+    const { priceByCounty, commuteByCounty, months } = found.card;
+    if (priceByCounty) {
+      console.log(`  median price by county — ${priceByCounty.source}`);
+      for (const r of priceByCounty.rows) {
+        console.log(`    ${r.name.padEnd(24)} $${r.value.toLocaleString('en-US')}`);
+      }
+    }
+    if (commuteByCounty) {
+      console.log(`  avg commute by county — ${commuteByCounty.source}`);
+      for (const r of commuteByCounty.rows) {
+        console.log(`    ${r.name.padEnd(24)} ${r.minutes.toFixed(1)} min`);
+      }
+    }
+    if (months) {
+      console.log(`  the twelve months (high / low °F, wet days) — ${months.source}`);
+      for (const r of months.rows) {
+        console.log(
+          `    ${String(r.month).padStart(2)}  ${r.high.toFixed(1).padStart(5)} / ${r.low.toFixed(1).padStart(5)}  ${r.wetDays.toFixed(1).padStart(4)}`,
+        );
+      }
     }
     for (const line of found.missing) console.log(`  MISSING — ${line}`);
 

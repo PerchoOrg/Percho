@@ -166,7 +166,7 @@ describe("a metro area's card", () => {
 
 	it("has no page after its film, no page in its card and no deck", () => {
 		expect(aroundRouteParams(card)).toBeNull();
-		expect(cardPlace(card)).toBeNull();
+		expect(cardPlace(card, true)).toBeNull();
 		expect(placeWithin(card, pool)).toBeNull();
 	});
 

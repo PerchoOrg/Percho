@@ -21,7 +21,9 @@
  *
  * `pullDone` (phase1326): the last step, the swipe up to the place's page, in
  * the same way — who had finished the walk-through before it was in is shown
- * that step alone.
+ * that step alone. A walk-through finished while the in-card page is set
+ * aside (`PAGE_IN_CARD`) had no such step and leaves it owed, for the day the
+ * page is back.
  *
  * The Search tab's walk-through (phase758) and its `searchDone` went in
  * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
@@ -32,6 +34,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { PAGE_IN_CARD } from "../lib/feed/card-page";
 
 interface TutorialState {
 	done: boolean;
@@ -41,8 +44,11 @@ interface TutorialState {
 	pullDone: boolean;
 	/** True once the persisted state has been read back from AsyncStorage. */
 	hydrated: boolean;
-	/** Finished or skipped: it does not come back. */
-	finish: () => void;
+	/**
+	 * Finished or skipped: it does not come back. `pull`: the walk-through
+	 * had the swipe up in it.
+	 */
+	finish: (pull?: boolean) => void;
 	/** The Agent tab's walk-through (phase989), kept the same way. */
 	agentStepsDone: boolean;
 	finishAgent: () => void;
@@ -62,7 +68,12 @@ export const useTutorialStore = create<TutorialState>()(
 			stepsDone: false,
 			pullDone: false,
 			hydrated: false,
-			finish: () => set({ done: true, stepsDone: true, pullDone: true }),
+			finish: (pull = PAGE_IN_CARD) =>
+				set((s) => ({
+					done: true,
+					stepsDone: true,
+					pullDone: s.pullDone || pull,
+				})),
 			agentStepsDone: false,
 			finishAgent: () => set({ agentStepsDone: true }),
 			barSpot: null,

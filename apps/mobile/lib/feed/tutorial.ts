@@ -15,10 +15,15 @@
  * walk-through 9 had skipped it, and of the 13 that saw it through 6 ever
  * opened Explore — a sentence about a control had taught nobody. Whoever has
  * been through the others is shown this one alone, once.
+ *
+ * With the in-card page set aside (`PAGE_IN_CARD`, 2026-12-29) the third is
+ * the Explore button again, as it was before phase1326: the button is back on
+ * the card and opens the place's own page, and there is no page to swipe up.
  */
+import { PAGE_IN_CARD } from "./card-page";
 
 /** What a step points at: the card, or one of its controls. */
-export type TutorialTarget = "card" | "heart" | "page";
+export type TutorialTarget = "card" | "heart" | "page" | "explore";
 
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
@@ -36,23 +41,46 @@ export interface TutorialStep {
 	body: string;
 }
 
-export const TUTORIAL_STEPS: readonly TutorialStep[] = [
-	{
-		target: "card",
-		title: "Swipe to look around",
-		body: "Swipe left for the next place. Swipe right to go back.",
-	},
-	{
-		target: "heart",
-		title: "Like it",
-		body: "The heart keeps it in Saved and brings more places like it.",
-	},
-	{
-		target: "page",
-		title: "Swipe up for more",
-		body: "Schools, the commute and what’s nearby.",
-	},
-];
+/** The steps, by whether a place's page is inside its card. */
+export function tutorialSteps(pageInCard: boolean): readonly TutorialStep[] {
+	return [
+		{
+			target: "card",
+			title: "Swipe to look around",
+			body: "Swipe left for the next place. Swipe right to go back.",
+		},
+		{
+			target: "heart",
+			title: "Like it",
+			body: "The heart keeps it in Saved and brings more places like it.",
+		},
+		pageInCard
+			? {
+					target: "page",
+					title: "Swipe up for more",
+					body: "Schools, the commute and what’s nearby.",
+				}
+			: {
+					target: "explore",
+					title: "Explore",
+					body: "Schools, the commute and what’s nearby.",
+				},
+	];
+}
+
+export const TUTORIAL_STEPS = tutorialSteps(PAGE_IN_CARD);
+
+/**
+ * Whether the walk-through is still owed. The swipe up is owed by itself to
+ * who finished before it was a step — only while there is a page to swipe up.
+ */
+export function tutorialOwed(
+	stepsDone: boolean,
+	pullDone: boolean,
+	pageInCard: boolean,
+): boolean {
+	return pageInCard ? !(stepsDone && pullDone) : !stepsDone;
+}
 
 /** A box on the page. */
 export interface Box {

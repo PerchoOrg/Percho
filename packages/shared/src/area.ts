@@ -16,6 +16,7 @@
  * An area's Facts are in eight groups (`AREA_FACT_GROUPS`, the order the page
  * prints them); a city's and a community's have none.
  */
+import type { CityDetailDTO } from './city';
 import type { GlanceCell } from './glance';
 import type { FilmSubtitle } from './subtitles';
 
@@ -55,7 +56,44 @@ export interface AreaPart {
   cities: Array<{ name: string; slug?: string }>;
 }
 
+/**
+ * What the page opens from the card's figures (phase1467): each one step
+ * finer than the figure, from the figure's own source and read by code for
+ * every area the same way — none of it is in the area's Facts. Each part is
+ * absent when its source had nothing; `source` is who says it, as a reader is
+ * told ("Realtor.com, November 2026").
+ */
+export interface AreaFigureDetail {
+  /**
+   * The median listing price of each county of the area, in dollars, dearest
+   * first — behind "median price". A county with too few listings for a
+   * figure is not in it.
+   */
+  priceByCounty?: { rows: Array<{ name: string; value: number }>; source: string };
+  /**
+   * The mean travel time to work of the people living in each county, in
+   * minutes to a tenth, longest first — behind "avg commute". Only the
+   * counties the yearly survey covers (65,000 people or more).
+   */
+  commuteByCounty?: { rows: Array<{ name: string; minutes: number }>; source: string };
+  /**
+   * The twelve months at the area's main airport, January (`month` 1) first:
+   * the normal high and low in °F and the days with rain or snow — behind
+   * "days at 90°F" and "wet days a year". Always twelve rows.
+   */
+  months?: {
+    rows: Array<{ month: number; high: number; low: number; wetDays: number }>;
+    source: string;
+  };
+}
+
 export interface AreaDetailDTO {
+  /**
+   * The `metro_areas` row (phase1467) — what a review of the area and a
+   * "Something wrong on this page?" are filed under. Optional only for a
+   * build reading an answer cached from before it.
+   */
+  id?: string;
   slug: string;
   name: string;
   /** The state of its core city ("GA"). */
@@ -72,4 +110,29 @@ export interface AreaDetailDTO {
   /** Only the groups that have a fact. */
   facts: AreaFactGroup[];
   parts: AreaPart[];
+  // ── As a city's page has them (phase1467; owner 2026-12-29: 「都做」). Each
+  // is absent when there is nothing real to send. ──
+  /** What each figure opens. Absent until the area's figures are fetched again. */
+  detail?: AreaFigureDetail;
+  /**
+   * The film's photographs as stills, in film order — the other half of the
+   * hero's Video / Photos switch, in the city page's shape. Absent when there
+   * are none.
+   */
+  photos?: CityDetailDTO['photos'];
+  /** The area's centre, for the page's Map button. Absent for an area without one. */
+  center?: { lat: number; lng: number };
+  /**
+   * Places to go on from the page, in the shape of a city's `links`: the
+   * area's regional planning body, and the official sites its Facts are from
+   * (a transit agency, the state's revenue or schools department). Absent
+   * when the area has none.
+   */
+  links?: CityDetailDTO['links'];
+  /**
+   * Approved reviews of the area, in the shape of a city's. Absent until one
+   * is approved. Written from the app as a city's is: a row of
+   * `community_reviews` with `metro_area_id` set to `id`.
+   */
+  reviews?: CityDetailDTO['reviews'];
 }

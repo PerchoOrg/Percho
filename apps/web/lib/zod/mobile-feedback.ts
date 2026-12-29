@@ -8,7 +8,7 @@
 import { z } from 'zod';
 
 export const FEEDBACK_KINDS = ['idea', 'problem', 'question'] as const;
-export const FEEDBACK_SCREENS = ['you', 'community', 'city'] as const;
+export const FEEDBACK_SCREENS = ['you', 'community', 'city', 'area'] as const;
 export const FEEDBACK_MAX_SCREENSHOTS = 3;
 
 export const mobileFeedbackSchema = z
@@ -20,6 +20,8 @@ export const mobileFeedbackSchema = z
     screen: z.enum(FEEDBACK_SCREENS),
     communityId: z.string().uuid().optional(),
     cityId: z.string().uuid().optional(),
+    /** A metro area's page (phase1467): `metro_areas.id`, `AreaDetailDTO.id`. */
+    areaId: z.string().uuid().optional(),
     appVersion: z.string().max(40).optional(),
     appBuild: z.string().max(40).optional(),
     os: z.string().max(40).optional(),
@@ -28,7 +30,10 @@ export const mobileFeedbackSchema = z
       .max(FEEDBACK_MAX_SCREENSHOTS)
       .default([]),
   })
-  .refine((f) => !(f.communityId && f.cityId), 'a community or a city, not both');
+  .refine(
+    (f) => [f.communityId, f.cityId, f.areaId].filter(Boolean).length <= 1,
+    'a community, a city or an area, never two',
+  );
 
 export type MobileFeedback = z.infer<typeof mobileFeedbackSchema>;
 

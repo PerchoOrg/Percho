@@ -42,6 +42,7 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { areaPlaceLink, areaPlaces } from '@/lib/cities/area-places';
 import { fetchCommunityListCards } from '@/lib/communities/list';
 import type { NamedPlace } from '@/lib/listings/place-match';
 import { resolveSearchPlace } from '@/lib/listings/search-place';
@@ -972,10 +973,13 @@ export default async function DashboardPage({
     ...(waitingRead.data ?? []),
     ...(reviewsRead.data ?? []).filter((r) => r.status !== 'pending'),
   ];
+  // A review of a metro area (phase1467) names its area.
+  const reviewAreas = await areaPlaces(sb, 'community_reviews');
 
   const reviews: ReviewListRow[] = reviewRows.map((r) => {
     const c = r.communities as { name: string; city: string | null; slug: string } | null;
     const city = r.cities as { name: string; slug: string } | null;
+    const area = reviewAreas.get(r.id);
     return {
       id: r.id,
       rating: r.rating,
@@ -987,12 +991,14 @@ export default async function DashboardPage({
       hidden: r.status === 'rejected',
       waiting: r.status === 'pending',
       dateLabel: dateFormat.format(new Date(r.updated_at)),
-      // A review is about a community or a city (phase372), never both.
+      // A review is about one place: a community, a city (phase372) or a metro area (phase1467).
       place: c
         ? { name: c.name, detail: c.city ?? '', href: `/c/${c.slug}` }
         : city
           ? { name: city.name, detail: 'city page', href: `/watch/city/${city.slug}` }
-          : null,
+          : area
+            ? areaPlaceLink(area)
+            : null,
     };
   });
 

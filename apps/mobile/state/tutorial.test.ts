@@ -25,7 +25,13 @@ describe("the feed tutorial", () => {
 		await useTutorialStore.persist.rehydrate();
 		expect(useTutorialStore.getState().stepsDone).toBe(true);
 		expect(useTutorialStore.getState().pullDone).toBe(false);
-		useTutorialStore.getState().finish();
+		// A walk-through without that step leaves it owed.
+		useTutorialStore.getState().finish(false);
+		expect(useTutorialStore.getState().pullDone).toBe(false);
+		useTutorialStore.getState().finish(true);
+		expect(useTutorialStore.getState().pullDone).toBe(true);
+		// And one done is not taken back.
+		useTutorialStore.getState().finish(false);
 		expect(useTutorialStore.getState().pullDone).toBe(true);
 	});
 

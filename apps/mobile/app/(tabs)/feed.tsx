@@ -99,7 +99,7 @@ import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { useBackKey } from "../../lib/back-key";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { cardBehavior } from "../../lib/feed/behavior";
-import { cardPlace } from "../../lib/feed/card-page";
+import { PAGE_IN_CARD, cardPlace } from "../../lib/feed/card-page";
 import type {
 	FeedCardV3,
 	ListingCardV3,
@@ -157,6 +157,7 @@ import {
 	type TradeoffAnswer,
 } from "../../lib/feed/signals";
 import { placePool, poolAround } from "../../lib/feed/test-homes";
+import { tutorialOwed } from "../../lib/feed/tutorial";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
 	AGENT_TAP_TARGET,
@@ -1595,6 +1596,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * card's page. Explore is said once a card and visit to the engine and once
 	 * an opening to the log, as the button's tap was; a card reached with the
 	 * drawer already open says nothing.
+	 *
+	 * Set aside (`PAGE_IN_CARD`, owner 2026-12-29): `cardPlace` is then null
+	 * for every card, so this is never on, nothing below opens it, and the
+	 * deck is not handed it — every place opens as its own page.
 	 */
 	const topPlace = cardPlace(topCard);
 	/** The figure tapped over the card, whose sheet its page opens on. */
@@ -1649,12 +1654,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		!inPlace &&
 		launched &&
 		tutorialHydrated &&
-		!(tutorialDone && pullTaught) &&
+		tutorialOwed(tutorialDone, pullTaught, PAGE_IN_CARD) &&
 		stageY !== null &&
 		// It points at a film's controls and ends on its page: the opening
 		// questions come first, and it waits for the first card that has them
-		// (phase759).
-		topPlace !== null;
+		// (phase759). With no page in the card, any card but a question.
+		(PAGE_IN_CARD
+			? topPlace !== null
+			: topCard !== undefined && topCard.kind !== "tradeoff");
 	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
 	const held = !focused || paused || showTutorial;
 
@@ -2158,8 +2165,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// A community's or a filmed city's page is inside its card
 				// (phase1326); the name on the film and the page after it are the
 				// ways to it that arm this target.
+				// Where it is not (`PAGE_IN_CARD`), each opens the place's own
+				// page: a community's is keyed by SLUG, so a shared link and a
+				// feed tap land on the same URL.
 				if (cardPlace(top)) {
 					drawer.setOpen(true);
+				} else if (top?.kind === "community") {
+					emitGesture("explore_tap", top);
+					router.push(`/community/${top.slug}`);
 				} else if (top?.kind === "area" && top.unit.areaSlug) {
 					emitGesture("explore_tap", top);
 					router.push(`/area/${top.unit.areaSlug}`);
@@ -2507,7 +2520,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							cardHeight={page.cardHeight}
 							cardGap={CARD_GAP}
 							capability={capability}
-							drawer={drawer}
+							// No drawer, no finger for it: a swipe up is nothing.
+							{...(PAGE_IN_CARD ? { drawer } : {})}
 						/>
 					)}
 					{/*
@@ -2545,7 +2559,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							height: page.cardHeight,
 						}}
 						shared={!!topCard && !!shareTargetForCard(topCard)}
-						lastOnly={tutorialDone}
+						lastOnly={PAGE_IN_CARD && tutorialDone}
 						opened={drawer.open}
 						onDone={finishTutorial}
 					/>

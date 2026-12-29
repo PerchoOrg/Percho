@@ -268,7 +268,7 @@ const BAR_SLIDE_SLOP = 4;
  * 「explore page 太隐蔽了 根本找不到」 of the name-as-link). Where the place's page
  * is under the film (phase1326) there is no Explore among them.
  */
-const ACTIONS_RIGHT = 8;
+export const ACTIONS_RIGHT = 8;
 /**
  * The lowest button's word stands on the name's baseline, so both are the
  * same distance over the progress bar (phase595; owner: 「最下面一个button和
@@ -276,12 +276,14 @@ const ACTIONS_RIGHT = 8;
  * and its 30pt serif sets the baseline 10 above that; the word's is 3 above
  * its own box. At 22 the word sat 9pt under the name.
  */
-const ACTIONS_BOTTOM = 31;
+export const ACTIONS_BOTTOM = 31;
 /** The column: wide enough for "Community" under its disc. */
-const ACTIONS_WIDTH = 72;
+export const ACTIONS_WIDTH = 72;
 const ACTION_DISC = 46;
 const ACTION_LABEL_GAP = 5;
 const ACTION_LABEL_LINE = 14;
+/** One button with its word: what the tutorial lights for Explore. */
+export const ACTION_CELL = ACTION_DISC + ACTION_LABEL_GAP + ACTION_LABEL_LINE;
 const ACTION_GAP = 14;
 /**
  * What the name's block keeps clear on its right when the column is there: the

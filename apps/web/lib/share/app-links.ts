@@ -2,7 +2,8 @@
  * Shared community and city links (phase335): what iOS needs to open them in
  * the app, and what a chat app needs to draw them as a card.
  *
- * The iOS app shares `www.percho.co/watch/c/<slug>` and `/watch/city/<slug>`.
+ * The iOS app shares `www.percho.co/watch/c/<slug>`, `/watch/city/<slug>` and
+ * (phase1467) `/watch/area/<slug>`.
  * A buyer with the app lands in it — iOS reads `appleAppSiteAssociation()`
  * from `/.well-known/apple-app-site-association` and the app claims
  * `www.percho.co` in its `associatedDomains`. A buyer without it gets the film
@@ -109,7 +110,8 @@ export function appleAppSiteAssociation() {
         {
           appIDs: [APP_ID],
           components: [
-            { '/': '/watch/*', comment: 'A shared community or city film' },
+            // `/watch/area/<slug>` too (phase1467): the app opens an area's card.
+            { '/': '/watch/*', comment: 'A shared community, city or metro area film' },
             { '/': '/c/*', comment: 'A community' },
             { '/': '/city/*', comment: 'A city' },
             // An agent's Community Picks (phase931; owner 「做b」), but not the agent's

@@ -13,6 +13,7 @@
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
+import { areaPlaceLink, areaPlaces } from '@/lib/cities/area-places';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { USAGE_TIME_ZONE } from '@/lib/usage/summary';
 import { redirect } from 'next/navigation';
@@ -44,6 +45,8 @@ export default async function AdminFeedbackPage() {
     .limit(SHOWN);
   if (error) throw new Error(`feedback read failed: ${error.message}`);
   const rows = data ?? [];
+  // A message from a metro area's page (phase1467) names its area.
+  const areas = await areaPlaces(sb, 'app_feedback');
 
   const paths = rows.flatMap((r) => r.screenshot_paths);
   const signed = new Map<string, string>();
@@ -58,6 +61,7 @@ export default async function AdminFeedbackPage() {
     .map((r) => {
       const c = r.communities as { name: string; city: string | null; slug: string } | null;
       const city = r.cities as { name: string; slug: string } | null;
+      const area = areas.get(r.id);
       return {
         id: r.id,
         kind: r.kind,
@@ -76,7 +80,9 @@ export default async function AdminFeedbackPage() {
           ? { name: c.name, detail: c.city ?? '', href: `/c/${c.slug}` }
           : city
             ? { name: city.name, detail: 'city page', href: `/watch/city/${city.slug}` }
-            : null,
+            : area
+              ? areaPlaceLink(area)
+              : null,
         screenshots: r.screenshot_paths.flatMap((p) => {
           const url = signed.get(p);
           return url ? [url] : [];

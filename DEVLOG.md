@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 18:41 UTC — phase1467: the in-card page set aside — every place opens its own page; the server half of an area page at a city's parity
+
+**Objective**: the owner on `/demos/area-page-v2`: tiles 「注意不要为了加方块而加」; Schools and Life 「已经有facts all 不要重复信息」; what a city's page has and an area's lacks 「都做」; and of main's in-card page (the drawer of phase1326, never sent to phones) 「把拉出的那个新版本放到一边 展示统一都是单独页面」.
+
+**The drawer aside** (`apps/mobile`): one switch, `PAGE_IN_CARD = false` (`lib/feed/card-page.ts`). Off, `cardPlace` is null for every card: nothing opens, arms or draws the drawer, the stack is handed none (a swipe up does nothing, as before phase1326), and every way in — the round Explore button (drawn again on a community's and a city's card), the name on the film, the page after it, a tapped figure with `open=<topic>` — is `router.push` to `/community/<slug>`, `/city/<slug>`, `/area/<slug>`. The tutorial's third step is the Explore button again; no step waits for a drawer. The drawer's code is kept and comes back with the switch. Main therefore no longer differs from the phones by a drawer — the reason an OTA could not go from main (phase1326's hold) — though an OTA is still his word.
+
+**An area's page, server half** (the phone's half follows): `AreaDetailDTO` gains, all optional — `detail` (the card's figures opened up, by code: the median listing price of each county, FRED `MEDLISPRI<fips>`; each county's mean commute, Census Reporter; the station's twelve months, NOAA monthly normals — kept with the card in `page_data.card`), `photos` (the film's, for the Photos · Video switch), `center`, `id`, `links` (Tools: the area's own site and the official sites its Facts cite, by a short list of such sites, `area-links.ts`), `reviews`. Migration `20261229190000_area_reviews_and_feedback.sql`: `community_reviews.metro_area_id` and `app_feedback.metro_area_id`, on the precedent of the city's (one table, one place of three; reviews wait for approval as every review does). `POST /api/mobile/feedback` takes `areaId`. `/watch/area/<slug>`, the film's page for a shared link, only for an area on show.
+
+**Made by two agents** (server; the drawer) in this checkout; their reports read, both run together.
+
+**Next steps**: the migration pushed and types made again; `pnpm area:figures` for both areas; then the page itself — four tiles (Where to live, Cost by county, Commute by county, Weather by month), no Facts in a sheet, Tools, reviews, "wrong on this page", photos, Map, Share, the band's pill.
+
 ## 2026-12-29 18:32 UTC — phase1466: a subtitle takes one more word where it nearly fits; Bothell
 
 **Objective**: the owner: 「你去看看bothell 的字幕 开头几句感觉还是没有尽量占满」.
