@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 09:31 UTC — phase1449: demo — one row, with the script's commas (`/demos/film-subtitles-v14`)
+
+**Objective**: the owner, off v13: 「一行 逗号加了我看看」. One row at a time is decided; the commas are to be seen first.
+
+**Actions**: v13's page with one row three ways: today, laid to the phone without commas, with them. The commas are the script's own, put back by walking `captions.py`'s words beside the stored cues (670 of 679 films match word for word; the nine do not and need a look before the build). A comma inside a line is shown; at a line's end it is not. A line would rather end at one. English only: the Chinese lines already stand apart by a space.
+
+**Measured**: the commas leave the lines as full as they were (Flowery Branch 74% and 74%, Waterhaven 77% and 78%, Sugarloaf 72% and 70%, at 428).
+
+**Checks**: headless Chrome at 1440, 390 and 428: no line over its room, none at a button, no page overflow.
+
+**Next steps**: his yes on the commas, then the app as phase1448 has it, one row.
+
 ## 2026-12-29 09:21 UTC — phase1448: demo — the buttons stay, the phone lays the subtitles to its own width (`/demos/film-subtitles-v13`); the subtitle's face on a phone is the system's, not New York
 
 **Objective**: the owner, off v12, with a capture of Flowery Branch: 「按钮下面不留空 字幕右边就是按钮 能不能根据手机实际宽度动态调整呢？你看看我这手机上显示的空白太多了」. v12's raised buttons are out.
