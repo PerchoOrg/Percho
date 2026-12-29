@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 08:34 UTC — phase1445: an area film shows no people (`area.film.rules` v7); what happened to its boards meanwhile
+
+**Objective**: the owner: 「大都会的照片里不要有人」.
+
+**State found first**: while phase1444 was being merged he sent three photographs back on board v11 (the Mac re-planned it as v12, the opening among them: the skyline from Piedmont Park's terrace swapped out) and PASSED v12 — run `856ab9fd` is cut, with the list card it was planned with. My `--steps plan` after phase1444 therefore went to a re-telling, run `7dbc8744`, board v13 in review.
+
+**Actions** (`area-script.ts`): `hasPeople` — the city pool's `describesPeople`, the crowd words, and more (a pedestrian, patrons, a game, "bustling") — in `mayShow` and on the lent communities' homes. Stricter than a city's film on purpose: no street with passers-by, no place in use. The prompt no longer says people in a wide view are welcome; it says none of the photographs has anyone in it. The opening prefers a clear view that is of the skyline, since the first line is said of it.
+
+**Tried**: Greater Atlanta is still offered 546 photographs of 189 places (642 of 197 before). Its Costs chapter has one place left.
+
+**Risk**: by description only — a photograph with people the tagger did not mention gets through, and his send-back is the catch. The pool has no strong clear skyline: the opening is Midtown over Piedmont Park's field.
+
 ## 2026-12-29 08:31 UTC — phase1444: no list card — each figure is its own card again (`area.film.rules` v6)
 
 **Objective**: the owner on Greater Atlanta's board v11, where line two's two figures and the two tax rates were each one card of two rows: 「不要那种一行接一行数字的形式」.

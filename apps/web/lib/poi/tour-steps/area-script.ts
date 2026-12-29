@@ -48,7 +48,12 @@ import {
 import { jsonIn } from '@/lib/cities/ask';
 import { AREA_FILM_CHAPTERS, AREA_FILM_SECTIONS, sectionOrder } from '@/lib/cities/chapters';
 import { type FilmPhoto, buildCityFilm } from '@/lib/cities/film';
-import { type PoolPhoto, type SceneMap, readCityPhotoPool } from '@/lib/cities/photo-pool';
+import {
+  type PoolPhoto,
+  type SceneMap,
+  describesPeople,
+  readCityPhotoPool,
+} from '@/lib/cities/photo-pool';
 import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
 import type { AreaFactTopic } from '@/lib/communities/wider-facts';
 import { RESEARCH_CODEX_MODEL, runCodex } from '@/lib/insights/codex';
@@ -69,6 +74,7 @@ import {
 } from './city-script';
 import { cityTablesOf } from './scope';
 import { type RunRow, type TourDb, saveStep } from './shared';
+import { CROWD_WORDS } from './shots';
 
 /** Photos of one place the writer is offered. */
 const PHOTOS_PER_PLACE = 4;
@@ -218,9 +224,25 @@ export const tooNear = (description: string) =>
     description,
   );
 
-/** A photograph the film may show: not a chain's front under another place's name (`showsAChain`), nor one taken too near. */
+/**
+ * A photograph with people in it, by what the tagger wrote of it (phase1445).
+ * Owner 2026-12-29: 「大都会的照片里不要有人」 — stricter than a city's film,
+ * which keeps a street with passers-by and a place in use: an area's film
+ * shows places, and none of its pictures has anyone in it. PURE.
+ */
+export const hasPeople = (description: string) =>
+  describesPeople(description) ||
+  CROWD_WORDS.test(description) ||
+  /\b(pedestrian|patrons?|shopper|walkers?|riders?|commuters?|travell?ers?|passengers?|tourists?|hikers?|joggers?|residents|workers|staff|someone|bustling|busy|football game|ball ?game|class in session|band|team)\b/i.test(
+    description,
+  );
+
+/** A photograph the film may show: not a chain's front under another place's name (`showsAChain`), nor one taken too near, nor one with people in it. */
 const mayShow = (p: PoolPhoto) =>
-  p.usable && !showsAChain(p.description, p.place) && !tooNear(p.description);
+  p.usable &&
+  !showsAChain(p.description, p.place) &&
+  !tooNear(p.description) &&
+  !hasPeople(p.description);
 
 export function areaScriptPlaces(
   places: readonly AreaPlace[],
@@ -275,7 +297,11 @@ export function areaScriptPlaces(
   });
   const communities = homes.flatMap((home): AreaScriptPlace[] => {
     const own = pool.filter(
-      (p) => p.usable && p.poiId === home.poi_id && showsHomes(p.description),
+      (p) =>
+        p.usable &&
+        !hasPeople(p.description) &&
+        p.poiId === home.poi_id &&
+        showsHomes(p.description),
     );
     const photos = sharpFirst(offeredPhotos(strongOf(own), PLACE_PICTURES * 2)).slice(
       0,
@@ -372,10 +398,14 @@ export function areaOpenings(places: readonly AreaScriptPlace[]): PoolPhoto[] {
   // The film's face is sharp and taken by day (phase1438): the first sight that has such a
   // view opens the film, and only where none has does the first sight's best, as before.
   const clear = views.map((v) => v.filter((p) => !isSoft(p) && byDay(p)));
-  return (clear.find((v) => v.length > 0) ?? views.find((v) => v.length > 0) ?? []).slice(
-    0,
-    OPENINGS,
-  );
+  // The film's first line is said of the area's skyline: a sight with a clear view of one comes first.
+  const skyline = clear.map((v) => v.filter((p) => /\bskyline\b/i.test(p.description)));
+  return (
+    skyline.find((v) => v.length > 0) ??
+    clear.find((v) => v.length > 0) ??
+    views.find((v) => v.length > 0) ??
+    []
+  ).slice(0, OPENINGS);
 }
 
 /**
@@ -518,7 +548,7 @@ HOW IT IS SAID
 
 THE PHOTOGRAPHS
 - Every line is spoken over TWO or THREE photographs — three only under a line of 14 words or more: a picture stays three to four seconds, long enough to be looked at.
-- AN AREA IS SEEN FROM FURTHER BACK THAN A NEIGHBOURHOOD. Take the photograph that shows the scale of a place: a skyline, a view from the air, a whole street or square, a waterfront, a stadium or a concert lawn full, a station with its train, a campus, a row of homes down a street. Of two that fit, the one marked (wide view). NOT a close picture of a few people — at a market stall, at a table, in a classroom, on a playground — and not a room where the place has a picture from outside: that is a neighbourhood's picture, not an area's. People in a wide view are welcome. A courthouse or a city hall only when nothing else shows that city.
+- AN AREA IS SEEN FROM FURTHER BACK THAN A NEIGHBOURHOOD. Take the photograph that shows the scale of a place: a skyline, a view from the air, a whole street or square, a waterfront, a stadium, a station with its train, a campus, a row of homes down a street. Of two that fit, the one marked (wide view). NOT a close picture of a few people — at a market stall, at a table, in a classroom, on a playground — and not a room where the place has a picture from outside: that is a neighbourhood's picture, not an area's. NO PEOPLE: an area's film shows places, and none of the photographs offered has anyone in it — do not write a line that needs one. A courthouse or a city hall only when nothing else shows that city.
 - Vary them: never two alike in a row — two views from the air, two squares, two buildings' fronts — and not the same kind of picture line after line.
 - Of a landmark everyone knows the area by, a view that takes in the whole of it — from outside, from across the water, from the air — tells more than a view from inside it, and a picture taken through glass tends to carry its reflections: where a place has both, lean to the first.
 - A photograph is of a place the line names, or of a place in a city the line names, or shows the very thing the line says (a train under a line about rail). Give them in the order the line says them.
