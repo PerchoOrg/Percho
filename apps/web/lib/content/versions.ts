@@ -678,6 +678,13 @@ export const TRACKS = {
         en: 'A film, not a table: ten figures at most, a line says one figure or the two ends of a range (one card), never a run of places each with its own number, and at least four lines say none. Budget is the spread of the typical home and then its middle; property tax is its range across the counties; the districts with the highest figure share one figure; the work and the weather have one figure each.',
         zh: '是片子不是表格：全片最多十个数字；一句只说一个数字，或一个区间的两头（一张卡片）；不再「A 城多少、B 城多少、C 城多少」；至少四句没有数字。预算讲房价从哪到哪、再讲中间；房产税讲各县的区间；分数最高的几个学区共用一个数字；工作和天气各一个数字。',
       },
+      {
+        v: 6,
+        key: 'f0c98ee',
+        since: '2026-12-29T07:12',
+        en: 'Told as someone who has lived there explaining how the place fits together: every line says what the newcomer could not see in the picture or guess from outside, and stands on a fact. No line describes its photograph, reads out a report or strings places together (two places a line at most). Ten to fourteen figures, every chapter at least one; the film opens on what an outsider gets wrong, with its two figures. The first two lines’ photographs are sharp and taken outside by day; a small photograph is marked soft and used only where a place has no other.',
+        zh: '讲法改成「住了很久的人给新来的讲这地方是怎么回事」：每句讲照片里看不出、外地人猜不到的事，而且每句都有事实撑着。不描述照片，不念报告，不把地名串成一串（一句最多两个地名）。全片 10 到 14 个数字，每章至少一个；开头讲外地人最容易弄错的事，带两个数字。头两句的照片要清晰、白天、户外；小图标成「偏糊」，只有这个地方没有别的图时才用。',
+      },
     ],
   },
   'area.film.rules': {
@@ -716,6 +723,12 @@ export const TRACKS = {
             zh: '片子可以在原有照片上重讲（`--keep-photos`）：照片、顺序、每句配哪几张都不变，只换旁白和卡片。新做的片子编排方式不变。',
           },
         ],
+      },
+      {
+        v: 4,
+        since: '2026-12-29T07:12',
+        en: 'Sharpness counts. A photograph is measured by how many of its own pixels cross the frame once it is cut upright: under 700 it is soft. A place offers its sharp photographs before its soft ones, and the film opens on the first named sight that has a sharp wide view taken by day (before: the first sight’s highest-marked wide view, whatever its size or light).',
+        zh: '清晰度算数。照片裁成竖屏后横向还剩多少像素：不到 700 算「偏糊」。每个地方先给清晰的图，再给偏糊的；片头用调研点名的地标里第一个有「清晰、白天」全景的那个（以前是第一个地标里评分最高的全景，不管大小和光线）。',
       },
     ],
   },
