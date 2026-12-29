@@ -95,6 +95,22 @@ describe('readPicks', () => {
     expect(s?.problems).toEqual([]);
   });
 
+  it('opens on its own gate where the gate is shown, whatever was named', () => {
+    const named = {
+      ...ask,
+      stops: ask.stops.map((x) => ({
+        ...x,
+        shots: x.shots.map((sh) =>
+          sh.photo_id === 'gate' ? { ...sh, poi_name: 'Windward Entrance' } : sh,
+        ),
+      })),
+    };
+    const ids = (text: string) => readPicks(text, named)?.shots.map((x) => x.photo_id) ?? [];
+    expect(ids(said('p3', ...every)).slice(0, 3)).toEqual(['gate', 'street', 'roofs']);
+    // Not chosen, it is not brought in.
+    expect(ids(said('p3', ...every.slice(1)))[0]).toBe('roofs');
+  });
+
   it('keeps three of a place, and all of the community itself', () => {
     const s = readPicks(said('p1', ...every, 'p10'), ask);
     const ids = s?.shots.map((x) => x.photo_id) ?? [];

@@ -139,7 +139,7 @@ ${last.text}`
 const answer = z.object({ open: z.string(), show: z.array(z.string()).min(1) });
 
 export interface Picked<T> {
-  /** The film's pictures: the opening first, then in the order of the stops. */
+  /** The film's pictures: its gate first, else the opening named, then in the order of the stops. */
   shots: T[];
   problems: string[];
 }
@@ -181,7 +181,13 @@ export function readPicks<T extends TellingShot>(text: string, ask: PickAsk<T>):
     );
     open = (chosen.find(([, c]) => !hasOwn || isOwn(c.stop)) ?? chosen[0])?.[1];
   }
-  const first = open?.shot.photo_id;
+  // Its own gate opens the film where the gate is shown (owner 2026-12-16:
+  // 「第二张是大门应该放到第一个」): the scheduler's order, which a film told over
+  // chosen photographs did not go through. The air view named here played
+  // before it, and the gate came second in twelve new films of twenty-one.
+  const gate = (c: { shot: T; stop: ToldStop<T> } | undefined) =>
+    c !== undefined && isOwn(c.stop) && / Entrance$/.test(c.shot.poi_name ?? '');
+  const first = (gate(open) ? open : (chosen.find(([, c]) => gate(c))?.[1] ?? open))?.shot.photo_id;
   chosen = [
     ...chosen.filter(([, c]) => c.shot.photo_id === first),
     ...chosen.filter(([, c]) => c.shot.photo_id !== first),
