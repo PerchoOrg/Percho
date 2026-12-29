@@ -61,6 +61,17 @@ describe('parseCommonsPages', () => {
     });
   });
 
+  it('takes the larger rendition of a photograph too wide to be cut upright from the first', () => {
+    const of = (width: number, height: number) => {
+      const info = { ...(page({}).imageinfo[0] as object), width, height };
+      return parseCommonsPages({ query: { pages: { '1': page({ imageinfo: [info] }) } } })[0]
+        ?.downloadUrl;
+    };
+    expect(of(4080, 1884)).toBe('https://upload.wikimedia.org/thumb/a.jpg/3840px-a.jpg');
+    // Commons has no 3840px rendition of a file narrower than that.
+    expect(of(2200, 500)).toBe('https://upload.wikimedia.org/thumb/a.jpg/1920px-a.jpg');
+  });
+
   it('keeps search order and drops what is not a photograph', () => {
     const files = parseCommonsPages({
       query: {

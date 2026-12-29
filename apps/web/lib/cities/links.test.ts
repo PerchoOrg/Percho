@@ -11,6 +11,7 @@ import {
   crimeLevel,
   schoolSite,
 } from './links';
+import { missingTools } from './page-check';
 
 describe('cityLinks', () => {
   const links = cityLinks({
@@ -47,6 +48,34 @@ describe('cityLinks', () => {
   it('links crime out to the agencies’ map, and opens FEMA’s on the city', () => {
     expect(at('Crime map')).toBe('https://communitycrimemap.com/?address=Johns%20Creek%2C%20GA');
     expect(at('FEMA flood map')).toContain('center=-84.17,34.06&level=13');
+  });
+
+  it('addresses a city outside Georgia to its own state (phase1454)', () => {
+    const bothell = cityLinks({
+      name: 'Bothell',
+      state: 'WA',
+      county: 'King',
+      lat: 47.76,
+      lng: -122.21,
+      website: 'https://www.bothellwa.gov/',
+    });
+    const url = (label: string) => bothell.find((l) => l.label === label)?.url;
+    expect(missingTools(bothell)).toEqual([]);
+    expect(url('Wikipedia')).toBe('https://en.wikipedia.org/wiki/Bothell%2C_Washington');
+    expect(url('Redfin')).toBe('https://www.redfin.com/city/29439/WA/Bothell');
+    expect(url('GreatSchools')).toBe('https://www.greatschools.org/washington/bothell/');
+    expect(url('School district')).toBe('https://www.nsd.org/');
+    expect(bothell.map((l) => l.url).join(' ')).not.toMatch(/georgia|[-/]ga\b|\bGA\b/i);
+    // Georgia's Jackson County is not another state's.
+    const other = cityLinks({
+      name: 'Jackson',
+      state: 'WY',
+      county: 'Jackson',
+      lat: null,
+      lng: null,
+      website: null,
+    });
+    expect(other.some((l) => l.label === 'Property records')).toBe(false);
   });
 
   it('leaves out what it has no verified page for', () => {

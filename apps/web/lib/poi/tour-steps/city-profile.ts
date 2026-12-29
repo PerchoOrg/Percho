@@ -42,7 +42,9 @@ export const cityFundamentalsSchema = cityProfileSchema.omit({ film: true });
 
 /**
  * Where a metro's drives are measured to, and the clock its rush hour keeps.
- * Georgia's cities are Atlanta's.
+ * Georgia's cities are Atlanta's; Washington's are Seattle's (phase1454), until
+ * one east of the mountains is made. The first is the metro's downtown: a
+ * city's page says where it sits by it.
  */
 export const ANCHORS: Record<
   string,
@@ -55,6 +57,15 @@ export const ANCHORS: Record<
       { name: 'Hartsfield-Jackson', lat: 33.6407, lng: -84.4277 },
       { name: 'Buckhead', lat: 33.847, lng: -84.362 },
       { name: 'Perimeter Center', lat: 33.9235, lng: -84.341 },
+    ],
+  },
+  WA: {
+    zone: 'America/Los_Angeles',
+    places: [
+      { name: 'Downtown Seattle', lat: 47.6062, lng: -122.3321 },
+      { name: 'Sea-Tac Airport', lat: 47.4435, lng: -122.3016 },
+      { name: 'Downtown Bellevue', lat: 47.6154, lng: -122.1966 },
+      { name: 'Redmond', lat: 47.6423, lng: -122.1391 },
     ],
   },
 };
@@ -370,7 +381,7 @@ export async function buildCityFundamentals(
   const words = written.value as { tagline?: string; summary?: string; schoolsNote?: string };
 
   // "N mi … of downtown Atlanta" only: a city on downtown says its county.
-  const anchor = anchors[0]?.name === 'Downtown Atlanta' ? anchors[0] : undefined;
+  const anchor = anchors[0] === metro?.places[0] ? anchors[0] : undefined;
   const draft = {
     tagline: words.tagline ?? '',
     summary: words.summary ?? '',

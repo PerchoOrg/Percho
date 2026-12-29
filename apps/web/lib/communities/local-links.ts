@@ -18,11 +18,20 @@
  * schools are the nearby ones. Each was reached from the district's own site on
  * 2026-12-02; Gwinnett's locator could not be opened and is left out.
  *
- * Keys are lower-case, as `profile-build.ts` keys everything else.
+ * Keys are lower-case, as `profile-build.ts` keys everything else. A Georgia
+ * place is keyed by its name alone; one elsewhere by its name and state
+ * ("king, wa"; `placeKey`), so Jackson County stays Georgia's.
  */
 
+/** A place's key in these tables. PURE. */
+export function placeKey(name: string | null | undefined, state?: string | null): string {
+  const bare = (name ?? '').trim().toLowerCase();
+  const st = (state ?? 'GA').trim().toLowerCase();
+  return bare && st !== 'ga' ? `${bare}, ${st}` : bare;
+}
+
 export const COUNTY_LINKS: Readonly<
-  Record<string, { site: string; assessor: string; district: string; zones?: string }>
+  Record<string, { site: string; assessor: string; district?: string; zones?: string }>
 > = {
   // phase1022.12: city wave 3. Henry's, Rockdale's and Newton's district or
   // county pages refuse a script (403); confirmed by search.
@@ -120,6 +129,12 @@ export const COUNTY_LINKS: Readonly<
     district: 'https://www.jacksonschoolsga.org/',
     zones: 'https://www.jacksonschoolsga.org/school-attendance-zones',
   },
+  // phase1454: the first outside Georgia. No district of the county's own:
+  // each of its cities names its (`CITY_PAGE_DISTRICTS`).
+  'king, wa': {
+    site: 'https://kingcounty.gov/',
+    assessor: 'https://kingcounty.gov/en/dept/assessor',
+  },
   lumpkin: {
     site: 'https://www.lumpkincounty.gov/',
     assessor: 'https://www.lumpkincounty.gov/168/Assessors-Office',
@@ -179,6 +194,7 @@ export const CITY_SITES: Readonly<Record<string, string>> = {
 
 /** `https://www.redfin.com/city/<id>/GA/<Name>` — the id is Redfin's own. */
 export const REDFIN_CITIES: Readonly<Record<string, string>> = {
+  'bothell, wa': 'https://www.redfin.com/city/29439/WA/Bothell',
   acworth: 'https://www.redfin.com/city/81/GA/Acworth',
   alpharetta: 'https://www.redfin.com/city/438/GA/Alpharetta',
   atlanta: 'https://www.redfin.com/city/30756/GA/Atlanta',

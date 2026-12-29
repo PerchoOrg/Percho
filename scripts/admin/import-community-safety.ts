@@ -73,6 +73,8 @@ import { type SafetyFacts, milesBetween } from '../../apps/web/lib/communities/p
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REGION_FILE = join(here, 'data/osm-region.json');
+/** The regions a city may lie in: Georgia's, and the country around Seattle (phase1454). */
+const CITY_REGIONS = [REGION_FILE, join(here, 'data/osm-region-seattle.json')];
 const CITY_FILE = join(here, '../../apps/web/lib/cities/city-hazards.json');
 const CITY_PLACES_FILE = join(here, '../../apps/web/lib/cities/city-places.json');
 const CITIES = process.argv.includes('--cities');
@@ -249,14 +251,15 @@ const schoolKey = (name: string) =>
 
 /**
  * Everything the city page names around a city's centre — hospitals, everyday
- * places and schools — from the file. Every city Percho has is in it, so there
- * is no server to ask for one that is not: the file is made wider.
+ * places and schools — from the file of the region it lies in. Every city
+ * Percho has is in one, so there is no server to ask for one that is not: a
+ * region is added.
  */
-function cityPlaces(points: ReadonlyArray<{ lat: number; lng: number }>): OsmRegion {
-  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
-  if (!covers(region.area, boxAround(points, HOSPITAL_M)))
+function cityPlaces(regions: readonly OsmRegion[], city: { lat: number; lng: number }): OsmRegion {
+  const region = regions.find((r) => covers(r.area, boxAround([city], HOSPITAL_M)));
+  if (!region)
     throw new Error(
-      'a city is outside data/osm-region.json: widen AREA in build-osm-region.ts, then pnpm osm:region',
+      'a city is outside every data/osm-region file: add its region to build-osm-region.ts, then pnpm osm:region <region>',
     );
   return region;
 }
@@ -422,13 +425,14 @@ async function main() {
         ? [{ slug: c.slug as string, lat: c.lat, lng: c.lng }]
         : [],
     );
-    const around = cityPlaces(cities);
+    const regions = CITY_REGIONS.map((f) => JSON.parse(readFileSync(f, 'utf8')) as OsmRegion);
     const out: Record<string, Hazards> = {};
     const nearby: Record<
       string,
       { everyday: { kind: string; places: Near[] }[]; schoolSites: Record<string, string> }
     > = {};
     for (const c of cities.sort((a, b) => a.slug.localeCompare(b.slug))) {
+      const around = cityPlaces(regions, c);
       const risk = await hazards(c.lat, c.lng);
       if (risk) out[c.slug] = risk;
       const hospitals = nearest(c.lat, c.lng, around.hospitals, HOSPITAL_M, 2);

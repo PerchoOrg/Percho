@@ -441,6 +441,7 @@ export async function fetchCityDetail(
     links: [
       ...cityLinks({
         name: city.name,
+        state: city.state,
         county: city.county,
         lat: city.lat,
         lng: city.lng,

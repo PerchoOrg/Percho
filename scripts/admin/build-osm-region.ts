@@ -7,6 +7,7 @@
  * Run by hand every few months, or when an interchange or a hospital has opened:
  *
  *   pnpm --filter @percho/web osm:region
+ *   pnpm --filter @percho/web osm:region seattle   # → osm-region-seattle.json (phase1454)
  *
  * The source is Postpass, Geofabrik's free and keyless copy of OpenStreetMap
  * in a database — the same map Overpass answers from. It is asked one degree
@@ -28,11 +29,21 @@ import {
   takesEmergencies,
 } from '../../apps/web/lib/communities/osm-region.js';
 
-const FILE = join(dirname(fileURLToPath(import.meta.url)), 'data/osm-region.json');
 const POSTPASS = 'https://postpass.geofabrik.de/api/interpreter';
 const AGENT = 'percho-admin/1.0 (hello@percho.co)';
-/** Georgia, and past every border at least as far as a hospital is looked for. */
-const AREA: Box = { s: 30, w: -86, n: 36, e: -80 };
+/**
+ * Each region's square degrees, and its file. Georgia, and past every border at
+ * least as far as a hospital is looked for; and the country around Seattle,
+ * for the cities filmed there (phase1454).
+ */
+const REGIONS: Readonly<Record<string, { file: string; area: Box }>> = {
+  georgia: { file: 'osm-region.json', area: { s: 30, w: -86, n: 36, e: -80 } },
+  seattle: { file: 'osm-region-seattle.json', area: { s: 47, w: -123, n: 49, e: -121 } },
+};
+const REGION = REGIONS[process.argv[2] ?? 'georgia'];
+if (!REGION) throw new Error(`Usage: osm:region [${Object.keys(REGIONS).join(' | ')}]`);
+const AREA = REGION.area;
+const FILE = join(dirname(fileURLToPath(import.meta.url)), 'data', REGION.file);
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function ask<T>(sql: string): Promise<T[]> {

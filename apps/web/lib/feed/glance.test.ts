@@ -334,6 +334,28 @@ describe('cityGlance', () => {
     });
   });
 
+  it("names Seattle on a Washington city's card (phase1454)", () => {
+    const bothell = cityProfile({
+      gettingAround: [
+        {
+          label: 'Downtown Seattle · 18 mi',
+          value: '~25 min · 45 at rush',
+          minutes: { min: 25, max: 45 },
+        },
+        {
+          label: 'Sea-Tac Airport · 29 mi',
+          value: '~35 min · 60 at rush',
+          minutes: { min: 35, max: 60 },
+        },
+      ],
+    });
+    expect(cityGlance({ ...place, state: 'WA', profile: bothell })?.cells[1]).toEqual({
+      value: '35 min',
+      label: 'to Seattle',
+      topic: 'convenience',
+    });
+  });
+
   it('says how many people live there, and opens the Potential sheet; the schools last (phase1113)', () => {
     const cells = cityGlance({
       ...place,

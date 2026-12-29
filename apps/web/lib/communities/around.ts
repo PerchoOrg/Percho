@@ -945,7 +945,7 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
   const sb = createUncachedServiceClient();
   const { data: city, error } = await sb
     .from('cities')
-    .select('id, slug, name, county, lat, lng, website, profile, boundary')
+    .select('id, slug, name, state, county, lat, lng, website, profile, boundary')
     .eq(isUuid(idOrSlug) ? 'id' : 'slug', idOrSlug)
     .eq('status', 'active')
     .maybeSingle();
@@ -987,6 +987,7 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     named: namedIn(named),
     pageLinks: cityLinks({
       name: city.name,
+      state: city.state,
       county: city.county,
       lat: city.lat,
       lng: city.lng,

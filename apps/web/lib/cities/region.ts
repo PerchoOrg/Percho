@@ -49,6 +49,11 @@ const ANCHOR_POINTS: Record<string, LatLng> = {
   alpharetta: { lat: 34.0754, lng: -84.2941 },
   'alpharetta (avalon)': { lat: 34.0705, lng: -84.2747 },
   'peachtree corners': { lat: 33.9699, lng: -84.2215 },
+  // Washington's, as the `profile` step measures to them (`ANCHORS`).
+  'downtown seattle': { lat: 47.6062, lng: -122.3321 },
+  'sea-tac airport': { lat: 47.4435, lng: -122.3016 },
+  'downtown bellevue': { lat: 47.6154, lng: -122.1966 },
+  redmond: { lat: 47.6423, lng: -122.1391 },
 };
 
 /** "Downtown Atlanta · 33 mi" with its minutes → a point on the map. PURE. */
