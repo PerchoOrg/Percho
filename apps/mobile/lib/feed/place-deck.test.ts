@@ -366,25 +366,19 @@ describe("a list's places as a deck (phase742)", () => {
 
 	it("keeps a list under a page opened over it (phase1469)", () => {
 		const saved = primeList([card("a"), card("b")], 0, "saved");
-		const alike = primeList([card("x")], 0, "alike");
+		const alike = primeList([card("x")], 0, "feed");
 		expect(alike).not.toBe(saved);
 		expect(placeList(saved).cards.map((c) => c.id)).toEqual(["a", "b"]);
 		expect(placeList(alike).cards.map((c) => c.id)).toEqual(["x"]);
 	});
 
-	it("is a focus the page takes, headed by its count and where it is from", () => {
-		const header = (id: string) => {
-			const focus = parsePlaceFocus({ kind: "list", id, name: "16 places" });
-			expect(focus).toEqual({ kind: "list", id, name: "16 places" });
-			return focus && placeHeader(focus, EMPTY);
-		};
-		expect(header(primeList([card("a")], 0, "search"))).toEqual({
-			title: "16 places",
-			subtitle: "From your search",
-		});
-		expect(header(primeList([card("a")], 0, "saved"))).toEqual({
-			title: "16 places",
-			subtitle: "Saved",
+	it("is a focus the page takes, with no title of its own (phase1471)", () => {
+		const id = primeList([card("a")], 0, "search");
+		const focus = parsePlaceFocus({ kind: "list", id });
+		expect(focus).toEqual({ kind: "list", id, name: "" });
+		expect(focus && placeHeader(focus, EMPTY)).toEqual({
+			title: "",
+			subtitle: "",
 		});
 	});
 

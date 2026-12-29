@@ -535,6 +535,13 @@ describe("deckNamed — a card in a place's own deck opens on its own name", () 
 		});
 	});
 
+	it("names a city as the feed does (phase1471)", () => {
+		const card = area();
+		const drawn = model({ card });
+		expect(drawn.named).not.toBeNull();
+		expect(deckNamed(card, drawn)).toEqual(drawn.named);
+	});
+
 	it("names nothing else — a home carries its facts on its card", () => {
 		expect(deckNamed(undefined, model())).toBeNull();
 		expect(deckNamed(listing(), model({ card: listing() }))).toBeNull();
@@ -602,9 +609,9 @@ describe("blockNamesCard (phase990)", () => {
 		expect(blockNamesCard(RIVER_GREEN, true)).toBe(true);
 	});
 
-	it("names a city on the feed but not in a place's deck", () => {
+	it("names a city on the feed and in a list's deck", () => {
 		expect(blockNamesCard(area(), false)).toBe(true);
-		expect(blockNamesCard(area(), true)).toBe(false);
+		expect(blockNamesCard(area(), true)).toBe(true);
 	});
 
 	it("never names a home or a question for a film", () => {

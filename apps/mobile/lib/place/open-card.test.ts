@@ -31,10 +31,9 @@ const opened = () => {
 	const list = placeList(to.params.id);
 	return {
 		path: to.pathname,
-		name: to.params.name,
 		cards: list.cards.map((c) => c.id),
 		start: list.start,
-		from: list.from,
+		tab: list.tab,
 	};
 };
 
@@ -50,10 +49,9 @@ describe("openPlace", () => {
 		expect(ask).not.toHaveBeenCalled();
 		expect(opened()).toEqual({
 			path: "/place",
-			name: "2 places",
 			cards: ["a", "b"],
 			start: 1,
-			from: "saved",
+			tab: "saved",
 		});
 	});
 
@@ -75,7 +73,7 @@ describe("openPlace", () => {
 	});
 
 	it("opens a home's page, and asks nothing", async () => {
-		await openPlace([], "/listing/9", "recent");
+		await openPlace([], "/listing/9", "you");
 		expect(ask).not.toHaveBeenCalled();
 		expect(push).toHaveBeenCalledWith("/listing/9");
 	});

@@ -146,7 +146,7 @@ export default function CompareCitiesScreen() {
 								openPlace(
 									places.map((p) => `/city/${p.id}`),
 									`/city/${slug}`,
-									"compare",
+									"saved",
 								)
 							}
 						/>

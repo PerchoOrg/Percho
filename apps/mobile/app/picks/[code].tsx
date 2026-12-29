@@ -30,8 +30,9 @@ import {
  * letter, then each place — its tour playing in place, the agent's line, its
  * three figures, the homes in budget (a community's), and a heart / a pass / a
  * note that reach the agent as the page's do. "Explore this neighborhood"
- * (or city) opens the place's own page in the app, with its highlights, map
- * and tools. The list is marked opened when the screen loads.
+ * (or city) opens the place's card in the app (phase1471), and from it the
+ * place's own page, with its highlights, map and tools. The list is marked
+ * opened when the screen loads.
  *
  * Signed in, an answer here is also the app's own (phase921; owner: 「如果用户
  * 已经注册了 在picks里的喜欢与否应该直接反映在app里」): a heart likes and saves
@@ -94,6 +95,7 @@ import {
 import { sentTo } from "../../lib/agent/sent-to";
 import { shareOut } from "../../lib/agent/share-out";
 import type { RecentPlace } from "../../lib/feed/recent";
+import { openPlace } from "../../lib/place/open-card";
 import { askForPush } from "../../lib/push/device";
 import { SHARE_HOST } from "../../lib/share/share-link";
 import { trackUsage } from "../../lib/usage/track";
@@ -888,18 +890,16 @@ function PlaceCard({
 					<NativeText style={styles.savedNote}>“{saved}”</NativeText>
 				) : null}
 
-				{/* Its own page in the app: the film's places, the map, the tools — the
-				    web card's Highlights / Map / Tools, at the foot as there. */}
+				{/* Its card in the app, and behind that its own page: the film's
+				    places, the map, the tools — the web card's Highlights / Map /
+				    Tools, at the foot as there. */}
 				<Pressable
 					style={styles.explore}
 					onPress={() =>
-						router.push(
-							city
-								? { pathname: "/city/[slug]", params: { slug: place.slug } }
-								: {
-										pathname: "/community/[slug]",
-										params: { slug: place.slug },
-									},
+						void openPlace(
+							[],
+							`/${city ? "city" : "community"}/${place.slug}`,
+							"messages",
 						)
 					}
 					accessibilityRole="button"

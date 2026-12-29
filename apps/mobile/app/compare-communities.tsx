@@ -231,7 +231,7 @@ export default function CompareCommunitiesScreen() {
 								void openPlace(
 									communities.map((x) => `/community/${x.slug}`),
 									`/community/${c.slug}`,
-									"compare",
+									"saved",
 								);
 							}}
 						/>

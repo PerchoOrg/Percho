@@ -25,7 +25,6 @@
  * of one.
  */
 import type { AreaDetailDTO } from "@percho/shared/area";
-import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import {
@@ -36,6 +35,7 @@ import {
 	areaTiles,
 	figureSources,
 } from "../../lib/area/page";
+import { openPlace } from "../../lib/place/open-card";
 import { colors } from "../../theme/tokens";
 import { BottomSheet } from "../BottomSheet";
 import { Text } from "../Text";
@@ -166,7 +166,7 @@ export function AreaBody({
 						tile={opened}
 						onCity={(slug) => {
 							setSheet(null);
-							router.push(`/city/${slug}`);
+							void openPlace([], `/city/${slug}`, "feed");
 						}}
 					/>
 				)}

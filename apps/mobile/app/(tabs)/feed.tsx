@@ -134,7 +134,6 @@ import {
 } from "../../lib/feed/place-block";
 import {
 	type DeckFocus,
-	LIST_WORDS,
 	type PlaceFocus,
 	type SwipeHistory,
 	narrowPool,
@@ -196,6 +195,7 @@ import {
 } from "../../lib/listings-in-app";
 import { prefetchJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
+import { openPlace as openPlaceCard } from "../../lib/place/open-card";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
@@ -470,6 +470,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const buried = useBuried(inPlace);
 	/** The bar a place's page draws under itself: a buyer's, or an agent's. */
 	const barTabs = useBarTabs();
+	/** The tab a list is on; an agent's bar has people on its Agent tab. */
+	const listTab = (id: string) => {
+		const { tab } = placeList(id);
+		return barTabs.tabs.some((t) => t.key === tab) ? tab : "agent";
+	};
 
 	const stage = useFunnelStore((s) => s.stage);
 	const stageHydrated = useFunnelStore((s) => s.hydrated);
@@ -2500,7 +2505,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							<ExhaustedCard
 								headline={
 									focus.kind === "list"
-										? LIST_WORDS[placeList(focus.id).from].end
+										? placeList(focus.id).tab === "search"
+											? "That’s the end of what you found"
+											: "That’s all of them for now"
 										: `That’s all of ${focus.name || "this place"} for now`
 								}
 								onBack={backOrFeed}
@@ -2591,11 +2598,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					tabs={barTabs.tabs}
 					badges={barTabs.badges}
 					// A list's deck is still the tab the list is on.
-					activeKey={
-						focus?.kind === "list"
-							? LIST_WORDS[placeList(focus.id).from].tab
-							: "feed"
-					}
+					activeKey={focus?.kind === "list" ? listTab(focus.id) : "feed"}
 					onSelect={leaveToTab}
 				/>
 			)}
@@ -2627,7 +2630,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								onPress={() => {
 									setMore(null);
 									emitGesture("explore_tap", more.card);
-									router.push(`/community/${more.card.communityId}`);
+									void openPlaceCard(
+										[],
+										`/community/${more.card.communityId}`,
+										"feed",
+									);
 								}}
 							/>
 						)}

@@ -11,8 +11,6 @@ export const SEARCH: Readonly<Record<string, Said>> = {
   Reset: ['重置', '초기화', 'Restablecer', 'Đặt lại'],
   Change: ['更改', '변경', 'Cambiar', 'Đổi'],
   '{n1} of {n2} places match': ['{n2} 个地方里有 {n1} 个符合', '{n2}곳 중 {n1}곳이 조건에 맞아요', '{n1} de {n2} lugares coinciden', '{n1} trong {n2} nơi phù hợp'],
-  '{n} places': ['{n} 个地方', '{n}곳', '{n} lugares', '{n} nơi'],
-  '1 place': ['1 个地方', '1곳', '1 lugar', '1 nơi'],
   'Show {n} places': ['看 {n} 个地方', '{n}곳 보기', 'Ver {n} lugares', 'Xem {n} nơi'],
   'Show 1 place': ['看 1 个地方', '1곳 보기', 'Ver 1 lugar', 'Xem 1 nơi'],
   'Nothing matches all of it': ['没有完全符合的', '모든 조건에 맞는 곳이 없어요', 'Nada cumple todo', 'Không có nơi nào khớp hết'],

@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 19:16 UTC — phase1471: the first look at a place is always its card; a card from a list is the feed's own, with a back button
+
+**Objective**: the owner on phase1469's list of what still opened Explore: 「原则是 如果没看过这个地方 第一眼永远应该是feed」; and on the picture of Search → Bothell: 「点击后应该和真实的feed和卡上面的数字文字卡一摸一样 除了左上角的返回键」.
+
+**The card** (`lib/feed/place-block.ts`): a city or a metro area in a list's deck is named over its card as on the feed — "City", its name, its county and state, its figures — with the back button before the tag, and its film shows subtitles where it wrote "CITY / Bothell". A community's was so already. The "1 place · From your search" title is gone; past the last card there is only the way back.
+
+**The ways in** (`apps/mobile`): every screen that names a place now calls `openPlace` (`lib/place/open-card.ts`). New to it: a Community Picks page's "Explore this neighborhood", a place in a message, an address looked up (its filmed places as one deck), an agent's new-homes list, "Living in …" and "About …" on a home, a community on the Around map (that place's neighbours as one deck), a city in a metro area's sheet. The page is pushed only from the card: its Explore button and its figures. What the bar lights is now said by the screen (`ListTab`), not by a table of five lists.
+
+**Decisions**: always the card, not "the card unless seen": the same button would otherwise go to two places, and the page is one tap from the card. A place with no film has no card and still opens its page.
+
+**Seen** in the simulator, production data: the feed's Bothell card and Search's side by side; the end of a list and back; an address (Old Town Suwanee between the two others); Around Suwanee → Town Center Park → Old Town → back to the open sheet; a home → its community → back. **Not seen**: a Picks page (opening one marks it opened for its agent), a message and an agent's list (they need an account), a metro area's cities (none is on show). They call the same function.
+
+**Checks**: typecheck, lint, unreachable, mobile 1659, web 3445.
+
+**Next**: on his 「ota」, phase1469 and this one together, narrow, on 44 `ota/b7a8de1a-5774-42de-b3e5-d2b7617df111` and 36 `ota/05d30356-176e-4a96-ab75-023349951249`.
+
 ## 2026-12-29 19:01 UTC — phase1466.1: OTA — fuller subtitle lines; 1.3.0 (44) and 1.2.0 (36) only
 
 **Owner**: 「ota」; then, with 44 on its way: 「只做最新两个版本就行了」.
