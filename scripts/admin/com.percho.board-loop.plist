@@ -8,6 +8,9 @@
   <array>
     <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
     <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/board-loop.ts</string>
+    <!-- Every target to that rank among all (owner 2026-12-29: 「一口气跑完前500」). -->
+    <string>--through-rank</string>
+    <string>500</string>
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>
