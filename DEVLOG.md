@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 00:40 UTC — phase1427: the two area films cut with one card a line; the owner: too many figures, the card top-heavy — demo of fewer figures and three card drawings (`/demos/area-figures-v1`)
+
+**Done first**: the reference checkout pulled to main and the nine render workers restarted by `render-drain` (phase1418's wider label and phase1424's list card). The two films' plans were given one card a line by `oneCardALine` — cards only, a check that nothing else of a shot changed, each plan saved before (`~/.config/percho/session-notes/area-card-2026-12-28/held/`) — and cut again off air: Greater Atlanta `19992756` (29 cards → 10), Greater Seattle `512787ab` (31 → 11). Frames of Atlanta's cut looked at: the list arrives once, stays, a row a picture.
+
+**The owner, of the cuts**: 「太多数字了 像是罗列facts的感觉 … 尤其是按照片区一个一个出数字 不好」 and 「数字卡片再设计一下 感觉title小 数字大 头重脚轻？ 整体要再小一点？」. The list card thinned the cards, not the figures: the SCRIPT's own rules ask for them — a home's price at three levels each with its cities, property tax county by county, a figure a district.
+
+**Tried, nothing written** (Codex, both areas, the prompt edited in the working tree only — kept as `design/fewer-figures-prompt.patch`): ten figures a film at most, a line says one figure or the two ends of a range (one card), never a run of places each with its number, at least four lines with none. Atlanta 26 figures → 11, Seattle 28 → 9, both still 14 lines and ~190 words. Known: the trial's Atlanta property tax ($2,700–$4,000) is not the film's ($3,300–$4,500) — to be traced before any retelling.
+
+**The card three ways** (`design/make.py`): A two thirds the size, B what it is first and the figure under it, C the figure and its words on one row.
+
+**Next steps**: his word on the lines' direction and on A/B/C. Then `area.script` v5 and the worker's card; the two films told again over the same photographs (`retell`'s layer: lines and voice, no new board), quoted before it is run. If a line never holds three figures the list card of phase1424 has little left to do — say so then.
+
 ## 2026-12-29 00:27 UTC — phase1426: a view over an in-town neighborhood with the skyline behind it is the neighborhood's own (`tag.elsewhere`); the first new communities are boards on /review
 
 **Objective**: mend what the session of phase1425 found of phase1419: of 35 photographs `tag.elsewhere` sent away in six communities, ten were the community's own, eight of them aerials with Atlanta's towers behind. By the count of phase1419, 356 of the 1,300 waiting are in town.
