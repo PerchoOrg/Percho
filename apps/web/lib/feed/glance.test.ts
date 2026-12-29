@@ -280,6 +280,17 @@ describe('cityGlance', () => {
     });
   });
 
+  it("keeps the plus of a home value in the Census's open top bracket", () => {
+    const row = compareRow('Median home value', 2_000_001);
+    const island = cityProfile({
+      compare: {
+        ...cityProfile().compare,
+        rows: [{ ...row, city: { ...row.city, display: '$2,000,000+' } }],
+      },
+    });
+    expect(cityGlance({ ...place, profile: island })?.cells[0]?.value).toBe('$2M+');
+  });
+
   it('prints the highest of several high schools, as its page does', () => {
     const suwanee = cityProfile({
       education: {

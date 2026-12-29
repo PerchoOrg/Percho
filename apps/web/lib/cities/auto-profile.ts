@@ -14,6 +14,20 @@ import type { CityCensus } from './census';
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 const pct = (n: number) => `${n.toFixed(1)}%`;
 
+/**
+ * The Census Bureau's own way of writing "or more": where a median falls in
+ * its open top bracket the table holds one dollar over the bracket's floor.
+ * Mercer Island's median home value came as 2,000,001 (phase1464.5).
+ */
+const TOP_CODES: ReadonlySet<number> = new Set([
+  250_001, // B19013, a household's income
+  2_000_001, // B25077, a home's value
+  3_501, // B25064, a month's rent
+]);
+
+/** A median as it is printed: "$649,000", "$2,000,000+". */
+export const medianUsd = (n: number): string => (TOP_CODES.has(n) ? `${usd(n - 1)}+` : usd(n));
+
 /** "1.7× the state", "about the state's", "0.8× the state". */
 export function takeaway(city: number, state: number): string {
   const ratio = city / state;
@@ -32,7 +46,7 @@ export function censusBlocks(c: CityCensus) {
       value: `${Math.round(c.city.ownerPct)}%`,
       note: 'the rest rented',
     },
-    { label: 'Median rent', value: usd(c.city.medianRent), note: `a month · ${c.acs}` },
+    { label: 'Median rent', value: medianUsd(c.city.medianRent), note: `a month · ${c.acs}` },
     {
       label: 'Average trip to work',
       value: `${Math.round(c.city.commuteMin)} min`,
@@ -53,9 +67,9 @@ export function censusBlocks(c: CityCensus) {
   const compare = {
     against: c.stateName,
     rows: [
-      row('Median household income', c.city.medianIncome, c.state.medianIncome, usd),
+      row('Median household income', c.city.medianIncome, c.state.medianIncome, medianUsd),
       row("Adults with a bachelor's or higher", c.city.bachelorsPct, c.state.bachelorsPct, pct),
-      row('Median home value', c.city.medianHomeValue, c.state.medianHomeValue, usd),
+      row('Median home value', c.city.medianHomeValue, c.state.medianHomeValue, medianUsd),
     ],
     source,
   };
