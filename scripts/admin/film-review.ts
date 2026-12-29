@@ -27,7 +27,7 @@
  *       the same for communities (phase1029): the shots of each one's newest
  *       plan, after `pnpm tour:batch <slug…> --board`. Both also put the
  *       film on the /review queue (phase1032).
- *   pnpm film:review live <slug…> [--city]
+ *   pnpm film:review live <slug…> [--city | --area]
  *       puts each place's newest off-air cut on show (dates it now) and checks
  *       it is the one served. Only on the owner's word, film by film
  *       (2026-12-09: 「对每次渲染完先让我review」). A city's page after the
@@ -787,8 +787,9 @@ async function playable(slug: string, uid: string | null) {
 }
 
 async function live(slugs: string[]) {
-  // An area is on no card and has no page yet (phase1262): nothing to put on show.
-  if (scope.kind === 'area') throw new Error("an area's film is not put on show yet");
+  // An area's too since phase1461: its film is checked and put on show —
+  // `putOnShow` refuses one whose card's figures are not stored — and the
+  // steps below that look at a city's page are a city's alone.
   let incomplete = false;
   for (const slug of slugs) {
     const { live: onShow, pending } = await filmsOf(slug);
@@ -878,7 +879,7 @@ async function main() {
       ? boardPage(rest[0] as string, rest.slice(1))
       : communityBoardPage(rest[0] as string, rest.slice(1));
   console.error(
-    'Usage: pnpm film:review page <name> <slug…> [--city | --area]\n       pnpm film:review live <slug…> [--city]',
+    'Usage: pnpm film:review page <name> <slug…> [--city | --area]\n       pnpm film:review live <slug…> [--city | --area]',
   );
   process.exit(1);
 }

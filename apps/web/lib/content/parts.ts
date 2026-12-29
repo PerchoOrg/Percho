@@ -384,8 +384,10 @@ export const PARTS: readonly Part[] = [
     at: {
       community: { steps: [], start: 'pass' },
       city: { steps: [], start: 'pass' },
-      // An area's film is cut off air and stays off: its card and page are to come.
-      area: null,
+      // An area's film is cut off air; it is put on show by hand (phase1461:
+      // `pnpm area:figures <slug>`, then `pnpm film:review live <slug> --area`)
+      // — the render does not ask for it (`mac-report.ts`).
+      area: { steps: [], start: 'hand' },
     },
   },
 ];

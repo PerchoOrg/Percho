@@ -105,7 +105,7 @@ const censusOf = (e: MetroAreaEntry): CensusFields => ({
   population_rank: e.rank,
 });
 
-/** A new area's row: on no card and no page, as every area is today. */
+/** A new area's row: on no card and no page until its film is put on show (phase1461). */
 export const metroAreaRow = (e: MetroAreaEntry) => ({
   slug: metroAreaSlug(e),
   name: metroAreaName(e),

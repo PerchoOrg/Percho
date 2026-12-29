@@ -1,0 +1,318 @@
+/**
+ * A metro area for the apps (phase1461): its card in the feed and its page.
+ *
+ * Two readers, as a city has (`detail.ts`). The mobile feed asks
+ * `fetchAreaUnits` for the areas on show, each a geo unit of level "area" sent
+ * in the pool's `areas` field. The area's page asks `fetchAreaDetail` for the
+ * film, the card's four figures with who says each, the area's Facts in their
+ * eight groups and its parts as research divides it.
+ *
+ * An area is on show when its row is `active` (`putOnShow` makes it so with
+ * its first film), it has a ready cut — the newest, as a city's — and its
+ * card's figures are stored (`area-figures.ts`). Without the figures there is
+ * no card: they are what the card says.
+ *
+ * Service role for the cuts, the runs and the facts: none of the three tables
+ * has a policy. What leaves this module is a stream uid turned into a URL, the
+ * photographers' public names, the facts in plain words that the page prints
+ * and the parts' names. The `metro_areas` row is public while active and is
+ * read as anon.
+ */
+import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
+import { filmSubtitles } from '@/lib/feed/film-subtitles';
+import type { GeoUnitDTO } from '@/lib/feed/geo-units';
+import { photoCredits } from '@/lib/feed/photo-credits';
+import { fillSegmentPoints } from '@/lib/feed/segment-points';
+import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
+import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
+import {
+  type TypedClient,
+  createUncachedAnonClient,
+  createUncachedServiceClient,
+} from '@/lib/supabase/server';
+import {
+  AREA_FACT_GROUPS,
+  type AreaDetailDTO,
+  type AreaFactGroup,
+  type AreaPart,
+} from '@percho/shared/area';
+import type { FilmSubtitle } from '@percho/shared/subtitles';
+import { type AreaCardFigures, areaFigureCells, readAreaCard } from './area-figures';
+import { type AreaPart as ResearchedPart, parseAreaResearch } from './area-research';
+
+/** The feed's id for an area: what a save of its card is keyed on. */
+export const areaUnitId = (slug: string) => `area:${slug}`;
+
+interface CutRow {
+  metro_area_id: string;
+  run_id: string;
+  cf_stream_uid: string | null;
+  /** The same film without its end card; null on a cut that has no such copy. */
+  body_stream_uid: string | null;
+  ordered_clips: unknown;
+  /** `narration.cues`, the subtitles of what was said, read alone. */
+  cues: unknown;
+}
+const CUT_COLUMNS =
+  'metro_area_id, run_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues';
+
+interface AreaFilm {
+  videoUrl: string;
+  posterUrl: string;
+  segments: TourSegment[];
+  subtitles: FilmSubtitle[];
+  frameCredits: FilmSubtitle[];
+}
+
+/**
+ * A cut as the card and the page play it: the body where there is one, and
+ * the place labels, subtitles and credits measured on that cut — as a city's
+ * card does (`fetchCityFilms`). Null for a cut with no video. PURE.
+ */
+export function areaFilm(cut: CutRow): AreaFilm | null {
+  if (!cut.cf_stream_uid) return null;
+  const body = cut.body_stream_uid !== null;
+  return {
+    videoUrl: streamManifestUrl(cut.body_stream_uid ?? cut.cf_stream_uid),
+    posterUrl: streamPosterUrl(cut.cf_stream_uid),
+    // `lat` / `lng` are filled by the caller, once for every film.
+    segments: tourSegments(cut.ordered_clips, undefined, body).map(
+      ({ name, endFraction, poiId }) => ({ name, endFraction, ...(poiId ? { poiId } : {}) }),
+    ),
+    subtitles: filmSubtitles(cut.cues, cut.ordered_clips, body),
+    frameCredits: photoCredits(cut.ordered_clips, body),
+  };
+}
+
+/**
+ * An area as a unit of the feed. It has `areaSlug` and never `citySlug`, and
+ * its line is its name alone: an area is in no county, and is often in more
+ * than one state. No communities are counted for it — the card's figures are
+ * the area's own. Null without a centre: a unit has one. PURE.
+ */
+export function areaUnit(
+  area: { slug: string; name: string; state: string; lat: number | null; lng: number | null },
+  film: AreaFilm,
+  card: AreaCardFigures,
+): GeoUnitDTO | null {
+  if (area.lat === null || area.lng === null) return null;
+  return {
+    id: areaUnitId(area.slug),
+    level: 'area',
+    name: area.name,
+    state: area.state,
+    centroid: { lat: area.lat, lng: area.lng },
+    heroUrl: film.posterUrl,
+    videoUrl: film.videoUrl,
+    areaSlug: area.slug,
+    ...(film.segments.length > 0 ? { tourSegments: film.segments } : {}),
+    ...(film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
+    ...(film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
+    glance: {
+      place: { lead: area.name, rest: '' },
+      cells: areaFigureCells(card).map(({ source: _source, ...cell }) => cell),
+    },
+    communityCount: 0,
+    sampleCommunityNames: [],
+    stats: {},
+  };
+}
+
+/**
+ * Whether areas not yet on show are served too: only on a developer's own
+ * machine (`AREAS_OFF_SHOW=1` and never in production), so that a card and a
+ * page can be looked at in a simulator before the owner puts an area on show.
+ */
+export const areasOffShow = () =>
+  process.env.NODE_ENV !== 'production' && process.env.AREAS_OFF_SHOW === '1';
+
+/** The areas on show, as units of the feed. Never throws: an area's card is an addition to the feed. */
+export async function fetchAreaUnits(
+  /** Route handlers pass an uncached client, so a new film or figure reaches the phone. */
+  supabase: TypedClient,
+): Promise<GeoUnitDTO[]> {
+  const shown = areasOffShow() ? ['active', 'inactive'] : ['active'];
+  const [areas, cuts] = await Promise.all([
+    supabase
+      .from('metro_areas')
+      .select('id, slug, name, state, lat, lng, page_data')
+      .in('status', shown)
+      .order('name'),
+    supabase
+      .from('metro_area_tour_assemblies')
+      .select(`${CUT_COLUMNS}, metro_areas!inner(status)`)
+      .eq('status', 'ready')
+      .in('metro_areas.status', shown)
+      .not('cf_stream_uid', 'is', null)
+      .order('created_at', { ascending: false })
+      .order('updated_at', { ascending: false }),
+  ]);
+  if (areas.error || cuts.error) {
+    console.warn('[area] units unavailable', areas.error ?? cuts.error);
+    return [];
+  }
+  // The newest by its date; of cuts with one date, the one made last.
+  const newest = new Map<string, CutRow>();
+  for (const row of (cuts.data ?? []) as unknown as CutRow[]) {
+    if (!newest.has(row.metro_area_id)) newest.set(row.metro_area_id, row);
+  }
+  const films: AreaFilm[] = [];
+  const units = (areas.data ?? []).flatMap((area) => {
+    const cut = newest.get(area.id);
+    const film = cut ? areaFilm(cut) : null;
+    const card = readAreaCard(area.page_data);
+    const unit = film && card ? areaUnit(area, film, card) : null;
+    if (!film || !unit) return [];
+    films.push(film);
+    return [unit];
+  });
+  // The units hold the films' own segment objects, so filling these fills them.
+  await fillSegmentPoints(
+    supabase,
+    films.flatMap((f) => f.segments),
+  );
+  return units;
+}
+
+/**
+ * What the area's page prints of its newest answer, in the page's groups and
+ * only the groups that have a fact: the facts in plain words that are in a
+ * group, not left off the page and not marked by a reviewer — the rule the
+ * film's writer is given them by (`areaPageFacts`). A fact's side is the one
+ * its plain words were given, where they were given one. PURE.
+ */
+export function areaFactGroups(rows: readonly AnyFactRow[]): AreaFactGroup[] {
+  const shown = newestAnswer(rows)
+    .filter((r) => r.topic && r.left_out === null && !r.dropped_at && r.plain_line && r.plain_why)
+    .sort((a, b) => a.place - b.place);
+  return AREA_FACT_GROUPS.flatMap(({ topic }) => {
+    const of = (side: 'good' | 'watch') =>
+      shown
+        .filter((r) => r.topic === topic && (r.plain_side ?? r.side) === side)
+        .map((r) => ({
+          line: r.plain_line as string,
+          why: r.plain_why as string,
+          source: r.source,
+        }));
+    const good = of('good');
+    const watch = of('watch');
+    return good.length + watch.length > 0 ? [{ topic, good, watch }] : [];
+  });
+}
+
+/**
+ * The area's parts as its page prints them. A city is given a `slug` only
+ * where Percho has a page for it: an active city of that name in one of the
+ * area's states — the area's own state first, where two states have one. PURE.
+ */
+export function areaParts(
+  parts: readonly ResearchedPart[],
+  area: { state: string; states: readonly string[] },
+  cities: ReadonlyArray<{ slug: string; name: string; state: string }>,
+): AreaPart[] {
+  const key = (name: string) => name.trim().toLowerCase();
+  const states = [area.state, ...area.states.filter((s) => s !== area.state)];
+  const slugOf = (name: string): string | undefined =>
+    states
+      .map((state) => cities.find((c) => c.state === state && key(c.name) === key(name))?.slug)
+      .find((slug) => slug !== undefined);
+  return parts.map((p) => ({
+    name: p.name,
+    knownFor: p.known_for,
+    cities: p.cities.map((name) => {
+      const slug = slugOf(name);
+      return { name, ...(slug ? { slug } : {}) };
+    }),
+  }));
+}
+
+/** The parts in the research of the run a cut was made from; none when it cannot be read. */
+async function researchedParts(service: TypedClient, runId: string): Promise<ResearchedPart[]> {
+  const { data, error } = await service
+    .from('metro_area_tour_runs')
+    .select('area:step_results->agent_research->agents->gemini_a->parsed->area')
+    .eq('id', runId)
+    .maybeSingle();
+  if (error) throw new Error(`research read failed: ${error.message}`);
+  return parseAreaResearch((data as { area?: unknown } | null)?.area).parts;
+}
+
+/**
+ * The area's page, or null when there is no such area on show.
+ *
+ * Every read is uncached, as the city page's are: a figure fetched again, a
+ * fact a reviewer marked or a new cut is on the page with the next read.
+ */
+export async function fetchAreaDetail(
+  slug: string,
+  /** An area whose first film is not on show yet too, for checking it before it is. */
+  opts: { offShow?: boolean } = {},
+): Promise<AreaDetailDTO | null> {
+  const anon = createUncachedAnonClient();
+  const service = createUncachedServiceClient();
+  const { data: area, error } = await (opts.offShow ? service : anon)
+    .from('metro_areas')
+    .select('id, slug, name, state, states, page_data')
+    .eq('slug', slug)
+    .in('status', opts.offShow ? ['active', 'inactive'] : ['active'])
+    .maybeSingle();
+  if (error) throw new Error(`area read failed: ${error.message}`);
+  if (!area) return null;
+
+  let film: AreaFilm | null = null;
+  let parts: AreaPart[] = [];
+  try {
+    const { data: cut } = await service
+      .from('metro_area_tour_assemblies')
+      .select(CUT_COLUMNS)
+      .eq('metro_area_id', area.id)
+      .eq('status', 'ready')
+      .not('cf_stream_uid', 'is', null)
+      .order('created_at', { ascending: false })
+      // Off-air cuts all carry one date (`OFF_AIR_AT`): of those, the one made last.
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const row = cut as unknown as CutRow | null;
+    film = row ? areaFilm(row) : null;
+    if (row) {
+      // The parts the film itself was written from, so the page and the film name the same ones.
+      const researched = await researchedParts(service, row.run_id);
+      const names = [...new Set(researched.flatMap((p) => p.cities))];
+      const { data: cities } =
+        names.length > 0
+          ? await anon
+              .from('cities')
+              .select('slug, name, state')
+              .eq('status', 'active')
+              .in('state', area.states.length > 0 ? area.states : [area.state])
+              .in('name', names)
+          : { data: [] };
+      parts = areaParts(researched, area, cities ?? []);
+    }
+  } catch (err) {
+    // The page is worth showing without its film or its parts.
+    console.warn('[area] film unavailable', err);
+  }
+
+  const card = readAreaCard(area.page_data);
+  const facts = await readFactsOf(service, 'area', area.id)
+    .then(areaFactGroups)
+    .catch((err) => {
+      console.warn('[area] facts unavailable', err);
+      return [] as AreaFactGroup[];
+    });
+  return {
+    slug: area.slug,
+    name: area.name,
+    state: area.state,
+    geoUnitId: areaUnitId(area.slug),
+    ...(film ? { videoUrl: film.videoUrl, posterUrl: film.posterUrl } : {}),
+    tourSegments: (film?.segments ?? []).map(({ name, endFraction }) => ({ name, endFraction })),
+    ...(film && film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
+    ...(film && film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
+    figures: card ? areaFigureCells(card) : [],
+    facts,
+    parts,
+  };
+}

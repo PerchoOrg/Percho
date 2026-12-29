@@ -17,7 +17,10 @@ export function refreshDeckMedia(
 ): readonly FeedCardV3[] {
 	const communities = new Map(pool.communities.map((c) => [c.id, c]));
 	const listings = new Map(pool.listings.map((l) => [l.id, l]));
-	const units = new Map(pool.geoUnits.map((u) => [u.id, u]));
+	// A city's card and a metro area's are both a unit's.
+	const units = new Map(
+		[...pool.geoUnits, ...(pool.areas ?? [])].map((u) => [u.id, u]),
+	);
 	const changed = (
 		a: { videoUrl?: string | undefined; heroUrl?: string | undefined },
 		b: { videoUrl?: string | undefined; heroUrl?: string | undefined },

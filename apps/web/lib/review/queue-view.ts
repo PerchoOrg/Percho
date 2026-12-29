@@ -16,8 +16,8 @@ export type QueueKey = (typeof QUEUE_KEYS)[number];
 /**
  * What a film is of: a metro area, a city, a community — its board's kind
  * (phase1303: an area has its own tables and its boards their own kind). An
- * area's film is cut for a look and on no card: the app has no place for it
- * yet (phase1262).
+ * area's film is cut off air and put on show by hand, once its card's figures
+ * are stored (phase1461; it was on no card before).
  */
 export const LEVELS = ['area', 'city', 'community'] as const;
 export type Level = (typeof LEVELS)[number];

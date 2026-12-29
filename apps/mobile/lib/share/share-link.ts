@@ -16,6 +16,7 @@
  */
 import type { FeedCardV3 } from "../feed/card-types";
 import type { FeedPool } from "../feed/generate-feed";
+import { metroAreaCard } from "../feed/metro-area";
 
 export const SHARE_HOST = "https://www.percho.co";
 
@@ -37,7 +38,8 @@ export type ShareTarget =
 
 /**
  * What a deck card shares, or null when it has no page to open: a trade-off
- * card, or a city unit with no city page behind it.
+ * card, or a city unit with no city page behind it. A metro area's card too
+ * (phase1461): the site has no film page for one, so its corner has no share.
  */
 export function shareTargetForCard(card: FeedCardV3): ShareTarget | null {
 	if (card.kind === "community") {
@@ -89,8 +91,11 @@ export function shareContent(
 	return { url: shareUrl(target, agentSlug) };
 }
 
-/** A shared card as the feed's `shared` param carries it: `community:<slug>`. */
-export type SharedRef = { kind: "community" | "city"; slug: string };
+/**
+ * A shared card as the feed's `shared` param carries it: `community:<slug>`.
+ * `area:<slug>` is a metro area (phase1461).
+ */
+export type SharedRef = { kind: "community" | "city" | "area"; slug: string };
 
 /**
  * A universal link → where the app opens it, or null to let the router take
@@ -132,7 +137,7 @@ export function appPathForSharedPath(path: string): string | null {
 /** The feed's `shared` param back into a ref, or null for anything else. */
 export function parseSharedParam(value: unknown): SharedRef | null {
 	if (typeof value !== "string") return null;
-	const m = /^(community|city):(.+)$/.exec(value);
+	const m = /^(community|city|area):(.+)$/.exec(value);
 	if (!m?.[1] || !m[2]) return null;
 	return { kind: m[1] as SharedRef["kind"], slug: decodeURIComponent(m[2]) };
 }
@@ -157,11 +162,15 @@ export function unconsumedShare(
  * not loaded it.
  */
 export function sharedCardInPool(
-	pool: Pick<FeedPool, "communities" | "geoUnits">,
+	pool: Pick<FeedPool, "communities" | "geoUnits" | "areas">,
 	ref: SharedRef,
 ): FeedCardV3 | null {
 	if (ref.kind === "community") {
 		return pool.communities.find((c) => c.slug === ref.slug) ?? null;
+	}
+	if (ref.kind === "area") {
+		const area = pool.areas?.find((u) => u.areaSlug === ref.slug);
+		return area ? metroAreaCard(area) : null;
 	}
 	const unit = pool.geoUnits.find((u) => u.citySlug === ref.slug);
 	return unit ? { kind: "area", id: `area-${unit.id}`, unit } : null;

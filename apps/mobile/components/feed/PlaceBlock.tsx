@@ -360,7 +360,13 @@ export function PlaceBlock({
 					<NamedLine
 						name={named.name}
 						where={named.where}
-						kind={model.kind === "city-tour" ? "City" : "Community"}
+						kind={
+							model.metro
+								? "Metro area"
+								: model.kind === "city-tour"
+									? "City"
+									: "Community"
+						}
 						styles={styles}
 						k={k}
 						{...(onOpenMap
@@ -790,7 +796,7 @@ function NamedLine({
 }: {
 	name: string;
 	where: string;
-	kind: "Community" | "City";
+	kind: "Community" | "City" | "Metro area";
 	styles: BlockStyles;
 	k: number;
 	/** Absent in a place's own deck: no Map there. */

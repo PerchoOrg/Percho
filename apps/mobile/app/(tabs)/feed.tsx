@@ -119,6 +119,7 @@ import {
 } from "../../lib/feed/generate-feed";
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
+import { isMetroArea } from "../../lib/feed/metro-area";
 import { isAskedOf } from "../../lib/feed/opening";
 import {
 	blockNamesCard,
@@ -976,7 +977,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		router.push(
 			pendingShare.kind === "community"
 				? `/community/${pendingShare.slug}`
-				: `/city/${pendingShare.slug}`,
+				: pendingShare.kind === "area"
+					? `/area/${pendingShare.slug}`
+					: `/city/${pendingShare.slug}`,
 		);
 	}, [pendingShare, deck.length, pool, exhausted, fetchMore, activeIndex]);
 
@@ -1697,18 +1700,27 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					// A city with a film wears the community card's face — its place
 					// label, its progress bar, its bottom row (phase329: "要保持一致").
 					const film = cityFilmCard(card);
-					const toCity = card.unit.citySlug
+					// A metro area's card is a city's (phase1461), and Explore
+					// opens its own page.
+					const metro = isMetroArea(card.unit);
+					const toCity = card.unit.areaSlug
 						? () => {
 								emitGesture("explore_tap", card);
-								router.push(`/city/${card.unit.citySlug}`);
+								router.push(`/area/${card.unit.areaSlug}`);
 							}
-						: undefined;
+						: card.unit.citySlug
+							? () => {
+									emitGesture("explore_tap", card);
+									router.push(`/city/${card.unit.citySlug}`);
+								}
+							: undefined;
 					if (film) {
 						return (
 							<CommunityFace
 								card={film}
-								tag="CITY"
+								tag={metro ? "METRO AREA" : "CITY"}
 								saveKind="area"
+								noAround={metro}
 								nameAbove={
 									page.rows !== "none" && blockNamesCard(card, inPlace)
 								}
@@ -2148,6 +2160,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// ways to it that arm this target.
 				if (cardPlace(top)) {
 					drawer.setOpen(true);
+				} else if (top?.kind === "area" && top.unit.areaSlug) {
+					emitGesture("explore_tap", top);
+					router.push(`/area/${top.unit.areaSlug}`);
 				} else if (top?.kind === "area" && top.unit.citySlug) {
 					emitGesture("explore_tap", top);
 					router.push(`/city/${top.unit.citySlug}`);
