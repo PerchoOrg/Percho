@@ -180,3 +180,30 @@ def test_a_whole_list_stays_in_the_band(rows):
     assert W * (LEFT_EDGE - 0.02) <= left <= W * 0.12
     assert right <= W * (LABEL_RIGHT + 0.005)
     assert top >= H * 0.10 and bottom <= H * (FIGURE_BOTTOM + 0.02)
+
+
+MARK = {"type": "mark", "name": "Marietta", "note": "Northwest of Atlanta", "bearing": "nw"}
+COMPARE = {
+    "type": "compare",
+    "heading": "Typical home value",
+    "rows": [{"label": "East Point", "big": "$230K"}, {"label": "Brookhaven", "big": "$740K"}],
+    "source": "Zillow, November 2026",
+}
+
+
+@pytest.mark.parametrize("card", [MARK, COMPARE], ids=["mark", "compare"])
+def test_a_mark_is_light_fades_in_where_it_stands_and_can_be_held(card):
+    assert draw_callout(card, W, H, ARRIVE_S - 0.05, 5.0).getbbox() is None
+    whole = draw_callout(card, W, H, 10.0, 12.0)
+    half = draw_callout(card, W, H, ARRIVE_S + 0.15, 5.0)
+    # Nothing rises: half way in, its ink is where it will stay.
+    soft = lambda im: im.getchannel("A").point(lambda v: 255 if v > 90 else 0).getbbox()  # noqa: E731
+    assert abs(soft(half)[1] - _ink(whole)[1]) <= 3
+    # Held from the clip before, it is whole on the first frame.
+    assert draw_callout({**card, "held": True}, W, H, 0.0, 5.0).tobytes() == whole.tobytes()
+    left, top, right, bottom = _ink(whole)
+    assert left >= W * 0.04 and right <= W * 0.75
+    assert top > H * 0.5 and bottom <= H * 0.72
+    # A third the weight of a figure's card.
+    assert bottom - top < (_ink(draw_callout(CALLOUTS["stat"], W, H, 10.0, 12.0))[3]
+                           - _ink(draw_callout(CALLOUTS["stat"], W, H, 10.0, 12.0))[1]) * (0.5 if card is MARK else 1.0)
