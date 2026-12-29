@@ -57,7 +57,9 @@ const DEVELOPMENT_SEARCHES = [
 
 /**
  * What a buyer calls the development a map place is, or null for one that is
- * none: a builder's or an agent's office, a building of flats to rent. The
+ * none: a builder's or an agent's office, a building of flats to rent, a
+ * shelter or an association that houses people in need (Seattle's search
+ * answered with two villages of tiny homes and Plymouth Housing). The
  * builder goes from the name ("Arborstone by Tri Pointe Homes", "KB Home Camas
  * Ridge"): on the card it read as an advertisement. PURE.
  */
@@ -72,10 +74,10 @@ export function developmentName(name: string, primaryType: string | null | undef
     .trim();
   if (
     !plain ||
-    /\b(apartments?|realty|real estate|realtors?|propert(y|ies)|management|mortgage|construction|contractors?|builders?|remodeling|rentals?|storage|senior living|assisted living|mobile home|rv)\b/i.test(
+    /\b(apartments?|realty|real estate|realtors?|propert(y|ies)|management|mortgage|construction|contractors?|builders?|remodeling|rentals?|storage|senior living|assisted living|mobile home|rv|tiny homes?|shelter|supportive|affordable|transitional|mission|housing authority)\b/i.test(
       plain,
     ) ||
-    /\b(homes?|communities|group|inc|llc|company)\.?$/i.test(plain)
+    /\b(homes?|housing|communities|group|inc|llc|company)\.?$/i.test(plain)
   )
     return null;
   return plain;
