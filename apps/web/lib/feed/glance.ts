@@ -314,14 +314,19 @@ function citySchoolsCell(schools: ReadonlyArray<{ share: number }> | undefined):
 function driveCell(gettingAround: CityFundamentals['gettingAround']): GlanceCell | null {
   // Atlanta is downtown and is not measured to it (`anchorsAway`): its card
   // gives the drive to the airport.
-  const downtown = gettingAround.find((g) => /^downtown atlanta/i.test(g.label));
-  const airport = gettingAround.find((g) => /^hartsfield-jackson/i.test(g.label));
+  // Downtown Seattle and Sea-Tac are Washington's (phase1454).
+  const downtown = gettingAround.find((g) => /^downtown (atlanta|seattle)/i.test(g.label));
+  const airport = gettingAround.find((g) => /^(hartsfield-jackson|sea-tac)/i.test(g.label));
   const row = downtown ?? airport;
   if (!row?.minutes) return null;
   const { min, max } = row.minutes;
   return {
     value: `${Math.round((min + max) / 2)} min`,
-    label: downtown ? 'to Atlanta' : 'to airport',
+    label: downtown
+      ? /^downtown seattle/i.test(downtown.label)
+        ? 'to Seattle'
+        : 'to Atlanta'
+      : 'to airport',
     topic: 'convenience',
   };
 }

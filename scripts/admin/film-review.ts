@@ -746,7 +746,7 @@ ${sections.join('')}
 async function cityToolsGaps(slug: string): Promise<string[]> {
   const { data: city, error } = await sb
     .from('cities')
-    .select('name, county, lat, lng, website, boundary')
+    .select('name, state, county, lat, lng, website, boundary')
     .eq('slug', slug)
     .single();
   if (error) throw new Error(`${slug}: ${error.message}`);

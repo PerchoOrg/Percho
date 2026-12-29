@@ -29,6 +29,34 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:19 UTC — phase1454: Bothell, WA — the first city filmed outside Georgia; its board is on /review, and what tied a city to Georgia is mended
+
+**Objective**: the owner: 「用现在的管线 做bothell city 你觉得可行吗？」, then 「好 这个你作为side project 负责到底 做好了board让我直接review」.
+
+**The board**: `9c14b77a-55b2-45d4-8307-ac8a1c237256` v1, run `eb7d48de`, in review. 13 lines, 28 pictures of 19 places, 103 s, Overview → Schools → Commute → Homes → Life. Eighteen of eighteen researched places found on the map; 13 Facts.
+
+**What tied a city to Georgia, and now does not**
+- `profile`: drives had Atlanta's places alone. `ANCHORS.WA`: Downtown Seattle, Sea-Tac, Downtown Bellevue, Redmond, on Seattle's clock. Where a city sits is said by its metro's own downtown.
+- The card: "to Seattle" (`glance.ts`), in the five languages; the region map holds the four places.
+- The page's links (`cityLinks`) were written with Georgia in them, and a city whose Tools lack one is not put on show. They take the city's state; the tables are keyed by name alone in Georgia and by name and state elsewhere (`placeKey`).
+- Everyday places: `osm-region-seattle.json` beside Georgia's file (`pnpm osm:region seattle`). Without it the `page` step stopped, and with it a passed board's render.
+- **A card in the feed**: `city_geo_units` was built from the communities alone, so a city with none of ours had no card whatever its film. Migration `20261229100000` gives every active city a unit. **Found by it: Rome and Calhoun, GA, on show since their films were passed, have had no card for the same reason**; they get one at the next daily refresh (05:00 UTC).
+- The app: "Rank in Georgia · U.S. News" under a city's schools was fixed text. It names the ranks' own state and publisher: 72 of the 180 ranks on Georgia's pages are SchoolDigger's, not U.S. News's. In the app's next release.
+
+**The pictures**: homes come from FMLS galleries in Georgia and there are none here. `pnpm city:photos <slug> place "<development>" --homes` files a development on Google Maps as a neighbourhood, so its photographs go under the Homes lines (nine of them, each checked to stand inside the city limits). A Commons photograph too wide to be cut upright from its 1920 px copy is now taken at 3840: Main Street opened the film with 499 of its own pixels across, now 997.
+
+**My editorial pass, before he saw it**: 28 photographs taken out for this city alone (a child on a swing, dark rooms, gym floors, one shop, soft ones), two hotels and a park filed as homes. The lines are the writer's, from two drafts, the better of each kept (`script --draft`); mine are two small changes: the question "Considering Arborstone?" cut, and Bothell High named beside Inglemoor. The builders' names are off the developments' labels.
+
+**Known**
+- No elementary or middle school in the film: none has a usable photograph. The page lists nine schools with their ranks; its list of every scored school is empty, `k12_schools` being Georgia's.
+- The jobs line is over homes from the air: the UW Bothell sign is refused as a sign.
+- "Communities in this city" and homes for sale are empty there.
+- Not measured by the pipeline itself: a city outside Georgia still needs its developments named by hand, and a new state its `ANCHORS`, `STATE_NAMES`, county row and region.
+
+**Cost**: about $3 of Maps, under $1 of photo reading.
+
+**Next steps**: his pass or send-back. A pass renders it and puts it on show; its card then waits for the daily refresh, or `refresh_city_geo_units()` by hand.
+
 ## 2026-12-29 10:17 UTC — phase1453: ten more new communities by sales, all ten on /review; Delmont's wrong pictures taken out
 
 **Objective**: owner: 「再跑10个新的」; and of Delmont's three pictures of other places, 「你来做这个」.

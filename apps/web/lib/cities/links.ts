@@ -14,6 +14,7 @@ import {
   CITY_SITES,
   COUNTY_LINKS,
   REDFIN_CITIES,
+  placeKey,
 } from '../communities/local-links';
 import crimeFile from './city-crime.json';
 import hazardsFile from './city-hazards.json';
@@ -22,11 +23,14 @@ import schoolsFile from './city-schools.json';
 
 type Links = NonNullable<CityDetailDTO['links']>;
 
-const key = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
+/** The states whose cities have a page, as the sites that spell them out do. */
+const STATE_NAMES: Readonly<Record<string, string>> = { GA: 'Georgia', WA: 'Washington' };
 const label = (text: string) => (text.length > 18 ? `${text.slice(0, 17).trimEnd()}…` : text);
 
 export interface CityPlace {
   name: string;
+  /** Two letters; Georgia's when absent. */
+  state?: string | null;
   county: string | null;
   lat: number | null;
   lng: number | null;
@@ -43,6 +47,9 @@ export interface CityPlace {
  */
 const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
   atlanta: 'https://www.atlantapublicschools.us/',
+  // Northshore School District (phase1454), across the King–Snohomish line as
+  // the city is; refuses a script (403), confirmed by search.
+  'bothell, wa': 'https://www.nsd.org/',
   // Calhoun City Schools (phase1022.14).
   calhoun: 'https://www.calhounschools.org/',
   // City school systems of wave 3 (phase1022.12); both refuse a script (403),
@@ -70,8 +77,11 @@ const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
 export function cityLinks(c: CityPlace): Links {
   const links: Links = [];
   const q = encodeURIComponent;
-  const county = COUNTY_LINKS[key(c.county)];
-  const site = c.website?.startsWith('https://') ? c.website : CITY_SITES[key(c.name)];
+  const st = c.state ?? 'GA';
+  const stateName = STATE_NAMES[st] ?? st;
+  const cityKey = placeKey(c.name, st);
+  const county = COUNTY_LINKS[placeKey(c.county, st)];
+  const site = c.website?.startsWith('https://') ? c.website : CITY_SITES[cityKey];
   if (site) {
     const full = `City of ${c.name}`;
     links.push({ group: 'City', label: full.length <= 18 ? full : label(c.name), url: site });
@@ -81,12 +91,12 @@ export function cityLinks(c: CityPlace): Links {
   links.push({
     group: 'City',
     label: 'Wikipedia',
-    url: `https://en.wikipedia.org/wiki/${q(`${c.name.trim().replace(/\s+/g, '_')},_Georgia`)}`,
+    url: `https://en.wikipedia.org/wiki/${q(`${c.name.trim().replace(/\s+/g, '_')},_${stateName}`)}`,
   });
   links.push({
     group: 'City',
     label: 'Google Maps',
-    url: `https://www.google.com/maps/search/?api=1&query=${q(`${c.name}, GA`)}`,
+    url: `https://www.google.com/maps/search/?api=1&query=${q(`${c.name}, ${st}`)}`,
   });
   if (c.lat !== null && c.lng !== null)
     links.push({
@@ -98,26 +108,25 @@ export function cityLinks(c: CityPlace): Links {
   links.push({
     group: 'Homes',
     label: 'Homes on Zillow',
-    url: `https://www.zillow.com/homes/${c.name.trim().replace(/\s+/g, '-')}-GA_rb/`,
+    url: `https://www.zillow.com/homes/${c.name.trim().replace(/\s+/g, '-')}-${st}_rb/`,
   });
-  const redfin = REDFIN_CITIES[key(c.name)];
+  const redfin = REDFIN_CITIES[cityKey];
   if (redfin) {
     links.push({ group: 'Homes', label: 'Redfin', url: redfin });
     links.push({
       group: 'Homes',
       label: 'Trulia',
-      url: `https://www.trulia.com/GA/${c.name.trim().replace(/\s+/g, '_')}/`,
+      url: `https://www.trulia.com/${st}/${c.name.trim().replace(/\s+/g, '_')}/`,
     });
     links.push({
       group: 'Homes',
       label: 'Homes.com',
-      url: `https://www.homes.com/${c.name.trim().toLowerCase().replace(/\s+/g, '-')}-ga/`,
+      url: `https://www.homes.com/${c.name.trim().toLowerCase().replace(/\s+/g, '-')}-${st.toLowerCase()}/`,
     });
   }
   if (county) links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
 
-  const district =
-    CITY_PAGE_DISTRICTS[key(c.name)] ?? CITY_DISTRICTS[key(c.name)] ?? county?.district;
+  const district = CITY_PAGE_DISTRICTS[cityKey] ?? CITY_DISTRICTS[cityKey] ?? county?.district;
   const slug = c.name.trim().toLowerCase().replace(/\s+/g, '-');
   // The sites a community's Tools lead its Schools and Community groups with
   // (owner 2026-12-05, on Avensong: 「schools 里为啥没有great schools」, 「community
@@ -125,7 +134,7 @@ export function cityLinks(c: CityPlace): Links {
   links.push({
     group: 'Schools',
     label: 'GreatSchools',
-    url: `https://www.greatschools.org/georgia/${slug}/`,
+    url: `https://www.greatschools.org/${stateName.toLowerCase().replace(/\s+/g, '-')}/${slug}/`,
   });
   if (district) links.push({ group: 'Schools', label: 'School district', url: district });
 
@@ -133,7 +142,7 @@ export function cityLinks(c: CityPlace): Links {
   links.push({
     group: 'Safety',
     label: 'Crime map',
-    url: `https://communitycrimemap.com/?address=${q(`${c.name}, GA`)}`,
+    url: `https://communitycrimemap.com/?address=${q(`${c.name}, ${st}`)}`,
   });
   links.push({
     group: 'Safety',
@@ -152,23 +161,23 @@ export function cityLinks(c: CityPlace): Links {
   links.push({
     group: 'Community',
     label: 'Nextdoor',
-    url: `https://nextdoor.com/city/${slug}--ga/`,
+    url: `https://nextdoor.com/city/${slug}--${st.toLowerCase()}/`,
   });
   if (c.county)
     links.push({
       group: 'Community',
       label: 'Niche reviews',
-      url: `https://www.niche.com/places-to-live/${`${c.name} ${c.county}`.trim().toLowerCase().replace(/\s+/g, '-')}-ga/`,
+      url: `https://www.niche.com/places-to-live/${`${c.name} ${c.county}`.trim().toLowerCase().replace(/\s+/g, '-')}-${st.toLowerCase()}/`,
     });
   links.push({
     group: 'Community',
     label: 'Reddit',
-    url: `https://www.reddit.com/search/?q=${q(`"${c.name}" Georgia`)}`,
+    url: `https://www.reddit.com/search/?q=${q(`"${c.name}" ${stateName}`)}`,
   });
   links.push({
     group: 'Community',
     label: 'YouTube',
-    url: `https://www.youtube.com/results?search_query=${q(`${c.name} GA`)}`,
+    url: `https://www.youtube.com/results?search_query=${q(`${c.name} ${st}`)}`,
   });
   return links;
 }

@@ -15,11 +15,28 @@ export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
  * canvas with room for a pan.
  */
 const THUMB_WIDTH = 1920;
+/** The next standard width up, for a photograph too wide for the first. */
+const WIDE_WIDTH = 3840;
+/**
+ * A film cuts a photograph to 9:16, so its height is what counts: under this,
+ * fewer than 700 of its own pixels are left across (`isSoft`,
+ * `tour-steps/area-script.ts`). A phone's 4080×1884 view of Bothell's Main
+ * Street came down 1920×887 and opened the film with 499 (phase1454).
+ */
+const LEAST_HEIGHT = 1244;
+
+/** The rendition to download: a wide photograph's larger one, where it has one. PURE. */
+function renditionOf(info: { url: string; thumburl?: string; width?: number; height?: number }) {
+  const thumb = info.thumburl ?? info.url;
+  const { width = 0, height = 0 } = info;
+  if (width < WIDE_WIDTH || (height * THUMB_WIDTH) / width >= LEAST_HEIGHT) return thumb;
+  return thumb.replace(`/${THUMB_WIDTH}px-`, `/${WIDE_WIDTH}px-`);
+}
 
 export interface CommonsFile {
   /** "File:Suwanee Caboose, Suwanee GA.jpg" */
   title: string;
-  /** The file to download: the 1920px rendition, or the original when smaller. */
+  /** The file to download: the 1920px rendition (a wide one's 3840px), or the original when smaller. */
   downloadUrl: string;
   /** The file's page on Commons — where a credit links. */
   pageUrl: string;
@@ -90,7 +107,7 @@ export function parseCommonsPages(json: unknown): CommonsFile[] {
     if (!page.title || !info?.url || !/\.(jpe?g|png|webp)$/i.test(page.title)) continue;
     out.push({
       title: page.title,
-      downloadUrl: info.thumburl ?? info.url,
+      downloadUrl: renditionOf({ ...info, url: info.url }),
       pageUrl: info.descriptionurl ?? '',
       width: info.width ?? 0,
       height: info.height ?? 0,

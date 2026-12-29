@@ -21,6 +21,10 @@ For agents, messages and Community Picks now live together under Clients: one
 row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
+### 2026-12-29
+- App: Rome and Calhoun's city tours now have their cards in the feed. They were finished and marked as showing, but had no card, so nobody could reach them. In the feed from tomorrow morning
+- App: under a city's schools, the line that says who ranked them now names the right publisher. It said U.S. News for every rank, and some are SchoolDigger's. In the app's next update
+
 ### 2026-12-28
 - Tours: city tours are being told again, the way neighborhood tours were. Instead of the population and what a home costs on average, a city's tour now says what living there gives and costs next to the city beside it: a town with no property tax of its own, the bus that goes downtown, the road that backs up at school pickup, how its high schools score against the state. Each tour opens on a stronger picture of the city, picked for what it shows rather than by a word in its caption. They reach phones city by city as each is reviewed
 - App: a city's card now looks and works like a neighborhood's. The list of parts down its left side is gone, and one progress bar runs along the bottom: drag it or tap it to move through the tour. On phones now, no update needed

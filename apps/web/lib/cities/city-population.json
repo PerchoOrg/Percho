@@ -30,6 +30,11 @@
       "zips": 1,
       "limits": 2560
     },
+    "bothell-wa": {
+      "people": 48161,
+      "basis": "limits",
+      "limits": 48161
+    },
     "braselton-ga": {
       "people": 19063,
       "basis": "zip",

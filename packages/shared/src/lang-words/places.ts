@@ -197,7 +197,7 @@ export const PLACES: Readonly<Record<string, Said>> = {
     'El puesto de cada una entre las escuelas de Georgia de su nivel, según los exámenes estatales. Las millas son desde el centro. Son escuelas cercanas, no una zona de asistencia.',
     'Vị trí của mỗi trường so với các trường cùng cấp ở Georgia, theo kết quả thi của tiểu bang. Số dặm tính từ trung tâm thành phố. Đây là trường gần đó, không phải khu vực tuyển sinh.',
   ],
-  'Rank in Georgia · U.S. News': ['Georgia 排名 · U.S. News', 'Georgia 순위 · U.S. News', 'Puesto en Georgia · U.S. News', 'Hạng ở Georgia · U.S. News'],
+  'Rank in {x1} · {x2}': ['{x1} 排名 · {x2}', '{x1} 순위 · {x2}', 'Puesto en {x1} · {x2}', 'Hạng ở {x1} · {x2}'],
   COLLEGE: ['大学', '대학', 'UNIVERSIDAD', 'ĐẠI HỌC'],
   'Graduate in {n} years': ['{n} 年内毕业', '{n}년 내 졸업', 'Se gradúan en {n} años', 'Tốt nghiệp trong {n} năm'],
   'class of {n}': ['{n} 届', '{n}년 졸업반', 'generación {n}', 'khóa {n}'],

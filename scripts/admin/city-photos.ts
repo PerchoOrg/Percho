@@ -8,7 +8,10 @@
  * its own matching photo. This script is where the rest come from:
  *
  *   topup          the rest of each place's Google photos (the pipeline takes 3)
- *   place          a place the research step did not name, found by text search
+ *   place          a place the research step did not name, found by text search;
+ *                  with --homes, filed as a neighbourhood: its photos go under
+ *                  the Homes lines, as a listing gallery's do. How a city with no
+ *                  FMLS listings is given its homes (phase1454, Bothell)
  *   commons-search what Wikimedia Commons holds, with the licence of each file
  *   commons        ingest named Commons files under one label
  *
@@ -22,6 +25,7 @@
  * Usage, from apps/web (source .env.local first):
  *   pnpm city:photos suwanee-ga topup [--max 10]
  *   pnpm city:photos suwanee-ga place "Suwanee Farmers Market" [--bucket outdoor]
+ *   pnpm city:photos bothell-wa place "220 Towns at Canyon Park" --homes
  *   pnpm city:photos suwanee-ga commons-search "Suwanee Georgia"
  *   pnpm city:photos suwanee-ga commons "Old Town" [--bucket civic] "File:A.jpg" "File:B.jpg"
  */
@@ -63,6 +67,8 @@ async function main() {
   const argv = process.argv.slice(2);
   const max = Number(takeFlag(argv, 'max') ?? 10);
   const bucket = takeFlag(argv, 'bucket') ?? 'other';
+  const homes = argv.includes('--homes');
+  if (homes) argv.splice(argv.indexOf('--homes'), 1);
   const [slug, command, ...rest] = argv;
   if (!slug || !command) {
     console.error(
@@ -163,7 +169,7 @@ async function main() {
           google_place_id: place.id,
           display_name: place.displayName.text,
           formatted_address: place.formattedAddress ?? null,
-          primary_type: place.primaryType ?? null,
+          primary_type: homes ? 'community_amenity' : (place.primaryType ?? null),
           types: place.types ?? null,
           rating: place.rating ?? null,
           user_ratings_total: place.userRatingCount ?? null,
