@@ -194,7 +194,13 @@ export const CITY_SITES: Readonly<Record<string, string>> = {
 
 /** `https://www.redfin.com/city/<id>/GA/<Name>` — the id is Redfin's own. */
 export const REDFIN_CITIES: Readonly<Record<string, string>> = {
+  'bellevue, wa': 'https://www.redfin.com/city/1387/WA/Bellevue',
   'bothell, wa': 'https://www.redfin.com/city/29439/WA/Bothell',
+  'issaquah, wa': 'https://www.redfin.com/city/8645/WA/Issaquah',
+  'kirkland, wa': 'https://www.redfin.com/city/9148/WA/Kirkland',
+  'redmond, wa': 'https://www.redfin.com/city/14913/WA/Redmond',
+  'sammamish, wa': 'https://www.redfin.com/city/15735/WA/Sammamish',
+  'seattle, wa': 'https://www.redfin.com/city/16163/WA/Seattle',
   acworth: 'https://www.redfin.com/city/81/GA/Acworth',
   alpharetta: 'https://www.redfin.com/city/438/GA/Alpharetta',
   atlanta: 'https://www.redfin.com/city/30756/GA/Atlanta',
