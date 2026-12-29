@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:33 UTC — phase1451.2: OTA — the subtitles to the phone's own width, with commas; 44 + 36 + 37 + 34 + 33, narrow, WITHOUT the drawer
+
+**Owner**: 「ota」, to phase1451.1.
+
+**Sent**: phase1451's eight files and nothing else, on phase1396.1's tags. Main's diff does not apply there (the bases have no drawer and no `theme/display-family`), so the two components were edited on the bases' own code: the same lines, less Android's width factor. The seven files it changes are the same in all five bases, so one patch fits all. Run from this session's own worktree, the pool being full. Rehearsed on all five first; then 44's exported bundle looked at in a 428 pt simulator before publishing: both cards with both buttons, and Waterhaven's Explore page.
+
+**Next bases: 44 `ota/1304f524-104f-41f9-bfdb-5ead5456a3b9`, 36 `ota/0f130edb-d895-45e1-8817-2f1c8f8075a5`, 37 `ota/4fb3086a-f2f6-48ba-89c6-386037720c6e`, 34 `ota/a95badc2-1061-40c3-8d9c-419fe006de66`, 33 `ota/a2d14270-fd11-4fb4-8660-c72e7f26df24`.** Script `/tmp/percho-scratch/ota1451/`.
+
+**Checks**: on each: the fingerprint, tsc, tests (1532–1545), the newest update live being its base.
+
+**Not in it**: the drawer (phase1326), still on hold; the crime line (phase1398), on hold — its script names the bases of before and must take these.
+
+**Next steps**: his look on his phone.
+
 ## 2026-12-29 10:22 UTC — phase1455: a new community film opens on its own gate again
 
 **Objective**: owner, having passed the ten boards: 「有一个小问题但是很普遍 社区的入口/名字照片 经常出现在第二张 而不是第一张 你看看怎么回事」. Part: the board; layer: pictures.

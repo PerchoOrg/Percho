@@ -22,6 +22,8 @@ row a person, whoever is waiting for an answer first, and one page per client
 with everything said, sent, liked and passed on.
 
 ### 2026-12-29
+- App: a tour's subtitles now fill the line up to the buttons, whatever the size of your phone, in all five languages. They used to be cut for the smallest phone and stopped halfway across, a few words at a time. English subtitles have their commas back. On phones now: close the app and open it again
+- App: some numbers in the subtitles were written wrong ("100 and 50 shops"). They now read as they are said (150)
 - App: Rome and Calhoun's city tours now have their cards in the feed. They were finished and marked as showing, but had no card, so nobody could reach them. In the feed from tomorrow morning
 - App: under a city's schools, the line that says who ranked them now names the right publisher. It said U.S. News for every rank, and some are SchoolDigger's. In the app's next update
 
