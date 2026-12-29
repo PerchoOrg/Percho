@@ -23,6 +23,7 @@ import {
   KIND_CHAPTER,
   highlightsOf,
 } from '@/lib/cities/highlights';
+import { readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { insideLimits } from '@/lib/cities/region';
 import { haversineMeters } from '@/lib/geo/distance';
 import { ADMINISTRATIVE_TYPES } from '../community-tour';
@@ -33,6 +34,7 @@ import { isReligiousPlace } from '../religious-content';
 import { matchStoredPlace, storedPlacesNear } from '../stored-places';
 import { searchCommons, storeCommonsFiles } from './city-commons';
 import { cityOfRun, cityViewsPlaceId, ensureCityPlace, poiIdOf } from './city-places';
+import { schoolLevel } from './city-script';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
 
 /** Google photos fetched for a place a wanted picture found. */
@@ -72,6 +74,30 @@ export function kindOf(primaryType: string | null): string | null {
   const words = primaryType.replace(/_/g, ' ');
   if (/s$/.test(words)) return words;
   return /[^aeiou]y$/.test(words) ? `${words.slice(0, -1)}ies` : `${words}s`;
+}
+
+/** Schools of one level looked for on the map when none of it has a usable photograph. */
+const SCHOOLS_TRIED = 4;
+/** A level holding this many fetched photographs is looked for no further. */
+const SCHOOL_PHOTOS = 6;
+
+/**
+ * The schools to look for on the map (phase1459): of each level — elementary,
+ * middle, high — with no usable photograph among the city's places, the ones
+ * the profile ranks, best first. Bothell's film named high schools alone:
+ * research had given one elementary and one middle school, with one photograph
+ * each on the map. PURE.
+ */
+export function schoolsToFind(
+  ranked: ReadonlyArray<{ level?: string; name?: string }>,
+  shown: readonly string[],
+): Array<{ level: string; names: string[] }> {
+  const held = new Set(shown.map((name) => schoolLevel(name)));
+  return (['elementary', 'middle', 'high'] as const).flatMap((level) => {
+    if (held.has(level)) return [];
+    const names = ranked.flatMap((s) => (s.level === level && s.name ? [s.name] : []));
+    return names.length > 0 ? [{ level, names: names.slice(0, SCHOOLS_TRIED) }] : [];
+  });
 }
 
 interface Beat {
@@ -432,7 +458,40 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     kin.push({ beat: bi + 1, query, added });
   }
 
-  const result = { searches: found, kin, beat_places: beatPlaces };
+  // The level of school the city's places have no usable picture of.
+  const schools: Array<{ level: string; school: string; found: string }> = [];
+  const ranked = ((
+    run.step_results.profile as
+      | { fundamentals?: { education?: { schools?: Array<{ level?: string; name?: string }> } } }
+      | undefined
+  )?.fundamentals?.education?.schools ?? []) as Array<{ level?: string; name?: string }>;
+  const pool = await readCityPhotoPool(sb, city.id, city.name);
+  const pictured = pool.filter((p) => p.usable && p.bucket === 'schools').map((p) => p.place);
+  for (const { level, names } of schoolsToFind(ranked, pictured)) {
+    let photos = 0;
+    for (const name of names) {
+      if (photos >= SCHOOL_PHOTOS) break;
+      const full = /school|academy/i.test(name) ? name : `${name} School`;
+      const [place] = await searchText(`${full}, ${city.name}, ${city.state}`, {
+        center: centre,
+        radiusMeters: 10_000,
+      }).catch(() => []);
+      const as = place?.displayName?.text ?? '';
+      // Another school than the one asked for is not it.
+      const word = name.split(/\s+/)[0]?.toLowerCase() ?? '';
+      if (schoolLevel(as) !== level || !as.toLowerCase().includes(word)) {
+        schools.push({ level, school: name, found: as ? `the map answered ${as}` : 'nothing' });
+        continue;
+      }
+      const took = await takePlace(place, full, CHAPTER_BUCKET.schools ?? 'schools');
+      schools.push({ level, school: name, found: took.why || `${took.photos ?? 0} photo(s)` });
+      if (!took.poiId) continue;
+      photos += took.photos ?? 0;
+      beatPlaces.schools = [...(beatPlaces.schools ?? []), took.poiId];
+    }
+  }
+
+  const result = { searches: found, kin, schools, beat_places: beatPlaces };
   await saveStep(sb, run, 'shots', result);
   return {
     ok: true,

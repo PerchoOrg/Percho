@@ -14,6 +14,10 @@
  *   the communities inside its limits that already have a film
  *       →  their gallery place is linked to the city: nothing is fetched twice.
  *
+ *   and for a city the feed does not cover — every one outside Georgia —
+ *       →  the developments of homes Google Maps holds inside its limits
+ *          (phase1459; Bothell's, the first, were named by hand).
+ *
  * Which photos is the feed's call (`pickCommunityMedia` reads `ImageOf`), and
  * each goes through `tag`, where one home on its own is dropped like anywhere
  * else.
@@ -22,15 +26,60 @@ import { cityLimits } from '@/lib/cities/add-city';
 import { highlightsOf } from '@/lib/cities/highlights';
 import { insideLimits } from '@/lib/cities/region';
 import { BridgeClient, hasBridgeCredentials } from '@/lib/mls/bridge-client';
+import { CITY_SCOPE } from '../entity-scope';
+import { searchText } from '../google-places';
+import { fetchPhotosForPoi } from '../poi-actions-core';
 import { cityOfRun, ensureCityPlace, poiIdOf } from './city-places';
 import { pickCommunityMedia, storeGalleryPhotos, subdivisionFilter } from './listing-galleries';
-import { type RunRow, type TourDb, mustWrite, saveStep } from './shared';
+import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
 
 const MAX_LISTINGS = 6;
 const MAX_PER_LISTING = 6;
 const MAX_PER_NEIGHBOURHOOD = 10;
 /** Filmed communities whose own footage the city may show. */
 const MAX_FILMED = 8;
+/** The state whose listings FMLS holds. */
+const FMLS_STATE = 'GA';
+/** Developments taken from the map, and the photographs of each: most are rooms, which `tag` drops. */
+const MAX_DEVELOPMENTS = 12;
+const PER_DEVELOPMENT = 8;
+/** One with fewer is a pin and a sign. */
+const DEVELOPMENT_LEAST = 4;
+/** What a development of homes is filed as on the map. */
+const DEVELOPMENT_SEARCHES = [
+  'townhomes in',
+  'new home community in',
+  'housing development in',
+  'single family home community in',
+  'condominiums in',
+  'planned residential community in',
+];
+
+/**
+ * What a buyer calls the development a map place is, or null for one that is
+ * none: a builder's or an agent's office, a building of flats to rent. The
+ * builder goes from the name ("Arborstone by Tri Pointe Homes", "KB Home Camas
+ * Ridge"): on the card it read as an advertisement. PURE.
+ */
+export function developmentName(name: string, primaryType: string | null | undefined) {
+  if (/apartment|lodging|hotel|store|restaurant|agency|storage|school/.test(primaryType ?? ''))
+    return null;
+  const plain = name
+    .replace(/\s+(by|from)\s+.+$/i, '')
+    .replace(/^(kb homes?|lennar|toll brothers( at)?|pulte|d\.?\s?r\.? horton|mainvue)\s+/i, '')
+    .replace(/\s*(condominiums?|condos?|hoa|homeowners association)\s*$/i, '')
+    .replace(/\s+(at|-|–)\s*$/i, '')
+    .trim();
+  if (
+    !plain ||
+    /\b(apartments?|realty|real estate|realtors?|propert(y|ies)|management|mortgage|construction|contractors?|builders?|remodeling|rentals?|storage|senior living|assisted living|mobile home|rv)\b/i.test(
+      plain,
+    ) ||
+    /\b(homes?|communities|group|inc|llc|company)\.?$/i.test(plain)
+  )
+    return null;
+  return plain;
+}
 
 export async function runCityHomes(sb: TourDb, run: RunRow) {
   if (run.scope.kind !== 'city') {
@@ -79,7 +128,13 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
   const neighbourhoods: Array<{ name: string; result: string }> = [];
   let added = 0;
   const named = highlightsOf(run.step_results).filter((h) => h.kind === 'homes' && h.place_id);
-  if (named.length > 0 && !hasBridgeCredentials()) {
+  if (city.state !== FMLS_STATE) {
+    const taken = await developmentsOnTheMap(sb, city, limits);
+    added = taken.reduce((n, d) => n + d.photos, 0);
+    neighbourhoods.push(
+      ...taken.map((d) => ({ name: d.name, result: `${d.photos} photo(s) from the map` })),
+    );
+  } else if (named.length > 0 && !hasBridgeCredentials()) {
     neighbourhoods.push({ name: '—', result: 'no FMLS feed credentials' });
   } else {
     const feed = new BridgeClient();
@@ -125,6 +180,56 @@ export async function runCityHomes(sb: TourDb, run: RunRow) {
   const result = { added, filmed_communities: linked, neighbourhoods };
   await saveStep(sb, run, 'listings', result);
   return { ok: true, added, linked: linked.length, neighbourhoods: neighbourhoods.length };
+}
+
+/** The developments of homes the map holds inside the limits, their photographs fetched. */
+async function developmentsOnTheMap(
+  sb: TourDb,
+  city: { id: string; name: string; state: string; lat: unknown; lng: unknown },
+  limits: unknown,
+): Promise<Array<{ name: string; photos: number }>> {
+  const center = { lat: Number(city.lat), lng: Number(city.lng) };
+  const found = new Map<
+    string,
+    { name: string; place: Awaited<ReturnType<typeof searchText>>[number] }
+  >();
+  for (const what of DEVELOPMENT_SEARCHES) {
+    const places = await searchText(`${what} ${city.name}, ${city.state}`, {
+      center,
+      radiusMeters: 10_000,
+    });
+    for (const place of places) {
+      const name = developmentName(place.displayName?.text ?? '', place.primaryType);
+      const at = place.location;
+      if (!name || !at || found.has(place.id)) continue;
+      if ((place.photos?.length ?? 0) < DEVELOPMENT_LEAST) continue;
+      if (!insideLimits(limits, { lat: at.latitude, lng: at.longitude })) continue;
+      found.set(place.id, { name, place });
+    }
+  }
+  const taken: Array<{ name: string; photos: number }> = [];
+  for (const { name, place } of [...found.values()].slice(0, MAX_DEVELOPMENTS)) {
+    const poiId = await ensureCityPlace(sb, city, {
+      placeId: place.id,
+      name,
+      type: 'community_amenity',
+    });
+    // What `fetchPhotosForPoi` reads the photographs' names from.
+    await mustWrite(
+      'keep a development as the map has it',
+      sb
+        .from('pois')
+        .update({ raw_place: asJson(place), formatted_address: place.formattedAddress ?? null })
+        .eq('id', poiId),
+    );
+    const got = await fetchPhotosForPoi(CITY_SCOPE, city.id, poiId, {
+      max: PER_DEVELOPMENT,
+      actor: 'service',
+      topUp: true,
+    });
+    taken.push({ name, photos: got.fetched + got.reused });
+  }
+  return taken;
 }
 
 /** Inside the city's limits; by the mailing city only where there are none. PURE. */

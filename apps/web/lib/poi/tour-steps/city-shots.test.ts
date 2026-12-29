@@ -3,7 +3,7 @@
  * (phase868: Milton's horse-country beat stood on one stable).
  */
 import { describe, expect, it } from 'vitest';
-import { isStreetPicture, kindOf, researchBeats } from './city-shots';
+import { isStreetPicture, kindOf, researchBeats, schoolsToFind } from './city-shots';
 
 describe('kindOf', () => {
   it('searches a Google type as a plural', () => {
@@ -61,5 +61,25 @@ describe('researchBeats (phase896)', () => {
         highlights: ['Cauley Creek Park'],
       },
     ]);
+  });
+});
+
+describe('schoolsToFind (phase1459)', () => {
+  const ranked = [
+    { level: 'elementary', name: 'Fernwood Elementary' },
+    { level: 'elementary', name: 'Canyon Creek Elementary' },
+    { level: 'middle', name: 'Skyview Middle School' },
+    { level: 'high', name: 'North Creek High School' },
+    { level: 'college', name: 'University of Washington Bothell' },
+  ];
+  it('asks for the levels with no picture, in the order they are ranked', () => {
+    expect(schoolsToFind(ranked, ['Bothell High School'])).toEqual([
+      { level: 'elementary', names: ['Fernwood Elementary', 'Canyon Creek Elementary'] },
+      { level: 'middle', names: ['Skyview Middle School'] },
+    ]);
+  });
+  it('asks for nothing where every level is pictured, or none is ranked', () => {
+    expect(schoolsToFind(ranked, ['A Elementary', 'B Middle School', 'C High School'])).toEqual([]);
+    expect(schoolsToFind([], [])).toEqual([]);
   });
 });
