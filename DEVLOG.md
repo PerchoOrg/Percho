@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 18:04 UTC — phase1458.2: on phones — a city film at the whole screen keeps its figures; a school's rank names its publisher
+
+**Objective**: owner 2026-12-29: 「ota」, for phase1458 (figures cut at the whole screen); the line on a city's schools of phase1454 goes with it, as he was told at 11:10 UTC.
+
+**Actions**: narrow, from the newest tags, not from main: eight files, +157 −8 (`TourHero.tsx`, `app/city/[slug].tsx`, `CityCharts.tsx`, `figure-frame.ts` and its test, the shared package's export, two word lists). Published to production on all five runtimes.
+
+| build | runtime | update |
+|---|---|---|
+| 44 | `41f0fa0a` | `553dd7d8-d8ef-49b9-91d9-18b3f3ee9107` |
+| 36 | `18e8bc6a` | `d09feb81-9a5b-49b2-9de4-22bbb69d47d6` |
+| 37 | `2b4f0ccc` | `60bef403-a640-4261-89df-36e146a1c49b` |
+| 34 | `5e73a027` | `ac0967e1-9eeb-48aa-a536-176ca4f63040` |
+| 33 | `8aeb975e` | `1096f823-0b05-45a2-b7f7-7097b0ce9d34` |
+
+**Next bases: 44 `ota/553dd7d8-d8ef-49b9-91d9-18b3f3ee9107`, 36 `ota/d09feb81-9a5b-49b2-9de4-22bbb69d47d6`, 37 `ota/60bef403-a640-4261-89df-36e146a1c49b`, 34 `ota/ac0967e1-9eeb-48aa-a536-176ca4f63040`, 33 `ota/1096f823-0b05-45a2-b7f7-7097b0ce9d34`.** Tags on origin. Script `/tmp/percho-scratch/ota1458/`.
+
+**Checks**: on each: the fingerprint, tsc, tests (1534–1547), the newest update live being its base; all five rehearsed first without sending.
+
+**Looked at before it went** (iPhone 17 Pro Max simulator, 44's own bundle): Bothell's film at the whole screen, "#19 In Washington · North Creek High School" whole with its source; the page's schools read "#10 in Washington". Not on a device.
+
+**Not in it**: the drawer (phase1326) and the crime line (phase1398), both on hold. The subtitle update rehearsed in `/tmp/percho-scratch/ota1459/` is another session's and waits for its own word: **its bases, and the crime line's, must become the five above**, or it would take this fix off phones again.
+
+**One conflict**: main's `TourHero.tsx` imports `androidFilmBuffer`, which no base has; left out of the patch.
+
 ## 2026-12-29 14:57 UTC — phase1462.2: Redmond's, Sammamish's and Issaquah's boards on /review; all six cities around Seattle are waiting for the owner
 
 **Objective**: the last three of the six cities the owner ordered (2026-12-29 10:51 UTC, 「开始」).

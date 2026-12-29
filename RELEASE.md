@@ -23,11 +23,11 @@ with everything said, sent, liked and passed on.
 
 ### 2026-12-29
 - Shared links: a city tour opened from a shared link shows its figures whole on a phone. The start of a number could be cut off at the left edge
-- App: on a city's page, a tour played full screen shows its figures whole. The start of a number could be cut off at the left edge. In the app's next update
+- App: on a city's page, a tour played full screen shows its figures whole. The start of a number could be cut off at the left edge. On phones now: close the app and open it again
 - App: a tour's subtitles now fill the line up to the buttons, whatever the size of your phone, in all five languages. They used to be cut for the smallest phone and stopped halfway across, a few words at a time. English subtitles have their commas back. On phones now: close the app and open it again
 - App: some numbers in the subtitles were written wrong ("100 and 50 shops"). They now read as they are said (150)
 - App: Rome and Calhoun's city tours now have their cards in the feed. They were finished and marked as showing, but had no card, so nobody could reach them. In the feed from tomorrow morning
-- App: under a city's schools, the line that says who ranked them now names the right publisher. It said U.S. News for every rank, and some are SchoolDigger's. In the app's next update
+- App: under a city's schools, the line that says who ranked them now names the right publisher. It said U.S. News for every rank, and some are SchoolDigger's. On phones now
 
 ### 2026-12-28
 - Tours: city tours are being told again, the way neighborhood tours were. Instead of the population and what a home costs on average, a city's tour now says what living there gives and costs next to the city beside it: a town with no property tax of its own, the bus that goes downtown, the road that backs up at school pickup, how its high schools score against the state. Each tour opens on a stronger picture of the city, picked for what it shows rather than by a word in its caption. They reach phones city by city as each is reviewed
