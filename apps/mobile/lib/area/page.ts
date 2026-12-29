@@ -5,16 +5,19 @@
  * community保持一致」): one block of Facts, then tiles of one figure and one
  * line, each opening a sheet. `areaTiles` says which tiles an area has and
  * what each sheet holds; the body only draws them.
+ *
+ * Four tiles since phase1470, and no fact in any sheet. Schools and Life were
+ * tiles that counted facts ("4 facts") for want of a figure, and every sheet
+ * ended in its topic's facts — all of them already behind the Facts block's
+ * "All" (owner 2026-12-29: 「注意不要为了加方块而加」, 「已经有facts all 不要
+ * 重复信息」). A sheet now opens what the Facts do not hold: the figure one
+ * step finer (`AreaDetailDTO.detail`).
  */
-import type {
-	AreaDetailDTO,
-	AreaFact,
-	AreaFactTopic,
-	AreaPart,
-} from "@percho/shared/area";
+import type { AreaDetailDTO, AreaFact, AreaPart } from "@percho/shared/area";
+import { usdShort } from "@percho/shared/money";
 
 type Figure = AreaDetailDTO["figures"][number];
-type Area = Pick<AreaDetailDTO, "figures" | "facts" | "parts">;
+type Area = Pick<AreaDetailDTO, "figures" | "parts" | "detail">;
 
 /** Facts as the Facts block and its sheet take them (`PlaceFacts`). */
 export interface AreaFacts {
@@ -22,23 +25,37 @@ export interface AreaFacts {
 	watch: AreaFact[];
 }
 
-export const AREA_TILE_KEYS = [
-	"where",
-	"cost",
-	"commute",
-	"weather",
-	"schools",
-	"life",
-] as const;
+export const AREA_TILE_KEYS = ["where", "cost", "commute", "weather"] as const;
 export type AreaTileKey = (typeof AREA_TILE_KEYS)[number];
+
+/** A figure by county: a caption, the rows as they are printed, who says them. */
+export interface AreaRows {
+	caption: string;
+	rows: { name: string; value: string }[];
+	source: string;
+}
+
+/** The twelve months as a table's rows, as they are printed. */
+export interface AreaMonths {
+	rows: { month: string; high: string; low: string; wetDays: string }[];
+	source: string;
+}
 
 export interface AreaTile {
 	key: AreaTileKey;
 	label: string;
 	figure: string;
 	line?: string;
-	/** What the tile's sheet holds, in the order it is drawn: parts, figures, facts. */
-	sheet: { parts: AreaPart[]; figures: Figure[]; facts: AreaFacts };
+	/**
+	 * What the tile's sheet holds, in the order it is drawn: the parts, the
+	 * tile's figures, then the figure one step finer — by county, or by month.
+	 */
+	sheet: {
+		parts: AreaPart[];
+		figures: Figure[];
+		rows?: AreaRows;
+		months?: AreaMonths;
+	};
 }
 
 /** Who says the figures, each named once, in the figures' order. */
@@ -51,47 +68,46 @@ export function figureSources(figures: readonly Figure[]): string[] {
 	return out;
 }
 
-/** The facts of these groups as one: the groups in their arriving order, good then trade-offs. */
-function factsOf(
-	groups: Area["facts"],
-	topics?: readonly AreaFactTopic[],
-): AreaFacts {
-	const of = topics ? groups.filter((g) => topics.includes(g.topic)) : groups;
-	return {
-		good: of.flatMap((g) => g.good),
-		watch: of.flatMap((g) => g.watch),
-	};
-}
-
 /** Every fact of the area, for the one Facts block at the head of the page. */
-export function allFacts(facts: Area["facts"]): AreaFacts {
-	return factsOf(facts);
-}
-
-/** "4 facts" and the first of them: the face of a tile that has no figure. */
-function factsFace(facts: AreaFacts): { figure: string; line?: string } | null {
-	const count = facts.good.length + facts.watch.length;
-	const first = facts.good[0] ?? facts.watch[0];
-	if (!first) return null;
+export function allFacts(groups: AreaDetailDTO["facts"]): AreaFacts {
 	return {
-		figure: count === 1 ? "1 fact" : `${count} facts`,
-		line: first.line,
+		good: groups.flatMap((g) => g.good),
+		watch: groups.flatMap((g) => g.watch),
 	};
 }
+
+/** The months' short names, January first — the dictionary's own (`lang-words/dates.ts`). */
+const MONTHS = [
+	"Jan",
+	"Feb",
+	"Mar",
+	"Apr",
+	"May",
+	"Jun",
+	"Jul",
+	"Aug",
+	"Sep",
+	"Oct",
+	"Nov",
+	"Dec",
+];
+
+/** "1 county" / "8 counties": the face of a tile whose figure did not come. */
+const counties = (n: number) => (n === 1 ? "1 county" : `${n} counties`);
 
 /**
- * The page's tiles, in order: where to live, cost, commute, weather, schools,
- * life. Each is ONE figure and one line, as a city's (`cityTiles`).
+ * The page's tiles, in order: where to live, cost, commute, weather. Each is
+ * ONE figure and one line, as a city's (`cityTiles`).
  *
  * The four figures are told apart by their label, as the server writes them
  * (`apps/web/lib/cities/area-figures.ts`): the DTO gives them no key. A tile
- * whose figure did not come is not lost with it while its topic has facts: it
- * counts them, as Schools and Life always do. A tile with nothing behind it
- * is not in the list.
+ * is there when its figure is; its sheet holds the figure with its source,
+ * and the detail behind it when that came. A tile whose figure did not come
+ * but whose detail did still opens it, and says on its face how much there
+ * is. A tile with neither is not in the list — and none counts facts.
  */
 export function areaTiles(d: Area): AreaTile[] {
 	const figures = d.figures ?? [];
-	const groups = d.facts ?? [];
 	const parts = d.parts ?? [];
 	const cell = (label: string) => figures.find((f) => f.label === label);
 	const price = cell("median price");
@@ -99,17 +115,53 @@ export function areaTiles(d: Area): AreaTile[] {
 	const hot = cell("days at 90°F");
 	const wet = cell("wet days a year");
 
-	const where = factsOf(groups, ["sides"]);
-	const cost = factsOf(groups, ["costs", "homes"]);
-	const work = factsOf(groups, ["work", "getting-about"]);
-	const weather = factsOf(groups, ["weather"]);
+	const byPrice = d.detail?.priceByCounty;
+	const priceRows: AreaRows | undefined =
+		byPrice && byPrice.rows.length > 0
+			? {
+					caption: "By county",
+					rows: byPrice.rows.map((r) => ({
+						name: r.name,
+						value: usdShort(r.value),
+					})),
+					source: byPrice.source,
+				}
+			: undefined;
+	const byCommute = d.detail?.commuteByCounty;
+	const commuteRows: AreaRows | undefined =
+		byCommute && byCommute.rows.length > 0
+			? {
+					caption: "By county",
+					rows: byCommute.rows.map((r) => ({
+						name: r.name,
+						value: `${Math.round(r.minutes)} min`,
+					})),
+					source: byCommute.source,
+				}
+			: undefined;
+	const byMonth = d.detail?.months;
+	const months: AreaMonths | undefined =
+		byMonth && byMonth.rows.length > 0
+			? {
+					rows: byMonth.rows.flatMap((r) => {
+						const month = MONTHS[r.month - 1];
+						return month
+							? [
+									{
+										month,
+										high: `${Math.round(r.high)}°`,
+										low: `${Math.round(r.low)}°`,
+										wetDays: String(Math.round(r.wetDays)),
+									},
+								]
+							: [];
+					}),
+					source: byMonth.source,
+				}
+			: undefined;
 
-	const all: [
-		AreaTileKey,
-		string,
-		{ figure: string; line?: string } | null,
-		AreaTile["sheet"],
-	][] = [
+	type Face = { figure: string; line?: string };
+	const all: [AreaTileKey, string, Face | null, AreaTile["sheet"]][] = [
 		[
 			"where",
 			"Where to live",
@@ -121,22 +173,36 @@ export function areaTiles(d: Area): AreaTile[] {
 							.map((p) => p.name)
 							.join(" · "),
 					}
-				: factsFace(where),
-			{ parts, figures: [], facts: where },
+				: null,
+			{ parts, figures: [] },
 		],
 		[
 			"cost",
 			"Cost",
-			price ? { figure: price.value, line: price.label } : factsFace(cost),
-			{ parts: [], figures: price ? [price] : [], facts: cost },
+			price
+				? { figure: price.value, line: price.label }
+				: priceRows
+					? { figure: counties(priceRows.rows.length), line: "median price" }
+					: null,
+			{
+				parts: [],
+				figures: price ? [price] : [],
+				...(priceRows ? { rows: priceRows } : {}),
+			},
 		],
 		[
 			"commute",
 			"Commute",
 			commute
 				? { figure: commute.value, line: commute.label }
-				: factsFace(work),
-			{ parts: [], figures: commute ? [commute] : [], facts: work },
+				: commuteRows
+					? { figure: counties(commuteRows.rows.length), line: "avg commute" }
+					: null,
+			{
+				parts: [],
+				figures: commute ? [commute] : [],
+				...(commuteRows ? { rows: commuteRows } : {}),
+			},
 		],
 		[
 			"weather",
@@ -152,24 +218,32 @@ export function areaTiles(d: Area): AreaTile[] {
 				: wet
 					? // The wet days alone: the cell as its card prints it.
 						{ figure: wet.value, line: wet.label }
-					: factsFace(weather),
+					: months
+						? { figure: "12 months", line: "By month" }
+						: null,
 			{
 				parts: [],
 				figures: [hot, wet].flatMap((f) => (f ? [f] : [])),
-				facts: weather,
+				...(months ? { months } : {}),
 			},
 		],
-		...(["schools", "life"] as const).map((topic): (typeof all)[number] => {
-			const facts = factsOf(groups, [topic]);
-			return [
-				topic,
-				topic === "schools" ? "Schools" : "Life",
-				factsFace(facts),
-				{ parts: [], figures: [], facts },
-			];
-		}),
 	];
 	return all.flatMap(([key, label, face, sheet]) =>
 		face ? [{ key, label, ...face, sheet }] : [],
 	);
+}
+
+/**
+ * The slugs of the area's cities that have a page on Percho, in the parts'
+ * order, each once — what "Browse cities" deals (`areaCities`,
+ * `lib/feed/place-deck.ts`).
+ */
+export function areaCitySlugs(parts: readonly AreaPart[]): string[] {
+	const out: string[] = [];
+	for (const p of parts) {
+		for (const c of p.cities) {
+			if (c.slug && !out.includes(c.slug)) out.push(c.slug);
+		}
+	}
+	return out;
 }

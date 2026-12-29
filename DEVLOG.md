@@ -44,6 +44,26 @@ rotation, not on the way in.
 **Checks**: typecheck, lint, unreachable, mobile 1659, web 3445.
 
 **Next**: on his 「ota」, phase1469 and this one together, narrow, on 44 `ota/b7a8de1a-5774-42de-b3e5-d2b7617df111` and 36 `ota/05d30356-176e-4a96-ab75-023349951249`.
+## 2026-12-29 19:09 UTC — phase1470: a metro area's page at a city's parity — four tiles that open their figures, no Facts twice, photos, Map, Share, cities to browse, Tools, reviews, "wrong on this page"
+
+**Objective**: the phone's half of phase1467. The owner's four rulings on `/demos/area-page-v2`: no tile for its own sake; Facts are not repeated; everything a city's page has; every place opens its own page.
+
+**Done before it**: migration `20261229190000` pushed ("Applying migration 20261229190000_area_reviews_and_feedback.sql… Finished supabase db push."); `pnpm area:figures` for both areas, so `page_data.card` holds the by-county and by-month detail (Greater Atlanta: 19 counties with a price, 19 with a commute; Greater Seattle: 3 and 3).
+
+**Actions** (`apps/mobile`, an agent's work read and run):
+- Tiles (`areaTiles`): Where to live · Cost · Commute · Weather — no Schools, no Life, no "N facts" face. A sheet holds what the Facts do not: the parts and their cities; the median price by county; the commute by county; the twelve months (high, low, wet days). No Facts in any sheet: the one `FactsBlock` and its "All" are where they are.
+- The hero as a city's: Photos · Video with the viewer, Map (the Search map at the area's centre, at the span the map opens on — `focusKind: "area"`), Share. Below the tiles: Tools from `links`, `ReviewsSection` (a review is a `community_reviews` row with `metro_area_id`; no upload button — `/api/mobile/contributions` does not take an area), `CreditsFoot`, `WrongOnPage` (`areaId`, screen `area`).
+- Sharing: `ShareTarget` kind `area` → `https://www.percho.co/watch/area/<slug>`, both ways; the feed card's share button shows for an area.
+- The band's pill, "Browse cities ›": a deck of the area's cities that have a film, in its parts' order (`AreaFocus`, `areaCities`, `focusDeck`), cut from the whole pool as a list is.
+- Rows for every new word, the Tools' link names among them.
+
+**Issues**: applying this over main met phase1469 (another thread: a list's deck moved to `placeList`) in `feed.tsx`, `place-deck.ts` and its test — resolved keeping both: a list is dealt by `placeList`, a place or an area by `focusDeck`, and `placeDeck`'s kind is a place's or an area's. My rename of the agent's guessed phase number also rewrote that thread's own "phase1468" comments in `search.tsx`; put back from main, line by line.
+
+**Seen** in the simulator against the local server, BEFORE that merge with phase1469: the card with its share button, the page top to bottom, the three figure sheets, "Browse cities" (Atlanta's card first), and a city card's Explore opening `/city/atlanta-ga`. After it: the mobile suite (1,673), the typecheck, and the two decks opened again on the merged code — an area's "Browse cities" (Atlanta, then Decatur) and, from Decatur's page, "Browse communities" (Medlock Park, Tuxworth Springs).
+
+**Met on the way to main, twice**: after phase1469, phase1471 (the same other thread: the first look at a place is its card) landed in `place.tsx`, `place-deck.ts` and `AreaBody.tsx` while this was being checked. Kept both again; by its rule a city tapped in "Where to live" opens its CARD (`openPlace`), not its page, and this entry sits under phase1471's in the log because its heading's time is the earlier.
+
+**Not done**: uploads to an area; an area's Facts and parts in other languages; nothing on show, no OTA.
 
 ## 2026-12-29 19:01 UTC — phase1466.1: OTA — fuller subtitle lines; 1.3.0 (44) and 1.2.0 (36) only
 

@@ -428,6 +428,22 @@ export const PLACES: Readonly<Record<string, Said>> = {
   '{n} days': ['{n} 天', '{n}일', '{n} días', '{n} ngày'],
   'at 90°F': ['90°F 以上', '90°F 이상', 'a 90°F o más', 'từ 90°F trở lên'],
   '1 fact': ['1 条事实', '사실 1개', '1 dato', '1 thông tin'],
+  // Its page at a city's parity (phase1470): the band's pill, a sheet's figure by county and by month, its Tools
+  // An area's Tools: who each link is (an agency's own name is not translated)
+  'Regional planning': ['区域规划', '광역 계획', 'Planificación regional', 'Quy hoạch vùng'],
+  'Georgia Revenue': ['佐治亚州税务局', '조지아주 세무국', 'Hacienda de Georgia', 'Sở Thuế Georgia'],
+  'Washington Revenue': ['华盛顿州税务局', '워싱턴주 세무국', 'Hacienda de Washington', 'Sở Thuế Washington'],
+  'Washington schools': ['华盛顿州教育厅', '워싱턴주 교육청', 'Escuelas de Washington', 'Trường học Washington'],
+  'Browse cities': ['看这里的城市', '도시 보기', 'Ver ciudades', 'Xem các thành phố'],
+  'By county': ['按县', '카운티별', 'Por condado', 'Theo quận'],
+  'By month': ['按月', '월별', 'Por mes', 'Theo tháng'],
+  'High °F': ['最高 °F', '최고 °F', 'Máx. °F', 'Cao nhất °F'],
+  'Low °F': ['最低 °F', '최저 °F', 'Mín. °F', 'Thấp nhất °F'],
+  'Wet days': ['雨雪天数', '비·눈 오는 날', 'Días de lluvia', 'Ngày mưa'],
+  '1 county': ['1 个县', '카운티 1곳', '1 condado', '1 quận'],
+  '{n} counties': ['{n} 个县', '카운티 {n}곳', '{n} condados', '{n} quận'],
+  '{n} months': ['{n} 个月', '{n}개월', '{n} meses', '{n} tháng'],
+  Area: ['都会区', '광역권', 'Área', 'Vùng'],
   "Couldn't load this neighbourhood.": ['这个小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudo cargar esta comunidad.', 'Không tải được khu này.'],
   "What's nearby": ['附近有什么', '주변 정보', 'Qué hay cerca', 'Gần đây có gì'],
 
