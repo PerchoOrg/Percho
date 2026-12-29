@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 21:48 UTC — phase1471.1: OTA — the first look at a place is its card; 1.3.0 (44) and 1.2.0 (36)
+
+**Owner**: 「ota」, asked for phases 1469 and 1471 on the two newest versions.
+
+**Sent**: both phases as one patch, 27 files: 44 → `132885be-5037-41a6-bc44-fadd15eff14a`, 36 → `de9650a1-0a67-4ac7-ad35-bf14e9ee8238`.
+
+**Next bases: 44 `ota/132885be-5037-41a6-bc44-fadd15eff14a`, 36 `ota/de9650a1-0a67-4ac7-ad35-bf14e9ee8238`.** They hold phase1468's too: a city's card on the Search map now opens its film's card.
+
+**Left out of the patch**, with no code for it on those builds: a metro area's card and page (`lib/feed/metro-area.ts`, `components/area/`).
+
+**Issue**: phase1468's OTA went out while this one was being rehearsed. The check that the newest update live is the base caught it before anything was published; the patch was moved onto phase1468's tags and rehearsed again.
+
+**Checks**: before each, the fingerprint, tsc, tests (1568, 1561), the newest update live being its base, the bundle's server; after, what production serves each runtime is the update sent. 44's code was driven in a simulator: the feed's Bothell card beside Search's, its Explore page, the Around map, "You may also like" and back (before the move), and Suwanee's name on the Search map to its card and back (after it). 36's was not. **Not seen on his phone.**
+
 ## 2026-12-29 21:42 UTC — phase1468.2: OTA — the Search map's city names and marks; 1.3.0 (44) and 1.2.0 (36)
 
 **Owner**: 「ota」, asked after the offset of the marks was put to him.
