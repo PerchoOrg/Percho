@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 09:05 UTC — phase1446: demo — subtitles over the card's whole width, one line or two (`/demos/film-subtitles-v12`); why they stop halfway
+
+**Objective**: the owner: 「feed里的字幕要尽量占满一行的位置 之前修过但是感觉还是不行 文字总是到一半就停了 几个几个的蹦」, then 「出demo」.
+
+**Found** (read-only: the newest ready cut of 679 places, 27,708 cues; the simulation of today's cutter gives 27,731): the cutter of phase1082 does what it was built to. What holds the line short is the place it is given.
+- 246 of a 390 phone's 358 pt card, the rest kept for the round buttons. A line averages 185 pt: 52% of that card, 45% of a 440 phone's (408), because the worker cuts for 390 and no phone lays the words again.
+- One line at a time, while 5% of sentences fit one. 4.3 words, 1.7 s a screen; 37% of lines are a sentence's remainder.
+- Looser break costs in `captions.py` change nothing (75% → 76% of the 246).
+- Chinese is emptier: 58% of the 246 over the 53 city films.
+- Simulated at 390: one line of 310 pt 5.3 words, 2.1 s, 13% of sentences whole; two lines about 9 words, 3.6 s, 71% whole (83% at 440).
+
+**Actions**: the demo — Waterhaven, Sugarloaf Country Club, Atlanta; English and Chinese; today / full width one line / full width two. On a phone one card at its real size with a switch, on a computer the three in step at 390 or 440. Lines are laid in the browser by `fillLines` (`packages/shared/src/subtitle-lines.ts`, the picks page's own) from sentences found by `sentenceStarts`, widths measured in the page's type. Under each, every screen of the film and its three figures, counted by the page.
+
+**Decisions**: two lines is my advice. It goes against two earlier rulings, said to him: the buttons rise from 31 to 57 (one line) or 77 (two) off the card's foot (phase581, phase595), and one line at a time (phase1082's option ①).
+
+**Checks**: headless Chrome with New York loaded, at 1440, 390 and 440, every film, language and mode: no line over its room, no words under the buttons, the three films in step, no page overflow.
+
+**Seen and left**: "one hundred and twenty-two thousand" is shown as "100 and 22,000" (Alpharetta): `captions.py` does not read the "and" inside a number. Whole sentences without their commas read worse than short pieces did ("You can swim here play pickleball on"): put to him.
+
+**Next steps**: his pick. Then: the sentence starts sent with the subtitles (feed, community and city pages, `/api/mobile/lang`), the phone lays the lines to its own width in `CommunityFace` and `TourHero`, OTA on his word. No film is rendered, voiced or translated again.
+
 ## 2026-12-29 08:34 UTC — phase1445: an area film shows no people (`area.film.rules` v7); what happened to its boards meanwhile
 
 **Objective**: the owner: 「大都会的照片里不要有人」.
