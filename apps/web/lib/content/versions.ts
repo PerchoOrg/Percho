@@ -685,6 +685,13 @@ export const TRACKS = {
         en: 'Told as someone who has lived there explaining how the place fits together: every line says what the newcomer could not see in the picture or guess from outside, and stands on a fact. No line describes its photograph, reads out a report or strings places together (two places a line at most). Ten to fourteen figures, every chapter at least one; the film opens on what an outsider gets wrong, with its two figures. The first two lines’ photographs are sharp and taken outside by day; a small photograph is marked soft and used only where a place has no other.',
         zh: '讲法改成「住了很久的人给新来的讲这地方是怎么回事」：每句讲照片里看不出、外地人猜不到的事，而且每句都有事实撑着。不描述照片，不念报告，不把地名串成一串（一句最多两个地名）。全片 10 到 14 个数字，每章至少一个；开头讲外地人最容易弄错的事，带两个数字。头两句的照片要清晰、白天、户外；小图标成「偏糊」，只有这个地方没有别的图时才用。',
       },
+      {
+        v: 7,
+        key: '550d97f',
+        since: '2026-12-29T07:45',
+        en: 'It opens as a local would put it to a visitor, over the opening view and with no figure ("When someone says they live in Atlanta, they might live nowhere near this skyline"); the two figures that prove it begin line two. Its photographs are an area’s, not a neighbourhood’s: the scale of a place — a skyline, a view from the air, a whole street, a full stadium — and never a close picture of a few people at a market stall, in a classroom or on a playground.',
+        zh: '开头像当地人对来客说话，配开场全景，不带数字（「有人说自己住在 Atlanta，可能离这片天际线很远」）；证明这句话的两个数字放到第二句开头。照片要都会区的尺度，不是社区的：天际线、航拍、整条街、坐满的球场；不用市场摊位前几个人、教室里、游乐场这种过于生活化的近景。',
+      },
     ],
   },
   'area.film.rules': {
