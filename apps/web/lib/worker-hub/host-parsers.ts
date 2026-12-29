@@ -318,23 +318,29 @@ export interface PlistSchedule {
   StartCalendarInterval?: CalendarEntry | CalendarEntry[];
 }
 interface CalendarEntry {
+  /** 0–7, Sunday both 0 and 7. Absent: every day. */
+  Weekday?: number;
   Hour?: number;
   Minute?: number;
 }
 
 export interface AgentSchedule {
-  /** "every 5 min", "01:17 · 07:17 · 13:17 · 19:17". */
+  /** "every 5 min", "01:17 · 07:17 · 13:17 · 19:17", "Sun 04:47". */
   label: string;
   /** Longest stretch between two starts when the schedule is kept. */
   maxGapSec: number;
 }
 
 const two = (n: number) => String(n).padStart(2, '0');
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_MIN = 1440;
 
 /**
  * Null for a job with no schedule — one launchd is meant to keep running.
- * Calendar entries are read as daily times; an entry without an hour is one
- * that fires every hour.
+ * Calendar entries are read as daily times, or weekly ones where they name a
+ * weekday (phase1477: the weekly count read as a daily one was called late
+ * from its third day on); an entry without an hour is one that fires every
+ * hour.
  */
 export function describeSchedule(plist: PlistSchedule): AgentSchedule | null {
   if (typeof plist.StartInterval === 'number' && plist.StartInterval > 0) {
@@ -350,14 +356,27 @@ export function describeSchedule(plist: PlistSchedule): AgentSchedule | null {
   if (entries.some((e) => typeof e.Hour !== 'number')) {
     return { label: 'every hour', maxGapSec: 3600 };
   }
-  const minutes = entries.map((e) => (e.Hour ?? 0) * 60 + (e.Minute ?? 0)).sort((a, b) => a - b);
+  const weekly = entries.some((e) => typeof e.Weekday === 'number');
+  const cycle = weekly ? 7 * DAY_MIN : DAY_MIN;
+  // An entry with no weekday among ones that have it runs on all seven.
+  const starts = entries
+    .flatMap((e) => {
+      const at = (e.Hour ?? 0) * 60 + (e.Minute ?? 0);
+      if (!weekly) return [at];
+      const days = typeof e.Weekday === 'number' ? [e.Weekday % 7] : [0, 1, 2, 3, 4, 5, 6];
+      return days.map((d) => d * DAY_MIN + at);
+    })
+    .sort((a, b) => a - b);
   let gap = 0;
-  minutes.forEach((m, i) => {
-    const next = minutes[(i + 1) % minutes.length] ?? m;
-    gap = Math.max(gap, (next - m + 1440) % 1440 || 1440);
+  starts.forEach((m, i) => {
+    const next = starts[(i + 1) % starts.length] ?? m;
+    gap = Math.max(gap, (next - m + cycle) % cycle || cycle);
   });
+  const clock = (m: number) => `${two(Math.floor((m % DAY_MIN) / 60))}:${two(m % 60)}`;
   return {
-    label: minutes.map((m) => `${two(Math.floor(m / 60))}:${two(m % 60)}`).join(' · '),
+    label: starts
+      .map((m) => (weekly ? `${DAYS[Math.floor(m / DAY_MIN)]} ${clock(m)}` : clock(m)))
+      .join(' · '),
     maxGapSec: gap * 60,
   };
 }

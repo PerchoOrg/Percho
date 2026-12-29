@@ -92,7 +92,7 @@ import {
 } from '../../apps/web/lib/mls/community-homes.js';
 import { type BridgeListingRow, decideRefresh } from '../../apps/web/lib/mls/listing-refresh.js';
 import { imageSizeOf } from '../../apps/web/lib/poi/image-size.js';
-import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+import { readAllPages, readByIds } from '../../apps/web/lib/supabase/paginate.js';
 import { nextCandidate, slugify } from '../../apps/web/lib/utils/slug.js';
 
 const args = process.argv.slice(2);
@@ -192,13 +192,17 @@ async function filmedCommunities(): Promise<Community[]> {
       .range(from, to),
   );
   const ids = [...new Set(films.flatMap((f) => (f.community_id ? [f.community_id] : [])))];
-  const { data, error } = await sb
-    .from('communities')
-    .select('id, slug, name, county, lat, lng')
-    .in('id', ids)
-    .order('slug');
-  if (error) throw new Error(`communities read failed: ${error.message}`);
-  return (data ?? []) as Community[];
+  // A batch of ids at a time: one request for all of them is refused past
+  // 600-odd, and stopped this job at 667 films (2026-12-29).
+  const communities = await readByIds<Community>(ids, (batch, from, to) =>
+    sb
+      .from('communities')
+      .select('id, slug, name, county, lat, lng')
+      .in('id', batch)
+      .order('id')
+      .range(from, to),
+  );
+  return communities.sort((a, b) => (a.slug < b.slug ? -1 : 1));
 }
 
 /** ListingKey → the filmed community the feed files that Active home under. */
