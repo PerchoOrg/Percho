@@ -64,27 +64,76 @@ export interface PlaceFocus {
 
 /**
  * What a place's page may be opened on: a place — or, since phase742, a
- * `list`, the communities the Search tab's finder found, in its order
+ * `list`: the places of a list somewhere in the app, in its order
  * (`primeList`). A list's `name` is what its header says ("16 places").
  */
 export type DeckFocus = PlaceFocus | { kind: "list"; id: string; name: string };
 
-/**
- * The finder's result, handed to the page that opens over it: which
- * communities, in what order, and the one that was tapped. In memory only — a
- * result is of the moment, and a page reopened cold has nothing to show and
- * goes back to the feed (`parsePlaceFocus` still accepts it; the deck is
- * empty and the page says so).
- */
-let listed: { ids: readonly string[]; start: number } = { ids: [], start: 0 };
+/** Which list a deck was opened from: a search's result, Saved, … */
+export type ListFrom = "search" | "saved" | "recent" | "alike" | "compare";
 
-export function primeList(ids: readonly string[], start: number): void {
-	listed = { ids, start: Math.max(0, Math.min(ids.length - 1, start)) };
+/**
+ * What a list's deck says: under the count in its header, and past its last
+ * card. And the tab it belongs to.
+ */
+export const LIST_WORDS: Record<
+	ListFrom,
+	{ under: string; end: string; tab: string }
+> = {
+	search: {
+		under: "From your search",
+		end: "That’s the end of what you found",
+		tab: "search",
+	},
+	saved: { under: "Saved", end: "That’s all of them for now", tab: "saved" },
+	recent: { under: "Recent", end: "That’s all of them for now", tab: "you" },
+	alike: {
+		under: "You may also like",
+		end: "That’s all of them for now",
+		tab: "feed",
+	},
+	compare: {
+		under: "Compare",
+		end: "That’s all of them for now",
+		tab: "saved",
+	},
+};
+
+/**
+ * A list handed to the page that opens over it: its cards, in order, and the
+ * one that was tapped. The cards themselves, not their ids (phase1469): the
+ * page's own pool may not hold a place put on show since the app opened, and
+ * it leaves out one the buyer has hidden, which Recent still opens.
+ *
+ * In memory only — a list is of the moment, and a page reopened cold has
+ * nothing to show and says so. Each under an id of its own: a page of "You may
+ * also like" can stand over another list's.
+ */
+interface PlaceList {
+	cards: readonly FeedCardV3[];
+	start: number;
+	from: ListFrom;
+}
+const NO_LIST: PlaceList = { cards: [], start: 0, from: "search" };
+const lists = new Map<string, PlaceList>();
+
+/** Keeps the list and answers its id, for the page's `id` param. */
+export function primeList(
+	cards: readonly FeedCardV3[],
+	start: number,
+	from: ListFrom,
+): string {
+	const id = `list-${lists.size + 1}`;
+	lists.set(id, {
+		cards,
+		start: Math.max(0, Math.min(cards.length - 1, start)),
+		from,
+	});
+	return id;
 }
 
-/** Where in the list the page opens: the tile that was tapped. */
-export function listStart(): number {
-	return listed.start;
+export function placeList(id: string): PlaceList {
+	return lists.get(id) ?? NO_LIST;
 }
 
 /**
@@ -218,7 +267,10 @@ export function placeHeader(
 	pool: Pick<FeedPool, "geoUnits" | "communities">,
 ): { title: string; subtitle: string } {
 	if (focus.kind === "list") {
-		return { title: focus.name, subtitle: "From your search" };
+		return {
+			title: focus.name,
+			subtitle: LIST_WORDS[placeList(focus.id).from].under,
+		};
 	}
 	const holds = placeLinkLabel(focus);
 	if (focus.kind === "city") {
@@ -264,15 +316,9 @@ export function parsePlaceFocus(params: {
  */
 export function placeDeck(
 	pool: FeedPool,
-	kind: DeckFocus["kind"],
+	kind: PlaceFocus["kind"],
 	history: SwipeHistory,
 ): FeedCardV3[] {
-	// A search's result in the finder's order, seen or not: the buyer chose
-	// where in it to start, and pages both ways from there.
-	if (kind === "list") {
-		const byId = new Map(pool.communities.map((c) => [c.id, c]));
-		return listed.ids.flatMap((id) => byId.get(id) ?? []);
-	}
 	return [
 		...(kind === "city" ? freshFirst(pool.communities, history) : []),
 		...freshFirst(pool.listings, history),

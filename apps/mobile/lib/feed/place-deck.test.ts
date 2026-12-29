@@ -13,7 +13,6 @@ import type { FeedPool } from "./generate-feed";
 import {
 	type SwipeHistory,
 	homesButtonWords,
-	listStart,
 	narrowPool,
 	parsePlaceFocus,
 	placeBandAccessibilityLabel,
@@ -23,6 +22,7 @@ import {
 	placeHeader,
 	placeLinkAccessibilityLabel,
 	placeLinkLabel,
+	placeList,
 	placeWithin,
 	primeList,
 	withoutSwipedAway,
@@ -342,46 +342,53 @@ describe("placeHeader — the top of a place's own page", () => {
 	});
 });
 
-describe("a search's result as a deck (phase742)", () => {
-	const POOL: FeedPool = {
-		geoUnits: [],
-		listings: [],
-		communities: ["a", "b", "c"].map((id) => ({
-			kind: "community",
-			id,
-			slug: id,
-			name: id.toUpperCase(),
-			city: "Cumming",
-			state: "GA",
-			heroUrl: `hero-${id}`,
-		})),
-	};
+describe("a list's places as a deck (phase742)", () => {
+	const card = (id: string): FeedCardV3 => ({
+		kind: "community",
+		id,
+		slug: id,
+		name: id.toUpperCase(),
+		city: "Cumming",
+		state: "GA",
+		heroUrl: `hero-${id}`,
+	});
+	const EMPTY: FeedPool = { geoUnits: [], listings: [], communities: [] };
 
-	it("deals the communities found, in the finder's order, from the tile tapped", () => {
-		primeList(["c", "a", "gone"], 1);
+	it("keeps the cards in the list's order, from the one tapped", () => {
+		const id = primeList([card("c"), card("a")], 1, "search");
+		expect(placeList(id).cards.map((c) => c.id)).toEqual(["c", "a"]);
+		expect(placeList(id).start).toBe(1);
+		// A start past the end is the last card.
 		expect(
-			// Seen or not, the finder's order stands.
-			placeDeck(POOL, "list", {
-				seenIds: new Set(["c"]),
-				passedIds: new Set(),
-			}).map((c) => c.id),
-		).toEqual(["c", "a"]);
-		expect(listStart()).toBe(1);
-		// A start past the end is the last tile.
-		primeList(["a", "b"], 9);
-		expect(listStart()).toBe(1);
+			placeList(primeList([card("a"), card("b")], 9, "search")).start,
+		).toBe(1);
 	});
 
-	it("is a focus the page takes, headed by its count", () => {
-		const focus = parsePlaceFocus({
-			kind: "list",
-			id: "finder",
-			name: "16 places",
-		});
-		expect(focus).toEqual({ kind: "list", id: "finder", name: "16 places" });
-		expect(focus && placeHeader(focus, POOL)).toEqual({
+	it("keeps a list under a page opened over it (phase1469)", () => {
+		const saved = primeList([card("a"), card("b")], 0, "saved");
+		const alike = primeList([card("x")], 0, "alike");
+		expect(alike).not.toBe(saved);
+		expect(placeList(saved).cards.map((c) => c.id)).toEqual(["a", "b"]);
+		expect(placeList(alike).cards.map((c) => c.id)).toEqual(["x"]);
+	});
+
+	it("is a focus the page takes, headed by its count and where it is from", () => {
+		const header = (id: string) => {
+			const focus = parsePlaceFocus({ kind: "list", id, name: "16 places" });
+			expect(focus).toEqual({ kind: "list", id, name: "16 places" });
+			return focus && placeHeader(focus, EMPTY);
+		};
+		expect(header(primeList([card("a")], 0, "search"))).toEqual({
 			title: "16 places",
 			subtitle: "From your search",
 		});
+		expect(header(primeList([card("a")], 0, "saved"))).toEqual({
+			title: "16 places",
+			subtitle: "Saved",
+		});
+	});
+
+	it("is empty for a page reopened cold", () => {
+		expect(placeList("list-of-another-launch").cards).toEqual([]);
 	});
 });

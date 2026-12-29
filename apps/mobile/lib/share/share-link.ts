@@ -166,7 +166,12 @@ export function sharedCardInPool(
 	ref: SharedRef,
 ): FeedCardV3 | null {
 	if (ref.kind === "community") {
-		return pool.communities.find((c) => c.slug === ref.slug) ?? null;
+		// By its id too: a Recent tile's page is named by it, and the page takes
+		// either (phase1469).
+		return (
+			pool.communities.find((c) => c.slug === ref.slug || c.id === ref.slug) ??
+			null
+		);
 	}
 	if (ref.kind === "area") {
 		const area = pool.areas?.find((u) => u.areaSlug === ref.slug);
