@@ -39,7 +39,7 @@ const SERVICES: Record<string, Service> = {
     without: 'Nothing new is researched; communities already researched still get boards.',
   },
   'community-facts': {
-    what: 'Counts each community’s home facts again from the sales feed, once a day.',
+    what: 'Counts each community’s home facts again from the sales feed, once a week, on Sunday.',
     without: 'Sizes, years and dues on community pages stop moving.',
   },
   'fmls-refresh': {

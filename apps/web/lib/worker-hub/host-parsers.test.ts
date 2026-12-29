@@ -273,6 +273,25 @@ describe('describeSchedule', () => {
     });
   });
 
+  it('takes a weekday as a week apart', () => {
+    // com.percho.community-facts, called 59 hours late two days after its run.
+    expect(
+      describeSchedule({ StartCalendarInterval: { Weekday: 0, Hour: 4, Minute: 47 } }),
+    ).toEqual({ label: 'Sun 04:47', maxGapSec: 7 * 86_400 });
+    expect(
+      describeSchedule({
+        StartCalendarInterval: [
+          { Weekday: 5, Hour: 9, Minute: 0 },
+          { Weekday: 1, Hour: 9, Minute: 0 },
+        ],
+      }),
+    ).toEqual({ label: 'Mon 09:00 · Fri 09:00', maxGapSec: 4 * 86_400 });
+    // launchd takes 7 for Sunday too.
+    expect(describeSchedule({ StartCalendarInterval: { Weekday: 7, Hour: 0 } })?.label).toBe(
+      'Sun 00:00',
+    );
+  });
+
   it('takes an entry with no hour as hourly', () => {
     expect(describeSchedule({ StartCalendarInterval: { Minute: 5 } })?.maxGapSec).toBe(3600);
   });

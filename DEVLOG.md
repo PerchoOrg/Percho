@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 23:56 UTC — phase1477: the homes for sale update again — the job asked for 667 communities in one request; the weekly count of home facts was called late
+
+**Owner**: pasted the Mac mini page's problems: Community facts "has not run for 59.0h", FMLS refresh "the last run failed", homes for sale 15 hours old, the Seedance worker on older code, CPU 100%, file storage 376 GB.
+
+**Found**:
+- **FMLS refresh, a real fault**: the 07:17 and 13:17 runs both ended at "communities read failed: Bad Request". `filmedCommunities()` sent every filmed community's id in one `.in()`; the database refuses that between 600 and 700 ids (phase1284), and there are 667 today. Every run from now on would have failed. No home was withdrawn or changed by the two: the read comes before any write.
+- **Community facts, a false alarm**: it is a weekly job (Sunday 04:47, its plist's own words) and ran on Sunday, exit 0. `describeSchedule` did not read `Weekday`, took it for a daily one and called it late from the third day; the page's note said "once a day" too.
+- **Seedance worker**: idle, no job in hand; its folder's one change since it started is phase1024's clean-up.
+
+**Actions**: `refresh-fmls-listings.ts` reads the communities by `readByIds`, 100 a request; `describeSchedule` takes a weekday ("Sun 04:47", a week apart); the note says once a week. The reporter runs each report in a program of its own, so it is not started again.
+
+**Checks**: a dry run went past the failing read and listed all 668 communities (stopped there, to spare the feed's hourly allowance); typecheck, lint, unreachable 0; `pnpm test` web 3,452 / mobile 1,674.
+
+**Remaining**: the other reads that send every filmed community's id were looked through. `fetchPoiCounts` and `fillSegmentBuckets` still do, left so on purpose in phase1284 (decoration, and empty past the limit). `reassemble-community-tours.ts` does too and will stop with an error: a script run by hand, mend it when it is next wanted.
+
 ## 2026-12-29 23:49 UTC — phase1476: one community's page no longer reads every community; what stopped the database at 23:13
 
 **Objective**: find why production's database stopped answering 23:13:40–23:33 UTC on 2026-12-29 (owner: 「你先查查到底哪里出了问题」) and take the cause away.
