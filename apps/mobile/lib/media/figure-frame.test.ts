@@ -1,5 +1,5 @@
+import { figureFrame } from "@percho/shared/figure-frame";
 import { describe, expect, it } from "vitest";
-import { figureFrame } from "./figure-frame";
 
 /** Where the figures' band lands on the screen. */
 const band = (width: number, height: number) => {
