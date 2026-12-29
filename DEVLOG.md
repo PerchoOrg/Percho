@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 08:31 UTC — phase1444: no list card — each figure is its own card again (`area.film.rules` v6)
+
+**Objective**: the owner on Greater Atlanta's board v11, where line two's two figures and the two tax rates were each one card of two rows: 「不要那种一行接一行数字的形式」.
+
+**Actions**: `lib/cities/held-cards.ts` and its tests deleted; `buildCityFilm` and `reorderedCityFilm` return the shots as the lines have them; `area-script.ts` no longer writes `cards: 'line'` and no longer tells the writer of a block (a `same` row under `area.script` v7, `d6c27e9`). `film.cards` stays in the schema, read by nothing, so that stored scripts parse. The one thing of phase1424 kept is now in `cardsInOrder`: a card with no figure in it is not drawn. The worker's `list` drawing is left (cuts already made hold it); nothing hands it one.
+
+**What the screen is now**: the figure card as it was before phase1424 — one a photograph, on the photograph that is up as its figure is said. With ten to fourteen figures over about twenty-nine photographs, at most two in a line.
+
+**Next steps**: Greater Atlanta planned again from its script (`--steps plan`, no line rewritten) for a board without the list.
+
 ## 2026-12-29 07:56 UTC — phase1443: a new film uses what photographs of its own a community has; the least of three is gone
 
 **Objective**: owner, having passed the eight boards: 「社区里的素材 有几个用几个 少了也没办法 不用block」. It takes back his 「3张」 of phase1431.
