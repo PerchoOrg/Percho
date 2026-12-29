@@ -791,8 +791,10 @@ async function live(slugs: string[]) {
   if (scope.kind === 'area') throw new Error("an area's film is not put on show yet");
   let incomplete = false;
   for (const slug of slugs) {
-    const { pending } = await filmsOf(slug);
-    if (!pending) {
+    const { live: onShow, pending } = await filmsOf(slug);
+    // Asked again for a cut that is on show already: only its page is looked at.
+    const again = !!assemblyArg && onShow?.id === assemblyArg;
+    if (!pending && !again) {
       console.log(
         assemblyArg
           ? `${slug}: FAILED — ${assemblyArg.slice(0, 8)} is no ready off-air cut of it`
@@ -809,16 +811,18 @@ async function live(slugs: string[]) {
         continue;
       }
     }
-    await playable(slug, pending.cf_stream_uid);
-    // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
-    const shown = await putOnShow(sb as any, scope, pending.id);
-    if ('error' in shown) throw new Error(`${slug}: ${shown.message}`);
-    const after = await filmsOf(slug);
-    console.log(
-      after.live?.id === pending.id
-        ? `${slug}: on show — ${pending.id.slice(0, 8)}`
-        : `${slug}: FAILED — ${after.live?.id.slice(0, 8)} is on show, not ${pending.id.slice(0, 8)}`,
-    );
+    if (pending) {
+      await playable(slug, pending.cf_stream_uid);
+      // biome-ignore lint/suspicious/noExplicitAny: the lib takes TourDb
+      const shown = await putOnShow(sb as any, scope, pending.id);
+      if ('error' in shown) throw new Error(`${slug}: ${shown.message}`);
+      const after = await filmsOf(slug);
+      console.log(
+        after.live?.id === pending.id
+          ? `${slug}: on show — ${pending.id.slice(0, 8)}`
+          : `${slug}: FAILED — ${after.live?.id.slice(0, 8)} is on show, not ${pending.id.slice(0, 8)}`,
+      );
+    } else console.log(`${slug}: on show already — ${onShow?.id.slice(0, 8)}`);
     if (scope.kind !== 'city') continue;
     let gaps = await cityPageAfterFilm(slug);
     if (gaps.blocking.some((g) => g.startsWith('highlights without a sentence'))) {

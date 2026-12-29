@@ -70,6 +70,7 @@ describe('schoolNote', () => {
 describe('gradesLine', () => {
   it('says the grades of a public school the list holds', () => {
     expect(gradesLine('3-5')).toBe('Public school, grades 3 to 5');
+    expect(gradesLine('6-6')).toBe('Public school, grade 6 only');
     expect(gradesLine('PK-2')).toBe('Public school, pre-K to grade 2');
     expect(gradesLine('PK-K')).toBe('Public school, pre-K to kindergarten');
     expect(gradesLine('K-8', true)).toBe('Public charter school, kindergarten to grade 8');
