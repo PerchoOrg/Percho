@@ -52,6 +52,7 @@ export function gradesLine(range: string | null, charter = false): string | null
     /^pk$/i.test(g) ? 'pre-K' : /^k/i.test(g) ? 'kindergarten' : String(Number(g));
   const [from, to] = [said(m[1]), said(m[2])];
   const school = charter ? 'Public charter school' : 'Public school';
+  if (from === to) return `${school}, ${/^\d+$/.test(from) ? `grade ${from}` : from} only`;
   return /^\d+$/.test(from)
     ? `${school}, grades ${from} to ${to}`
     : `${school}, ${from} to ${/^\d+$/.test(to) ? `grade ${to}` : to}`;

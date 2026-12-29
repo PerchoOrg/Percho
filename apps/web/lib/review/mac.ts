@@ -29,6 +29,8 @@ export interface AskedBoard {
     created_at: string;
     note: string | null;
     passed_by: string | null;
+    /** The cut its render made, once it has one. */
+    assembly_id: string | null;
   };
   slug: string;
   placeId: string;
@@ -44,7 +46,7 @@ export async function askedBoard(
   const { data: board } = await sb
     .from('film_boards')
     .select(
-      'id, kind, community_id, city_id, metro_area_id, run_id, version, state, photo_ids, created_at, note, passed_by',
+      'id, kind, community_id, city_id, metro_area_id, run_id, version, state, photo_ids, created_at, note, passed_by, assembly_id',
     )
     .eq('id', parsed.data.boardId)
     .maybeSingle();
@@ -62,9 +64,9 @@ export async function askedBoard(
     .maybeSingle();
   const slug = (place as { slug?: string } | null)?.slug ?? '';
   if (!SLUG.test(slug)) return { refused: 'refused: the place has no usable slug' };
-  const { id, run_id, version, photo_ids, created_at, note, passed_by } = board;
+  const { id, run_id, version, photo_ids, created_at, note, passed_by, assembly_id } = board;
   return {
-    board: { id, kind, run_id, version, photo_ids, created_at, note, passed_by },
+    board: { id, kind, run_id, version, photo_ids, created_at, note, passed_by, assembly_id },
     slug,
     placeId,
   };

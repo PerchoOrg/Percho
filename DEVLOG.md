@@ -50,7 +50,13 @@ rotation, not on the way in.
 - Boards passed at 00:48 UTC, before this was on main: Atlanta, Braselton, Calhoun, Dacula and Marietta are on show with their boards at `live` for the same reason as Kennesaw's; Canton's ended by itself; Conyers' was sent back and is v6 on /review.
 - `rank.test.ts` fails its 400 ms while the Mac renders (load 90) and passes when it does not.
 
-**Next steps**: the reference checkout pulled and `mac-report` started again; the six boards ended; Woodstock planned to a board; the thirteen written on his word. The batch stays stopped.
+**After the merge** (`20ce404b6`)
+- The reference checkout pulled and `mac-report` started again. `city:around --notes` run for Dacula, Marietta and Atlanta: eight schools have their grades; thirteen of Atlanta's have a name the state's list writes otherwise ("Barack & Michelle Obama Academy") or does not hold, and were left empty, as was Ryan's Gun & Pawn, of which nothing is known. The page check then held nothing in the five, and their boards were asked `live` again and ended at `show`.
+- **My mistake**: that command, with no cut named, puts the newest cut that is off air on show. Braselton and Dacula each had a trial's cut off air (the second round, which the owner had watched), and those went on show from 01:08:12 to 01:10:09 UTC, when I put them back off air; the passed cuts (`bc0ce6f8`, `e94aa665`) are on show, checked in the database. "Try again" on /review asks the same command: Kennesaw's and Conyers' trials would have gone the same way. A board's `live` now names its own cut, and one that is on show already only has its page looked at.
+- A school of one grade read "grades 6 to 6" (Marietta Sixth Grade Academy): `gradesLine` says "grade 6 only", and the row is put right.
+- Woodstock's draft planned as it was written: 26 shots, one picture left out for the people in it; its board waits on /review.
+
+**Next steps**: the thirteen written on his word, then Kennesaw's board ended. The batch stays stopped.
 
 ## 2026-12-29 00:56 UTC — phase1429: an area film says ten figures at most, never a run of places each with its number (`area.script` v5); a film can be told again over the photographs it has (`--keep-photos`)
 

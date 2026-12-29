@@ -676,7 +676,9 @@ async function runBoardCommand(
   const args =
     target === 'replan' || target === 'resource' || target === 'render' || target === 'retell'
       ? boardTourArgs(target, { slug, city, runId: planRun, boardId: board.id })
-      : live;
+      : // Its own cut: asked again with none named, `live` put a trial's cut on
+        // show in Braselton and Dacula for two minutes (phase1430).
+        [...live, ...(board.assembly_id ? ['--assembly', board.assembly_id] : [])];
   /** Runs one command; what stopped it, or null when it went through. */
   const failure = (command: string[], minutes: number): string | null => {
     const which = area ? ['--area'] : city ? ['--city'] : [];
