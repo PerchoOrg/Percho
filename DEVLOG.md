@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:21 UTC — phase1454.1: a city spelled two ways would have stopped the feed's daily city refresh from tomorrow
+
+**Found** by running `refresh_city_geo_units()` by hand after phase1454's migration: "duplicate key … city:mcdonough-ga". Not that change: the first insert, as it has stood since 2026-12-07, groups by the exact spelling, and "Mcdonough, GA" got its first cover at 08:30 UTC today beside the 165 communities of "McDonough, GA". The last good refresh was today's 05:00; every one after would have failed without a word, and the feed's cities stayed as they were.
+
+**Actions**: migration `20261229104000` — the spelling more communities use is kept, the other passed over. Applied, and the refresh run by hand.
+
+**Known, not touched**: 26 communities brought in on 2026-12-24 are filed under "Mcdonough"; that is what their cards print. The spelling is the feed's own and the fix is one update, on the owner's word.
+
 ## 2026-12-29 10:19 UTC — phase1454: Bothell, WA — the first city filmed outside Georgia; its board is on /review, and what tied a city to Georgia is mended
 
 **Objective**: the owner: 「用现在的管线 做bothell city 你觉得可行吗？」, then 「好 这个你作为side project 负责到底 做好了board让我直接review」.
