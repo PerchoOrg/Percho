@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>字幕写满一行，加逗号</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:#181b18;font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid #0E4534;outline-offset:2px}
+main{max-width:1440px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;line-height:1.3;margin:0 0 4px}
+h2{font-size:17px;margin:36px 0 4px}
+p{margin:0;color:#4b504b;max-width:46em}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.seg{display:inline-flex;background:#eef0ec;border-radius:10px;padding:3px}
+.seg button{padding:0 12px;min-height:36px;border-radius:8px;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+#mode{display:flex;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;margin:12px 0 0;box-shadow:0 2px 14px rgba(0,0,0,.16)}
+#mode button{flex:1;min-height:44px;padding:0 4px}
+#mode button[aria-pressed=true]{background:#0E4534;color:#fff}
+.cols{display:flex;gap:28px;justify-content:center}
+.col{flex:none}
+.col h3{font-size:15px;margin:0 0 8px;text-align:center}
+.card{position:relative;border-radius:28px;overflow:hidden;background:#20262a;color:#fff;width:var(--w);height:calc(var(--w)*1576/1080)}
+.card video,.card .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scrim{position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.5) 78%,rgba(0,0,0,.92))}
+.spot{position:absolute;left:12px;top:15px;max-width:calc(var(--w) - 156px);height:30px;display:flex;align-items:center;gap:6px;background:rgba(14,13,11,.5);border-radius:15px;padding:0 10px;font-size:12px;font-weight:600;overflow:hidden}
+.spot i:empty{display:none}.spot i{font-style:normal;font-weight:400;opacity:.8;flex:none}.spot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.disc{position:absolute;top:12px;width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.disc svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.disc.on{background:#fff;color:#181b18}
+.acts{position:absolute;right:8px;bottom:31px;width:72px;display:flex;flex-direction:column;gap:14px}
+.acts div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;line-height:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.acts b{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.acts svg{width:24px;height:24px;fill:none;stroke:#181b18;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.words{position:absolute;left:24px;bottom:29px}
+.line,.meter{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:600;white-space:pre}
+.words .line{height:20px;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.meter{position:absolute;left:-9999px;top:0;visibility:hidden}
+.bar{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.hit{position:absolute;left:24px;right:24px;bottom:0;height:27px;cursor:pointer;touch-action:none}
+.num{display:flex;width:var(--w);margin:10px 0 0;padding:0}
+.num div{flex:1;text-align:center}.num dt{font-size:12px;color:#6b706b}.num dd{margin:0;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.all{list-style:none;margin:14px 0 0;padding:14px 24px;width:var(--w);background:#1d2220;color:#fff;border-radius:20px}
+.all li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12)}.all li:last-child{border:0}
+.all li.now{color:#ffd884}
+.phone-only{display:none}
+@media(max-width:899px){.wide-only{display:none!important}.phone-only{display:block}.col h3{display:none}.cols{gap:0;justify-content:flex-start}main{padding:10px 11px 60px}h1{font-size:19px;margin:0}.pick{margin:8px 0 10px}.pick{gap:6px}.pick .seg button{padding:0 7px}}
+@media(min-width:900px){#mode{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>字幕写满一行，加逗号</h1>
+<p class="phone-only">按你手机的宽度排，按钮不动。点底部切换。</p>
+<p class="wide-only">三种做法同步播放同一部片。</p>
+<div class="pick">
+  <div class="seg" id="film"></div>
+  <div class="seg wide-only" id="size"></div>
+</div>
+<div class="cols" id="cols"></div>
+<div class="seg" id="mode"></div>
+</main>
+<div class="meter" id="meter"></div>
+<script src="/demos/city-card-bottom-v1/hls.light.min.js"></script>
+<script>(()=>{var E=/^[$≈~]?\d(?:[\d.,]*\d)?[KMB]?$/,A=/^[A-Z][\w'’.-]*$/,K=/^[a-záéíóúñ]{1,3}$/;function M(m){let l=[];for(let[a,p,x]of m){let c=0,r=l.length?" ":"";for(let o of x.split(/(\s+|​)/)){let b=a+(p-a)*c/(x.length||1);if(c+=o.length,!o)continue;if(o==="\u200B"||/^\s+$/.test(o)){r=o==="\u200B"?"":" ";continue}let i=l[l.length-1],u=i?.text.split(" ").pop()??"";i&&E.test(u)&&!A.test(o)?i.text+=r+o:l.push({text:o,glue:r,from:b,cost:(u.endsWith(",")?-.03:0)+(A.test(u)&&A.test(o)?.15:0)+(/^\d/.test(o)?.15:0)+(K.test(u)?.08:0)})}}return l}function B(m,l,a,p,x){let c=M(m),r=c.length,o=m[0][0],b=m[m.length-1][1],i=(t,e)=>c.slice(t,e).map((n,s)=>s?n.glue+n.text:n.text).join("").replace(/,$/,""),u=c.map((t,e)=>{let n=e+1;for(;n<r&&l(i(e,n+1))<=a;)n++;return n}),f=[];f[r]={cost:0,next:r};for(let t=r-1;t>=0;t--){f[t]={cost:1/0,next:t+1};let e=t;for(let n=1;n<=p&&e<r;n++){for(let s=e+1;s<=u[e];s++){let g=(n-1+Math.min(1,l(i(e,s))/a))/p,j=.12+(s===r?t>0&&g<.3?.1:0:(1-g)**2+c[s].cost)+f[s].cost;j<f[t].cost&&(f[t]={cost:j,next:s})}e=u[e]}}let h=[];for(let t=0;t<r;t=f[t].next){let e=f[t].next,n=[];for(let s=t;s<e;){let g=Math.min(e,u[s]);n.push(i(s,g)),s=g}h.push({from:c[t].from,to:c[e]?.from??b,lines:n})}if(x)return h;let L=h.map(t=>t.lines.reduce((e,n)=>e+l(n),0)),$=L.reduce((t,e)=>t+e,0)||1,d=0;return h.map((t,e)=>{let n=o+(b-o)*d/$;return d+=L[e],{...t,from:n,to:o+(b-o)*d/$}})}window.fillScreens=B;})();</script>
+<script>
+const FILMS = [{"name":"Flowery Branch, GA","kind":"city","video":"https://videodelivery.net/a4fe8cf7d0fe9d5afcf65cfebae7fa38/manifest/video.m3u8","poster":"https://videodelivery.net/a4fe8cf7d0fe9d5afcf65cfebae7fa38/thumbnails/thumbnail.jpg?time=1s","secs":112.0344,"segs":[[0.0491,"",""],[0.0982,"Larkspur",""],[0.1964,"Atlanta Falcons Training Camp",""],[0.2901,"Tidewater Cove",""],[0.3436,"Eastlyn Crossing",""],[0.3704,"Flowery Branch Depot",""],[0.4374,"Flowery Branch High School",""],[0.5043,"West Hall High School",""],[0.5846,"Flowery Branch Depot",""],[0.6605,"Flowery Branch Farmers Market",""],[0.7051,"Flowery Branch Amphitheater",""],[0.7676,"Hall County Library Spout Springs",""],[0.8393,"Sterling On the Lake Clubhouse",""],[0.875,"Sterling on the Lake",""],[0.9152,"Eastlyn Crossing",""],[1,"Larkspur",""]],"en":[[[0,0.0193,"Flowery Branch is a railroad"],[0.0193,0.0386,"town where the Falcons train"]],[[0.0491,0.0586,"Flowery Branch"],[0.0586,0.0778,"ranked 22nd statewide"]],[[0.0778,0.0918,"Older homes surround"],[0.0918,0.0991,"Main Street"]],[[0.1022,0.1198,"Atlanta Falcons Training Camp"],[0.1198,0.1373,"opens to fans each summer"]],[[0.1373,0.1495,"The team is Flowery Branch’s"],[0.1495,0.1596,"biggest employer"],[0.1596,0.1832,"with about 340 employees"]],[[0.1964,0.2141,"From Tidewater Cove you can"],[0.2141,0.2328,"walk to dockside dining"]],[[0.2328,0.2481,"Flowery Branch’s median home"],[0.2481,0.2821,"value is around $440,000"]],[[0.2901,0.3046,"At Eastlyn Crossing city tax"],[0.3046,0.3418,"ran about $325 per hundred"],[0.3418,0.3528,"thousand in taxable value"],[0.3528,0.3673,"below Oakwood’s"]],[[0.3704,0.3868,"Flowery Branch High offers"],[0.3868,0.3993,"honors engineering"]],[[0.3993,0.4213,"SAT scores averaged about 1050"],[0.4213,0.4344,"above Georgia’s average"]],[[0.4375,0.4492,"West Hall High offers"],[0.4492,0.4645,"International Baccalaureate"]],[[0.4645,0.4739,"Districtwide"],[0.4739,0.5012,"about 89% graduated in 4 years"]],[[0.5043,0.524,"Flowery Branch Depot dates"],[0.524,0.539,"to around 1890"]],[[0.539,0.5547,"Today it doubles as a history"],[0.5547,0.5736,"museum and community hall"]],[[0.5846,0.6029,"Flowery Branch Farmers Market"],[0.6029,0.6175,"draws over 40 vendors"],[0.6175,0.6295,"on summer Thursdays and runs"],[0.6295,0.6496,"every other week in winter"]],[[0.6605,0.6776,"Flowery Branch Amphitheater"],[0.6776,0.6952,"hosts free Sunday concerts off"],[0.6952,0.702,"Main Street"]],[[0.7051,0.7175,"Hall County Library"],[0.7175,0.737,"at Spout Springs has a children’s"],[0.737,0.7523,"room and a screened porch"]],[[0.7676,0.782,"At Sterling on the Lake"],[0.782,0.8016,"residents share a private lake"],[0.8016,0.8265,"of about 45 acres and 4 pools"]],[[0.8393,0.8575,"Downtown Flowery Branch"],[0.8575,0.8717,"has 2 crossings"]],[[0.8717,0.8929,"Trains can block Spring Street"]],[[0.9152,0.9345,"From Flowery Branch downtown"],[0.9345,0.9578,"Atlanta is about 55 minutes"],[0.9578,0.9741,"off-peak or nearly an hour"],[0.9741,0.988,"and a half at rush hour"]]],"mk":[[[0,0.0193,"Flowery Branch is a railroad"],[0.0193,0.0386,"town where the Falcons train"]],[[0.0491,0.0586,"Flowery Branch"],[0.0586,0.0778,"ranked 22nd statewide"]],[[0.0778,0.0918,"Older homes surround"],[0.0918,0.0991,"Main Street"]],[[0.1022,0.1198,"Atlanta Falcons Training Camp"],[0.1198,0.1373,"opens to fans each summer"]],[[0.1373,0.1495,"The team is Flowery Branch’s"],[0.1495,0.1596,"biggest employer,"],[0.1596,0.1832,"with about 340 employees"]],[[0.1964,0.2141,"From Tidewater Cove, you can"],[0.2141,0.2328,"walk to dockside dining"]],[[0.2328,0.2481,"Flowery Branch’s median home"],[0.2481,0.2821,"value is around $440,000"]],[[0.2901,0.3046,"At Eastlyn Crossing, city tax"],[0.3046,0.3418,"ran about $325 per hundred"],[0.3418,0.3528,"thousand in taxable value,"],[0.3528,0.3673,"below Oakwood’s"]],[[0.3704,0.3868,"Flowery Branch High offers"],[0.3868,0.3993,"honors engineering"]],[[0.3993,0.4213,"SAT scores averaged about 1050,"],[0.4213,0.4344,"above Georgia’s average"]],[[0.4375,0.4492,"West Hall High offers"],[0.4492,0.4645,"International Baccalaureate"]],[[0.4645,0.4739,"Districtwide,"],[0.4739,0.5012,"about 89% graduated in 4 years"]],[[0.5043,0.524,"Flowery Branch Depot dates"],[0.524,0.539,"to around 1890"]],[[0.539,0.5547,"Today it doubles as a history"],[0.5547,0.5736,"museum and community hall"]],[[0.5846,0.6029,"Flowery Branch Farmers Market"],[0.6029,0.6175,"draws over 40 vendors"],[0.6175,0.6295,"on summer Thursdays and runs"],[0.6295,0.6496,"every other week in winter"]],[[0.6605,0.6776,"Flowery Branch Amphitheater"],[0.6776,0.6952,"hosts free Sunday concerts off"],[0.6952,0.702,"Main Street"]],[[0.7051,0.7175,"Hall County Library"],[0.7175,0.737,"at Spout Springs has a children’s"],[0.737,0.7523,"room and a screened porch"]],[[0.7676,0.782,"At Sterling on the Lake,"],[0.782,0.8016,"residents share a private lake"],[0.8016,0.8265,"of about 45 acres and 4 pools"]],[[0.8393,0.8575,"Downtown Flowery Branch"],[0.8575,0.8717,"has 2 crossings"]],[[0.8717,0.8929,"Trains can block Spring Street"]],[[0.9152,0.9345,"From Flowery Branch, downtown"],[0.9345,0.9578,"Atlanta is about 55 minutes"],[0.9578,0.9741,"off-peak, or nearly an hour"],[0.9741,0.988,"and a half at rush hour"]]]},{"name":"Waterhaven","kind":"community","video":"https://videodelivery.net/b9b6c32cf931cedf62cbac0c2d47aa43/manifest/video.m3u8","poster":"https://videodelivery.net/b9b6c32cf931cedf62cbac0c2d47aa43/thumbnails/thumbnail.jpg?time=0s","secs":90.224,"segs":[[0.0377,"Waterhaven Entrance","0 mi"],[0.0687,"Waterhaven Clubhouse","0 mi"],[0.0986,"Waterhaven Pool","0 mi"],[0.1518,"Waterhaven Courts","0 mi"],[0.1818,"Waterhaven Lake","0 mi"],[0.2339,"Waterhaven Green Space","0 mi"],[0.2871,"Waterhaven Neighborhood","0 mi"],[0.3347,"Waterhaven Clubhouse","0 mi"],[0.4028,"Indian Seats At Sawnee","3.4 mi"],[0.4875,"Mary Alice Park Beach","1.3 mi"],[0.5611,"Bald Ridge Marina","1.3 mi"],[0.6387,"Forsyth County Public Library - Cumming Library","1.5 mi"],[0.765,"Forsyth Central High School","1.6 mi"],[0.8415,"Cumming City Center","1.8 mi"],[0.8892,"Costco Wholesale","0.8 mi"],[0.9424,"Community Cup","1.2 mi"],[1,"The Ridge Steakhouse","0.5 mi"]],"en":[[[0,0.013,"From Waterhaven it’s"],[0.013,0.0346,"about 2 miles by road"],[0.0346,0.0576,"to downtown Cumming Georgia"]],[[0.0687,0.0832,"You can swim here play"],[0.0832,0.1126,"pickleball on one of 4 courts or"],[0.1126,0.1378,"play tennis then join neighbors"],[0.1378,0.1602,"around the poolside fire pit"]],[[0.1818,0.1967,"The HOA handles lawn"],[0.1967,0.2153,"care for detached houses"],[0.2153,0.2339,"and townhomes but in some"],[0.2339,0.2506,"townhomes you’ll carry"],[0.2506,0.2762,"groceries upstairs to the kitchen"]],[[0.2871,0.3111,"Waterhaven is in Forsyth County"],[0.3111,0.3308,"outside Cumming’s city limits"]],[[0.3347,0.3491,"Hike to Indian Seats"],[0.3491,0.3695,"on Sawnee Mountain for a view"],[0.3695,0.3822,"across the ridges"]],[[0.4028,0.4174,"At Mary Alice Park swim off"],[0.4174,0.4439,"the sandy beach or launch your"],[0.4439,0.4579,"boat on Lake Lanier"]],[[0.4874,0.5033,"At Bald Ridge Marina you can"],[0.5033,0.5214,"rent a boat for the day"]],[[0.5611,0.5783,"Cumming Library has book"],[0.5783,0.5996,"clubs and quiet spots where you"],[0.5996,0.6151,"can settle in and study"]],[[0.6387,0.6554,"The schools are Mashburn"],[0.6554,0.6648,"Elementary followed by"],[0.6648,0.6869,"Lakeside Middle School and then"],[0.6869,0.7119,"Forsyth Central High School"],[0.7119,0.7286,"just over a mile and a half"],[0.7286,0.7398,"from Waterhaven"]],[[0.7651,0.7795,"At Cumming City Center catch"],[0.7795,0.8042,"a concert or walk your leashed"],[0.8042,0.8202,"dog along the boardwalk"]],[[0.8416,0.8595,"Costco’s under a mile away"],[0.8595,0.8749,"for groceries and gas"]],[[0.8892,0.919,"Community Cup is a coffeehouse"],[0.919,0.9385,"that doubles as a bar"]],[[0.9424,0.9647,"At The Ridge Steakhouse settle"],[0.9647,0.982,"in for dinner by the fire"]]],"mk":[[[0,0.013,"From Waterhaven, it’s"],[0.013,0.0346,"about 2 miles by road"],[0.0346,0.0576,"to downtown Cumming, Georgia"]],[[0.0687,0.0832,"You can swim here, play"],[0.0832,0.1126,"pickleball on one of 4 courts, or"],[0.1126,0.1378,"play tennis, then join neighbors"],[0.1378,0.1602,"around the poolside fire pit"]],[[0.1818,0.1967,"The HOA handles lawn"],[0.1967,0.2153,"care for detached houses"],[0.2153,0.2339,"and townhomes, but in some"],[0.2339,0.2506,"townhomes you’ll carry"],[0.2506,0.2762,"groceries upstairs to the kitchen"]],[[0.2871,0.3111,"Waterhaven is in Forsyth County,"],[0.3111,0.3308,"outside Cumming’s city limits"]],[[0.3347,0.3491,"Hike to Indian Seats"],[0.3491,0.3695,"on Sawnee Mountain for a view"],[0.3695,0.3822,"across the ridges"]],[[0.4028,0.4174,"At Mary Alice Park, swim off"],[0.4174,0.4439,"the sandy beach or launch your"],[0.4439,0.4579,"boat on Lake Lanier"]],[[0.4874,0.5033,"At Bald Ridge Marina, you can"],[0.5033,0.5214,"rent a boat for the day"]],[[0.5611,0.5783,"Cumming Library has book"],[0.5783,0.5996,"clubs and quiet spots where you"],[0.5996,0.6151,"can settle in and study"]],[[0.6387,0.6554,"The schools are Mashburn"],[0.6554,0.6648,"Elementary, followed by"],[0.6648,0.6869,"Lakeside Middle School and then"],[0.6869,0.7119,"Forsyth Central High School,"],[0.7119,0.7286,"just over a mile and a half"],[0.7286,0.7398,"from Waterhaven"]],[[0.7651,0.7795,"At Cumming City Center, catch"],[0.7795,0.8042,"a concert or walk your leashed"],[0.8042,0.8202,"dog along the boardwalk"]],[[0.8416,0.8595,"Costco’s under a mile away"],[0.8595,0.8749,"for groceries and gas"]],[[0.8892,0.919,"Community Cup is a coffeehouse"],[0.919,0.9385,"that doubles as a bar"]],[[0.9424,0.9647,"At The Ridge Steakhouse, settle"],[0.9647,0.982,"in for dinner by the fire"]]]},{"name":"Sugarloaf Country Club","kind":"community","video":"https://videodelivery.net/8bf1bdae38d52d2deca1726f910accc9/manifest/video.m3u8","poster":"https://videodelivery.net/8bf1bdae38d52d2deca1726f910accc9/thumbnails/thumbnail.jpg?time=0s","secs":89.6415,"segs":[[0.0469,"Sugarloaf Country Club Pool","0 mi"],[0.1517,"Sugarloaf Country Club Pool","0 mi"],[0.2097,"Sugarloaf Country Club Courts","0 mi"],[0.3269,"Sugarloaf Country Club Golf Course","0 mi"],[0.3715,"Sugarloaf Country Club Fitness Center","0 mi"],[0.415,"Sugarloaf Country Club Clubhouse","0 mi"],[0.5214,"Peachtree Ridge High School","1.6 mi"],[0.5739,"Cauley Creek Park","3.1 mi"],[0.6296,"Bunten Road Park","0.7 mi"],[0.6642,"Peachtree Ridge Park","2.2 mi"],[0.6977,"Chattapoochee Dog Park","2.6 mi"],[0.7233,"Southeastern Railway Museum","2.7 mi"],[0.749,"Atlanta IceForum","1.8 mi"],[0.8003,"Gas South Arena","1.0 mi"],[0.8338,"Publix Super Market at Duluth Station","1.3 mi"],[0.8728,"ASSI Market Suwanee","1.5 mi"],[0.9208,"White Windmill Coffee and Bakery","1.6 mi"],[0.9554,"Uncle Jack's Meat House","0.9 mi"],[1,"9292 Korean BBQ","2.7 mi"]],"en":[[[0,0.0205,"Sugarloaf Country Club runs"],[0.0205,0.0367,"camps and theme nights"],[0.0367,0.058,"for younger members and helps"],[0.058,0.0743,"plan birthday parties"]],[[0.0926,0.1081,"Kids can swim for the"],[0.1081,0.1319,"Sugarloaf Sharks but the pools"],[0.1319,0.1565,"are for members their relatives"],[0.1565,0.1724,"and guests they sponsor"]],[[0.1724,0.1976,"Tennis leagues run year-round"]],[[0.2097,0.2297,"Downtown Duluth Georgia"],[0.2297,0.2528,"is about 4 miles by road"],[0.2528,0.2783,"and downtown Atlanta about 30"]],[[0.2822,0.303,"Members can play 9 holes"],[0.303,0.3236,"and stay for dinner but golf"],[0.3236,0.344,"takes a separate membership"]],[[0.344,0.3632,"TPC Sugarloaf won’t bill"],[0.3632,0.3866,"members separately for course"],[0.3866,0.4073,"or clubhouse improvements"]],[[0.415,0.4339,"Mason Elementary School"],[0.4339,0.4413,"comes first then"],[0.4413,0.4602,"Hull Middle School then"],[0.4602,0.4855,"Peachtree Ridge High School"]],[[0.4855,0.5109,"It’s under 2 miles from the club"]],[[0.5214,0.5483,"Run a 5 K on Cauley Creek Park’s"],[0.5483,0.5645,"rubberized trail"]],[[0.5645,0.5871,"Bunten Road Park’s paved loop"],[0.5871,0.6021,"is a mile and a half"]],[[0.6296,0.6487,"Peachtree Ridge Park has"],[0.6487,0.6585,"a lighted track"]],[[0.6585,0.6813,"Chattapoochee Dog Park has"],[0.6813,0.6922,"off-leash runs"]],[[0.6977,0.7172,"Take a weekend train ride"],[0.7172,0.7333,"or an ice skating lesson"]],[[0.7333,0.7598,"Gas South Arena hosts concerts"],[0.7598,0.7765,"and hockey a mile away"]],[[0.8003,0.8206,"Pick up a sub at Publix or have"],[0.8206,0.8358,"lunch at ASSI Market’s"],[0.8358,0.8434,"food court"]],[[0.8728,0.8989,"Try White Windmill for espresso"],[0.8989,0.9121,"and an almond croissant"]],[[0.9121,0.9415,"Uncle Jack’s Meat House does"],[0.9415,0.9509,"the grilling"]],[[0.9509,0.9738,"At 9 Two 9 Two Korean"],[0.9738,0.9847,"Barbecue you do"]]],"mk":[[[0,0.0205,"Sugarloaf Country Club runs"],[0.0205,0.0367,"camps and theme nights"],[0.0367,0.058,"for younger members and helps"],[0.058,0.0743,"plan birthday parties"]],[[0.0926,0.1081,"Kids can swim for the"],[0.1081,0.1319,"Sugarloaf Sharks, but the pools"],[0.1319,0.1565,"are for members, their relatives"],[0.1565,0.1724,"and guests they sponsor"]],[[0.1724,0.1976,"Tennis leagues run year-round"]],[[0.2097,0.2297,"Downtown Duluth, Georgia,"],[0.2297,0.2528,"is about 4 miles by road,"],[0.2528,0.2783,"and downtown Atlanta about 30"]],[[0.2822,0.303,"Members can play 9 holes"],[0.303,0.3236,"and stay for dinner, but golf"],[0.3236,0.344,"takes a separate membership"]],[[0.344,0.3632,"TPC Sugarloaf won’t bill"],[0.3632,0.3866,"members separately for course"],[0.3866,0.4073,"or clubhouse improvements"]],[[0.415,0.4339,"Mason Elementary School"],[0.4339,0.4413,"comes first, then"],[0.4413,0.4602,"Hull Middle School, then"],[0.4602,0.4855,"Peachtree Ridge High School"]],[[0.4855,0.5109,"It’s under 2 miles from the club"]],[[0.5214,0.5483,"Run a 5 K on Cauley Creek Park’s"],[0.5483,0.5645,"rubberized trail"]],[[0.5645,0.5871,"Bunten Road Park’s paved loop"],[0.5871,0.6021,"is a mile and a half"]],[[0.6296,0.6487,"Peachtree Ridge Park has"],[0.6487,0.6585,"a lighted track"]],[[0.6585,0.6813,"Chattapoochee Dog Park has"],[0.6813,0.6922,"off-leash runs"]],[[0.6977,0.7172,"Take a weekend train ride"],[0.7172,0.7333,"or an ice skating lesson"]],[[0.7333,0.7598,"Gas South Arena hosts concerts"],[0.7598,0.7765,"and hockey a mile away"]],[[0.8003,0.8206,"Pick up a sub at Publix or have"],[0.8206,0.8358,"lunch at ASSI Market’s"],[0.8358,0.8434,"food court"]],[[0.8728,0.8989,"Try White Windmill for espresso"],[0.8989,0.9121,"and an almond croissant"]],[[0.9121,0.9415,"Uncle Jack’s Meat House does"],[0.9415,0.9509,"the grilling"]],[[0.9509,0.9738,"At 9 Two 9 Two Korean"],[0.9738,0.9847,"Barbecue, you do"]]]}];
+const MODES = [['now', '现在'], ['one', '不加逗号'], ['mark', '加逗号']];
+// The card's margins (theme/feed-page.ts), and what a line keeps clear on its right:
+// 88 today; the lowest button's edge and 8 of air when the phone lays the lines.
+const GUTTER = 11;
+const RIGHT = { now: 88, one: 75, mark: 75 };
+const room = (mode) => cardWidth() - 24 - RIGHT[mode];
+const st = { film: 0, size: 428, mode: 'mark' };
+const $ = (id) => document.getElementById(id);
+const wide = matchMedia('(min-width:900px)');
+const meter = $('meter');
+const known = new Map();
+const width = (t) => {
+  if (!known.has(t)) { meter.textContent = t; known.set(t, meter.getBoundingClientRect().width); }
+  return known.get(t);
+};
+const cardWidth = () => (wide.matches ? st.size : document.documentElement.clientWidth) - GUTTER * 2;
+
+/** Every screen of a film: its lines, when it is up, and whether it holds a whole sentence. */
+function screens(film, mode) {
+  const sentences = mode === 'mark' ? film.mk : film.en;
+  const out = [];
+  for (const s of sentences) {
+    const on = mode === 'now' ? s.map(([from, to, text]) => ({ from, to, lines: [text] })) : fillScreens(s, width, room(mode), 1, true);
+    for (const o of on) out.push({ ...o, whole: on.length === 1 });
+  }
+  return { list: out, sentences: sentences.length };
+}
+
+const ICON = {
+  sound: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
+  heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  share: '<path d="M12 15V4M8 7.5L12 3.5l4 4M5 12v8h14v-8"/>',
+  explore: '<circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.3"/><circle cx="12" cy="7.9" r="1.250" fill="#181b18" stroke="none"/>',
+  home: '<path d="M3.5 11L12 4l8.5 7M5.5 9.8V20h13V9.8M10 20v-5.5h4V20"/>',
+  homes: '<path d="M2.5 12.5L8 8l5.5 4.5M4 11.5V19h8v-7.5M12 9l3.5-3 6 5M15 19h5v-8.8"/>',
+};
+const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+let cards = [];
+let soundOn = false;
+
+function drop() {
+  for (const c of cards) { c.hls?.destroy(); c.video.pause(); c.video.removeAttribute('src'); c.video.load(); }
+  cards = [];
+}
+
+function build() {
+  const at = cards[0]?.film === st.film ? cards[0].video.currentTime : 0;
+  drop();
+  const film = FILMS[st.film];
+  const w = cardWidth();
+  $('cols').style.setProperty('--w', `${w}px`);
+  $('cols').innerHTML = '';
+  for (const [mode, label] of wide.matches ? MODES : [MODES.find((m) => m[0] === st.mode)]) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    const deck = film.kind === 'city' ? ['homes', 'Community'] : ['home', 'Homes'];
+    col.innerHTML = `<h3></h3><div class="card"><img class="poster" alt=""><video playsinline muted loop preload="auto"></video><div class="scrim"></div>
+      <div class="spot"><i></i><span></span></div>
+      <button class="disc snd" style="right:100px" aria-label="声音">${svg('sound')}</button><span class="disc" style="right:56px">${svg('heart')}</span><span class="disc" style="right:12px">${svg('share')}</span>
+      <div class="words"></div>
+      <div class="acts"><div><b>${svg(deck[0])}</b>${deck[1]}</div><div><b>${svg('explore')}</b>Explore</div></div>
+      <div class="bar"><b></b></div><div class="hit"></div></div>
+      <dl class="num"></dl><ol class="all"></ol>`;
+    col.querySelector('h3').textContent = label;
+    col.querySelector('.poster').src = film.poster;
+    $('cols').append(col);
+    const video = col.querySelector('video');
+    const c = { col, video, film: st.film, words: col.querySelector('.words'), fill: col.querySelector('.bar b'), spot: col.querySelector('.spot') };
+    video.muted = true;
+    video.addEventListener('loadedmetadata', () => { if (at) video.currentTime = at; }, { once: true });
+    if (video.canPlayType('application/vnd.apple.mpegurl')) video.src = film.video;
+    else if (window.Hls && Hls.isSupported()) { c.hls = new Hls({ capLevelToPlayerSize: true }); c.hls.loadSource(film.video); c.hls.attachMedia(video); }
+    const hit = col.querySelector('.hit');
+    const seek = (e) => {
+      const b = hit.getBoundingClientRect();
+      const share = Math.max(0, Math.min(0.999, (e.clientX - b.left) / b.width));
+      for (const o of cards) if (o.video.duration) o.video.currentTime = share * o.video.duration;
+    };
+    hit.addEventListener('pointerdown', (e) => { hit.setPointerCapture(e.pointerId); seek(e); });
+    hit.addEventListener('pointermove', (e) => { if (e.buttons) seek(e); });
+    col.querySelector('.snd').addEventListener('click', () => { soundOn = !soundOn; sound(); });
+    cards.push(c);
+    lay(c, mode);
+    video.play().catch(() => {});
+  }
+  sound();
+}
+
+/** Only the first card is heard. */
+function sound() {
+  cards.forEach((c, i) => {
+    c.video.muted = !(soundOn && i === 0);
+    c.col.querySelector('.snd').classList.toggle('on', soundOn);
+    c.video.play().catch(() => {});
+  });
+}
+
+function lay(c, mode) {
+  const film = FILMS[st.film];
+  const { list, sentences } = screens(film, mode);
+  c.list = list;
+  c.shown = null;
+  c.room = room(mode);
+  const secs = list.reduce((a, s) => a + (s.to - s.from) * film.secs, 0) / list.length;
+  const lines = list.flatMap((s) => s.lines);
+  const fill = lines.reduce((a, t) => a + Math.min(1, width(t) / room('one')), 0) / lines.length;
+  const whole = list.filter((s) => s.whole).length / sentences;
+  c.col.querySelector('.num').innerHTML = [['每行占满', `${Math.round(fill * 100)}%`], ['每屏停留', `${secs.toFixed(1)} 秒`], ['整句一屏放完', `${Math.round(whole * 100)}%`]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const all = c.col.querySelector('.all');
+  all.innerHTML = '';
+  c.items = list.map((s) => {
+    const li = document.createElement('li');
+    li.append(...s.lines.map((t) => line(t, c.room)));
+    all.append(li);
+    return li;
+  });
+}
+
+function line(text, room) {
+  const el = document.createElement('div');
+  el.className = 'line';
+  el.textContent = text;
+  const w = width(text);
+  if (w > room) el.style.fontSize = `${15 * Math.max(0.8, room / w)}px`;
+  return el;
+}
+
+function paint() {
+  const lead = cards[0]?.video;
+  cards.forEach((c, i) => {
+    const v = c.video;
+    if (i > 0 && lead.readyState > 2 && v.readyState > 2 && Math.abs(v.currentTime - lead.currentTime) > 0.15) v.currentTime = lead.currentTime;
+    const at = lead.duration ? lead.currentTime / lead.duration : 0;
+    c.fill.style.width = `${at * 100}%`;
+    const k = c.list.findIndex((s) => at >= s.from && at < s.to);
+    if (k !== c.shown) {
+      c.items[c.shown]?.classList.remove('now');
+      c.items[k]?.classList.add('now');
+      c.shown = k;
+      c.words.replaceChildren(...(k < 0 ? [] : c.list[k].lines.map((t) => line(t, c.room))));
+    }
+    const seg = FILMS[c.film].segs.find((s) => at <= s[0]);
+    const name = seg?.[1] ?? '';
+    if (name !== c.place) {
+      c.place = name;
+      c.spot.style.display = name ? '' : 'none';
+      c.spot.children[0].textContent = seg?.[2] ?? '';
+      c.spot.children[1].textContent = name;
+    }
+  });
+  requestAnimationFrame(paint);
+}
+
+function choose(id, options, key, then) {
+  const box = $(id);
+  for (const [value, label] of options) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.setAttribute('aria-pressed', st[key] === value);
+    b.addEventListener('click', () => {
+      st[key] = value;
+      for (const o of box.children) o.setAttribute('aria-pressed', o === b);
+      then();
+    });
+    box.append(b);
+  }
+}
+const relay = () => cards.forEach((c, i) => lay(c, wide.matches ? MODES[i][0] : st.mode));
+choose('film', FILMS.map((f, i) => [i, f.name.replace(/ Country Club|, GA/, '')]), 'film', build);
+choose('size', [[390, '390 宽的手机'], [428, '你的手机（428）']], 'size', build);
+choose('mode', MODES, 'mode', relay);
+wide.addEventListener('change', build);
+let last = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== last && !wide.matches) build(); last = innerWidth; });
+build();
+requestAnimationFrame(paint);
+</script>
+</body>
+</html>
