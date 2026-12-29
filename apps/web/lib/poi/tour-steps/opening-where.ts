@@ -140,6 +140,20 @@ export async function placedByCode(sb: TourDb, communityId: string): Promise<Pla
 const BIG_CITY_M = 100 * 1609.34;
 
 /**
+ * The city and the county a community is in, said once and as they are. PURE.
+ * Until phase1431 it said whose limits a community was outside of and which
+ * city its address names, and four new films of five opened on "Your address
+ * says Atlanta, but you're in Chamblee".
+ */
+export function insideOf(
+  placed: Pick<PlacedByCode, 'county' | 'addressCity' | 'insideAddressCity' | 'insideOther'>,
+): string | null {
+  const city = placed.insideAddressCity === true ? placed.addressCity : placed.insideOther;
+  const at = [city, placed.county && `${placed.county} County`].filter(Boolean);
+  return at.length ? `It is in ${at.join(', in ')}.` : null;
+}
+
+/**
  * Where a community sits, as facts a film may tell (phase1382): how far the
  * centres of the cities round it are, by road, and which way; the big city of
  * its area the same; its county, and whose limits hold it. Nothing is asked of
@@ -178,20 +192,10 @@ export async function whereFacts(sb: TourDb, communityId: string): Promise<strin
   const road = told.length ? await roadMiles(centre, told) : [];
   const facts = told.map((city, i) => {
     const miles = road[i] ?? Math.max(1, Math.round(haversineMeters(centre, city) / 1609.34));
-    return `Downtown ${city.name}${city.name === placed.addressCity ? ', the city in its address,' : ''} lies about ${miles} mile${miles === 1 ? '' : 's'} ${road[i] == null ? 'in a straight line' : 'by road'} to the ${sideOf(centre, city)}.`;
+    return `Downtown ${city.name} lies about ${miles} mile${miles === 1 ? '' : 's'} ${road[i] == null ? 'in a straight line' : 'by road'} to the ${sideOf(centre, city)}.`;
   });
-  if (placed.county) {
-    const city = placed.addressCity;
-    facts.push(
-      `It is in ${placed.county} County${
-        city && placed.insideAddressCity === true
-          ? `, inside ${city}'s city limits`
-          : city && placed.insideAddressCity === false
-            ? `, outside ${city}'s city limits${placed.insideOther ? ` and inside ${placed.insideOther}'s` : ''}`
-            : ''
-      }.`,
-    );
-  }
+  const inside = insideOf(placed);
+  if (inside) facts.push(inside);
   return facts;
 }
 

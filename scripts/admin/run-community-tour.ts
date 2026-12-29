@@ -1193,27 +1193,42 @@ async function settleEnhancements(
   );
   const poiIds: string[] = scoped.map((l: { poi_id: string }) => l.poi_id);
   if (poiIds.length === 0) return photosResult;
+  // The community's own places are waited for whether `photos` listed them or
+  // not: `ingest` and `listings` make theirs after it. Raintree Forest was
+  // planned while thirty-four of its own waited to be enlarged, and lost them
+  // as too low in resolution (phase1431).
+  const waitedFor = [
+    ...new Set([
+      ...poiIds,
+      ...(links ?? [])
+        .filter((l: { intent_bucket: string | null }) => l.intent_bucket === 'amenities')
+        .map((l: { poi_id: string }) => l.poi_id),
+    ]),
+  ];
 
   const deadline = Date.now() + 20 * 60_000;
   for (;;) {
-    const { data: pending } = await sb
+    const { data: pending, error } = await sb
       .from('poi_photos')
       .select('id')
-      .in('poi_id', poiIds)
+      .in('poi_id', waitedFor)
+      .neq('status', 'rejected')
       .in('enhanced_status', ['queued', 'processing']);
-    if (!pending?.length) break;
+    if (!error && !pending?.length) break;
     if (Date.now() > deadline) {
-      console.log(`\n  (still enhancing ${pending.length} photo(s) after 20 min — continuing)`);
+      console.log(
+        `\n  (still enhancing ${pending?.length ?? 'some'} photo(s) after 20 min — continuing)`,
+      );
       break;
     }
-    process.stdout.write(`\r  enhancing ${pending.length} photo(s)…      `);
+    process.stdout.write(`\r  enhancing ${pending?.length ?? '?'} photo(s)…      `);
     await new Promise((r) => setTimeout(r, 5_000));
   }
 
   const { data: approved } = await sb
     .from('poi_photos')
     .update({ enhanced_status: 'approved' })
-    .in('poi_id', poiIds)
+    .in('poi_id', waitedFor)
     .eq('enhanced_status', 'ready')
     .select('id');
   if (approved?.length) process.stdout.write(`\r  approved ${approved.length} enhanced file(s)   `);

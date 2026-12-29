@@ -259,6 +259,13 @@ export const TRACKS = {
         since: '2026-12-28T23:40',
         en: 'The photographs are settled first and put together by kind, schools with schools and food with food, as on the films on show; the lines are written over them. Of a place with better ones, the upright, the rooms and the dark ones are not offered. A photograph of the town filed as the community’s own stays out. An in-town neighborhood shows what can be reached on foot and is told as any other.',
         zh: '先定照片、按类别排好（学校跟学校、吃的跟吃的），再写词，和在线的片子一样。一个地方有更好的照片时，竖图、室内、天黑的不拿来选。归在小区名下、拍的却是镇上的照片不用。市区老街区只放走路能到的地方，讲法和别的小区一样。',
+        same: [
+          {
+            since: '2026-12-29T01:40',
+            en: 'A new film is not begun with fewer than three usable photographs of the community itself; it waits for footage. The community’s own photographs are waited for until they are enlarged, where some were counted out as too small. Where it sits is given to the writer as the city and county it is in and the miles, with nothing of what its address says.',
+            zh: '小区自己能用的照片不到 3 张，新片先不做，等素材。小区自己的照片等放大完再排，以前有些没放大完就被当成太小而淘汰。给写手的位置资料只说在哪个市、哪个县、离周围多远，不再提地址写的是哪里。',
+          },
+        ],
       },
     ],
   },
