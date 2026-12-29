@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-29 10:57 UTC — phase1458: a city film at the whole screen no longer loses its figures at the side
+
+**Owner**, on Bothell's page at the whole screen: 「explore全屏的时候会截掉文字」 — "32,421 Jobs in Bothell" without its first digit.
+
+**Found**: the film is drawn to the card's shape, 1080 × 1576; covering a phone at the whole screen trims 16% of its width off each side. Until 2026-12-28 a figure began 26% in; since phase1410 it begins at 8.5% (`LEFT_EDGE`), inside what is trimmed. So every city film cut since then, not Bothell's alone; the feed card shows the whole width and was never touched.
+
+**Actions**: `figureFrame` (`apps/mobile/lib/media/figure-frame.ts`): the film covers the screen but never so large that the figures' band (8.5–76% of its width) is trimmed, and is moved aside as little as keeps the band clear, 12 pt from the edge as the page's own words. On a tall phone it ends about 6% short of the foot and melts into the dark there, where the line and the credit stand. A city's page alone (`figures` on `TourHero`); a community's film has no figures. The page's own hero is as it was.
+
+**Checked** in the simulator, iPhone 17 Pro Max, on Bothell's film: four figures whole, their labels and sources too. Seven phone sizes in the test.
+
+**Not done**: an update to phones. It takes his 「ota」, and goes narrow (the drawer of phase1326 is still on hold on main); the school ranks' line of phase1454 goes with it.
+
 ## 2026-12-29 10:39 UTC — phase1456: the board loop goes down to rank 500
 
 **Objective**: owner, shown the coverage (633 communities on show, 24.4% of a year's FMLS volume; 120 more to rank 500 bring it to 27.3%, about $92): 「一口气跑完前500」.

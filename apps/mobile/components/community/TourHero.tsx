@@ -57,9 +57,10 @@ import { awayDistance } from "../../lib/community/explore";
 import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
 import { androidFilmBuffer } from "../../lib/media/buffer";
+import { type FilmFrame, figureFrame } from "../../lib/media/figure-frame";
 import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
-import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
+import { portraitFrame } from "../../lib/media/portrait";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import { useSoundStore } from "../../state/sound";
 import { useSubtitlesStore } from "../../state/subtitles";
@@ -120,6 +121,11 @@ export interface TourHeroProps {
 	 */
 	portrait?: boolean;
 	/**
+	 * Figures are burned into the film (a city's): at the whole screen it is
+	 * drawn so that none is trimmed at the side (`figureFrame`).
+	 */
+	figures?: boolean;
+	/**
 	 * Name the place on screen, and how far it is — the feed card's label
 	 * (phase570), on a photo too, beside Back since phase1087 (owner: 「位置距离
 	 * 放到返回键右侧」; it was at the lower left from phase573). A buyer who
@@ -172,6 +178,9 @@ export interface TourHeroProps {
 	 */
 	frameCredits?: readonly FilmSubtitle[];
 }
+
+/** How far up from its foot a film short of the screen's begins to go dark. */
+const FOOT_MELT = 72;
 
 /** Air between the row's foot and a talking portrait's circle. */
 const PORTRAIT_CLEAR = 10;
@@ -251,8 +260,8 @@ function TourVideo({
 	suspended: boolean;
 	/** The film ran out; it is rewound and waits. Absent: it loops. */
 	onEnd?: () => void;
-	/** Where the film lands when it is not simply centred (`portraitFrame`). */
-	frame?: PortraitFrame;
+	/** Where the film lands when it is not simply centred (`portraitFrame`, `figureFrame`). */
+	frame?: FilmFrame;
 }) {
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const player = useVideoPlayer(url, (p) => {
@@ -350,6 +359,20 @@ function TourVideo({
 					contentFit="cover"
 					nativeControls={false}
 				/>
+				{/* Short of the foot, the film goes down into the dark under it. */}
+				{frame.top + frame.height < height && (
+					<LinearGradient
+						colors={["rgba(11,15,17,0)", explore.overlayBg]}
+						style={{
+							position: "absolute",
+							left: 0,
+							right: 0,
+							top: frame.top + frame.height - FOOT_MELT,
+							height: FOOT_MELT + 1,
+						}}
+						pointerEvents="none"
+					/>
+				)}
 			</View>
 		);
 	}
@@ -379,6 +402,7 @@ export function TourHero(props: TourHeroProps) {
 		map,
 		agent,
 		portrait = false,
+		figures = false,
 		showPlace = false,
 		photos,
 		photosFirst = false,
@@ -488,7 +512,11 @@ export function TourHero(props: TourHeroProps) {
 						// The film and its sound wait under the photos too.
 						suspended={!pageFocused || showingPhotos || paused}
 						{...(stills ? { onEnd } : {})}
-						{...(frame ? { frame } : {})}
+						{...(frame
+							? { frame }
+							: figures
+								? { frame: figureFrame(width, height) }
+								: {})}
 					/>
 				</Pressable>
 			) : heroUrl ? (
