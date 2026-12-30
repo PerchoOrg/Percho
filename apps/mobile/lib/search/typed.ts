@@ -5,8 +5,10 @@
  * found nothing on the owner's phone because the server did not answer;
  * Suwanee Green was in the pool all along.
  *
- * A name that starts with the words comes first, then a name that holds
- * them, then the places in a city that does. Case, spaces and punctuation do
+ * A name that starts with the words comes first, then a name that has them
+ * further on, then the places in a city that does, and last a name that only
+ * has the letters inside a word: "milton" is Milton's communities before it is
+ * Hamilton Mill (phase1500). Case, spaces and punctuation do
  * not count: "st ives" finds "St. Ives Country Club".
  *
  * Pure: the caller hands over the places.
@@ -19,6 +21,11 @@ export function fold(text: string): string {
 		.replace(/['’]/g, "")
 		.replace(/[^a-z0-9]+/g, " ")
 		.trim();
+}
+
+/** Whether the words begin a word of the text: "mill" does in "Hamilton Mill", "milton" does not. */
+export function beginsWord(text: string, query: string): boolean {
+	return ` ${fold(text)}`.includes(` ${fold(query)}`);
 }
 
 /** Shorter than this, a query matches too much to be a search. */
@@ -34,12 +41,13 @@ export function matchPlaces<P extends { city: string }>(
 	const rank = (p: P) => {
 		const name = fold(nameOf(p));
 		if (name.startsWith(q)) return 0;
-		if (name.includes(q)) return 1;
-		return fold(p.city).includes(q) ? 2 : 3;
+		if (beginsWord(name, q)) return 1;
+		if (fold(p.city).includes(q)) return 2;
+		return name.includes(q) ? 3 : 4;
 	};
 	return places
 		.map((p, i) => ({ p, i, r: rank(p) }))
-		.filter((x) => x.r < 3)
+		.filter((x) => x.r < 4)
 		.sort((a, b) => a.r - b.r || a.i - b.i)
 		.map((x) => x.p);
 }

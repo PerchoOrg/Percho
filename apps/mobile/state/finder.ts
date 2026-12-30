@@ -28,9 +28,10 @@ import {
  * The tiles are small, two across, unless the buyer asked for large ones
  * (owner, 2026-12-21: 「就全部小图 然后给个大图选项」) — kept with the search.
  *
- * List or map is NOT kept: Search opens on the grid every time (owner,
+ * List or map is NOT kept: a buyer's Search opens on the grid every time (owner,
  * 2026-12-07, on `/demos/community-filter-v3`: 「可以」 to "Search 一进来是
- * 格子、地图退到右上角").
+ * 格子、地图退到右上角"), an agent's on the map (owner, 2026-12-30: 「对 agent
+ * 显示地图是第一页面」; phase1500).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -43,7 +44,8 @@ interface FinderState {
 	/** Always "all" from this build: the server still reads one an older build sends. */
 	kind: FinderKind;
 	tiles: TileSize;
-	view: "list" | "map";
+	/** Null until the switch, or a link to a place on the map, says which. */
+	view: "list" | "map" | null;
 	setFilters: (patch: Partial<FinderFilters>) => void;
 	setTiles: (tiles: TileSize) => void;
 	setView: (view: "list" | "map") => void;
@@ -133,7 +135,7 @@ export const useFinderStore = create<FinderState>()(
 			filters: NO_FILTERS,
 			kind: "all",
 			tiles: "small",
-			view: "list",
+			view: null,
 			setFilters: (patch) =>
 				set((s) => ({ filters: { ...s.filters, ...patch } })),
 			setTiles: (tiles) => set({ tiles }),

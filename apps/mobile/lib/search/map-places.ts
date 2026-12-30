@@ -270,6 +270,76 @@ export function regionAround(
 	};
 }
 
+/** What lies over the edges of the map, in points: no place is put under it. */
+export interface MapEdges {
+	top: number;
+	right: number;
+	bottom: number;
+	left: number;
+}
+
+/** The closest a map goes in on one found place: a few streets around it. */
+const HOLD_MIN = 0.05;
+
+/**
+ * The region that puts these points inside a map of `mapSize`, clear of what
+ * lies over its edges (phase1500). Null for none. Reckoned here and not by
+ * `fitToCoordinates`: what the map shows next is read off the region, and the
+ * map does not always say where a move of ours ended.
+ */
+export function regionHolding(
+	points: readonly { lat: number; lng: number }[],
+	mapSize: { w: number; h: number },
+	edges: MapEdges,
+): MapRegion | null {
+	const clearW = mapSize.w - edges.left - edges.right;
+	const clearH = mapSize.h - edges.top - edges.bottom;
+	if (points.length === 0 || clearW <= 0 || clearH <= 0) return null;
+	const lats = points.map((p) => p.lat);
+	const lngs = points.map((p) => p.lng);
+	const [south, north] = [Math.min(...lats), Math.max(...lats)];
+	const [west, east] = [Math.min(...lngs), Math.max(...lngs)];
+	const midLat = (south + north) / 2;
+	// A degree of longitude is this much of a degree of latitude here.
+	const squeeze = Math.cos((midLat * Math.PI) / 180);
+	/** Degrees of latitude to a point of the screen, the larger of the two ways. */
+	const perPt = Math.max(
+		(north - south) / clearH,
+		((east - west) * squeeze) / clearW,
+		HOLD_MIN / mapSize.h,
+	);
+	return {
+		latitude: midLat + ((edges.top - edges.bottom) / 2) * perPt,
+		longitude:
+			(west + east) / 2 + (((edges.right - edges.left) / 2) * perPt) / squeeze,
+		latitudeDelta: perPt * mapSize.h,
+		longitudeDelta: (perPt * mapSize.w) / squeeze,
+	};
+}
+
+/**
+ * Found places as the map draws them (phase1500): each on its own where it has
+ * room, and those that would lie over each other as one count. The one whose
+ * card is up always stands alone.
+ */
+export function standingApart<P extends Placed>(
+	places: readonly P[],
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+	up?: (p: P) => boolean,
+): { alone: P[]; groups: PlaceCluster[] } {
+	const held = up ? places.filter(up) : [];
+	const rest = up ? places.filter((p) => !up(p)) : places;
+	const clusters = clusterPlaces(rest, region, mapSize, 30);
+	const single = new Set(
+		clusters.flatMap((c) => (c.count === 1 ? [`${c.lat},${c.lng}`] : [])),
+	);
+	return {
+		alone: [...held, ...rest.filter((p) => single.has(`${p.lat},${p.lng}`))],
+		groups: clusters.filter((c) => c.count > 1),
+	};
+}
+
 /** The places on the glass; `reach` past 1 takes some beyond its edges. */
 export function placesInView<P extends { lat: number; lng: number }>(
 	places: readonly P[],
@@ -313,12 +383,14 @@ const over = (a: Box, b: Box) =>
  * Whose names there is room for (phase1132): a name is written when it lies
  * over no other dot's middle and no name already written. In the order given, so what
  * matters most comes first; the same places at the same zoom give the same
- * names, so a pan does not reshuffle them.
+ * names, so a pan does not reshuffle them. The first `always` are drawn
+ * whatever lies under them, so their room is taken.
  */
 export function namesThatFit(
 	places: readonly { id: string; name: string; lat: number; lng: number }[],
 	region: MapRegion,
 	mapSize: { w: number; h: number },
+	always = 0,
 ): Set<string> {
 	const at = places.map((p) => ({
 		p,
@@ -327,7 +399,7 @@ export function namesThatFit(
 	}));
 	const written: Box[] = [];
 	const out = new Set<string>();
-	for (const { p, x, y } of at) {
+	for (const [i, { p, x, y }] of at.entries()) {
 		const long = p.name.length * NAME_CHAR;
 		const half = Math.min(long, NAME_W) / 2;
 		const box: Box = {
@@ -351,7 +423,7 @@ export function namesThatFit(
 						box,
 					),
 			);
-		if (!clear) continue;
+		if (!clear && i >= always) continue;
 		written.push(box);
 		out.add(p.id);
 	}

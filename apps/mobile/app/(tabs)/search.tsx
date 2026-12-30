@@ -18,7 +18,8 @@ import { hasLink } from "@percho/shared/lookup";
  *     `ViewSwitch`). Map is everything below this section, unchanged,
  *     drawing only what the conditions leave.
  *   · a link to a point (the feed's Map button) brings the map up.
- *   · a typed search answers in a plain page under the box (phase748; owner,
+ *   · (until phase1500, see the next section) a typed search answers in a
+ *     plain page under the box (phase748; owner,
  *     2026-12-07: 「搜索页面现在还是老的版本 有好几层 你看如何精简」): the
  *     filmed communities on the phone first, by name or city, then what the
  *     server adds. It used to bring the map up with a sheet over it — handle,
@@ -33,6 +34,28 @@ import { hasLink } from "@percho/shared/lookup";
  * and "the sheet is for typed search" (phase748 took the sheet away: the
  * answers are a page, and the only panel left under the map is a request's
  * pin's).
+ *
+ * ── An agent's first screen; a search is answered on the map (phase1500) ────
+ * Owner, 2026-12-30: 「对 agent 显示地图是第一页面，对 buyer 显示 feed 是第一页面」;
+ * 「搜索出结果能不能…上面依然显示地图」, 「b - 竖着来」, 「搜索如果没有完全对应的有没有
+ * 别的设计别让他落空？」; 「做」 on `/demos/agent-first-screen-v3`.
+ *
+ *   · an agent's app opens here with the map up (`app/index.tsx`); a buyer's
+ *     tab still opens on the list. The map opens on the whole metro area.
+ *   · typed words keep the map on top, drawing what they found and moved to
+ *     hold it, and the cards stand one under another below it
+ *     (`SearchPile`). A mark brings its card up; the card opens the place. The
+ *     box's × goes back to the list or the map as it was. For everyone: it is
+ *     one tab. It replaces phase748's white page, which is left for the box
+ *     open with nothing typed.
+ *   · a search that is not met never comes up empty (`lib/search/answer.ts`):
+ *     a community we have with no film, on its own card with a dashed ring at
+ *     its point; the closest names for a misspelling; a name we do not know
+ *     says so. Each has the two ways on, `TourActions`.
+ *   · the filmed communities nearby come after all of that, as an aside
+ *     (phase1506), by 1, 2 and 3 miles: near a community with no film, near
+ *     the one chosen of several, near a school. For a city, and for a name we
+ *     do not know, there is no point to measure from: they have no miles.
  *
  * ── Taken out in phase1083 ──────────────────────────────────────────────────
  * Owner, 2026-12-20: 「全部按照推荐的做」, on `/demos/app-subtraction-v1`:
@@ -145,7 +168,7 @@ import { hasLink } from "@percho/shared/lookup";
  * no film, and a home, on its page. Swiping the rail rings
  * the mark each card belongs to. It is not the sheet the notes above are
  * about — it is one card high, and the map stays the subject. A typed search
- * keeps its sheet and its direct taps.
+ * has its cards down the page instead (phase1500).
  *
  * ── Cities and metro areas open (phase1468) ─────────────────────────────────
  * Owner, 2026-12-29: 「点放大后击不了城市或者都会区」. A filmed city was one of
@@ -166,14 +189,14 @@ import { hasLink } from "@percho/shared/lookup";
  *
  * ── A request says which community (phase625) ───────────────────────────────
  * Under an empty search the server's candidates — communities whose name is
- * close to the words — are pinned on the map and listed in the sheet
- * (`EmptySearchActions`). "None of these" turns the sheet into a short panel
- * and puts a fixed pin at the map's centre: the buyer moves the map under it
- * and the point goes with the request. The pin is an overlay, not a marker —
+ * close to the words — are ringed on the map, each with its card. Asking for a
+ * place that is none of them, or that we do not know, turns the cards into a
+ * short panel and puts a fixed pin at the map's centre: the buyer moves the map
+ * under it and the point goes with the request. The pin is an overlay, not a marker —
  * no tap is involved, and this map's taps are not to be relied on.
  */
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Keyboard,
@@ -195,13 +218,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
 import { Text, TextInput } from "../../components/Text";
-import {
-	EmptySearchActions,
-	RequestPinPanel,
-} from "../../components/search/EmptySearchActions";
 import { Finder, type FinderEntry } from "../../components/search/Finder";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
+import {
+	NoTourCard,
+	type PileItem,
+	SearchPile,
+} from "../../components/search/SearchPile";
 import { TileSizeButton } from "../../components/search/TileSizeButton";
+import {
+	RequestPinPanel,
+	TourActions,
+} from "../../components/search/TourActions";
 import {
 	VIEW_SWITCH_HEIGHT,
 	ViewSwitch,
@@ -213,17 +241,20 @@ import {
 	MARK_LABEL_DELTA,
 	MARK_TAP_RADIUS_PX,
 	PlaceNameMark,
+	PointMark,
 	markStyles,
 	withAlpha,
 } from "../../components/search/map-marks";
 import { useAreas } from "../../hooks/use-areas";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useFinderAnswer } from "../../hooks/use-finder-answer";
+import { useIsAgent } from "../../hooks/use-is-agent";
 import { useLookupPreview } from "../../hooks/use-lookup-preview";
 import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
 import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
+import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import { samplerEnabled } from "../../lib/feed/dev-sampler";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
 import {
@@ -232,7 +263,12 @@ import {
 	scorePlace,
 } from "../../lib/feed/place-score";
 import { lookupImage, lookupRowLines } from "../../lib/lookup/result";
-import { cityLines, communityLines, homeLines } from "../../lib/place/lines";
+import {
+	KIND_WORD,
+	cityLines,
+	communityLines,
+	homeLines,
+} from "../../lib/place/lines";
 import { placeOfPath } from "../../lib/place/list-cards";
 import { openCards, openPlace } from "../../lib/place/open-card";
 import {
@@ -244,18 +280,32 @@ import {
 	shouldLabel,
 	visibleSchools,
 } from "../../lib/schools/school-pins";
-import { showRequestActions } from "../../lib/search/empty-actions";
+import {
+	type Point,
+	awayWords,
+	closestFirst,
+	heldTogether,
+	nearbyByMile,
+	nearestByMiles,
+	pileTitle,
+	pointOf,
+	unmetOf,
+} from "../../lib/search/answer";
 import { foundAmong } from "../../lib/search/finder-answer";
 import {
 	clusterAt,
 	clusterPlaces,
+	namesThatFit,
 	offName,
 	placesInView,
+	regionHolding,
 	runsInto,
+	standingApart,
 	underNearestCount,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
-import { matchPlaces } from "../../lib/search/typed";
+import type { SearchCommunity } from "../../lib/search/search-dto";
+import { beginsWord, matchPlaces } from "../../lib/search/typed";
 import { trackUsage } from "../../lib/usage/track";
 import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
@@ -305,6 +355,18 @@ function tapLog(what: string, detail?: unknown): void {
  *  Little: past it, the tap is for the photograph beside it. */
 const NAME_REACH_PX = 4;
 
+/** A place a search answers with: its card, and its mark where it has a point. */
+type FoundPlace = {
+	path: string;
+	at: Point | null;
+	card: Omit<MapRailCard, "path">;
+	/** Drawn as a community's photograph; a city is drawn by its name. */
+	community?: { id: string; slug: string; name: string; heroUrl?: string };
+	/** It was not asked for, it is near what was: the line it stands under, and
+	 *  "1.6 mi away" where that is measured from the place itself. */
+	near?: { under?: string; away?: string };
+};
+
 /** A name on the map that opens, with its card on the rail (phase1468). */
 type OpenName = {
 	path: string;
@@ -333,9 +395,8 @@ type OpenName = {
 const FOCUS_POINT_DELTA = {
 	community: { latitudeDelta: 0.025, longitudeDelta: 0.018 },
 	home: { latitudeDelta: 0.02, longitudeDelta: 0.017 },
-	// A metro area's page (phase1470): the whole area, at the span the map
-	// opens on (`METRO_REGION`) — its point is a downtown, not a street to
-	// land on.
+	// A metro area's page (phase1470): the whole area — its point is a
+	// downtown, not a street to land on.
 	area: { latitudeDelta: 0.55, longitudeDelta: 0.45 },
 } as const;
 
@@ -360,13 +421,27 @@ const LEVEL_SHORT: Record<string, string> = {
 };
 const FOCUS_FLY_MS = 900;
 
-/** The metro at rest — the map's opening frame, and where "back" returns to. */
+/**
+ * The map's opening frame: the whole metro area, Cumming to Peachtree City
+ * (owner, 2026-12-30: 「展示用整个都会区」; downtown and the inner suburbs until
+ * then). A phone shows about 1.15 degrees from top to bottom at this width,
+ * just inside the band where the counties have their names.
+ */
 const METRO_REGION = {
-	latitude: 33.749,
-	longitude: -84.388,
-	latitudeDelta: 0.55,
-	longitudeDelta: 0.45,
+	latitude: 33.93,
+	longitude: -84.3,
+	latitudeDelta: 1.1,
+	longitudeDelta: 0.72,
 };
+
+/** While a search is up: the map's share of the page, and what lies over the
+ *  map's edges — the box at the top, a name under the lowest mark. */
+const FOUND_MAP_SHARE = 0.5;
+const FOUND_EDGES = { right: 36, bottom: 58, left: 36 };
+const BOX_CLEAR = 76;
+/** Filmed places listed where there is no point to measure miles from. */
+const NEAR_ROWS = 8;
+const LINE_NO_TOUR = "No video tour yet";
 
 /** "$525K" / "$1.2M" — compact again (owner, 2026-09-13, after seeing the
  *  full digits on the phone: "use k, m for numbers for homes"). The chip IS
@@ -401,7 +476,9 @@ export default function SearchTab() {
 	// ── The finder (phase742) ─────────────────────────────────────────────────
 	// The tab opens on a list of the filmed communities, found by conditions;
 	// the map is behind the switch in the search box. See the header.
-	const view = useFinderStore((s) => s.view);
+	const isAgent = useIsAgent();
+	/** Until a tap says which: an agent's opens on the map, a buyer's on the list. */
+	const view = useFinderStore((s) => s.view) ?? (isAgent ? "map" : "list");
 	const setView = useFinderStore((s) => s.setView);
 	const finderFilters = useFinderStore((s) => s.filters);
 	const finderKind = useFinderStore((s) => s.kind);
@@ -490,7 +567,7 @@ export default function SearchTab() {
 		// Closed on what it found: that search was still made (phase1001 —
 		// only an opened result or the keyboard's Search kept one, so a buyer
 		// who read the list and left had no Recent).
-		if (searching && hitCount > 0) remember();
+		if (searching && matched > 0) remember();
 		setQuery("");
 		setPinning(false);
 		Keyboard.dismiss();
@@ -500,7 +577,7 @@ export default function SearchTab() {
 	const [pick, setPick] = useState<string | null>(null);
 	/** "None of these": the map carries the centre pin, the sheet its panel. */
 	const [pinning, setPinning] = useState(false);
-	/** The words last requested, so their button reads "Requested ✓". */
+	/** What was last asked for — a community's id, or the words — so its button reads "Asked ✓". */
 	const [requested, setRequested] = useState<string | null>(null);
 	// The search endpoint answers TYPED questions only — browsing is the
 	// viewport feed (`useMapContent` below), not a hidden query.
@@ -510,6 +587,174 @@ export default function SearchTab() {
 	const { lookup, looking } = useLookupPreview(query);
 
 	const mapRef = useRef<MapView>(null);
+
+	// ── What a typed search found (phase748, on the map since phase1500) ───────
+	// The filmed communities on the phone answer at once, by name or city —
+	// and when the server cannot; the server's answer adds cities, schools,
+	// and any community the phone does not hold.
+	const words = query.trim();
+	const hits = search.result;
+	/** The server has answered these very words, not the ones before them. */
+	const isAnswered = hits !== null && search.answers === words;
+	/** The filmed communities, by id — what a map card and a row read figures from. */
+	const filmedById = useMemo(
+		() => new Map(pool.communities.map((c) => [c.id, c])),
+		[pool.communities],
+	);
+	const localFound = useMemo(
+		() =>
+			searching ? matchPlaces(finder.entries, query, (e) => e.card.name) : [],
+		[searching, finder.entries, query],
+	);
+	/** What the words were, when no filmed place is what was asked for. */
+	const unmet = useMemo(
+		() =>
+			hits && isAnswered && !looking && !lookup?.address
+				? unmetOf(words, hits, localFound.length)
+				: null,
+		[words, hits, isAnswered, looking, lookup, localFound.length],
+	);
+	/** The middle of the map before the words were typed: what "near here" is near. */
+	const restAt = useRef<Point>({
+		lat: METRO_REGION.latitude,
+		lng: METRO_REGION.longitude,
+	});
+	/** What the communities at the foot of the answer are near (phase1506). */
+	const nearWhat = useMemo((): {
+		at: Point;
+		says: string;
+		/** `at` is the place itself, so miles from it mean something. */
+		measured: boolean;
+	} | null => {
+		const by = (p: { name: string; lat?: number; lng?: number }) => {
+			const at = pointOf(p);
+			return at
+				? { at, says: `Communities near ${p.name}`, measured: true }
+				: null;
+		};
+		const mapWas = {
+			at: restAt.current,
+			says: "Communities near where the map was",
+			measured: false,
+		};
+		switch (unmet?.kind) {
+			case "known": {
+				const near = by(unmet.place);
+				// A city's point is one of its communities', not its middle.
+				return near ? { ...near, measured: !!unmet.place.communityId } : mapWas;
+			}
+			case "several": {
+				const chosen = unmet.candidates.find((c) => c.id === pick);
+				if (!chosen) return null;
+				// Several have the name: this one is said with its city.
+				const name = [chosen.name, chosen.city].filter(Boolean).join(", ");
+				return by({ ...chosen, name });
+			}
+			case "unknown":
+				return mapWas;
+			case "close":
+				return null;
+		}
+		// A school, when no place answered with it.
+		if (!hits || !isAnswered || looking || lookup?.address) return null;
+		const [school] = hits.schools;
+		const places =
+			localFound.length + hits.communities.length + hits.cities.length;
+		return school && places === 0 ? by(school) : null;
+	}, [unmet, pick, hits, isAnswered, looking, lookup, localFound.length]);
+	/** The places the cards are of, in their order — also the deck a card opens
+	 *  in: the cities first, then the communities (phase1469). */
+	const foundPlaces = useMemo((): FoundPlace[] => {
+		if (!searching) return [];
+		const community = (
+			c: SearchCommunity | CommunityCardV3,
+			near?: FoundPlace["near"],
+		): FoundPlace => ({
+			path: `/community/${c.slug}`,
+			at: pointOf(c),
+			card: {
+				kind: "community",
+				lines: communityLines(filmedById.get(c.id) ?? c),
+				...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
+			},
+			community: c,
+			...(near ? { near } : {}),
+		});
+		const nearby = nearWhat
+			? nearWhat.measured
+				? nearbyByMile(pool.communities, nearWhat.at).map((n) =>
+						community(n.place, { under: n.under, away: awayWords(n.miles) }),
+					)
+				: nearestByMiles(pool.communities, nearWhat.at, NEAR_ROWS).map((n) =>
+						community(n.place, {}),
+					)
+			: [];
+		const local = new Set(localFound.map((e) => e.id));
+		const met = [
+			...(hits?.cities ?? []).map((c): FoundPlace => {
+				const glance = pool.geoUnits.find(
+					(u) => u.id === `city:${c.slug}`,
+				)?.glance;
+				return {
+					path: `/city/${c.slug}`,
+					at: pointOf(c),
+					card: {
+						kind: "area",
+						lines: cityLines({
+							name: c.name,
+							state: c.state,
+							...(c.county ? { county: c.county } : {}),
+							...(glance ? { glance } : {}),
+						}),
+						...(c.posterUrl ? { thumbUrl: c.posterUrl } : {}),
+					},
+				};
+			}),
+			...localFound.map((e) => community(e.card)),
+			...(hits?.communities ?? [])
+				.filter((c) => !local.has(c.id))
+				.map((c) => community(c)),
+		];
+		if (unmet?.kind === "several") {
+			const filmed = unmet.candidates.flatMap((c) => {
+				const card = filmedById.get(c.id);
+				return card ? [community(card)] : [];
+			});
+			const has = new Set(filmed.map((f) => f.path));
+			return [...filmed, ...nearby.filter((f) => !has.has(f.path))];
+		}
+		if (unmet?.kind === "close") {
+			return closestFirst(words, met, (f) => f.card.lines.name);
+		}
+		return unmet ? nearby : [...met, ...nearby];
+	}, [
+		searching,
+		words,
+		hits,
+		localFound,
+		unmet,
+		nearWhat,
+		filmedById,
+		pool.communities,
+		pool.geoUnits,
+	]);
+	const foundHomes = searching ? (hits?.listings ?? []) : [];
+	/** How many answer the words, the places that are only near left out. */
+	const matched =
+		foundPlaces.filter((f) => !f.near).length +
+		(hits?.schools.length ?? 0) +
+		foundHomes.length;
+	/** The communities with no film that a request may mean: ringed, each with its card. */
+	const candidates =
+		unmet?.kind === "several"
+			? unmet.candidates.filter((c) => !filmedById.has(c.id))
+			: [];
+	/** The pin is being placed: the map has the page, and a panel under it. */
+	const pinMode = pinning && searching;
+	/** The mark last tapped, or the card last swiped to. */
+	const [activeMark, setActiveMark] = useState<string | null>(null);
+	/** A mark tapped among a search's: its card comes into view. */
+	const [brought, setBrought] = useState<{ path: string } | null>(null);
 
 	// ── Counties ──────────────────────────────────────────────────────────────
 	// Their outlines and names, and nothing to tap (phase1083). A failure is
@@ -536,7 +781,7 @@ export default function SearchTab() {
 	/** The browse feed: whatever is inside the visible box, re-asked when a
 	 *  pan or zoom settles. Kept (not cleared) while zoomed out — the bands
 	 *  hide the marks anyway. */
-	const mapContent = useMapContent(region, cityBand);
+	const mapContent = useMapContent(region, cityBand && !searching);
 
 	// ── The school layer ──────────────────────────────────────────────────────
 	// Icons for the schools themselves (owner,
@@ -625,6 +870,101 @@ export default function SearchTab() {
 	 * row of marks could read as "隔一个可以点一个" (owner, 2026-09-14).
 	 */
 	const [mapSize, setMapSize] = useState({ w: width, h: height });
+	/** The page's own size: a search's map takes a share of it. */
+	const [pageSize, setPageSize] = useState({ w: width, h: height });
+	const foundMap = {
+		w: pageSize.w,
+		h: Math.round(pageSize.h * FOUND_MAP_SHARE),
+	};
+	useEffect(() => {
+		if (searching) return;
+		restAt.current = { lat: region.latitude, lng: region.longitude };
+	}, [searching, region]);
+
+	/** What the map is moved to hold: the places, else the schools, else the homes. */
+	const foundPoints = useMemo((): Point[] => {
+		if (!searching) return [];
+		// One of several chosen: the map goes in to it and what is near it.
+		if (unmet?.kind === "several" && nearWhat) {
+			const near = foundPlaces.filter((f) => f.near);
+			return [nearWhat.at, ...near.flatMap((f) => f.at ?? [])];
+		}
+		// "Hamilton Mill" has the letters of "milton": it is among the cards,
+		// and does not draw the map away from Milton.
+		const asked = foundPlaces.filter(
+			(f) =>
+				beginsWord(f.card.lines.name, words) ||
+				beginsWord(f.card.lines.where, words),
+		);
+		const own = [
+			...(lookup?.address ? [lookup.address] : []),
+			...(unmet?.kind === "known" ? [unmet.place] : []),
+			...(unmet?.kind === "several" ? unmet.candidates : []),
+			...(!unmet && asked.length > 0 ? asked : foundPlaces).map(
+				(f) => f.at ?? {},
+			),
+		].flatMap((p) => pointOf(p) ?? []);
+		// A school keeps the map: the communities near it are around it.
+		if (hits && !unmet && nearWhat) own.unshift(nearWhat.at);
+		return heldTogether(
+			own.length > 0
+				? own
+				: [...(hits?.schools ?? []), ...(hits?.listings ?? [])].flatMap(
+						(p) => pointOf(p) ?? [],
+					),
+		);
+	}, [searching, words, lookup, unmet, nearWhat, hits, foundPlaces]);
+
+	/** A search's communities as marks: on their own where there is room, else
+	 *  a count. None while a pin is being placed. */
+	const foundMarks = useMemo(() => {
+		const places = foundPlaces.flatMap((f) =>
+			f.community && f.at
+				? [
+						{
+							id: f.community.id,
+							slug: f.community.slug,
+							name: f.community.name,
+							...(f.community.heroUrl ? { heroUrl: f.community.heroUrl } : {}),
+							...f.at,
+						},
+					]
+				: [],
+		);
+		return standingApart(
+			pinMode ? [] : places,
+			region,
+			mapSize,
+			(p) => `/community/${p.slug}` === activeMark,
+		);
+	}, [foundPlaces, pinMode, region, mapSize, activeMark]);
+	/** Whose names there is room for among them: beside the names of the places
+	 *  that were asked for, and not under the label of a city that was found. */
+	const foundNames = useMemo(() => {
+		const asked = [
+			...(unmet?.kind === "known" ? [{ ...unmet.place, id: "asked" }] : []),
+			...(unmet?.kind === "several" ? unmet.candidates : []),
+			// A school's name is beside its dot: only the dot is kept clear.
+			...(hits?.schools ?? []).map((x) => ({ ...x, name: "" })),
+		].flatMap((p) => {
+			const at = pointOf(p);
+			return at ? [{ id: p.id, name: p.name, ...at }] : [];
+		});
+		const cities = foundPlaces.flatMap((f) =>
+			f.at && !f.community ? [{ ...f.at, name: f.card.lines.name }] : [],
+		);
+		return namesThatFit(
+			[
+				...asked,
+				...foundMarks.alone.filter(
+					(p) => !cities.some((c) => runsInto(p, c, region, mapSize)),
+				),
+			],
+			region,
+			mapSize,
+			asked.length,
+		);
+	}, [unmet, hits, foundMarks, foundPlaces, region, mapSize]);
 
 	const lastNav = useRef(0);
 	const navigateTo = (path: string) => {
@@ -638,28 +978,24 @@ export default function SearchTab() {
 		// A mark opened off a typed search is that search leading somewhere.
 		if (searching) remember();
 		// A community opens its film (phase1083), as its tile in the list does:
-		// in a deck of the rail's communities, from this one — or on its own,
-		// when the rail holds no card for it. A home opens its page.
-		if (placeOfPath(path)) {
-			openAmong(
-				railCards.map((c) => c.path),
-				path,
-			);
-		} else router.push(path);
+		// in a deck of the rail's communities, or of what was found, from this
+		// one — or on its own, when there is no card for it. A home opens its page.
+		if (placeOfPath(path)) openAmong(cardPaths, path);
+		else router.push(path);
 	};
 	/**
-	 * What a tap on a mark does, on every wire (phase503): browsing, it brings
-	 * the mark's card up on the rail — the card is what opens the place. A typed
-	 * search has the sheet where the rail would be, so there a mark opens as it
-	 * always did; so does a mark the rail holds no card for.
+	 * What a tap on a mark does, on every wire (phase503): it brings the mark's
+	 * card up, on the rail or among a search's cards — the card is what opens
+	 * the place. A mark with no card opens.
 	 */
 	const pressMark = (path: string) => {
-		if (searching || !railCards.some((c) => c.path === path)) {
+		if (!cardPaths.includes(path)) {
 			navigateTo(path);
 			return;
 		}
 		tapLog("card up", path);
 		setActiveMark(path);
+		setBrought({ path });
 	};
 	const openCommunity = (slug: string) => pressMark(`/community/${slug}`);
 
@@ -693,7 +1029,9 @@ export default function SearchTab() {
 			pressMark(name.path);
 			return;
 		}
-		if (tap && zoomToPlace(tap)) return;
+		// Among a search's marks a count may stand beside a photograph: there the
+		// nearer of the two has the tap (below).
+		if (tap && !searching && zoomToPlace(tap)) return;
 		if (!shown || !(searching || cityBand)) {
 			tapLog("ignored", { marks: !!shown, searching, cityBand });
 			return;
@@ -741,6 +1079,13 @@ export default function SearchTab() {
 			for (const l of shown.listings) {
 				if (l.lat === undefined || l.lng === undefined) continue;
 				consider(`/listing/${l.id}`, px(l.lat, l.lng), MARK_TAP_RADIUS_PX);
+			}
+		}
+		if (searching) {
+			const count = clusterAt(placeClusters, tap, region, mapSize);
+			if (count && (!best || px(count.lat, count.lng) < best.d)) {
+				zoomToPlace(tap);
+				return;
 			}
 		}
 		if (!best) {
@@ -814,17 +1159,24 @@ export default function SearchTab() {
 	 *  exception to "a tap never re-frames the map" (2026-09-13), by the
 	 *  owner's word (phase536, `zoomToPlace`). */
 	const livePlaces = useMapPlaces();
-	const placeClusters = useMemo(
-		() =>
-			!searching && !cityBand ? clusterPlaces(livePlaces, region, mapSize) : [],
-		[searching, cityBand, region, mapSize, livePlaces],
-	);
-	const placesNamed = region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
+	const placeClusters = useMemo(() => {
+		if (searching) return foundMarks.groups;
+		return cityBand ? [] : clusterPlaces(livePlaces, region, mapSize);
+	}, [searching, foundMarks, cityBand, region, mapSize, livePlaces]);
+	const placesNamed =
+		!searching && region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
 
 	/** The names that open, where they are written: filmed cities from the city
 	 *  band in, metro areas while the map shows counts. */
 	const openNames = useMemo((): OpenName[] => {
-		if (searching) return [];
+		// A search's own cities, wherever it found them.
+		if (searching) {
+			return foundPlaces.flatMap((f) =>
+				f.at && f.card.kind === "area"
+					? [{ ...f.at, path: f.path, name: f.card.lines.name, card: f.card }]
+					: [],
+			);
+		}
 		if (!cityBand) {
 			return (pool.areas ?? []).flatMap((u) =>
 				u.areaSlug
@@ -877,6 +1229,7 @@ export default function SearchTab() {
 		});
 	}, [
 		searching,
+		foundPlaces,
 		cityBand,
 		pool.areas,
 		pool.geoUnits,
@@ -900,7 +1253,10 @@ export default function SearchTab() {
 		if (!hit) return false;
 		lastPlaceZoom.current = Date.now();
 		tapLog("place mark: zoom in", { count: hit.count });
-		const target = zoomRegionFor(hit, region);
+		// A search's count opens up as far as it takes to tell its places apart.
+		const target = searching
+			? zoomRegionFor(hit, region, 0.02)
+			: zoomRegionFor(hit, region);
 		mapRef.current?.animateToRegion(target, 600);
 		// As `flyTo`: the bands key off `region`, and the completion event
 		// is not guaranteed after a programmatic animation.
@@ -1028,8 +1384,6 @@ export default function SearchTab() {
 		openNames,
 	]);
 
-	const hits = search.result;
-
 	/** What the marks draw from: a typed question shows what IT found, and
 	 *  browsing shows the viewport feed. */
 	const mapFeed = useMemo(() => {
@@ -1042,29 +1396,22 @@ export default function SearchTab() {
 				}
 			: feed;
 	}, [mapContent.result, foundIds]);
-	const shown = pinning ? hits : mapFeed;
-	/**
-	 * The map is up when asked for — or for a request's pin, which is placed
-	 * on it. A typed search answers in a list of its own (phase748) and no
-	 * longer brings the map up.
-	 */
-	const showMap = view === "map" || pinning;
-
-	/** The filmed communities, by id — what a map card and a row read figures from. */
-	const filmedById = useMemo(
-		() => new Map(pool.communities.map((c) => [c.id, c])),
-		[pool.communities],
-	);
+	const shown = searching
+		? { communities: foundMarks.alone, listings: pinMode ? [] : foundHomes }
+		: mapFeed;
+	/** The map is up when asked for, and over a typed search's cards (phase1500). */
+	const showMap = view === "map" || searching;
 
 	// ── The preview rail ──────────────────────────────────────────────────────
 	// The marks in view, as cards. The viewport feed reads 20% past each edge;
 	// a card for a mark that is off the glass would be a card for nothing.
 	const railCards = useMemo((): MapRailCard[] => {
+		if (searching) return [];
 		const named = placesInView(openNames, region).map(
 			(n): MapRailCard => ({ path: n.path, ...n.card }),
 		);
 		const feed = mapFeed;
-		if (searching || !cityBand || !feed) return named;
+		if (!cityBand || !feed) return named;
 		const inView = (lat?: number, lng?: number) =>
 			lat !== undefined &&
 			lng !== undefined &&
@@ -1096,13 +1443,19 @@ export default function SearchTab() {
 				),
 		];
 	}, [mapFeed, searching, cityBand, homesBand, region, filmedById, openNames]);
-	/** The mark last tapped, or the card last swiped to. */
-	const [activeMark, setActiveMark] = useState<string | null>(null);
+	/** What has a card now: the rail's, or a search's. */
+	const cardPaths = searching
+		? foundPlaces.map((f) => f.path)
+		: railCards.map((c) => c.path);
 	/** The card that is up: that one while it is still in view, else the
-	 *  first — so one mark is always ringed and says which card is whose. */
-	const upCard = railCards.some((c) => c.path === activeMark)
-		? activeMark
-		: (railCards[0]?.path ?? null);
+	 *  first — so one mark is always ringed and says which card is whose. Places
+	 *  that are only near what was asked for are not picked out. */
+	const upCard =
+		activeMark !== null && cardPaths.includes(activeMark)
+			? activeMark
+			: searching && foundPlaces.every((f) => f.near)
+				? null
+				: (cardPaths[0] ?? null);
 
 	/**
 	 * The tap path that does not go through react-native-maps at all.
@@ -1151,33 +1504,30 @@ export default function SearchTab() {
 				.catch((err) => tapLog("point to coordinate failed", String(err)));
 		});
 
-	// A fresh typed result starts its request flow over. (Until phase748 it
-	// also opened the sheet and fitted the map to everything it found; the
-	// results are a list now, and the map stays where the buyer left it.)
+	// A fresh typed result starts its request flow over.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: once per result set
 	useEffect(() => {
 		setPick(null);
 		setPinning(false);
 	}, [hits]);
 
-	/** The communities a request may mean — pinned, and listed in the sheet. */
-	const candidates =
-		searching && hits && showRequestActions(hits) ? hits.candidates : [];
-	const pinMode = pinning && searching && !!hits && showRequestActions(hits);
-	const pickCandidate = (id: string | null) => {
-		setPick(id);
-		const c = candidates.find((x) => x.id === id);
-		if (c?.lat === undefined || c.lng === undefined) return;
-		mapRef.current?.animateToRegion(
-			{
-				latitude: c.lat,
-				longitude: c.lng,
-				latitudeDelta: 0.06,
-				longitudeDelta: 0.05,
-			},
-			500,
-		);
-	};
+	// ── The map holds what was found (phase1500) ──────────────────────────────
+	// Moved once for each answer, not again while the buyer moves it. Back from
+	// placing a pin it is moved again: the pin was somewhere else.
+	const foundKey = foundPoints.map((p) => `${p.lat},${p.lng}`).join("|");
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `foundKey` stands in for `foundPoints`
+	useEffect(() => {
+		if (!searching || pinMode || !mapReady) return;
+		const target = regionHolding(foundPoints, foundMap, {
+			...FOUND_EDGES,
+			top: insets.top + BOX_CLEAR,
+		});
+		if (!target) return;
+		mapRef.current?.animateToRegion(target, 500);
+		// As `flyTo`: the completion event is not guaranteed.
+		setRegion(target);
+	}, [searching, pinMode, mapReady, foundKey, foundMap.h]);
+
 	/** The point under the centre pin: the camera's, the last settled region's
 	 *  if the camera cannot be read. */
 	const pinAt = async () => {
@@ -1190,64 +1540,243 @@ export default function SearchTab() {
 			lng: center?.longitude ?? region.longitude,
 		};
 	};
-	/** "None of these": the map comes up with the centre pin, framed on the candidates. */
+	/** Asked for a place we cannot place: the map takes the page, with a pin at its centre. */
 	const startPin = () => {
 		Keyboard.dismiss();
 		setPinning(true);
-		const coords = candidates.flatMap((c) =>
-			c.lat !== undefined && c.lng !== undefined
-				? [{ latitude: c.lat, longitude: c.lng }]
-				: [],
-		);
-		if (coords.length > 1) {
-			mapRef.current?.fitToCoordinates(coords, {
-				edgePadding: { top: 160, right: 40, bottom: 80, left: 40 },
-				animated: true,
-			});
-		} else if (coords[0]) {
-			mapRef.current?.animateToRegion(
-				{ ...coords[0], latitudeDelta: 0.06, longitudeDelta: 0.05 },
-				500,
-			);
-		}
 	};
-	const markRequested = () => {
-		setRequested(query.trim().toLowerCase());
+	const markRequested = (what: string) => {
+		setRequested(what);
 		setPinning(false);
 	};
 
-	// ── What a typed search found (phase748) ───────────────────────────────────
-	// The filmed communities on the phone answer at once, by name or city —
-	// and when the server cannot; the server's answer adds cities, schools,
-	// and any community the phone does not hold.
-	const localFound = useMemo(
-		() =>
-			searching ? matchPlaces(finder.entries, query, (e) => e.card.name) : [],
-		[searching, finder.entries, query],
+	/** The box in use with nothing to answer yet: past searches or, with none
+	 *  yet, what it can search (phase1001). */
+	const showResults = !searching && (query.length > 0 || focused);
+
+	// ── A search's cards (phase1500) ──────────────────────────────────────────
+	/** What can be done about the words themselves: a name we could not place. */
+	const wordsActions = (
+		<TourActions
+			query={query}
+			onPlacePin={startPin}
+			requested={requested === words.toLowerCase()}
+			onRequested={() => markRequested(words.toLowerCase())}
+		/>
 	);
-	const localIds = new Set(localFound.map((e) => e.id));
-	const serverOnly = (hits?.communities ?? []).filter(
-		(c) => !localIds.has(c.id),
-	);
-	/**
-	 * The places found, in the order of their rows — the deck a row opens in:
-	 * the cities first, then the communities (phase1469; a city's row opened
-	 * its Explore page until then, where a community's opened its film).
-	 */
-	const foundPaths = [
-		...(hits?.cities ?? []).map((c) => `/city/${c.slug}`),
-		...localFound.map((e) => `/community/${e.card.slug}`),
-		...serverOnly.map((c) => `/community/${c.slug}`),
-	];
-	const hitCount =
-		localFound.length +
-		serverOnly.length +
-		(hits
-			? hits.cities.length + hits.schools.length + hits.listings.length
-			: 0);
-	/** The results page: the box in use — words typed, or the box open with
-	 *  past searches or, with none yet, what it can search (phase1001). */
-	const showResults = !pinMode && (query.length > 0 || focused);
+	const placeItem = (f: FoundPlace): PileItem => ({
+		key: f.path,
+		path: f.path,
+		node: (
+			<PlaceRow
+				{...(f.card.thumbUrl ? { imageUrl: f.card.thumbUrl } : {})}
+				lines={f.card.lines}
+				{...(f.near?.away
+					? { kindWord: f.near.away }
+					: f.card.kind === "area"
+						? { kindWord: KIND_WORD.area }
+						: {})}
+				onPress={() => navigateTo(f.path)}
+			/>
+		),
+	});
+	const pileItems = (): PileItem[] => {
+		const items: PileItem[] = [];
+		const say = (key: string, node: ReactNode) =>
+			items.push({ key, bare: true, node });
+		// The house the words name, and the community it is in (phase977; owner:
+		// 「buyer 搜索房子地址要有支持」).
+		if (lookup?.address) {
+			const foot = fmlsNumberLabel(lookup.forSale?.mls);
+			const image = lookupImage(lookup);
+			items.push({
+				key: "address",
+				node: (
+					<PlaceRow
+						{...(image ? { imageUrl: image } : {})}
+						lines={lookupRowLines(lookup)}
+						{...(foot ? { foot } : {})}
+						onPress={() => {
+							remember();
+							router.push({
+								pathname: "/lookup/result",
+								params: { q: query },
+							});
+						}}
+					/>
+				),
+			});
+		}
+		if (linked && !looking && !lookup?.address) {
+			say(
+				"no-link",
+				<Text style={styles.empty}>
+					We couldn’t find a home from that link. Try typing its address.
+				</Text>,
+			);
+		}
+		if (search.error && localFound.length === 0) {
+			say(
+				"error",
+				<View style={styles.stateBox}>
+					<Text style={styles.empty}>Search didn’t load.</Text>
+					<Pressable onPress={search.retry} style={styles.retryBtn}>
+						<Text style={styles.retryLabel}>Try again</Text>
+					</Pressable>
+				</View>,
+			);
+		}
+		if (unmet?.kind === "known") {
+			const { name, city, state, communityId } = unmet.place;
+			const what = communityId ?? words.toLowerCase();
+			items.push({
+				key: "none",
+				node: (
+					<NoTourCard
+						name={name}
+						line={[[city, state].filter(Boolean).join(", "), LINE_NO_TOUR]
+							.filter(Boolean)
+							.join(" · ")}
+					>
+						<TourActions
+							query={communityId ? query : name}
+							name={name}
+							{...(communityId ? { where: { communityId } } : { city: true })}
+							requested={requested === what}
+							onRequested={() => markRequested(what)}
+						/>
+					</NoTourCard>
+				),
+			});
+		}
+		if (unmet?.kind === "unknown") {
+			items.push({
+				key: "none",
+				node: (
+					<NoTourCard name={words} line="We don’t know this one yet">
+						{wordsActions}
+					</NoTourCard>
+				),
+			});
+		}
+		// One of several with no film: chosen, its card opens on what can be done.
+		for (const c of candidates) {
+			items.push({
+				key: `may-${c.id}`,
+				node: (
+					<NoTourCard
+						name={c.name}
+						line={[c.city, LINE_NO_TOUR].filter(Boolean).join(" · ")}
+						onPress={() => setPick(pick === c.id ? null : c.id)}
+					>
+						{pick === c.id ? (
+							<TourActions
+								query={query}
+								name={c.name}
+								where={{ communityId: c.id }}
+								requested={requested === c.id}
+								onRequested={() => markRequested(c.id)}
+							/>
+						) : null}
+					</NoTourCard>
+				),
+			});
+		}
+		// Schools and homes that hold the words come before places that are only near.
+		const met = foundPlaces.filter((f) => !f.near);
+		items.push(...met.map(placeItem));
+		for (const school of pinMode ? [] : (hits?.schools ?? [])) {
+			// A school is a point: the map comes up on it.
+			items.push({
+				key: `s-${school.id}`,
+				node: (
+					<Pressable
+						style={styles.row}
+						accessibilityRole="button"
+						onPress={() => {
+							remember();
+							setQuery("");
+							setView("map");
+							flyToSchool(school);
+						}}
+					>
+						<View style={[styles.rowThumb, styles.schoolThumb]}>
+							<Text style={styles.schoolThumbTxt}>
+								{school.level ? (LEVEL_SHORT[school.level] ?? "") : ""}
+							</Text>
+						</View>
+						<View style={styles.rowText}>
+							<Text style={styles.rowName} numberOfLines={1}>
+								{school.name}
+							</Text>
+							<Text style={styles.rowSub} numberOfLines={1}>
+								{[school.city, school.zip].filter(Boolean).join(" ")}
+							</Text>
+						</View>
+					</Pressable>
+				),
+			});
+		}
+		for (const l of foundHomes) {
+			const foot = fmlsNumberLabel(l.mlsNumber);
+			items.push({
+				key: `l-${l.id}`,
+				node: (
+					<PlaceRow
+						{...(l.coverUrl ? { imageUrl: l.coverUrl } : {})}
+						lines={homeLines(l)}
+						{...(foot ? { foot } : {})}
+						onPress={() => {
+							remember();
+							router.push(`/listing/${l.id}`);
+						}}
+					/>
+				),
+			});
+		}
+		if (unmet?.kind === "close" || unmet?.kind === "several") {
+			items.push({
+				key: "none",
+				node: (
+					<NoTourCard name={words} line="Not one of these?">
+						{wordsActions}
+					</NoTourCard>
+				),
+			});
+		}
+		// What is only near comes last, under its own words.
+		const near = foundPlaces.filter((f) => f.near);
+		if (nearWhat && near.length > 0) {
+			say("near", <Text style={styles.nearTitle}>{nearWhat.says}</Text>);
+			let under: string | undefined;
+			for (const f of near) {
+				if (f.near?.under && f.near.under !== under) {
+					under = f.near.under;
+					say(under, <Text style={styles.nearUnder}>{under}</Text>);
+				}
+				items.push(placeItem(f));
+			}
+		}
+		// IDX rule 13.7(e)i — under any list that shows an FMLS home.
+		if (
+			lookup?.forSale ||
+			foundHomes.some((l) => fmlsNumberLabel(l.mlsNumber))
+		) {
+			say("fmls", <FmlsDisclosure variant="results" style={styles.fmls} />);
+		}
+		return items;
+	};
+	/** Nothing can be said of the words yet. */
+	const waiting =
+		(looking && matched === 0) ||
+		(!linked && !search.error && !isAnswered && matched === 0);
+	const pileSays = waiting
+		? "Searching…"
+		: unmet || matched > 0
+			? pileTitle(unmet, words, matched)
+			: lookup?.address
+				? "Address"
+				: null;
 
 	return (
 		<View style={styles.screen}>
@@ -1255,154 +1784,204 @@ export default function SearchTab() {
 			<View
 				style={styles.mapWrap}
 				onLayout={(e) =>
-					setMapSize({
+					setPageSize({
 						w: e.nativeEvent.layout.width,
 						h: e.nativeEvent.layout.height,
 					})
 				}
-				onTouchStart={(e) => {
-					// The map fills the screen from its corner: page points are its own.
-					finger.current = {
-						x: e.nativeEvent.pageX,
-						y: e.nativeEvent.pageY,
-					};
-				}}
 			>
-				{/* The tap gesture wraps the MAP, not an overlay on top of it: an
+				{/* The map: the page, or its top while a search's cards are under it. */}
+				<View
+					style={
+						searching && !pinMode ? { height: foundMap.h } : styles.mapFill
+					}
+					onLayout={(e) =>
+						setMapSize({
+							w: e.nativeEvent.layout.width,
+							h: e.nativeEvent.layout.height,
+						})
+					}
+					onTouchStart={(e) => {
+						// The map starts at the screen's corner: page points are its own.
+						finger.current = {
+							x: e.nativeEvent.pageX,
+							y: e.nativeEvent.pageY,
+						};
+					}}
+				>
+					{/* The tap gesture wraps the MAP, not an overlay on top of it: an
 				    overlay would take the touches the map needs for pan and
 				    pinch. A Tap recognizer on the same view coexists with them —
 				    it fails the moment the finger travels. See `tapGesture`. */}
-				<GestureDetector gesture={tapGesture}>
-					<MapView
-						ref={mapRef}
-						style={StyleSheet.absoluteFill}
-						mapType="mutedStandard"
-						showsPointsOfInterests={false}
-						showsCompass={false}
-						initialRegion={METRO_REGION}
-						onMapReady={() => setMapReady(true)}
-						onRegionChangeComplete={setRegion}
-						// Two more wires for a community tap, both funnelled through
-						// `openCommunity`'s dedupe: the marker-level event when the dot's
-						// own recognizer catches the tap, and the bare map press when
-						// only the map's does (see `onMapPress` — on iOS the two can
-						// BOTH fire, and small custom markers often catch nothing).
-						onMarkerPress={(e) => {
-							const id = e.nativeEvent.id;
-							tapLog("wire: marker press (map level)", id);
-							if (id?.startsWith("community:")) {
-								claimPress(`/community/${id.slice("community:".length)}`);
-							}
-						}}
-						onPress={onMapPress}
-					>
-						{/* County OUTLINES, always — the areas are a boundary, not a pin,
+					<GestureDetector gesture={tapGesture}>
+						<MapView
+							ref={mapRef}
+							style={StyleSheet.absoluteFill}
+							mapType="mutedStandard"
+							showsPointsOfInterests={false}
+							showsCompass={false}
+							initialRegion={METRO_REGION}
+							onMapReady={() => setMapReady(true)}
+							onRegionChangeComplete={setRegion}
+							// Two more wires for a community tap, both funnelled through
+							// `openCommunity`'s dedupe: the marker-level event when the dot's
+							// own recognizer catches the tap, and the bare map press when
+							// only the map's does (see `onMapPress` — on iOS the two can
+							// BOTH fire, and small custom markers often catch nothing).
+							onMarkerPress={(e) => {
+								const id = e.nativeEvent.id;
+								tapLog("wire: marker press (map level)", id);
+								if (id?.startsWith("community:")) {
+									claimPress(`/community/${id.slice("community:".length)}`);
+								}
+							}}
+							onPress={onMapPress}
+						>
+							{/* County OUTLINES, always — the areas are a boundary, not a pin,
 					    and they are the map's structure. Never filled. */}
-						{(region.latitudeDelta <= COUNTY_LINE_MAX_DELTA
-							? areaData.shapes
-							: []
-						).map((shape) =>
-							shape.rings.map((ring, i) => (
-								<Polygon
-									// A county's rings are fixed in order and count for the life
-									// of the bundled shape file, so the index is a stable key.
-									key={`${shape.key}-${i}`}
-									coordinates={ring.map(([lng, lat]) => ({
-										latitude: lat,
-										longitude: lng,
-									}))}
-									fillColor={withAlpha(colors.ink2, 0)}
-									strokeColor={withAlpha(colors.ink2, 0.45)}
-									strokeWidth={1}
-									// A county takes no tap (phase1083). On iOS that means
-									// handing it NO `onPress` at all: `tappable` is a lie there
-									// (AIRMapManager's handleMapTap fires every polygon whose
-									// ring contains the tap, gated only on
-									// `if (polygon.onPress)`) — phase277.3's lesson. The prop
-									// is for Android, where it IS honoured. A tap inside an
-									// outline falls through to the map's own press and the
-									// gesture tap, which is how a green place mark over it
-									// still flies in (`claimTap` → `zoomToPlace`).
-									tappable={false}
-								/>
-							)),
-						)}
-						{/* Schools, under the photo pins on purpose: a home or a
+							{(region.latitudeDelta <= COUNTY_LINE_MAX_DELTA
+								? areaData.shapes
+								: []
+							).map((shape) =>
+								shape.rings.map((ring, i) => (
+									<Polygon
+										// A county's rings are fixed in order and count for the life
+										// of the bundled shape file, so the index is a stable key.
+										key={`${shape.key}-${i}`}
+										coordinates={ring.map(([lng, lat]) => ({
+											latitude: lat,
+											longitude: lng,
+										}))}
+										fillColor={withAlpha(colors.ink2, 0)}
+										strokeColor={withAlpha(colors.ink2, 0.45)}
+										strokeWidth={1}
+										// A county takes no tap (phase1083). On iOS that means
+										// handing it NO `onPress` at all: `tappable` is a lie there
+										// (AIRMapManager's handleMapTap fires every polygon whose
+										// ring contains the tap, gated only on
+										// `if (polygon.onPress)`) — phase277.3's lesson. The prop
+										// is for Android, where it IS honoured. A tap inside an
+										// outline falls through to the map's own press and the
+										// gesture tap, which is how a green place mark over it
+										// still flies in (`claimTap` → `zoomToPlace`).
+										tappable={false}
+									/>
+								)),
+							)}
+							{/* Schools, under the photo pins on purpose: a home or a
 					    community is what the buyer came to tap, and a school is the
 					    context around it. react-native-maps hit-tests in the order
 					    overlays were added. */}
-						{schoolPins.map((pin) => (
-							<SchoolMarker
-								key={`sch-${pin.id}`}
-								pin={pin}
-								labelled={schoolsLabelled}
-								onPress={() =>
-									claimTap({ latitude: pin.lat, longitude: pin.lng })
-								}
-							/>
-						))}
-						{/* County and city NAMES — geography, not controls. The county
+							{schoolPins.map((pin) => (
+								<SchoolMarker
+									key={`sch-${pin.id}`}
+									pin={pin}
+									labelled={schoolsLabelled}
+									onPress={() =>
+										claimTap({ latitude: pin.lat, longitude: pin.lng })
+									}
+								/>
+							))}
+							{/* County and city NAMES — geography, not controls. The county
 					    names retire once the houses band starts (the map is about
 					    its content by then) and the city labels once the marks put
 					    their own words on. */}
-						{!homesBand && region.latitudeDelta <= COUNTY_NAME_MAX_DELTA
-							? areaData.shapes.map((shape) => (
-									<Marker
-										key={`cn-${shape.key}`}
-										coordinate={{
-											latitude: shape.centre[1],
-											longitude: shape.centre[0],
-										}}
-										tracksViewChanges={false}
-									>
-										<Text style={styles.countyName}>{shape.name}</Text>
-									</Marker>
-								))
-							: null}
-						{placeClusters.map((p) => (
-							<CountMark
-								// Count and naming are in the key: a mark that does not track
-								// its view would keep a stale drawing if either changed in place.
-								key={`pl-${p.key}-${p.count}-${placesNamed}`}
-								cluster={p}
-								named={placesNamed}
-							/>
-						))}
-						{cityLabels.map((u) => (
-							<Marker
-								key={`cl-${u.id}`}
-								coordinate={{
-									latitude: u.centroid.lat,
-									longitude: u.centroid.lng,
-								}}
-								tracksViewChanges={false}
-							>
-								<Text style={styles.cityLabel}>{u.name}</Text>
-							</Marker>
-						))}
-						{openNames.map((n) => (
-							<PlaceNameMark
-								key={n.path}
-								coordinate={{ latitude: n.lat, longitude: n.lng }}
-								name={n.name}
-								active={upCard === n.path}
-								onPress={() => claimPress(n.path)}
-							/>
-						))}
-						{candidates.map((c) =>
-							c.lat !== undefined && c.lng !== undefined ? (
-								<CandidatePin
-									key={`cand-${c.id}`}
-									coordinate={{ latitude: c.lat, longitude: c.lng }}
-									name={c.name}
-									picked={c.id === pick}
-									onPress={() => {
-										if (!c.slug) pickCandidate(c.id);
-									}}
+							{!homesBand && region.latitudeDelta <= COUNTY_NAME_MAX_DELTA
+								? areaData.shapes.map((shape) => (
+										<Marker
+											key={`cn-${shape.key}`}
+											coordinate={{
+												latitude: shape.centre[1],
+												longitude: shape.centre[0],
+											}}
+											tracksViewChanges={false}
+										>
+											<Text style={styles.countyName}>{shape.name}</Text>
+										</Marker>
+									))
+								: null}
+							{placeClusters.map((p) => (
+								<CountMark
+									// Count and naming are in the key: a mark that does not track
+									// its view would keep a stale drawing if either changed in place.
+									key={`pl-${p.key}-${p.count}-${placesNamed}`}
+									cluster={p}
+									named={placesNamed}
 								/>
-							) : null,
-						)}
-						{/* THE TAP SURFACE — one invisible, finger-sized square per
+							))}
+							{cityLabels.map((u) => (
+								<Marker
+									key={`cl-${u.id}`}
+									coordinate={{
+										latitude: u.centroid.lat,
+										longitude: u.centroid.lng,
+									}}
+									tracksViewChanges={false}
+								>
+									<Text style={styles.cityLabel}>{u.name}</Text>
+								</Marker>
+							))}
+							{openNames.map((n) => (
+								<PlaceNameMark
+									key={n.path}
+									coordinate={{ latitude: n.lat, longitude: n.lng }}
+									name={n.name}
+									active={upCard === n.path}
+									onPress={() => claimPress(n.path)}
+								/>
+							))}
+							{/* Places with no film that were asked for, or may have been. */}
+							{unmet?.kind === "known" &&
+							unmet.place.communityId &&
+							unmet.place.lat !== undefined &&
+							unmet.place.lng !== undefined ? (
+								<PointMark
+									key={`none-${unmet.place.communityId}`}
+									coordinate={{
+										latitude: unmet.place.lat,
+										longitude: unmet.place.lng,
+									}}
+									name={unmet.place.name}
+								/>
+							) : null}
+							{candidates.map((c) =>
+								c.lat !== undefined && c.lng !== undefined ? (
+									<PointMark
+										// Chosen, it is drawn another way: a new mark.
+										key={`cand-${c.id}-${c.id === pick}`}
+										coordinate={{ latitude: c.lat, longitude: c.lng }}
+										name={c.name}
+										solid={c.id === pick}
+										onPress={() => setPick(c.id)}
+									/>
+								) : null,
+							)}
+							{searching && !pinMode && lookup?.address ? (
+								<PointMark
+									key="address"
+									coordinate={{
+										latitude: lookup.address.lat,
+										longitude: lookup.address.lng,
+									}}
+									name={lookup.address.line}
+									solid
+								/>
+							) : null}
+							{searching && !pinMode
+								? hits?.schools
+										.filter((x) => !schoolPins.some((p) => p.id === x.id))
+										.map((x) => (
+											<SchoolMarker
+												key={`found-${x.id}`}
+												pin={{ ...x, level: "high" }}
+												labelled={matched === (hits?.schools.length ?? 0)}
+												onPress={() =>
+													claimTap({ latitude: x.lat, longitude: x.lng })
+												}
+											/>
+										))
+								: null}
+							{/* THE TAP SURFACE — one invisible, finger-sized square per
 					    community, drawn nowhere and pressable everywhere.
 					    Empirically this app has exactly one tap delivery that
 					    never fails on iOS: `handleMapTap` walks `map.overlays` and
@@ -1419,124 +1998,127 @@ export default function SearchTab() {
 					    ~`MARK_TAP_RADIUS_PX` on the glass. Every path funnels
 					    through `claimTap`, so a square overlapping a home still
 					    yields to that home. */}
-						{searching || cityBand
-							? shown?.communities.map((c) =>
-									c.lat !== undefined && c.lng !== undefined ? (
-										<Polygon
-											key={`hit-${c.id}`}
-											coordinates={[
-												{
-													latitude: c.lat - hitLatDeg,
-													longitude: c.lng - hitLngDeg,
-												},
-												{
-													latitude: c.lat - hitLatDeg,
-													longitude: c.lng + hitLngDeg,
-												},
-												{
-													latitude: c.lat + hitLatDeg,
-													longitude: c.lng + hitLngDeg,
-												},
-												{
-													latitude: c.lat + hitLatDeg,
-													longitude: c.lng - hitLngDeg,
-												},
-											]}
-											fillColor="rgba(0,0,0,0)"
-											strokeColor="rgba(0,0,0,0)"
-											strokeWidth={0}
-											tappable
-											onPress={(e) => {
-												tapLog("wire: hit square", c.slug);
-												claimTap(e.nativeEvent.coordinate, c.slug);
-											}}
-										/>
-									) : null,
-								)
-							: null}
-						{/* MINI MARKS (owner, 2026-09-13): a community wears its cover
+							{searching || cityBand
+								? shown?.communities.map((c) =>
+										c.lat !== undefined && c.lng !== undefined ? (
+											<Polygon
+												key={`hit-${c.id}`}
+												coordinates={[
+													{
+														latitude: c.lat - hitLatDeg,
+														longitude: c.lng - hitLngDeg,
+													},
+													{
+														latitude: c.lat - hitLatDeg,
+														longitude: c.lng + hitLngDeg,
+													},
+													{
+														latitude: c.lat + hitLatDeg,
+														longitude: c.lng + hitLngDeg,
+													},
+													{
+														latitude: c.lat + hitLatDeg,
+														longitude: c.lng - hitLngDeg,
+													},
+												]}
+												fillColor="rgba(0,0,0,0)"
+												strokeColor="rgba(0,0,0,0)"
+												strokeWidth={0}
+												tappable
+												onPress={(e) => {
+													tapLog("wire: hit square", c.slug);
+													claimTap(e.nativeEvent.coordinate, c.slug);
+												}}
+											/>
+										) : null,
+									)
+								: null}
+							{/* MINI MARKS (owner, 2026-09-13): a community wears its cover
 					    photo in a green ring from the city band, and a home IS its
 					    amber price chip from the homes band ("Don't show house
 					    shape, just the numbers", then "use k, m"). Community names
 					    come on past `MARK_LABEL_DELTA`. A typed search shows its
 					    hits at any zoom: a search must show what it found. */}
-						{searching || cityBand
-							? shown?.communities.map((c) =>
-									c.lat !== undefined && c.lng !== undefined ? (
-										<CommunityMark
-											key={`c-${c.id}`}
-											identifier={`community:${c.slug}`}
-											coordinate={{ latitude: c.lat, longitude: c.lng }}
-											name={c.name}
-											{...(c.heroUrl ? { heroUrl: c.heroUrl } : {})}
-											labelled={marksLabelled}
-											active={upCard === `/community/${c.slug}`}
-											onPress={() => {
-												tapLog("wire: marker press", c.slug);
-												claimPress(`/community/${c.slug}`);
-											}}
-										/>
-									) : null,
-								)
-							: null}
-						{/* The home a card's Map button came from, at its own address.
+							{searching || cityBand
+								? shown?.communities.map((c) =>
+										c.lat !== undefined && c.lng !== undefined ? (
+											<CommunityMark
+												key={`c-${c.id}`}
+												identifier={`community:${c.slug}`}
+												coordinate={{ latitude: c.lat, longitude: c.lng }}
+												name={c.name}
+												{...(c.heroUrl ? { heroUrl: c.heroUrl } : {})}
+												labelled={
+													searching ? foundNames.has(c.id) : marksLabelled
+												}
+												active={upCard === `/community/${c.slug}`}
+												onPress={() => {
+													tapLog("wire: marker press", c.slug);
+													claimPress(`/community/${c.slug}`);
+												}}
+											/>
+										) : null,
+									)
+								: null}
+							{/* The home a card's Map button came from, at its own address.
 						    The viewport feed carries no homes while listings are off,
 						    and without this the nearest mark was the home's community
 						    (owner, 2026-12-02: 「要精准定位到这个房子的地址而不是小区的」). */}
-						{focusKind === "home" &&
-						focusId &&
-						Number.isFinite(Number(focusLat)) &&
-						Number.isFinite(Number(focusLng)) &&
-						!shown?.listings.some((l) => l.id === focusId) ? (
-							<HomePin
-								key={`focus-${focusId}`}
-								coordinate={{
-									latitude: Number(focusLat),
-									longitude: Number(focusLng),
-								}}
-								price={compactPrice(
-									focusPrice ? Number(focusPrice) : undefined,
-								)}
-								name={focusName ?? "Home"}
-								active
-								onPress={() => navigateTo(`/listing/${focusId}`)}
-							/>
-						) : null}
-						{/* The place a film card's label came from (phase596) — a park,
+							{focusKind === "home" &&
+							focusId &&
+							Number.isFinite(Number(focusLat)) &&
+							Number.isFinite(Number(focusLng)) &&
+							!shown?.listings.some((l) => l.id === focusId) ? (
+								<HomePin
+									key={`focus-${focusId}`}
+									coordinate={{
+										latitude: Number(focusLat),
+										longitude: Number(focusLng),
+									}}
+									price={compactPrice(
+										focusPrice ? Number(focusPrice) : undefined,
+									)}
+									name={focusName ?? "Home"}
+									active
+									onPress={() => navigateTo(`/listing/${focusId}`)}
+								/>
+							) : null}
+							{/* The place a film card's label came from (phase596) — a park,
 						    a school, a café. The map draws no such places of its own,
 						    so without this it would land on bare streets. */}
-						{focusKind === "place" &&
-						focusName &&
-						Number.isFinite(Number(focusLat)) &&
-						Number.isFinite(Number(focusLng)) ? (
-							<PlacePin
-								key={`place-${focusLat},${focusLng}`}
-								coordinate={{
-									latitude: Number(focusLat),
-									longitude: Number(focusLng),
-								}}
-								name={focusName}
-							/>
-						) : null}
-						{searching || homesBand
-							? shown?.listings.map((l) =>
-									l.lat !== undefined && l.lng !== undefined ? (
-										<HomePin
-											key={`l-${l.id}`}
-											coordinate={{ latitude: l.lat, longitude: l.lng }}
-											price={compactPrice(l.price)}
-											name={l.address}
-											// Through the shared door: `claimTap` can now open
-											// a listing too, so this marker and the gesture tap
-											// would otherwise push the same screen twice.
-											active={upCard === `/listing/${l.id}`}
-											onPress={() => pressMark(`/listing/${l.id}`)}
-										/>
-									) : null,
-								)
-							: null}
-					</MapView>
-				</GestureDetector>
+							{focusKind === "place" &&
+							focusName &&
+							Number.isFinite(Number(focusLat)) &&
+							Number.isFinite(Number(focusLng)) ? (
+								<PlacePin
+									key={`place-${focusLat},${focusLng}`}
+									coordinate={{
+										latitude: Number(focusLat),
+										longitude: Number(focusLng),
+									}}
+									name={focusName}
+								/>
+							) : null}
+							{searching || homesBand
+								? shown?.listings.map((l) =>
+										l.lat !== undefined && l.lng !== undefined ? (
+											<HomePin
+												key={`l-${l.id}`}
+												coordinate={{ latitude: l.lat, longitude: l.lng }}
+												price={compactPrice(l.price)}
+												name={l.address}
+												// Through the shared door: `claimTap` can now open
+												// a listing too, so this marker and the gesture tap
+												// would otherwise push the same screen twice.
+												active={upCard === `/listing/${l.id}`}
+												onPress={() => pressMark(`/listing/${l.id}`)}
+											/>
+										) : null,
+									)
+								: null}
+						</MapView>
+					</GestureDetector>
+				</View>
 
 				{/* The request's pin: fixed at the map's centre, the map moves
 				    under it. Takes no touch. */}
@@ -1560,15 +2142,26 @@ export default function SearchTab() {
 					/>
 				)}
 
+				{/* A typed search's cards, under the map that draws them. */}
+				{searching && !pinMode && (
+					<SearchPile
+						title={pileSays}
+						answer={words}
+						items={waiting ? [] : pileItems()}
+						up={upCard}
+						brought={brought}
+					/>
+				)}
+
 				{/* Search pill (floats above map, §4.1 #1) */}
 				<View style={[styles.searchPill, { top: insets.top + 8 }]}>
 					<TextInput
 						value={query}
 						onChangeText={setQuery}
 						// What the box searches (phase999; owner on 2026-12-12 found
-						// "I want to know about…" 「太宽泛」). An address searches too,
-						// but written in it clips once the × shows.
-						placeholder="city, community, home address, school…"
+						// "I want to know about…" 「太宽泛」; 2026-12-30: 「city第一个字母
+						// 大写 去掉address，去掉省略号」). An address searches too.
+						placeholder="City, community, home, school"
 						placeholderTextColor={colors.ink3}
 						style={styles.searchInput}
 						autoCorrect={false}
@@ -1605,7 +2198,7 @@ export default function SearchTab() {
 				{/* On the map with conditions set: the list's slots are out of
 				    sight, so the map says it is drawing some of the places, and
 				    the way back to where that is changed. */}
-				{showMap && !showResults && !pinMode && foundIds && (
+				{showMap && !showResults && !searching && foundIds && (
 					<Pressable
 						style={[styles.foundNote, { top: insets.top + 62 }]}
 						onPress={() => setView("list")}
@@ -1618,12 +2211,8 @@ export default function SearchTab() {
 					</Pressable>
 				)}
 
-				{/* A typed search's answers, as a page under the box (phase748).
-				    Until then the words brought the map up with a sheet over it —
-				    its own handle, title and ✕, three heights — over the finder;
-				    the owner: 「搜索页面现在还是老的版本 有好几层 你看如何精简」.
-				    Now: the box, and under it one plain list. Nothing typed: the
-				    past searches (phase744 — they replaced "You can look up"). */}
+				{/* The box open with nothing typed yet: the past searches
+				    (phase744 — they replaced "You can look up"). */}
 				{showResults && (
 					<ScrollView
 						style={[styles.results, { top: insets.top + 60 }]}
@@ -1634,7 +2223,7 @@ export default function SearchTab() {
 						keyboardShouldPersistTaps="handled"
 						keyboardDismissMode="on-drag"
 					>
-						{query.length === 0 && pastSearches.length === 0 ? (
+						{pastSearches.length === 0 ? (
 							<>
 								<Text style={styles.groupTitle}>You can search</Text>
 								{SEARCH_EXAMPLES.map((ex) => (
@@ -1663,7 +2252,7 @@ export default function SearchTab() {
 									</View>
 								</View>
 							</>
-						) : query.length === 0 ? (
+						) : (
 							<>
 								<View style={styles.recentHead}>
 									<Text style={styles.groupTitle}>Recent</Text>
@@ -1690,200 +2279,6 @@ export default function SearchTab() {
 									</Pressable>
 								))}
 							</>
-						) : (
-							<>
-								{/* The house the words name, and the community it is in
-								    (phase977; owner: 「buyer 搜索房子地址要有支持」). */}
-								{lookup?.address ? (
-									<>
-										<Text style={styles.groupTitle}>Address</Text>
-										<PlaceRow
-											style={styles.placeRow}
-											{...(lookupImage(lookup)
-												? { imageUrl: lookupImage(lookup) }
-												: {})}
-											lines={lookupRowLines(lookup)}
-											{...(fmlsNumberLabel(lookup.forSale?.mls)
-												? { foot: fmlsNumberLabel(lookup.forSale?.mls) }
-												: {})}
-											onPress={() => {
-												remember();
-												router.push({
-													pathname: "/lookup/result",
-													params: { q: query },
-												});
-											}}
-										/>
-										{/* IDX rule 13.7(e)i — under a list that shows an FMLS home. */}
-										{lookup.forSale ? (
-											<FmlsDisclosure variant="results" style={styles.fmls} />
-										) : null}
-									</>
-								) : null}
-								{search.error && localFound.length === 0 && (
-									<View style={styles.stateBox}>
-										<Text style={styles.empty}>Search didn’t load.</Text>
-										<Pressable onPress={search.retry} style={styles.retryBtn}>
-											<Text style={styles.retryLabel}>Try again</Text>
-										</Pressable>
-									</View>
-								)}
-								{(linked
-									? looking
-									: searching &&
-										!search.error &&
-										!hits &&
-										localFound.length === 0) && (
-									<Text style={styles.empty}>Searching…</Text>
-								)}
-								{linked && !looking && !lookup?.address && (
-									<Text style={styles.empty}>
-										We couldn’t find a home from that link. Try typing its
-										address.
-									</Text>
-								)}
-								{hits && hitCount === 0 && !lookup?.address && (
-									<Text style={styles.empty}>
-										{`Nothing matches "${query.trim()}" yet.`}
-									</Text>
-								)}
-
-								{/* Cities first: a city's page is the widest answer to a
-								    name (phase409 — cities could not be found at all). */}
-								{hits && hits.cities.length > 0 && (
-									<Text style={styles.groupTitle}>Cities</Text>
-								)}
-								{hits?.cities.map((c, i) => {
-									const glance = pool.geoUnits.find(
-										(u) => u.id === `city:${c.slug}`,
-									)?.glance;
-									return (
-										<PlaceRow
-											key={`city-${c.slug}`}
-											style={styles.placeRow}
-											rule={i > 0}
-											{...(c.posterUrl ? { imageUrl: c.posterUrl } : {})}
-											lines={cityLines({
-												name: c.name,
-												state: c.state,
-												...(c.county ? { county: c.county } : {}),
-												...(glance ? { glance } : {}),
-											})}
-											onPress={() => {
-												remember();
-												openAmong(foundPaths, `/city/${c.slug}`);
-											}}
-										/>
-									);
-								})}
-
-								{(localFound.length > 0 || serverOnly.length > 0) && (
-									<Text style={styles.groupTitle}>Communities</Text>
-								)}
-								{/* Each opens its film, in a deck of what was found — as a
-								    tile in the list does (「片子」). */}
-								{localFound.map((e, i) => (
-									<PlaceRow
-										key={`c-${e.id}`}
-										style={styles.placeRow}
-										rule={i > 0}
-										imageUrl={e.card.heroUrl}
-										lines={communityLines(e.card)}
-										onPress={() => {
-											remember();
-											openAmong(foundPaths, `/community/${e.card.slug}`);
-										}}
-									/>
-								))}
-								{serverOnly.map((c, i) => (
-									<PlaceRow
-										key={`c-${c.id}`}
-										style={styles.placeRow}
-										rule={localFound.length + i > 0}
-										{...(c.heroUrl ? { imageUrl: c.heroUrl } : {})}
-										lines={communityLines(c)}
-										onPress={() => {
-											remember();
-											openAmong(foundPaths, `/community/${c.slug}`);
-										}}
-									/>
-								))}
-
-								{hits && hits.schools.length > 0 && (
-									<Text style={styles.groupTitle}>Schools</Text>
-								)}
-								{/* A school is a point: the map comes up on it. */}
-								{hits?.schools.map((school) => (
-									<Pressable
-										key={`s-${school.id}`}
-										style={styles.row}
-										onPress={() => {
-											remember();
-											setQuery("");
-											setView("map");
-											flyToSchool(school);
-										}}
-									>
-										<View style={[styles.rowThumb, styles.schoolThumb]}>
-											<Text style={styles.schoolThumbTxt}>
-												{school.level ? (LEVEL_SHORT[school.level] ?? "") : ""}
-											</Text>
-										</View>
-										<View style={styles.rowText}>
-											<Text style={styles.rowName} numberOfLines={1}>
-												{school.name}
-											</Text>
-											<Text style={styles.rowSub} numberOfLines={1}>
-												{[school.city, school.zip].filter(Boolean).join(" ")}
-											</Text>
-										</View>
-									</Pressable>
-								))}
-
-								{hits && hits.listings.length > 0 && (
-									<Text style={styles.groupTitle}>Homes</Text>
-								)}
-								{hits?.listings.map((l, i) => {
-									const foot = fmlsNumberLabel(l.mlsNumber);
-									return (
-										<PlaceRow
-											key={`l-${l.id}`}
-											style={styles.placeRow}
-											rule={i > 0}
-											{...(l.coverUrl ? { imageUrl: l.coverUrl } : {})}
-											lines={homeLines(l)}
-											{...(foot ? { foot } : {})}
-											onPress={() => {
-												remember();
-												router.push(`/listing/${l.id}`);
-											}}
-										/>
-									);
-								})}
-
-								{hits &&
-									localFound.length === 0 &&
-									!lookup?.address &&
-									showRequestActions(hits) && (
-										<EmptySearchActions
-											query={query}
-											placeKind={hits.placeKind}
-											placeName={hits.placeName}
-											placeCommunityId={hits.placeCommunityId}
-											candidates={hits.candidates}
-											picked={pick}
-											onPick={pickCandidate}
-											onPlacePin={startPin}
-											requested={requested === query.trim().toLowerCase()}
-											onRequested={markRequested}
-										/>
-									)}
-
-								{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}
-								{hits?.listings.some((l) => fmlsNumberLabel(l.mlsNumber)) && (
-									<FmlsDisclosure variant="results" style={styles.fmls} />
-								)}
-							</>
 						)}
 					</ScrollView>
 				)}
@@ -1891,7 +2286,7 @@ export default function SearchTab() {
 				{/* The marks in view, as cards: tap a mark and its card comes up,
 				    tap the card to open it — a filmed community on its film. See
 				    "The preview rail" in the header. */}
-				{showMap && railCards.length > 0 && (
+				{showMap && !showResults && railCards.length > 0 && (
 					<View style={styles.railFoot}>
 						<MapRail
 							cards={railCards}
@@ -1910,7 +2305,7 @@ export default function SearchTab() {
 				    saying where a tap goes. Away while the box is in use — the
 				    keyboard, or a typed search's sheet, has the foot then. Over
 				    the map it stands clear of whatever is at the foot there. */}
-				{!showResults && !focused && !pinMode && (
+				{!showResults && !focused && !searching && (
 					<ViewSwitch
 						to={showMap ? "list" : "map"}
 						bottom={
@@ -1941,7 +2336,7 @@ export default function SearchTab() {
 					<RequestPinPanel
 						query={query}
 						pinAt={pinAt}
-						onRequested={markRequested}
+						onRequested={() => markRequested(words.toLowerCase())}
 						onBack={() => setPinning(false)}
 					/>
 				</View>
@@ -1975,6 +2370,8 @@ export default function SearchTab() {
  * react-native-maps marker with a custom child re-rasterises that child on
  * every frame by default; at a hundred pins that is the difference between a
  * map that pans and one that does not. The content is fixed at mount.
+ * (`STATIC_MARK_TRACKS` is that `false` on iOS; Android's marks are drawn
+ * another way and need it `true` — `components/map/android.ts`.)
  *
  * A school with no published score is deliberately grey rather than dropped or
  * given a middling colour. GA suppresses cells with too few tested students,
@@ -2129,44 +2526,8 @@ function PlacePin({ coordinate, name }: { coordinate: LatLng; name: string }) {
 /** The sheet while the request's pin is being placed: head, panel, no list. */
 const PIN_SHEET_H = 250;
 
-/**
- * A community the request may mean (phase625): `PlacePin`'s dot and name,
- * green and larger once chosen. Its row in the sheet is the sure way to
- * choose it — a tap here is a second one, when the map delivers it.
- */
-function CandidatePin({
-	coordinate,
-	name,
-	picked,
-	onPress,
-}: {
-	coordinate: LatLng;
-	name: string;
-	picked: boolean;
-	onPress: () => void;
-}) {
-	return (
-		<Marker
-			coordinate={coordinate}
-			anchor={PLACE_ANCHOR}
-			zIndex={picked ? 5 : 4}
-			onPress={onPress}
-		>
-			<View style={markStyles.markWrap} accessibilityLabel={name}>
-				<View style={[styles.placePinDot, picked && styles.candidateDotOn]} />
-				<View style={styles.placePinLabelBox}>
-					<Text style={markStyles.communityName} numberOfLines={3}>
-						{name}
-					</Text>
-				</View>
-			</View>
-		</Marker>
-	);
-}
-
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	candidateDotOn: { backgroundColor: colors.cta },
 	centerPinWrap: {
 		position: "absolute",
 		top: 0,
@@ -2187,6 +2548,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.35,
 		shadowRadius: 3,
 		shadowOffset: { width: 0, height: 1 },
+		elevation: 3,
 	},
 	// ── School pins ───────────────────────────────────────────────────────────
 	// A dot and its name. The dot is small on purpose — it sits UNDER the photo
@@ -2272,6 +2634,7 @@ const styles = StyleSheet.create({
 		textShadowRadius: 2,
 	},
 	mapWrap: { flex: 1, backgroundColor: colors.surface2 },
+	mapFill: { flex: 1 },
 	searchPill: {
 		position: "absolute",
 		left: 16,
@@ -2308,6 +2671,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.1,
 		shadowRadius: 12,
 		shadowOffset: { width: 0, height: -2 },
+		elevation: 12,
 	},
 	schoolThumb: {
 		backgroundColor: colors.surface2,
@@ -2315,7 +2679,7 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	schoolThumbTxt: { ...textStyles.caption, color: colors.ink2 },
-	/** A typed search's answers (phase748): a white page from the box down. */
+	/** The box open with nothing typed (phase748): a white page from the box down. */
 	results: {
 		position: "absolute",
 		left: 0,
@@ -2379,9 +2743,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 12,
-		paddingVertical: 10,
-		paddingHorizontal: 8,
-		borderRadius: radii.tile,
+		paddingVertical: 11,
 	},
 	/** A school's square: the size and corner of `PlaceRow`'s photograph. */
 	rowThumb: {
@@ -2393,7 +2755,18 @@ const styles = StyleSheet.create({
 	rowText: { flex: 1, gap: 2 },
 	rowName: { ...textStyles.headline, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
-	placeRow: { marginHorizontal: 8 },
+	nearTitle: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink2,
+		paddingHorizontal: 6,
+		paddingTop: 14,
+	},
+	nearUnder: {
+		...textStyles.footnote,
+		color: colors.ink3,
+		paddingHorizontal: 6,
+	},
 	fmls: { paddingHorizontal: 16, paddingTop: 16 },
 
 	// ── The preview rail's place, along the foot of the map ───────────────────

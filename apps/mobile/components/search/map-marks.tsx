@@ -161,6 +161,51 @@ export function CommunityMark({
 	);
 }
 
+/**
+ * A place with no film, at its point (phase1500): a community that was asked
+ * for by name and has no tour, in a dashed ring where a filmed one wears its
+ * photograph. Solid for the one meant: a house looked up by its address, or
+ * the community chosen among several. The same box as `CommunityMark`, so it
+ * stands on its point as that one does.
+ */
+export function PointMark({
+	coordinate,
+	name,
+	solid = false,
+	onPress,
+}: {
+	coordinate: LatLng;
+	name: string;
+	solid?: boolean;
+	onPress?: () => void;
+}) {
+	return (
+		<Marker
+			coordinate={coordinate}
+			anchor={COMMUNITY_ANCHOR}
+			zIndex={4}
+			{...(onPress ? { onPress } : { tappable: false })}
+		>
+			<View
+				collapsable={false}
+				style={markStyles.communityBox}
+				accessibilityLabel={name}
+			>
+				<View style={markStyles.markPad}>
+					<View
+						style={[markStyles.pointDot, solid && markStyles.pointDotSolid]}
+					/>
+				</View>
+				<View style={[markStyles.markLabelBox, markStyles.communityLabelBox]}>
+					<Text style={markStyles.communityName} numberOfLines={2}>
+						{name}
+					</Text>
+				</View>
+			</View>
+		</Marker>
+	);
+}
+
 /** Several communities as one green dot with how many; a tap flies in to it. */
 export function CountMark({
 	cluster,
@@ -301,6 +346,21 @@ export const markStyles = StyleSheet.create({
 	communityDotPicked: {
 		backgroundColor: colors.accent,
 		borderColor: colors.surface,
+	},
+	pointDot: {
+		width: 26,
+		height: 26,
+		borderRadius: 13,
+		backgroundColor: colors.surface,
+		borderWidth: 2,
+		borderStyle: "dashed",
+		borderColor: colors.pos,
+	},
+	pointDotSolid: {
+		borderStyle: "solid",
+		borderWidth: 3,
+		borderColor: colors.surface,
+		backgroundColor: colors.cta,
 	},
 	communityTick: {
 		...textStyles.caption,

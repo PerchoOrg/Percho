@@ -34,7 +34,7 @@ import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { HouseForSale } from "../../components/lookup/HouseForSale";
 import { SendToClient } from "../../components/lookup/SendToClient";
 import { PageBar } from "../../components/page-bar/PageBar";
-import { EmptySearchActions } from "../../components/search/EmptySearchActions";
+import { TourActions } from "../../components/search/TourActions";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import type { PickTile } from "../../lib/agent/api";
 import { figuresLine } from "../../lib/agent/picks";
@@ -239,31 +239,24 @@ export default function LookupResultScreen() {
 								/>
 							))}
 						</View>
-						<EmptySearchActions
-							query={view.name ?? result.address?.line ?? q}
-							placeKind="community"
-							{...(view.name ? { placeName: view.name } : {})}
-							{...(result.community
-								? { placeCommunityId: result.community.id }
-								: {})}
-							candidates={[]}
-							picked={null}
-							onPick={() => {}}
-							onPlacePin={() => {}}
-							requested={requested}
-							onRequested={() => setRequested(true)}
-							side
-							known={
-								result.community
-									? { communityId: result.community.id }
-									: {
-											pin: {
-												lat: result.address?.lat ?? 0,
-												lng: result.address?.lng ?? 0,
-											},
-										}
-							}
-						/>
+						<View style={styles.actions}>
+							<TourActions
+								query={view.name ?? result.address?.line ?? q}
+								{...(view.name ? { name: view.name } : {})}
+								where={
+									result.community
+										? { communityId: result.community.id }
+										: {
+												pin: {
+													lat: result.address?.lat ?? 0,
+													lng: result.address?.lng ?? 0,
+												},
+											}
+								}
+								requested={requested}
+								onRequested={() => setRequested(true)}
+							/>
+						</View>
 					</>
 				) : null}
 
@@ -333,6 +326,7 @@ const styles = StyleSheet.create({
 	center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10 },
 	body: { paddingBottom: 48 },
 	pad: { paddingHorizontal: 20 },
+	actions: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
 	address: { ...textStyles.footnote, color: colors.ink2, marginTop: 4 },
 	isIn: {
 		...textStyles.title1,
