@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Explore 页的内容：重新设计</title>
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:26px 16px 70px}
+h1{font-size:27px;line-height:1.3;margin:0 0 12px;color:var(--green)}
+h2{font-size:20px;line-height:1.35;margin:38px 0 8px}
+main>p{margin:0 0 10px;color:var(--soft)}main p b,td b{color:var(--ink)}
+.cap{font-size:13.5px;color:var(--soft);margin:8px 2px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.55;color:var(--soft)}
+th{color:var(--ink);font-weight:600}tr:last-child>*{border-bottom:0}
+tr.h td{font-weight:600;color:var(--ink);background:#F6F8F6;font-size:13.5px}
+.was{color:#9A5B12}.now{color:#0E4534;font-weight:600}
+.ask{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px 6px;margin-top:10px}.ask p{color:var(--ink);margin:0 0 8px}
+.today{display:block;width:100%;border-radius:14px;box-shadow:0 0 0 1px var(--line);margin-top:10px}
+.wrap{display:flex;justify-content:center;margin:18px 0 6px}
+
+/* the phone: the Explore page as the app draws it, at 390 wide */
+.phone{position:relative;width:390px;max-width:100%;height:760px;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D5DAD7,0 10px 34px rgba(0,0,0,.16);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;line-height:normal;color:#111}
+.phone *{margin:0}
+.scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hero{position:relative;height:300px;background:#222 center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 30%,transparent 62%,rgba(0,0,0,.55))}
+.hero .top{position:absolute;z-index:1;left:12px;right:12px;top:14px;display:flex;gap:8px;align-items:center}
+.disc{flex:none;width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+.pill{background:rgba(14,13,11,.5);color:#fff;font-size:12px;font-weight:600;border-radius:14px;padding:7px 11px;margin-right:auto}
+.hero .sw{position:absolute;z-index:1;right:14px;bottom:20px;color:rgba(255,255,255,.6);font-size:13px;font-weight:600}.hero .sw b{color:#fff;margin-right:12px;box-shadow:inset 0 -2px #fff}
+.band{background:#0E4534;color:#fff;padding:16px 18px 15px}
+.band b{display:block;font-size:28px;line-height:34px;font-weight:800}
+.band p{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:16px;color:#B9CEC5}
+.band em{font-style:normal;background:#fff;color:#0E4534;font-size:14px;font-weight:600;border-radius:14px;padding:5px 13px}
+.pad{padding:0 18px 30px}
+.facts{border:1px solid #E2E2E2;border-radius:18px;margin-top:16px;overflow:hidden}
+.facts header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 10px;font-size:17px;font-weight:700}
+.facts header em{font-style:normal;font-size:13px;color:#0E4534;background:#E7F0EB;border-radius:13px;padding:5px 11px;font-weight:600;cursor:pointer}
+.halves{display:flex}.halves>div{flex:1;padding:9px 12px 13px}.halves>div+div{background:#FDF7EE}
+.facts.all .halves{display:block}
+.halves h4{font-size:10.5px;letter-spacing:.5px;color:#0E4534;margin-bottom:8px}.halves>div+div h4{color:#9A5B12}
+.halves p{display:flex;gap:7px;font-size:14px;line-height:18px;margin-bottom:8px}
+.halves p::before{content:"+";flex:none;width:17px;height:17px;border-radius:9px;background:#E7F0EB;color:#0E4534;font-weight:700;font-size:12px;line-height:17px;text-align:center}
+.halves>div+div p::before{content:"−";background:#F8E6CF;color:#9A5B12}
+.grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tile{width:calc(50% - 5px);border-bottom:1px solid #E2E2E2;padding:6px 0 16px;cursor:pointer}
+.tile:active{opacity:.6}
+.tile h3{display:flex;justify-content:space-between;font-size:18px;font-weight:700}.tile h3::after{content:"›";color:#737373;font-weight:400}
+.tile b{display:block;font-size:25px;line-height:32px;font-weight:800;margin-top:2px;white-space:nowrap;letter-spacing:-.3px}
+.tile b.s{font-size:21px}
+.tile small{display:block;font-size:13px;line-height:17px;color:#5E5E5E;margin-top:3px;padding-right:6px}
+.also{border:1px solid #EDEDED;border-radius:18px;padding:12px 12px 14px;margin-top:18px}
+.also h3,.tools h3,.rev h3{font-size:18px;font-weight:700;margin-bottom:9px}
+.also h3 span{float:right;font-size:14px;color:#0E4534}
+.also div{display:flex;gap:9px}.also a{flex:1;min-width:0;font-size:14px;font-weight:600}.also a img{display:block;width:100%;aspect-ratio:.88;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.also a small{display:block;font-weight:400;font-size:13px;color:#5E5E5E}
+.tools{margin-top:20px}.tools p{display:flex;align-items:center;gap:14px;font-size:14px;line-height:30px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.tools p::-webkit-scrollbar{display:none}
+.tools p u{text-decoration:none;color:#5E5E5E;width:76px;flex:none}.tools p span{display:flex;align-items:center;gap:7px}.tools img{width:17px;height:17px}
+.rev h3{margin-top:20px}.rev .field{min-height:70px;border-radius:16px;background:#F2F2F2;padding:12px 14px;font-size:15px;color:#737373}
+.rev .up{height:46px;border-radius:16px;border:1px solid #E2E2E2;margin-top:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.foot2{display:flex;justify-content:space-between;margin-top:18px;font-size:13px;color:#5E5E5E}
+
+/* a tile's sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:30px 18px 28px;transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.phone.open .dim{opacity:1;pointer-events:auto}.phone.open .sheet{transform:none}
+.sheet::before{content:"";position:absolute;left:50%;top:8px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#737373}
+.sheet .x{position:absolute;right:14px;top:10px;width:30px;height:30px;border-radius:15px;background:#F2F2F2;color:#5E5E5E;font-size:15px;font-weight:600;line-height:30px;text-align:center;cursor:pointer}
+.sheet h3{font-size:22px;line-height:28px;font-weight:700;margin-bottom:4px;padding-right:36px}
+.sheet .sub{font-size:13.5px;line-height:19px;color:#5E5E5E;margin-bottom:12px}
+.amt{font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.2px}.amt small{font-size:13.5px;font-weight:400;color:#5E5E5E;letter-spacing:0;margin-left:6px}
+.span{position:relative;height:6px;border-radius:3px;background:#E3E8E5;margin:10px 0 5px}.span i{position:absolute;top:-4px;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:#0E4534;border:2px solid #fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:#5E5E5E}
+.parts{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 7px;gap:2px}.parts i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;color:#5E5E5E}.key i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:5px}.key b{color:#111;font-weight:600}
+.r{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15.5px;line-height:20px;border-bottom:1px solid #EFEFEF}
+.r .nm{flex:1;min-width:0}.r .nm small{display:block;font-size:12.5px;line-height:16px;color:#737373}
+.r .fg{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.r .fg small{display:block;font-weight:400;color:#737373;font-size:12.5px}
+.ring{flex:none;width:56px;height:26px;border-radius:13px;background:#E7F0EB;color:#0E4534;font-size:13px;font-weight:700;line-height:26px;text-align:center}
+.bar{flex:none;width:96px;height:6px;border-radius:3px;background:#EDEDED;position:relative;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;background:#B9CEC5}.bar i+i{background:#0E4534}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:13.5px;line-height:18px;padding:5px 10px;border-radius:14px;background:#F2F2F2;white-space:nowrap}
+.note{font-size:12.5px;line-height:18px;color:#737373;margin-top:10px}
+.hd{font-size:11px;letter-spacing:.6px;font-weight:700;color:#5E5E5E;margin:16px 0 2px}
+.on{display:flex;align-items:center;justify-content:center;height:48px;border-radius:16px;background:#0E4534;color:#fff;font-size:15.5px;font-weight:600;margin-top:16px}
+.on.q{background:#fff;color:#0E4534;box-shadow:inset 0 0 0 1px #D4D4D4;margin-top:8px}
+.card4{display:flex;justify-content:space-between;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:10px 14px;margin:10px 0;max-width:420px}
+.card4 div{font-size:12px;color:#5E5E5E;line-height:1.3}.card4 b{display:block;font-size:16px;color:#0E4534}
+</style>
+</head>
+<body>
+<main>
+	<h1>Explore 页的内容：重新设计</h1>
+	<p>按您说的：<b>圆的 Explore 按钮照旧，上滑先不做</b>，等推广后看用户反馈再定。这一页只改 Explore 页里的内容。</p>
+	<p>保留的：最上面的 Facts 和它的格式；下面的 You may also like、Tools、Reviews。最底下 Sources 和 Something wrong 并排。<b>重新设计的是中间那几格。</b></p>
+
+	<h2>新的 Explore 页（可以翻，每一格都能点）</h2>
+	<div class="wrap"><div class="phone" id="phone">
+		<div class="scroll">
+			<div class="hero" style="background-image:url(/demos/swipe-up-explore-v1/windward-3.jpg)"><div class="top"><span class="disc">‹</span><span class="pill">Windward Clubhouse</span><span class="disc">♡</span><span class="disc">➤</span></div><span class="sw"><b>Photos</b>Video</span></div>
+			<div class="band"><b>Windward</b><p>Alpharetta, GA<em>16 homes for sale ›</em></p></div>
+			<div class="pad">
+				<div id="facts"></div>
+				<div class="grid" id="grid"></div>
+				<div class="also"><h3>You may also like<span>Show others</span></h3><div>
+					<a><img src="/demos/swipe-up-explore-v1/seven-oaks-cover.jpg" alt="">Seven Oaks<small>Johns Creek</small></a>
+					<a><img src="/demos/swipe-up-explore-v1/vickery-cover.jpg" alt="">Vickery<small>Cumming</small></a></div></div>
+				<div class="tools"><h3>Tools</h3>
+					<p><u>Community</u><span><img src="/demos/swipe-up-explore-v1/i/windwardhomesga.com.png" alt="">Website</span><span><img src="/demos/swipe-up-explore-v1/i/nextdoor.com.png" alt="">Nextdoor</span><span><img src="/demos/swipe-up-explore-v1/i/reddit.com.png" alt="">Reddit</span></p>
+					<p><u>Homes</u><span><img src="/demos/swipe-up-explore-v1/i/zillow.com.png" alt="">Homes on Zillow</span><span><img src="/demos/swipe-up-explore-v1/i/redfin.com.png" alt="">Redfin</span></p>
+					<p><u>Schools</u><span><img src="/demos/swipe-up-explore-v1/i/greatschools.org.png" alt="">GreatSchools</span><span><img src="/demos/swipe-up-explore-v1/i/niche.com.png" alt="">Niche</span></p>
+					<p><u>Safety</u><span><img src="/demos/swipe-up-explore-v1/i/google.com.png" alt="">Crime map</span><span><img src="/demos/swipe-up-explore-v1/i/fema.gov.png" alt="">FEMA flood map</span></p></div>
+				<div class="rev"><h3>Reviews</h3><div class="field">Live here? Tell buyers what it's like…</div><div class="up">Upload photos or videos</div></div>
+				<div class="foot2"><span>Sources ›</span><span>Something wrong on this page? ›</span></div>
+			</div>
+		</div>
+		<div class="dim" id="dim"></div>
+		<div class="sheet" id="sheet"></div>
+	</div></div>
+	<p class="cap" style="text-align:center">Windward 的真实数据。犯罪的两个总数是用 FBI 的比率乘人口算出来的，正式做时直接读原数。</p>
+
+	<h2>规则：卡片说第一句，这一页说下一句</h2>
+	<p>卡片上已经有四个数字。现在的页面有三格在重复它们（其中一格还和卡片对不上），另外几格的标题是评价（Safety、Convenience、Potential），要人猜。新的六格按三条规则排：</p>
+	<table>
+		<tr><th style="width:30%">不重复卡片</th><td>卡片说了中位价，这里就说价格区间；卡片说了建成年份，这里就说房子多大。</td></tr>
+		<tr><th>卡片放不下的补上</th><td>通勤、一个月的花费、犯罪数字。</td></tr>
+		<tr><th>点进去有东西，还有下一步</th><td>每一格点开是细节，最后给一个去处：看在售的房子、学校的主页、在地图里打开、警局的地图。</td></tr>
+	</table>
+	<div class="card4"><div><b>$900K</b>median price</div><div><b>1996</b>year built</div><div><b>$80/mo</b>HOA fee</div><div><b>Top-rated</b>schools</div></div>
+	<table>
+		<tr class="h"><td style="width:22%">新的一格</td><td style="width:39%">今天</td><td>为什么</td></tr>
+		<tr><th>Sold for<br>$694K–$1.9M</th><td>Potential：$900K median price</td><td>和卡片上是同一个数。区间才是买家的下一个问题：我的预算够不够进。</td></tr>
+		<tr><th>Home size<br>3,900 sq ft</th><td>Homes here：1986–2000</td><td>卡片已经说了 1996。房子多大、几房、地多大，卡片上没有。</td></tr>
+		<tr><th>Monthly cost<br>≈ $940</th><td>Cost：≈ $940，Dues：$824 a year 两格</td><td>Dues 和卡片上的 HOA 是同一件事，而且两个数对不上：卡片 $80/月（来自房源），页面 $824/年，合 $69/月（来自 HOA 网站）。并成一格，只用一个来源，点开看 HOA 包什么。</td></tr>
+		<tr><th>Schools<br>Top 1%</th><td>Schools：Top 1% · Elementary</td><td>卡片说了「Top-rated」。这里写出最好的是哪一所，点开是三所。</td></tr>
+		<tr><th>Commute<br>28 min</th><td>Convenience：3 min to GA-400</td><td>到高速 3 分钟说明不了通勤。改成到最近的上班区多久，带高峰时间。</td></tr>
+		<tr><th>Reported crime<br>145</th><td>Safety：4.2 mi to the hospital</td><td>见下面。</td></tr>
+	</table>
+	<p class="cap">去掉的：Coming up（活动容易过期）。8 格变 6 格，页面比现在短一行。</p>
+
+	<h2>Safety 怎么改</h2>
+	<table>
+		<tr><th style="width:30%">标题</th><td><span class="was">Safety</span> → <span class="now">Reported crime</span>。说的是东西本身，不是结论。</td></tr>
+		<tr><th>格子上</th><td>一个真实的数：<b>警局这一年接到的暴力犯罪起数</b>，写明是哪个城市、哪一年。不写 Low、Below、Safe 这类词，不上颜色。</td></tr>
+		<tr><th>点进去</th><td>暴力犯罪和财产犯罪各多少起、每十万人多少，旁边放佐治亚州和全美的数字，让人自己比。出处是 FBI。最后一个按钮：到警局的地图上按地址查。</td></tr>
+		<tr><th>自然灾害</th><td>减到最轻：洪水区一行，和医院、消防站一起放在最下面。</td></tr>
+		<tr><th>要说清的一点</th><td>警局只按<b>整个城市</b>统计。社区页上的数字是它所在城市的，页面上会写明「全市，不是这个社区」。</td></tr>
+	</table>
+	<p style="margin-top:12px">这会改到您之前定的三条，请确认：11 月 22 日「社区页只放设施和洪水区，犯罪只给外链」；12 月 28 日城市犯罪数字「先不做这块」；以及当时定的「只放暴力犯罪」，这次加了财产犯罪（入室、偷车），它是郊区买家更常问的。</p>
+	<p>合规上和 12 月 28 日说的一样：按 HUD 今年 4 月的信，展示犯罪数字本身不违规；我们对每个地方用同一条规则、只给数字和出处。我不是律师，去别的州或接真实房源前，仍建议请律师看一眼。</p>
+
+	<h2>城市页按同样的规则</h2>
+	<div class="card4"><div><b>$725K</b>median price</div><div><b>55 min</b>to Atlanta</div><div><b>146K</b>people</div><div><b>Top-rated</b>schools</div></div>
+	<table>
+		<tr class="h"><td style="width:22%">新的一格</td><td style="width:39%">今天</td><td>为什么</td></tr>
+		<tr><th>Reported crime<br>145</th><td>Safety：Low · natural hazards, overall</td><td>就是您说的歧义。换成真实起数；自然灾害进点开后的最下面。</td></tr>
+		<tr><th>Commute<br>22 min</th><td>Convenience：45–65 min to downtown Atlanta</td><td>卡片已经说了到 Atlanta 55 分钟。这里说到最近的上班区 Perimeter。</td></tr>
+		<tr><th>Growth<br>21×</th><td>Potential：65,818 residents · 21× since 1980</td><td><b>卡片写 146K 人，页面写 65,818 人</b>，是两种算法（邮编内 / 市界内），读的人会觉得对不上。统一用一种，格子只说增长。</td></tr>
+		<tr><th>Schools、Monthly cost</th><td>Schools：#9 in Georgia；Cost：≈ $840</td><td>不变，只把 Cost 改名。</td></tr>
+	</table>
+
+	<h2>今天的 Explore 页（对照）</h2>
+	<img class="today" src="/demos/swipe-up-explore-v8/today.jpg" alt="">
+
+	<h2>要您定的</h2>
+	<div class="ask">
+		<p><b>1.</b> 这六格，可以吗？哪一格要换，直接说名字。</p>
+		<p><b>2.</b> 犯罪：格子上放暴力犯罪起数，点开有财产犯罪和州、全美的对比数字。可以吗？</p>
+		<p><b>3.</b> 社区页上放它所在城市的犯罪数字（写明是全市的），可以吗？还是只在城市页放？</p>
+	</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const GOOD = ["Paddle and fish without a lakefront home", "Join the yacht club without owning a boat", "Rent an electric pontoon on the lake", "Some homes get lawn care and painting", "Kids can swim and dive for the Waves", "Launch your own boat at a gated ramp", "Play league tennis or try padel"];
+const WATCH = ["Golf, the club pool and tennis cost extra", "The club marina has a waiting list", "New buyers pay the HOA $2,472 in 2027", "Some homes come with a second HOA bill", "No gas motors or boats over 24 feet", "The swim club takes a year’s commitment", "The HOA dredges the lake every 2–3 years"];
+let all = false;
+function facts() {
+	const n = all ? 99 : 2;
+	$("facts").innerHTML = `<div class="facts ${all ? "all" : ""}"><header>Facts<em id="allb">${all ? "Less" : "All 14 ›"}</em></header><div class="halves">
+		<div><h4>GOOD TO KNOW</h4>${GOOD.slice(0, n).map((t) => `<p>${t}</p>`).join("")}</div>
+		<div><h4>TRADE-OFF</h4>${WATCH.slice(0, n).map((t) => `<p>${t}</p>`).join("")}</div></div></div>`;
+	$("allb").onclick = () => { all = !all; facts(); };
+}
+facts();
+
+const bar = (to, usual, rush) => `<div class="r"><span class="nm">${to}</span><span class="bar"><i style="width:${((rush ?? usual) / 74) * 100}%"></i><i style="width:${(usual / 74) * 100}%"></i></span><span class="fg" style="width:96px">${usual} min${rush ? `<small>${rush} at rush hour</small>` : ""}</span></div>`;
+const TILES = [
+	{ h: "Sold for", f: "$694K–$1.9M", s: true, l: "132 sales in two years",
+		sheet: `<h3>What homes sold for</h3><p class="sub">132 sales in Windward since December 2024.</p>
+		<div class="amt">$900K<small>in the middle</small></div><div class="span"><i style="left:17%"></i></div><div class="ends"><span>$694K</span><span>$1.9M</span></div>
+		<div class="r" style="margin-top:12px"><span class="nm">Asking now<small>middle of the homes for sale</small></span><span class="fg">$1M</span></div>
+		<div class="r"><span class="nm">Home values since 2020<small>ZIP 30005 · Metro Atlanta +43%</small></span><span class="fg">+60%</span></div>
+		<div class="on">See the 16 homes for sale ›</div>` },
+	{ h: "Home size", f: "3,900 sq ft", l: "typical · 3–6 beds · 0.4 acre lot",
+		sheet: `<h3>The homes</h3><p class="sub">From the 132 that sold in two years. All houses.</p>
+		<div class="r"><span class="nm">Size<small>typical 3,900 sq ft</small></span><span class="fg">2,600–7,300 sq ft</span></div>
+		<div class="r"><span class="nm">Bedrooms</span><span class="fg">3–6</span></div>
+		<div class="r"><span class="nm">Lot<small>typical 0.41 acre</small></span><span class="fg">0.21–0.73 acre</span></div>
+		<div class="r"><span class="nm">Built</span><span class="fg">1986–2000</span></div>
+		<div class="chips"><span>Pool</span><span>Tennis</span><span>Lake</span><span>Trails</span><span>Playground</span><span>Basements</span></div>
+		<div class="on">See the 16 homes for sale ›</div>` },
+	{ h: "Monthly cost", f: "≈ $940", l: "tax, utilities and HOA · before the mortgage",
+		sheet: `<h3>A month, before the mortgage</h3><p class="sub">For the typical home in ZIP 30005.</p>
+		<div class="amt">≈ $940</div><div class="parts"><i style="flex:635;background:#0E4534"></i><i style="flex:234;background:#6E9C8A"></i><i style="flex:69;background:#C9A227"></i></div>
+		<div class="key"><span><i style="background:#0E4534"></i>Property tax <b>$635</b></span><span><i style="background:#6E9C8A"></i>Utilities <b>$234</b></span><span><i style="background:#C9A227"></i>HOA <b>$69</b></span></div>
+		<p class="hd">THE HOA, $824 A YEAR</p>
+		<div class="r"><span class="nm">Covers<small>the lake, three parks, the gated boat launch, the sports park</small></span></div>
+		<div class="r"><span class="nm">Not covered<small>the swim and tennis club, the marina, golf — separate clubs</small></span></div>
+		<div class="on q">Rules &amp; dues on the HOA's site ↗</div>` },
+	{ h: "Schools", f: "Top 1%", l: "Lake Windward ES · best of three",
+		sheet: `<h3>Schools nearby</h3><p class="sub">Where each stands among Georgia's public schools, by state test results.</p>
+		<div class="r"><span class="ring">Top 1%</span><span class="nm">Lake Windward ES or Creek View ES<small>Elementary · the address decides</small></span></div>
+		<div class="r"><span class="ring">Top 2%</span><span class="nm">Webb Bridge MS<small>Middle</small></span></div>
+		<div class="r"><span class="ring">Top 7%</span><span class="nm">Alpharetta HS<small>High</small></span></div>
+		<div class="on q">Each school's own page ↗</div><div class="on q">Check an address with the county ↗</div>` },
+	{ h: "Commute", f: "28 min", l: "to Perimeter · 46 at rush hour",
+		sheet: `<h3>Getting around</h3><p class="sub">By car, on a usual weekday.</p>
+		${bar("GA-400", 3)}${bar("Perimeter", 28, 46)}${bar("Buckhead", 35, 55)}${bar("Downtown", 48, 69)}${bar("Airport", 53, 74)}
+		<p class="hd">CLOSE BY</p>
+		<div class="r"><span class="nm">Trader Joe's</span><span class="fg">1.4 mi</span></div>
+		<div class="r"><span class="nm">Union Hill Park</span><span class="fg">0.2 mi</span></div>
+		<div class="on q">Open in Maps ↗</div>` },
+	{ h: "Reported crime", f: "145", l: "violent crimes in Alpharetta, 2025",
+		sheet: `<h3>Reported crime</h3><p class="sub">Alpharetta Police Department, 2025. The whole city (65,818 people), not Windward alone.</p>
+		<div class="r"><span class="nm">Violent crimes<small>220 for each 100,000 people · Georgia 305 · U.S. 330</small></span><span class="fg">145</span></div>
+		<div class="r"><span class="nm">Property crimes<small>1,041 for each 100,000 people · Georgia 1,415</small></span><span class="fg">685</span></div>
+		<p class="note">Crimes reported to the police. Source: FBI Crime Data Explorer.</p>
+		<div class="on q">See reports near an address ↗</div>
+		<p class="hd">ALSO</p>
+		<div class="r"><span class="nm">Flood zone<small>FEMA: minimal flood hazard</small></span><span class="fg">Zone X</span></div>
+		<div class="r"><span class="nm">Hospital<small>Emory Johns Creek</small></span><span class="fg">4.2 mi</span></div>
+		<div class="r"><span class="nm">Fire station</span><span class="fg">0.4 mi</span></div>` },
+];
+$("grid").innerHTML = TILES.map((t, i) => `<div class="tile" data-i="${i}"><h3>${t.h}</h3><b class="${t.s ? "s" : ""}">${t.f}</b><small>${t.l}</small></div>`).join("");
+const shut = () => $("phone").classList.remove("open");
+for (const tile of document.querySelectorAll(".tile")) tile.onclick = () => {
+	$("sheet").innerHTML = `<span class="x" id="x">✕</span>${TILES[tile.dataset.i].sheet}`;
+	$("sheet").scrollTop = 0;
+	$("x").onclick = shut;
+	$("phone").classList.add("open");
+};
+$("dim").onclick = shut;
+</script>
+</body>
+</html>

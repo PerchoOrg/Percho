@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:53 UTC — phase1503: the Explore page's content, drawn again (`/demos/explore-content-v1`); nothing in the app is changed
+
+**Objective**: the owner, 2026-12-29, after `/demos/swipe-up-explore-v9`: keep the round Explore button; the swipe is NOT built for now (「滑动的交互暂时不做，需要去推广之后拿到更多的用户反馈，再决定这个形态的最终版本」); but before the launch the page's content is to be put right. Safety: 「没必要放，或者说把自然灾害的部分减轻，但是加上暴力犯罪以及别的这种真正人们关心的部分。不要去主观评价安全性的高低，给真实的数据，比如说 crime 的数量」. The other tiles reviewed the same way, to go with the figures on the feed card, each one worth a tap. Facts and its format stay; You may also like, Tools and Reviews stay; Sources and Something wrong side by side.
+
+**Actions**: one static page, `apps/web/public/demos/explore-content-v1/index.html` (a phone frame that scrolls, Facts with a working "All 14", six tiles that each open their sheet, the two foot links in one row; Windward's real figures; pictures by full path from the earlier demos). No app code, no schema, no prompt.
+
+**Decisions** (proposed, his to settle):
+- One rule for the tiles: the card says the first sentence, the page the next. A tile never repeats a figure of the card; it adds what the card cannot hold; its sheet ends in somewhere to go.
+- Community, eight tiles to six: `Sold for` $694K–$1.9M (today Potential repeats the card's median) · `Home size` 3,900 sq ft (today Homes here repeats the year built) · `Monthly cost` ≈ $940, with Dues folded in · `Schools` Top 1%, the best school named · `Commute` 28 min to Perimeter, 46 at rush hour (today 3 min to GA-400) · `Reported crime` 145. Coming up is left out.
+- Safety becomes `Reported crime`: the count of violent crimes the police reported for the year, with the city and the year; no Low / Below / Safe, no colour. The sheet: violent and property counts, each per 100,000 beside Georgia and the U.S., the FBI as the source, a link to reports near an address; then one line each for flood zone, hospital and fire station.
+- City page by the same rule: `Reported crime` in place of "Safety · Low · natural hazards, overall" (the reading he named: Low was meant as few hazards and read as unsafe); `Commute` to Perimeter instead of the card's drive to Atlanta again; `Growth` instead of the residents count.
+
+**Issues**:
+- This takes back three of his earlier words and the page says so: 2026-11-22 (community safety is hospital, fire station and flood zone, crime only a link out), 2026-12-28 (the city's crime figure on hold, `VIOLENT_CRIME_FIGURE_ON_HOLD`), and "violent only" (property crime is added here).
+- A police department counts for its whole city. A community page can only show its city's figure and has to say so; whether it should is question 3 on the page.
+- The two counts in the drawing (145 violent, 685 property, Alpharetta 2025) are the stored rates times the population, not counts read from the FBI: its API answered 503 to every request on the day. The page's caption says so. A build reads the counts themselves.
+- Two places where the card and the page disagree today, found while pairing them: HOA $80/mo on the card (from listings) against $824 a year on the page (the HOA's site, $69/mo); Alpharetta 146K people on the card against 65,818 residents on the page (ZIP codes against city limits). Neither is touched here.
+
+**Resolution**: checked in headless Chrome at 390 pt: all six sheets open, "All" shows 14 lines, no picture missing, no script error; the middle is 365 pt against about 550 today. Not checked in Safari on a phone. `pnpm check` was not run (no workspace free, this worktree has no `node_modules`); the change is one static file, and the unreachable-file scan passes.
+
+**Next steps**: his answers to the page's three questions (the six tiles; what the crime tile holds; the city's figure on a community page or not). Then the build: `exploreTiles` / `cityTiles`, the sheets, the crime counts by city read from the FBI and kept in the database, words in `lang-words/`. The swipe and the drawer stay off (`PAGE_IN_CARD = false`) until after the promotion.
+
 ## 2026-12-30 06:53 UTC — Photographs are enlarged while films wait (phase1502)
 
 **Objective**: owner 2026-12-29, of the KW batch: 「要多路并发 一个做board 一个做
