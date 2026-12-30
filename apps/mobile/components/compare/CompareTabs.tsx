@@ -1,46 +1,65 @@
 /**
- * The community side-by-side, drawn (phase1210). What it says is
- * `lib/community/compare-rows.ts`; this only draws it.
+ * The side-by-side, drawn (phase1210; for a community, a city and a metro
+ * area alike since phase1550). What it says is `lib/compare/rows.ts`'s rows,
+ * filled a level at a time; this only draws them.
  *
- * One grid on every tab but Facts: what is measured at the left, then a lane
- * a place, the places' names pinned in those lanes under the tabs. A measure
- * is a row — each lane's figure over a thin bar — and the lane worth having
- * is the green one. No dot, no number and no second colour stands for a
- * place (owner 2026-12-23: 「好多大绿点点 不好看」): a place is its lane.
+ * One grid on every tab but the first: what is measured at the left, then a
+ * lane a place, the places' names pinned in those lanes under the tabs. A
+ * measure is a row — each lane's figure over a thin bar — and the lane worth
+ * having is the green one. No dot, no number and no second colour stands for
+ * a place (owner 2026-12-23: 「好多大绿点点 不好看」): a place is its lane.
  *
  * The photographs stand over the names in plain type (「不要图片上的绿色背景
  * 丑」); the pane under the tabs is grey with a white card a question, as the
  * home's page groups its own.
  */
-import { WORK_PLACES, type WorkPlace } from "@percho/shared/community-profile";
-import { WORK_LABEL } from "@percho/shared/finder";
 import type { ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
-import {
-	type CompareRow,
-	type CompareSection,
-	type MonthCost,
-	monthWords,
-} from "../../lib/community/compare-rows";
+import type {
+	CompareRow,
+	CompareSection,
+	PhotoCell,
+	WordCell,
+} from "../../lib/compare/rows";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { Bar } from "../charts/Marks";
 
 /** How wide the measure's name is, and how large a lane's type, by how many lanes. */
-interface Fit {
+export interface Fit {
 	lab: number;
 	gap: number;
 	value: number;
+	/** A word's own size: "Townhomes" has to stand in the lane whole. */
+	word: number;
 	/** 0: no room for the small line under a bar. */
 	note: number;
 	photo: number;
+	/** Width over height of a photograph in a lane. */
+	shape: number;
 }
 const FITS: Record<number, Fit> = {
-	2: { lab: 96, gap: 12, value: 17, note: 12, photo: 146 },
-	3: { lab: 86, gap: 10, value: 15, note: 11, photo: 116 },
-	4: { lab: 74, gap: 7, value: 13, note: 10, photo: 92 },
-	5: { lab: 66, gap: 5, value: 12, note: 0, photo: 78 },
+	2: {
+		lab: 96,
+		gap: 12,
+		value: 17,
+		word: 15.5,
+		note: 12,
+		photo: 146,
+		shape: 1.18,
+	},
+	3: {
+		lab: 86,
+		gap: 10,
+		value: 15,
+		word: 12.5,
+		note: 11,
+		photo: 116,
+		shape: 1,
+	},
+	4: { lab: 74, gap: 7, value: 13, word: 10, note: 10, photo: 92, shape: 1 },
+	5: { lab: 66, gap: 5, value: 12, word: 8.8, note: 0, photo: 78, shape: 1 },
 };
 export function fitFor(count: number): Fit {
 	return FITS[Math.min(5, Math.max(2, count))] as Fit;
@@ -54,8 +73,11 @@ const said = (count: number, value: string): string =>
 
 export interface TabPlace {
 	id: string;
+	/** Its page's own, for the log. */
+	slug: string;
 	name: string;
-	city: string;
+	/** Under the name: the city, the county, the state. */
+	under: string;
 	thumbUrl?: string | undefined;
 }
 
@@ -92,7 +114,7 @@ export function PlacePhotos({
 					</Text>
 					{places.length <= 3 && (
 						<Text style={styles.photoCity} numberOfLines={1}>
-							{p.city}
+							{p.under}
 						</Text>
 					)}
 				</Pressable>
@@ -136,11 +158,15 @@ export function TabsBar<T extends string>({
 			{names && (
 				<View style={[styles.names, { gap: fit.gap }]}>
 					<View style={{ width: fit.lab }} />
-					{names.map((n) => (
+					{names.map((n, i) => (
 						<Text
-							key={n}
+							// biome-ignore lint/suspicious/noArrayIndexKey: two places can share a name; a lane never moves
+							key={i}
 							style={[styles.laneName, names.length > 3 && styles.laneNameSm]}
-							numberOfLines={1}
+							// Among four or five, a name of two words stands on two lines.
+							numberOfLines={names.length > 3 && n.includes(" ") ? 2 : 1}
+							adjustsFontSizeToFit={names.length <= 3 || !n.includes(" ")}
+							minimumFontScale={0.75}
 						>
 							{n}
 						</Text>
@@ -153,7 +179,7 @@ export function TabsBar<T extends string>({
 
 // ── rows ────────────────────────────────────────────────────────────────────
 
-function RowLabel({
+export function RowLabel({
 	fit,
 	label,
 	unit,
@@ -172,6 +198,106 @@ function RowLabel({
 	);
 }
 
+/**
+ * A line under a bar, whole: words go on to a second row, and one long word —
+ * "Chattahoochee" — is set smaller rather than cut in the middle.
+ */
+function Note({ text, size }: { text: string; size: number }) {
+	const oneWord = !text.includes(" ");
+	return (
+		<Text
+			style={[styles.note, { fontSize: size, lineHeight: size + 3 }]}
+			numberOfLines={oneWord ? 1 : 2}
+			adjustsFontSizeToFit={oneWord}
+			minimumFontScale={0.75}
+		>
+			{text}
+		</Text>
+	);
+}
+
+/** A club's, and paid for apart: said where the thing is. */
+function ExtraFee({ fit }: { fit: Fit }) {
+	return (
+		<Text
+			style={[styles.extra, fit.note === 0 && styles.extraSm]}
+			numberOfLines={1}
+		>
+			Extra fee
+		</Text>
+	);
+}
+
+function Word({ cell, fit }: { cell: WordCell; fit: Fit }) {
+	const value = { fontSize: fit.value, lineHeight: fit.value + 3 };
+	if (cell === null) return <Text style={[styles.blank, value]}>—</Text>;
+	if (cell === true) return <Text style={[styles.yes, value]}>✓</Text>;
+	if (cell === false) return <Text style={[styles.no, value]}>–</Text>;
+	const word = { fontSize: fit.word, lineHeight: fit.word + 3.5 };
+	if (typeof cell === "string")
+		// "Townhomes, Houses": a kind a line, each looked up as its own word.
+		return cell.split(", ").map((w) => (
+			<Text key={w} style={[styles.words, word]}>
+				{w}
+			</Text>
+		));
+	if ("extra" in cell) return <ExtraFee fit={fit} />;
+	return (
+		<>
+			<Text style={[styles.words, word]}>{cell.name}</Text>
+			<Text style={[styles.note, { fontSize: fit.note || 9.5 }]}>
+				{cell.sub}
+			</Text>
+		</>
+	);
+}
+
+/** One place's photograph of the row's kind; a ✓ where the thing has none. */
+function Pictured({ cell, fit }: { cell: PhotoCell | null; fit: Fit }) {
+	const box = [
+		styles.pictured,
+		{ aspectRatio: fit.shape },
+		fit.note === 0 && styles.picturedSm,
+	];
+	if (!cell)
+		return (
+			<View style={[box, styles.unpictured]}>
+				<Text style={styles.none}>–</Text>
+			</View>
+		);
+	return (
+		<>
+			<View style={[box, !cell.url && styles.unpictured]}>
+				{cell.url ? (
+					<Image
+						resizeMethod="resize"
+						source={{ uri: cell.url }}
+						style={StyleSheet.absoluteFill}
+					/>
+				) : (
+					!cell.extra && <Text style={styles.there}>✓</Text>
+				)}
+				{cell.extra &&
+					(cell.url ? (
+						<View style={styles.extraOn}>
+							<ExtraFee fit={fit} />
+						</View>
+					) : (
+						<ExtraFee fit={fit} />
+					))}
+			</View>
+			{!!cell.name && (
+				<Text
+					style={[styles.caption, fit.note === 0 && styles.captionSm]}
+					numberOfLines={2}
+				>
+					{cell.name}
+				</Text>
+			)}
+		</>
+	);
+}
+
 function Row({
 	row,
 	count,
@@ -181,7 +307,11 @@ function Row({
 	const value = { fontSize: fit.value, lineHeight: fit.value + 3 };
 	return (
 		<View style={[styles.row, { gap: fit.gap }]}>
-			<RowLabel fit={fit} label={row.label} unit={row.unit} />
+			<RowLabel
+				fit={fit}
+				label={row.label}
+				unit={"unit" in row ? row.unit : undefined}
+			/>
 			{row.kind === "same" && (
 				<Text style={[styles.same, value]}>{said(count, row.value)}</Text>
 			)}
@@ -197,6 +327,9 @@ function Row({
 								!c && styles.blank,
 							]}
 							numberOfLines={1}
+							// "Top 11%" among five.
+							adjustsFontSizeToFit
+							minimumFontScale={0.75}
 						>
 							{c ? c.value : "—"}
 						</Text>
@@ -210,14 +343,10 @@ function Row({
 								/>
 							</View>
 						)}
-						{!!c?.note && fit.note > 0 && (
-							<Text
-								style={[styles.note, { fontSize: fit.note }]}
-								numberOfLines={1}
-							>
-								{c.note}
-							</Text>
-						)}
+						{fit.note > 0 &&
+							c?.notes?.map((note) => (
+								<Note key={note} text={note} size={fit.note} />
+							))}
 						{!!c?.you && (
 							<Text style={[styles.you, { fontSize: Math.max(10, fit.note) }]}>
 								{c.you}
@@ -229,15 +358,14 @@ function Row({
 				row.cells.map((c, i) => (
 					// biome-ignore lint/suspicious/noArrayIndexKey: a lane is its place in the row; the places never reorder
 					<View key={i} style={styles.lane}>
-						{c === true ? (
-							<Text style={[styles.yes, value]}>✓</Text>
-						) : c === false ? (
-							<Text style={[styles.no, value]}>–</Text>
-						) : (
-							<Text style={[styles.words, value, c === null && styles.blank]}>
-								{c ?? "—"}
-							</Text>
-						)}
+						<Word cell={c} fit={fit} />
+					</View>
+				))}
+			{row.kind === "photos" &&
+				row.cells.map((c, i) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: a lane is its place in the row; the places never reorder
+					<View key={i} style={styles.lane}>
+						<Pictured cell={c} fit={fit} />
 					</View>
 				))}
 		</View>
@@ -249,7 +377,10 @@ export function Card({ children }: { children: ReactNode }) {
 	return <View style={styles.card}>{children}</View>;
 }
 
-function PartHead({ title, aside }: { title: string; aside?: string }) {
+export function PartHead({
+	title,
+	aside,
+}: { title: string; aside?: string | undefined }) {
 	return (
 		<View style={styles.partHead}>
 			<Text style={styles.part}>{title}</Text>
@@ -258,23 +389,35 @@ function PartHead({ title, aside }: { title: string; aside?: string }) {
 	);
 }
 
-/** The places of work as chips: which one the drive row is to. */
-function WorkChips({
+/** What a row, or a card, can be of, as chips: which one it is of now. */
+export function Chips<T extends string>({
+	options,
 	value,
 	onChange,
-}: { value: WorkPlace; onChange: (to: WorkPlace) => void }) {
+	onGrey,
+}: {
+	options: readonly { key: T; label: string }[];
+	value: T;
+	onChange: (key: T) => void;
+	/** On the pane and not on a card: a chip that is off is white. */
+	onGrey?: boolean;
+}) {
 	return (
-		<View style={styles.chips}>
-			{WORK_PLACES.map((w) => (
+		<View style={[styles.chips, onGrey && styles.chipsOnGrey]}>
+			{options.map((o) => (
 				<Pressable
-					key={w}
-					onPress={() => onChange(w)}
-					style={[styles.chip, w === value && styles.chipOn]}
+					key={o.key}
+					onPress={() => onChange(o.key)}
+					style={[
+						styles.chip,
+						onGrey && styles.chipOnGrey,
+						o.key === value && styles.chipOn,
+					]}
 					accessibilityRole="button"
-					accessibilityState={{ selected: w === value }}
+					accessibilityState={{ selected: o.key === value }}
 				>
-					<Text style={[styles.chipText, w === value && styles.chipTextOn]}>
-						{WORK_LABEL[w]}
+					<Text style={[styles.chipText, o.key === value && styles.chipTextOn]}>
+						{o.label}
 					</Text>
 				</Pressable>
 			))}
@@ -282,22 +425,29 @@ function WorkChips({
 	);
 }
 
-/** Parts of rows in one card: the first tab's Homes, Convenience, Schools. */
-export function SectionsCard({
+/** Parts of rows in one card: the second tab's Homes, Convenience, Schools. */
+export function SectionsCard<W extends string>({
 	sections,
 	count,
-	onWork,
+	onDrive,
 }: {
-	sections: readonly CompareSection[];
+	sections: readonly CompareSection<W>[];
 	count: number;
-	onWork?: (to: WorkPlace) => void;
+	/** Another place for the drive row to be to. */
+	onDrive?: (to: W) => void;
 }) {
 	return (
 		<Card>
 			{sections.map((s, k) => (
 				<View key={s.title} style={k > 0 && styles.partRule}>
-					<PartHead title={s.title} />
-					{s.work && onWork && <WorkChips value={s.work} onChange={onWork} />}
+					<PartHead title={s.title} aside={s.aside} />
+					{s.drive && s.drive.places.length > 1 && onDrive && (
+						<Chips
+							options={s.drive.places}
+							value={s.drive.to}
+							onChange={onDrive}
+						/>
+					)}
 					{s.rows.map((r, i) => (
 						<Row key={r.label} row={r} count={count} index={i} />
 					))}
@@ -307,7 +457,7 @@ export function SectionsCard({
 	);
 }
 
-/** One part of rows under its own heading, with what all share said first. */
+/** One part of rows under its own heading: photographs, what all share, the rest. */
 export function RowsCard({
 	title,
 	shared,
@@ -315,15 +465,20 @@ export function RowsCard({
 	count,
 }: {
 	title: string;
-	/** What every place has, in one line over the rows. */
+	/** What every place has, in one line under the photographs. */
 	shared?: readonly string[] | undefined;
 	rows: readonly CompareRow[];
 	count: number;
 }) {
 	const fit = fitFor(count);
+	const pictured = rows.filter((r) => r.kind === "photos");
+	const rest = rows.filter((r) => r.kind !== "photos");
 	return (
 		<Card>
 			<PartHead title={title} />
+			{pictured.map((r, i) => (
+				<Row key={r.label} row={r} count={count} index={i} />
+			))}
 			{!!shared && shared.length > 0 && (
 				<View style={[styles.row, { gap: fit.gap }]}>
 					<View style={{ width: fit.lab }}>
@@ -343,95 +498,9 @@ export function RowsCard({
 					</View>
 				</View>
 			)}
-			{rows.map((r, i) => (
+			{rest.map((r, i) => (
 				<Row key={r.label} row={r} count={count} index={i} />
 			))}
-		</Card>
-	);
-}
-
-const COLUMN_H = 112;
-
-/** A month of holding the typical home: a stacked column a place, and its total. */
-export function MonthCard({
-	months,
-	best,
-}: { months: readonly (MonthCost | undefined)[]; best: number | null }) {
-	const fit = fitFor(months.length);
-	const top = Math.max(1, ...months.map((m) => m?.total ?? 0));
-	const value = { fontSize: fit.value, lineHeight: fit.value + 3 };
-	return (
-		<Card>
-			<PartHead title="A month to hold" aside="before the mortgage" />
-			<View style={[styles.columns, { gap: fit.gap }]}>
-				<View style={[styles.key, { width: fit.lab }]}>
-					<View style={styles.keyItem}>
-						<View
-							style={[styles.swatch, { backgroundColor: explore.costBar4 }]}
-						/>
-						<Text style={styles.keyText}>utilities</Text>
-					</View>
-					<View style={styles.keyItem}>
-						<View
-							style={[styles.swatch, { backgroundColor: explore.costBar3 }]}
-						/>
-						<Text style={styles.keyText}>HOA fee</Text>
-					</View>
-					<View style={styles.keyItem}>
-						<View
-							style={[styles.swatch, { backgroundColor: explore.costBar2 }]}
-						/>
-						<Text style={styles.keyText}>property tax</Text>
-					</View>
-				</View>
-				{months.map((m, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: a lane is its place in the row; the places never reorder
-					<View key={i} style={[styles.lane, styles.columnLane]}>
-						{m && (
-							<View
-								style={[
-									styles.column,
-									{ height: Math.max(8, (m.total / top) * COLUMN_H) },
-								]}
-							>
-								<View
-									style={{
-										flex: m.utilities,
-										backgroundColor: explore.costBar4,
-									}}
-								/>
-								{m.hoa > 0 && (
-									<View
-										style={{ flex: m.hoa, backgroundColor: explore.costBar3 }}
-									/>
-								)}
-								<View
-									style={{ flex: m.tax, backgroundColor: explore.costBar2 }}
-								/>
-							</View>
-						)}
-					</View>
-				))}
-			</View>
-			<View style={[styles.row, styles.totals, { gap: fit.gap }]}>
-				<RowLabel fit={fit} label="Total" unit="a month" />
-				{months.map((m, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: a lane is its place in the row; the places never reorder
-					<View key={i} style={styles.lane}>
-						<Text
-							style={[
-								styles.value,
-								value,
-								best === i && styles.best,
-								!m && styles.blank,
-							]}
-							numberOfLines={1}
-						>
-							{m ? monthWords(m.total) : "—"}
-						</Text>
-					</View>
-				))}
-			</View>
 		</Card>
 	);
 }
@@ -487,6 +556,7 @@ const styles = StyleSheet.create({
 	},
 	names: {
 		flexDirection: "row",
+		alignItems: "flex-end",
 		// The card's own inset: a name stands over its lane.
 		paddingHorizontal: 26,
 		paddingVertical: 8,
@@ -584,6 +654,41 @@ const styles = StyleSheet.create({
 		color: colors.ink,
 	},
 
+	pictured: {
+		width: "100%",
+		borderRadius: 12,
+		overflow: "hidden",
+		backgroundColor: colors.surface2,
+	},
+	picturedSm: { borderRadius: 8 },
+	unpictured: { alignItems: "center", justifyContent: "center" },
+	there: { fontSize: 18, fontWeight: "800", color: colors.accent },
+	none: { fontSize: 18, color: colors.border },
+	caption: {
+		...textStyles.note,
+		fontSize: 11.5,
+		lineHeight: 14,
+		fontWeight: "600",
+		color: colors.ink,
+		marginTop: 5,
+	},
+	captionSm: { fontSize: 9.5, lineHeight: 12 },
+	extra: {
+		...textStyles.note,
+		alignSelf: "flex-start",
+		fontSize: 11,
+		lineHeight: 14,
+		fontWeight: "700",
+		color: explore.negInk,
+		backgroundColor: explore.negBg,
+		borderRadius: 9,
+		overflow: "hidden",
+		paddingHorizontal: 8,
+		paddingVertical: 2,
+	},
+	extraSm: { fontSize: 8.5, lineHeight: 12, paddingHorizontal: 4 },
+	extraOn: { position: "absolute", left: 4, bottom: 4 },
+
 	chips: {
 		flexDirection: "row",
 		flexWrap: "wrap",
@@ -597,6 +702,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 11,
 		paddingVertical: 5,
 	},
+	chipsOnGrey: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 0 },
+	chipOnGrey: { backgroundColor: colors.surface },
 	chipOn: { backgroundColor: colors.accent },
 	chipText: {
 		...textStyles.footnote,
@@ -605,25 +712,6 @@ const styles = StyleSheet.create({
 		color: colors.ink,
 	},
 	chipTextOn: { color: colors.surface },
-
-	columns: { flexDirection: "row", alignItems: "flex-end", marginTop: 6 },
-	columnLane: { height: COLUMN_H, justifyContent: "flex-end" },
-	column: {
-		width: "58%",
-		maxWidth: 46,
-		minWidth: 16,
-		borderTopLeftRadius: 9,
-		borderTopRightRadius: 9,
-		borderBottomLeftRadius: 2,
-		borderBottomRightRadius: 2,
-		overflow: "hidden",
-		gap: 2,
-	},
-	key: { gap: 5 },
-	keyItem: { flexDirection: "row", alignItems: "center", gap: 5 },
-	swatch: { width: 9, height: 9, borderRadius: 3 },
-	keyText: { ...textStyles.note, fontSize: 11, color: colors.ink2 },
-	totals: { paddingBottom: 0 },
 
 	foot: {
 		...textStyles.note,

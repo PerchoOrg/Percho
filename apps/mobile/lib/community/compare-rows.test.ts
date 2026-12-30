@@ -1,19 +1,19 @@
 import type { CommunityProfile } from "@percho/shared/community-profile";
 import { describe, expect, it } from "vitest";
+import type { CompareRow } from "../compare/rows";
 import {
-	type CompareRow,
 	type RowCommunity,
 	budgetFit,
 	communitySection,
-	ends,
+	costsExtra,
 	factSource,
 	factsOf,
 	homesSection,
-	monthOf,
-	monthSection,
-	tradeoffSections,
+	numberSections,
+	payPlaces,
 	workFor,
 } from "./compare-rows";
+import type { CommunityPhotoDTO } from "./detail-dto";
 
 /** A profile with only what the screen reads. */
 function place(
@@ -38,7 +38,11 @@ function place(
 			: never;
 		kinds?: ("house" | "townhome" | "condo")[];
 		features?: ("mainBedroom" | "basement" | "garage3")[];
-		taxRate?: number;
+		/** What research found is paid for apart: "Windward Racket Social Club". */
+		separate?: string;
+		/** What the community's own photographs show. */
+		shows?: string[];
+		crime?: number;
 	},
 ): RowCommunity {
 	const span = (mid: number) => ({ lo: mid, mid, hi: mid });
@@ -100,31 +104,38 @@ function place(
 			})),
 		},
 		schoolDistrict: p.district,
-		homeValue: {
-			area: "x",
-			display: "$1",
-			change: "",
-			headline: "",
-			baseline: "",
-			series: [],
-			holding: {
-				display: "≈ $1",
-				basis: "",
-				rows: [
-					{
-						label: "Property tax",
-						usd: 1,
-						note: `est. ${p.taxRate ?? 1.02}%`,
-					},
-					{ label: "Electricity", usd: 150 },
-					{ label: "HOA dues", usd: 69 },
-					{ label: "Water", usd: 54 },
-					{ label: "Trash", usd: 30 },
-				],
-			},
-		},
+		...(p.separate
+			? { dues: { included: [], separate: [{ title: p.separate, note: "" }] } }
+			: {}),
 	} as unknown as CommunityProfile;
-	return { name, profile };
+	return {
+		name,
+		city: p.district.replace(" County", ""),
+		profile,
+		photos: (p.shows ?? []).map(
+			(kind): CommunityPhotoDTO => ({
+				id: `${name}-${kind}`,
+				url: `${name}/${kind}/full`,
+				thumbUrl: `${name}/${kind}`,
+				name: `${name} ${kind}`,
+				distance: "0 mi",
+				shows: [kind],
+			}),
+		),
+		...(p.crime
+			? {
+					cityCrime: {
+						rate: p.crime,
+						stateRate: 339,
+						usRate: 371,
+						against: "Georgia",
+						year: 2024,
+						agency: "Police",
+						source: { name: "FBI" },
+					},
+				}
+			: {}),
+	};
 }
 
 const windward = place("Windward", {
@@ -142,6 +153,9 @@ const windward = place("Windward", {
 	district: "Fulton County",
 	amenities: ["pool", "tennis", "playground", "lake", "trails"],
 	features: ["mainBedroom", "basement"],
+	separate: "The Racket Social Club: tennis, pickleball and a pool",
+	shows: ["pool", "tennis", "lake"],
+	crime: 57,
 });
 const bridges = place("Three Bridges", {
 	mid: 503_000,
@@ -157,8 +171,9 @@ const bridges = place("Three Bridges", {
 	shares: [1, 2, 7],
 	district: "Gwinnett County",
 	amenities: ["pool", "clubhouse", "tennis", "playground", "gated", "trails"],
+	shows: ["pool"],
+	crime: 104,
 	kinds: ["townhome", "house"],
-	taxRate: 0.98,
 });
 const hillbrooke = place("Hillbrooke", {
 	mid: 690_000,
@@ -181,95 +196,108 @@ const rowOf = (rows: readonly CompareRow[], label: string) =>
 	rows.find((r) => r.label === label);
 const bests = (row: CompareRow | undefined) =>
 	row?.kind === "bars" ? row.cells.map((c) => c?.best ?? false) : [];
+const notes = (row: CompareRow | undefined) =>
+	row?.kind === "bars" ? row.cells.map((c) => c?.notes) : [];
 const values = (row: CompareRow | undefined) =>
 	row?.kind === "bars" ? row.cells.map((c) => c?.value ?? null) : [];
 
-describe("ends", () => {
-	it("names an end only when it is clear of the next", () => {
-		expect(ends([81, 236, 117], () => 50)).toEqual({ lo: null, hi: 1 });
-		expect(ends([46, 69, 54], () => 8)).toEqual({ lo: 0, hi: 1 });
-		expect(ends([5, undefined], () => 1)).toEqual({ lo: null, hi: null });
-	});
-});
+describe("numberSections", () => {
+	const sections = numberSections(three, "perimeter");
+	const part = (title: string) =>
+		sections.find((s) => s.title === title)?.rows ?? [];
 
-describe("tradeoffSections", () => {
-	const sections = tradeoffSections(three, "perimeter");
-	const [homes, convenience, schools] = sections;
-
-	it("is three parts, in order", () => {
+	it("is five parts, in order", () => {
 		expect(sections.map((s) => s.title)).toEqual([
 			"Homes",
+			"Getting around",
 			"Convenience",
 			"Schools",
+			"Crime",
 		]);
-		expect(convenience?.work).toBe("perimeter");
+		expect(sections[1]?.drive?.to).toBe("perimeter");
 	});
 
-	it("prints a community's own median, and marks the lowest", () => {
-		const price = rowOf(homes?.rows ?? [], "Price");
+	it("prints a community's own median over what sold, and marks the lowest", () => {
+		const price = rowOf(part("Homes"), "Price");
 		expect(values(price)).toEqual(["$900K", "$503K", "$690K"]);
 		expect(bests(price)).toEqual([false, true, false]);
+		expect(notes(price)[1]).toEqual(["$450K–$750K"]);
+	});
+
+	it("says whose median it is where too few of its own homes sold", () => {
+		const few = {
+			name: "Few",
+			profile: {
+				...windward.profile,
+				priceRange: undefined,
+				cityPrice: { city: "Milton", mid: 800_000 },
+			} as unknown as CommunityProfile,
+		};
+		const [homes] = numberSections([few, bridges], "perimeter");
+		expect(notes(rowOf(homes?.rows ?? [], "Price"))[0]).toEqual([
+			"all of Milton",
+		]);
+	});
+
+	it("rounds a size and a lot as the community's page does", () => {
+		expect(values(rowOf(part("Homes"), "Home size"))).toEqual([
+			"3,900",
+			"2,400",
+			"2,500",
+		]);
+		expect(values(rowOf(part("Homes"), "Lot"))).toEqual(["0.4", "0.08", "0.3"]);
 	});
 
 	it("marks the largest home and lot, the newest year, and no HOA fee 36 dollars apart", () => {
-		expect(bests(rowOf(homes?.rows ?? [], "Home size"))).toEqual([
+		expect(bests(rowOf(part("Homes"), "Home size"))).toEqual([
 			true,
 			false,
 			false,
 		]);
-		expect(bests(rowOf(homes?.rows ?? [], "Lot"))).toEqual([
-			true,
-			false,
-			false,
-		]);
-		expect(bests(rowOf(homes?.rows ?? [], "Built"))).toEqual([
-			false,
-			true,
-			false,
-		]);
-		const dues = rowOf(homes?.rows ?? [], "HOA fee");
+		expect(bests(rowOf(part("Homes"), "Lot"))).toEqual([true, false, false]);
+		expect(bests(rowOf(part("Homes"), "Built"))).toEqual([false, true, false]);
+		const dues = rowOf(part("Homes"), "HOA fee");
 		expect(values(dues)).toEqual(["$80", "$235", "$115"]);
 		expect(bests(dues)).toEqual([false, false, false]);
 	});
 
-	it("draws a bar as long as the figure is large", () => {
-		const size = rowOf(homes?.rows ?? [], "Home size");
-		expect(size?.kind === "bars" && size.cells[0]?.share).toBe(1);
-		expect(
-			size?.kind === "bars" && Math.round((size.cells[1]?.share ?? 0) * 100),
-		).toBe(61);
-	});
-
-	it("names the drive's place of work in the row's unit", () => {
-		const drive = rowOf(convenience?.rows ?? [], "Rush drive");
-		expect(drive?.unit).toBe("min to Perimeter");
+	it("names the drive's place of work in the row's unit, and the quiet hours under it", () => {
+		const drive = rowOf(part("Getting around"), "Rush drive");
+		expect(drive?.kind === "bars" && drive.unit).toBe("min to Perimeter");
 		expect(values(drive)).toEqual(["46", "69", "54"]);
 		expect(bests(drive)).toEqual([true, false, false]);
-		const yours = tradeoffSections(three, "perimeter", { work: "perimeter" });
+		expect(notes(drive)[0]).toEqual(["31 off-peak"]);
+		const yours = numberSections(three, "perimeter", { work: "perimeter" });
 		expect(yours[1]?.rows[0]?.label).toBe("Your drive");
 	});
 
 	it("names the nearest grocery by its short name, and the hospital when it is a mile nearer", () => {
-		const groceries = rowOf(convenience?.rows ?? [], "Groceries");
-		expect(
-			groceries?.kind === "bars" && groceries.cells.map((c) => c?.note),
-		).toEqual(["Trader Joe's", "Kroger", "Publix"]);
+		const groceries = rowOf(part("Convenience"), "Groceries");
+		expect(notes(groceries)).toEqual([
+			["Trader Joe's"],
+			["Kroger"],
+			["Publix"],
+		]);
 		// 0.3 against 0.7: under half a mile, so none is named.
 		expect(bests(groceries)).toEqual([false, false, false]);
-		expect(bests(rowOf(convenience?.rows ?? [], "Hospital"))).toEqual([
+		expect(bests(rowOf(part("Convenience"), "Hospital"))).toEqual([
 			false,
 			false,
 			true,
 		]);
 		// No place has a park on file: no row.
-		expect(rowOf(convenience?.rows ?? [], "A park")).toBeUndefined();
+		expect(rowOf(part("Convenience"), "A park")).toBeUndefined();
 	});
 
-	it("prints schools as their standing and districts as words", () => {
-		const elementary = rowOf(schools?.rows ?? [], "Elementary");
+	it("prints schools as their standing, each with its name and rank", () => {
+		const elementary = rowOf(part("Schools"), "Elementary");
 		expect(values(elementary)).toEqual(["Top 1%", "Top 1%", "Top 5%"]);
 		expect(bests(elementary)).toEqual([false, false, false]);
-		const district = rowOf(schools?.rows ?? [], "District");
+		expect(notes(elementary)[2]).toEqual(["Hillbrooke Elementary", "#5"]);
+		expect(sections.find((s) => s.title === "Schools")?.aside).toBe(
+			"in Georgia",
+		);
+		const district = rowOf(part("Schools"), "District");
 		expect(district?.kind === "words" && district.cells).toEqual([
 			"Fulton County",
 			"Gwinnett County",
@@ -277,17 +305,24 @@ describe("tradeoffSections", () => {
 		]);
 	});
 
+	it("states the city's crime beside the state's and the country's, and marks no lane", () => {
+		const crime = sections.find((s) => s.title === "Crime");
+		expect(crime?.aside).toBe("Georgia 339 · U.S. 371");
+		const row = rowOf(crime?.rows ?? [], "Violent crime");
+		expect(values(row)).toEqual(["57", "104", null]);
+		expect(bests(row)).toEqual([false, false, false]);
+		expect(notes(row)[0]).toEqual(["all of Fulton"]);
+	});
+
 	it("says once what every place shares", () => {
-		const two = tradeoffSections([windward, hillbrooke], "perimeter");
-		expect(rowOf(two[2]?.rows ?? [], "District")).toEqual({
-			kind: "same",
-			label: "District",
-			value: "Fulton County",
-		});
+		const two = numberSections([windward, hillbrooke], "perimeter");
+		expect(
+			rowOf(two.find((s) => s.title === "Schools")?.rows ?? [], "District"),
+		).toEqual({ kind: "same", label: "District", value: "Fulton County" });
 	});
 
 	it("says where the buyer's budget falls in what sold", () => {
-		const [withBudget] = tradeoffSections(three, "perimeter", {
+		const [withBudget] = numberSections(three, "perimeter", {
 			budget: { min: 650_000, max: 850_000 },
 		});
 		const price = rowOf(withBudget?.rows ?? [], "Price");
@@ -299,9 +334,9 @@ describe("tradeoffSections", () => {
 	});
 
 	it("leaves out a part no place has a figure for", () => {
-		expect(
-			tradeoffSections([{ name: "A" }, { name: "B" }], "perimeter"),
-		).toEqual([]);
+		expect(numberSections([{ name: "A" }, { name: "B" }], "perimeter")).toEqual(
+			[],
+		);
 	});
 });
 
@@ -334,21 +369,49 @@ describe("workFor", () => {
 });
 
 describe("communitySection", () => {
-	it("says what all share once, then a row a thing some have", () => {
+	it("sets photographs of one kind side by side, then says what all share once", () => {
 		const section = communitySection(three);
-		expect(section?.shared).toEqual(["Pool", "Tennis", "Playground"]);
-		expect(section?.rows).toEqual([
-			{ kind: "words", label: "Clubhouse", cells: [false, true, false] },
-			{ kind: "words", label: "Gate", cells: [false, true, false] },
-			{ kind: "words", label: "Lake", cells: [true, false, false] },
-			{ kind: "words", label: "Trails", cells: [true, true, false] },
-		]);
+		// Two places have a pool photographed; Hillbrooke's is there without one,
+		// and Windward's is a club's.
+		expect(section?.rows[0]).toEqual({
+			kind: "photos",
+			label: "Pool",
+			cells: [
+				{ url: "Windward/pool", extra: true },
+				{ url: "Three Bridges/pool" },
+				{},
+			],
+		});
+		expect(section?.shared).toEqual(["Playground"]);
+		expect(rowOf(section?.rows ?? [], "Tennis")).toEqual({
+			kind: "words",
+			label: "Tennis",
+			cells: [{ extra: true }, true, true],
+		});
+		expect(rowOf(section?.rows ?? [], "Gate")).toEqual({
+			kind: "words",
+			label: "Gate",
+			cells: [false, true, false],
+		});
 		expect(communitySection([{ name: "A" }])).toBeNull();
+	});
+
+	it("does not call a thing extra that the fee covers too", () => {
+		const dues = (included: string) =>
+			({
+				dues: {
+					included: [{ title: included }],
+					separate: [{ title: "Pool parties" }],
+				},
+			}) as unknown as CommunityProfile;
+		expect(costsExtra(dues("Playgrounds"), "pool")).toBe(true);
+		expect(costsExtra(dues("Two pools"), "pool")).toBe(false);
+		expect(costsExtra(undefined, "pool")).toBe(false);
 	});
 });
 
 describe("homesSection", () => {
-	it("holds what the first tab does not: type, bedrooms, what most homes have", () => {
+	it("holds what the second tab does not: type, bedrooms, what most homes have", () => {
 		const rows = homesSection(three);
 		expect(rows.map((r) => r.label)).toEqual([
 			"Type",
@@ -375,27 +438,12 @@ describe("homesSection", () => {
 	});
 });
 
-describe("monthOf", () => {
-	it("works every place on one basis: its own median, its HOA fee, the county's utilities", () => {
-		expect(monthOf(windward.profile)).toEqual({
-			tax: 765,
-			hoa: 81,
-			utilities: 234,
-			total: 1080,
-		});
-		expect(monthOf(bridges.profile)).toEqual({
-			tax: 411,
-			hoa: 236,
-			utilities: 234,
-			total: 881,
-		});
-		expect(monthOf(undefined)).toBeUndefined();
-	});
-
-	it("names the lowest month only when it is fifty dollars clear", () => {
-		expect(monthSection(three)?.best).toBe(1);
-		expect(monthSection([windward, windward])?.best).toBeNull();
-		expect(monthSection([{ name: "A" }])).toBeNull();
+describe("payPlaces", () => {
+	it("is what each place's own page fills its calculator with", () => {
+		expect(payPlaces([bridges, { name: "A" }])).toEqual([
+			expect.objectContaining({ priceUsd: 503_000, hoaMonthlyUsd: 236 }),
+			undefined,
+		]);
 	});
 });
 
