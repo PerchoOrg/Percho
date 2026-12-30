@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:04 UTC — phase1533: the twelve tried communities' Explore pages, their facts under the sections, shown (`/demos/fact-sections-v1`)
+
+**Objective**: the owner, of the fact-section trial (phase1530): 「给我看看实测的效果」.
+
+**Actions**: `apps/web/public/demos/fact-sections-v1/index.html`. A picker of the twelve communities the trial ran on; the phone below is that community's Explore page in the settled drawing (seven sections, form A), built from what its page holds today — price range, value series, sold homes' sizes, dues, amenities, school ranks, drive times, the film's photographs inside and outside it — and its facts placed by the trial's answer: the Facts block keeps the first two of each side, the others go under their section, three a section at most, the rest behind "All". Under the phone, a table of every fact and where it went. No app code; nothing written to the database.
+- The monthly payment is without upkeep (his 「不算」): mortgage, tax, insurance, HOA. The tax rate is the page's own property-tax estimate over the area's typical value.
+- Crime is drawn only for the six communities whose city has a stored figure, and only what is stored: the violent rate beside Georgia's and the country's. No counts, no property crime — they are not in `city-crime.json`.
+
+**Decisions**: real figures rather than Windward's with other facts pasted in, so what he judges is what a buyer would get. The photographs are read from the app's own photo addresses, not copied in.
+
+**Issues**: of the 141 facts, 48 stay on top, 72 go under a section, 21 are behind "All" only because their section already has three (Community mostly). Four communities' Community sections fill to three while their Schools and Crime carry none — as the v6 page said they would.
+
+**Resolution**: checked in headless Chrome at 390 pt, locally and live: twelve communities, each with six or seven sections, no overflow, no broken image, a payment for each, the table's rows equal to the community's facts, no errors. Not checked on a phone.
+
+**Next steps**: his word on the database column and the run over the 888 communities; then the plan for the page in the app.
+
 ## 2026-12-30 15:01 UTC — phase1532: the "Cities" button has a drawing of its own, a tower with a mast between two lower buildings
 
 **Objective**: the owner's pick off `/demos/cities-icon-v1` (phase1531): 「b」. It had the two houses of a city's "Communities".
