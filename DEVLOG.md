@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:52 UTC — phase1512: the Explore page's six sections, each drawn three ways for the owner to choose (`/demos/explore-content-v3`); nothing in the app is changed
+
+**Objective**: the owner on `/demos/explore-content-v2` (phase1509): 「刚才不是说了吗？用户不太可能会去点右上角那个 All，所以你尽量把信息以一个简洁的方式呈现在第一个页面里，然后每一个 section 都设计上两到三种不同的呈现方式给我看，我来决定。」 v2 still leaned on an "All" for each card; that was the miss.
+
+**Actions**: one static page, `apps/web/public/demos/explore-content-v3/index.html`. No "All" on a section (Facts keeps its own): what a card says is all on it, and what "All" used to hold in the header's right corner is now the card's qualifier in grey ("132 sales in 2 years", "by car on a weekday", "all of Alpharetta, 2025"). Each of the six is drawn three ways, at the card's true width, with its height printed; a tap chooses one and a phone below puts the six chosen together and adds up their height. The forms: a line with marks / three figures side by side / a sentence with the figures in bold (Sold for, Home size); a bar in parts / a bill of three rows and a total / a ring (Monthly cost); three rows / three figures / three bars (Schools); bars with rush hour / four figures / a ruler of minutes (Commute); two counts with bars beside Georgia and the U.S. / two rows of figures / a sentence by the thousand residents (Reported crime). No app code.
+
+**Decisions**: my picks are the short ones that still carry a picture where one helps: 1A 2B 3A 4B 5B 6B, 820 pt for the six against about 550 today and 1,020 in v2. They are marked on the page and are his to change. Without "All", the flood zone, the hospital and fire station distances and what the HOA covers are no longer on the page (the links stay under Tools); the page says so and asks which he wants back as a line.
+
+**Issues**: carried from v2 and said again on the page, unanswered: the photo's height (the switch is still there); one source for the HOA fee and a city's people (the card's, unless he says no); property crime and the city's figure on a community page. The crime counts are still the rates times the population. The city page is not drawn.
+
+**Resolution**: headless Chrome at 390 pt: eighteen drawings, none overflowing or clipping its text, a real click on a choice changes the phone, no picture missing, no script error. Not checked in Safari on a phone. `pnpm check` not run (one static file; the unreachable-file scan passes).
+
+**Learnings**: he had said it in the message before (「buyer 不会去点每一个数字 … 不要把重要的信息隐藏起来」) and I kept an "All" on every card because he had praised Facts' one. Praise for a form is not an order to repeat its parts; when he says a buyer will not tap, nothing may depend on a tap. And when a form is a matter of taste, draw the choices instead of one pick.
+
+**Next steps**: his six letters, then the build in the app.
+
 ## 2026-12-30 07:51 UTC — phase1511: a new phone opens on a film — the design page (`/demos/content-first-v1`); nothing in the app is changed
 
 **Objective**: the owner, after five drawings of the first card (phases 1481–1507): 「我现在觉得这第一个卡片就有点太多余了，上来以后直接给看内容」, and that the sign-in, sign-up and choices put in front 「增加了很多的 friction，可能反而降低了真实的转化率」; do Redfin, Zillow and Homes.com let someone in with no account. My answer was yes to both; then 「就按照这个思路给我一个 demo」.
