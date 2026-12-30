@@ -44,7 +44,8 @@
  *
  * `communities.profile` is a researched document, and a community that has one
  * gets `ExploreBody` in place of everything between the headline and the
- * reviews: six verdict lines and a screen of tiles, each opening its chart.
+ * reviews: its Facts and seven sections, a card each (phase1540; it was a
+ * screen of tiles, each opening its chart).
  * The sections above are what every other community still draws.
  */
 import { router, useLocalSearchParams } from "expo-router";
@@ -89,12 +90,7 @@ import { textStyles } from "../../theme/typography";
    is the defect the two phases before it were about. */
 
 export default function CommunityWhyScreen() {
-	// `open` is set when the page is reached from a figure under the feed
-	// card: the tile whose sheet to open (phase378).
-	const { slug, open } = useLocalSearchParams<{
-		slug: string;
-		open?: string;
-	}>();
+	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
 	const homesOn = useHomesOn();
 	const { width, height: screenH } = useWindowDimensions();
@@ -212,6 +208,12 @@ export default function CommunityWhyScreen() {
 				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
+				// The payment calculator's figures are typed (phase1540): the
+				// one being typed stays above the keyboard, a drag puts the
+				// keyboard away, and a tap on another figure goes to it.
+				automaticallyAdjustKeyboardInsets
+				keyboardDismissMode="on-drag"
+				keyboardShouldPersistTaps="handled"
 				{...status.scroll}
 			>
 				{/*
@@ -321,7 +323,7 @@ export default function CommunityWhyScreen() {
 						/>
 					)}
 
-					<CommunityBody data={data} width={width} open={open} />
+					<CommunityBody data={data} width={width} />
 				</View>
 			</ScrollView>
 			{status.backing}

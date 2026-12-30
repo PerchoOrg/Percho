@@ -1,3 +1,4 @@
+import type { CityDetailDTO } from "@percho/shared/city";
 import type { CommunityProfile } from "@percho/shared/community-profile";
 import type { ReviewDimension } from "@percho/shared/review-dimensions";
 import type { FilmSubtitle } from "@percho/shared/subtitles";
@@ -153,4 +154,10 @@ export interface CommunityDetailDTO {
 	 * always drew.
 	 */
 	profile?: CommunityProfile;
+	/**
+	 * The violent crime its city's police reported, for the page's Crime
+	 * section (phase1540). The city's figure, never the community's: absent
+	 * where the city has no department of its own, and on an older API.
+	 */
+	cityCrime?: NonNullable<CityDetailDTO["violentCrime"]>;
 }
