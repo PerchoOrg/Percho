@@ -10,6 +10,7 @@ import { buildCityResearchPrompt } from '@/lib/cities/city-research';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { buildCityStoryPrompt } from '@/lib/cities/story';
 import { buildFactsCheckPrompt } from '@/lib/communities/facts-check';
+import { cityPagesPrompt, countyPagesPrompt } from '@/lib/communities/find-links';
 import { buildFactsPrompt } from '@/lib/communities/own-lines';
 import { checkPrompt, rewritePrompt } from '@/lib/communities/plain-facts';
 import {
@@ -336,6 +337,13 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
         state: 'GA',
         fill: { kinds: ['eat'], have: ['Mill Park'] },
       }),
+    ),
+  // A city whose county is known, one whose county is not, and a county.
+  'place.links': () =>
+    all(
+      cityPagesPrompt('Milltown', 'Mill', 'GA'),
+      cityPagesPrompt('Milltown', null, 'GA'),
+      countyPagesPrompt('Mill', 'GA'),
     ),
   // The ask, and the check that holds every fact and school figure against its page.
   'area.research': () =>

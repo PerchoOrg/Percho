@@ -431,6 +431,24 @@ export const TRACKS = {
       },
     ],
   },
+  // One ask a city and one a county, made once and kept (`find-links.ts`,
+  // phase1499). A place whose pages are in the tables was asked nothing and has
+  // no stamp: it is not behind.
+  'place.links': {
+    kind: 'prompt',
+    en: 'Links: a city’s and a county’s own pages, looked up where the code’s tables have none',
+    zh: '链接：代码里的表没有的城市和县，去查它们自己的网页',
+    asFound: true,
+    versions: [
+      {
+        v: 1,
+        key: '80bc6ce',
+        since: '2026-12-30T06:50',
+        en: 'For a city: its page on Redfin, its government’s site, and its own school district where it runs its own schools. For a county: its government’s site, its property records and its school district.',
+        zh: '城市查三个：Redfin 上的城市页面、市政府网站、自己办学的城市的学区网站。县查三个：县政府网站、房产记录、学区网站。',
+      },
+    ],
+  },
   // A city's facts begin with the ask the owner settled on 2026-12-28 (phase1384:
   // 「好 这个记为v1」). The ask of 2026-12-25 before it — eight things the next
   // city over does not have, five a side, put in plain words by two more runs

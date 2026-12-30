@@ -132,7 +132,7 @@ describe('exploreIssues', () => {
       blocking: [],
       warnings: [
         'no own home-value estimate',
-        'city not in local-links.ts (no Redfin / city site)',
+        'no Redfin page known for its city (local-links.ts, place_links)',
       ],
     });
   });

@@ -37,6 +37,7 @@ import {
 import { parseCityProfile } from '@/lib/zod/city-profile';
 import type { CityDetailDTO, CityFilmCredits, CityFundamentals } from '@percho/shared/city';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
+import { readFoundLinks } from '../communities/found-links';
 import { fetchCityReviews } from '../communities/reviews';
 import { parseCommunityProfile } from '../zod/community-profile';
 import { bySection } from './chapters';
@@ -406,6 +407,10 @@ export async function fetchCityDetail(
     console.warn('[city] facts unavailable', err);
     return undefined;
   });
+  const found = await readFoundLinks(createUncachedServiceClient(), city).catch((err) => {
+    console.warn('[city] found links unavailable', err);
+    return {};
+  });
   return {
     id: city.id,
     ...(price ? { price } : {}),
@@ -439,14 +444,17 @@ export async function fetchCityDetail(
     ...(holding ? { holding } : {}),
     ...(allSchools ? { allSchools } : {}),
     links: [
-      ...cityLinks({
-        name: city.name,
-        state: city.state,
-        county: city.county,
-        lat: city.lat,
-        lng: city.lng,
-        website: city.website,
-      }),
+      ...cityLinks(
+        {
+          name: city.name,
+          state: city.state,
+          county: city.county,
+          lat: city.lat,
+          lng: city.lng,
+          website: city.website,
+        },
+        found,
+      ),
       ...articleLinks(shared),
     ],
   };

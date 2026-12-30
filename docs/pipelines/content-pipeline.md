@@ -38,7 +38,7 @@ code.
 | 0 | Choosing what is next | code | FMLS sold volume, one ranking | FMLS sold volume | the Census list of metro areas | — |
 | 1 | Research: which places, what angle | Codex | `research` | `research` | `research` | research |
 | 2 | Facts: good to know, trade-off | Codex | `facts` | `facts` (after `profile`) | `facts` | page |
-| 3 | A city's own figures | Codex, Census | — | `profile` | — | page |
+| 3 | A city's own figures | Codex, Census | — | `profile` (first of all, the links and limits its page has to have) | — | page |
 | 4 | Finding each place on the map | Google Maps | `resolve` | `resolve` | `resolve` | pictures |
 | 5 | Photographs | Google, own sites, schools, listings | `photos` `ingest` `listings` `schools` | `photos` `commons` `ingest` `listings` | `photos` `listings` | pictures |
 | 6 | Reading each photograph as it comes in | photo model | `tag` | `tag` | `tag` | pictures |
@@ -48,7 +48,7 @@ code.
 | 10 | The lines: narration and cards | Codex | `plan`, `retell` | `script`, `cards`, `section` | `script` | lines |
 | ★ | The board is reviewed on /review | a person | | | | |
 | 11 | Each photograph made a shot | the Mac | `generate` | `generate` | `generate` | pictures |
-| 12 | The page's figures, links and cover | code | `explore`, `page` | `page` | — | page |
+| 12 | The page's figures, links and cover | code; Codex for links the code's tables lack | `explore`, `page` | `page`; its links in `profile` | — | page |
 | 13 | Voice, music and the cut | voice model, the Mac | `assemble` | `assemble` | `assemble` | lines |
 | 14 | The four other languages | Codex | with the cut and the page | with the cut and the page | subtitles | follows |
 | 15 | On show | code | by the pass | by the pass | never (off air) | — |
@@ -65,6 +65,17 @@ by those answers and tells the writer; a place's photographs are offered
 outside before a room and light before dark. A city's research finds the
 places and the direction and no longer the telling: the same version 1, a
 wording of it.
+
+The sites a page links out to (Redfin and the homes sites with it, the city's
+and the county's own, property records, the school district) stand in tables in
+the code for the places filmed before 2026-12-30
+(`lib/communities/local-links.ts`). For a city or a county the tables have no
+row for, the pipeline looks its pages up once and keeps them in `place_links`
+(phase1499, `lib/communities/find-links.ts`, track `place.links`): a city's at
+the start of `profile`, which stops there when its page would still not be
+whole, so nothing is fetched, paid for or cut for a film that would be kept off
+show; a community's as its page is written, told and not held. Nobody adds a
+row for a new place.
 
 A new community film's photographs are settled before a word of it is written
 (phase1419), as a city's never are and a film told again always were. `plan`

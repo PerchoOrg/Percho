@@ -81,6 +81,18 @@ describe('the parts of a place’s content', () => {
   });
 });
 
+describe('the pages a place links out to', () => {
+  it('are stamped where they are looked up: most places are asked nothing', () => {
+    const page = PARTS.find((p) => p.key === 'page');
+    expect(page?.at.community?.tracks).toEqual(['place.links']);
+    expect(page?.at.city?.steps).toContain('profile');
+    for (const step of ['explore', 'page'])
+      expect(tracksOfStep('community', step)).not.toContain('place.links');
+    for (const step of ['profile', 'page'])
+      expect(tracksOfStep('city', step)).not.toContain('place.links');
+  });
+});
+
 describe('a stamp', () => {
   it('is one row a track, at the version the track stands at today', () => {
     const rows = stampRows({ level: 'city', placeId: 'c1', runId: 'r1' }, ['city.research', 'tag']);

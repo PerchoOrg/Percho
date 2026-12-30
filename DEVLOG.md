@@ -29,6 +29,44 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:46 UTC — A new place's links are looked up by the pipeline, before its film is made (phase1499)
+
+**Objective**: owner 2026-12-29, of Oakwood's film held off show ("its page is
+not whole: Tools lack Redfin, Trulia, Homes.com"): 「是管线里缺少的步骤吗 如果是记得在
+管线里改好」. It was a missing step: the addresses stood in tables in the code and
+somebody added a row whenever a film was made somewhere new. All 21 cities of
+the KW list lacked one, the first four films were cut and then held, and 61
+communities on show have no Redfin, Trulia, Homes.com or Realtor.com.
+**Actions**: table `place_links` (migration `20261230080000`, service role
+only): one row a city (its page on Redfin, its site, its own school district)
+and one a county (its site, property records, school district).
+`lib/communities/find-links.ts` asks the Codex plan for what the tables lack,
+at most twice, checks each address and keeps the answer; `found-links.ts` reads
+it. City: at the start of `profile`, the check `film:review live` makes (links
+and limits) stops the film there, before photographs are fetched or anything is
+paid for. Community: as its page is written (`explore`, `page`), told and not
+held. `cityLinks` and `profileLinks` take the tables' page first, then the one
+found. Prompt track `place.links`, version 1. Part: the page's figures, links
+and cover; layer: page.
+**Decisions**: the hand tables stay and win, so a row can still settle a page
+found wrong; nobody adds one for a new place. Two asks, not one for each
+place: a city's row serves every community in it. An address is checked for
+what it should be, not opened past a refusal: Redfin's has to be the city's own
+by number, state and name; of the others only "no such page" and "no such host"
+are refused, since most districts turn a script away. "Not there" is an answer
+and is kept; a city's own step looks once more. The last gate stays as it was.
+Levels: city and community both have it; a metro area's page has no such links.
+**Issues**: the prompt changed from the one tried on 2026-12-29 (four pages in
+one ask), so both were tried again with nothing written.
+**Resolution**: ten places in the tables came back right (five of five Redfin
+numbers; the city's own district for Marietta, Carrollton and Bothell, none for
+Oakwood and Macon). Of eight new ones seven came back whole in 23 to 32
+seconds, Tacoma with its own district and none for its county. Mulberry,
+incorporated in 2025, has no page on Redfin that two looks could find: a film
+of the city would stop at `profile` and say so.
+**Next steps**: the 61 community pages on show are as they were; writing them
+again is the page alone, free, and waits for the owner's word.
+
 ## 2026-12-30 06:37 UTC — The drive to the highway is asked for again when the service does not answer (phase1498)
 
 **Objective**: three community films of the KW list (Fox Valley, Old Atlanta

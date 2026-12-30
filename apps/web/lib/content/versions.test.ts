@@ -38,6 +38,7 @@ const SENT = /\b(runCodex|askWords|askJson|askLong|geminiGenerate)\(/;
  */
 const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/communities/facts-ask.ts': ['facts', 'city.facts', 'area.facts'],
+  'lib/communities/find-links.ts': ['place.links'],
   'lib/poi/film-recut.ts': ['lines.without'],
   // The catch-up call: its rules are `SUBJECT_RULES`, which the tagger's own text holds.
   'lib/poi/subject-box.ts': ['tag'],

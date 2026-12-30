@@ -48,6 +48,7 @@ import { fileURLToPath } from 'node:url';
 import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 import { factsAskedAmong, wordRows } from '../../apps/web/lib/communities/facts-ask.js';
 import { type FactRow, factsOfPage } from '../../apps/web/lib/communities/facts-store.js';
+import { readAllFoundLinks } from '../../apps/web/lib/communities/found-links.js';
 import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import {
@@ -503,6 +504,7 @@ async function main() {
     nearest,
     sold,
     cityPrices,
+    foundLinks: await readAllFoundLinks(sb),
     asOf: new Date().toISOString().slice(0, 10),
   });
   console.log(

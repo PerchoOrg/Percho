@@ -7,11 +7,15 @@
  * A table, not a guess. Each URL here was opened and answered on 2026-11-22
  * (the Redfin paths were read off Redfin's own indexed pages);
  * a county or city that is not listed gets no link rather than a search that
- * may land nowhere. It covers the counties and cities that have a community
- * film today — add a row when a film is made somewhere new. Cherokee, Hall,
- * Jackson and the seven cities of the 2026-12-02 batch were added on that date
- * (phase525); cantonga.gov and cherokeek12.net refuse a script (403) and were
- * confirmed as the official sites by search instead.
+ * may land nowhere. Cherokee, Hall, Jackson and the seven cities of the
+ * 2026-12-02 batch were added on that date (phase525); cantonga.gov and
+ * cherokeek12.net refuse a script (403) and were confirmed as the official
+ * sites by search instead.
+ *
+ * NO ROW IS ADDED HERE for a new place (phase1499): the pipeline looks its
+ * pages up and keeps them in the database (`find-links.ts`, `place_links`).
+ * What is here is read first, so a row put here by hand still settles a page
+ * that was found wrong.
  *
  * `zones` is the district's own attendance-zone lookup (phase527) — where a
  * buyer confirms which schools an address is zoned for, since the page's
