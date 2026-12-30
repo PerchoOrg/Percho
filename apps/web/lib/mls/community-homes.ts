@@ -30,11 +30,16 @@ export function galleryFromMedia(
   sizes: ReadonlyMap<string, { width: number; height: number }>,
 ): RemotePhoto[] {
   return (media ?? [])
-    .filter((m) => m.MediaCategory === 'Photo' && m.MediaURL.startsWith('https://'))
-    .sort((a, b) => (a.Order ?? 0) - (b.Order ?? 0))
-    .map((m) => {
-      const size = sizes.get(m.MediaURL);
-      return { url: m.MediaURL, w: size?.width ?? null, h: size?.height ?? null };
+    .flatMap((m) =>
+      // The feed has photos with no address (2026-12-30): passed over.
+      m.MediaCategory === 'Photo' && m.MediaURL?.startsWith('https://')
+        ? [{ url: m.MediaURL, order: m.Order ?? 0 }]
+        : [],
+    )
+    .sort((a, b) => a.order - b.order)
+    .map(({ url }) => {
+      const size = sizes.get(url);
+      return { url, w: size?.width ?? null, h: size?.height ?? null };
     });
 }
 

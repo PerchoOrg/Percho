@@ -41,7 +41,11 @@ export interface BridgeListingRow {
   PublicRemarks: string | null;
   ListAgentFullName: string | null;
   ListOfficeName: string | null;
-  Media: Array<{ MediaURL: string; MediaCategory: string | null; Order: number | null }> | null;
+  Media: Array<{
+    MediaURL?: string | null;
+    MediaCategory: string | null;
+    Order: number | null;
+  }> | null;
 }
 
 /** `StandardStatus` values a refreshed listing stays on display with. */
