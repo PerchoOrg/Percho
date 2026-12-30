@@ -1,13 +1,14 @@
 /**
- * `/area/[slug]` — a metro area: its film, its Facts, and its tiles — where
- * in it to live, cost, commute, weather (phase1461).
+ * `/area/[slug]` — a metro area: its film, its Facts, and its sections —
+ * where in it to live, price, work, getting around, weather (phase1461; the
+ * sections since phase1551).
  *
  * The destination of a metro area card's Explore (owner, 2026-12-28:
  * 「现在做都会区的卡片和页面」). Built as the city's page is — the same hero, the
  * same name band, the same heart — and, since his 「explore页面需要整体和city
- * community保持一致」 (2026-12-29), the same body: one block of Facts, tiles
- * that open sheets, the sources at the foot (`components/area/AreaBody.tsx`).
- * `?open=<tile>` opens on that tile's sheet, as a city's does.
+ * community保持一致」 (2026-12-29), the same body: one block of Facts, the
+ * sections a card each, the sources at the foot
+ * (`components/area/AreaBody.tsx`).
  *
  * At a city's parity since phase1470 (owner 2026-12-29, of what a city's page
  * has and this one lacked: 「都做」): the film's photographs behind the Photos ·
@@ -47,10 +48,7 @@ import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 export default function AreaScreen() {
-	const { slug, open } = useLocalSearchParams<{
-		slug: string;
-		open?: string;
-	}>();
+	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there, as a city's page is.
@@ -215,7 +213,7 @@ export default function AreaScreen() {
 								}
 							: {})}
 					/>
-					<AreaBody data={data} width={width} open={open} />
+					<AreaBody data={data} />
 				</View>
 			</ScrollView>
 			{viewing !== null && (

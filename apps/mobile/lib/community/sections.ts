@@ -200,7 +200,17 @@ export type SectionIcon =
 	| "work"
 	| "shop"
 	| "city"
-	| "plane";
+	| "plane"
+	// A city's and a metro area's sections (phase1551).
+	| "star"
+	| "box"
+	| "pill"
+	| "cross"
+	| "train"
+	| "next"
+	| "storm"
+	| "map"
+	| "sun";
 
 export interface HomesView {
 	stats: { icon: SectionIcon; figure: string; unit?: string; label: string }[];
