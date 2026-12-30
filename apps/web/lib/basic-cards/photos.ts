@@ -16,7 +16,7 @@
  */
 
 /** The wording of the two asks below, kept on each row. The next number when a card would come out otherwise. */
-export const ASKED = 1;
+export const ASKED = 2;
 
 /** In the order a card shows them. */
 export const KINDS = [
@@ -218,14 +218,17 @@ export function checkPrompt(what: string, n: number): string {
   return `${n} numbered photographs chosen for the card of ${what}. For EACH number answer:
 - "bad": true if it is a map, a plan, a drawing or a rendering; or carries an inset picture, words or a logo laid over it; or its subject is a notice board, a rules sign or an information panel (a gate, wall or stone monument that bears the place's name is NOT bad: it is the best picture there is); or its subject is a person or a group of people posing; or it is dark, blurred or dull (bare ground, only treetops, an empty car park).
 - "pin": true if a map pin or marker is drawn on it.
+- "people": true if a child, or anyone in a swimsuit or without a shirt, is near enough to be made out, playing or bathing, even from behind.
 - "same_as": the lower number of a photograph here that shows the same view, else null.
 - "appeal": 0 to 10, how much it makes one want to look at this place.
-Return JSON only: {"photos":[{"n":1,"bad":false,"pin":false,"same_as":null,"appeal":7}]}`;
+Return JSON only: {"photos":[{"n":1,"bad":false,"pin":false,"people":false,"same_as":null,"appeal":7}]}`;
 }
 
 export interface Verdict {
   bad: boolean;
   pin: boolean;
+  /** Somebody's child, or a bather: a stranger who is on no card of ours. */
+  people: boolean;
   sameAs: number | null;
   appeal: number;
 }
@@ -239,6 +242,7 @@ export function readCheck(answer: unknown, n: number): (Verdict | null)[] {
     return {
       bad: p.bad === true,
       pin: p.pin === true,
+      people: p.people === true,
       sameAs: typeof p.same_as === 'number' ? p.same_as : null,
       appeal: Number(p.appeal) || 0,
     };
@@ -247,7 +251,7 @@ export function readCheck(answer: unknown, n: number): (Verdict | null)[] {
 
 const LEAST_APPEAL = 5;
 export const passes = (v: Verdict | null): v is Verdict =>
-  !!v && !v.bad && !v.pin && v.sameAs === null && v.appeal >= LEAST_APPEAL;
+  !!v && !v.bad && !v.pin && !v.people && v.sameAs === null && v.appeal >= LEAST_APPEAL;
 
 /** What the card shows of the community's own: at most two of a kind and five in all, in the order of `KINDS`. */
 export function ownPhotos(

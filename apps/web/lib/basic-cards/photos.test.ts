@@ -111,6 +111,8 @@ describe('which photographs the card shows', () => {
     ];
     // The fifth was not answered for.
     expect(ownPhotos(picked.slice(0, 5), readCheck({ photos: marred }, 5))).toEqual([]);
+    const child = { photos: [{ ...ok, n: 1, people: true }] };
+    expect(ownPhotos(picked.slice(0, 1), readCheck(child, 1))).toEqual([]);
   });
 });
 

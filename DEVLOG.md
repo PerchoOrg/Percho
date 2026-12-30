@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:01 UTC — phase1547.1: no child and no bather on a basic card, and a photograph taken off a card stays off
+
+**Objective**: Trion's card had a splash pad with children in swimwear. A basic card is a placeholder made without a person's pass, so the check itself must keep strangers' children off it.
+**Actions**: The check has a question of its own, `people` (a child, or anyone in a swimsuit or without a shirt, near enough to be made out), and `passes` refuses it (`lib/basic-cards/photos.ts`, `ASKED` 2). `card:photos --again` no longer deletes the rows a reviewer took off (`out_at`): they move to position 50 and up, and the landmark or the file is not picked again. All 735 Google photographs already stored were read once more: 64 flagged, 15 taken off by eye; the nine cities left with fewer than three, and Greater Spokane (a watermark, a cemetery stair), were picked again and looked at.
+**Issues**: The first try put the rule into the long sentence of `bad`: the model passed the same photographs again. As a question of its own it holds. And `--again` had deleted the very marks that said "not this one".
+**Learnings**: One rule, one question. A photograph of the community's own (FMLS) picked under `ASKED` 1 was not read again: the listings' photographs of a pool are almost always empty.
+**Next steps**: The listings feed allows 5,000 requests an hour and is refused until 18:38 UTC; then `community:facts --apply` and the photographs of the communities left (3,202 of the first batch, 5,036 new rows).
+
 ## 2026-12-30 17:55 UTC — phase1547: rows for the communities and cities homes are sold in that had none: 5,036 and 60
 
 **Objective**: owner, 2026-12-30, after seeing the photographs of phase1544: 「我觉得质量很不错 就这么做」. Every place with sales is to have a basic card (「覆盖率是最最重要的」).
