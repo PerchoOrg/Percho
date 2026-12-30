@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>基本卡，第二版：占满，像视频一样</title><style>
+:root{--green:#0E4534;--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--k:.8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 70px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:#111;background:#F4F4F2;max-width:1040px}
+h1{font-size:22px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:48px 0 6px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:800px}
+p strong,li b,td b,li strong{color:#111}
+ul,ol{font-size:14.5px;line-height:1.75;color:var(--ink2);padding-left:22px;margin:6px 0 12px;max-width:800px}
+.row{display:flex;flex-wrap:wrap;gap:26px 22px;margin-top:14px;align-items:flex-start}
+figure{margin:0;width:calc(393px*var(--k))}
+.lbl{font-size:14.5px;font-weight:700;margin:0 2px 8px;min-height:20px}
+.lbl small{font-weight:500;color:var(--ink3);font-size:13px}
+figcaption{font-size:13.5px;line-height:1.55;color:var(--ink2);margin:10px 2px 0}
+.slot{width:calc(393px*var(--k));height:calc(852px*var(--k))}
+.ask{background:#fff;border-radius:12px;padding:14px 16px;margin-top:44px;border:2px solid var(--green);max-width:800px}
+.ask p{margin:0 0 6px;color:#111}.ask p:last-child{margin:0}
+.note{background:#fff;border-radius:12px;padding:12px 16px;margin-top:14px;border:1px solid var(--line);max-width:800px}
+.note p{margin:0 0 6px;color:#111;font-size:14.5px}.note p:last-child{margin:0}
+.src{font-size:12.5px;color:var(--ink3);line-height:1.6;max-width:800px;margin-top:36px}
+.strip{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+.strip div{width:132px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
+.strip img{display:block;width:132px;height:88px;object-fit:cover;border-radius:8px;margin-bottom:5px;background:#ddd}
+.strip b{color:#111}
+.strip .no img{filter:grayscale(1);opacity:.55}
+h3{font-size:14.5px;margin:18px 0 2px}
+
+/* the phone: 393 x 852 points */
+.phone{position:relative;width:393px;height:852px;transform:scale(var(--k));transform-origin:0 0;border-radius:46px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D6D6D2,0 6px 24px rgba(0,0,0,.10);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;user-select:none;-webkit-user-select:none}
+.sb{position:absolute;left:0;right:0;top:0;height:59px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 32px 10px;font-size:16px;font-weight:600;color:#131916;z-index:3}
+.sb i{font-style:normal;font-size:12px;letter-spacing:1px}
+.sb.on{color:#fff}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:83px;border-top:1px solid #e9eee9;display:flex;justify-content:space-around;padding-top:10px;font-size:11px;color:#68736e;background:#fff;z-index:3}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:3px;width:20%}
+.tabs .on{color:#104e3d;font-weight:700}
+.tabs svg{width:24px;height:24px}
+
+/* a place's card, as the feed draws it */
+.deck{position:absolute;left:0;right:0;top:84px;height:685px;overflow:hidden}
+.fblk{position:absolute;left:0;right:0;top:0;height:112px;padding:8px 19px 0}
+.fblk .nm{display:flex;align-items:center;justify-content:space-between;height:31px}
+.fblk .kind{height:24px;padding:0 16px 0 11px;background:#0E4534;color:#fff;font-size:12.3px;font-weight:600;line-height:24px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);border-radius:4px 0 0 4px;white-space:nowrap}
+.fblk .nm b{font-size:26px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.fblk .nm b.tight{font-size:24px;letter-spacing:-.6px}
+.fblk .wh{text-align:right;font-size:13px;color:#5E5E5E;height:20px;line-height:18px}
+.fblk .fg{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EDEDED;padding-top:6px;height:46px}
+.fblk .fg div{text-align:center;font-size:12.5px;color:#5E5E5E;line-height:16px;white-space:nowrap}
+.fblk .fg div:first-child{text-align:left}.fblk .fg div:last-child{text-align:right}
+.fblk .fg b{display:block;font-size:17px;line-height:21px;color:#0E4534;font-weight:700}
+.fblk .fg i{width:1px;height:36px;background:#D4D4D4}
+.fcard{position:absolute;left:11px;top:122px;width:371px;height:541px;border-radius:22px;overflow:hidden;background:#222;cursor:pointer}
+.fcard.under{height:456px}
+.fcard .sl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}
+.fcard .sl.on{opacity:1;animation:kb 6s linear forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.fcard .sl.on{animation:none}}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,transparent 22%,transparent 58%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.86) 100%)}
+.ftop{position:absolute;left:12px;right:12px;top:12px;height:36px;display:flex;align-items:center;gap:8px}
+.fdisc{flex:none;width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center;color:#fff}
+.fdisc svg{width:19px;height:19px;stroke-width:1.9}
+.ftop .lab{flex:1;min-width:0;display:flex}
+.fpill{display:flex;align-items:center;gap:5px;background:rgba(14,13,11,.5);color:#fff;font-size:12px;font-weight:600;border-radius:14px;padding:6px 10px;white-space:nowrap}
+.fpill svg{width:11px;height:12px;stroke:none}
+.acts{position:absolute;right:2px;bottom:31px;width:84px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.act{width:84px;text-align:center;color:#fff;font-size:11.5px;font-weight:600;line-height:14px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.act i{display:flex;width:46px;height:46px;border-radius:23px;margin:0 auto 5px;background:rgba(255,255,255,.92);align-items:center;justify-content:center;color:#181B18}
+.act svg{width:24px;height:24px;stroke-width:1.9}
+.fsub{position:absolute;left:24px;right:96px;bottom:29px;font:600 15px/20px "New York",ui-serif,Georgia,serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.fline{position:absolute;left:24px;right:24px;bottom:14px;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.fline b{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.fcr{position:absolute;right:24px;bottom:2px;font-size:8.5px;line-height:11px;color:rgba(255,255,255,.55);white-space:nowrap}
+/* the two buttons under the card */
+.want{position:absolute;left:11px;right:11px;top:586px;height:77px}
+.want h6{margin:0 0 5px;font-size:12.5px;line-height:15px;font-weight:600;color:var(--ink2);text-align:center}
+.bt{display:flex;gap:8px;flex:none}
+.bt span{flex:1;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.bt .p1{background:var(--green);color:#fff}
+.bt .p2{box-shadow:inset 0 0 0 1.5px var(--green);color:var(--green)}
+.bt .p1.done{background:#E2E2E2;color:#111}
+.why{font-size:11.5px;line-height:14px;color:var(--ink3);text-align:center;margin-top:5px}
+/* the two buttons at the card's own foot */
+.foot{position:absolute;left:0;right:0;bottom:0;padding:9px 14px 20px;background:rgba(14,13,11,.6)}
+.foot h6{margin:0 0 6px;font-size:12px;line-height:15px;font-weight:600;color:rgba(255,255,255,.85);text-align:center}
+.foot .p1{background:#fff;color:var(--green)}
+.foot .p2{box-shadow:inset 0 0 0 1.5px #fff;color:#fff}
+.foot .p1.done{background:rgba(255,255,255,.35);color:#fff}
+.fcard.in .fsub{bottom:128px}.fcard.in .acts{bottom:128px}
+.fcard.in .fline{bottom:9px;left:14px;right:14px}.fcard.in .fcr{bottom:113px;right:14px}
+
+/* search */
+.sbox{position:absolute;left:14px;right:14px;top:64px;height:44px;border-radius:12px;background:#F2F2F2;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:16px}
+.sbox svg{width:17px;height:17px;color:#8C8C8C;stroke-width:2}
+.sbox span{flex:1}.sbox i{font-style:normal;width:20px;height:20px;border-radius:10px;background:#C4C4C4;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.smap{position:absolute;left:0;right:0;top:118px;height:208px;overflow:hidden}
+.pile{position:absolute;left:0;right:0;top:326px;bottom:83px;background:#F7F7F7;border-top:1px solid var(--line);padding:0 12px;overflow:hidden}
+.pile h6{margin:0;padding:11px 6px 7px;font-size:14px;font-weight:600;color:var(--ink2)}
+.pc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.pc .hd b{display:block;font-size:17px;font-weight:600;line-height:22px}
+.pc .hd small{display:block;font-size:13px;line-height:18px;color:var(--ink2);margin-top:1px}
+.pc .bt{margin-top:10px}.pc .why{margin-top:8px}
+.pile .nt{font-size:14px;font-weight:700;padding:8px 6px 2px}
+.pile .nu{font-size:12px;font-weight:600;color:var(--ink3);padding:2px 6px 6px}
+.pr{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.pr img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.pr b{display:block;font-size:15px;font-weight:600;line-height:20px}
+.pr small{display:block;font-size:12.5px;color:var(--ink2);line-height:16px}
+.pr.big{padding:10px 12px;outline:1.5px solid #111;outline-offset:-1px}
+.pr.big img{width:72px;height:72px;border-radius:10px}
+.pr.big b{font-size:17px;line-height:22px}
+.pr.big em{font-style:normal;display:block;font-size:12.5px;line-height:17px;color:#111;font-weight:600;margin-top:3px}
+
+/* the Explore page */
+.pg{position:absolute;left:0;right:0;top:0;bottom:0;overflow-y:auto;scrollbar-width:none;background:#fff}
+.pg::-webkit-scrollbar{display:none}
+.hero{position:relative;height:300px;background:#222;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.4),transparent 34%,transparent 66%,rgba(0,0,0,.5))}
+.hero .ftop{top:62px;z-index:1}
+.hero .sw{position:absolute;z-index:1;right:14px;bottom:14px;height:30px;padding:0 12px;border-radius:8px;background:rgba(14,13,11,.5);color:#fff;font-size:13px;font-weight:600;line-height:30px}
+.hero .cnt{position:absolute;z-index:1;left:14px;bottom:18px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.pb{padding:14px 16px 30px}
+.band b{display:block;font-size:26px;line-height:31px;font-weight:700;letter-spacing:-.4px}
+.band span{display:block;font-size:14px;color:var(--ink2);margin-top:1px}
+.wantp{margin-top:12px;padding:11px 12px 10px;border-radius:16px;background:#F3F7F5}
+.wantp h6{margin:0 0 7px;font-size:13.5px;font-weight:600;color:#111}
+.sec{border:1px solid #E2E2E2;border-radius:18px;margin-top:10px;padding:0 14px 13px}
+.sec header{display:flex;align-items:center;gap:8px;padding:11px 0 6px;font-size:17px;font-weight:700}
+.sec header i{display:flex;width:26px;height:26px;border-radius:13px;background:#EDF3EF;color:var(--green);align-items:center;justify-content:center}
+.sec header svg{width:15px;height:15px}
+.sec header span{margin-left:auto;font-size:12.5px;font-weight:400;color:#737373}
+.amt{font-size:24px;line-height:30px;font-weight:700}
+.amt small{font-size:13.5px;font-weight:400;color:var(--ink2);margin-left:6px}
+.rng{position:relative;height:6px;border-radius:3px;background:#E7F0EB;margin:14px 0 6px}
+.rng i{position:absolute;top:-4px;width:14px;height:14px;border-radius:7px;background:var(--green);border:2px solid #fff;margin-left:-7px}
+.rng u{position:absolute;top:-3px;width:2px;height:12px;background:#111}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3)}
+.ln{font-size:13.5px;line-height:18px;color:var(--ink2);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chips span{font-size:13px;line-height:18px;padding:4px 10px;border-radius:14px;background:#F2F2F2;white-space:nowrap}
+.sr{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid #F0F0F0;font-size:15px}
+.sr:last-child{border-bottom:0}
+.sr small{display:block;font-size:12px;color:var(--ink3)}
+.sr em{margin-left:auto;font-style:normal;font-size:13px;font-weight:700;color:var(--green);background:#E7F0EB;border-radius:13px;padding:4px 10px;white-space:nowrap}
+.hm{display:flex;gap:11px;align-items:center}
+.hm img{width:96px;height:68px;border-radius:10px;object-fit:cover}
+.hm b{display:block;font-size:17px}.hm small{font-size:13px;color:var(--ink2)}
+.hm .go{margin-left:auto;font-size:22px;color:#8C8C8C}
+</style></head><body>
+
+<h1>基本卡，第二版：占满，像视频一样</h1>
+<p>你上一版回的六句话，这一版逐条照做：</p>
+<ol>
+<li><strong>卡占满，和视频一样的感觉。</strong>照片铺满整张卡，自己慢慢推近、一张接一张，底下是和片子一样的进度条，左上角是这张照片的地点，一张照片上一句信息，用字幕的字体。没有声音。</li>
+<li><strong>可以进 Explore 页。</strong>右下角 Explore 按钮照旧，页面画在第三节。</li>
+<li><strong>Homes / Communities / Cities 按钮都在</strong>，和有片子的卡同一个位置。</li>
+<li><strong>卡下面两颗按钮</strong>：Ask us to make one / Make it yourself。</li>
+<li><strong>搜索变成“搜得到”。</strong>不再先说“没有视频”，直接是一条结果，点了打开卡。画在第四节。</li>
+<li><strong>照片不用 wiki 了。</strong>社区和城市都从 FMLS 的挂牌照片里挑“能放片头”的那一类；FMLS 之外的地方用做片子本来的图源。挑法在第五节。</li>
+</ol>
+<p>手机上的照片、数字、文字都是真的。照片会自己走，点一下卡换下一张，Ask 按钮可以点。</p>
+
+<h2>一、三张基本卡</h2>
+<div class="row">
+ <figure><div class="lbl">有片子的卡 <small>放着对比</small></div><div class="slot"><div class="phone" data-p="film"></div></div></figure>
+ <figure><div class="lbl">社区：Hamilton Commons</div><div class="slot"><div class="phone" data-p="hc" data-btn="under"></div></div>
+  <figcaption>四张都是它自己的 FMLS 挂牌照片：入口、泳池和球场、湖、航拍。Homes 按钮打开它在售的 1 套。</figcaption></figure>
+</div>
+<div class="row">
+ <figure><div class="lbl">城市：Peachtree City</div><div class="slot"><div class="phone" data-p="ptc" data-btn="under"></div></div>
+  <figcaption>照片换成了 FMLS 里 Peachtree City 的挂牌照片：球车过湖、湖面、跨公路的步道桥、球场。四句话来自存着的 research。城市只有 Ask。</figcaption></figure>
+ <figure><div class="lbl">都会区：Dallas–Fort Worth</div><div class="slot"><div class="phone" data-p="dfw" data-btn="under"></div></div>
+  <figcaption>FMLS 不到 Texas，这四张是做片子用的同一个图源（Google 地点照片）。这个都会区下面还没有任何城市，所以没有 Cities 按钮，有了城市就会出现。</figcaption></figure>
+</div>
+
+<h2>二、两颗按钮的位置：两种，你挑</h2>
+<p>“feed 卡下面显示两个按钮”我有两种读法，都画了。</p>
+<div class="row">
+ <figure><div class="lbl">A　卡的外面，紧贴在卡下面 <small>上面用的，我的建议</small></div><div class="slot"><div class="phone" data-p="hc" data-btn="under"></div></div>
+  <figcaption>照片上干干净净，和片子一样。代价是卡矮了 85 pt（541 → 456）。</figcaption></figure>
+ <figure><div class="lbl">B　卡的里面，压在照片最下面</div><div class="slot"><div class="phone" data-p="hc" data-btn="in"></div></div>
+  <figcaption>卡和片子一样高。代价是照片最下面一条被盖住，按钮、字幕、进度条挤在一起。</figcaption></figure>
+</div>
+
+<h2>三、Explore 页</h2>
+<p>和有片子的社区页同一个骨架，手机里可以往下滑。不同的只有三处：顶上是照片不是片子；名字下面多一条“要视频”的两颗按钮；没做过 research 的社区没有 Facts 那一块。</p>
+<div class="row">
+ <figure><div class="lbl">Hamilton Commons 的 Explore 页</div><div class="slot"><div class="phone" data-p="page"></div></div></figure>
+ <figure style="flex:1;min-width:280px;max-width:440px;width:auto"><figcaption style="margin-top:28px">
+  <p><strong>现在就有的段</strong>（都是已经算好存着的）：Price、Homes、Community、Schools、For sale now。</p>
+  <p><strong>做卡的时候顺手算的</strong>（免费）：Getting around（到公路和上班地点的开车时间）、Crime（城市的数字）。这一页先没画。</p>
+  <p><strong>要 research 才有的</strong>：Facts，以及泳池这些是 HOA 的还是俱乐部另收费的。用户点了 Ask，就从这一步开始往下做。</p>
+  <p>Explore 页的内容你另一条线还在定（第六版），这里只是照现在的样子套了一遍，那边定了这页跟着变。</p>
+ </figcaption></figure>
+</div>
+
+<h2>四、搜索：变成“搜得到”</h2>
+<div class="row">
+ <figure><div class="lbl">现在</div><div class="slot"><div class="phone" data-p="s0"></div></div>
+  <figcaption>先说没有视频，给两颗按钮，再列附近有片子的社区。</figcaption></figure>
+ <figure><div class="lbl">改后</div><div class="slot"><div class="phone" data-p="s1"></div></div>
+  <figcaption>和搜到有片子的地方一模一样：一条结果，地图上一个实心的点，点了打开第一节那张卡。两颗按钮在卡上，搜索里不再出现。只有连基本卡都做不出来的地方，才回到左边这种。</figcaption></figure>
+</div>
+<p>这两部手机里的地图是示意，圆点的位置不是真的。</p>
+
+<h2>五、照片怎么挑</h2>
+<p>规则和片头一样：<strong>先是这个地方自己的东西</strong>（入口牌子、航拍、泳池、会所、湖、球场、步道），<strong>不要</strong>室内、户型图、带字的图、壁画和招牌，房子正面不放第一张。每个地方挑 4 到 6 张。</p>
+<h3>Hamilton Commons：8 个挂牌、428 张照片里</h3>
+<div class="strip">
+ <div><img src="/demos/basic-cards-v1/hc-sign.jpg" alt=""><b>用</b>　入口牌子，放第一张</div>
+ <div><img src="/demos/basic-cards-v1/hc-pool.jpg" alt=""><b>用</b>　泳池和球场</div>
+ <div><img src="/demos/basic-cards-v1/hc-lake.jpg" alt=""><b>用</b>　湖</div>
+ <div><img src="/demos/basic-cards-v1/hc-homes.jpg" alt=""><b>用</b>　航拍</div>
+ <div class="no"><img src="/demos/basic-cards-v2/no-room.jpg" alt=""><b>不用</b>　室内</div>
+ <div class="no"><img src="/demos/basic-cards-v2/no-plan.jpg" alt=""><b>不用</b>　户型图</div>
+</div>
+<h3>Peachtree City：133 个挂牌里</h3>
+<div class="strip">
+ <div><img src="/demos/basic-cards-v2/ptc-1.jpg" alt=""><b>用</b>　球车过湖，放第一张</div>
+ <div><img src="/demos/basic-cards-v2/ptc-2.jpg" alt=""><b>用</b>　湖</div>
+ <div><img src="/demos/basic-cards-v2/ptc-3.jpg" alt=""><b>用</b>　步道桥</div>
+ <div><img src="/demos/basic-cards-v2/ptc-4.jpg" alt=""><b>用</b>　球场</div>
+ <div class="no"><img src="/demos/basic-cards-v2/no-text.jpg" alt=""><b>不用</b>　图上有字</div>
+ <div class="no"><img src="/demos/basic-cards-v2/no-mural.jpg" alt=""><b>不用</b>　壁画</div>
+</div>
+<div class="note">
+<p><strong>这一页的照片是我用眼睛挑的。</strong>真做的时候由看图那一步来挑（和片子用的是同一步），因为挂牌经纪人打的标签不可靠：Palisades at Sawnee Village 那次 27 张 “Community” 全是别处的。所以还是先拿 20 个社区试，只出照片清单，不写库，你看过再批量。看图这一步要花钱，试完按张数报价。</p>
+<p><strong>清晰度。</strong>FMLS 的照片是横的、1024 像素宽，占满竖卡要裁掉两边再放大。真做的时候走片子那一步放大（和片子里的 FMLS 照片一样）；这一页是原图直接裁的，会比真的略糊。</p>
+<p><strong>FMLS 之外的地方</strong>（别的州的城市、都会区）：我的建议是用做片子的图源，也就是 Google 地点照片，右下角照旧写 “Google Photo: 作者”。好处是这些照片以后做片子直接用，不白取；它按张收费，先做一个都会区量出价格再报给你。这一页 Dallas 的照片就是这样取的，花了大约 $0.3。</p>
+</div>
+
+<div class="ask">
+<p><strong>请你回我三件事：</strong></p>
+<p>1. 两颗按钮：<strong>A</strong>（卡外面，紧贴下面）还是 <strong>B</strong>（卡里面最下面）。</p>
+<p>2. FMLS 之外的地方用 Google 地点照片，和片子一样，可以吗？</p>
+<p>3. 基本卡会不会自己出现在 feed 里？我是按“<strong>不会</strong>，只从搜索、链接、Communities / Cities / Homes 按钮进来”画的。你要它进 feed 就说一声。</p>
+<p>没问题的话，下一步是拿 20 个社区试照片，清单给你看。</p>
+</div>
+
+<p class="src">出处：Hamilton Commons 的数字来自 FMLS 2024-12 到 2026-12 的 7 笔成交和 1 套在售，照片来自 Compass 和 Dorsey Alston Realtors 的挂牌；学校是挂牌里写的三所，排名是 Georgia Milestones 的。Peachtree City：FMLS 近 12 个月 87 笔成交的中位数，ACS 2024 人口，45 分钟是不堵车开到 Atlanta 市中心；四句话缩自 2026-12-26 存下的 research；照片来自 Atlanta Intown Real Estate Services 和 Keller Williams Realty Intown ATL 的挂牌。Dallas–Fort Worth：Realtor.com 2026 年 11 月挂牌价中位数，ACS 2024 通勤，NOAA 1991–2020 在 DFW 机场的常年值；照片来自 Google 地点照片，作者 B R E N L Y、Adam Ovadia、Laura Hanel、Rafael PC。Roswell 的房价曲线是 Zillow Home Value Index。</p>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const V1='/demos/basic-cards-v1/',V2='/demos/basic-cards-v2/';
+const g=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+const I={
+ feed:g('<circle cx="12" cy="12" r="9.4"/><path d="M9.9 7.8v8.4l6.7-4.2z" stroke-width=".9" fill="currentColor"/>'),
+ search:g('<circle cx="10.8" cy="10.8" r="7.8"/><path d="m16.7 16.7 4.45 4.45"/>'),
+ saved:g('<path d="M12 20.5C5 15.6 3 12.4 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 3.2-2 6.4-9 11.3Z"/>'),
+ messages:g('<path d="M4 5.5h16a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1h-8.5L7 20.5V17H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z"/>'),
+ you:g('<circle cx="12" cy="7.4" r="4.3"/><path d="M3.9 21a8.1 7 0 0 1 16.2 0z"/>'),
+ back:g('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
+ mute:g('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+ heart:g('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z"/>'),
+ share:g('<path d="M20.5 3.5L10 14M20.5 3.5L14 20.5l-4-6.5-6.5-4z"/>'),
+ home:g('<path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/>'),
+ homes:g('<path d="M2.5 12 8 7.5l5.5 4.5"/><path d="M4 11v8h8v-8"/><path d="M12.5 9.5 16 6.800l5.500 4.500"/><path d="M15 19h5v-8.500"/>'),
+ info:g('<circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.3"/><circle cx="12" cy="7.9" r="1.25" fill="currentColor" stroke="none"/>'),
+ tag:g('<path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3" fill="currentColor" stroke="none"/>'),
+ pool:g('<path d="M3 15.5c1.5 0 1.5-1.3 3-1.3s1.5 1.3 3 1.3 1.5-1.3 3-1.3 1.5 1.3 3 1.3 1.5-1.3 3-1.3 1.5 1.3 3 1.3M3 19.5c1.5 0 1.5-1.3 3-1.3s1.5 1.3 3 1.3 1.5-1.3 3-1.3 1.5 1.3 3 1.3 1.5-1.3 3-1.3 1.5 1.3 3 1.3"/><path d="M8.5 11.5V6a2 2 0 0 1 4 0M14.5 11.5V6a2 2 0 0 1 4 0M8.5 9h6"/>'),
+ cap:g('<path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.7V16c0 1.4 2.5 2.5 5.5 2.5s5.500-1.100 5.500-2.500v-4.300M21.500 9.500V15"/>'),
+ pin:'<svg viewBox="0 0 11 13"><path fill="#fff" fill-rule="evenodd" d="M5.5 0A4.8 4.8 0 00.7 4.8C.7 8.2 5.5 13 5.5 13s4.8-4.8 4.8-8.2A4.8 4.8 0 005.5 0zm0 6.5a1.7 1.7 0 110-3.4 1.7 1.7 0 010 3.4z"/></svg>',
+};
+const sb=on=>`<div class="sb ${on?'on':''}">9:41<i>●●● ▮</i></div>`;
+const tabs=on=>`<div class="tabs">${['Feed','Search','Saved','Messages','You'].map(t=>`<div class="${t===on?'on':''}">${I[t.toLowerCase()]}<span>${t}</span></div>`).join('')}</div>`;
+const blk=p=>`<div class="fblk"><div class="nm"><span class="kind">${p.kind}</span><b class="${p.tight?'tight':''}">${p.name}</b></div><div class="wh">${p.where}</div><div class="fg">${p.cells.map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('<i></i>')}</div></div>`;
+
+/* photo: file, where on the photo the card looks, the place label, the line over it, who is credited */
+const P={
+ film:{kind:'Community',name:'Windward',where:'Alpharetta, GA',cells:[['$900K','median price'],['1996','year built'],['$80/mo','HOA fee'],['Top-rated','schools']]},
+ hc:{kind:'Community',name:'Hamilton Commons',where:'Roswell, GA',make:true,deck:['home','Homes'],
+  cells:[['$875K','median price'],['1993','year built'],['$75/mo','HOA fee'],['Top-rated','schools']],
+  photos:[[V1+'hc-sign','50%','Entrance','Sold for $760K to $1.1M','Listing photo: Compass'],
+   [V1+'hc-pool','84%','Pool and courts','Pool, tennis, clubhouse and pickleball','Listing photo: Dorsey Alston Realtors'],
+   [V1+'hc-lake','26%','Lake','4 to 6 bedrooms, about 4,900 sq ft','Listing photo: Compass'],
+   [V1+'hc-homes','50%','From the air','Built 1987 to 1997. One home for sale now','Listing photo: Compass']]},
+ ptc:{kind:'City',name:'Peachtree City',where:'Fayette County, GA',deck:['homes','Communities'],
+  cells:[['$550K','median price'],['45 min','to Atlanta'],['40K','people']],
+  photos:[[V2+'ptc-1','38%','Cart path by the lake','Nearly 100 miles of paths for walking, bikes and golf carts','Listing photo: Atlanta Intown Real Estate Services'],
+   [V2+'ptc-2','58%','Lake','Planned in 1959 as villages around lakes','Listing photo: Keller Williams Realty Intown ATL'],
+   [V2+'ptc-3','52%','Path bridge','29 tunnels and 36 bridges carry the paths','Listing photo: Atlanta Intown Real Estate Services'],
+   [V2+'ptc-4','62%','Golf course','No traditional downtown: shops sit in village centers','Listing photo: Keller Williams Realty Intown ATL']]},
+ dfw:{kind:'Metro area',name:'Dallas–Fort Worth',tight:true,where:'Texas',
+  cells:[['$412K','median price'],['29 min','avg commute'],['106','days at 90°F'],['79','wet days a year']],
+  photos:[[V2+'dfw-1','50%','Margaret Hunt Hill Bridge','8.5M people, the 4th largest metro area in the U.S.','Google Photo: B R E N L Y'],
+   [V2+'dfw-2','50%','Klyde Warren Park','Median price runs from $297K in Hunt County to $540K in Parker','Google Photo: Adam Ovadia'],
+   [V2+'dfw-3','46%','White Rock Lake','Commutes average 27 min in Dallas County, 39 in Kaufman','Google Photo: Laura Hanel'],
+   [V2+'dfw-4','50%','Sundance Square','11 counties around Dallas and Fort Worth','Google Photo: Rafael PC']]},
+};
+const askBtns=make=>`<div class="bt"><span class="p1" data-ask>Ask us to make one</span>${make?'<span class="p2">Make it yourself</span>':''}</div>${make?'<div class="why">Agents: your photos or videos, your name on the tour</div>':''}`;
+
+function basic(el){
+ const p=P[el.dataset.p],ask=el.dataset.btn;
+ const imgs=p.photos.map(([f,pos,lab,cap,cr],i)=>`<img class="sl ${i?'':'on'}" src="${f}.jpg" alt="" style="object-position:${pos} 50%;transform-origin:${pos} 50%" data-lab="${lab}" data-cap="${cap}" data-cr="${cr}">`).join('');
+ const f=p.photos[0];
+ const acts=`<div class="acts">${p.deck?`<div class="act"><i>${I[p.deck[0]]}</i>${p.deck[1]}</div>`:''}<div class="act"><i>${I.info}</i>Explore</div></div>`;
+ const head=`No video tour of ${p.name} yet`;
+ const card=`<div class="fcard ${ask==='under'?'under':'in'}">${imgs}<div class="shade"></div>
+ <div class="ftop"><div class="fdisc">${I.back}</div><div class="lab"><div class="fpill">${I.pin}<span class="where">${f[2]}</span></div></div><div class="fdisc">${I.heart}</div><div class="fdisc">${I.share}</div></div>
+ ${acts}<div class="fsub">${f[3]}</div><div class="fline"><b></b></div><div class="fcr">${f[4]}</div>
+ ${ask==='in'?`<div class="foot"><h6>${head}</h6>${askBtns(p.make)}</div>`:''}</div>
+ ${ask==='under'?`<div class="want"><h6>${head}</h6>${askBtns(p.make)}</div>`:''}`;
+ el.innerHTML=sb()+`<div class="deck">${blk(p)}${card}</div>`+tabs('Search');
+}
+function film(el){
+ const p=P.film;
+ el.innerHTML=sb()+`<div class="deck">${blk(p)}<div class="fcard" style="cursor:default"><img class="sl on" style="animation:none" src="/demos/swipe-up-explore-v1/windward-poster.jpg" alt=""><div class="shade"></div>
+ <div class="ftop"><div class="fdisc">${I.back}</div><div class="lab"><div class="fpill">${I.pin}<span>Windward Clubhouse</span></div></div><div class="fdisc">${I.mute}</div><div class="fdisc">${I.heart}</div><div class="fdisc">${I.share}</div></div>
+ <div class="acts"><div class="act"><i>${I.home}</i>Homes</div><div class="act"><i>${I.info}</i>Explore</div></div>
+ <div class="fsub">At Windward everything turns</div><div class="fline"><b style="width:38%"></b></div></div></div>`+tabs('Search');
+}
+const MAP=found=>`<svg viewBox="0 0 393 208" preserveAspectRatio="xMidYMid slice" style="stroke:none;width:100%;height:100%"><defs><clipPath id="mk${found?1:0}"><circle cx="196" cy="98" r="13"/></clipPath></defs><rect width="393" height="208" fill="#EFEDE6"/><path d="M0 138c60-20 96 10 160-10s126-56 233-38v118H0z" fill="#E3EBDD"/><path d="M300 0c-12 44 26 56 16 100s-40 56-28 108" fill="none" stroke="#C9DDE8" stroke-width="13"/><g fill="none" stroke="#fff" stroke-width="6"><path d="M0 82c84 10 150-28 393 10M96 0c10 82-20 118 0 208M214 0c-20 72 20 128 10 208M0 172c126-18 232 18 393-10"/></g><path d="M0 34c126 28 212 20 393 122" fill="none" stroke="#F3D9A4" stroke-width="8"/>
+ ${found?'':[[128,74,'Edenwilde'],[262,128,'Wexford'],[84,158,'Crabapple Walk']].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="7" fill="#0E4534" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+19}" text-anchor="middle" font-size="10" font-weight="600" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text>`).join('')}
+ ${found?`<image href="${V1}hc-pool.jpg" x="170" y="80" width="56" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#mk1)"/><circle cx="196" cy="98" r="13" fill="none" stroke="#0E4534" stroke-width="2.500"/>`:`<circle cx="196" cy="98" r="11" fill="#fff" stroke="#0E4534" stroke-width="2" stroke-dasharray="4 3"/>`}
+ <text x="196" y="${found?127:124}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${found?'#111':'#0E4534'}" stroke="#fff" stroke-width="3" paint-order="stroke">Hamilton Commons</text></svg>`;
+function search(el,after){
+ const pile=after
+  ?`<h6>1 for "hamilton commons"</h6><div class="pr big"><img src="${V1}hc-pool.jpg" alt=""><div><b>Hamilton Commons</b><small>Community · Roswell, GA</small><em>$875K · built 1993 · $75/mo HOA</em></div></div>`
+  :`<h6>No video tour of Hamilton Commons yet</h6><div class="pc"><div class="hd"><b>Hamilton Commons</b><small>Roswell, GA · No video tour yet</small></div>${askBtns(true)}</div>
+   <div class="nt">Communities near Hamilton Commons</div><div class="nu">Within 1 mile</div>
+   <div class="pr"><img src="${V1}n1.jpg" alt=""><div><b>Edenwilde</b><small>Roswell, GA · 0.5 mi</small></div></div>
+   <div class="pr"><img src="${V1}n2.jpg" alt=""><div><b>Wexford</b><small>Roswell, GA · 0.5 mi</small></div></div>`;
+ el.innerHTML=sb()+`<div class="sbox">${I.search}<span>hamilton commons</span><i>✕</i></div><div class="smap">${MAP(after)}</div><div class="pile">${pile}</div>`+tabs('Search');
+}
+/* Roswell's home value, year by year (Zillow), as a smooth line */
+const SERIES=[361558,384076,400333,406157,421446,493711,583567,606057,640661,642746,650072];
+function curve(){
+ const W=311,H=64,lo=340000,hi=670000,pts=SERIES.map((v,i)=>[i*W/(SERIES.length-1),H-(v-lo)/(hi-lo)*H]);
+ let d=`M${pts[0][0]} ${pts[0][1]}`;
+ for(let i=0;i<pts.length-1;i++){const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[i+1],e=pts[Math.min(pts.length-1,i+2)];
+  d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}
+ return `<svg viewBox="0 -4 ${W} ${H+8}" style="width:100%;height:72px;margin-top:10px;stroke:none"><path d="${d} L${W} ${H} L0 ${H}Z" fill="#E7F0EB"/><path d="${d}" fill="none" stroke="#0E4534" stroke-width="2.2"/></svg><div class="ends"><span>2016</span><span>Roswell home value, $650K now</span><span>2026</span></div>`;
+}
+function page(el){
+ const at=v=>((v-760000)/(1100000-760000)*100).toFixed(1);
+ el.innerHTML=sb(true)+`<div class="pg">
+ <div class="hero"><img src="${V1}hc-pool.jpg" alt=""><div class="ftop"><div class="fdisc">${I.back}</div><div class="lab"></div><div class="fdisc">${I.heart}</div><div class="fdisc">${I.share}</div></div><div class="cnt">Pool and courts · 2 of 4</div><div class="sw">Photos</div></div>
+ <div class="pb">
+ <div class="band"><b>Hamilton Commons</b><span>Community · Roswell, GA</span></div>
+ <div class="wantp"><h6>No video tour of Hamilton Commons yet</h6>${askBtns(true)}</div>
+ <div class="sec"><header><i>${I.tag}</i>Price</header><div class="amt">$760K – $1.1M<small>sold</small></div>
+  <div class="rng"><u style="left:${at(829900)}%"></u><i style="left:${at(875000)}%"></i></div><div class="ends"><span>$760K</span><span>median $875K</span><span>$1.1M</span></div>
+  <div class="ln">One home for sale now, asking $829,900.</div>${curve()}</div>
+ <div class="sec"><header><i>${I.home}</i>Homes</header><div class="amt">4–6 bedrooms<small>about 4,900 sq ft</small></div>
+  <div class="chips"><span>Built 1987–1997</span><span>3,900–5,400 sq ft</span><span>Basement</span></div></div>
+ <div class="sec"><header><i>${I.pool}</i>Community<span>HOA $75 a month</span></header>
+  <div class="chips"><span>Pool</span><span>Tennis</span><span>Clubhouse</span><span>Pickleball</span></div></div>
+ <div class="sec"><header><i>${I.cap}</i>Schools</header>
+  <div class="sr"><div>Sweet Apple<small>Elementary</small></div><em>#19 of 1,220 in GA</em></div>
+  <div class="sr"><div>Elkins Pointe<small>Middle</small></div></div>
+  <div class="sr"><div>Roswell<small>High</small></div><em>#75 of 443 in GA</em></div></div>
+ <div class="sec"><header><i>${I.homes}</i>For sale now</header>
+  <div class="hm"><img src="${V2}home-1.jpg" alt=""><div><b>$829,900</b><small>1 home</small></div><div class="go">›</div></div></div>
+ </div></div>`;
+}
+$$('.phone').forEach(el=>{const k=el.dataset.p;k==='film'?film(el):k==='s0'?search(el,false):k==='s1'?search(el,true):k==='page'?page(el):basic(el)});
+
+/* the photographs play like a film: each stays 4.4 s, the line fills over the whole run, a tap brings the next */
+const EACH=4400,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function show(c,i){
+ const s=$$('.sl',c);i=(i+s.length)%s.length;c._at=i;c._t0=performance.now();
+ s.forEach((x,j)=>x.classList.toggle('on',j===i));
+ $('.where',c).textContent=s[i].dataset.lab;$('.fsub',c).textContent=s[i].dataset.cap;$('.fcr',c).textContent=s[i].dataset.cr;
+}
+const cards=$$('.fcard').filter(c=>$$('.sl',c).length>1);
+cards.forEach((c,k)=>{c._at=0;c._t0=performance.now()+k*350;
+ c.addEventListener('click',e=>{if(e.target.closest('.bt,.fdisc,.act'))return;show(c,c._at+1)})});
+function tick(now){
+ for(const c of cards){const n=$$('.sl',c).length;let t=(now-c._t0)/EACH;
+  if(t>=1&&!calm){show(c,c._at+1);t=0}
+  $('.fline b',c).style.width=(Math.min(1,(c._at+Math.max(0,Math.min(1,t)))/n)*100).toFixed(2)+'%'}
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+document.addEventListener('click',e=>{
+ const a=e.target.closest('span[data-ask]');
+ if(a){const on=a.classList.toggle('done');a.textContent=on?'Asked ✓':'Ask us to make one'}
+});
+/* every phone is 393 points wide, drawn as large as the page allows */
+const fit=()=>document.documentElement.style.setProperty('--k',Math.min(.8,(document.body.clientWidth-32)/393).toFixed(4));
+fit();addEventListener('resize',fit);
+</script>
+</body></html>

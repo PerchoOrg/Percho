@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:06 UTC — phase1534: the basic card drawn again on the owner's six points, full-bleed and playing like a film (`/demos/basic-cards-v2`); nothing in the app is changed
+
+**Objective**: the owner's answer to `/demos/basic-cards-v1` (phase1527): 「卡要占满 和视频完全一样的感觉 / 也可以进入explore页面 / 也可以看city community home等button / feed卡下面显示两个按钮 如果想要video tour / 搜索里应该变成搜得到的逻辑 / 照片fmls里挑可以放在片头的 或者找点好看的你想想 不要wiki上质量不行 / 你demo」. Draw that.
+
+**Actions**: `apps/web/public/demos/basic-cards-v2/` (one page, 13 photographs; it also shows five of v1's by their full paths). Nothing in `apps/mobile`, no migration, no database write.
+- **The card**: the photographs fill the card and play as a film does: each is held 4.4 s with a slow push in, the film's progress line runs under them, the place label names the photograph, one line of fact sits over each in the subtitle face. Back, heart and share at the top; no mute. The same round buttons as a filmed card: "Homes" on a community, "Communities" on a city, "Cities" on a metro area once it has cities (Dallas–Fort Worth has none, so its card has Explore alone, and the page says so).
+- **The two buttons**, two readings drawn for him to choose: A under the card on the page (the card 541 → 456 pt), B inside the card over the foot of the photograph. A city and a metro area have "Ask us to make one" only, as now.
+- **The Explore page** of Hamilton Commons, scrollable: photograph at the top, the two buttons under the name, then Price, Homes, Community, Schools and For sale now, all from rows that exist (`community_home_facts`, the profile, the listings' schools, Roswell's home value series). The page says what waits for research (Facts).
+- **Search**: now beside after. After, a place with a basic card is an ordinary result (`1 for "hamilton commons"`, a result row, a solid mark on the map) and the two buttons are on its card, not in Search.
+- **Photographs**: Hamilton Commons's own listing photographs as in v1; Peachtree City's from 133 FMLS listings (golf cart on the lake bridge, the lake, a path bridge, a golf green) in place of v1's Wikimedia ones; Dallas–Fort Worth's from Google place photographs, the film pipeline's own source, credited as a film credits them (4 text searches and 24 photo downloads, about $0.3). The page shows what is used beside what is not (a room, a floor plan, a photograph with words burned in, a mural).
+
+**Decisions**:
+- The photographs on the page were chosen by eye. A batch would choose with the photo-reading step the films use, since a listing's "Community" label can be of another place (Palisades at Sawnee Village, phase641); the page proposes 20 communities first, the list of photographs shown to him, nothing written.
+- FMLS photographs are landscape and 1024 px wide; filling a portrait card crops and enlarges them. The page shows them as they are and says a real card would enlarge them as a film does.
+- Unsplash turned scripts away with a browser check and I did not work round it; it would also be a new service. Not proposed.
+- Whether a basic card is dealt in the feed by itself is asked, drawn as "no" (reached from Search, a link and the Homes / Communities / Cities buttons).
+
+**Issues**: a click anywhere on a card emptied the phone (the "Asked" handler matched the phone's own `data-ask` attribute); found when the page was driven by script, renamed to `data-btn`. One chip on the Explore page ("Lots about 0.4 acre") had no row behind it and was taken out.
+
+**Resolution**: checked in headless Chrome at 1100 and 500 px: 9 phones, no script error, no missing image, no clipped text; second photographs, the "Asked ✓" state and the scrolled Explore page looked at.
+
+**Next steps**: his three answers (buttons A or B; Google photographs for places outside FMLS; whether basic cards enter the feed), then the trial of 20 communities' photographs.
+
 ## 2026-12-30 15:05 UTC — phase1532.1: OTA of the "Cities" button's own drawing, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「b」, to a question that named the drawing and this update.
