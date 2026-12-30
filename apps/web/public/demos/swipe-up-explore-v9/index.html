@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>上滑出 Explore 页：中间重新设计</title>
+<link rel="stylesheet" href="/demos/swipe-up-explore-v1/app.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v2/guide.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v3/sheet.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v4/card.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v6/handle.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v7/full.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v8/glance.css">
+<link rel="stylesheet" href="/demos/swipe-up-explore-v9/page.css">
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+body.held{position:fixed;inset:0;overflow:hidden}
+main{max-width:860px;margin:0 auto;padding:26px 16px 70px}
+h1{font-size:27px;line-height:1.3;margin:0 0 12px;color:var(--green)}
+h2{font-size:20px;line-height:1.35;margin:38px 0 8px}
+main p{margin:0 0 10px;color:var(--soft)}main p b,li b,td b{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;max-width:640px}
+.way h3{font-size:16px;line-height:1.35;margin:0 0 8px}.way h3 i{font-style:normal;color:#fff;background:var(--green);border-radius:6px;padding:1px 8px;margin-right:6px}
+.shot{position:relative;width:100%;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D5DAD7,0 8px 26px rgba(0,0,0,.12)}
+.shot>div{position:absolute;left:0;top:0;width:390px;height:780px;transform-origin:0 0;pointer-events:none}
+.say{font-size:13px;line-height:1.45;min-height:38px;margin:8px 2px 8px;color:var(--soft)}
+button{font:inherit}
+.try{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;font-weight:600;font-size:16px;padding:11px 0;cursor:pointer}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.55;color:var(--soft)}
+th{color:var(--ink);font-weight:600;white-space:nowrap}tr:last-child>*{border-bottom:0}
+.ask{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px 6px;margin-top:10px}
+.ask p{color:var(--ink)}
+
+/* the demo at the whole screen */
+.full{position:fixed;inset:0;height:100dvh;z-index:50;background:#fff;display:none;flex-direction:column}
+.full.on{display:flex}
+.bar{flex:none;background:#111;color:#fff;padding:7px 10px 6px;padding-top:max(7px,env(safe-area-inset-top))}
+.bar>div{display:flex;gap:8px;align-items:center;max-width:520px;margin:0 auto}
+.bar button{border:0;border-radius:9px;background:#2B2B2B;color:#C9C9C9;font-size:14px;font-weight:600;height:32px;flex:1;cursor:pointer}
+.bar button.on{background:#fff;color:#111}.bar .x{flex:0 0 58px;background:none;color:#fff}
+.bar p{margin:5px auto 0;text-align:center;font-size:14px;line-height:20px;color:#fff;min-height:20px}
+.stage{flex:1;min-height:0;width:100%}
+@media(min-width:700px){.full{background:#E4E7E5}.stage{width:390px;max-height:812px;margin:18px auto;border-radius:30px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.2)}}
+.beside{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px;margin-top:14px}.beside p{font-size:15px;line-height:1.65}
+.bar button{font-size:13px}
+.near{margin-top:24px}.near h3{font-size:17px;line-height:1.35;margin:0 0 8px}.near h3 i{font-style:normal;color:#fff;background:var(--green);border-radius:6px;padding:1px 8px;margin-right:6px}
+.crop{height:252px;max-width:430px;border-radius:0 0 26px 26px}
+.near p{margin:10px 0;max-width:430px}.near .try{max-width:430px}
+.bar button{font-size:14px}.bar .x{flex:0 0 44px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px}
+.nums div{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:12px 12px 11px;font-size:13.5px;line-height:1.45;color:var(--soft)}
+.nums b{display:block;font-size:24px;line-height:1.2;color:var(--green);margin-bottom:3px}
+.today{display:block;width:100%;border-radius:14px;box-shadow:0 0 0 1px var(--line);margin-top:10px}
+.cap{font-size:13.5px;color:var(--soft);margin:8px 2px 0}
+table.w th{white-space:normal;width:34%}
+td i{font-style:normal;display:inline-block;border-radius:6px;padding:0 7px;font-size:12.5px;font-weight:600;margin-right:4px;white-space:nowrap}
+td i.k{background:#E7F0EB;color:#0E4534}td i.m{background:#EEF0F2;color:#4F5B55}td i.x{background:#F8E6CF;color:#9A5B12}
+table.w3 th{white-space:normal;width:24%}table.w3 td{width:38%}
+table.w3 tr:first-child td{font-weight:600;color:var(--ink);background:#F6F8F6}
+.was{color:#9A5B12}.now{color:#0E4534;font-weight:600}
+main a{color:var(--green)}
+</style>
+</head>
+<body>
+<main>
+	<h1>上滑出 Explore 页：中间重新设计</h1>
+	<p>照您说的改了：Facts 还是左右分开、各放前两条，点「All」看全部；You may also like、Tools、Reviews 保留；Sources 和 Something wrong 并排在最后一行。</p>
+	<p>中间那几块重新设计了，画了两种。先看，再看下面的理由。</p>
+
+	<div class="two">
+		<div class="way">
+			<h3><i>1</i>五块，内容直接摆出来</h3>
+			<div class="shot"><div id="p1"></div></div>
+			<div class="say" id="s1"></div>
+			<button class="try" data-way="1">全屏试 1（推荐）</button>
+		</div>
+		<div class="way">
+			<h3><i>2</i>还是格子，只改名字和说法</h3>
+			<div class="shot"><div id="p2"></div></div>
+			<div class="say" id="s2"></div>
+			<button class="try" data-way="2">全屏试 2</button>
+		</div>
+	</div>
+
+	<h2>Redfin 和 Zillow 是怎么写的</h2>
+	<table class="w">
+		<tr><th>用东西的名字做标题</th><td>他们的标题是「Schools」「Flood risk」「Monthly payment」这种，说的是<b>东西本身</b>。我们现在是 Safety、Convenience、Potential，说的是一种评价，要人自己猜里面是什么。</td></tr>
+		<tr><th>等级不单独出现</th><td>Redfin 写「Flood Factor：Minimal」，前面有是什么的风险，后面有 1 到 10 的刻度。<b>「Low」单独放在「Safety」下面，就会被读成不安全</b>，这正是您说的歧义。</td></tr>
+		<tr><th>学校一所一行</th><td>两家都把附近的学校逐个列出：名字、评分、距离。Redfin 一次最多列五所。不是只给一个总分。</td></tr>
+		<tr><th>钱是一个月多少</th><td>一个月的数，下面画出由哪几样组成：税、保险、HOA。</td></tr>
+		<tr><th>直接摆出来</th><td>每一块的内容都在页面上，不用点进去。更多的才收在「See more」后面。</td></tr>
+	</table>
+	<p class="cap">前三条我今天查到了出处：<a href="https://www.redfin.com/guides/climate-change-housing-impact/flood-risk">Redfin 洪水风险</a>、<a href="https://support.redfin.com/hc/en-us/articles/360001432452-School-Data">Redfin 学校数据</a>、<a href="https://www.zillow.com/news/school-information-home-search/">Zillow 学校信息</a>。后两条是凭我对这两个网站的了解，今天没能打开它们的页面逐项核对。</p>
+	<p style="margin-top:10px">还有一件事值得知道：Zillow 去年 12 月把气候风险评分从房源页上撤了，因为经纪人投诉它吓跑买家（<a href="https://techcrunch.com/2025/12/01/zillow-drops-climate-risk-scores-after-agents-complained-of-lost-sales">TechCrunch</a>）。所以这一块我们只写<b>事实和出处</b>（FEMA 的洪水区、医院多远），不自己打分。</p>
+
+	<h2>每一块从哪来，为什么这样改</h2>
+	<table class="w3">
+		<tr><td style="width:24%">新的一块</td><td>今天的格子</td><td>为什么</td></tr>
+		<tr><th>What it costs</th><td>Potential、Cost、Dues 三格</td><td>三格说的都是钱。合成一块：卖多少（区间和中位），一个月要多少（画出税、水电、HOA）。</td></tr>
+		<tr><th>The homes</th><td>Homes here</td><td>原来只有建成年份。加上房型、面积、几房、地多大、有什么设施，都是短词。</td></tr>
+		<tr><th>Schools</th><td>Schools：Top 1%</td><td>原来只有最好那所的排名。现在三所都列出，买家先看的是「哪所」。</td></tr>
+		<tr><th>Getting around</th><td>Convenience：3 min to GA-400</td><td>到高速 3 分钟说明不了通勤。列出到四个地方各多久，平时和高峰。</td></tr>
+		<tr><th>Flood &amp; emergency</th><td>Safety：4.2 mi</td><td>见下面。</td></tr>
+	</table>
+	<p class="cap">「Coming up」的活动容易过期，这次先不放。</p>
+
+	<h2>Safety 的歧义怎么改</h2>
+	<table class="w">
+		<tr><th>规则</th><td>不再用「Safety」做标题。<b>等级前面一定写清是什么的风险</b>，低风险用绿色和 ✓。</td></tr>
+		<tr><th>社区</th><td><span class="was">Safety · 4.2 mi · to the hospital · flood zone X</span><br><span class="now">Flood risk · Minimal · FEMA zone X</span>，医院和消防站各一行。</td></tr>
+		<tr><th>城市</th><td><span class="was">Safety · Low · natural hazards, overall</span><br><span class="now">Natural hazards · Low risk</span>，下面逐项：Flood、Tornado、Hail……</td></tr>
+	</table>
+
+	<h2>两种的差别</h2>
+	<table class="w">
+		<tr><th>1</th><td>内容都在页面上，不用点。<b>代价是长：中间约 1050 高，今天约 550，多出大半屏；字从约 55 个词到约 145 个。</b>它会改到您 12 月 20 日定的「格子小、一格一个数字」。我推荐它的理由：130 次进页，点开「All」的只有 3 次，收在格子后面的东西基本没人看到。</td></tr>
+		<tr><th>2</th><td>比现在还短一点（约 400 高，60 个词），8 格并成 6 格，只改标题和说法。改动最小，但学校、通勤的细节还是要点进去。</td></tr>
+	</table>
+
+	<h2>要您定的</h2>
+	<div class="ask">
+		<p><b>1.</b> 中间用 1 还是 2？</p>
+		<p><b>2.</b> 城市页和都会区页，按同样的规则改（标题用东西的名字、等级带上「risk」），可以吗？</p>
+	</div>
+	<p style="margin-top:14px;font-size:14px">demo 里是三个真实的社区，数字是今天 app 里的。格子、按钮、链接点了没反应；「All」可以点。</p>
+</main>
+
+<div class="full" id="full">
+	<div class="bar"><div>
+		<button data-way="1">1 五块，直接摆出来</button><button data-way="2">2 还是格子</button><button class="x" id="x">关掉</button>
+	</div><p id="hint"></p></div>
+	<div class="stage" id="stage"></div>
+</div>
+
+<script src="/demos/swipe-up-explore-v1/places.js"></script>
+<script src="/demos/swipe-up-explore-v1/app.js"></script>
+<script src="/demos/swipe-up-explore-v3/sheet.js"></script>
+<script src="/demos/swipe-up-explore-v4/card.js"></script>
+<script src="/demos/swipe-up-explore-v6/handle.js"></script>
+<script src="/demos/swipe-up-explore-v7/full.js"></script>
+<script src="/demos/swipe-up-explore-v8/glance-data.js"></script>
+<script src="/demos/swipe-up-explore-v8/glance.js"></script>
+<script src="/demos/swipe-up-explore-v9/page-data.js"></script>
+<script src="/demos/swipe-up-explore-v9/page.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let live = null;
+
+const make = (box, way, opts) =>
+	new PageDemo(box, { way: "a", edge: true, handle: "wide", button: true, mid: way === "2" ? "tiles" : "rows", ...opts });
+
+// The two small ones play by themselves while they can be seen.
+const previews = ["1", "2"].map((way) => {
+	const node = $(`p${way}`);
+	const shot = node.parentElement;
+	const fit = () => {
+		const k = shot.clientWidth / 390;
+		node.style.transform = `scale(${k})`;
+		shot.style.height = `${780 * k}px`;
+	};
+	fit();
+	addEventListener("resize", fit);
+	let seen = true;
+	new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(shot);
+	const demo = make(node, way, {
+		auto: true,
+		asleep: () => !seen || live !== null || document.hidden,
+		onStep: (s) => { if (s.startsWith("say:")) $(`s${way}`).textContent = s.slice(4); },
+	});
+	demo.loop();
+	return demo;
+});
+
+const PULL = [
+	["open", "① 往上滑，把资料拉上来"],
+	["side", "② 左右划一划"],
+	["close", "③ 往下拉，收回去"],
+];
+const TRY = [
+	["open", "① 往上滑，或者点横杠、点 Explore"],
+	["fact", "② 点 Facts 的「All」，再往上翻着看"],
+	["close", "③ 翻回顶上往下拉，收回去"],
+];
+const HINTS = { 1: TRY, 2: TRY };
+let trying = "1";
+let done = new Set();
+const hint = () => {
+	const next = HINTS[trying].find(([k]) => !done.has(k));
+	$("hint").textContent = next ? next[1] : "都试过了，可以换另一种比比";
+};
+function show(way) {
+	live?.destroy();
+	document.body.classList.add("held");
+	$("full").classList.add("on");
+	for (const b of document.querySelectorAll(".bar [data-way]")) b.classList.toggle("on", b.dataset.way === way);
+	trying = way;
+	done = new Set();
+	hint();
+	live = make($("stage"), way, { onStep: (s) => { done.add(s); hint(); } });
+}
+let at = 0;
+for (const b of document.querySelectorAll("[data-way]")) b.addEventListener("click", () => {
+	if (!live) at = scrollY;
+	show(b.dataset.way);
+});
+$("x").addEventListener("click", () => {
+	live?.destroy();
+	live = null;
+	$("full").classList.remove("on");
+	document.body.classList.remove("held");
+	scrollTo(0, at);
+});
+// …/swipe-up-explore-v9#1 opens the first at the whole screen.
+if (/^#[12]$/.test(location.hash)) show(location.hash[1]);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && live) $("x").click(); else live?.key(e); });
+</script>
+</body>
+</html>

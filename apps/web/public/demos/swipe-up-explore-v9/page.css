@@ -1,0 +1,40 @@
+/* v9: the Explore page on a swipe up, its middle redrawn. */
+.fullsheet.pg .pbody{padding-bottom:26px}
+.pg .facts{margin:14px 18px 0}
+.pg .facts .halves p{font-size:14px;line-height:18px}
+.pg .facts.all .halves{display:block}
+.pg .facts.all .halves>div+div{border-top:1px solid #F0E6D6}
+/* blocks: a name, then what it holds, open */
+.pg .blk2{margin:0 18px;padding:16px 0 15px;border-bottom:1px solid #E6E6E6}
+.pg .blk2 h3{font-size:18px;line-height:24px;font-weight:700;margin:0 0 9px;display:flex;justify-content:space-between;align-items:baseline}
+.pg .blk2 h3 small{font-size:13px;font-weight:400;color:#5E5E5E}
+.pg .note{font-size:12.5px;line-height:17px;color:#737373;margin-top:8px}
+.pg .amt{font-size:24px;line-height:28px;font-weight:800;letter-spacing:-.2px}
+.pg .amt small{font-size:13.5px;font-weight:400;color:#5E5E5E;letter-spacing:0;margin-left:6px}
+.pg .span{position:relative;height:6px;border-radius:3px;background:#E3E8E5;margin:9px 0 5px}
+.pg .span i{position:absolute;top:-4px;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:#0E4534;border:2px solid #fff}
+.pg .ends{display:flex;justify-content:space-between;font-size:13px;color:#5E5E5E}
+.pg .parts{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:9px 0 7px;gap:2px}
+.pg .parts i{display:block;height:100%}
+.pg .key{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;color:#5E5E5E}
+.pg .key i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:5px}
+.pg .key b{color:#111;font-weight:600}
+.pg .two2{display:flex;gap:18px}.pg .two2>div{flex:1;min-width:0}
+.pg .chips{display:flex;flex-wrap:wrap;gap:6px}
+.pg .chips span{font-size:13.5px;line-height:18px;padding:5px 10px;border-radius:14px;background:#F2F2F2;color:#111;white-space:nowrap}
+.pg .chips.has span{background:#fff;box-shadow:inset 0 0 0 1px #D4D4D4;color:#4F5B55}
+.pg .r{display:flex;align-items:center;gap:10px;min-height:38px;font-size:15px;line-height:20px}
+.pg .r .nm{flex:1;min-width:0}.pg .r .nm small{display:block;font-size:12.5px;line-height:16px;color:#737373}
+.pg .r .fg{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg .r .fg small{font-weight:400;color:#737373;font-size:12.5px;margin-left:4px}
+.pg .ring{flex:none;width:52px;height:26px;border-radius:13px;background:#E7F0EB;color:#0E4534;font-size:13px;font-weight:700;line-height:26px;text-align:center}
+.pg .bar{flex:none;width:96px;height:6px;border-radius:3px;background:#EDEDED;position:relative;overflow:hidden}
+.pg .bar i{position:absolute;left:0;top:0;bottom:0;background:#B9CEC5}.pg .bar i+i{background:#0E4534}
+.pg .ok{flex:none;width:20px;height:20px;border-radius:10px;background:#E7F0EB;color:#1B7A4D;font-size:13px;font-weight:700;line-height:20px;text-align:center}
+.pg .lvl{color:#1B7A4D}
+.pg .grid{margin:14px 18px 0}
+.pg .also,.pg .tools,.pg .rev{margin-left:18px;margin-right:18px}
+.pg .rev h3{font-size:18px;font-weight:700;margin:20px 0 9px}
+.pg .rev .field{min-height:70px;border-radius:16px;background:#F2F2F2;padding:12px 14px;font-size:15px;color:#737373}
+.pg .rev .up{height:46px;border-radius:16px;border:1px solid #E2E2E2;margin-top:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.pg .foot2{display:flex;justify-content:space-between;margin:18px 18px 0;font-size:13px;color:#5E5E5E}
