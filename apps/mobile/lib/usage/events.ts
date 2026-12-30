@@ -132,12 +132,15 @@ export interface AuthEvent extends UsageBase {
 }
 
 /**
- * The first open's question (`/welcome`, phase876): buyer or agent
- * (phase1038). Sent before any sign-in, so it counts everyone asked.
+ * "I'm a real estate agent" tapped, and on which of its rows (phase1514):
+ * the first question card, the You tab or the foot of sign-in. Sent before
+ * any sign-in. From phase1038 to phase1512 it was the answer to the first
+ * open's question, `buyer` or `agent`, with no `from`.
  */
 export interface RolePickEvent extends UsageBase {
 	type: "role_pick";
 	role: "buyer" | "agent";
+	from?: "question" | "you" | "sign-in";
 }
 
 /** A place opened from the Search tab's finder: what had been asked, and where in the result it was. */

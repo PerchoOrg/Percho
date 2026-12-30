@@ -81,7 +81,6 @@ import {
 } from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
-import { FeedTutorial } from "../../components/feed/FeedTutorial";
 import { FollowingBlock } from "../../components/feed/FollowingBlock";
 import { OfflineBar } from "../../components/feed/OfflineBar";
 import { PlaceBlock } from "../../components/feed/PlaceBlock";
@@ -89,6 +88,10 @@ import {
 	type PickTopic,
 	PicksSheet,
 } from "../../components/feed/QuestionSheets";
+import {
+	SWIPE_HINT_AFTER_MS,
+	SwipeHint,
+} from "../../components/feed/SwipeHint";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useBuried } from "../../hooks/use-buried";
 import { useCfScores } from "../../hooks/use-cf-scores";
@@ -121,7 +124,11 @@ import {
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
 import { isMetroArea } from "../../lib/feed/metro-area";
-import { isAskedOf, withoutBuyerQuestions } from "../../lib/feed/opening";
+import {
+	AGENT_QUESTION_ID,
+	isAskedOf,
+	withoutBuyerQuestions,
+} from "../../lib/feed/opening";
 import {
 	blockNamesCard,
 	deckNamed,
@@ -174,6 +181,7 @@ import {
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
+	QUESTION_LINK_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
 	QUESTION_UNDO_TAP_TARGET,
 	SHARE_TAP_TARGET,
@@ -211,7 +219,7 @@ import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
-import { useRoleAsk } from "../../state/role-ask";
+import { startAgent, useRoleAsk } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
@@ -362,6 +370,9 @@ const QUESTION_ADVANCE_MS = 650;
 /** How long an answer shows as tapped before it is recorded (phase752's reason). */
 const QUESTION_MARK_MS = 180;
 
+/** Where the swipe's line stands on the film, as a share of the card's height. */
+const SWIPE_HINT_AT = 0.57;
+
 /** The answer given to a question card, by index (a door question: 0 left, 1 right). */
 function answerIndex(
 	card: TradeoffCardV3,
@@ -504,7 +515,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// Saved state — the card heart toggles it; nothing else reads it yet
 	// (the Saved tab is still the task-5 placeholder).
 	const toggleSaved = useSavedStore((s) => s.toggle);
-	// The first-visit tutorial (`FeedTutorial`): owed once, then never again.
+	// What a new phone is told (`SwipeHint`): owed until the first swipe on.
 	const tutorialHydrated = useTutorialStore((s) => s.hydrated);
 	const tutorialDone = useTutorialStore((s) => s.stepsDone);
 	const finishTutorial = useTutorialStore((s) => s.finish);
@@ -1135,12 +1146,23 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const hasCard = useAgentStore((s) => s.agent !== null && s.userId === userId);
 	const saidAgent = useRoleAsk((s) => s.stage === "agent");
 	const isAgent = hasCard || saidAgent;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: becoming an agent is the trigger; the re-deal reads the stores itself
+	/**
+	 * "I'm a real estate agent" taken back (sign-in's Back, phase1514): the
+	 * tail is dealt again as a buyer's, and why comes back in it.
+	 */
+	const wasAgent = useRef(false);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: becoming an agent, or no longer being one, is the trigger; the re-deal reads the stores itself
 	useEffect(() => {
-		if (!isAgent) return;
 		const at = activeIndexRef.current;
-		setDeck((d) => withoutBuyerQuestions(d, at));
-		redealTail(useFeedSession.getState().signals);
+		if (isAgent) {
+			setDeck((d) => withoutBuyerQuestions(d, at));
+		} else if (wasAgent.current) {
+			setDeck((d) => d.filter((c, i) => i < at || c.id !== AGENT_QUESTION_ID));
+		}
+		if (isAgent || wasAgent.current) {
+			redealTail(useFeedSession.getState().signals);
+		}
+		wasAgent.current = isAgent;
 	}, [isAgent]);
 	// The homes that answer arrives with are dealt into the tail as they land.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the count of homes is the trigger; the re-deal reads the pool itself
@@ -1235,6 +1257,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				);
 				if (!answered) recordQuestionSkip(card.id);
 			}
+			// A film swiped on from: how to is known (`SwipeHint`).
+			if (step === 1 && card.kind !== "tradeoff" && !tutorialDone) {
+				finishTutorial();
+			}
 			if (step === 1) {
 				// Unless the card was left almost at once, the first time it came
 				// up, with nothing done to it: that is a small "not this"
@@ -1254,7 +1280,15 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			}
 			setActiveIndex(activeIndex + step);
 		},
-		[activeIndex, recordView, recordSkip, recordQuestionSkip, inPlace],
+		[
+			activeIndex,
+			recordView,
+			recordSkip,
+			recordQuestionSkip,
+			inPlace,
+			tutorialDone,
+			finishTutorial,
+		],
 	);
 
 	/** Turns the page, or takes the card in front out, for a control (`SwipeStack`). */
@@ -1605,21 +1639,27 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const [stageY, setStageY] = useState<number | null>(null);
 	/**
-	 * The tutorial is up: a first visit to the feed tab, once there is a card
-	 * to show it on and the launch animation is out of the way.
+	 * The swipe's line is owed (phase1514): a phone that has not yet swiped
+	 * on from a film, with one in front and the launch animation out of the
+	 * way. It comes up once the film has played a few seconds, and the film
+	 * plays on under it — the walk-through it replaces held the film.
 	 */
-	const showTutorial =
+	const hintOwed =
 		!inPlace &&
 		launched &&
 		tutorialHydrated &&
 		!tutorialDone &&
 		stageY !== null &&
 		deck[activeIndex] !== undefined &&
-		// It points at a film's controls: the opening questions come first, and
-		// it waits for the first card that has them (phase759).
 		deck[activeIndex]?.kind !== "tradeoff";
-	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
-	const held = !focused || paused || showTutorial;
+	/** The film in front waits: something covers it, or the buyer paused it. */
+	const held = !focused || paused;
+	const [hintUp, setHintUp] = useState(false);
+	useEffect(() => {
+		if (!hintOwed || held || hintUp) return;
+		const timer = setTimeout(() => setHintUp(true), SWIPE_HINT_AFTER_MS);
+		return () => clearTimeout(timer);
+	}, [hintOwed, held, hintUp]);
 
 	/** The questions answered — a question card draws its chosen door open. */
 	const answers = signals.answers;
@@ -1949,8 +1989,15 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// (phase1191). A lit heart is always in Saved.
 				if (top && top.kind !== "tradeoff") {
 					const was = useSavedStore.getState().isSaved(top.id);
-					const now = toggleSaved(top.id, top.kind, () =>
-						recordVerdict(top, "right"),
+					const now = toggleSaved(
+						top.id,
+						top.kind,
+						() => recordVerdict(top, "right"),
+						top.kind === "community"
+							? top.name
+							: top.kind === "area"
+								? top.unit.name
+								: undefined,
 					);
 					if (now && !was) {
 						haptics.cardSettle();
@@ -1985,6 +2032,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				if (top?.kind === "tradeoff") {
 					if (top.look !== undefined) markSkipped(top.id, true);
 					pager.current?.page(1);
+				}
+				return;
+			}
+			if (target === QUESTION_LINK_TAP_TARGET) {
+				// "I'm a real estate agent" on the first question: the agent's
+				// sign-up comes over the feed (`RoleGate`).
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "tradeoff" && top.link?.to === "agent") {
+					haptics.press();
+					startAgent("question");
 				}
 				return;
 			}
@@ -2451,17 +2508,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				</View>
 				{/* The other quarter, under the card. */}
 				<View style={styles.foot} />
-				{showTutorial && stageY !== null && (
-					<FeedTutorial
-						card={{
-							x: GUTTER,
-							y: stageY,
-							width: cardWidth,
-							height: page.cardHeight,
-						}}
-						shared={!!topCard && !!shareTargetForCard(topCard)}
-						onDone={finishTutorial}
-					/>
+				{hintOwed && hintUp && stageY !== null && (
+					<SwipeHint top={stageY + page.cardHeight * SWIPE_HINT_AT} />
 				)}
 			</View>
 			{/*

@@ -7,16 +7,22 @@
  * first set, 「我们不要assume他们都是买房子的人」 (`/demos/question-card-v2`).
  * So the first answer decides what is asked at all:
  *
- *       why     buying     the budget, after the first film; places that fit
- *                          come first (`strong`), and homes for sale are dealt
+ *       why     buying     the budget, one film later; places that fit come
+ *                          first (`strong`), and homes for sale are dealt
  *               renting    nothing more — every price on file is a sale price
  *               exploring  nothing more; trade-offs once they like a place
  *               agent      nothing more
- *               not said   the budget too; the answers lean the order (`soft`)
+ *               not said   nothing more of the opening; the trade-offs they
+ *                          answer lean the order (`soft`)
  *
- * An agent — by their account (sign-in asks agent or buyer) or an old "agent"
- * answer — is not asked why: they are asked where most of their clients buy
- * (`q-agent-area`), and nothing after it (phase1081).
+ * Why is asked after the third film, not before the first (phase1514,
+ * `isQuestionPosition`). Until then someone who had not said was asked the
+ * budget too; a question card passed by is not followed by another.
+ *
+ * An agent — by their account, by "I'm a real estate agent" tapped
+ * (`state/role-ask.ts`) or by an old "agent" answer — is not asked why: they
+ * are asked where most of their clients buy (`q-agent-area`), and nothing
+ * after it (phase1081).
  *
  * phase773 asked five: also whether they live in Atlanta, near where (or
  * which part) and how far along. The owner took them out (phase786):
@@ -83,11 +89,6 @@ function whyNow(answers: Answers, agent: boolean): Why | undefined {
 	return agent ? "agent" : whyOf(answers);
 }
 
-/** A buyer, or someone who has not said: the budget is theirs to be asked. */
-function mayBuy(why: Why | undefined): boolean {
-	return why === undefined || why === "buying";
-}
-
 /** Only someone who said they are buying is narrowed. */
 export function strengthOf(answers: Answers): Strength {
 	return whyOf(answers) === "buying" ? "strong" : "soft";
@@ -145,7 +146,7 @@ export function openingPath(
 		if (q.id === AGENT_QUESTION_ID) return false;
 		if (q.id === "q-why") return true;
 		if (settled?.has(q.id)) return false;
-		return q.id === "q-budget" ? mayBuy(why) : true;
+		return q.id === "q-budget" ? why === "buying" : true;
 	});
 }
 

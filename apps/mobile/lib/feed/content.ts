@@ -948,15 +948,21 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	// below is `/demos/question-card-v2` as he answered it (「好」, a fourth
 	// answer to the first, 「不要超过4个」).
 	//
-	// No "I'm an agent" since phase821 (owner, 2026-12-08: 「第一个问题也问这个
-	// 重复了」): sign-in asks agent or buyer (`/welcome`), and the You tab has
-	// the row. An "agent" answer given before still reads (`whyOf`).
+	// No "I'm an agent" ANSWER since phase821 (owner, 2026-12-08: 「第一个问题也
+	// 问这个 重复了」, when sign-in asked agent or buyer): an "agent" answer
+	// given before still reads (`whyOf`). Since phase1514 nothing asks agent
+	// or buyer before this card, and its fourth row is the agent's way in
+	// (`link`; owner 2026-12-29, `/demos/content-first-v1`) — a row that goes
+	// somewhere, not an answer. One line and no line under it (owner,
+	// 2026-12-29: 「What brings you here 放在同一行不行吗」, and of "So we show
+	// you the right places." 「对 agent 来讲这。不适用」).
 	//
 	// Two since phase786 (owner, 2026-12-07: 「你住在亚特兰大吗 想住在哪一带附近
 	// 这些没必要， 如果没有明显的用户的benefit，多余的动作只会增加用户的流失 用户
 	// 很多的动作已经说明需求了，比如filter的筛选，search的小区和城市」, then
-	// 「可以」 to dropping how far along too). Why, before the first film
-	// (`part: "move"`); then, after it, a buyer's budget (`part: "live"`) —
+	// 「可以」 to dropping how far along too). Why, after the third film
+	// (`part: "move"`, phase1514); then, one film later, a buyer's budget
+	// (`part: "live"`) —
 	// not asked of someone who chose a Price in Search. Where they want to be
 	// is read from what they do (`search-signals.ts`, likes). Whether they live
 	// in Atlanta, near where, which part and how far along are retired: kept
@@ -979,9 +985,14 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		// The owner's look (phase979, `/demos/question-cards-v7`: 「可以」); the
 		// supports and replies are mine, not his design's.
 		look: "list",
-		title: "What brings you\nhere?",
-		hint: "So we show you the right places.",
+		title: "What brings you here?",
 		topic: "Why you’re here",
+		link: {
+			to: "agent",
+			label: "I’m a real estate agent",
+			support: "Branded community video tours for your clients",
+			glyph: "briefcase",
+		},
 		left: NO_DOOR,
 		right: NO_DOOR,
 		options: [

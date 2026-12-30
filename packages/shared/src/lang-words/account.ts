@@ -66,55 +66,12 @@ export const ACCOUNT: Readonly<Record<string, Said>> = {
   'Around {n}': ['{n} 左右', '{n} 안팎', 'Alrededor de {n}', 'Khoảng {n}'],
   'Up {x}': ['沿 {x} 往北', '{x} 방향', 'Por la {x}', 'Dọc {x}'],
 
-  // Welcome and signing in
-  'Welcome to Percho': [
-    '欢迎来到 Percho',
-    'Percho에 오신 것을 환영합니다',
-    'Te damos la bienvenida a Percho',
-    'Chào mừng đến với Percho',
-  ],
-  "I'm moving": ['我要搬家', '이사할 예정이에요', 'Me voy a mudar', 'Tôi sắp chuyển nhà'],
+  // Signing in, and an agent's way in
   "I'm a real estate agent": [
     '我是房产经纪人',
     '부동산 에이전트예요',
     'Soy agente inmobiliario',
     'Tôi là agent nhà đất',
-  ],
-  'Know a community before you ever visit': [
-    '还没去就先了解一个小区',
-    '가보기 전에 동네를 미리 알아보세요',
-    'Conoce una comunidad antes de visitarla',
-    'Hiểu một khu trước khi đến xem',
-  ],
-  'Personalized community recommendations that fit your life': [
-    '按你的生活推荐小区',
-    '내 생활에 맞춘 커뮤니티 추천',
-    'Recomendaciones que encajan con tu vida',
-    'Gợi ý khu dân cư hợp với cuộc sống của bạn',
-  ],
-  'Fewer weekends lost touring the wrong places': [
-    '周末少跑冤枉路',
-    '맞지 않는 곳을 보러 다니는 주말을 줄이세요',
-    'Menos fines de semana perdidos en lugares equivocados',
-    'Bớt mất cuối tuần đi xem nhầm chỗ',
-  ],
-  'Branded community video tours that make you the local expert': [
-    '带你名字的小区视频，让你成为本地专家',
-    '내 이름이 들어간 커뮤니티 영상으로 지역 전문가가 되세요',
-    'Videos de comunidades con tu marca que te hacen el experto local',
-    'Video khu dân cư mang tên bạn, giúp bạn thành chuyên gia địa phương',
-  ],
-  'Keep clients coming back with community picks and live listings': [
-    '用小区推荐和在售房源留住客户',
-    '추천 목록과 실시간 매물로 고객이 다시 찾게 하세요',
-    'Haz que tus clientes vuelvan con selecciones y casas en venta',
-    'Giữ khách quay lại với danh sách chọn lọc và nhà đang bán',
-  ],
-  'More leads from every tour you share': [
-    '每次分享都带来更多客户',
-    '공유할 때마다 더 많은 고객 문의',
-    'Más clientes con cada recorrido que compartes',
-    'Thêm khách từ mỗi phim bạn chia sẻ',
   ],
   Continue: ['继续', '계속', 'Continuar', 'Tiếp tục'],
   'Sign in': ['登录', '로그인', 'Iniciar sesión', 'Đăng nhập'],
@@ -185,11 +142,26 @@ export const ACCOUNT: Readonly<Record<string, Said>> = {
     'Iniciar sesión con Google',
     'Đăng nhập bằng Google',
   ],
-  'Sign up with Google': [
-    '用 Google 注册',
-    'Google로 가입',
-    'Registrarse con Google',
-    'Đăng ký bằng Google',
+  'Continue with Google': [
+    '用 Google 继续',
+    'Google로 계속하기',
+    'Continuar con Google',
+    'Tiếp tục với Google',
+  ],
+  // Sign-in opened by a heart (phase1514): what it is keeping.
+  'Save {s}': ['收藏 {s}', '{s} 저장', 'Guardar {s}', 'Lưu {s}'],
+  'Create an account to keep it on any device.': [
+    '创建账号，换手机也能看到。',
+    '계정을 만들면 어느 기기에서나 볼 수 있어요.',
+    'Crea una cuenta para tenerlo en cualquier dispositivo.',
+    'Tạo tài khoản để xem trên mọi thiết bị.',
+  ],
+  // An agent's way in, on a buyer's screens (phase1514).
+  'Branded community video tours for your clients': [
+    '带你品牌的社区视频，发给你的客户',
+    '고객에게 보낼 내 브랜드의 커뮤니티 영상 투어',
+    'Videos de comunidades con tu marca para tus clientes',
+    'Video giới thiệu khu dân cư mang thương hiệu của bạn cho khách hàng',
   ],
   "Don't have an account?": [
     '还没有账号？',
