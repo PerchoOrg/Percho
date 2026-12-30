@@ -13,6 +13,7 @@
     "./figure-frame": "./src/figure-frame.ts",
     "./finder": "./src/finder.ts",
     "./fmls": "./src/fmls.ts",
+    "./fuzzy-name": "./src/fuzzy-name.ts",
     "./glance": "./src/glance.ts",
     "./icons": "./src/icons.ts",
     "./insights": "./src/insights.ts",

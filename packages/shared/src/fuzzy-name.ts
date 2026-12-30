@@ -95,3 +95,15 @@ export function fuzzyMatches<T>(q: string, items: T[], name: (item: T) => string
     .sort((a, b) => a.dist - b.dist || name(a.item).localeCompare(name(b.item)))
     .map((m) => m.item);
 }
+
+/**
+ * Whether `name` may be what was meant by `q` (phase1500): close word by word,
+ * or close when both are run together ("rivewalk", "River Walk"). The database's
+ * own likeness (`community_name_candidates`) is looser: it answers "zzyx farms"
+ * with every Farms.
+ */
+export function mayMean(q: string, name: string): boolean {
+  if (fuzzyNameDistance(q, name) !== null) return true;
+  const typed = words(q).join('');
+  return editDistance(typed, words(name).join('')) <= tolerance(typed.length);
+}

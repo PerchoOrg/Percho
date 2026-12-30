@@ -1,3 +1,4 @@
+import type { Json } from '@/lib/supabase/database.types';
 /**
  * What `/admin/usage` shows, computed from `mobile_events` rows (phase586).
  * Pure: rows in, tables out — the page does the reading.
@@ -5,8 +6,7 @@
  * Days are Eastern days. The launch is in Atlanta, and a UTC day would split
  * every evening there across two rows.
  */
-import { editDistance } from '@/lib/listings/fuzzy-name';
-import type { Json } from '@/lib/supabase/database.types';
+import { editDistance } from '@percho/shared/fuzzy-name';
 
 export const USAGE_TIME_ZONE = 'America/New_York';
 

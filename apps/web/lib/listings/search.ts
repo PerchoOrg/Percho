@@ -57,7 +57,6 @@
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type CommunityListCard, fetchCommunityListCards } from '@/lib/communities/list';
-import { fuzzyMatches } from '@/lib/listings/fuzzy-name';
 import { namesPlace } from '@/lib/listings/place-match';
 import {
   type SearchCandidateDTO,
@@ -65,6 +64,7 @@ import {
   resolveSearchPlace,
 } from '@/lib/listings/search-place';
 import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/supabase/server';
+import { fuzzyMatches } from '@percho/shared/fuzzy-name';
 
 const SEARCH_LIMIT = 24;
 /**
@@ -140,6 +140,12 @@ export interface SearchResultDTO {
    * `search-place.ts`.
    */
   place?: SearchPlaceDTO;
+  /**
+   * The words name nothing we know, and `cities` and `communities` are the
+   * filmed names closest to them (phase1500; the misspelling step is
+   * phase657): the app says so, and asks whether it was none of them.
+   */
+  close?: true;
   /**
    * With no city and no community, and words that were not a city
    * (phase625): the communities they may have meant, nearest name first.
@@ -355,11 +361,13 @@ export async function searchEntities(
   // community without a film, typed right, is never answered with another of
   // a like name.
   let place: SearchPlaceDTO | null = null;
+  let close = false;
   if (cities.length === 0 && communities.length === 0) {
     place = await placeOrNull(q);
     if (!zip && !place) {
       cities = fuzzyMatches(q, allCities, (c) => c.name).slice(0, FUZZY_LIMIT);
       communities = fuzzyMatches(q, filmed, (c) => c.name).slice(0, FUZZY_LIMIT);
+      close = cities.length + communities.length > 0;
     }
   }
 
@@ -370,6 +378,7 @@ export async function searchEntities(
     listings: projectSearchListings((listingRes.data ?? []) as ListingRow[]),
     communities: projectSearchCommunities(communities),
     ...(place ? { place } : {}),
+    ...(close ? { close } : {}),
   };
 }
 
