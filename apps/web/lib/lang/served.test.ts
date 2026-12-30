@@ -1,6 +1,6 @@
 import { tx } from '@percho/shared/lang-tx';
 import { describe, expect, it } from 'vitest';
-import { wordsServed } from './served';
+import { PARTS, wordsServed } from './served';
 
 const row = (source: string, text: string) => ({ kind: 'line', source, value: { text } });
 
@@ -19,5 +19,14 @@ describe('wordsServed', () => {
         { kind: 'line', source: 'A line', value: {} },
       ]),
     ).toEqual({});
+  });
+});
+
+describe('the parts a language is read in', () => {
+  it('hold every hash once: they start at the first digit and go up', () => {
+    expect(PARTS[0]).toBe('0');
+    expect([...PARTS].sort()).toEqual([...PARTS]);
+    for (const digit of '0123456789abcdef')
+      expect(PARTS.filter((p, i) => digit >= p && digit < (PARTS[i + 1] ?? 'g'))).toHaveLength(1);
   });
 });

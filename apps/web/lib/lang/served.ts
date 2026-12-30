@@ -66,18 +66,38 @@ export function wordsServed(
   return words;
 }
 
-export async function fetchLangServed(lang: Exclude<Lang, 'en'>): Promise<LangServed> {
-  const [films, rows] = await Promise.all([
-    filmsWithWords(),
-    readAllPages((from, to) =>
-      createUncachedServiceClient()
-        .from('translations')
-        .select('source_sha, kind, source, value')
-        .eq('lang', lang)
-        .order('source_sha')
-        .range(from, to),
+/**
+ * Where each part of a language's rows starts, by the hash they are kept in
+ * order of. A hash falls anywhere alike, so the parts are of one size.
+ */
+export const PARTS = ['0', '2', '4', '6', '8', 'a', 'c', 'e'] as const;
+
+/**
+ * Every translation in a language, its parts read beside each other
+ * (phase1528). One page after another, each skipping all the rows before it,
+ * took 1 s for the first few thousand rows and 7 s for 49,000: with the films'
+ * read, 11 s of the 20 the app waits.
+ */
+async function translationsIn(lang: Exclude<Lang, 'en'>) {
+  const client = createUncachedServiceClient();
+  const parts = await Promise.all(
+    PARTS.map((from, i) =>
+      readAllPages((first, last) => {
+        const rows = client
+          .from('translations')
+          .select('source_sha, kind, source, value')
+          .eq('lang', lang)
+          .gte('source_sha', from);
+        const next = PARTS[i + 1];
+        return (next ? rows.lt('source_sha', next) : rows).order('source_sha').range(first, last);
+      }),
     ),
-  ]);
+  );
+  return parts.flat();
+}
+
+export async function fetchLangServed(lang: Exclude<Lang, 'en'>): Promise<LangServed> {
+  const [films, rows] = await Promise.all([filmsWithWords(), translationsIn(lang)]);
   const byFilm = new Map(rows.filter((r) => r.kind === 'film').map((r) => [r.source_sha, r.value]));
   const words = wordsServed(rows);
   const out: LangServed['films'] = {};

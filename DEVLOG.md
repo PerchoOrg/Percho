@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:45 UTC — phase1528: the app's words in a language are read in a quarter of the time (`/api/mobile/lang/<lang>`)
+
+**Objective**: told that the answer takes 10 s, and 18 s when four languages are asked for together, of the 20 s the app waits, the owner: 「latency很重要 不要regress」.
+
+**Found**: not from one change but from the table's growth. `request_timings`: half of the requests under 1.1 s on 2026-12-22, 6.6 s on 12-29, 11.0 s on 12-30 (longest 19.0 s). `translations` is read a page of 1,000 after another, each page skipping all the rows before it: 7 s for 49,000 rows. Phase1524 added about 145 rows and a read of the areas (0.2 s, beside the others).
+
+**Actions**: `lib/lang/served.ts`: the rows are read in eight parts by the first digit of their hash, beside each other (`translationsIn`). Each part skips at most its own rows, so the database does less in all, too.
+
+**Decisions**: eight parts, not sixteen: 1.1 s and 1.0 s alone, 3.5 s and 3.8 s with four languages at once, and half as many requests in a burst. No longer CDN time: a stale copy would hide the read, not shorten it.
+
+**Verified**: the whole answer built on this Mac in 2.2–3.9 s, the same as the live one word for word in all four languages (47,000 lines, 975 films).
+
+**Open**: the answer is 3.7 MB gzipped (8.4 MB), and about half of its lines are on no page any more: lines that were written again keep their old translation. The phone uses the copy it kept until the new one is there.
+
 ## 2026-12-30 14:44 UTC — phase1527: a basic card for a community, a city and a metro area with no film, drawn (`/demos/basic-cards-v1`); nothing in the app is changed
 
 **Objective**: the owner: 「对没有视频的community city metro area 能不能有基本卡 先展示照片和research的信息？尽量cover 搜索需求 然后在卡片上可以显示ask or make等选项 给我demo看看」.
