@@ -117,6 +117,12 @@ describe('searchEntities / mapEntities — the listings option', () => {
     expect(tables).toEqual(['listings']);
   });
 
+  it('finds Georgia schools only, by name and by ZIP (phase1515)', async () => {
+    await searchEntities('lincoln', { listings: false });
+    await searchEntities('30024', { listings: false });
+    expect(eqFilters.filter((f) => f === 'k12_schools.state=GA')).toHaveLength(2);
+  });
+
   it('a listing number finds the home that carries it, and nothing by address', async () => {
     await searchEntities('7866306');
     expect(orFilters).toEqual(['mls_number.eq.7866306']);

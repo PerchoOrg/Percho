@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:20 UTC — phase1515: Washington's public schools join `k12_schools`, so the schools of the cities around Seattle say their grades
+
+**Objective**: the owner, on Mercer Island High School's card with nothing under its name: 「有些地方没有一句话描述吗？」, then of the three things put to him 「好，导入。其他的先不做。」 — the schools only. Layer: the page's places; no prompt asked.
+
+**Found** (read only, 89 city pages): schools without a line 22 of 313 in Georgia, 67 of 67 in the 13 cities of Washington; other places 154 of 1,869 and 72 of 330. A school's line is its grades from `k12_schools` (phase1430), and that held Georgia's 2,270 and no other state's.
+
+**Actions**
+- `import-ga-schools.ts --state WA`: the same two federal files (NCES CCD directory and EDGE coordinates, 2023-24, public domain), no scores: GOSA is Georgia's. A city filed in capitals is put in its own case (594 of Washington's 2,091).
+- `schoolOnList` (`school-note.ts`), out of `city-around`: the name as written, else without "School", "Senior High" for "High", "HS" for "High School". By the old rule 30 of the 67 matched; Washington's districts write names each their own way. More than one, or none: no line.
+- `schoolSearch` asks for `state = GA`, as the map's school pins do. It takes the first ten names in the alphabet, so two thousand schools of another state would have pushed Georgia's out. This had to be live BEFORE the import.
+- `around.notes` v1 gets a `same` row: the ask did not change.
+
+**Other readers of the table**: `cityScoredSchools`, `build-city-schools` and `upsert-community-profile` rank by Milestones and pass over a school with none; `get_k12_nearest_schools` is by distance. None changes for Georgia.
+
+**Left, on his word**: the 36 of the 72 other places whose research holds something their sentence was never given (`city-around` reads research's `known[].highlight`, not its facts: Pike Place Market, Gas Works Park), and the 36 with nothing.
+
+**Seen, not touched**: `app:translate` reads a community's places and not a city's (`aroundLines` is called for communities only), so a city's sentence shows in English on a Chinese phone unless a community's page holds the same place.
+
+**Next steps**: deployed, then the import, then the 67.
+
 ## 2026-12-30 08:18 UTC — phase1514: a new phone opens on a film; the questions, the guide and sign-in come when they are of use (`/demos/content-first-v1`, built)
 
 **Objective**: build the four parts of `/demos/content-first-v1` in the app. Owner, 2026-12-29: 「按照你说的做」, told on the page which of his words it takes back: 2026-12-10 「第一次下载的user 必须选择agent或者buyer 不能skip」 (the whole sentence; 「如果是agent 必须要注册 不能skip」 stands), 2026-12-20's two question cards before the first film (`app-subtraction-v1`), and 2026-12-12's walk-through (「一次一个」, three steps).

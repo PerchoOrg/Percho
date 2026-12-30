@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gradesLine, schoolNote } from './school-note';
+import { gradesLine, schoolNote, schoolOnList } from './school-note';
 
 /** Lines that were on show on 2026-12-24, and what each says now. */
 const SAID: [was: string, now: string][] = [
@@ -80,5 +80,34 @@ describe('gradesLine', () => {
     expect(schoolNote('Public school, grades 3 to 5')).toBe('Public school, grades 3 to 5');
     expect(gradesLine(null)).toBeNull();
     expect(gradesLine('UG')).toBeNull();
+  });
+});
+
+describe('schoolOnList', () => {
+  const at = (city: string) => `100 Main St, ${city}, WA 98000, USA`;
+  const list = [
+    { name: 'Lake Hills Elementary', city: 'Bellevue' },
+    { name: 'Interlake Senior High School', city: 'Bellevue' },
+    { name: 'Woodinville HS', city: 'Woodinville' },
+    { name: 'Meadowdale Elementary', city: 'Lynnwood' },
+    { name: 'Meadowdale High School', city: 'Lynnwood' },
+    { name: 'Lincoln Elementary', city: 'Olympia' },
+    { name: 'Lincoln Elementary School', city: 'Olympia' },
+  ];
+  const found = (name: string, city: string) =>
+    schoolOnList({ name, address: at(city) }, list)?.name ?? null;
+
+  it('finds a school however the list writes its name', () => {
+    expect(found('Lake Hills Elementary School', 'Bellevue')).toBe('Lake Hills Elementary');
+    expect(found('Interlake High School', 'Bellevue')).toBe('Interlake Senior High School');
+    expect(found('Woodinville High School', 'Woodinville')).toBe('Woodinville HS');
+    expect(found('Meadowdale High School', 'Lynnwood')).toBe('Meadowdale High School');
+  });
+
+  it('takes the name as written before another like it, and never guesses', () => {
+    expect(found('Lincoln Elementary School', 'Olympia')).toBe('Lincoln Elementary School');
+    expect(found('Lincoln Elementary School', 'Bellevue')).toBeNull();
+    expect(found('Meadowdale Middle School', 'Lynnwood')).toBeNull();
+    expect(found('Heritage Christian Academy', 'Bellevue')).toBeNull();
   });
 });

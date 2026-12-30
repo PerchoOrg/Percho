@@ -271,8 +271,15 @@ export function projectSearchSchools(rows: SchoolRow[]): SearchSchoolDTO[] {
   });
 }
 
+/**
+ * Georgia's only, as the map's school pins are: the list holds Washington's
+ * too since phase1515, and ten rows by name would be filled with those.
+ */
 function schoolSearch(supabase: ReturnType<typeof createUncachedAnonClient>, q: string) {
-  const read = supabase.from('k12_schools').select('id, name, level, city, zip, lat, lng');
+  const read = supabase
+    .from('k12_schools')
+    .select('id, name, level, city, zip, lat, lng')
+    .eq('state', 'GA');
   return (isZipQuery(q) ? read.eq('zip', q) : read.ilike('name', `%${q}%`))
     .not('lat', 'is', null)
     .order('name', { ascending: true })
