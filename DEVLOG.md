@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 21:45 UTC — phase1556: the photograph batch leaves the FMLS feed to the others
+
+**Objective**: stop the basic cards' photograph batch from using up the feed's hour, which one token serves for everything (5,000 requests).
+
+**Issues**: at 13:17 Pacific the refresh of the homes for sale began (273 requests a minute) beside the batch (2,400 an hour). By about 13:35 the hour was used up: 623 communities of the batch failed with "Bridge 429 after 5 attempts", the refresh failed on over 200 homes, and a buyer who looked an address up until 14:28 may not have got the house itself. The batch was stopped at 13:44.
+
+**Actions**: `apps/web/lib/mls/feed-allowance.ts` (new, tested); `BridgeClient` keeps what the feed's last answer said is left of the hour; `scripts/admin/basic-card-photos.ts` asks it before each request.
+
+**Decisions**: a batch stops for the hour once 2,500 are left, and rests from an hour before each refresh to an hour after it began, so the refresh starts on an hour the batch has not used. The refresh itself is as it was.
+
+**Resolution**: the batch starts again by itself and passes over the places already made; the failed ones are among what it makes. Homes the refresh could not read are read again at 19:17.
+
+**Next steps**: count what is still FAILED when the batch ends; look at a wall of the new photographs.
+
 ## 2026-12-30 21:42 UTC — phase1554.3: OTA of the basic card and the new comparison, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「ota」, to the question whether the card of a place with no film (phase1554) and the new comparison (phase1553) should go to phones together.
