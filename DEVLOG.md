@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:27 UTC — phase1551: a city's and a metro area's Explore page in sections, with Work
+
+**Objective**: the pages drawn on `/demos/explore-city-area-v2` built in the app. Owner's answers 2026-12-30: Crime on the city page 「放吧」; Work's sources 「可以」; Work beside the Facts 「可以」; What's next and one natural-hazard rating kept, 「放在后面」; every school and the state ranks behind a link at Schools' top right; then, of the metro area, 「不要 crime 了，都会区的 crime 不好定义，地方太大了，就只专只放这个工作的」.
+**Actions**:
+- City page: Facts, then Price (median sale price, the city on a line among its area's cities, the payment calculator without HOA), Communities, Life, Schools, Convenience, Work, Getting around, Crime, People, What's next, Natural hazards. `lib/city/sections.ts` (pure, tested), `components/city/CitySections.tsx`. The one sheet left is Schools'.
+- Metro area page: Facts, then Where to live, Price, Work, Getting around, Weather. `lib/area/sections.ts`, `components/area/AreaSections.tsx`. Shared marks: `components/charts/SectionMarks.tsx`; the cards are the community page's own, exported from `ExploreSections.tsx`.
+- Server: the city answer gains `peers`, `communities`, `work`, and `violentCrime` again (the hold constant is removed); the area answer gains `work`, a photo a part and a price a city.
+- Work data: `lib/cities/work.ts`, kept in `page_data.work` by `city:work` and `area:work`. Residents' fields and work from home from the Census (ACS five-year, through Census Reporter), an area's jobs from the Bureau of Labor Statistics, employers and job centres copied from the place's own Facts by Codex; code drops any count or name the Facts do not contain. New prompt track `work.figures` v1 and part `work`.
+- Removed with the tiles: `ExploreSheets.tsx`, the tile, the ranking badges, the history timeline, the drive bars, and the helpers only they read.
+**Decisions**: a section with nothing behind it is absent. Schools' best is named from the same list its dots come from, not a publisher's. A stop's large figure is the mean of off-peak and rush, as the card prints it. Up to six counties are bars, more are dots on a line. A part with no city cover takes its city's film poster (Seattle).
+**Issues**: the batch wrote all 91 places, but Greater Atlanta came back without its two job centres; three dry runs all gave them, so it was run again and has them. A single Codex run can leave a line out, so some city's employers may be missing the same way. The simulator bundle kept production's host until built with `--reset-cache`.
+**Resolution**: `pnpm check` passes. Looked at in the simulator from this branch's server: Alpharetta, Bothell, part of Suwanee, both metro areas. Not looked at: a real phone, the other languages on screen.
+**Gaps**: of the 91 places, 32 have no employers and 64 no job count in their Facts; the page leaves those lines out. Most cities have no stored crime figure and so no Crime section: `city:crime` fetches them (free, about three hours), not run.
+**Next steps**: the owner's 「ota」. Phones have none of this until then.
+
 ## 2026-12-30 18:24 UTC — phase1550: a film's photographs are chosen first, and only the ones it shows are enlarged
 
 **Objective**: owner, 2026-12-30, on my proposal of the morning: 「咱不是已经把惯性改成先选读再放大了吗？你还没改吗？」. Half of it was done (phase1474 had put reading before enlarging, so refused photographs were not enlarged); every usable photograph of a film's places still was, before the plan looked at them. Of 1,936 enlarged on the batch's boards, 490 were shown, and enlarging was what bounded the batch.
