@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 16:04 UTC — phase1541: a photograph for every basic card, tried again on the same 20 communities by the owner's order (`/demos/basic-card-photos-v2`); nothing written to the database
+
+**Objective**: the owner on phase1539: show him what "no suitable photograph" meant; the photograph is only the way in, so keep it cheap, start with the likeliest; the unusual kinds first (gate, a wide view over many homes, clubhouse), the common ones after, a landmark outside the community where there is nothing; and coverage matters most: every place with sales has the card, at all three levels.
+
+**Actions**: a static page, `apps/web/public/demos/basic-card-photos-v2/`. The trial's scripts are in `~/.config/percho/session-notes/basic-cards-facts-2026-12-30/`, not in the repo. Order: (1) up to five FMLS galleries, read as a sheet of 30 thumbnails in one call, stopping once three kinds are found; (2) one call that looks at the few chosen; (3) landmark photographs already in the library; (4) Google landmarks for cities and metro areas.
+
+**Results**: 20 of 20 have photographs: 14 their own, 6 landmarks only; a community with fewer than three is made up to three with landmarks. 73 sheets for $0.030 and 14 checks for $0.007: about $0.002 a community, against $0.017 when each photograph was read by itself.
+
+**Correction to phase1539**: it said 13 of the 20 had no listing photograph of the community. It had looked only at photographs the feed labels, and 88% of them (30,621 of about 34,600) carry no label. Streamwood Glen's and Traditions' entrance signs were among those.
+
+**Coverage, counted**: 8,229 communities with a sale and no film (96% within 3 miles of a stored landmark photograph); 91 cities with a row and no film (`roswell-ga-preview` is a preview row, not a city) and 16 place names with sales and no row; 105 metro areas. All of it is about $34. Of 144,874 residential sales in the window, 119,074 are counted to a community we hold and about 9,800 name no subdivision; at least 16,000 name one we have no row for.
+
+**Issues**: photographs saved by their place in a list were read stale after a re-pick (labels did not match the pictures); they are named by listing and order now. A sheet's check misses some map pins (Lake Wellbrook's second). Google's text search for Waco returned places far away: a batch must hold the search to the city.
+
+**Next steps**: the owner's word on the batch; where the chosen photographs are kept; rows for the 16 places and the missing subdivisions; then a plan for the app's card, on the seven-section Explore page (phase1540).
+
 ## 2026-12-30 15:54 UTC — phase1540: a community's Explore page is seven sections, each said where it stands, with a payment calculator in Price
 
 **Objective**: the owner, after six drawings (`/demos/explore-content-v1` … `v6`) and the tags (`fact-tags-v1`): 「先不变facts这块 其他的开始做吧」. Build the settled page in the app: Facts as it is, then Price, Homes, Community, Schools, Convenience, Getting around and Crime, every one in the same form and nothing that needs a tap to be read; the monthly figure is what a buyer pays, mortgage in it, as a calculator they can set; no For sale now, no Market; upkeep is not counted; Sources and "Something wrong on this page?" on one line.
