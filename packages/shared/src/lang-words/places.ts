@@ -422,6 +422,29 @@ export const PLACES: Readonly<Record<string, Said>> = {
   Costs: ['开销', '비용', 'Costos', 'Chi phí'],
   Weather: ['天气', '날씨', 'Clima', 'Thời tiết'],
   'Sources: {x}': ['数据来源：{x}', '출처: {x}', 'Fuentes: {x}', 'Nguồn: {x}'],
+  // The sources that are words of ours and not a body's or a site's name (`lib/communities`, the server).
+  'Percho county estimates': [
+    'Percho 按县估算',
+    'Percho의 카운티별 추정치',
+    'Estimaciones de Percho por condado',
+    'Ước tính của Percho theo quận',
+  ],
+  'Google Maps traffic, measured for nearby cities': [
+    'Google Maps 路况（按附近城市测算）',
+    'Google Maps 교통 정보(인근 도시 기준 측정)',
+    'Tráfico de Google Maps, medido para ciudades cercanas',
+    'Tình trạng giao thông trên Google Maps, đo cho các thành phố lân cận',
+  ],
+  "The association's own pages and Percho research": [
+    '业主协会自己的网页和 Percho 的调研',
+    '주민 협회 공식 페이지와 Percho 자체 조사',
+    'Las páginas de la propia asociación e investigación de Percho',
+    'Trang của chính hiệp hội và nghiên cứu của Percho',
+  ],
+  // The three figures of a community without a profile (`lib/communities/detail.ts`)
+  'Residents on Nextdoor': ['Nextdoor 上的居民', 'Nextdoor 이용 주민', 'Residentes en Nextdoor', 'Cư dân trên Nextdoor'],
+  'Owner-occupied': ['业主自住', '자가 거주', 'Viviendas habitadas por sus dueños', 'Nhà do chủ ở'],
+  'Median adult age': ['成年居民年龄中位数', '성인 중위 연령', 'Edad mediana de los adultos', 'Tuổi trung vị của người lớn'],
   // Its tiles (phase1465): "5 parts", "47 days" over "at 90°F · 116 wet days a year", "1 fact"
   '1 part': ['1 个片区', '권역 1곳', '1 zona', '1 khu vực'],
   '{n} parts': ['{n} 个片区', '권역 {n}곳', '{n} zonas', '{n} khu vực'],

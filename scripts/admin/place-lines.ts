@@ -14,7 +14,8 @@
  *   pnpm place:lines --apply [--limit 60]
  *   pnpm place:lines --stamp         # every community and city whose places are all written
  *
- * The pages' other languages come after: `pnpm app:translate --apply --lines`.
+ * The pages' other languages come with it: every page on show is looked over once
+ * the sentences are written.
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -29,6 +30,7 @@ import { currentVersion } from '../../apps/web/lib/content/versions.js';
 import { knownLines, writePlaceLines } from '../../apps/web/lib/poi/place-lines.js';
 import { isReligiousPlace } from '../../apps/web/lib/poi/religious-content.js';
 import { readAllPages, readByIds } from '../../apps/web/lib/supabase/paginate.js';
+import { translateEveryPage } from './translate-new.js';
 
 const file = join(homedir(), 'Workspace', 'Percho', '.env.local');
 if (existsSync(file)) {
@@ -230,6 +232,7 @@ async function main() {
     if (lines.size === 0) throw new Error('nothing answered: stopped');
   }
   console.log(`written; ${empty} with nothing worth saying`);
+  if (todo.length > 0) translateEveryPage();
 }
 
 main().catch((err) => {

@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App, in Chinese, Korean, Spanish and Vietnamese: the pages of Greater Atlanta and Greater Seattle are now in your language, their tours' subtitles too. About one in ten facts on city and neighborhood pages that still showed in English are now translated as well. Close the app and open it again.
 - App: a metro area's card has a "Cities" button, as a city's has "Community". It opens the tours of every city there, the ones nearest the center first: 61 in Greater Atlanta and 13 in Greater Seattle. "Browse cities" on the area's page opens the same list, which used to leave out more than half of them, Suwanee and Dunwoody among them. It comes to phones with the next update.
 - App, in Chinese, Korean, Spanish and Vietnamese: about 200 facts and descriptions of places that came out half in English ("探索 the wetland…") are now whole. Close the app and open it again.
 - App, in Chinese, Korean, Spanish and Vietnamese: on a city's map and page, the sentence saying what you can do at each place is now in your language. It was in English in most cities. Close the app and open it again.

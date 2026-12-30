@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:26 UTC — phase1524: a metro area's page is put into the other languages, and a line with a curly quote is found
+
+**Objective**: the owner, told that the two metro areas' pages had no translation: 「好 并且看看管线是不是漏了 修」. Translate them, look through everything the app draws for what else comes out in English, and mend the steps.
+
+**Found** by reading what the live API sends (2 areas, 45 cities, 70 communities, the feed, the finder) through the phone's own `tx`:
+1. **Curly quotes.** `tx` puts a line in straight quotes before it looks it up; `fetchLangServed` sent it under the English as stored. 1,285 of 47,128 Chinese lines (the same in the other three) were translated, sent and never found: about a tenth of the facts on cities' and communities' pages, some sentences under places. Phase1520's check compared stored English with stored English and missed it; its "0 missing" was too strong.
+2. An area's page: 142 lines (facts, parts, what each part is known for), none translated, none ever asked for.
+3. The two areas' films have their subtitles in all four languages since they were cut; `filmsWithWords` listed communities and cities only, so they were never sent.
+4. Steps that write a page's text and did not have it translated: `facts` in a tour run (city, area), `facts:ask --area`, an area put on show (`film:review live --area`), `place:lines`.
+5. A row of graduation rates in words ("Washington state"), three source names that are our own words, the three figures of a community without a profile.
+6. A line refused because its Chinese or Korean had a Latin word the English lacks was left in English without a word on the console.
+
+Not gaps: a Spotlight has no subtitles; an agent's, a resident's and a listing's own words stay as written; a source's name stays; `tagline`, `summary`, `blurb`, `verdict` and a ranking's `detail` are sent and not drawn.
+
+**Actions**
+- `lib/lang/served.ts`: `wordsServed` keys each line by `plain` (exported from `lang-tx.ts`); area films are in `filmsWithWords`. No app update is needed for either.
+- `lib/lang/lines.ts`: `areaLines`; `cityLines` lists the graduation rows that say more than a name.
+- `translate-app.ts`: `--lines <slug…> --area`, an area's page with its cut (`--film`), active areas in the look over everything, stamps; a refused line is named. `translate-new.ts`: `translateLines(…, 'area')`, `translateEveryPage`. Callers as in 4. A `same` row on `translation`; `parts.ts` names `facts` for a city and an area.
+- `lang-words/places.ts`: six rows (5) — these are in the app, so they come with its next update.
+- Data: 145 lines in four languages on the Codex plan (7 answers, 30,000 tokens). By hand: Tacoma's line in Chinese and Korean (the check refused "Puget Sound" for "the Sound"), and "free pre-K at age 4" in Chinese (幼儿班, not 学前班).
+
+**Decisions**: a part's name is translated ("North, along GA-400" says where it is), a place's own name is not. The keys are straightened on the server and not in the stored rows: `source_sha` is of the English as written, and the picks page looks lines up by it.
+
+**Learnings**: check a translation the way the phone reads it (`parseServed` + `tx`), not by comparing sources in the table.
+
+**Verified**: types, lint, unreachable, web 3,589 and mobile 1,694 tests. A look over everything on show asks for nothing: 975 films, 16,104 page lines, 8,251 sentences on places.
+
 ## 2026-12-30 14:24 UTC — phase1523: a metro area's card has a "Cities" button; its cities are every one in its counties, not only the ones its film names
 
 **Objective**: the owner: 「metro area要有一个cities的按钮吧」. An area's page had "Browse cities ›" (phase1470); its card in the feed had Explore alone, where a city's has "Community" over it. Layer: the app's screens and the page's list; no film, fact or figure made again.

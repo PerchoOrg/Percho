@@ -418,6 +418,11 @@ export const TRACKS = {
             en: 'The places on a city’s page are put into the languages too, as a community’s were; every city on show was done that day. How they are asked for did not change.',
             zh: '城市页上每个地方的一句话也翻，以前只翻社区页的；当天在上线的城市都补翻了。怎么翻没有变。',
           },
+          {
+            since: '2026-12-30T14:17',
+            en: 'A metro area’s page is put into the languages too: its facts, its parts and what each is known for; both areas on show were done that day. How they are asked for did not change.',
+            zh: '都会区页面也翻：事实、每个片区的名字和特点；当天在上线的两个都会区都补翻了。怎么翻没有变。',
+          },
         ],
       },
     ],

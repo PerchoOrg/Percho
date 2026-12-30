@@ -13,10 +13,11 @@
  * `packages/shared/src/lang-words/`) and what is translated, and asks for the
  * rest. A line is found by its English, so nothing is asked for twice.
  *
- *   films   every community's and city's film with subtitles, one film in one
- *           language a call
+ *   films   every community's, city's and metro area's film with subtitles, one
+ *           film in one language a call
  *   lines   a city's history, plans, rankings; a community's events and dues;
- *           the note under each place on the page after either's film. Thousands of
+ *           an area's parts; the facts of all three; the note under each place
+ *           on the page after a community's or a city's film. Thousands of
  *           short lines, in batches.
  *
  * Every word of it by Codex, on the owner's subscription (phase1220; owner,
@@ -39,7 +40,7 @@
  *   pnpm app:translate --apply --films --limit 5
  *   pnpm app:translate --apply --again       # and what another model wrote, in its place
  *   pnpm app:translate --apply --film <assembly id>        # one cut, on show or not, and its place's page
- *   pnpm app:translate --apply --lines <slug…> [--city]    # these places' pages; one without a film is passed over
+ *   pnpm app:translate --apply --lines <slug…> [--city | --area]    # these places' pages; one without a film is passed over
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -92,6 +93,8 @@ const filmAt = process.argv.indexOf('--film');
 const FILM = filmAt > 0 ? process.argv[filmAt + 1] : undefined;
 /** The slugs are cities'. */
 const CITY = flag('--city');
+/** They are metro areas'. */
+const AREA = flag('--area');
 const SLUGS = process.argv
   .slice(2)
   .filter((a, i, all) => !a.startsWith('--') && !['--limit', '--film'].includes(all[i - 1] ?? ''));
@@ -243,7 +246,7 @@ async function cutOf(sb: TypedClient, id: string) {
       ...said(city.data),
     };
   }
-  // A metro area's cut (phase1303): its subtitles, and no page to go with them yet.
+  // A metro area's cut (phase1303).
   const area = await sb
     .from('metro_area_tour_assemblies')
     .select(`area:metro_areas(id, slug, name), ${columns}`)
@@ -270,11 +273,17 @@ async function filmedOf(sb: TypedClient, slugs: readonly string[]) {
           .select('id, slug, films:city_tour_assemblies!inner(id)')
           .in('slug', some)
           .eq('films.status', 'ready')
-      : await sb
-          .from('communities')
-          .select('id, slug, films:tour_assemblies!inner(id)')
-          .in('slug', some)
-          .eq('films.status', 'ready');
+      : AREA
+        ? await sb
+            .from('metro_areas')
+            .select('id, slug, films:metro_area_tour_assemblies!inner(id)')
+            .in('slug', some)
+            .eq('films.status', 'ready')
+        : await sb
+            .from('communities')
+            .select('id, slug, films:tour_assemblies!inner(id)')
+            .in('slug', some)
+            .eq('films.status', 'ready');
     if (error) throw new Error(error.message);
     out.push(...(data ?? []).map((p) => ({ id: p.id, slug: p.slug })));
   }
@@ -286,13 +295,14 @@ async function main() {
   // Read after the environment above: these build their clients from it.
   const { runCodex } = await import('../../apps/web/lib/insights/codex.js');
   const { fetchCityDetail } = await import('../../apps/web/lib/cities/detail.js');
+  const { fetchAreaDetail } = await import('../../apps/web/lib/cities/area-detail.js');
   const { fetchCityAround, fetchCommunityAround } = await import(
     '../../apps/web/lib/communities/around.js'
   );
   const { filmLinesProblem, filmSource, sha, spaced, strangeWord, tooWide } = await import(
     '../../apps/web/lib/lang/film.js'
   );
-  const { appSays, aroundLines, cityLines, communityLines } = await import(
+  const { appSays, areaLines, aroundLines, cityLines, communityLines } = await import(
     '../../apps/web/lib/lang/lines.js'
   );
   const { filmsWithWords } = await import('../../apps/web/lib/lang/served.js');
@@ -487,19 +497,27 @@ async function main() {
       for (const l of lines) if (!appSays(l)) into.add(l);
     };
     let cities: string[];
+    let areas: string[];
     let filmed: string[];
     if (cut) {
       cities = 'city' in cut ? [cut.city] : [];
+      areas = 'area' in cut ? [cut.area] : [];
       filmed = 'community' in cut ? [cut.community] : [];
     } else if (SLUGS.length > 0) {
       const places = await filmedOf(sb, SLUGS);
       console.log(`${places.length} of ${SLUGS.length} place(s) have a film`);
       cities = CITY ? places.map((p) => p.slug) : [];
-      filmed = CITY ? [] : places.map((p) => p.id);
+      areas = AREA ? places.map((p) => p.slug) : [];
+      filmed = CITY || AREA ? [] : places.map((p) => p.id);
     } else {
-      const { data, error } = await sb.from('cities').select('slug').eq('status', 'active');
+      const [city, area] = await Promise.all([
+        sb.from('cities').select('slug').eq('status', 'active'),
+        sb.from('metro_areas').select('slug').eq('status', 'active'),
+      ]);
+      const error = city.error ?? area.error;
       if (error) throw new Error(error.message);
-      cities = (data ?? []).map((c) => c.slug);
+      cities = (city.data ?? []).map((c) => c.slug);
+      areas = (area.data ?? []).map((a) => a.slug);
       filmed = [...(await fetchVerticalVideos(sb)).byCommunity.keys()];
     }
     await each(cities, async (slug) => {
@@ -515,6 +533,12 @@ async function main() {
         add(notes, aroundLines(around));
         its('city', city.id, aroundLines(around));
       }
+    });
+    await each(areas, async (slug) => {
+      const area = await fetchAreaDetail(slug, { offShow: cut !== null });
+      if (!area?.id) return;
+      add(pages, areaLines(area));
+      its('area', area.id, areaLines(area));
     });
     for (let i = 0; i < filmed.length; i += 100) {
       const { data, error: failed } = await sb
@@ -569,6 +593,10 @@ async function main() {
               const answered = said.get(i + 1)?.[lang];
               const words = answered && lang === 'zh' ? spaced(answered) : answered;
               const slip = lang === 'zh' || lang === 'ko' ? strangeWord(source, words ?? '') : null;
+              if (slip)
+                console.warn(
+                  `"${source}" left in English for ${LANG_NAMES[lang]}: "${slip}" is not a word of the English`,
+                );
               return words && !slip
                 ? [
                     {

@@ -9,14 +9,22 @@
  */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import type { Level } from '../../apps/web/lib/content/parts.js';
 
 const WEB = fileURLToPath(new URL('../../apps/web', import.meta.url));
 /** Past this many, every filmed place is looked over instead of being named. */
 const NAMED = 500;
 
-export function translateLines(slugs: readonly string[], kind: 'community' | 'city'): void {
+export function translateLines(slugs: readonly string[], kind: Level): void {
   if (slugs.length === 0) return;
-  const named = slugs.length <= NAMED ? [...slugs, ...(kind === 'city' ? ['--city'] : [])] : [];
+  const level = kind === 'community' ? [] : [`--${kind}`];
+  ask(slugs.length <= NAMED ? [...slugs, ...level] : []);
+}
+
+/** The same for a script whose lines are on any place's page: all that is on show is looked over. */
+export const translateEveryPage = (): void => ask([]);
+
+function ask(named: readonly string[]): void {
   const run = spawnSync('pnpm', ['--silent', 'app:translate', '--apply', '--lines', ...named], {
     cwd: WEB,
     stdio: 'inherit',
