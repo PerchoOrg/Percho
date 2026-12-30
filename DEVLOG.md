@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:12 UTC — phase1481: a design page for the first open and the sign-in page (`/demos/first-open-v1`); nothing in the app is changed
+
+**Objective**: the owner, on a buyer's word: 「一开始的界面是不是搞得这种简单一点？buyer反馈刚刚看到sign in as buyer or as agent 已经看晕了」, and to look at how Redfin, Zillow and Homes.com do sign-in. He asked for a judgement and a plan, then 「好给我demo」.
+**Actions**: `apps/web/public/demos/first-open-v1/index.html`, one static page, no files beside it. Three places, each as it is now beside what is proposed, picked by letter: (1) the first open: `/welcome`'s two cards gone, the feed's own first card ("What brings you here?") is what a new phone opens on, with the agent's way in as a small line under the answers (A, advised) or a fourth answer (B); (2) the sign-in page at the first heart: a phone that never signed in opens on "Create account", titled with the place being saved, Apple and Google say "Continue with", a line for agents at the foot (C, advised), or the same with Apple and Google above the form (D); (3) the You tab signed out: a line for agents under the green button (E).
+**Decisions**: the page names the two words of his it would take back: 2026-12-10 「第一次下载的user 必须选择agent或者buyer 不能skip」 (A and B both; 「如果是agent 必须要注册 不能skip」 stands) and 2026-11-14 「Sign in with Google 放到登录框下面」 (D only). The question card is drawn from `/demos/question-cards-v7`, the look he passed. No "free" in the new lines (his word on `/demos/role-choice-v4`).
+**What was read first**: `mobile_events`, read only. Of 40 phones first seen since 2026-12-11 (ours among them), 25 answered "agent or buyer?": 23 buyer, 2 agent; one tapped agent first and came back to buyer. Too few for a rate of loss; the split is the finding. Zillow, Redfin and Homes.com open on the search with no question of who you are; an agent comes in by a small line on the sign-up page or a separate app (public help pages and guides, not walked on a phone today).
+**Issues**: every workspace of the pool was claimed, so this was made in the session's own worktree. That worktree has no `node_modules`, so `pnpm check` was not run: the change is one static file under `public/` and this entry, and the one check that reads either (`devlog-order.test.ts`) was read against the heading above. The neighbouring film whose still the question-card demo used as the next card answers 404 now; the next card is drawn as a plain dark edge.
+**Learnings**: `updates.fallbackToCacheTimeout` is 0, so a new phone's first open runs the store build's own code and an OTA arrives at the second cold start. A change to the first screen reaches new phones only with a store build.
+**Next steps**: his letters. Then one phase for the app: `lib/agent/role-ask.ts` (`none` no longer owes `/welcome`), the three ways in for an agent, `app/auth.tsx`'s opening mode, the new lines' rows in `packages/shared/src/lang-words/`, tests; and it rides the next store build.
+
 ## 2026-12-30 03:53 UTC — phase1480: a city without a rent figure can be made (Senoia); the 21 cities of the KW North Atlanta list are begun
 
 **Objective**: the owner's goal is every community and city of the list Vivian sent (KW North Atlanta's sales, July to December). His order today: 「先做城市 再做社区」. It takes back "no new city films" (2026-12-29) for this list's 21 cities.
