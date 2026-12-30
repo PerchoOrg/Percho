@@ -238,19 +238,22 @@ export function cityHazards(
   return pageOf(pageData).hazards ?? HAZARDS.cities[slug];
 }
 
-const CRIME = crimeFile as {
+interface CrimeFigure {
+  agency: string;
+  year: number;
+  violentPer100k: number;
+  statePer100k: number;
+  usPer100k?: number;
+  /** The state it stands beside, where it is not the file's own. */
+  against?: string;
+}
+
+const CRIME: {
   against: string;
-  cities: Record<
-    string,
-    {
-      agency: string;
-      year: number;
-      violentPer100k: number;
-      statePer100k: number;
-      usPer100k?: number;
-    }
-  >;
-};
+  cities: Record<string, CrimeFigure>;
+  /** A county's own force, by "forsyth-ga": what it serves outside the cities that have one. */
+  counties?: Record<string, CrimeFigure>;
+} = crimeFile;
 
 /**
  * The four cities whose page said violent crime in a word before the figure
@@ -286,7 +289,7 @@ export function cityCrime(slug: string): CityDetailDTO['crime'] | undefined {
   if (!c || !(c.statePer100k > 0) || !SAID_IN_A_WORD.has(slug)) return undefined;
   return {
     violent: crimeLevel(c.violentPer100k, c.statePer100k),
-    against: CRIME.against,
+    against: c.against ?? CRIME.against,
     year: c.year,
     agency: c.agency,
     source: { name: 'FBI Crime Data Explorer', url: 'https://cde.ucr.cjis.gov/' },
@@ -306,13 +309,21 @@ export function cityCrime(slug: string): CityDetailDTO['crime'] | undefined {
  * 「先不做这块」) while a community's page showed it from phase1540.
  */
 export function cityViolentCrime(slug: string): CityDetailDTO['violentCrime'] | undefined {
-  const c = CRIME.cities[slug];
+  return crimeFigure(CRIME.cities[slug]);
+}
+
+/** A county force's figure, the same way: for a community no city's police serves (phase1563). */
+export function countyViolentCrime(slug: string): CityDetailDTO['violentCrime'] | undefined {
+  return crimeFigure(CRIME.counties?.[slug]);
+}
+
+function crimeFigure(c: CrimeFigure | undefined): CityDetailDTO['violentCrime'] | undefined {
   if (!c || !(c.statePer100k > 0)) return undefined;
   return {
     rate: c.violentPer100k,
     stateRate: c.statePer100k,
     ...(c.usPer100k ? { usRate: c.usPer100k } : {}),
-    against: CRIME.against,
+    against: c.against ?? CRIME.against,
     year: c.year,
     agency: c.agency,
     source: { name: 'FBI Crime Data Explorer', url: 'https://cde.ucr.cjis.gov/' },

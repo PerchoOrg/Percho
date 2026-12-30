@@ -11,18 +11,23 @@
  * country's beside it, on every city that has one — and no word of Percho's
  * for whether it is high or low. `apps/web/lib/cities/links.ts` sends both.
  *
- * One figure per city, from the city's own police department. A city without
- * one (Buford and Sugar Hill are policed by their county) or whose department
- * does not report in this format (Cumming) gets no entry, and its page no
- * crime row — a county's figure is not the city's. Never per community.
+ * One figure a force, by the FBI's identifier for it (ORI), all in
+ * `data/police-forces.json` under `ask`: a city's own police department, and
+ * since phase1563 a county's force, for the communities no city's police
+ * serves (`lib/communities/police.ts`). A city is asked for only with 10,000
+ * residents or more at the 2020 census (owner 2026-12-28: no figure for a
+ * smaller one — Lithonia's rate, 2,662 people, moves by a tenth with one
+ * report); one with no department (Buford, Sugar Hill, Tucker) or whose
+ * department does not report in this format (Cumming) has no figure on its
+ * page: a county's is never said to be a city's. Never per community.
  *
  *   pnpm --filter @percho/web city:crime
  *
  * Free. `DATA_GOV_API_KEY` (api.data.gov) is optional: without it the public
- * DEMO_KEY is used, which allows ten requests an hour. A refused request
- * waits a quarter of an hour and is asked again, so the cities below take
- * about four hours on the public key; what is in the file already for the
- * year is kept and not asked for again.
+ * DEMO_KEY is used, which gives ten requests and then names a wait of two
+ * hours or more (2026-12-30). Ten are asked at once; what is refused is asked
+ * again when the wait is over; what is in the file already for the year is
+ * kept and not asked for again.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -30,58 +35,12 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FILE = join(here, '../../apps/web/lib/cities/city-crime.json');
+const FORCES = join(here, 'data/police-forces.json');
 const API = 'https://api.usa.gov/crime/fbi/cde/summarized/agency';
+/** The state the file's figures stand beside; a force elsewhere names its own. */
 const STATE = 'Georgia';
-
-/**
- * Each city's own police department, by its FBI identifier (ORI): the cities
- * on show that have one and 10,000 residents or more at the 2020 census
- * (owner 2026-12-28: no figure for a smaller city — Lithonia's rate, 2,662
- * people, moves by a tenth with one report). Left out for that: Ball Ground, Ellijay, Flowery Branch, Hoschton, Jasper, Lithonia, Stone Mountain; Cumming, whose page has no population
- * figure. Policed by their county, with no department in the FBI's list:
- * Buford, Dacula, Dahlonega, Dawsonville, Grayson, Mableton, Peachtree
- * Corners, Sugar Hill, Tucker.
- */
-const AGENCIES: Record<string, string> = {
-  'acworth-ga': 'GA0330500',
-  'alpharetta-ga': 'GA0600400',
-  'atlanta-ga': 'GAAPD0000',
-  'braselton-ga': 'GA0780600',
-  'brookhaven-ga': 'GA0447200',
-  'calhoun-ga': 'GA0640100',
-  'canton-ga': 'GA0280100',
-  'cartersville-ga': 'GA0080100',
-  'conyers-ga': 'GA1220100',
-  'covington-ga': 'GA1070100',
-  'dallas-ga': 'GA1100100',
-  'decatur-ga': 'GA0440100',
-  'douglasville-ga': 'GA0480100',
-  'duluth-ga': 'GA0670500',
-  'fairburn-ga': 'GA0600700',
-  'gainesville-ga': 'GA0690100',
-  'jefferson-ga': 'GA0780200',
-  'johns-creek-ga': 'GA0605800',
-  'kennesaw-ga': 'GA0330600',
-  'lawrenceville-ga': 'GA0670300',
-  'lilburn-ga': 'GA0670600',
-  'loganville-ga': 'GA1470200',
-  'marietta-ga': 'GA0330300',
-  'mcdonough-ga': 'GA0750100',
-  'milton-ga': 'GA0605700',
-  'monroe-ga': 'GA1470100',
-  'norcross-ga': 'GA0670700',
-  'powder-springs-ga': 'GA0330800',
-  'rome-ga': 'GA0570200',
-  'roswell-ga': 'GA0600500',
-  'sandy-springs-ga': 'GA0605600',
-  'smyrna-ga': 'GA0330400',
-  'snellville-ga': 'GA0670800',
-  'stockbridge-ga': 'GA0750200',
-  'suwanee-ga': 'GA0670900',
-  'villa-rica-ga': 'GA0220200',
-  'winder-ga': 'GA0070100',
-  'woodstock-ga': 'GA0280500',
-};
+const STATES: Record<string, string> = { ga: STATE, wa: 'Washington' };
+const AT_ONCE = 10;
 
 type Monthly = Record<string, number | null>;
 
@@ -103,27 +62,52 @@ async function main() {
     violentPer100k: number;
     statePer100k: number;
     usPer100k?: number;
+    against?: string;
   };
-  const kept = existsSync(FILE)
-    ? ((JSON.parse(readFileSync(FILE, 'utf8')) as { cities?: Record<string, Figure> }).cities ?? {})
+  const { ask } = JSON.parse(readFileSync(FORCES, 'utf8')) as {
+    ask: Record<string, string>;
+  };
+  const file = existsSync(FILE)
+    ? (JSON.parse(readFileSync(FILE, 'utf8')) as {
+        cities?: Record<string, Figure>;
+        counties?: Record<string, Figure>;
+      })
     : {};
-  const cities: Record<string, Figure> = {};
-  for (const [slug, ori] of Object.entries(AGENCIES).sort(([a], [b]) => a.localeCompare(b))) {
-    const had = kept[slug];
-    if (had?.year === year && had.usPer100k) {
-      cities[slug] = had;
-      continue;
-    }
-    let res = await fetch(
-      `${API}/${ori}/violent-crime?from=01-${year}&to=12-${year}&API_KEY=${key}`,
+  /** "city:alpharetta-ga", "county:forsyth-ga" → its figure. */
+  const got = new Map<string, Figure>();
+  for (const [level, kept] of [
+    ['city', file.cities],
+    ['county', file.counties],
+  ] as const)
+    for (const [slug, f] of Object.entries(kept ?? {}))
+      if (f.year === year && f.usPer100k) got.set(`${level}:${slug}`, f);
+
+  const write = () => {
+    const of = (level: string) =>
+      Object.fromEntries(
+        [...got]
+          .filter(([k]) => k.startsWith(`${level}:`))
+          .map(([k, f]) => [k.slice(level.length + 1), f] as const)
+          .sort(([a], [b]) => a.localeCompare(b)),
+      );
+    writeFileSync(
+      FILE,
+      `${JSON.stringify({ asOf: new Date().toISOString().slice(0, 10), against: STATE, cities: of('city'), counties: of('county') }, null, 2)}\n`,
     );
-    while (res.status === 429) {
-      console.log('  the hour’s requests are spent: waiting 15 minutes');
-      await new Promise((r) => setTimeout(r, 15 * 60_000));
-      res = await fetch(`${API}/${ori}/violent-crime?from=01-${year}&to=12-${year}&API_KEY=${key}`);
-    }
-    if (!res.ok) throw new Error(`FBI ${res.status} for ${slug}`);
-    const body = (await res.json()) as { offenses?: { rates?: Record<string, Monthly> } };
+  };
+
+  /** Seconds to wait before it can be asked again; 0 when it answered. */
+  const read = async (force: string): Promise<number> => {
+    const state = STATES[force.slice(-2)];
+    if (!state) throw new Error(`No state for ${force}`);
+    const res = await fetch(
+      `${API}/${ask[force]}/violent-crime?from=01-${year}&to=12-${year}&API_KEY=${key}`,
+    );
+    if (res.status === 429) return Number(res.headers.get('retry-after')) || 15 * 60;
+    if (!res.ok) throw new Error(`FBI ${res.status} for ${force}`);
+    const body = (await res.json()) as {
+      offenses?: { rates?: Record<string, Monthly> };
+    };
     const rates = body.offenses?.rates ?? {};
     const yearOf = (name: string | undefined) => {
       const months = Object.values((name && rates[name]) || {});
@@ -133,29 +117,43 @@ async function main() {
         : null;
     };
     const own = Object.keys(rates).find(
-      (k) => k.endsWith(' Offenses') && !k.startsWith(STATE) && !k.startsWith('United States'),
+      (k) => k.endsWith(' Offenses') && k !== `${state} Offenses` && !k.startsWith('United States'),
     );
-    const city = yearOf(own);
-    const state = yearOf(`${STATE} Offenses`);
+    const its = yearOf(own);
+    const states = yearOf(`${state} Offenses`);
     const us = yearOf('United States Offenses');
-    if (!own || city === null || state === null) {
-      console.warn(`  ${slug}: no full year of figures — left out`);
-      continue;
+    if (!own || its === null || states === null) {
+      console.warn(`  ${force}: no full year of figures — left out`);
+      return 0;
     }
-    cities[slug] = {
+    got.set(force, {
       agency: own.replace(/ Offenses$/, ''),
       year,
-      violentPer100k: city,
-      statePer100k: state,
+      violentPer100k: its,
+      statePer100k: states,
       ...(us !== null ? { usPer100k: us } : {}),
-    };
-    console.log(`  ${slug}: ${city} per 100k (${STATE} ${state}) — ${cities[slug]?.agency}`);
+      ...(state !== STATE ? { against: state } : {}),
+    });
+    console.log(`  ${force}: ${its} per 100k (${state} ${states}) — ${own}`);
+    return 0;
+  };
+
+  let left = Object.keys(ask).filter((force) => !got.has(force));
+  while (left.length > 0) {
+    const batch = left.slice(0, AT_ONCE);
+    const waits = await Promise.all(batch.map(read));
+    left = [...batch.filter((_, i) => waits[i]), ...left.slice(AT_ONCE)];
+    write();
+    const wait = Math.max(...waits);
+    if (wait > 0) {
+      console.log(
+        `  the key's requests are spent: ${left.length} left, waiting ${Math.ceil(wait / 60)} minutes`,
+      );
+      await new Promise((r) => setTimeout(r, (wait + 30) * 1000));
+    }
   }
-  writeFileSync(
-    FILE,
-    `${JSON.stringify({ asOf: new Date().toISOString().slice(0, 10), against: STATE, cities }, null, 2)}\n`,
-  );
-  console.log(`Wrote ${Object.keys(cities).length} cities to ${FILE}`);
+  write();
+  console.log(`Wrote ${got.size} forces to ${FILE}`);
 }
 
 main().catch((e) => {
