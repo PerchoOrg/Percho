@@ -12,6 +12,10 @@
  * asks only that. A name the library does not picture is looked up once and
  * given two photos: about four cents a place, at most twenty-five.
  *
+ * A sentence is written from what the city's own research and film said of the
+ * place (`lib/cities/said.ts`); of a park or a thing to do they say nothing of,
+ * from what its photographs show (phase1538).
+ *
  * Steps 1–3 search for nothing: every place is one a community's or the city's own
  * run already stored (`pois`), with a photo — and so already chosen once. No
  * rating bar on top of that: inside a city's limits the library holds a few
@@ -35,6 +39,10 @@
  *                                                            # what `film:review live` runs)
  *   pnpm city:around buford-ga --fill                        # a thin page: ask again for the kinds
  *                                                            # that show fewer than four places
+ *   pnpm city:around seattle-wa --again                      # sentences only, asked again for the
+ *                                                            # places on the page that have an
+ *                                                            # empty one (phase1538)
+ *   pnpm city:around seattle-wa --again --try                # print them, write none
  */
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
@@ -42,6 +50,7 @@ import { buildCityKnownPrompt } from '../../apps/web/lib/ai/community-tour-promp
 import { askWords } from '../../apps/web/lib/ai/words.js';
 import { type KnownPlace, parseKnownPlaces } from '../../apps/web/lib/cities/known.js';
 import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
+import { type CityRunSaid, saidOfPlaces } from '../../apps/web/lib/cities/said.js';
 import { aroundKind, fetchCityAround } from '../../apps/web/lib/communities/around.js';
 import { gradesLine, schoolOnList } from '../../apps/web/lib/communities/school-note.js';
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
@@ -81,11 +90,13 @@ async function main() {
   const limitsFile = limitsAt >= 0 ? argv[limitsAt + 1] : undefined;
   const dry = argv.includes('--dry');
   const fill = argv.includes('--fill');
-  const notesOnly = argv.includes('--notes');
+  const again = argv.includes('--again');
+  const tryOnly = again && argv.includes('--try');
+  const notesOnly = again || argv.includes('--notes');
   const slug = argv.find((a, i) => !a.startsWith('--') && (limitsAt < 0 || i !== limitsAt + 1));
   if (!slug || (limitsAt >= 0 && !limitsFile)) {
     console.error(
-      'Usage: pnpm city:around <city-slug> [--limits <geojson-file>] [--fill] [--notes] [--dry]',
+      'Usage: pnpm city:around <city-slug> [--limits <geojson-file>] [--fill] [--notes] [--again [--try]] [--dry]',
     );
     process.exit(1);
   }
@@ -192,7 +203,7 @@ async function main() {
     if (!aroundKind(p.primaryType ?? null, p.types ?? [], bucket, p.displayName?.text ?? '')) {
       continue;
     }
-    if (!dry) {
+    if (!dry && !again) {
       const { error: lErr } = await sb.from('city_pois').insert({
         city_id: city.id,
         poi_id: r.id,
@@ -209,7 +220,7 @@ async function main() {
     added += 1;
   }
   console.log(
-    `places … ${inside.length} in the library inside the limits, ${pictured.size} with a photo, ${added} ${dry ? 'would be' : ''} linked now`,
+    `places … ${inside.length} in the library inside the limits, ${pictured.size} with a photo, ${added} ${dry || again ? 'would be' : ''} linked now`,
   );
 
   // The places the city is known for. A name the library already pictures is
@@ -320,7 +331,7 @@ async function main() {
   // Gemini's empty credit on 2026-12-12 and five restaurants stayed off its
   // page — is invisible, and the loop above skips it next time because it
   // already has photos. Every run tags what is still untagged.
-  if (!dry) {
+  if (!dry && !again) {
     const { data: nowLinked } = await sb
       .from('city_pois')
       .select('poi_id')
@@ -354,23 +365,57 @@ async function main() {
     const { data: rows } = await sb.from('pois').select('id, raw_place, note').in('id', farFilm);
     for (const r of (rows ?? []) as Row[]) byId.set(r.id, r);
   }
-  const unsaid = [...new Set([...inside, ...fresh].map((r) => r.id).concat([...inFilm]))]
+  const ours = [...new Set([...inside, ...fresh].map((r) => r.id).concat([...inFilm]))]
     .map((id) => byId.get(id))
     .filter(
       (r): r is Row =>
         !!r?.raw_place &&
-        r.note === null &&
         (inFilm.has(r.id) || linked.get(r.id) === 'candidate' || linked.get(r.id) === 'approved'),
     );
-  const isSchool = (p: PlaceResult) =>
-    aroundKind(
-      p.primaryType ?? null,
-      p.types ?? [],
-      bucketFromPlace(p),
-      p.displayName?.text ?? '',
-    ) === 'schools';
-  const wanting = unsaid.filter((r) => !isSchool(r.raw_place as PlaceResult));
-  const schools = unsaid.filter((r) => isSchool(r.raw_place as PlaceResult));
+  const page = dry ? null : await fetchCityAround(slug);
+  const onPage = new Set([
+    ...(page?.kinds ?? []).flatMap((k) => k.places.map((p) => p.id)),
+    ...inFilm,
+  ]);
+  const unsaid = ours.filter((r) =>
+    again ? !r.note && onPage.has(r.id) && !SAYS_ITSELF.test(typeOf(r.raw_place)) : r.note === null,
+  );
+  const kindOf = (p: PlaceResult) =>
+    aroundKind(p.primaryType ?? null, p.types ?? [], bucketFromPlace(p), p.displayName?.text ?? '');
+  const isSchool = (p: PlaceResult) => kindOf(p) === 'schools';
+  const schools = unsaid.filter((r) => r.note === null && isSchool(r.raw_place as PlaceResult));
+  const said = dry
+    ? new Map<string, string[]>()
+    : saidOfPlaces(
+        await runsSaid(sb, city.id as string),
+        ours.map((r) => ({
+          id: r.id,
+          name: r.raw_place?.displayName?.text ?? '',
+          googleId: r.raw_place?.id ?? null,
+        })),
+        city.name as string,
+      );
+  // Of a park or a thing to do that nobody has said anything of: what its photographs show.
+  const pictures = await picturesSay(
+    sb,
+    unsaid
+      .filter(
+        (r) =>
+          !dry &&
+          !says.has(r.id) &&
+          !said.has(r.id) &&
+          ['outdoors', 'do'].includes(kindOf(r.raw_place as PlaceResult) ?? ''),
+      )
+      .map((r) => r.id),
+  );
+  const knownOf = (r: Row) =>
+    knownLines([says.get(r.id), ...(said.get(r.id) ?? []), ...(pictures.get(r.id) ?? [])]);
+  const wanting = unsaid.filter(
+    (r) =>
+      !isSchool(r.raw_place as PlaceResult) &&
+      // Asked again with nothing known, a place would be left empty again.
+      (!again || knownOf(r).length > 0),
+  );
   let written = 0;
   if (!dry && wanting.length > 0) {
     const { lines, refused } = await writePlaceLines(
@@ -378,20 +423,29 @@ async function main() {
         id: r.id,
         name: r.raw_place?.displayName?.text ?? '',
         type: r.raw_place?.primaryType?.replace(/_/g, ' ') ?? null,
-        known: knownLines([says.get(r.id)]),
+        known: knownOf(r),
       })),
       city.name as string,
     );
     for (const r of refused) console.log(`  no sentence: ${r.name} — ${r.why}`);
     for (const [id, note] of lines) {
-      const { error: uErr } = await sb.from('pois').update({ note }).eq('id', id).is('note', null);
-      if (!uErr) written += 1;
+      const before = byId.get(id)?.note ?? null;
+      if (tryOnly) {
+        const r = byId.get(id);
+        if (r) console.log(`  ${r.raw_place?.displayName?.text}: ${note || '(nothing)'}`);
+        continue;
+      }
+      const write = sb.from('pois').update({ note }).eq('id', id);
+      const { error: uErr } = await (before === null
+        ? write.is('note', null)
+        : write.eq('note', before));
+      if (!uErr && note) written += 1;
     }
   }
   // A school is not a place to do something (phase1344): its line is its
   // grades, from the state's list (phase1430). One not on it — a private
   // school — is left empty, asked and nothing to say.
-  if (!dry && schools.length > 0) {
+  if (!dry && !tryOnly && schools.length > 0) {
     const listed = await readAllPages<{
       name: string;
       city: string | null;
@@ -425,6 +479,60 @@ async function main() {
   console.log(
     `notes … ${unsaid.length} place(s) without one, ${dry ? 'none written (dry)' : `${written} written`}`,
   );
+}
+
+/**
+ * What a place's name and kind already say in full: a supermarket, a shopping
+ * centre, somebody's apartments, a station, a hospital. Its empty sentence is not
+ * asked for again (owner 2026-12-30).
+ */
+const SAYS_ITSELF =
+  /supermarket|grocery|convenience|department_store|drugstore|shopping_mall|apartment|condominium|housing|station|park_and_ride|parking|bus_stop|storage|corporate_office|gym|fitness|hospital|medical|university/;
+const typeOf = (p: PlaceResult | null) => p?.primaryType ?? '';
+
+/** What the city's last five runs said, newest first. */
+async function runsSaid(
+  // biome-ignore lint/suspicious/noExplicitAny: an untyped admin client, as in the other admin scripts
+  sb: any,
+  cityId: string,
+): Promise<CityRunSaid[]> {
+  const { data, error } = await sb
+    .from('city_tour_runs')
+    .select(
+      'agents:step_results->agent_research->agents, resolved:step_results->resolve->resolved, lines:step_results->script->film->lines',
+    )
+    .eq('city_id', cityId)
+    .order('created_at', { ascending: false })
+    .limit(5);
+  if (error) throw new Error(`the city's runs not read: ${error.message}`);
+  return (data ?? []) as CityRunSaid[];
+}
+
+const PICTURES_READ = 6;
+
+/** What the tagger saw in a place's photographs, a few of each, by place id. */
+async function picturesSay(
+  // biome-ignore lint/suspicious/noExplicitAny: an untyped admin client, as in the other admin scripts
+  sb: any,
+  ids: readonly string[],
+): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  for (let i = 0; i < ids.length; i += 50) {
+    const { data, error } = await sb
+      .from('poi_photos')
+      .select('poi_id, seen:ai_tags->>description')
+      .in('poi_id', ids.slice(i, i + 50))
+      .neq('status', 'rejected')
+      .not('ai_tags->>description', 'is', null)
+      .order('id');
+    if (error) throw new Error(`the places' photographs not read: ${error.message}`);
+    for (const p of (data ?? []) as { poi_id: string; seen: string }[]) {
+      const have = out.get(p.poi_id) ?? [];
+      if (have.length < PICTURES_READ)
+        out.set(p.poi_id, [...have, `Seen in a photograph: ${p.seen}`]);
+    }
+  }
+  return out;
 }
 
 /** A kind showing fewer than this is thin; these are the kinds a model can name places for. */
