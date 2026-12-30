@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>第一次打开 · 第五版：上面不空</title><style>
+:root{--green:#0E4534;--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--line:#E2E2E2;--well:#F2F2F2;--soft:#576660;--brand:#08724f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;padding:20px 16px 70px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;color:#111;background:#F4F4F2;max-width:1400px}
+h1{font-size:22px;margin:4px 0 10px;color:var(--green)}
+h2{font-size:18px;margin:44px 0 6px}
+h2 small{font-size:13px;font-weight:600;color:#fff;background:var(--green);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+p{font-size:15px;line-height:1.65;color:var(--ink2);margin:0 0 10px;max-width:820px}
+p strong,li b{color:#111}
+ul{font-size:14.5px;line-height:1.75;color:var(--ink2);max-width:820px;padding-left:22px;margin:6px 0}
+.row{display:flex;gap:22px;overflow-x:auto;padding:6px 2px 14px;margin-top:10px;align-items:flex-start}
+.col{flex:0 0 314px;width:314px}
+.lbl{font-size:15px;font-weight:700;margin:0 2px 8px;min-height:22px}
+.lbl em{font-style:normal;font-size:12px;font-weight:600;color:#fff;background:var(--green);border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.lbl.old{color:var(--ink3)}
+.slot{width:314px;height:682px}
+.cap{font-size:13.5px;line-height:1.55;color:var(--ink2);margin:10px 2px 0}
+.cap b{color:#111}
+.arrow{flex:0 0 auto;align-self:center;font-size:26px;color:var(--ink3);margin:0 -10px}
+.note{background:#fff;border-radius:12px;padding:12px 16px;margin-top:8px;max-width:820px;border:1px solid var(--line)}
+.note p{margin:0 0 6px;color:#111;font-size:14.5px}
+.note p:last-child{margin:0}
+.back{border-left:3px solid #B45309}
+.ask{background:#fff;border-radius:12px;padding:14px 16px;margin-top:40px;max-width:820px;border:2px solid var(--green)}
+.ask p{margin:0 0 6px;color:#111}
+.new{background:#CFE8DA;border-radius:4px;box-shadow:0 0 0 3px #CFE8DA}
+
+/* the phone: iPhone 15 at 0.8 */
+.phone{position:relative;width:393px;height:852px;transform:scale(.8);transform-origin:0 0;border-radius:46px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D6D6D2,0 6px 24px rgba(0,0,0,.10);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+.sb{height:59px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 32px 10px;font-size:16px;font-weight:600;color:#131916}
+.sb i{font-style:normal;font-size:12px;letter-spacing:1px}
+svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:83px;border-top:1px solid #e9eee9;display:flex;justify-content:space-around;padding-top:10px;font-size:11px;color:#68736e;background:#fff}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:3px;width:20%}
+.tabs .on{color:#104e3d;font-weight:700}
+.tabs svg{width:24px;height:24px}
+
+/* Welcome, as app/welcome.tsx draws it */
+.wel{position:absolute;inset:59px 0 0 0;padding:16px 20px 34px;display:flex;flex-direction:column}
+.wel h3{font-size:32px;line-height:38px;font-weight:700;margin:0 0 16px;letter-spacing:-.6px}
+.wcard{flex:1;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;display:flex;flex-direction:column;justify-content:space-between}
+.wcard h4{margin:0 0 4px;font-size:30px;line-height:34px;font-weight:700;color:var(--green);letter-spacing:-.6px}
+.pt{display:flex;margin-top:12px;font-size:19px;line-height:25px}
+.pt::before{content:"";flex:none;width:7px;height:7px;border-radius:4px;background:var(--green);margin:9px 12px 0 0}
+.gbtn{background:var(--green);color:#fff;border-radius:12px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;margin-top:16px}
+
+/* The question card, as /demos/question-cards-v7 drew it ("B") */
+.peek{position:absolute;top:206px;left:388px;width:371px;height:541px;border-radius:20px;background:#333 center/cover}
+.blk{position:absolute;left:20px;right:20px;top:90px;height:106px}
+.apphead{height:38px;display:flex;align-items:center;justify-content:space-between}
+.identity{display:flex;align-items:center;gap:8px;color:#104e3d;font-weight:700;font-size:17.5px;letter-spacing:-.6px}
+.identity img{width:28px;height:auto}
+.prefs{display:flex;align-items:center;gap:6px;color:#104e3d;font-weight:700;font-size:14.2px;letter-spacing:-.2px}
+.prefs svg{width:18px;height:18px;stroke-width:1.85}
+.qtitle{position:absolute;left:0;right:0;top:40px;font-size:29px;line-height:32px;font-weight:700;letter-spacing:-1.4px;color:#111e1a}
+.card{position:absolute;left:11px;top:206px;width:371px;height:541px;background:#fff;padding:14px 12px 0;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #D5DBD7;box-shadow:0 12px 28px -12px rgba(16,40,30,.28),0 1px 3px rgba(0,0,0,.06)}
+.hint{flex:none;font-size:15.6px;line-height:21px;letter-spacing:-.3px;color:var(--soft);padding:0 2px 14px}
+.answers{flex:1;min-height:0;display:grid;gap:11px;grid-template-rows:repeat(var(--n),minmax(0,1fr))}
+.choice{position:relative;display:flex;align-items:center;gap:13px;padding:0 15px 0 13px;overflow:hidden;border-radius:17px;background:#fff;box-shadow:inset 0 0 0 1px #162e221e,0 2px 6px #0e321b08}
+.symbol{flex:none;width:45px;height:45px;border-radius:13.6px;background:#eaf4ed;color:#125a44;display:grid;place-items:center}
+.symbol svg{width:25px;height:25px;stroke-width:1.65}
+.caption{flex:1}
+.caption strong{display:block;font-size:19px;line-height:1.22;font-weight:700;letter-spacing:-.6px}
+.caption span{display:block;font-size:14px;line-height:1.31;margin-top:3px;color:var(--soft);letter-spacing:-.3px}
+.tick{flex:none;width:20.7px;height:20.7px;border-radius:50%;border:1.8px solid #bdc9c4}
+.choice.hl{background:#EEF7F1;box-shadow:inset 0 0 0 2px #9CCDB3}
+.agentline{flex:none;text-align:center;font-size:15px;color:var(--soft);padding:13px 0 0;letter-spacing:-.2px}
+.agentline b{color:var(--green);font-weight:700}
+.feedback{flex:none;height:64px;display:flex;align-items:center;justify-content:center}
+.skip{font-size:15.7px;font-weight:700;letter-spacing:-.3px;color:#5c6b64}
+.short .feedback{height:54px}
+
+/* Sign in, as app/auth.tsx draws it */
+.auth{position:absolute;inset:59px 0 0 0;padding:6px 24px 44px;display:flex;flex-direction:column}
+.disc{width:32px;height:32px;border-radius:16px;background:var(--well);display:grid;place-items:center;color:var(--green);margin:6px 0 12px -8px}
+.disc svg{width:16px;height:16px;stroke-width:2.2}
+.auth h3{font-size:32px;line-height:38px;font-weight:700;margin:0;letter-spacing:-.6px}
+.auth .sub{font-size:17px;line-height:23px;color:var(--ink2);margin:6px 0 28px}
+.in{background:var(--well);border-radius:12px;padding:14px 16px;font-size:17px;color:var(--ink3);margin-bottom:12px}
+.forgot{align-self:flex-end;font-size:15px;color:var(--green);margin:0 0 12px}
+.abtn{background:var(--green);color:#fff;border-radius:12px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.or{text-align:center;color:var(--ink3);font-size:15px;margin:16px 0}
+.sso{border-radius:12px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:600;margin-bottom:12px;border:1px solid #747775;background:#fff;color:#1F1F1F}
+.sso.apple{background:#000;color:#fff;border-color:#000}
+.sso svg{width:18px;height:18px;stroke:none}
+.foot{margin-top:auto;text-align:center;font-size:15px;line-height:26px;color:var(--ink2)}
+.foot b{color:var(--green);font-weight:600}
+
+/* You, signed out, as app/(tabs)/you.tsx draws it */
+.you{position:absolute;inset:59px 0 83px 0;padding:10px 20px 0}
+.youhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.youhead h3{font-size:32px;line-height:38px;font-weight:700;margin:0;letter-spacing:-.6px}
+.youhead span{font-size:17px;font-weight:600;color:var(--green)}
+.box{border:1px solid var(--line);border-radius:16px;padding:16px}
+.box h4{margin:0;font-size:19px;font-weight:700}
+.box p{font-size:15px;line-height:20px;color:var(--ink2);margin:4px 0 14px}
+.pill{background:var(--green);color:#fff;border-radius:24px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600}
+.box .agentline{padding:14px 0 2px}
+.sec{font-size:19px;font-weight:700;margin:22px 0 10px}
+.rows{border:1px solid var(--line);border-radius:16px}
+.rows div{display:flex;justify-content:space-between;padding:15px 16px;font-size:17px;border-top:1px solid var(--line)}
+.rows div:first-child{border-top:0}
+.rows span{color:var(--ink3)}
+.tog{width:46px;height:28px;border-radius:14px;background:var(--green);position:relative}
+.tog::after{content:"";position:absolute;right:2px;top:2px;width:24px;height:24px;border-radius:12px;background:#fff}
+
+/* v2: the agent's row on the card, and a welcome page with one main button */
+.agentrow{flex:none;display:flex;align-items:center;gap:13px;height:62px;margin-top:11px;padding:0 15px 0 13px;border-radius:17px;background:#EEF7F1;box-shadow:inset 0 0 0 1.5px #0E4534;color:#0E4534}
+.agentrow .symbol{width:40px;height:40px;background:#d6ebdf}
+.agentrow strong{display:block;font-size:17.5px;line-height:1.2;font-weight:700;letter-spacing:-.5px}
+.agentrow span.s{display:block;font-size:13.5px;margin-top:2px;color:#32594c;letter-spacing:-.2px}
+.agentrow .go{margin-left:auto;font-size:26px;line-height:1;font-weight:400}
+.hero{position:absolute;left:0;right:0;top:0;height:500px;background:#333 center/cover}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.phone.dark .sb{position:relative;z-index:2;color:#fff}
+.wel2{position:absolute;left:0;right:0;bottom:0;padding:0 24px 44px}
+.wel2 .brand{display:flex;align-items:center;gap:8px;color:#104e3d;font-weight:700;font-size:19px;letter-spacing:-.5px;margin-bottom:10px}
+.wel2 .brand img{width:32px}
+.wel2 h3{font-size:34px;line-height:38px;font-weight:700;letter-spacing:-1.2px;margin:0 0 8px}
+.wel2 p{font-size:17px;line-height:23px;color:#5E5E5E;margin:0 0 22px}
+.obtn{border:1.5px solid #0E4534;color:#0E4534;border-radius:12px;min-height:52px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;margin-top:12px}
+ul.ref li{margin-bottom:2px}
+
+/* v3: four rows of one height; the row above the question */
+.choice .go{flex:none;width:20.7px;text-align:center;font-size:27px;line-height:1;color:#104e3d}
+.caption strong span{display:inline;font-size:inherit;line-height:inherit;margin:0;color:inherit;letter-spacing:inherit}
+.qtitle.big{top:22px;font-size:34px;line-height:38px;letter-spacing:-1.6px}
+
+/* v4: the question on one line, no line under it, four rows alike */
+.qtitle.one{top:auto;bottom:6px;font-size:31px;line-height:36px;letter-spacing:-1.4px;white-space:nowrap}
+.card.bare{padding-top:13px}
+
+/* v5: what stands above the card */
+.qtitle.row1{top:46px;font-size:34px;line-height:40px;letter-spacing:-1.6px;white-space:nowrap}
+.qtitle.mid{top:20px;font-size:36px;line-height:42px;letter-spacing:-1.7px;white-space:nowrap}
+.signin{color:#104e3d;font-weight:700;font-size:15px;letter-spacing:-.2px}
+.identity.say{font-weight:600;font-size:16.5px;letter-spacing:-.4px}
+</style></head><body>
+
+<h1>第一次打开 · 第五版：上面不空</h1>
+<p>上一版问题上面空了一截。卡片本身不能往上长：它和后面的片子是同一个框，左右滑的时候要对齐。所以这一版动的是卡片上方那一块，画了三种。卡片里面和上一版完全一样。</p>
+<p>这一版手机上没有任何标记，画的就是手机上会看到的样子。手机可以左右滑。</p>
+
+<h2><small>1</small>第一次打开</h2>
+<div class="row">
+  <div class="col"><div class="lbl old">上一版的 K</div><div class="slot">__WHY_K__</div><p class="cap">问题上面空了一截。</p></div>
+  <div class="col"><div class="lbl">L<em>推荐</em></div><div class="slot">__WHY_L__</div><p class="cap"><b>左边标志和 Percho，右边 Sign in。</b>不是摆设：换手机或重装的老用户，一打开就能登录。问题在下面一行，字比上一版大一号。</p></div>
+  <div class="col"><div class="lbl">M</div><div class="slot">__WHY_M__</div><p class="cap"><b>标志后面是你那句「Feel the neighborhood first」。</b>新用户第一眼知道这个 app 是做什么的。没有 Sign in。</p></div>
+  <div class="col"><div class="lbl">N</div><div class="slot">__WHY_N__</div><p class="cap"><b>什么都不加，问题放大、放到正中。</b>上下留白一样多，看起来是有意留的，不是空着。</p></div>
+</div>
+<div class="note">
+  <p><b>我推荐 L 的理由：</b>那一行有实际用处。现在老用户换手机或重装后，要自己去 You 页找登录。</p>
+  <p>L 里点 Sign in 打开的就是现在的登录页。登录以后那个位置就不再显示 Sign in。</p>
+</div>
+<div class="note back">
+  <p>和上一版一样：只动第一张卡；收回 2026-12-10「第一次下载的user 必须选择agent或者buyer 不能skip」；「如果是agent 必须要注册 不能skip」不变。</p>
+</div>
+
+<div class="ask">
+  <p><strong>回复：</strong>「L」「M」或「N」。</p>
+</div>
+
+<script>
+const ICON={
+ settings:'<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+ house:'<path d="M2.1 11.2 12 3l9.9 8.2M4.5 9.3v10a1 1 0 0 0 1 1H10v-6.6h4v6.6h4.5a1 1 0 0 0 1-1v-10"/>',
+ key:'<circle cx="8" cy="15.5" r="4.6"/><path d="m11.4 12.2 8.6-8.6M16.4 7.2l2.6 2.6M13.9 9.7l1.8 1.8"/>',
+ compass:'<circle cx="12" cy="12" r="9.4"/><path d="m15.7 8.3-2.4 5-5 2.4 2.4-5z"/>',
+ case:'<rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.9M3 13h18"/>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ feed:'<circle cx="12" cy="12" r="9.4"/><path d="M9.9 7.8v8.4l6.7-4.2z" stroke-width=".9" fill="currentColor"/>',
+ search:'<circle cx="10.8" cy="10.8" r="7.8"/><path d="m16.7 16.7 4.45 4.45"/>',
+ saved:'<path d="M12 20.5C5 15.6 3 12.4 3 9.2A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 9 2.2c0 3.2-2 6.4-9 11.3Z"/>',
+ messages:'<path d="M4 5.5h16a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-8.5L7 20.5V17H4a1 1 0 0 1-1-1V6.500a1 1 0 0 1 1-1Z"/>',
+ you:'<circle cx="12" cy="7.4" r="4.3"/><path d="M3.9 21a8.1 7 0 0 1 16.2 0z"/>',
+};
+const icon=n=>`<svg viewBox="0 0 24 24">${ICON[n]}</svg>`;
+const LOGO="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTIgNDgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiA8cGF0aCBkPSJNMy44IDQzLjMgMjYgMjYuMmwyMi4yIDE3LjEiIHN0cm9rZT0iIzEwNEMzQiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjUuNCIvPgogPHBhdGggZD0iTTQuMSAyMS4yIDE5IDExLjRDMjMuOSA0LjkgMjguMSAxLjMgMzQgMS44YzQuMS4yIDUuNyAyLjQgNi45IDMuM0w0NiA3LjNsLTUuMSAxLjZjLjggOS0zLjUgMTUuMS0xMS40IDE1LjEtMy44IDAtNy4zLTEuNC05LjgtNC41TDYuMiAyNC4zeiIgZmlsbD0iI0ZGQjIyOSIvPgogPGNpcmNsZSBjeD0iMzYiIGN5PSI2LjciIHI9IjEuMTYiIGZpbGw9IiMxMDRDM0IiLz4KPC9zdmc+Cg==";
+const APPLE='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.600-2.800-1.800-3.400-1.800-1.400-.1-2.800.9-3.500.9s-1.900-.8-3.100-.8c-1.600 0-3.100.9-3.900 2.400-1.700 2.900-.4 7.200 1.200 9.500.8 1.100 1.700 2.400 3 2.400 1.200 0 1.600-.8 3.100-.8s1.800.8 3.100.8 2.100-1.200 2.900-2.300c.9-1.300 1.300-2.600 1.300-2.700-.1 0-2.700-1-2.700-4.100ZM14.200 5.700c.6-.8 1.100-1.900 1-3-.9 0-2.100.6-2.800 1.400-.6.7-1.100 1.800-1 2.900 1 .1 2.100-.5 2.800-1.300Z"/></svg>';
+const GOOGLE='<svg viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.300-.2-1.900H12v3.700h5.400a4.600 4.600 0 0 1-2 3v2.500h3.200c1.900-1.700 3-4.300 3-7.300Z"/><path fill="#34A853" d="M12 22c2.700 0 5-.9 6.600-2.400l-3.200-2.500c-.9.6-2 1-3.400 1-2.600 0-4.800-1.800-5.600-4.100H3.100v2.600A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.400 14c-.2-.6-.3-1.300-.3-2s.1-1.400.3-2V7.400H3.100a10 10 0 0 0 0 9.200L6.400 14Z"/><path fill="#EA4335" d="M12 5.900c1.500 0 2.800.5 3.800 1.500l2.900-2.900C17 2.900 14.700 2 12 2a10 10 0 0 0-8.900 5.400L6.400 10c.8-2.300 3-4.100 5.600-4.100Z"/></svg>';
+const sb='<div class="sb">9:41<i>●●● ▮</i></div>';
+const tabs=on=>`<div class="tabs">${["Feed","Search","Saved","Messages","You"].map(t=>`<div class="${t===on?"on":""}">${icon(t.toLowerCase())}<span>${t}</span></div>`).join("")}</div>`;
+const phone=inner=>`<div class="phone">${sb}${inner}</div>`;
+
+const wcard=(title,pts)=>`<div class="wcard"><div><h4>${title}</h4>${pts.map(p=>`<div class="pt"><span>${p}</span></div>`).join("")}</div><div class="gbtn">Continue</div></div>`;
+const WELCOME=phone(`<div class="wel"><h3>Welcome to Percho</h3>
+${wcard("I’m moving",["Know a community before you ever visit","Personalized community recommendations that fit your life","Fewer weekends lost touring the wrong places"])}
+${wcard("I’m a real estate agent",["Branded community video tours that make you the local expert","Keep clients coming back with community picks and live listings","More leads from every tour you share"])}</div>`);
+
+const OPTS=[["house","Buying a home","Homes for sale and their neighborhoods"],["key","Renting","Neighborhoods to live in"],["compass","Just exploring","A look around Atlanta"]];
+const opt=([g,l,s],hl)=>`<div class="choice${hl?" hl":""}"><span class="symbol">${icon(g)}</span><span class="caption"><strong>${l}</strong><span>${s}</span></span><span class="tick"></span></div>`;
+const why=(opts,line)=>phone(`<div class="peek"></div>
+<div class="blk"><div class="apphead"><div class="identity"><img src="${LOGO}" alt="">Tune your feed</div><div class="prefs">${icon("settings")}My picks</div></div><div class="qtitle">What brings you<br>here?</div></div>
+<div class="card${line?" short":""}"><div class="hint">So we show you the right places.</div>
+<div class="answers" style="--n:${opts.length}">${opts.map((o,i)=>opt(o,i===3)).join("")}</div>
+${line===true?`<div class="agentline"><span class="new">Real estate agent? <b>Start here</b></span></div>`:line||""}
+<div class="feedback"><div class="skip">Skip for now</div></div></div>${tabs("Feed")}`);
+const WHY_NOW=why(OPTS,false), WHY_A=why(OPTS,true);
+const WHY_B=why([...OPTS,["case","I’m a real estate agent","Video tours and picks for your clients"]],false);
+
+const form=(signUp)=>`<div class="in">Email address</div><div class="in">${signUp?"Password (8+ characters)":"Password"}</div>${signUp?"":'<div class="forgot">Forgot password?</div>'}<div class="abtn">${signUp?"Create account":"Sign in"}</div>`;
+const sso=(word,hl)=>`<div class="sso apple">${APPLE}<span class="${hl?"new":""}" style="${hl?"background:#2c5a49;box-shadow:0 0 0 3px #2c5a49":""}">${word} with Apple</span></div><div class="sso">${GOOGLE}<span class="${hl?"new":""}">${word} with Google</span></div>`;
+const disc=`<div class="disc">${icon("close")}</div>`;
+const AUTH_NOW=phone(`<div class="auth">${disc}<h3>Sign in</h3><div class="sub">Keep what you save, and pick up on any device.</div>${form(false)}<div class="or">or</div>${sso("Sign in")}<div class="foot">Don’t have an account? <b>Sign up</b></div></div>`);
+const head=`<h3><span class="new">Save Waterhaven</span></h3><div class="sub"><span class="new">Create an account to keep it on any device.</span></div>`;
+const foot=`<div class="foot">Already have an account? <b>Sign in</b><br><span class="new">Real estate agent? <b>Create an agent account</b></span></div>`;
+const AUTH_C=phone(`<div class="auth">${disc}${head}${form(true)}<div class="or">or</div>${sso("Continue",true)}${foot}</div>`);
+const AUTH_D=phone(`<div class="auth">${disc}${head}${sso("Continue",true)}<div class="or" style="margin-top:4px">or</div>${form(true)}${foot}</div>`);
+
+const YOU=phone(`<div class="you"><div class="youhead"><h3>You</h3><span>Sign in</span></div>
+<div class="box"><h4>Sign in to Percho</h4><p>Save the places you like and message agents.</p><div class="pill">Sign in or create account</div>
+<div class="agentline"><span class="new">Real estate agent? <b>Create an agent account</b></span></div></div>
+<div class="sec">Preferences</div><div class="rows"><div>What matters to you<span>›</span></div></div>
+<div class="rows" style="margin-top:22px"><div>Sound<i class="tog"></i></div><div>Subtitles<i class="tog"></i></div><div>Language<span>English ›</span></div><div>Send feedback<span>›</span></div></div></div>${tabs("You")}`);
+
+const ROW=`<div class="agentrow"><span class="symbol">${icon("case")}</span><span><strong><span class="new" style="background:#bfe3cf;box-shadow:0 0 0 3px #bfe3cf">I’m a real estate agent</span></strong><span class="s">Set up your agent account</span></span><span class="go">›</span></div>`;
+const WHY_F=why(OPTS,ROW);
+const WEL_G=`<div class="phone dark"><div class="hero" style="background-image:url('/demos/question-cards-v7/the-river-club.jpg')"></div>${sb}
+<div class="wel2"><div class="brand"><img src="${LOGO}" alt="">Percho</div><h3><span class="new">Feel the neighborhood first</span></h3><p><span class="new">Video tours of Atlanta communities, picked for you.</span></p>
+<div class="gbtn" style="margin-top:0"><span>Start exploring</span></div><div class="obtn">I’m a real estate agent</div></div></div>`;
+const AGENT=`<div class="choice"><span class="symbol">${icon("case")}</span><span class="caption"><strong><span class="new">I’m a real estate agent</span></strong><span>Set up your agent account</span></span><span class="go">›</span></div>`;
+const why3=(top,title)=>phone(`<div class="peek"></div><div class="blk">${top}${title}</div>
+<div class="card"><div class="hint">So we show you the right places.</div>
+<div class="answers" style="--n:4">${OPTS.map(o=>opt(o,false)).join("")}${AGENT}</div>
+<div class="feedback"><div class="skip">Skip for now</div></div></div>${tabs("Feed")}`);
+const WHY_H=why3(`<div class="apphead"><div class="identity"><img src="${LOGO}" alt=""><span class="new">Welcome to Percho</span></div></div>`,`<div class="qtitle">What brings you<br>here?</div>`);
+const WHY_J=why3("",`<div class="qtitle big"><span class="new">What brings you<br>here?</span></div>`);
+const AGENT_K=`<div class="choice"><span class="symbol">${icon("case")}</span><span class="caption"><strong>I’m a real estate agent</strong><span>Branded community video tours for your clients</span></span><span class="go">›</span></div>`;
+const WHY_K=phone(`<div class="peek"></div><div class="blk"><div class="qtitle one">What brings you here?</div></div>
+<div class="card bare"><div class="answers" style="--n:4">${OPTS.map(o=>opt(o,false)).join("")}${AGENT_K}</div>
+<div class="feedback"><div class="skip">Skip for now</div></div></div>${tabs("Feed")}`);
+const card5=`<div class="card bare"><div class="answers" style="--n:4">${OPTS.map(o=>opt(o,false)).join("")}${AGENT_K}</div>
+<div class="feedback"><div class="skip">Skip for now</div></div></div>${tabs("Feed")}`;
+const top5=(blk)=>phone(`<div class="peek"></div><div class="blk">${blk}</div>${card5}`);
+const WHY_L=top5(`<div class="apphead"><div class="identity"><img src="${LOGO}" alt="">Percho</div><div class="signin">Sign in</div></div><div class="qtitle row1">What brings you here?</div>`);
+const WHY_M=top5(`<div class="apphead"><div class="identity say"><img src="${LOGO}" alt="">Feel the neighborhood first</div></div><div class="qtitle row1">What brings you here?</div>`);
+const WHY_N=top5(`<div class="qtitle mid">What brings you here?</div>`);
+const PARTS={WHY_K,WHY_L,WHY_M,WHY_N};
+for(const slot of document.querySelectorAll(".slot")){const k=slot.textContent.replace(/_/g," ").trim().replace(/ /g,"_");slot.innerHTML=PARTS[k]||""}
+</script>
+</body></html>

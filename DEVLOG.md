@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:22 UTC — phase1507: the first open, fifth drawing: what stands above the card (`/demos/first-open-v5`); nothing in the app is changed
+
+**Objective**: the owner on `/demos/first-open-v4`'s K (phase1504): 「上面有点空 你再设计设计」.
+**Actions**: `apps/web/public/demos/first-open-v5/index.html`, from v4's drawing code, no files beside it. The card is K's, unchanged. Three drawings of the block above it, beside K: **L** (advised), the mark and "Percho" at the left, "Sign in" at the right, the question on one line under them at 34; **M**, the mark and his line "Feel the neighborhood first", the same question; **N**, nothing added, the question at 36 in the middle of the room between the status bar and the card.
+**Decisions**: the card cannot take the room by growing upward: it is the film's own shape, low on the page, and the deck pages sideways with the neighbours' strips at the same height (`theme/feed-page.ts`), so the room is the block's to fill. L is advised because its row does something: someone with an account on a new phone signs in from the first screen, where today they must find the You tab. "Sign in" shows only while signed out. M is his own words, not a greeting (he threw out "Welcome to Percho": 「这个没啥意思」). No mark is drawn on any phone ([[demo-marks-read-as-design]] in memory).
+**Issues**: my first wording of L's note said a signed-in person never sees this card; they can (signed in, not yet answered), so the page says instead that the words go once signed in. `pnpm check` not run, as in phase1481 (the session's own worktree, the pool full, no `node_modules`; a static page and this entry).
+**Next steps**: his letter (L, M or N), then the app phase as listed in phase1504's entry, with the block above the opening question as he chooses; C or D and E from `/demos/first-open-v1` are still unanswered.
+
 ## 2026-12-30 07:02 UTC — phase1506: a search with no tour says so first; the communities nearby come last, by 1, 2 and 3 miles
 
 **Objective**: the owner, before phase1500 goes out by OTA, 2026-12-30: 「用户不管搜索任何信息，都尽量不要落空 … 提供附近一脉、两脉、三脉之内的别的 community」; then, on a proposal to lead with what is nearby: 「要尊重事实，先告诉他没有一模一样的，他可以有两个 option，但是在最后可以给他一个 nearby 的 community」, 「不要把它作为主要的…应该作为一个辅助」, 「第二点可以做」.
