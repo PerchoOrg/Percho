@@ -9,6 +9,7 @@ import {
 	closestFirst,
 	heldTogether,
 	milesBetween,
+	nearbyByMile,
 	nearestByMiles,
 	pileTitle,
 	unmetOf,
@@ -103,7 +104,7 @@ describe("pileTitle", () => {
 	it("says which of the five it is", () => {
 		expect(pileTitle(null, "Milton", 11)).toBe("11 for “Milton”");
 		expect(pileTitle({ kind: "known", place: downs }, "windsor downs", 0)).toBe(
-			"No video tour of Windsor Downs yet · nearest with one",
+			"No video tour of Windsor Downs yet",
 		);
 		expect(pileTitle({ kind: "several", candidates: [] }, "oak", 0)).toBe(
 			"Which one do you mean?",
@@ -112,7 +113,7 @@ describe("pileTitle", () => {
 			"Closest names to “windwrd”",
 		);
 		expect(pileTitle({ kind: "unknown" }, "Zzyx Farms", 0)).toBe(
-			"We don’t know “Zzyx Farms” yet · tours near here",
+			"We don’t know “Zzyx Farms” yet",
 		);
 	});
 });
@@ -139,6 +140,28 @@ describe("distances", () => {
 			nearestByMiles(places, alpharetta, 5).map((n) => n.place.id),
 		).toEqual(["near", "far"]);
 		expect(nearestByMiles(places, alpharetta, 1)).toHaveLength(1);
+	});
+	it("puts what is nearby under the mile it is within", () => {
+		// 0.0145° of latitude is a mile.
+		const up = (id: string, miles: number) => ({
+			id,
+			lat: alpharetta.lat + miles * 0.01447,
+			lng: alpharetta.lng,
+		});
+		const said = (places: ReturnType<typeof up>[]) =>
+			nearbyByMile(places, alpharetta).map((n) => [n.place.id, n.under]);
+		expect(
+			said([up("d", 4), up("c", 2.5), up("a", 0.5), up("b", 1.5)]),
+		).toEqual([
+			["a", "Within 1 mile"],
+			["b", "Within 2 miles"],
+			["c", "Within 3 miles"],
+		]);
+		// None that near: the few nearest, and it says so.
+		expect(said([6, 5, 4, 7].map((m) => up(`${m}`, m)))).toEqual(
+			["4", "5", "6"].map((id) => [id, "None within 3 miles. The nearest:"]),
+		);
+		expect(said([])).toEqual([]);
 	});
 	it("does not hold the coast and the metro area in one map", () => {
 		const coast = { lat: 32.32, lng: -80.47 };
