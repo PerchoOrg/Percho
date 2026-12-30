@@ -66,6 +66,19 @@ export interface SearchCandidate {
 	slug?: string;
 }
 
+/** A city or a community the words named, with no film of it (phase1500). */
+export interface NamedPlace {
+	name: string;
+	/** A community's; a city is asked for by its name. */
+	communityId?: string;
+	/** A community's city. */
+	city?: string;
+	state?: string;
+	/** Absent from a server before phase1500, or where the table has none. */
+	lat?: number;
+	lng?: number;
+}
+
 export interface SearchResult {
 	cities: SearchCity[];
 	schools: SearchSchool[];
@@ -77,10 +90,13 @@ export interface SearchResult {
 	 * neither, or from an older server.
 	 */
 	placeKind?: "city" | "community";
-	/** The one community the words meant, when the server is sure (phase510). */
-	placeName?: string;
-	/** That community's id (phase516: a contribution is placed in it). */
-	placeCommunityId?: string;
+	/** The city, or the one community, the words meant, when the server is sure (phase510). */
+	place?: NamedPlace;
+	/**
+	 * The words name nothing we know: what came back is the filmed names closest
+	 * to them (phase1500). Absent from an older server.
+	 */
+	close?: true;
 	/**
 	 * The communities the words may have meant, nearest name first (phase625):
 	 * the requester says which. Empty for a city, and from an older server.
@@ -209,25 +225,32 @@ export function parseSearchResult(json: unknown): SearchResult {
 		communities: communities
 			.map(parseCommunity)
 			.filter((x): x is SearchCommunity => x !== null),
-		...placeKindOf(o.place),
+		...placeOf(o.place),
+		...(o.close === true ? { close: true as const } : {}),
 		candidates: (Array.isArray(o.candidates) ? o.candidates : [])
 			.map(parseCandidate)
 			.filter((x): x is SearchCandidate => x !== null),
 	};
 }
 
-function placeKindOf(
-	v: unknown,
-): Pick<SearchResult, "placeKind" | "placeName" | "placeCommunityId"> {
+function placeOf(v: unknown): Pick<SearchResult, "placeKind" | "place"> {
 	if (!v || typeof v !== "object") return {};
-	const { kind, name, communityId } = v as Record<string, unknown>;
-	if (kind === "city") return { placeKind: kind };
-	if (kind !== "community") return {};
+	const o = v as Record<string, unknown>;
+	const { kind } = o;
+	if (kind !== "city" && kind !== "community") return {};
+	const name = str(o.name);
+	const communityId = str(o.communityId);
 	// A community's name only when it is ONE community (it carries the id).
-	const id = str(communityId);
-	const one = id ? str(name) : undefined;
+	if (!name || (kind === "community" && !communityId))
+		return { placeKind: kind };
 	return {
 		placeKind: kind,
-		...(id && one ? { placeName: one, placeCommunityId: id } : {}),
+		place: {
+			name,
+			...(kind === "community" ? { communityId, city: str(o.city) } : {}),
+			state: str(o.state),
+			lat: num(o.lat),
+			lng: num(o.lng),
+		},
 	};
 }
