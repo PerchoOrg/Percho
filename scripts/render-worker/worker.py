@@ -2780,7 +2780,9 @@ def reclaim_stale_jobs() -> None:
         try:
             rows = sb_patch(
                 table,
-                {"enhanced_status": "eq.processing", "enhanced_at": f"lt.{cutoff}"},
+                # Without a clock too: a claim made before phase1474 has none.
+                {"enhanced_status": "eq.processing",
+                 "or": f'(enhanced_at.is.null,enhanced_at.lt."{cutoff}")'},
                 {"enhanced_status": "queued"},
             )
             if rows:
@@ -2823,14 +2825,19 @@ def cpu_only_loop() -> None:
 # be made until the films ran out. A photograph holds the graphics card for 1.85
 # of its 2.3 seconds, so three keep it full; the processor's work is the films'.
 PHOTO_HANDS = 3
+# One taken longer ago than this is no hand but a dead worker's claim. Five of
+# those kept every worker on films for the lane's first four minutes.
+PHOTO_HAND_SEC = 5 * 60
 
 
 def photos_short_of_hands() -> bool:
     """Whether fewer than `PHOTO_HANDS` photographs are being worked on now."""
+    since = (datetime.now(timezone.utc) - timedelta(seconds=PHOTO_HAND_SEC)).isoformat()
     busy = 0
     for table in ENHANCE_TABLES:
         busy += len(sb_get(table, {
-            "select": "id", "enhanced_status": "eq.processing", "limit": str(PHOTO_HANDS),
+            "select": "id", "enhanced_status": "eq.processing",
+            "enhanced_at": f"gte.{since}", "limit": str(PHOTO_HANDS),
         }))
     return busy < PHOTO_HANDS
 

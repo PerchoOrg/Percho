@@ -9,7 +9,7 @@
  * figure on the page ("no highway minutes").
  */
 const TABLE = 'https://router.project-osrm.org/table/v1/driving/';
-const AGENT = 'percho-admin/1.0 (hello@percho.co)';
+const AGENT = 'drive-times/1.0';
 /** Seconds between one try and the next: under two minutes in all. */
 const WAITS = [5, 15, 30, 60];
 
