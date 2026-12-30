@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:51 UTC — phase1529.1: OTA of a metro area's "Cities" and a city's "Communities", to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「那也改communities。ota」. Phases 1523 and 1529 on phones.
+
+**Actions**: their `apps/mobile` and `packages/shared` changes, 13 files, laid on the newest update of each runtime (phase1526.1's), never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `a0f634d1-19d5-43ef-99ee-2c7db6ebfbd0` | `672a5750-c4be-4657-99f9-b436a3c0591b` |
+| 36 | 1.2.0 (`18e8bc6a`) | `7a2a7b8c-516e-4342-b5e5-be6652294017` | `727e3b36-da04-4708-9cd4-4605f51103c1` |
+
+**The two on the right are the bases for the next OTA.** One patch fits both; script and patch: `~/.config/percho/session-notes/area-card-2026-12-28/ota3/` (every "not lost" check kept; the fingerprint, types, tests and update list run beside each other, so a run is under half a minute).
+
+**Checks**: typecheck and tests on each base (1,633 and 1,626), fingerprints as before, production's server only in both bundles, what production lists after is what was sent, both tags pushed. BOTH bundles were looked at in simulators before publishing: Greater Atlanta's "Cities" → Atlanta's card, "Communities" whole on Atlanta's and Suwanee's. **Not seen on a real phone.**
+
+**Next steps**: none owed.
+
 ## 2026-12-30 14:49 UTC — phase1530.1: a comment of phase1528's put back as it was
 
 **Objective**: phase1530's merge changed one line that was not its own: `apps/web/lib/lang/served.ts` said "(phase1528)" and came out "(phase1530)".
