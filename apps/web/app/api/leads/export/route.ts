@@ -10,6 +10,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server';
+import { csvEscape } from '@/lib/utils/csv';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
@@ -28,19 +29,6 @@ type Row = {
   listings: { address: string | null; city: string | null; state: string | null } | null;
   communities: { name: string | null } | null;
 };
-
-/**
- * Name and message are typed by anonymous visitors, and the agent opens this
- * file in a spreadsheet: a cell starting `=`, `+`, `-`, `@` (or a tab / CR)
- * would run as a formula. The leading apostrophe makes it text.
- */
-function csvEscape(v: string | null | undefined): string {
-  if (v == null) return '';
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-  if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
-  return s;
-}
 
 export async function GET() {
   const supabase = await createClient();

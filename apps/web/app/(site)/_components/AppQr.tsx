@@ -3,11 +3,11 @@ import QRCode from 'qrcode';
 
 /**
  * The code a visitor at a computer points their iPhone at. It opens the same
- * counted link as the buttons (`/app?s=landing-qr`). Drawn only at desktop
- * widths (`site.css`).
+ * counted link as the buttons (`/app?s=landing-qr`, or the link the visitor
+ * came by). Drawn only at desktop widths (`site.css`).
  */
-export function AppQr() {
-  const { size, data } = QRCode.create(`${siteOrigin()}/app?s=landing-qr`, {
+export function AppQr({ source = 'landing-qr' }: { source?: string }) {
+  const { size, data } = QRCode.create(`${siteOrigin()}/app?s=${source}`, {
     errorCorrectionLevel: 'M',
   }).modules;
   let path = '';

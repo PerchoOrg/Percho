@@ -2,7 +2,7 @@ import { HERO_TOUR, SITE_DESCRIPTION } from '@/lib/copy/site';
 import { fetchSiteData, pickTours } from '@/lib/site/data';
 import type { Metadata } from 'next';
 
-/** A site page's title, line and link card — the card's picture is the tour the home page opens on. */
+/** A site page's title, line and link card — the card's picture is the tour the Buyers page opens on. */
 export async function siteMetadata(page: {
   title: string;
   description?: string;

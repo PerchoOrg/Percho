@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic';
 
 const SITE_PAGES = [
   '/',
-  '/agents',
+  '/buyers',
   '/builders',
   '/about',
   '/contact',

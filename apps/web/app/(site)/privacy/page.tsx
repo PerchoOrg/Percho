@@ -24,12 +24,13 @@ export const metadata = {
  * waits to be read (phase631 — the "no longer" above was already out of
  * date when it was written); the phone's notification token is kept (phase945);
  * an address typed into Search goes to Google's geocoder (phase977).
+ * Agent updates added 2026-12-30, with the form on the Agents page (`agent_signups`).
  * Change what the product collects and this page has to change with it.
  * NOT reviewed by counsel.
  */
 export default function PrivacyPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 22, 2026">
+    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 30, 2026">
       <p>
         This Privacy Policy describes how Percho, Inc. (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
         &ldquo;us&rdquo;) collects, uses, and shares information when you use the Percho iOS app,
@@ -88,6 +89,12 @@ export default function PrivacyPage() {
         <li>
           <strong>Feedback</strong> — what you write in the app&apos;s feedback form, with your
           account if you are signed in.
+        </li>
+        <li>
+          <strong>Agent updates</strong> — if you leave your email address on our page for agents,
+          we keep it with what you asked for (news for agents, or word when the Android app is out),
+          the neighborhood you named if you named one, and which of our links brought you. We use it
+          to write to you about that and nothing else. Email us to be taken off.
         </li>
         <li>
           <strong>Notifications</strong> — if you allow them, we keep your phone&apos;s notification

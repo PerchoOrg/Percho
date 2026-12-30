@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useState } from 'react';
+import { useChannel } from './channel';
 
 /** The app is on iPhone only; an Android phone is sent to the tours on this site instead. */
 function useAndroid(): boolean {
@@ -12,7 +13,8 @@ function useAndroid(): boolean {
 /**
  * A button to the app. It goes through `/app`, which counts the tap under
  * `source` (`landing-hero`, `landing-agents`, … — read on `/admin/usage`) and
- * sends the visitor on to the App Store.
+ * sends the visitor on to the App Store. A visitor who came by a link of its
+ * own (`?s=kw-office`) is counted under that link instead.
  */
 export function AppLink({
   source,
@@ -24,12 +26,13 @@ export function AppLink({
   children: ReactNode;
 }) {
   const android = useAndroid();
+  const channel = useChannel();
   return android ? (
-    <a className={className} href="/#tours">
+    <a className={className} href="/buyers#tours">
       Watch tours on the web
     </a>
   ) : (
-    <a className={className} href={`/app?s=${source}`}>
+    <a className={className} href={`/app?s=${channel ?? source}`}>
       {children}
     </a>
   );

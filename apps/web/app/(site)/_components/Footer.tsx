@@ -18,12 +18,12 @@ export function Footer() {
           </div>
           <div>
             <h4>Percho</h4>
-            <Link href="/#tours">Tours</Link>
+            <Link href="/buyers#tours">Tours</Link>
             <AppLink source="landing-footer">Get the iPhone app</AppLink>
           </div>
           <div>
             <h4>For professionals</h4>
-            <Link href="/agents">Agents</Link>
+            <Link href="/">Agents</Link>
             <Link href="/builders">Builders</Link>
           </div>
           <div>

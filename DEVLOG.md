@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:17 UTC — phase1496: percho.co opens on the Agents page, rebuilt to bring agents in
+
+**Owner**: 「把 Agent 作为一个默认的页面」, after his talk with Vivian about promotion; then, on five rounds of the demo (phases 1482–1491), 「做」. The rulings on the way are in those entries.
+
+**Actions** (web only, no OTA):
+- **Addresses**: `/` is the Agents page; the Buyers page is at `/buyers`; `/agents` answers with the same page as `/`, which is its canonical. The tabs keep their order. The old buyer addresses (`/browse`, `/saved`, …) go to `/buyers`, `/dashboard` to `/`. "Tours" in the footer and Android's "Watch tours on the web" go to `/buyers#tours`.
+- **The page** (`_components/AgentsPage.tsx`): the app is the first button, "See how it works" the second, the code for a computer under them; a band of three counts and Vivian's words; Community Picks as a text and the client's page in a phone that scrolls by itself (`PicksPhone.tsx`), each cover playing that neighborhood's real tour; the app again after its steps; an address form at the foot. On an Android phone, told from the request, the form stands in the hero and no App Store button is drawn in the page.
+- **Counts** (`lib/site/figures.ts`): read, kept an hour, rounded down to the hundred. Today 858 tours, about 5,600 facts, 4,159 homes. If they cannot be read the page goes out without them.
+- **Addresses left** (`agent_signups`, RLS on, no policies): email, what was asked for, the place they would like a tour of, the link they came by. `/api/site/agent-signup`; listed with a CSV at `/admin/people/signups`. Nothing is emailed. The Privacy page says so.
+- **Channels** (`_components/channel.ts`): `?s=kw-office` on any page of the site is kept for the tab and goes on every app button, the code and the form. It had been counted for the page view and lost at the tap.
+
+**Decisions**:
+- The homes are Active alone: the demo's 4,292 held 133 under contract or pending. The facts are the lines printed on neighborhoods with a tour; the demo's 7,060 counted cities' and places without one. Both numbers on the page are lower than the demo's for that reason.
+- "Tell us where" led, in the demo, to a form with nowhere to say it. The foot form has an optional field for the place.
+- A tap by someone who came through a link of ours is counted under the link, not under the button (`landing-…`): Apple's campaign takes one name, and the channel is the one being paid for.
+- The FAQ's "Most tours are around Atlanta" is gone with 「不要写只局限某一个地方」. The Buyers page still names Atlanta in its FAQ and its description: his ruling was on the agents' page, so it is left and told to him.
+- `csvEscape` moved from the leads export to `lib/utils/csv.ts`, one copy for both files of visitors' words.
+
+**Verified**: `pnpm typecheck`, `lint`, `test` (3,509 web, 1,674 mobile), `unreachable`, `next build`. In Chrome driven over its debugging port at 390, 412 (Android) and 1280 wide: a full round of the scroll, that a wheel holds it, the tour playing in the phone, Like, the channel on every button and still there on `/buyers`.
+**Learnings**: `/json/new` tabs opened together are hidden tabs, and a hidden tab runs no animation frame: one Chrome for each check.
+**Not seen**: a finger on the phone in Safari.
+**Next steps**: Android's launch must also turn off `AppLink`'s "Watch tours on the web" and this page's Android form (`docs/android-release.md` names only `ANDROID_APP_LIVE`).
+
 ## 2026-12-30 06:13 UTC — The photo queue is worked place by place, so boards, reviews and renders run side by side (phase1495)
 
 **Objective**: the owner, looking at the Mac mini page with a batch of 97 films under way: 「渲染怎么是空的？要多路并发 一个做board 一个做review 一个做渲染 不要线性处理」.

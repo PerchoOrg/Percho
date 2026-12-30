@@ -49,8 +49,8 @@ const nextConfig = {
         '/a/:agent',
         // An agent's own listing page; a home from FMLS lives on at `/v/fmls/<id>`.
         '/v/:agent((?!fmls/)[^/]+)/:listing',
-      ].map(to('/')),
-      ...['/dashboard', '/dashboard/:path*'].map(to('/agents')),
+      ].map(to('/buyers')),
+      ...['/dashboard', '/dashboard/:path*'].map(to('/')),
       { source: '/c/:slug/feed', destination: '/c/:slug', permanent: false },
     ];
   },

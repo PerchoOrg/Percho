@@ -2,7 +2,7 @@ import type { SiteTour } from '@/lib/site/data';
 import Link from 'next/link';
 import { type PlayableTour, TourFrame } from './TourFrame';
 
-/** One of the home page's sample tours: the frame, and under it what the app's card says of the place. */
+/** One of the Buyers page's sample tours: the frame, and under it what the app's card says of the place. */
 export function SampleTour({
   tour,
   price,
