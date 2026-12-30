@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:29 UTC — phase1566: places with no film are small green points on the Search map
+
+**Objective**: owner, of the four ways drawn on `/demos/map-basic-v1` (phase1562): 「选 A。呃，你确定这个是可以包括 community、city，还有 metro area，对吗？」. The demo had drawn communities only; all three levels are in the app now.
+
+**Actions**: server: `basicInBounds` and `basicCitiesAndAreas` (`apps/web/lib/basic-cards/search.ts`), `mapBasic` (`lib/listings/search.ts`), `GET /api/mobile/map/basic` (a view's communities, or every city and metro area without one). App: `lib/search/basic-marks.ts` (which points have room, which one a tap means), `BasicMark` in `map-marks.tsx`, `hooks/use-basic-names.ts`, `namesThatFit` (kinds of mark, and a place with no room for its name is not drawn), `app/(tabs)/search.tsx`. `lib/feed/refresh-media.ts` and its test.
+
+**Decisions**:
+- A read of their own. `/api/mobile/map` is untouched, so the films never wait for the points, and a failed read leaves the map as it was (seen: the simulator asked production, which did not have the endpoint yet).
+- When each shows: communities from the homes' band (Δ ≤ 0.12), cities in the city and homes bands with their name, metro areas while the map shows counts. The counts are of films alone.
+- Films first, everywhere: a point keeps 40 pt clear of a film's mark (30 at street zoom) and 44 of the next point (22), lies under the films, and loses an even tap to a film. The cards along the bottom are the films'; a point's card comes to the front when it is tapped, and the row is filled with them only where the view has no film.
+- Never a photograph on the map: thirteen of them to one film, and many share a landmark's.
+
+**Issues**: found on the way, on phones today through Search: a city with a basic card opened on an old general picture of the city, not on its cover. `refreshMedia` swaps a card for the feed pool's row of the same id, and about 52 cities have a row there with no film. A card with `stills` is now swapped only for a row that has a film.
+
+**Resolution**: walked in the simulator at six zooms (country, Atlanta's south side, Alpharetta homes and street, Tucker with no film, Dallas) with a tap on a point of each level. `tsc`, lint, unreachable and the tests pass; `rank.test.ts` has a limit in milliseconds and failed once with the machine at a load of 480, and passed alone (325 of 400 ms). Not seen on a phone. Built in this session's own worktree: the eight were all claimed.
+
+**Learnings**: a name's box decides which cities show: at Δ 0.26 Hapeville misses by less than a point beside College Park and falls back to its plain label.
+
+**Next steps**: an update to phones waits for the owner's word. The Community Picks and Saved maps are not touched.
+
 ## 2026-12-30 23:24 UTC — phase1565: a picture taken out of doors keeps its greys when it is enlarged
 
 **Objective**: roads, roofs and boardwalks came out lilac in many of the older films' new pictures (looked at frame by frame as they were cut again). Find the cause and stop it.
