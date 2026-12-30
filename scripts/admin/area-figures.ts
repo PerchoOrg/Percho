@@ -74,6 +74,7 @@ async function main() {
         );
       }
     }
+    if (found.card.counties) console.log(`  its counties — ${found.card.counties.join(', ')}`);
     for (const line of found.missing) console.log(`  MISSING — ${line}`);
 
     const pageData = (area.page_data ?? {}) as Record<string, unknown>;

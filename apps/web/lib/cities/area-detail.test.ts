@@ -1,6 +1,6 @@
 import type { AnyFactRow } from '@/lib/communities/facts-store';
 import { describe, expect, it } from 'vitest';
-import { areaFactGroups, areaFilm, areaParts, areaUnit } from './area-detail';
+import { areaCitySlugs, areaFactGroups, areaFilm, areaParts, areaUnit } from './area-detail';
 
 const CARD = {
   price: { value: 402500, asOf: '2026-11-01', source: 'Realtor.com, November 2026' },
@@ -31,7 +31,7 @@ describe("an area's unit in the feed", () => {
 
   it('is of level "area", with its own slug and never a city’s', () => {
     if (!film) throw new Error('no film');
-    const unit = areaUnit(AREA, film, CARD);
+    const unit = areaUnit(AREA, film, CARD, ['atlanta-ga', 'suwanee-ga']);
     expect(unit).toMatchObject({
       id: 'area:greater-atlanta-ga',
       level: 'area',
@@ -39,6 +39,7 @@ describe("an area's unit in the feed", () => {
       state: 'GA',
       centroid: { lat: 33.76, lng: -84.42 },
       areaSlug: 'greater-atlanta-ga',
+      citySlugs: ['atlanta-ga', 'suwanee-ga'],
       communityCount: 0,
       sampleCommunityNames: [],
       stats: {},
@@ -56,7 +57,8 @@ describe("an area's unit in the feed", () => {
 
   it('is none for an area with no centre, or a cut with no video', () => {
     if (!film) throw new Error('no film');
-    expect(areaUnit({ ...AREA, lat: null }, film, CARD)).toBeNull();
+    expect(areaUnit({ ...AREA, lat: null }, film, CARD, [])).toBeNull();
+    expect(areaUnit(AREA, film, CARD, [])).not.toHaveProperty('citySlugs');
     expect(
       areaFilm({
         metro_area_id: 'a',
@@ -126,6 +128,54 @@ describe("an area's Facts on its page", () => {
         fact({ place: 5, plain_line: 'Kept' }),
       ]).flatMap((g) => [...g.good, ...g.watch].map((f) => f.line)),
     ).toEqual(['Kept']);
+  });
+});
+
+describe("an area's cities", () => {
+  const city = (slug: string, county: string | null, lat: number, state = 'GA') => ({
+    slug,
+    state,
+    county,
+    lat,
+    lng: -84.42,
+  });
+  const area = { states: ['GA'], lat: 33.76, lng: -84.42 };
+
+  it('are those in its counties, nearest its centre first', () => {
+    expect(
+      areaCitySlugs(
+        area,
+        ['Fulton County', 'Gwinnett County'],
+        [
+          city('suwanee-ga', 'Gwinnett', 34.05),
+          city('atlanta-ga', 'Fulton', 33.76),
+          city('macon-ga', 'Bibb', 32.84),
+          city('no-county-ga', null, 33.8),
+          // Another state's county of the same name.
+          city('wauseon-oh', 'Fulton', 41.55, 'OH'),
+        ],
+      ),
+    ).toEqual(['atlanta-ga', 'suwanee-ga']);
+  });
+
+  it('are read by county and state in an area of several states', () => {
+    expect(
+      areaCitySlugs(
+        { states: ['NY', 'NJ'], lat: 40.7, lng: -74 },
+        ['Kings County, NY', 'Essex County, NJ'],
+        [
+          city('newark-nj', 'Essex', 40.73, 'NJ'),
+          // New York's own Essex County, in the Adirondacks.
+          city('lake-placid-ny', 'Essex', 44.28, 'NY'),
+        ],
+      ),
+    ).toEqual(['newark-nj']);
+  });
+
+  it('are none before its counties are named, or with no centre', () => {
+    const cities = [city('atlanta-ga', 'Fulton', 33.76)];
+    expect(areaCitySlugs(area, undefined, cities)).toEqual([]);
+    expect(areaCitySlugs({ ...area, lat: null }, ['Fulton County'], cities)).toEqual([]);
   });
 });
 

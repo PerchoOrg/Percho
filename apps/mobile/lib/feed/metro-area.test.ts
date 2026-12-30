@@ -11,7 +11,14 @@ import type { GeoUnit } from "./geo-unit";
 import { withoutHidden } from "./hidden";
 import { isMetroArea, metroAreaCard, unitHref, unitInPool } from "./metro-area";
 import { placeBlockModel } from "./place-block";
-import { narrowPool, placeDeck, placeWithin } from "./place-deck";
+import {
+	focusDeck,
+	narrowPool,
+	placeButtonLabel,
+	placeDeck,
+	placeLinkAccessibilityLabel,
+	placeWithin,
+} from "./place-deck";
 import { parsePoolResponse } from "./pool-dto";
 import { readAheadUrls } from "./read-ahead";
 import { refreshDeckMedia } from "./refresh-media";
@@ -79,6 +86,7 @@ const WIRE = {
 	heroUrl: "https://videodelivery.net/atl/thumbnails/thumbnail.jpg",
 	videoUrl: FILM,
 	areaSlug: "greater-atlanta-ga",
+	citySlugs: ["atlanta-ga", "suwanee-ga"],
 	tourSegments: [{ name: "Piedmont Park", endFraction: 1 }],
 	glance: {
 		place: { lead: "Greater Atlanta" },
@@ -164,10 +172,31 @@ describe("a metro area's card", () => {
 		).toBeUndefined();
 	});
 
-	it("has no page after its film, no page in its card and no deck", () => {
+	it("has no page after its film and no page in its card", () => {
 		expect(aroundRouteParams(card)).toBeNull();
 		expect(cardPlace(card, true)).toBeNull();
-		expect(placeWithin(card, pool)).toBeNull();
+	});
+
+	it("is the way into its cities, where one of them is in the pool (phase1523)", () => {
+		const place = placeWithin(card, pool);
+		expect(place).toEqual({
+			kind: "area",
+			id: "greater-atlanta-ga",
+			name: "Greater Atlanta",
+			citySlugs: ["atlanta-ga", "suwanee-ga"],
+		});
+		if (!place) throw new Error("no place");
+		expect(placeButtonLabel(place)).toBe("Cities");
+		expect(placeLinkAccessibilityLabel(place)).toBe(
+			"Cities in Greater Atlanta",
+		);
+		// The deck it opens: its one city with a film here.
+		expect(
+			focusDeck(pool, place, { seenIds: new Set(), passedIds: new Set() }),
+		).toEqual([{ kind: "area", id: "area-city:suwanee-ga", unit: CITY }]);
+		// None of them filmed, or a server that names none: no button.
+		expect(placeWithin(card, { ...pool, geoUnits: [BARE] })).toBeNull();
+		expect(placeWithin(metroAreaCard(AREA), pool)).toBeNull();
 	});
 
 	it("reads its own page ahead and none of a city's", () => {

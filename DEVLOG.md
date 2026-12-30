@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:24 UTC — phase1523: a metro area's card has a "Cities" button; its cities are every one in its counties, not only the ones its film names
+
+**Objective**: the owner: 「metro area要有一个cities的按钮吧」. An area's page had "Browse cities ›" (phase1470); its card in the feed had Explore alone, where a city's has "Community" over it. Layer: the app's screens and the page's list; no film, fact or figure made again.
+
+**Cause**: `placeWithin` answered nothing for a metro area ("not a place with a deck of its own", phase1461, before it had one), and the card's unit did not say which cities are the area's.
+
+**Actions**
+- The card's round button, "Cities", over Explore: `placeWithin` / `placeButtonLabel` (`apps/mobile/lib/feed/place-deck.ts`), `openPlace` (`feed.tsx`). Drawn only when one of the area's cities is in the pool. The word was in the app's five languages already.
+- Which cities: `areaCitySlugs` (`apps/web/lib/cities/area-detail.ts`), sent on the card's unit and on the page as `citySlugs`, nearest the area's centre first; the page's "Browse cities" reads the same list. The page's own reading of its parts (`apps/mobile/lib/area/page.ts`) is gone.
+- `page_data.card.counties`: the names of the area's counties, kept by `pnpm area:figures` (the table has their codes, a city's row a name). Run for both areas; `--dry` first, the four figures as they were.
+
+**Decision, mine**: the page's deck held only the cities research names in the area's parts: 24 of the 61 filmed in Greater Atlanta (no Suwanee, Dunwoody, Milton, Sugar Hill), 9 of 13 in Greater Seattle (no Sammamish, Bothell, Woodinville, Mercer Island). A button that says "Cities" has to hold them all, so a city is an area's by its county, as the Census Bureau draws the area. "Where to live" on the page still names the parts' cities as researched. Outside by that rule: Gainesville, Flowery Branch, Oakwood, Braselton, Hoschton, Jefferson, Pendergrass, Macon, Rome and the like.
+
+**Seen** in a simulator against a local server with production's data: both areas' cards with the button; Atlanta → Decatur on a swipe; Greater Seattle's page → "Browse cities" → Seattle; Suwanee's "Community" → Lansfaire, as before. **Checks**: `pnpm check` green.
+
+**Not done**: no OTA: phones have the server's list and no button until one is sent, on the owner's word. A phone's page keeps the parts' order until then.
+
+**Next steps**: a new area needs `pnpm area:figures <slug>` before it is put on show, as before; its counties' names come with it.
+
 ## 2026-12-30 14:19 UTC — phase1522: the Explore drawing with price and payment as one section, a Community section, no nearby chips (`/demos/explore-content-v5`)
 
 **Objective**: the owner on v4: 「不要trader joe那两个 / price和monthly 可以合并吗？/ 加一个Community 部分 放amenities？/ 还有别的吗？」. A fifth drawing that does the three and answers the fourth.

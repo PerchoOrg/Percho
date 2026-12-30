@@ -1,6 +1,6 @@
 import type { AreaDetailDTO, AreaFactGroup } from "@percho/shared/area";
 import { describe, expect, it } from "vitest";
-import { allFacts, areaCitySlugs, areaTiles, figureSources } from "./page";
+import { allFacts, areaTiles, figureSources } from "./page";
 
 const fact = (line: string) => ({ line, why: "why", source: "https://x.org" });
 const group = (
@@ -194,24 +194,5 @@ describe("areaTiles", () => {
 		const wet = areaTiles({ figures: without("days at 90°F"), parts: [] })[2];
 		expect([wet?.figure, wet?.line]).toEqual(["116", "wet days a year"]);
 		expect(wet?.sheet.figures).toHaveLength(1);
-	});
-});
-
-describe("areaCitySlugs", () => {
-	it("is the cities with a page, in the parts' order, each once", () => {
-		expect(
-			areaCitySlugs([
-				...PARTS,
-				{
-					name: "East",
-					knownFor: "",
-					cities: [
-						{ name: "Decatur", slug: "decatur-ga" },
-						{ name: "Alpharetta", slug: "alpharetta-ga" },
-					],
-				},
-			]),
-		).toEqual(["alpharetta-ga", "decatur-ga"]);
-		expect(areaCitySlugs([])).toEqual([]);
 	});
 });

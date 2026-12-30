@@ -76,6 +76,11 @@ export interface GeoUnitDTO {
    * city's page, its places or its share link is offered an area.
    */
   areaSlug?: string;
+  /**
+   * With `areaSlug` (phase1523): the slugs of the area's cities that have a
+   * page, nearest its centre first — the deck its card's "Cities" opens.
+   */
+  citySlugs?: string[];
   /** The place line and figures the phone prints under a filmed city's card (phase378). */
   glance?: PlaceGlance;
   communityCount: number;

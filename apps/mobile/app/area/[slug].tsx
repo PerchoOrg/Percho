@@ -36,7 +36,6 @@ import { TourHero } from "../../components/community/TourHero";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useStatusBacking } from "../../components/page-bar/status-backing";
 import { areaDetailUrl } from "../../lib/api/base";
-import { areaCitySlugs } from "../../lib/area/page";
 import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
@@ -134,7 +133,7 @@ export default function AreaScreen() {
 	const where = ["Metro area", data.state].filter(Boolean).join(" · ");
 	const photos = wallPhotos(data);
 	const center = data.center;
-	const citySlugs = areaCitySlugs(data.parts ?? []);
+	const citySlugs = data.citySlugs ?? [];
 
 	return (
 		<View style={styles.root}>

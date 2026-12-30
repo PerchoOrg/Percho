@@ -232,18 +232,3 @@ export function areaTiles(d: Area): AreaTile[] {
 		face ? [{ key, label, ...face, sheet }] : [],
 	);
 }
-
-/**
- * The slugs of the area's cities that have a page on Percho, in the parts'
- * order, each once — what "Browse cities" deals (`areaCities`,
- * `lib/feed/place-deck.ts`).
- */
-export function areaCitySlugs(parts: readonly AreaPart[]): string[] {
-	const out: string[] = [];
-	for (const p of parts) {
-		for (const c of p.cities) {
-			if (c.slug && !out.includes(c.slug)) out.push(c.slug);
-		}
-	}
-	return out;
-}

@@ -111,6 +111,13 @@ export interface AreaDetailDTO {
   /** Only the groups that have a fact. */
   facts: AreaFactGroup[];
   parts: AreaPart[];
+  /**
+   * The slugs of the area's cities that have a page on Percho, nearest its
+   * centre first (phase1523) — every one in the area's counties, not only the
+   * ones its parts name. What "Browse cities" deals, and the feed card's
+   * "Cities" (its unit carries the same list). Absent when there is none.
+   */
+  citySlugs?: string[];
   // ── As a city's page has them (phase1467; owner 2026-12-29: 「都做」). Each
   // is absent when there is nothing real to send. ──
   /** What each figure opens. Absent until the area's figures are fetched again. */

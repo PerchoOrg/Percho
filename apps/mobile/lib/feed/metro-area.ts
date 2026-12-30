@@ -6,9 +6,9 @@
  * city (the search map, the ranking, the score's anchors). Its card is a
  * city's card in every way a buyer sees, bar the kind word; what differs is
  * where things lead: its own page (`/area/<slug>`) and its own share link
- * (`/watch/area/<slug>`, phase1470), and none of a city's (the page after the
- * film, the city's deck of communities). Its page has a deck of its own, its
- * cities' cards (`areaCities`, `place-deck.ts`).
+ * (`/watch/area/<slug>`, phase1470), no page after the film, and a deck of its
+ * cities' cards where a city's is of its communities (`areaCities`,
+ * `place-deck.ts`) — from its page and, since phase1523, from its card.
  *
  * PURE.
  */

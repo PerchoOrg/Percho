@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: a metro area's card has a "Cities" button, as a city's has "Community". It opens the tours of every city there, the ones nearest the center first: 61 in Greater Atlanta and 13 in Greater Seattle. "Browse cities" on the area's page opens the same list, which used to leave out more than half of them, Suwanee and Dunwoody among them. It comes to phones with the next update.
 - App, in Chinese, Korean, Spanish and Vietnamese: about 200 facts and descriptions of places that came out half in English ("探索 the wetland…") are now whole. Close the app and open it again.
 - App, in Chinese, Korean, Spanish and Vietnamese: on a city's map and page, the sentence saying what you can do at each place is now in your language. It was in English in most cities. Close the app and open it again.
 - 21 more Georgia cities and 132 more neighborhoods have their video tour and page. The cities: Austell, Berkeley Lake, Bethlehem, Carrollton, Cedartown, Clarkston, Cleveland, Dunwoody, Forsyth, Hampton, Hiram, Holly Springs, Jonesboro, Macon, Newnan, Oakwood, Pendergrass, Riverdale, Senoia, Union City and Warner Robins. Most of the neighborhoods are in and around Cumming, Alpharetta, Woodstock, Suwanee, Atlanta and Roswell. They come from the places one brokerage's agents sold homes in this year; 17 more on that list have no photos of their own that we can use, and need someone to take some.
