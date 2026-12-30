@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:02 UTC — phase1561: Facts for the thousand most sold communities without a film, and every one on the KW list
+
+**Objective**: owner, to the offer of researching the 1,000 most sold communities that have a basic card and no film, about 33% of the Codex week: 「做」, then 「包括kw名单上的所有」.
+
+**Actions**: `community:facts-ask --batch` reads the slugs from stdin, passes over places asked before, asks for no sections and stops at 85% of the plan's week. Lists `facts-kw.txt` (274) and `facts-top.txt` (1,000) in `~/.config/percho/session-notes/basic-cards-facts-2026-12-30/`.
+
+**Decisions**:
+- By sales alone the first thousand held about 250 rows that are a part of a community and carry the whole's sales (`windward-place`: Windward's). A row counts only where the feed's names hold its own name, and once a community; the places left out were made up from further down the order. The last of the thousand has 13 sales in two years.
+- Of the KW list's 583 communities: 266 had been asked, 274 are added, 16 are in the thousand, 27 have no row in our table, so nothing to hang facts on.
+- No sections now: `community_facts.section` is not in the database (its migration waits for the owner's word), and each ask had spent 3k tokens on an answer that could not be kept.
+- English only; the translation is owed.
+
+**Next steps**: totals when it ends; the 27 names without a row; `facts:sections --missing` once the column is there.
+
 ## 2026-12-30 22:57 UTC — phase1562: basic cards on the Search map, four options drawn
 
 **Objective**: the owner asked whether the map can show the places with a basic card without polluting the ones with a film, and for a few options to look at (「有没有办法在地图上也能显示基本卡同时呢 … 又不要污染了其他视频卡。你给我出几个方案看看。」).
