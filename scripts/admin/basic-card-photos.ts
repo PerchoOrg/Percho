@@ -52,7 +52,11 @@ import {
 } from '../../apps/web/lib/basic-cards/photos.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import type { ResoProperty } from '../../apps/web/lib/mls/reso-types.js';
-import { fetchPhotoBinary, searchText } from '../../apps/web/lib/poi/google-places.js';
+import {
+  type PlaceResult,
+  fetchPhotoBinary,
+  searchText,
+} from '../../apps/web/lib/poi/google-places.js';
 import {
   isOfCommunity,
   subdivisionKeys,
@@ -103,6 +107,7 @@ for (const file of [
 
 type Row = Database['public']['Tables']['basic_card_photos']['Insert'];
 type Draft = Omit<Row, 'community_id' | 'city_id' | 'metro_area_id' | 'position' | 'asked'>;
+type PlacePhoto = NonNullable<PlaceResult['photos']>[number];
 type Owner = 'community_id' | 'city_id' | 'metro_area_id';
 interface Place {
   id: string;
@@ -396,28 +401,39 @@ async function community(
 async function google(p: Place, level: 'city' | 'area'): Promise<Draft[]> {
   const where = `${p.name}, ${p.state}`;
   const reach = GOOGLE_MILES[level];
-  const hits = await searchText(
-    level === 'area' ? `famous landmarks of ${where}` : `landmarks and parks in ${where}`,
-    { center: p, radiusMeters: reach * 1609 },
-  );
-  const places = hits
-    .filter((h) => {
-      const types = [h.primaryType, ...(h.types ?? [])].filter((t): t is string => !!t);
-      return (
-        !!h.photos?.length &&
-        !!h.location &&
-        miles(p, { lat: h.location.latitude, lng: h.location.longitude }) <= reach &&
-        types.some((t) => LANDMARK_TYPES.has(t)) &&
-        !types.some((t) =>
-          ['church', 'place_of_worship', 'school', 'store', 'restaurant', 'lodging'].includes(t),
-        )
-      );
-    })
-    .slice(0, 4);
-  const got = (
-    await Promise.all(
+  const near = { center: p, radiusMeters: reach * 1609 };
+  const usable = (h: PlaceResult) => {
+    const types = [h.primaryType, ...(h.types ?? [])].filter((t): t is string => !!t);
+    return (
+      !!h.photos?.length &&
+      !!h.location &&
+      miles(p, { lat: h.location.latitude, lng: h.location.longitude }) <= reach &&
+      types.some((t) => LANDMARK_TYPES.has(t)) &&
+      !types.some((t) =>
+        ['church', 'place_of_worship', 'school', 'store', 'restaurant', 'lodging'].includes(t),
+      )
+    );
+  };
+  const asks =
+    level === 'area'
+      ? [
+          `famous landmarks of ${where}`,
+          `museums and parks in ${where}`,
+          `historic places in ${where}`,
+        ]
+      : [`landmarks and parks in ${where}`];
+  const seen = new Set<string>();
+  const good: { h: PlaceResult; x: PlacePhoto; b: Buffer; v: Verdict }[] = [];
+  for (const ask of asks) {
+    // Asked again only while there are not three places with a photograph that passes.
+    if (new Set(good.map((g) => g.h.id)).size >= AT_LEAST) break;
+    const places = (await searchText(ask, near))
+      .filter((h) => usable(h) && !seen.has(h.id))
+      .slice(0, 4);
+    for (const h of places) seen.add(h.id);
+    const got = await Promise.all(
       places.flatMap((h) =>
-        [...(h.photos ?? [])]
+        (h.photos ?? [])
           .filter((x) => Math.min(x.widthPx ?? 0, x.heightPx ?? 0) >= 1000)
           .slice(0, 2)
           .map(async (x) => {
@@ -425,18 +441,17 @@ async function google(p: Place, level: 'city' | 'area'): Promise<Draft[]> {
             return { h, x, b: blob.bytes };
           }),
       ),
-    )
-  ).slice(0, 8);
-  const verdicts = await check(
-    where,
-    got.map((g) => g.b),
-  );
-  const good = got
-    .flatMap((g, i) => {
+    );
+    const verdicts = await check(
+      where,
+      got.map((g) => g.b),
+    );
+    for (const [i, g] of got.entries()) {
       const v = verdicts[i] ?? null;
-      return passes(v) ? [{ ...g, v }] : [];
-    })
-    .sort((a, b) => b.v.appeal - a.v.appeal);
+      if (passes(v)) good.push({ ...g, v });
+    }
+  }
+  good.sort((a, b) => b.v.appeal - a.v.appeal);
   // One of each place first, a second only to make up the number.
   const first = good.filter((g, i) => good.findIndex((x) => x.h.id === g.h.id) === i);
   const chosen = [...first, ...good.filter((g) => !first.includes(g))].slice(
@@ -469,8 +484,10 @@ async function city(p: Place, landmarks: readonly Landmark[]) {
   let drafts = nearestLandmarks(p, landmarks, 4, CITY_MILES).map(fromLibrary);
   if (drafts.length < AT_LEAST) {
     const asked = await google(p, 'city');
-    // What stands in the city itself before what the library has round it.
-    drafts = [...asked, ...drafts].slice(0, AT_MOST);
+    // What stands in the city itself before what the library has round it, and each place once.
+    drafts = [...asked, ...drafts]
+      .filter((d, i, all) => all.findIndex((x) => x.name === d.name) === i)
+      .slice(0, AT_MOST);
     const names = new Set(drafts.map((d) => d.name));
     for (const l of nearestLandmarks(p, landmarks, 6)) {
       if (drafts.length >= AT_LEAST) break;
