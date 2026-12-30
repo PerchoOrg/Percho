@@ -45,6 +45,7 @@ import {
   covers,
   roadName,
 } from '../../apps/web/lib/communities/osm-region.js';
+import { driveTable } from '../../apps/web/lib/communities/osrm.js';
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import { type HighwayFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
@@ -123,15 +124,7 @@ async function drives(
   ramps: readonly Ramp[],
 ): Promise<Array<{ minutes: number; miles: number }>> {
   const points = [from, ...ramps].map((p) => `${p.lng},${p.lat}`).join(';');
-  const res = await fetch(
-    `https://router.project-osrm.org/table/v1/driving/${points}?sources=0&annotations=duration,distance`,
-    { headers: { 'User-Agent': AGENT } },
-  );
-  if (!res.ok) throw new Error(`OSRM ${res.status}`);
-  const body = (await res.json()) as {
-    durations?: Array<Array<number | null>>;
-    distances?: Array<Array<number | null>>;
-  };
+  const body = await driveTable(`${points}?sources=0&annotations=duration,distance`);
   const seconds = body.durations?.[0] ?? [];
   const metres = body.distances?.[0] ?? [];
   // Column 0 is the community itself.

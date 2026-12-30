@@ -50,7 +50,8 @@ function script(name: string, args: string[]): { ok: boolean; tail: string } {
   return {
     ok: r.status === 0,
     tail: lines
-      .filter((l) => !/^\s+at /.test(l))
+      // Not where it was thrown, nor the brackets an error's causes are printed in.
+      .filter((l) => !/^\s+at /.test(l) && !/^[\s\]}]+$/.test(l))
       .slice(-2)
       .join(' '),
   };
