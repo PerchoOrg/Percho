@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:53 UTC — phase1564.1: OTA of the three heads for facts, to 1.3.0 and 1.2.0; the comparison's first tab is Facts
+
+**Objective**: the owner's 「O T A」, to the question whether the app half of phase1564 should go to phones now; and, of the comparison's tab still called Trade-off, 「这个改成facts吧」.
+
+**Actions**: the tab is "Facts" at the three levels (the word is in the dictionary already; `Trade-off (compared)` stays there for the apps from before). The app half of phase1564 and the tab (13 files, one patch for both bases, nothing to mend) laid on the newest update of each runtime, never from main. The site's `app-compare.jpg` taken again: the old one was from when Trade-off was the figures' tab.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `1175ffcc-6973-4fdc-90ef-d7d60442bc22` | `1cdfbc13-d562-45fd-9a04-8d0e78a91d95` |
+| 36 | 1.2.0 (`18e8bc6a`) | `ee17ebbd-27f4-4bce-b94b-3628f102d302` | `787d0062-252a-42a4-a90d-9d092b95bd47` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/fact-tiers-ota-2026-12-30/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept, and it stops if phase1563's crime by police came along: not released).
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,708 and 1,701), fingerprints as before, production's server only, the newest update live was the base expected, both tags on the remote. The 1.3.0 code looked at in a simulator against production: Windward's page, three communities and two metro areas compared. **Not seen**: the 1.2.0 bundle on a screen, a real phone.
+
+**Next steps**: the rest of the communities are still being sorted; their pages are written again when it ends, with nothing for the phones to download.
+
 ## 2026-12-30 23:38 UTC — phase1567: a reviewer chooses the cover of a basic card
 
 **Objective**: owner, of On show → Basic on `/review`: 「我现在没有办法看到哪一张是封面上的照片 … 可以保留所有照片同时让我可以选择哪一张当做封面 … 同时你要去显示出现在的封面是哪一张」.
