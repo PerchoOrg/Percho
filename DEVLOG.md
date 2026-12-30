@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:42 UTC — phase1539: which listing photographs a basic card could show, tried on 20 communities drawn at random (`/demos/basic-card-photos-v1`); nothing written to the database
+
+**Objective**: the owner's 「按照你的建议开始做」 and 「开始」 (2026-12-30): the photo trial for basic cards ([phase1537]), and Facts for the cities and metro areas without a film and 50 random communities (running; its result gets an entry of its own).
+
+**Actions**: 50 communities drawn at random (seeded) from the 8,221 with a sale in two years, no film and no facts; the first 20 read. The film pipeline's own code: `pickAcrossListings` for the feed's community photographs, `callVision` for the reading, `initialVerdict` + `aroundNotThePlace` for keep or drop. 247 photographs, $0.33, about 40 seconds. Scripts and photographs in `~/.config/percho/session-notes/basic-cards-facts-2026-12-30/`; no row and no file in Storage. The page shows what was picked, for him to mark, and the places that have nothing.
+
+**Found**:
+- 7 of 20 have a card's worth (2 to 5 photographs), 13 do not: five have no photograph of the community in any listing, the rest only roofs and trees from above, or things that cannot be shown to be the community's.
+- A pool labelled for the community is often a home's own (`PoolPrivateYN` is not always filled), or a city park's. `community_home_facts.amenity_share` tells them apart for nothing: an amenity's picture is used only where the community's sales name that amenity.
+- `amenity_share` is all 0 under five sales because it is not counted there, not because there is nothing. Counting two homes' photographs instead did not work: two houses each have a pool. So under five sales an amenity's picture is not used.
+- Free count over the table: 3,852 of the communities without a film have a pool, courts, clubhouse, golf, gym, playground or lake named by their sales. In the trial 7 of the 8 with a named amenity could be made.
+
+**Decisions**: kinds the reader calls "other" are left out (an airport terminal at night came as a community's). The amenity rule is in the trial's script only; it goes into the code when basic cards are built.
+
+**Next steps**: his marks on the page; whether a place with no usable photograph gets a card at all; price for the batch (about $0.027 a community read) put to him.
+
 ## 2026-12-30 15:22 UTC — phase1538: a city's places are asked for with what its own work said of them; 98 empty sentences written
 
 **Objective**: the owner, of the 313 places on the 89 city pages with no sentence, to my advice to fill only the well-known ones: 「补吧」. Supermarkets, shopping centres, apartments and stations stay empty.
