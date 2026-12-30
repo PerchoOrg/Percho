@@ -113,7 +113,8 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 /**
  * The same pill on a metro area's band (phase1470; owner 2026-12-29, of what
  * a city's page has and an area's lacked: 「都做」): its cities that have a
- * film, as the feed's own city cards, in the order the page lists them.
+ * film, as the feed's own city cards, nearest the area's centre first. The
+ * area's card on the feed opens the same deck ("Cities", phase1523).
  *
  * Nothing is asked of the server for the area: its cities are cut from the
  * whole pool, which holds every filmed city (`areaCities`) — read here as
