@@ -49,7 +49,6 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { CityDetailDTO } from '@percho/shared/city';
 import { LANG_NAMES } from '@percho/shared/lang';
-import { txKnown } from '@percho/shared/lang-tx';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { z } from 'zod';
 import type { Level } from '../../apps/web/lib/content/parts.js';
@@ -293,7 +292,7 @@ async function main() {
   const { filmLinesProblem, filmSource, sha, spaced, strangeWord, tooWide } = await import(
     '../../apps/web/lib/lang/film.js'
   );
-  const { aroundLines, cityLines, communityLines } = await import(
+  const { appSays, aroundLines, cityLines, communityLines } = await import(
     '../../apps/web/lib/lang/lines.js'
   );
   const { filmsWithWords } = await import('../../apps/web/lib/lang/served.js');
@@ -485,7 +484,7 @@ async function main() {
     const pages = new Set<string>();
     const notes = new Set<string>();
     const add = (into: Set<string>, lines: readonly string[]) => {
-      for (const l of lines) if (!OTHERS.every((g) => txKnown(l, g))) into.add(l);
+      for (const l of lines) if (!appSays(l)) into.add(l);
     };
     let cities: string[];
     let filmed: string[];

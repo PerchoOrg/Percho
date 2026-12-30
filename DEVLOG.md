@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:04 UTC — phase1520.1: a sentence the app's dictionary took for a name is translated ("探索 the wetland on boardwalks")
+
+**Found** checking phase1520 on the live answers: five sentences of four cities had no translation and none was asked for. The dictionary's pattern for a button, "Explore {x}", takes any words after it for a name, so `txKnown` said the app knew the line; the phone drew "探索 the wetland on boardwalks and gravel trails." The same with "From {x}", "About {n} …", "Up to {n} …", "Ask …", "… at rush hour".
+
+**Actions**
+- `appSays` (`lib/lang/lines.ts`), what `app:translate` now leaves out: a line the app knows AND says whole, with no English word but a name's left in its Chinese. The dictionary and the phone are unchanged: the phone looks at what the server sent before its patterns, so no update of the app is needed.
+- Everything on show looked over: 203 lines, 92 notes on places and 111 lines of facts, of communities as well as cities; all read as a list, none of them the app's own. 8 answers, 38k tokens on the Codex plan.
+
+**Learnings**: `txKnown` answers whether ANYTHING in a line is known. For "is this line done?" use `appSays`.
+
 ## 2026-12-30 13:56 UTC — phase1520: the sentence under a place on a city's page is in the other four languages, as on a community's
 
 **Objective**: the owner's 「好的」 to putting the city pages' sentences into Chinese, Korean, Spanish and Vietnamese (found in phase1515: the library's line in his own screenshot was English on a Chinese phone). Layer: the page's translations; no English line, film or prompt touched.
