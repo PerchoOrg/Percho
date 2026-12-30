@@ -32,7 +32,7 @@ rotation, not on the way in.
 ## 2026-12-30 22:57 UTC — phase1562: basic cards on the Search map, four options drawn
 
 **Objective**: the owner asked whether the map can show the places with a basic card without polluting the ones with a film, and for a few options to look at (「有没有办法在地图上也能显示基本卡同时呢 … 又不要污染了其他视频卡。你给我出几个方案看看。」).
-**Actions**:  — five phones on real maps (today, A to D), moved together between Alpharetta (16 filmed, 69 basic in one view at street zoom) and Tucker (0 filmed, 46 basic). The places, covers and schools are the database's, one a community (same name within 3 miles). Nothing in the app or its API changed.
+**Actions**: `apps/web/public/demos/map-basic-v1/index.html` — five phones on real maps (today, A to D), moved together between Alpharetta (16 filmed, 69 basic in one view at street zoom) and Tucker (0 filmed, 46 basic). The places, covers and schools are the database's, one a community (same name within 3 miles). Nothing in the app or its API changed.
 **Decisions**: what holds in every option — the filmed marks keep their size, place and colour and lie on top; the counts at the metro band count films only; a basic place never wears a photograph, since there are thirteen times as many of them and a third of those drawn share a cover with another community; one too close to a filmed mark waits for a closer zoom. A (recommended): small green points, a few from the homes band, most at street zoom, the card only after a tap, and the foot row filled with basic cards only where the view has no film. B: names only. C: a switch, off. D: only where the view has no film.
 **Issues**: a grey point was the first idea and is taken: schools are grey points at street zoom.
 **Resolution**: awaits his letter. Not built.
