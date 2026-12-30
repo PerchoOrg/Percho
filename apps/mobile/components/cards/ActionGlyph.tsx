@@ -3,14 +3,16 @@ import Svg, { Circle, Path } from "react-native-svg";
 /**
  * The action buttons' drawings: an "i" in a ring for Explore (a compass until
  * phase587; owner's pick "E2 h1 c1" off `/demos/card-button-icons-v1`), one
- * house, a pair of houses. On the card's round buttons and, since phase725,
+ * house, a pair of houses, a tower with a mast between two lower buildings for
+ * a metro area's cities (phase1532; owner's pick "B" off
+ * `/demos/cities-icon-v1`). On the card's round buttons and, since phase725,
  * in the worded buttons at the head of the page after the film.
  */
 export function ActionGlyph({
 	name,
 	color,
 }: {
-	name: "explore" | "home" | "homes";
+	name: "explore" | "home" | "homes" | "cities";
 	color: string;
 }) {
 	return (
@@ -44,6 +46,16 @@ export function ActionGlyph({
 					<Path d="M4 11.5V19h8v-7.5" />
 					<Path d="M12 9l3.5-3 6 5" />
 					<Path d="M15 19h5v-8.8" />
+				</>
+			)}
+			{name === "cities" && (
+				<>
+					<Path d="M2.5 20h19" />
+					<Path d="M4 20v-6.5h4" />
+					<Path d="M8 20V9h8v11" />
+					<Path d="M10 9V5.5h4V9" />
+					<Path d="M12 5.5v-3" />
+					<Path d="M16 12.5h4V20" />
 				</>
 			)}
 		</Svg>
