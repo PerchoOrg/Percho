@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 16:39 UTC — phase1540.1: OTA of a community's Explore page in seven sections, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「上手机 ota」, to a report that named the page and said no update had been sent.
+
+**Actions**: phase1540's app half laid on the newest update of each runtime (phase1532.1's), never from main. One patch serves both bases; four things were mended to the bases' own lines:
+- The bases have no `CommunityBody.tsx` (it came with the card page, which is held): the page's own file, `app/community/[slug].tsx`, was changed by hand instead — `place` with its city, `photos`, `crime`, the foot's `beside`, the scroll's keyboard lines, no `open`.
+- The bases have no `lib/gesture/row-touch`: the slider and the photo rows do not ask for it there. Nothing turns a page under them on these bases.
+- **The bases have no `violentCrime` on a city** (the city's own tile is held): `cityCrime` has its shape written out in `detail-dto.ts` there instead of borrowing the city's. The script refuses a bundle with the city's line in it.
+- `CardPage.tsx`'s one line is not in the patch.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `2cfa639f-b2a7-4b14-b475-172cf76c00ef` | `3b20ea85-0351-4f77-a8c0-d68ba35b4c72` |
+| 36 | 1.2.0 (`18e8bc6a`) | `ebf1db31-3dcb-4b5e-ad1d-539734118bf8` | `d5a02836-88eb-4cec-a770-282546719f5c` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/explore-sections-2026-12-30/ota/` (`run.sh`, `patch-44.diff`; the earlier updates' "not lost" checks are all kept in it).
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,643 and 1,636), fingerprints as before, production's server only, the newest update live was the base expected, what production lists after is what was sent, both tags on the remote. Both patched bundles looked at in the iPhone 17e simulator before publishing (Windward, top to foot, Crime drawn). The 1.2.0 bundle was looked at in the 1.3.0 app: there is no 1.2.0 app for the simulator here. **Not seen on a real phone.**
+
+**Decisions**: the reference checkout was brought to main the same turn (`cb3ef007d`), on the same word, for his Metro.
+
+**Next steps**: none owed. Still his to say: crime counts and property crime (the FBI import), the tags after facts.
+
 ## 2026-12-30 16:04 UTC — phase1541: a photograph for every basic card, tried again on the same 20 communities by the owner's order (`/demos/basic-card-photos-v2`); nothing written to the database
 
 **Objective**: the owner on phase1539: show him what "no suitable photograph" meant; the photograph is only the way in, so keep it cheap, start with the likeliest; the unusual kinds first (gate, a wide view over many homes, clubhouse), the common ones after, a landmark outside the community where there is nothing; and coverage matters most: every place with sales has the card, at all three levels.
