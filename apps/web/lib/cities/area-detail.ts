@@ -55,6 +55,7 @@ import {
 import { areaLinks } from './area-links';
 import { type AreaPart as ResearchedPart, parseAreaResearch } from './area-research';
 import { cityPriceById } from './detail';
+import { areaViolentCrime } from './links';
 import { readAreaWork } from './work';
 
 /** The feed's id for an area: what a save of its card is keyed on. */
@@ -460,6 +461,7 @@ export async function fetchAreaDetail(
   const costs = readAreaCosts(area.page_data);
   if (citiesError) console.warn('[area] cities unavailable', citiesError);
   const citySlugs = areaCitySlugs(area, card?.counties, cities ?? []);
+  const crime = areaViolentCrime(citySlugs);
   const links = areaLinks(
     area,
     facts.flatMap((g) => [...g.good, ...g.watch].map((f) => f.source)),
@@ -484,6 +486,7 @@ export async function fetchAreaDetail(
     ...(citySlugs.length > 0 ? { citySlugs } : {}),
     ...(detail ? { detail } : {}),
     ...(work ? { work } : {}),
+    ...(crime ? { crime } : {}),
     ...(photos.length > 0 ? { photos } : {}),
     ...(area.lat !== null && area.lng !== null ? { center: { lat: area.lat, lng: area.lng } } : {}),
     ...(links.length > 0 ? { links } : {}),

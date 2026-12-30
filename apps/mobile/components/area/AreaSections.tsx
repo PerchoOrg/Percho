@@ -1,12 +1,13 @@
 /**
  * The sections of a metro area's Explore page (phase1551): Where to live,
- * Price, Work, Getting around, Weather — a card each under the page's Facts.
+ * Price, Work, Getting around, Crime, Weather — a card each under the page's
+ * Facts.
  *
  * They stand where the page had four small tiles that each opened a sheet
  * (phase1470). The cards and the rules are a community's and a city's
  * (`ExploreSections.tsx`, `CitySections.tsx`): a section tells one thing, and
  * a buyer who taps nothing has been shown it. The forms are the ones on
- * `/demos/explore-city-area-v2`. What each says is `lib/area/sections.ts`.
+ * `/demos/explore-city-area-v2`, Crime's on `/demos/area-crime-v1`. What each says is `lib/area/sections.ts`.
  *
  * A city's name in Where to live opens its page where it has one: the way on
  * from an area is to its cities.
@@ -16,11 +17,13 @@ import { useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path, Rect, Text as SvgText } from "react-native-svg";
 import {
+	type AreaCrimeView,
 	type AreaFigureView,
 	type AreaWeatherView,
 	type AreaWhereView,
 	type AreaWorkView,
 	areaCommute,
+	areaCrime,
 	areaPrice,
 	areaWeather,
 	areaWhere,
@@ -134,6 +137,64 @@ function WorkSection({ view }: { view: AreaWorkView }) {
 				</>
 			)}
 			<Text style={shared.source}>{view.source}</Text>
+		</Card>
+	);
+}
+
+const DOT = 9;
+const LEVEL = 10;
+/** Above the dots: the state's and the country's names. */
+const MARK_H = 20;
+const at = (x: number) => `${x * 100}%` as const;
+
+function CrimeSection({ view }: { view: AreaCrimeView }) {
+	const base = MARK_H + 4 + view.levels * LEVEL;
+	return (
+		<Card icon="report" title="Crime" corner={view.corner}>
+			<Text style={shared.measure}>Violent crimes per 100,000 people</Text>
+			<View style={[styles.crime, { height: base + 24 }]}>
+				{view.marks.map((m, i) => (
+					<View key={m.who}>
+						<View
+							style={[
+								styles.mark,
+								{ left: at(m.x), height: base - MARK_H + 6 },
+							]}
+						/>
+						<View
+							style={[
+								styles.markWords,
+								i === 0 ? { right: at(1 - m.x) } : { left: at(m.x) },
+							]}
+						>
+							<Text style={styles.markWho}>{m.who}</Text>
+							<Text style={styles.markRate}>{m.rate}</Text>
+						</View>
+					</View>
+				))}
+				{view.dots.map((d, i) => (
+					<View
+						// Dots on a line: the position is the identity.
+						// biome-ignore lint/suspicious/noArrayIndexKey: see above
+						key={i}
+						style={[
+							styles.cityDot,
+							{ left: at(d.x), top: base - DOT - 2 - d.level * LEVEL },
+						]}
+					/>
+				))}
+				<View style={[styles.crimeLine, { top: base }]} />
+				{view.ticks.map((t) => (
+					<Text
+						key={t.say}
+						style={[styles.tick, { left: at(t.x), top: base + 6 }]}
+					>
+						{t.say}
+					</Text>
+				))}
+			</View>
+			<Text style={styles.crimeSay}>{view.line}</Text>
+			<Text style={shared.source}>{view.note}</Text>
 		</Card>
 	);
 }
@@ -264,6 +325,7 @@ export function AreaSections({ data }: { data: AreaDetailDTO }) {
 	const price = useMemo(() => areaPrice(data), [data]);
 	const work = useMemo(() => areaWork(data), [data]);
 	const commute = useMemo(() => areaCommute(data), [data]);
+	const crime = useMemo(() => areaCrime(data), [data]);
 	const weather = useMemo(() => areaWeather(data), [data]);
 	return (
 		<View style={shared.sections}>
@@ -287,6 +349,7 @@ export function AreaSections({ data }: { data: AreaDetailDTO }) {
 					figure={50}
 				/>
 			)}
+			{crime && <CrimeSection view={crime} />}
 			{weather && <WeatherSection view={weather} />}
 		</View>
 	);
@@ -338,6 +401,61 @@ const styles = StyleSheet.create({
 		color: colors.accent,
 	},
 	bars: { marginTop: 10 },
+	// The ends' ticks are as wide as this on either side of the line.
+	crime: { marginTop: 8, marginHorizontal: 10 },
+	mark: {
+		position: "absolute",
+		top: MARK_H - 2,
+		width: 1.5,
+		marginLeft: -0.75,
+		backgroundColor: colors.ink,
+	},
+	markWords: {
+		position: "absolute",
+		top: 0,
+		flexDirection: "row",
+		alignItems: "baseline",
+		gap: 4,
+	},
+	markWho: { ...textStyles.note, fontSize: 12.5, color: colors.ink2 },
+	markRate: {
+		...textStyles.note,
+		fontSize: 12.5,
+		fontWeight: "700",
+		color: colors.ink,
+	},
+	cityDot: {
+		position: "absolute",
+		width: DOT,
+		height: DOT,
+		marginLeft: -DOT / 2,
+		borderRadius: DOT / 2,
+		backgroundColor: colors.accent,
+		opacity: 0.6,
+	},
+	crimeLine: {
+		position: "absolute",
+		left: -4,
+		right: -4,
+		height: 2,
+		borderRadius: 1,
+		backgroundColor: colors.border,
+	},
+	tick: {
+		...textStyles.note,
+		position: "absolute",
+		width: 40,
+		marginLeft: -20,
+		textAlign: "center",
+		fontSize: 11.5,
+		color: colors.ink3,
+	},
+	crimeSay: {
+		...textStyles.footnote,
+		fontSize: 13.5,
+		color: colors.ink,
+		marginTop: 6,
+	},
 	chart: { height: CHART_H, marginTop: 8 },
 	key: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 2 },
 	keyItem: { flexDirection: "row", alignItems: "center", gap: 5 },

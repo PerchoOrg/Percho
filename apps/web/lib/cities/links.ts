@@ -8,6 +8,7 @@
  *
  * Pure, so the page's links can be tested without a database.
  */
+import type { AreaCrime } from '@percho/shared/area';
 import type { CityDetailDTO, CrimeLevel } from '@percho/shared/city';
 import { type FoundLinks, countyPages } from '../communities/found-links';
 import { CITY_DISTRICTS, CITY_SITES, REDFIN_CITIES, placeKey } from '../communities/local-links';
@@ -315,6 +316,35 @@ export function cityViolentCrime(slug: string): CityDetailDTO['violentCrime'] | 
 /** A county force's figure, the same way: for a community no city's police serves (phase1563). */
 export function countyViolentCrime(slug: string): CityDetailDTO['violentCrime'] | undefined {
   return crimeFigure(CRIME.counties?.[slug]);
+}
+
+/** Fewer cities than this are no picture of an area. */
+const AREA_CITIES_LEAST = 5;
+
+/**
+ * A metro area's cities, each by its own police's figure (phase1568): the
+ * rates without their names, lowest first. Only the cities held against the
+ * same state's rate as the first are together, so the mark beside them is
+ * true of every one.
+ */
+export function areaViolentCrime(citySlugs: readonly string[]): AreaCrime | undefined {
+  const all = citySlugs.flatMap((slug) => CRIME.cities[slug] ?? []);
+  const first = all[0];
+  if (!first?.usPer100k) return undefined;
+  const against = first.against ?? CRIME.against;
+  const rates = all
+    .filter((c) => (c.against ?? CRIME.against) === against)
+    .map((c) => c.violentPer100k)
+    .sort((a, b) => a - b);
+  if (rates.length < AREA_CITIES_LEAST) return undefined;
+  return {
+    year: first.year,
+    rates,
+    cities: citySlugs.length,
+    against,
+    stateRate: first.statePer100k,
+    usRate: first.usPer100k,
+  };
 }
 
 function crimeFigure(c: CrimeFigure | undefined): CityDetailDTO['violentCrime'] | undefined {

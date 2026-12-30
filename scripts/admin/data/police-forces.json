@@ -738,96 +738,369 @@
     "yakima-wa"
   ],
   "ask": {
-    "city:acworth-ga": "GA0330500",
-    "city:alpharetta-ga": "GA0600400",
-    "city:atlanta-ga": "GAAPD0000",
-    "city:bellevue-wa": "WA0170200",
-    "city:bothell-wa": "WA0170300",
-    "city:braselton-ga": "GA0780600",
-    "city:brookhaven-ga": "GA0447200",
-    "city:calhoun-ga": "GA0640100",
-    "city:canton-ga": "GA0280100",
-    "city:carrollton-ga": "GA0220100",
-    "city:cartersville-ga": "GA0080100",
-    "city:cedartown-ga": "GA1150100",
-    "city:chamblee-ga": "GA0440400",
-    "city:clarkston-ga": "GA0440500",
-    "city:college-park-ga": "GA0600100",
-    "city:conyers-ga": "GA1220100",
-    "city:covington-ga": "GA1070100",
-    "city:dallas-ga": "GA1100100",
-    "city:decatur-ga": "GA0440100",
-    "city:douglasville-ga": "GA0480100",
-    "city:duluth-ga": "GA0670500",
-    "city:dunwoody-ga": "GA0447100",
-    "city:east-point-ga": "GA0600200",
-    "city:edmonds-wa": "WA0310200",
-    "city:fairburn-ga": "GA0600700",
-    "city:gainesville-ga": "GA0690100",
-    "city:holly-springs-ga": "GA0280300",
-    "city:issaquah-wa": "WA0170600",
-    "city:jefferson-ga": "GA0780200",
-    "city:johns-creek-ga": "GA0605800",
-    "city:kennesaw-ga": "GA0330600",
-    "city:kirkland-wa": "WA0170800",
-    "city:lawrenceville-ga": "GA0670300",
-    "city:lilburn-ga": "GA0670600",
-    "city:loganville-ga": "GA1470200",
-    "city:lynnwood-wa": "WA0310400",
-    "city:marietta-ga": "GA0330300",
-    "city:mcdonough-ga": "GA0750100",
-    "city:mercer-island-wa": "WA0170900",
-    "city:milton-ga": "GA0605700",
-    "city:monroe-ga": "GA1470100",
-    "city:newnan-ga": "GA0380100",
-    "city:norcross-ga": "GA0670700",
-    "city:powder-springs-ga": "GA0330800",
-    "city:redmond-wa": "WA0171200",
-    "city:renton-wa": "WA0171300",
-    "city:riverdale-ga": "GA0310500",
-    "city:rome-ga": "GA0570200",
-    "city:roswell-ga": "GA0600500",
-    "city:sammamish-wa": "WA0175000",
-    "city:sandy-springs-ga": "GA0605600",
-    "city:seattle-wa": "WASPD0000",
-    "city:shoreline-wa": "WA0174300",
-    "city:smyrna-ga": "GA0330400",
-    "city:snellville-ga": "GA0670800",
-    "city:south-fulton-ga": "GA0607200",
-    "city:stockbridge-ga": "GA0750200",
-    "city:suwanee-ga": "GA0670900",
-    "city:union-city-ga": "GA0600600",
-    "city:villa-rica-ga": "GA0220200",
-    "city:warner-robins-ga": "GA0760200",
-    "city:winder-ga": "GA0070100",
-    "city:woodinville-wa": "WA0174000",
-    "city:woodstock-ga": "GA0280500",
-    "county:banks-ga": "GA0060000",
-    "county:barrow-ga": "GA0070000",
-    "county:bartow-ga": "GA0080000",
-    "county:carroll-ga": "GA0220000",
-    "county:cherokee-ga": "GA0280000",
-    "county:clayton-ga": "GA0310100",
-    "county:cobb-ga": "GA0330200",
-    "county:coweta-ga": "GA0380000",
-    "county:dawson-ga": "GA0420000",
-    "county:dekalb-ga": "GA0440200",
-    "county:fayette-ga": "GA0560000",
-    "county:forsyth-ga": "GA0580000",
-    "county:fulton-ga": "GA0601300",
-    "county:gilmer-ga": "GA0610000",
-    "county:gwinnett-ga": "GA0670200",
-    "county:habersham-ga": "GA0680000",
-    "county:hall-ga": "GA0690000",
-    "county:henry-ga": "GA0750500",
-    "county:jackson-ga": "GA0780000",
-    "county:lumpkin-ga": "GA0930000",
-    "county:newton-ga": "GA1070000",
-    "county:oconee-ga": "GA1080000",
-    "county:paulding-ga": "GA1100000",
-    "county:pickens-ga": "GA1120000",
-    "county:rockdale-ga": "GA1220000",
-    "county:spalding-ga": "GA1260000",
-    "county:walton-ga": "GA1470000"
+    "city:acworth-ga": {
+      "ori": "GA0330500",
+      "agency": "Acworth Police Department"
+    },
+    "city:alpharetta-ga": {
+      "ori": "GA0600400",
+      "agency": "Alpharetta Police Department"
+    },
+    "city:atlanta-ga": {
+      "ori": "GAAPD0000",
+      "agency": "Atlanta Police Department"
+    },
+    "city:bellevue-wa": {
+      "ori": "WA0170200",
+      "agency": "Bellevue Police Department"
+    },
+    "city:bothell-wa": {
+      "ori": "WA0170300",
+      "agency": "Bothell Police Department"
+    },
+    "city:braselton-ga": {
+      "ori": "GA0780600",
+      "agency": "Braselton Police Department"
+    },
+    "city:brookhaven-ga": {
+      "ori": "GA0447200",
+      "agency": "Brookhaven Police Department"
+    },
+    "city:calhoun-ga": {
+      "ori": "GA0640100",
+      "agency": "Calhoun Police Department"
+    },
+    "city:canton-ga": {
+      "ori": "GA0280100",
+      "agency": "Canton Police Department"
+    },
+    "city:carrollton-ga": {
+      "ori": "GA0220100",
+      "agency": "Carrollton Police Department"
+    },
+    "city:cartersville-ga": {
+      "ori": "GA0080100",
+      "agency": "Cartersville Police Department"
+    },
+    "city:cedartown-ga": {
+      "ori": "GA1150100",
+      "agency": "Cedartown Police Department"
+    },
+    "city:chamblee-ga": {
+      "ori": "GA0440400",
+      "agency": "Chamblee Police Department"
+    },
+    "city:clarkston-ga": {
+      "ori": "GA0440500",
+      "agency": "Clarkston Police Department"
+    },
+    "city:college-park-ga": {
+      "ori": "GA0600100",
+      "agency": "College Park Police Department"
+    },
+    "city:conyers-ga": {
+      "ori": "GA1220100",
+      "agency": "Conyers Police Department"
+    },
+    "city:covington-ga": {
+      "ori": "GA1070100",
+      "agency": "Covington Police Department"
+    },
+    "city:dallas-ga": {
+      "ori": "GA1100100",
+      "agency": "Dallas Police Department"
+    },
+    "city:decatur-ga": {
+      "ori": "GA0440100",
+      "agency": "Decatur Police Department"
+    },
+    "city:douglasville-ga": {
+      "ori": "GA0480100",
+      "agency": "Douglasville Police Department"
+    },
+    "city:duluth-ga": {
+      "ori": "GA0670500",
+      "agency": "Duluth Police Department"
+    },
+    "city:dunwoody-ga": {
+      "ori": "GA0447100",
+      "agency": "Dunwoody Police Department"
+    },
+    "city:east-point-ga": {
+      "ori": "GA0600200",
+      "agency": "East Point Police Department"
+    },
+    "city:edmonds-wa": {
+      "ori": "WA0310200",
+      "agency": "Edmonds Police Department"
+    },
+    "city:fairburn-ga": {
+      "ori": "GA0600700",
+      "agency": "Fairburn Police Department"
+    },
+    "city:gainesville-ga": {
+      "ori": "GA0690100",
+      "agency": "Gainesville Police Department"
+    },
+    "city:holly-springs-ga": {
+      "ori": "GA0280300",
+      "agency": "Holly Springs Police Department"
+    },
+    "city:issaquah-wa": {
+      "ori": "WA0170600",
+      "agency": "Issaquah Police Department"
+    },
+    "city:jefferson-ga": {
+      "ori": "GA0780200",
+      "agency": "Jefferson Police Department"
+    },
+    "city:johns-creek-ga": {
+      "ori": "GA0605800",
+      "agency": "Johns Creek Police Department"
+    },
+    "city:kennesaw-ga": {
+      "ori": "GA0330600",
+      "agency": "Kennesaw Police Department"
+    },
+    "city:kirkland-wa": {
+      "ori": "WA0170800",
+      "agency": "Kirkland Police Department"
+    },
+    "city:lawrenceville-ga": {
+      "ori": "GA0670300",
+      "agency": "Lawrenceville Police Department"
+    },
+    "city:lilburn-ga": {
+      "ori": "GA0670600",
+      "agency": "Lilburn Police Department"
+    },
+    "city:loganville-ga": {
+      "ori": "GA1470200",
+      "agency": "Loganville Police Department"
+    },
+    "city:lynnwood-wa": {
+      "ori": "WA0310400",
+      "agency": "Lynnwood Police Department"
+    },
+    "city:marietta-ga": {
+      "ori": "GA0330300",
+      "agency": "Marietta Police Department"
+    },
+    "city:mcdonough-ga": {
+      "ori": "GA0750100",
+      "agency": "McDonough Police Department"
+    },
+    "city:mercer-island-wa": {
+      "ori": "WA0170900",
+      "agency": "Mercer Island Police Department"
+    },
+    "city:milton-ga": {
+      "ori": "GA0605700",
+      "agency": "Milton Police Department"
+    },
+    "city:monroe-ga": {
+      "ori": "GA1470100",
+      "agency": "Monroe Police Department"
+    },
+    "city:newnan-ga": {
+      "ori": "GA0380100",
+      "agency": "Newnan Police Department"
+    },
+    "city:norcross-ga": {
+      "ori": "GA0670700",
+      "agency": "Norcross Police Department"
+    },
+    "city:powder-springs-ga": {
+      "ori": "GA0330800",
+      "agency": "Powder Springs Police Department"
+    },
+    "city:redmond-wa": {
+      "ori": "WA0171200",
+      "agency": "Redmond Police Department"
+    },
+    "city:renton-wa": {
+      "ori": "WA0171300",
+      "agency": "Renton Police Department"
+    },
+    "city:riverdale-ga": {
+      "ori": "GA0310500",
+      "agency": "Riverdale Police Department"
+    },
+    "city:rome-ga": {
+      "ori": "GA0570200",
+      "agency": "Rome Police Department"
+    },
+    "city:roswell-ga": {
+      "ori": "GA0600500",
+      "agency": "Roswell Police Department"
+    },
+    "city:sammamish-wa": {
+      "ori": "WA0175000",
+      "agency": "Sammamish Police Department"
+    },
+    "city:sandy-springs-ga": {
+      "ori": "GA0605600",
+      "agency": "Sandy Springs Police Department"
+    },
+    "city:seattle-wa": {
+      "ori": "WASPD0000",
+      "agency": "Seattle Police Department"
+    },
+    "city:shoreline-wa": {
+      "ori": "WA0174300",
+      "agency": "Shoreline Police Department"
+    },
+    "city:smyrna-ga": {
+      "ori": "GA0330400",
+      "agency": "Smyrna Police Department"
+    },
+    "city:snellville-ga": {
+      "ori": "GA0670800",
+      "agency": "Snellville Police Department"
+    },
+    "city:south-fulton-ga": {
+      "ori": "GA0607200",
+      "agency": "South Fulton Police Department"
+    },
+    "city:stockbridge-ga": {
+      "ori": "GA0750200",
+      "agency": "Stockbridge Police Department"
+    },
+    "city:suwanee-ga": {
+      "ori": "GA0670900",
+      "agency": "Suwanee Police Department"
+    },
+    "city:union-city-ga": {
+      "ori": "GA0600600",
+      "agency": "Union City Police Department"
+    },
+    "city:villa-rica-ga": {
+      "ori": "GA0220200",
+      "agency": "Villa Rica Police Department"
+    },
+    "city:warner-robins-ga": {
+      "ori": "GA0760200",
+      "agency": "Warner Robins Police Department"
+    },
+    "city:winder-ga": {
+      "ori": "GA0070100",
+      "agency": "Winder Police Department"
+    },
+    "city:woodinville-wa": {
+      "ori": "WA0174000",
+      "agency": "Woodinville Police Department"
+    },
+    "city:woodstock-ga": {
+      "ori": "GA0280500",
+      "agency": "Woodstock Police Department"
+    },
+    "county:banks-ga": {
+      "ori": "GA0060000",
+      "agency": "Banks County Sheriff's Office"
+    },
+    "county:barrow-ga": {
+      "ori": "GA0070000",
+      "agency": "Barrow County Sheriff's Office"
+    },
+    "county:bartow-ga": {
+      "ori": "GA0080000",
+      "agency": "Bartow County Sheriff's Office"
+    },
+    "county:carroll-ga": {
+      "ori": "GA0220000",
+      "agency": "Carroll County Sheriff's Office"
+    },
+    "county:cherokee-ga": {
+      "ori": "GA0280000",
+      "agency": "Cherokee County Sheriff's Office"
+    },
+    "county:clayton-ga": {
+      "ori": "GA0310100",
+      "agency": "Clayton County Police Department"
+    },
+    "county:cobb-ga": {
+      "ori": "GA0330200",
+      "agency": "Cobb County Police Department"
+    },
+    "county:coweta-ga": {
+      "ori": "GA0380000",
+      "agency": "Coweta County Sheriff's Office"
+    },
+    "county:dawson-ga": {
+      "ori": "GA0420000",
+      "agency": "Dawson County Sheriff's Office"
+    },
+    "county:dekalb-ga": {
+      "ori": "GA0440200",
+      "agency": "DeKalb County Police Department"
+    },
+    "county:fayette-ga": {
+      "ori": "GA0560000",
+      "agency": "Fayette County Sheriff's Office"
+    },
+    "county:forsyth-ga": {
+      "ori": "GA0580000",
+      "agency": "Forsyth County Sheriff's Office"
+    },
+    "county:fulton-ga": {
+      "ori": "GA0601300",
+      "agency": "Fulton County Police Department"
+    },
+    "county:gilmer-ga": {
+      "ori": "GA0610000",
+      "agency": "Gilmer County Sheriff's Office"
+    },
+    "county:gwinnett-ga": {
+      "ori": "GA0670200",
+      "agency": "Gwinnett County Police Department"
+    },
+    "county:habersham-ga": {
+      "ori": "GA0680000",
+      "agency": "Habersham County Sheriff's Office"
+    },
+    "county:hall-ga": {
+      "ori": "GA0690000",
+      "agency": "Hall County Sheriff's Office"
+    },
+    "county:henry-ga": {
+      "ori": "GA0750500",
+      "agency": "Henry County Police Department"
+    },
+    "county:jackson-ga": {
+      "ori": "GA0780000",
+      "agency": "Jackson County Sheriff's Office"
+    },
+    "county:lumpkin-ga": {
+      "ori": "GA0930000",
+      "agency": "Lumpkin County Sheriff's Office"
+    },
+    "county:newton-ga": {
+      "ori": "GA1070000",
+      "agency": "Newton County Sheriff's Office"
+    },
+    "county:oconee-ga": {
+      "ori": "GA1080000",
+      "agency": "Oconee County Sheriff's Office"
+    },
+    "county:paulding-ga": {
+      "ori": "GA1100000",
+      "agency": "Paulding County Sheriff's Office"
+    },
+    "county:pickens-ga": {
+      "ori": "GA1120000",
+      "agency": "Pickens County Sheriff's Office"
+    },
+    "county:rockdale-ga": {
+      "ori": "GA1220000",
+      "agency": "Rockdale County Sheriff's Office"
+    },
+    "county:spalding-ga": {
+      "ori": "GA1260000",
+      "agency": "Spalding County Sheriff's Office"
+    },
+    "county:walton-ga": {
+      "ori": "GA1470000",
+      "agency": "Walton County Sheriff's Office"
+    }
   }
 }

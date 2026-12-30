@@ -127,6 +127,17 @@ export interface AreaFigureDetail {
   };
 }
 
+export interface AreaCrime {
+  year: number;
+  rates: number[];
+  /** The area's cities with a page on Percho, those without a figure too. */
+  cities: number;
+  /** "Georgia" */
+  against: string;
+  stateRate: number;
+  usRate: number;
+}
+
 export interface AreaDetailDTO {
   /**
    * The `metro_areas` row (phase1467) — what a review of the area and a
@@ -183,6 +194,13 @@ export interface AreaDetailDTO {
    * `community_reviews` with `metro_area_id` set to `id`.
    */
   reviews?: CityDetailDTO['reviews'];
+  /**
+   * Violent crime across the area's cities (phase1568): each city's own rate
+   * for each 100,000 residents, lowest first, with the state's and the
+   * country's. No total for the area and no city's name: the page draws a dot
+   * a city and names neither the highest nor the lowest (owner 2026-12-30).
+   */
+  crime?: AreaCrime;
   /** Taxes and insurance (phase1553): read by the side-by-side. */
   costs?: AreaCosts;
 }
