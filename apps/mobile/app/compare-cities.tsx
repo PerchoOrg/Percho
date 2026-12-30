@@ -106,8 +106,8 @@ export default function CompareCitiesScreen() {
 					<Foot>
 						A longer bar is a larger figure; green is the one worth having, and
 						a row with no green has no better end. Drives are the middle of a
-						weekday, with quiet to rush under it. Crime is what each city’s
-						police reported to the FBI.
+						weekday; a range is quiet to rush. Crime is what each city’s police
+						reported to the FBI.
 					</Foot>
 				</>
 			)}

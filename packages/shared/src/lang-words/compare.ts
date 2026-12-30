@@ -157,11 +157,11 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   'in the city limits': ['在市界内', '시 경계 안', 'dentro del límite urbano', 'trong ranh giới thành phố'],
   Growth: ['增长', '증가', 'Crecimiento', 'Tăng trưởng'],
   '{n1} to {n2}': ['{n1} 到 {n2}', '{n1}~{n2}', '{n1} a {n2}', '{n1} đến {n2}'],
-  "A longer bar is a larger figure; green is the one worth having, and a row with no green has no better end. Drives are the middle of a weekday, with quiet to rush under it. Crime is what each city's police reported to the FBI.": [
-    '条越长，数字越大；绿色是更值得要的那个，没有绿色的行不分好坏。开车时间是工作日的中间值，下面是最空到最堵。犯罪数字是各市警方报给 FBI 的。',
-    '막대가 길수록 수치가 커요. 초록색이 더 유리한 쪽이고, 초록색이 없는 줄은 좋고 나쁨이 없어요. 운전 시간은 평일 중간값이며 아래는 한산할 때부터 막힐 때까지예요. 범죄는 각 도시 경찰이 FBI에 보고한 수치예요.',
-    'Una barra más larga es una cifra mayor; la verde es la que conviene, y una fila sin verde no tiene lado mejor. Los trayectos son el punto medio de un día laborable, con el mínimo y el máximo debajo. Los delitos son los que la policía de cada ciudad informó al FBI.',
-    'Thanh dài hơn là số lớn hơn; màu xanh là bên đáng chọn, hàng không có màu xanh thì không bên nào hơn. Thời gian lái là mức giữa của ngày thường, bên dưới là lúc vắng đến lúc đông. Tội phạm là số cảnh sát từng thành phố báo cho FBI.',
+  "A longer bar is a larger figure; green is the one worth having, and a row with no green has no better end. Drives are the middle of a weekday; a range is quiet to rush. Crime is what each city's police reported to the FBI.": [
+    '条越长，数字越大；绿色是更值得要的那个，没有绿色的行不分好坏。开车时间是工作日的中间值，区间是最空到最堵。犯罪数字是各市警方报给 FBI 的。',
+    '막대가 길수록 수치가 커요. 초록색이 더 유리한 쪽이고, 초록색이 없는 줄은 좋고 나쁨이 없어요. 운전 시간은 평일 중간값이며 범위는 한산할 때부터 막힐 때까지예요. 범죄는 각 도시 경찰이 FBI에 보고한 수치예요.',
+    'Una barra más larga es una cifra mayor; la verde es la que conviene, y una fila sin verde no tiene lado mejor. Los trayectos son el punto medio de un día laborable; un rango va de lo tranquilo a la hora punta. Los delitos son los que la policía de cada ciudad informó al FBI.',
+    'Thanh dài hơn là số lớn hơn; màu xanh là bên đáng chọn, hàng không có màu xanh thì không bên nào hơn. Thời gian lái là mức giữa của ngày thường; khoảng là từ lúc vắng đến lúc đông. Tội phạm là số cảnh sát từng thành phố báo cho FBI.',
   ],
   'Life in the city': ['城里的生活', '도시 생활', 'La vida en la ciudad', 'Cuộc sống trong thành phố'],
   'Eat & shop': ['吃饭和购物', '식사와 쇼핑', 'Comer y comprar', 'Ăn uống và mua sắm'],

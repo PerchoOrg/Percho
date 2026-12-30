@@ -29,6 +29,67 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:50 UTC — Communities, cities and metro areas side by side, one screen (phase1553)
+
+**Objective**: build the side-by-side drawn on `/demos/compare-v9`
+(phase1548). Owner, 2026-12-30, of its four questions: 「按照你建议的…都会区也
+是可以收藏」, and of the tabs: 「TradeOff 里边其实都是数据的罗列…把第一个部分换成
+TradeOff…第二个 section 换一个名字」. So the Facts tab is **Trade-off**, and the
+measures' tab is **Numbers**.
+
+**Actions**:
+- One screen for three routes, `components/compare/CompareScreen.tsx`; the
+  rows are drawn by `CompareTabs.tsx`. A place is a lane, a measure is a row, a
+  figure over a thin bar. What a tab says is a pure module a level:
+  `lib/community|city|area/compare-rows.ts`, on `lib/compare/rows.ts`.
+- Community: Trade-off · Numbers · Community · Homes. Photographs with their
+  words in Community, violent crime of the community's city (stated, no lane
+  marked), the month of owning with the mortgage in it (`PayCard`, the page's
+  own calculator, down payment and rate typed or slid).
+- City: Trade-off · Numbers · Life · Cost. New: what each city is (photographs
+  its film shows, a kind a row), schools as a share of the state's top 10%,
+  largest employer, works from home, the drives by place.
+- Metro area: Trade-off (a topic at a time) · Numbers · Counties · Weather.
+  New route `/compare-areas`, 2 to 3 of them.
+- `lib/saved/pick.ts`: what on Saved can be compared, and with what. Metro
+  areas are picked among themselves; their tile says "Metro area", as their
+  card does, where it said "City".
+- `photos[].shows` on the community and the city answers: what a photograph
+  shows (`packages/shared/src/photo-kinds.ts`), from the tags already kept.
+- `page_data.costs` of a metro area, and `costs` on its answer: income tax,
+  property tax, insurance (`pnpm --filter @percho/web area:costs`,
+  `lib/cities/area-costs.ts`). Written for Greater Atlanta (4.99%, 0.81%,
+  $2,961) and Greater Seattle (none, 0.85%, $1,516). No migration.
+- Gone with the old screens: `CompareVisuals.tsx`, both `compare-visuals.ts`,
+  `ExploreCharts.tsx`, and what only they read in `explore.ts`, `city/page.ts`,
+  the tokens and the dictionary.
+
+**Decisions**:
+- One basis a row for every lane: the middle sale where every city has one,
+  else the Census value for all of them; the people in ZIP codes, else those
+  inside the limits. A city in Georgia so stands beside one in Washington,
+  whose sales are not on file.
+- Green is the end worth having, and only past a gap that matters. People,
+  growth, jobs, weather and crime are never marked.
+- A row only one place has is left out, not drawn with dashes.
+- Property tax is read by code (Census median bill over median value). The
+  income tax and the insurance have no public door, so they are given by hand
+  with their source; insurance is one study for the same $350,000 home in 2024.
+- Georgia's Facts say insurance "averaged $2,869" (another study). While the
+  area has a stored premium, that line is kept off the comparison's first tab
+  and stays in the sheet of all facts.
+
+**Issues**: I had told the owner metro areas could not be saved. They could
+(phase1461); they could not be picked for a comparison.
+
+**Resolution**: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm unreachable`
+pass. Seen in the simulator on answers served from files: 2, 3 and 5 places,
+Alpharetta beside Bothell, Atlanta beside Seattle, picking two metro areas on
+Saved, and the city and area screens in Chinese.
+
+**Next steps**: phones need an update (「ota」) for the screens; `photos[].shows`
+and `costs` are served from this deploy, and an older app ignores both. A new
+metro area needs `area:costs` before its comparison has the tax rows.
 ## 2026-12-30 18:50 UTC — phase1551.1: OTA of a city's and a metro area's Explore page in sections, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「Ota」, to the question whether the two pages should go to phones now.

@@ -22,6 +22,7 @@
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { KIND_WORD, figuresLine, tileLines } from "../../lib/place/lines";
+import { pickKindOf } from "../../lib/saved/pick";
 import type { SavedTile } from "../../lib/saved/shelves";
 import { PhotoTile, PlaceTag } from "../PlaceTile";
 
@@ -52,10 +53,14 @@ function pickState(tile: SavedTile, p: SavedViewProps) {
 	};
 }
 
+/** A metro area is saved as a city is, and says which it is, as its card does. */
+const kindWord = (tile: SavedTile) =>
+	pickKindOf(tile) === "metro" ? "Metro area" : KIND_WORD[tile.kind];
+
 /** Kind, name, where and figures — for a screen reader. */
 function spoken(tile: SavedTile): string {
 	return [
-		KIND_WORD[tile.kind],
+		kindWord(tile),
 		tile.lines.name,
 		tile.lines.where,
 		figuresLine(tile.lines),
@@ -73,7 +78,7 @@ export function SavedGrid(props: SavedViewProps) {
 			{props.tiles.map((t) => {
 				const { on, dim } = pickState(t, props);
 				const foot = fmlsNumberLabel(t.mlsNumber);
-				const corner = <PlaceTag word={KIND_WORD[t.kind]} />;
+				const corner = <PlaceTag word={kindWord(t)} />;
 				const pick = props.selecting
 					? { picked: on }
 					: {
