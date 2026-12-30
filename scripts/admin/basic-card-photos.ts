@@ -84,8 +84,13 @@ const MODEL = 'gemini-3.1-flash-lite';
 const BUCKET = 'listing-photos';
 /** Communities worked on beside each other. The feed's own pace is `FEED_GAP_MS`. */
 const AT_ONCE = 12;
-/** 200 requests a minute: the feed allows 334, and other jobs read it too. */
-const FEED_GAP_MS = 300;
+/**
+ * 2,400 requests an hour, half of the 5,000 the feed answers in one: the rest
+ * is for the addresses buyers look up and the other jobs. At a request every
+ * 300 ms the first run used the hour up and was refused from there on, and so
+ * was everyone else (2026-12-30).
+ */
+const FEED_GAP_MS = 1500;
 const GALLERIES_READ = 100;
 /** A city's own landmarks stand this near its centre; a metro area's, and Google's answers, further. */
 const CITY_MILES = 4;

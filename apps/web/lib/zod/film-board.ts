@@ -64,3 +64,6 @@ export const boardActionBody = z.discriminatedUnion('action', [
   z.object({ action: z.literal('retell'), order }),
 ]);
 export type BoardActionBody = z.infer<typeof boardActionBody>;
+
+/** A photograph taken off a basic card, or put back (phase1546). */
+export const basicPhotoBody = z.object({ out: z.boolean() });

@@ -80,6 +80,13 @@ const EN = {
     },
   } as QueueWords,
 
+  shownKinds: { video: 'Video', basic: 'Basic' },
+  basicHint:
+    'Places with no film, and the photos their card plays. Tap a photo to take it off, tap again to put it back.',
+  basicOut: 'Off the card',
+  /** What a community's own photo is of. */
+  basicKind: (k: string) => k.charAt(0).toUpperCase() + k.slice(1),
+
   promptChange: (r: { en: string; zh: string }) => r.en,
   noVersion: 'no version',
   olderVersion: 'older',
@@ -397,6 +404,19 @@ const CHECKLIST_ZH = [
   '社区片：单栋房子或室内，或开头就是房子',
 ] as const;
 
+const BASIC_KINDS_ZH: Record<string, string> = {
+  entrance: '大门',
+  overview: '俯瞰',
+  clubhouse: '会所',
+  pool: '泳池',
+  golf: '高尔夫',
+  water: '水边',
+  courts: '球场',
+  playground: '游乐场',
+  green: '绿地',
+  street: '街道',
+};
+
 const ZH: ReviewWords = {
   levels: {
     area: { one: '都会区', many: '都会区' },
@@ -437,6 +457,11 @@ const ZH: ReviewWords = {
       hint: '先放着：社区里的照片太少，或某个镜头没有更好的照片可换。点开看原因；你觉得能通过就重新审核。',
     },
   },
+
+  shownKinds: { video: '视频', basic: '基本' },
+  basicHint: '还没有视频的地方，和卡片上放的照片。点一下照片就拿下来，再点一下放回去。',
+  basicOut: '已拿下',
+  basicKind: (k) => BASIC_KINDS_ZH[k] ?? k,
 
   promptChange: (r) => r.zh,
   noVersion: '没有版本',

@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 17:47 UTC — phase1546: /review's "On show" is in two kinds, Video and Basic; the photograph batch used up the feed's hour and is slowed
+
+**Objective**: owner, 2026-12-30: 「admin review里 上线的分成 基本和视频两种 好管理」. And 「我觉得质量很不错 就这么做」 to the photographs and to rows for the places without one.
+**Actions**: migration `20261230145000_basic_card_places.sql` (applied alone; `20261230150000` still waits for the owner): `basic_card_photos.out_at` / `out_by`, and the view `basic_card_places` (a place with photographs chosen and no film on show; service role only). `lib/review/basic-cards.ts` reads a page of twenty, narrowed by level and by a name or a city; `POST /api/review/basic-photos/<id>` takes a photograph off its card or puts it back; `BasicList`, `ShownKinds`, `NarrowBasic`; `?of=basic` in the address. `card:photos` asks the feed every 1.5 s, not every 0.3 s.
+**Decisions**: a photograph taken off keeps its row, so it can be put back and is not found again as new. What draws the card in the app must leave out rows with `out_at`. The count on the "On show" tile stays the films'. The basic cards are not in the app yet.
+**Issues**: the feed answers 5,000 requests an hour, not only 334 a minute. The batch asked about that many by 17:38 UTC, after 4,887 rows; 381 more were refused, and I stopped it. Until 18:38 every request was refused, the live address lookup's among them (`lib/lookup/fmls-home.ts`: the house itself is not shown). Nothing refused was stored; the same command takes them up again.
+**Learnings**: 5,198 community rows have one to four sales in two years and nothing for sale, so `community_home_facts` has no row for them, and the batch, which reads who has sales there, passes them over. To be put to the owner with its price.
+**Next steps**: the batch again after 18:38; the rows for places without one.
+
 ## 2026-12-30 17:40 UTC — phase1545: the city and metro area Explore drawing with a Work section (`/demos/explore-city-area-v2`); nothing in the app changed
 
 **Objective**: the owner on `/demos/explore-city-area-v1` (phase1543): People stays, the payment calculator stays, why was Crime held, and 「在都会区和城市里应该有一个关于工作的 section … 再设计一下」.

@@ -41,6 +41,8 @@ export const LIST_PAGE = 10;
 
 const queueParams = z.object({
   q: z.enum(QUEUE_KEYS).catch('review'),
+  /** In `show` (phase1546): the films, or the basic cards of the places without one. */
+  of: z.enum(['video', 'basic']).catch('video'),
   view: z.enum(['list', 'cards', 'activity']).catch('list'),
   level: z.enum(LEVELS).optional().catch(undefined),
   city: z.string().trim().min(1).max(80).optional().catch(undefined),
@@ -62,6 +64,7 @@ export const readParams = (raw: Record<string, unknown>): QueueParams => queuePa
 export function queueHref(now: QueueParams, over: Partial<QueueParams> = {}): string {
   const next = { ...now, page: 1, ...over };
   const q = new URLSearchParams({ q: next.q });
+  if (next.q === 'show' && next.of !== 'video') q.set('of', next.of);
   if (next.view !== 'list') q.set('view', next.view);
   if (next.level) q.set('level', next.level);
   if (next.city) q.set('city', next.city);

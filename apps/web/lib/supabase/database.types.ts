@@ -789,6 +789,8 @@ export type Database = {
           metro_area_id: string | null
           miles: number | null
           name: string | null
+          out_at: string | null
+          out_by: string | null
           poi_photo_id: string | null
           position: number
           source: string
@@ -806,6 +808,8 @@ export type Database = {
           metro_area_id?: string | null
           miles?: number | null
           name?: string | null
+          out_at?: string | null
+          out_by?: string | null
           poi_photo_id?: string | null
           position: number
           source: string
@@ -823,6 +827,8 @@ export type Database = {
           metro_area_id?: string | null
           miles?: number | null
           name?: string | null
+          out_at?: string | null
+          out_by?: string | null
           poi_photo_id?: string | null
           position?: number
           source?: string
@@ -5804,6 +5810,17 @@ export type Database = {
       }
     }
     Views: {
+      basic_card_places: {
+        Row: {
+          city: string | null
+          level: string | null
+          made_at: string | null
+          name: string | null
+          place_id: string | null
+          state: string | null
+        }
+        Relationships: []
+      }
       community_like_counts: {
         Row: {
           community_id: string | null

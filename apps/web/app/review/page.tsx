@@ -18,6 +18,7 @@ import {
   readQueue,
   readWithoutOwnFootage,
 } from '@/lib/review/boards';
+import { countBasic, readBasic } from '@/lib/review/basic-cards';
 import { newestResearchRun, readProduction } from '@/lib/review/production';
 import { narrow, pageOf, queueHref, readParams } from '@/lib/review/queue-view';
 import { readAnswers } from '@/lib/review/research';
@@ -26,6 +27,7 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { BasicList } from './_components/BasicList';
 import { BoardList } from './_components/BoardList';
 import { PhotoReview } from './_components/PhotoReview';
 import {
@@ -39,7 +41,7 @@ import {
   Standing,
   VersionsTab,
 } from './_components/Production';
-import { Narrow, Pages, QUEUES, Tabs } from './_components/QueueHead';
+import { Narrow, NarrowBasic, Pages, QUEUES, ShownKinds, Tabs } from './_components/QueueHead';
 import { Refresh } from './_components/Refresh';
 import { ResearchList } from './_components/ResearchList';
 import { WiderResearch } from './_components/WiderResearch';
@@ -375,6 +377,33 @@ export default async function ReviewPage({
   const tracked = queue?.key === 'waiting' ? await readWithoutOwnFootage(sb) : [];
   const stopped = queue?.key === 'waiting' ? (made?.stopped ?? []) : [];
   const inQueue = items.filter((i) => queue?.states.includes(i.state));
+  const basic = queue?.key === 'show' ? await countBasic(sb) : null;
+  const shownKinds = basic ? (
+    <ShownKinds
+      params={params}
+      films={inQueue.length}
+      basic={basic.area + basic.city + basic.community}
+      w={w}
+    />
+  ) : null;
+  if (basic && params.of === 'basic') {
+    const cut = await readBasic(sb, params);
+    return (
+      <>
+        <Tabs on="show" items={items} made={made} params={params} w={w} />
+        {shownKinds}
+        <NarrowBasic params={params} counts={basic} w={w} />
+        {cut.places.length === 0 ? (
+          <div className="rounded-[10px] border border-line bg-surface px-3 py-6 text-center text-ink2 text-sm">
+            {w.nothingHere}
+          </div>
+        ) : (
+          <BasicList places={cut.places} />
+        )}
+        <Pages params={params} page={cut.page} pages={cut.pages} total={cut.total} w={w} />
+      </>
+    );
+  }
   const list = narrow(
     inQueue.map((i) => ({ ...i, since: i.state === 'show' ? i.at : i.cameIn })),
     params,
@@ -394,6 +423,7 @@ export default async function ReviewPage({
       {/* A page being judged keeps still; everything else follows the Mac. */}
       {params.view === 'list' && queue?.key === 'review' ? null : <Refresh />}
       <Tabs on={queue?.key ?? 'review'} items={items} made={made} params={params} w={w} />
+      {shownKinds}
       <Narrow params={params} inQueue={inQueue} w={w} />
       <PlacesWithout
         title={w.stoppedPlaces(stopped.length)}
