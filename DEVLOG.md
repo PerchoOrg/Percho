@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:07 UTC — phase1494: demo — the Explore page on a swipe up, its middle redrawn after how Redfin and Zillow describe a home (`/demos/swipe-up-explore-v9`)
+
+**Objective**: the owner on v8's one screen of answers (phase1483), 2026-12-29: 「对上滑explore页面 保留之前facts左右分开放前几个的设计 点击all再看全部 / safety 有歧义 low表示没有自然灾害 但是人想的是不安全 / 中间这几个部分要设计一下 要有理有据 你参考下redfin zillow是如何对房子进行描述的 给我你的设计 / you may also like tools reviews 可以保留 / sources something wrong 并排放 / 给我再demo」. So the swipe up brings the page itself, not a short sheet; v8's cut is not taken.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v9/` — `page.js` (on v8's `GlanceDemo`, v7's sheet: nine tenths of the screen, scrolling), `page.css`, `page-data.js` (Windward, Seven Oaks, Vickery as the app had them today), `index.html`. Loads v1, v3, v4, v6, v7 and v8's files by full path.
+
+**What is drawn**:
+- As he said: Facts in two columns, two a side, "All N"; You may also like, Tools, Reviews as they are; Sources and "Something wrong on this page?" on one line.
+- The middle, two ways. **1** (recommended): five named blocks with what they hold open on the page — What it costs (median and range of sales; a month before the mortgage as tax, utilities, HOA), The homes (kind, years, size, beds, lots, amenities), Schools (each by name with its share), Getting around (minutes to GA-400, Perimeter, Buckhead, Downtown, the airport, usual and rush), Flood & emergency. **2**: the grid kept, six tiles, named and worded by the same rules.
+- The rules, from how the two portals write: a block is named for the thing, not for a quality (Schools, Flood risk — not Safety, Convenience, Potential); a level never stands alone ("Flood risk · Minimal", "Natural hazards · Low risk", green with a tick — "Safety · Low" read as unsafe); schools one a line; money as a month with its parts; no score of our own on risk, only the fact and whose it is.
+
+**Decisions**:
+- Potential, Cost and Dues are one block: all three are money. A month is tax + utilities + HOA in one figure; today's Cost leaves the HOA out for a community whose dues are a tile of their own. To be settled if built.
+- "Coming up" is left out: events go stale.
+- 1 reverses his 2026-12-20 small tiles (phase1083, one figure a tile), and says so on the page. Its cost, measured: the middle is about 1,050 pt and 145 words against today's about 550 pt and 55; 2 is about 400 pt and 60 words. My reason for 1: of 130 visits "All" was opened 3 times — what is behind a tap is not seen.
+
+**What was checked of Redfin and Zillow**: found today — Redfin's Flood Factor with a word on a 1–10 scale and the FEMA zone, its list of up to five schools with GreatSchools ratings, Walk / Transit / Bike Score; Zillow's nearby schools with distance; Zillow taking climate scores off listings in December 2025 after agents' complaints. From my own knowledge of their pages, not opened today: the monthly payment's parts and sections lying open. The page says which is which.
+
+**Checks**: both by touch in headless Chrome at 390 × 740 (open, "All", scroll to the end, close); 1 drawn and scrolled in the iOS simulator's Safari — "All" there not hit. Nothing in the app changes.
+
+**Next steps**: 1 or 2; whether a city's and a metro area's page take the same rules. Still open from phase1483: the round Explore button.
+
 ## 2026-12-30 06:06 UTC — phase1493: the first open drawn again, with the agent's way in made large (`/demos/first-open-v2`); nothing in the app is changed
 
 **Objective**: the owner on `/demos/first-open-v1` (phase1481): 「第一次打开 - 参考下别的app再设计一下 你推荐的那个agent start here 字会不会有点小 他们找不到？」.
