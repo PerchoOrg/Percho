@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:46 UTC — phase1501: the first open, third drawing: four rows of one height, and the row above the question (`/demos/first-open-v3`); nothing in the app is changed
+
+**Objective**: the owner on `/demos/first-open-v2`'s F (phase1493): 「四个部分应该平均分空间」 and 「感觉tune your feed和my picks有点多余？ 你说呢」.
+**Actions**: `apps/web/public/demos/first-open-v3/index.html`, from v2's drawing code, no files beside it. The agent's row is one of four rows of one height, white like the answers, with an arrow where they have the tick's circle (it leaves the card; an answer stays). Above the card, two drawings beside v2's F: **H** (advised), the mark and "Welcome to Percho" where "Tune your feed" was, no My picks; **J**, nothing above the question, which is set at his design's 34 (the row had forced 29, `QuestionHeader.tsx`).
+**Decisions**: my answer to 「你说呢」: on this first card both are spare. My picks opens a list with nothing picked, and the answers can be changed on the You tab ("Your choices"); "Tune your feed" is said to someone who has not seen a feed, and the card's own line already says why it asks. The later question cards keep their header: there it says why a question stands between two films, and My picks has answers to show; the page says so and offers to draw those too. The page names what is taken back: the header is his own (`Percho-V4.html`, phase979, 2026-12-11), and H and J, like F, take back 2026-12-10 「必须选择agent或者buyer 不能skip」.
+**Issues**: in the first render the agent row's title came out at the support line's size (the demo's `.caption span` rule caught the highlight's span); mended before the push. `pnpm check` not run, as in phase1481 and phase1493 (the session's own worktree, the pool full, no `node_modules`; a static page and this entry).
+**Next steps**: his letter (H or J). Then the app phase: phase1481's list, plus `QuestionHeader` with no My picks and its first row changed or gone on the opening question only.
+
 ## 2026-12-30 06:41 UTC — phase1500: search on the map, an answer for every search, and an agent's first screen
 
 **Objective**: the owner, 2026-12-30: 「对 agent 显示地图是第一页面，对 buyer 显示 feed 是第一页面」; then on the first drawing 「搜索的提示词city第一个字母大写 去掉address，去掉省略号 / 搜索如果没有完全对应的有没有别的设计别让他落空？并且给出new request和new spotlight的选项？ / 搜索出结果能不能结合c的方案 上面依然显示地图 … 展示用整个都会区」, 「b - 竖着来 / new request / new spotlight 有点生硬」, and 「做」 on `/demos/agent-first-screen-v3` (phases 1484, 1489, 1490).
