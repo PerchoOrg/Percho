@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:50 UTC — phase1510: a tour waits for its photographs as long as the line of them moves
+
+**Objective**: tours of the KW list gave up on photographs that were only waiting their turn, and were planned without the community's own.
+
+**What was wrong**: a tour's wait for enlarged photographs ended when none of ITS photographs had been done for an hour (phase1474). Since phase1495 the line is worked a place at a time, so a place at its end sees none of its own done until every place before it is. With 51 tours running at once the line was longer than an hour: between 07:36 and 07:43 UTC nine of them gave up (Vinings Overlook, Apalachee Plantation, Weatherstone, A Quiet Place in the Woods, Lakemoore Colony, Planters Ridge, Forrest Crossing, Eagle Glen, Liberty Estates). `plan` drops a photograph that is still small, so three failed with "no shot from the community itself", which reads as a community without footage and is not, and the others went on with what was left.
+
+**Fix**: `apps/web/lib/poi/tour-steps/enlarged.ts`, `waitForEnlarged`: the hour is counted from the last thing that moved, one of the tour's own photographs or the first in line for all of them (the worker's own order: `tagged_at`, then `id`). It gives up only on a line that has stood still for an hour, which is one with no worker at it; a database that does not answer is not taken for that. One query more at the start and one an hour. `settleEnhancements` in `run-community-tour.ts` calls it. The rule is one for communities, cities and metro areas: they all wait there.
+
+**The running batch** has the old rule loaded. By hand, not in the repo: a keeper moves one photograph of any place that has waited 48 minutes to the front of the line (its `tagged_at`, put back afterwards), so its tour's hour begins again; the places that had given up are planned again once their photographs are done, and their thin boards are kept from the reviewers until then.
+
+**Checks**: 4 new tests (a turn that comes after two and a half hours; a line that stands still; no answer for an hour). Typecheck, lint, unreachable 0; web 3,550 passed; mobile 1,698 passed.
+
+**Learnings**: two rules that are each right broke each other: a line worked in order, and a wait that watched only its own place in it. When the order of a queue changes, every wait on that queue is part of the change.
+
 ## 2026-12-30 07:33 UTC — phase1506.1: OTA — search answered on the map, an answer for every search; 1.3.0 (44) and 1.2.0 (36), narrow
 
 **Owner**: asked whether to send the search part of phase1500 and phase1506 to the two store versions, 「ota」.

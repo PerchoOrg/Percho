@@ -1206,33 +1206,17 @@ async function settleEnhancements(
     ]),
   ];
 
-  // As long as they keep coming, and an hour past the last one that did
-  // (phase1474). It was 20 minutes in all: renders go before enhancement, so 82
-  // of the board loop's 357 runs gave up with photos still waiting, and `plan`
-  // drops what was not enlarged. A photo a dead worker held is taken back after
-  // half an hour (`reclaim_stale_jobs`).
-  let left = Number.POSITIVE_INFINITY;
-  let movedAt = Date.now();
-  for (;;) {
-    const { data: pending, error } = await sb
-      .from('poi_photos')
-      .select('id')
-      .in('poi_id', waitedFor)
-      .neq('status', 'rejected')
-      .in('enhanced_status', ['queued', 'processing']);
-    if (!error && !pending?.length) break;
-    if (pending && pending.length < left) {
-      left = pending.length;
-      movedAt = Date.now();
-    }
-    if (Date.now() - movedAt > 60 * 60_000) {
-      console.log(
-        `\n  (still enhancing ${pending?.length ?? 'some'} photo(s), none done in an hour — continuing)`,
-      );
-      break;
-    }
-    process.stdout.write(`\r  enhancing ${pending?.length ?? '?'} photo(s)…      `);
-    await new Promise((r) => setTimeout(r, 5_000));
+  // As long as they keep coming (phase1474). It was 20 minutes in all: renders
+  // go before enhancement, so 82 of the board loop's 357 runs gave up with
+  // photos still waiting, and `plan` drops what was not enlarged.
+  const { waitForEnlarged } = await import('../../apps/web/lib/poi/tour-steps/enlarged.js');
+  const left = await waitForEnlarged(sb, waitedFor, {
+    waiting: (n) => process.stdout.write(`\r  enhancing ${n} photo(s)…      `),
+  });
+  if (left > 0) {
+    console.log(
+      `\n  (still enhancing ${left} photo(s), none done for any place in an hour — continuing)`,
+    );
   }
 
   const { data: approved } = await sb
