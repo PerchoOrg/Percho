@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:34 UTC — phase1514.1: OTA of the content-first opening, to 1.3.0 and 1.2.0
+
+**Objective**: the owner, to "cut a store build, and OTA parts 2-4?": 「O T A」. No store build is ordered.
+
+**Actions**: phase1514 whole (36 files of `apps/mobile` and `packages/shared`) as a narrow patch on the newest update of each runtime, never from main. Ported by `git apply --3way` of the phase's diff onto the 1.3.0 base; six files were mended by hand to the base's shape, which has no in-card page: `app/(tabs)/feed.tsx` (no `DRAWER_TAP_TARGET`, no pressable under the card, `hintOwed` reads `deck[activeIndex]`), `lib/feed/tutorial.ts` and its test, `state/tutorial.ts` (header only, no `pullDone`), `lang-words/cards.ts`, `lib/feed/opening.test.ts` (phase1513's tests came with it, the base had the code without them). The base's `FeedTutorial.tsx` differed from main's and was deleted outright. The two bases are the same in all 36 files, so one patch served both. Script and patch: `~/.config/percho/session-notes/content-first-2026-12-30/ota/` (`run.sh`, modelled on the phase1513.1 one with every "not lost" check kept, and a check that main's in-card page did not come along).
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `8096ac22-cb1c-45bd-bf27-db54ccb033ea` | `fbb93f7f-1071-4b05-a74e-cfdb1575ad5c` |
+| 36 | 1.2.0 (`18e8bc6a`) | `29a193c2-729e-48b6-ba55-a5e5835a41d2` | `70ba74cf-77a4-47e1-ab0b-9d8a988ec37d` |
+
+**The two on the right are the bases for the next OTA.**
+
+**Resolution**: a rehearsal (`DRY=1`) on each base, then the publish: typecheck and tests on each (1,641 and 1,634), fingerprints as before, the newest update on each runtime read right before (the expected base) and right after (the new group), the bundles speak to the production server only, both tags pushed (`ota/fbb93f7f…` → `68d3538ad`, `ota/70ba74cf…` → `f73d7c2f7`).
+
+**Issues**: not seen on a phone or a simulator, on main or on either base: typecheck, tests and the export are what stand behind it. An OTA shows from the second cold start (`fallbackToCacheTimeout` 0), so the very first open of a NEW install still runs the store build's own code and shows the old "Welcome to Percho" page once; from its second open, and on every phone that already has the app, the page is gone. Only a new store build takes it from a first open. A phone left on the welcome page before the update opens on the feed after it (`roleRoute` no longer sends anyone there). Phase1517 (one feed for everyone) is on main and not in this OTA: an agent on a phone is still asked the agent's question.
+
+**Rollback**: `eas update:rollback --channel production`, per runtime, back to the groups on the left.
+
+**Next steps**: the owner looks at it on his phone (close the app, open it again). A store build is his word. Read the funnel again in a week: new phone → first film → three films → heart → signed in, against 11 of 17 who watched a film before.
+
 ## 2026-12-30 08:27 UTC — phase1517: one feed for everyone; an agent is asked what a buyer is
 
 **Objective**: the owner, told that an agent's feed opened on "Where do most of your clients buy?": 「有必要去区分它是 agent 或者是 buyer 吗？… 如果它用 feed，那我们可以假设它就是要 move 的人或者要买房子的人 … 这样比较统一 … buyer 用 feed 和搜索，agent 的话大概率只用搜索」, and 「好的，做吧」 to the three changes below.
