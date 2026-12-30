@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 22:12 UTC — The Explore page of a place with no film shows the cover alone (phase1559)
+
+**Objective**: owner, told that the photographs that are not the cover are on the Explore pages: 「可以留在存储里 但是不要留在explore里」.
+
+**Actions**: `coverPhoto` in place of `stillPhotos` (`lib/basic-cards/stills.ts`, tested): a community's, a city's and a metro area's page is sent one photograph. `/review`'s Basic hint says the others stand by and are not shown. Server only: no OTA.
+
+**Decisions**: no file and no row deleted. The others are what comes up when a reviewer takes a cover off.
+
+**Learnings**: a page's sections take their photographs from the same list, so the Community section's row of pools and courts goes with them (it needs two), and Convenience keeps a photograph only where the cover is itself a landmark near by. The figures and lines of both stay.
+
+**Resolution**: typecheck, lint, tests and the unreachable-file scan pass. Not looked at on a screen.
+
+**Next steps**: none owed.
+
 ## 2026-12-30 22:08 UTC — phase1558: facts under three heads, tried on 13 places and drawn three ways (`/demos/fact-tiers-v1`); nothing in the app changed
 
 **Objective**: owner, of a place's Facts: 「good to know and tradeoff 听着有点吓人 比如什么路要在2027年关闭 这是一个信息 但是不会过于影响生活 我们可以分成三个档位 明显好的 不好不坏的 需要注意的」, then of the proposal 「好先demo」. Part: facts, page layer, all three levels.

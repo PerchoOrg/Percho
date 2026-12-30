@@ -39,7 +39,7 @@
 
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { type SoldRow, type Still, withSold } from '@/lib/basic-cards/card';
-import { basicPlace, readSold, readStills, stillPhotos } from '@/lib/basic-cards/stills';
+import { basicPlace, coverPhoto, readSold, readStills } from '@/lib/basic-cards/stills';
 import { citySlug } from '@/lib/cities/add-city';
 import { cityViolentCrime } from '@/lib/cities/links';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
@@ -272,7 +272,7 @@ const COLUMNS =
  */
 export async function fetchCommunityDetail(
   idOrSlug: string,
-  /** The app: a community with no film opens on its basic card's photographs (phase1554). */
+  /** The app: a community with no film opens on its basic card's cover (phase1554). */
   opts: { basic?: boolean } = {},
 ): Promise<CommunityDetailDTO | null> {
   // Uncached (phase436.1): through Next's fetch cache the row was pinned to its
@@ -306,7 +306,7 @@ export async function fetchCommunityDetail(
   // tour.
   const uid = videos.byCommunity.get(row.id);
   const all = videos.filmsByCommunity.get(row.id) ?? [];
-  // A place with no film opens on its basic card's photographs, and says what
+  // A place with no film opens on its basic card's cover, and says what
   // the card says of the homes sold there (phase1554).
   const stills = uid ? [] : basic.stills;
   const [firstStill] = stills;
@@ -316,7 +316,7 @@ export async function fetchCommunityDetail(
   const ownSpotlight = uid ? videos.agentFilmByCommunity.get(row.id) : undefined;
   const [photoCredits, photos, credits, otherWalls] = await Promise.all([
     fetchFilmPhotoCredits(uid),
-    firstStill ? stillPhotos(stills) : fetchCommunityPhotos(row.id, uid),
+    firstStill ? coverPhoto(stills) : fetchCommunityPhotos(row.id, uid),
     spotlightCredits([
       ...listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : [])),
       ...(ownSpotlight ? [ownSpotlight] : []),

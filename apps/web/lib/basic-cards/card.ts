@@ -13,7 +13,7 @@ import { usdShort } from '@percho/shared/money';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import type { Kind } from './photos';
 
-/** One photograph of a place with no film: the first is its card's cover, all are its Explore page's. */
+/** One photograph of a place with no film: the first is its card's cover, the others stand by. */
 export interface Still {
   id: string;
   url: string;
