@@ -81,6 +81,7 @@ async function found(
   level: BasicLevel,
   rows: readonly Row[],
   filmed: readonly Placed[],
+  most: number = LIMIT[level],
 ): Promise<BasicFound[]> {
   const byId = new Map(
     rows.flatMap((r) =>
@@ -90,7 +91,7 @@ async function found(
     ),
   );
   const all = [...byId.values()];
-  const each = (level === 'community' ? oneACommunity(all, filmed) : all).slice(0, LIMIT[level]);
+  const each = (level === 'community' ? oneACommunity(all, filmed) : all).slice(0, most);
   const stills = await readStills(
     sb,
     level,
@@ -146,6 +147,51 @@ export async function closeBasic(sb: TypedClient, q: string): Promise<BasicMatch
       return fuzzyMatches(q, data, (r) => r.name ?? '');
     });
   return orNone(sb, Promise.resolve(rows), []);
+}
+
+/** Most communities one view of the map brings back, the most homes sold first: it has room for fewer. */
+const MAP_LIMIT = 150;
+/** Rows read for them: one community may be several. */
+const MAP_ROWS = 250;
+
+/** The communities with a basic card inside a view of the map (phase1566); one with a film is left to its film. */
+export async function basicInBounds(
+  sb: TypedClient,
+  bounds: { minLat: number; maxLat: number; minLng: number; maxLng: number },
+  filmed: Promise<readonly Placed[]>,
+): Promise<BasicFound[]> {
+  const [{ data, error }, films] = await Promise.all([
+    sb
+      .from('basic_card_places')
+      .select(COLUMNS)
+      .eq('level', 'community')
+      .gte('lat', bounds.minLat)
+      .lte('lat', bounds.maxLat)
+      .gte('lng', bounds.minLng)
+      .lte('lng', bounds.maxLng)
+      .order('size', { ascending: false, nullsFirst: false })
+      .limit(MAP_ROWS),
+    filmed,
+  ]);
+  if (error) throw new Error(`basic map: ${error.message}`);
+  return found(sb, 'community', data, films, MAP_LIMIT);
+}
+
+/** Every city and metro area with a basic card, the largest first (phase1566): few enough to send whole. */
+export async function basicCitiesAndAreas(
+  sb: TypedClient,
+): Promise<Pick<BasicMatches, 'city' | 'area'>> {
+  const { data, error } = await sb
+    .from('basic_card_places')
+    .select(COLUMNS)
+    .in('level', ['city', 'area'])
+    .order('size', { ascending: false, nullsFirst: false });
+  if (error) throw new Error(`basic map: ${error.message}`);
+  const [city, area] = await Promise.all([
+    found(sb, 'city', data, [], data.length),
+    found(sb, 'area', data, [], data.length),
+  ]);
+  return { city, area };
 }
 
 /** The pages of these communities that have a basic card, by id: Search opens them rather than asks for them. */

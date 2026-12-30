@@ -54,6 +54,21 @@ describe("refreshDeckMedia", () => {
 		expect(refreshDeckMedia(deck, fresh)).toBe(deck);
 	});
 
+	it("leaves a basic card to its own photograph until there is a film", () => {
+		const { videoUrl: _none, ...row } = unit("city:x", "");
+		const card: AreaCardV3 = {
+			kind: "area",
+			id: "area-city:x",
+			unit: { ...row, heroUrl: "lake.jpg", stills: ["lake.jpg"] },
+		};
+		expect(refreshDeckMedia([card], pool({ geoUnits: [row] }))[0]).toBe(card);
+		const filmed = unit("city:x", "film");
+		expect(refreshDeckMedia([card], pool({ geoUnits: [filmed] }))[0]).toEqual({
+			...card,
+			unit: filmed,
+		});
+	});
+
 	it("refreshes a city's film on its area card", () => {
 		const card: AreaCardV3 = {
 			kind: "area",

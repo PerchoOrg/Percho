@@ -14,7 +14,7 @@
  * back in shows the same map instantly instead of a blank beat.
  */
 import { useEffect, useRef, useState } from "react";
-import { mapUrl } from "../lib/api/base";
+import { type MapBounds, mapUrl } from "../lib/api/base";
 import type { MapRegion } from "../lib/schools/school-pins";
 import { type SearchResult, parseSearchResult } from "../lib/search/search-dto";
 
@@ -28,6 +28,8 @@ interface UseMapContentResult {
 export function useMapContent(
 	region: MapRegion,
 	enabled: boolean,
+	/** What answers for the box; `mapBasicUrl` for the places with no film. */
+	urlOf: (b: MapBounds) => string = mapUrl,
 ): UseMapContentResult {
 	const [result, setResult] = useState<SearchResult | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -42,7 +44,7 @@ export function useMapContent(
 		const t = setTimeout(async () => {
 			try {
 				const res = await fetch(
-					mapUrl({
+					urlOf({
 						minLat: region.latitude - latPad,
 						maxLat: region.latitude + latPad,
 						minLng: region.longitude - lngPad,
@@ -66,7 +68,7 @@ export function useMapContent(
 			}
 		}, DEBOUNCE_MS);
 		return () => clearTimeout(t);
-	}, [region, enabled]);
+	}, [region, enabled, urlOf]);
 
 	return { result, loading };
 }

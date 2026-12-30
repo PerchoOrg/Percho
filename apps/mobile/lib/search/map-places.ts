@@ -377,6 +377,18 @@ const DOT_KEEP = 9;
 const NAME_W = 108;
 const NAME_CHAR = 9.2;
 const NAME_LINE = 14;
+/**
+ * What else a mark may be (phase1566): a community with no film, a small point
+ * with its name in small letters nearer under it; a city or metro area with
+ * none, the same in capitals (`BasicMark`); a school, whose name is to the
+ * right of its dot; the label of a name that opens (`PlaceNameMark`).
+ */
+type DrawnAs = "point" | "place" | "school" | "label";
+const BASIC_R = 6;
+const BASIC_CHAR = 6.8;
+/** A school's name: how far right of its dot it begins, and the most it runs (`SchoolMarker`). */
+const BESIDE = 10;
+const BESIDE_W = 96;
 
 type Box = { l: number; r: number; t: number; b: number };
 const over = (a: Box, b: Box) =>
@@ -390,10 +402,19 @@ const over = (a: Box, b: Box) =>
  * whatever lies under them, so their room is taken.
  */
 export function namesThatFit(
-	places: readonly { id: string; name: string; lat: number; lng: number }[],
+	places: readonly {
+		id: string;
+		name: string;
+		lat: number;
+		lng: number;
+		/** What it is drawn as; a photograph with its name under it when not said. */
+		as?: DrawnAs;
+	}[],
 	region: MapRegion,
 	mapSize: { w: number; h: number },
 	always = 0,
+	/** False where a place with no room for its name is not drawn at all: then its dot is in no name's way. */
+	nameless = true,
 ): Set<string> {
 	const at = places.map((p) => ({
 		p,
@@ -403,28 +424,45 @@ export function namesThatFit(
 	const written: Box[] = [];
 	const out = new Set<string>();
 	for (const [i, { p, x, y }] of at.entries()) {
-		const long = p.name.length * NAME_CHAR;
+		const long = p.name.length * (p.as === "point" ? BASIC_CHAR : NAME_CHAR);
 		const half = Math.min(long, NAME_W) / 2;
-		const box: Box = {
-			l: x - half,
-			r: x + half,
-			t: y + DOT_R,
-			b: y + DOT_R + NAME_LINE * (long > NAME_W ? 2 : 1),
-		};
+		const top = y + (p.as === "point" || p.as === "place" ? BASIC_R : DOT_R);
+		const box: Box =
+			p.as === "school"
+				? {
+						l: x,
+						r: x + BESIDE + Math.min(long, BESIDE_W),
+						t: y - NAME_LINE / 2,
+						b: y + NAME_LINE / 2,
+					}
+				: p.as === "label"
+					? {
+							l: x - long / 2 - LABEL_END,
+							r: x + long / 2 + LABEL_END,
+							t: y - LABEL_HALF_H,
+							b: y + LABEL_HALF_H,
+						}
+					: {
+							l: x - half,
+							r: x + half,
+							t: top,
+							b: top + NAME_LINE * (long > NAME_W ? 2 : 1),
+						};
+		const dotOf = (o: { x: number; y: number }): Box => ({
+			l: o.x - DOT_KEEP,
+			r: o.x + DOT_KEEP,
+			t: o.y - DOT_KEEP,
+			b: o.y + DOT_KEEP,
+		});
 		const clear =
-			!written.some((w) => over(w, box)) &&
+			!written.some(
+				(w) => over(w, box) || (!nameless && over(w, dotOf({ x, y }))),
+			) &&
 			!at.some(
 				(o) =>
 					o.p.id !== p.id &&
-					over(
-						{
-							l: o.x - DOT_KEEP,
-							r: o.x + DOT_KEEP,
-							t: o.y - DOT_KEEP,
-							b: o.y + DOT_KEEP,
-						},
-						box,
-					),
+					(nameless || out.has(o.p.id)) &&
+					over(dotOf(o), box),
 			);
 		if (!clear && i >= always) continue;
 		written.push(box);
