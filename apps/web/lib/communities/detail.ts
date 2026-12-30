@@ -38,6 +38,8 @@
  */
 
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
+import { type SoldRow, type Still, withSold } from '@/lib/basic-cards/card';
+import { basicPlace, readSold, readStills, stillPhotos } from '@/lib/basic-cards/stills';
 import { citySlug } from '@/lib/cities/add-city';
 import { cityViolentCrime } from '@/lib/cities/links';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
@@ -283,28 +285,34 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     .maybeSingle();
 
   if (error) throw new Error(`community detail fetch failed: ${error.message}`);
-  if (!data) return null;
-  const row = data as DetailRow;
+  const row = (data ?? (await rowOffShow(idOrSlug))) as DetailRow | null;
+  if (!row) return null;
   // Counts of real places, fetched here too so this page cannot show WEAKER
   // facts than the tile the user tapped to reach it.
-  const [poiCounts, videos, reviews, profile] = await Promise.all([
+  const [poiCounts, videos, reviews, stored, basic] = await Promise.all([
     fetchPoiCounts(supabase, [row.id]),
     // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
     fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
     fetchCommunityReviews(supabase, row.id),
     fetchCommunityProfile(row.id),
+    readBasic(row.id),
   ]);
   // The winning-uid rule lives in `fetchVerticalVideos`; re-deciding it here
   // would let this page and the feed card disagree about which film is "the"
   // tour.
   const uid = videos.byCommunity.get(row.id);
   const all = videos.filmsByCommunity.get(row.id) ?? [];
+  // A place with no film opens on its basic card's photographs, and says what
+  // the card says of the homes sold there (phase1553).
+  const stills = uid ? [] : basic.stills;
+  const [firstStill] = stills;
+  const profile = firstStill ? withSold(stored, basic.sold) : stored;
   const listed = all.length > 1 ? all : [];
   const videoUrl = uid ? streamManifestUrl(uid) : null;
   const ownSpotlight = uid ? videos.agentFilmByCommunity.get(row.id) : undefined;
   const [photoCredits, photos, credits, otherWalls] = await Promise.all([
     fetchFilmPhotoCredits(uid),
-    fetchCommunityPhotos(row.id, uid),
+    firstStill ? stillPhotos(stills) : fetchCommunityPhotos(row.id, uid),
     spotlightCredits([
       ...listed.flatMap((f) => (f.agentFilmId ? [f.agentFilmId] : [])),
       ...(ownSpotlight ? [ownSpotlight] : []),
@@ -347,6 +355,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     profile && row.city && row.state ? cityViolentCrime(citySlug(row.city, row.state)) : undefined;
   return {
     ...detail,
+    ...(firstStill ? { heroUrl: firstStill.url } : {}),
     ...(reviews ? { reviews } : {}),
     ...(profile ? { profile } : {}),
     ...(cityCrime ? { cityCrime } : {}),
@@ -365,6 +374,31 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
   };
 }
 
+/** A community with a basic card that is not `active` yet: found in Search, so its page opens. */
+async function rowOffShow(idOrSlug: string): Promise<DetailRow | null> {
+  const service = createUncachedServiceClient();
+  const id = await basicPlace(service, 'community', idOrSlug);
+  if (!id) return null;
+  const { data, error } = await service.from('communities').select(COLUMNS).eq('id', id).single();
+  if (error) throw new Error(`community detail fetch failed: ${error.message}`);
+  return data as DetailRow;
+}
+
+/** What a place's basic card shows and says. Never throws: the page is worth showing without it. */
+async function readBasic(id: string): Promise<{ stills: Still[]; sold: SoldRow | null }> {
+  try {
+    const service = createUncachedServiceClient();
+    const [stills, sold] = await Promise.all([
+      readStills(service, 'community', [id]),
+      readSold(service, [id]),
+    ]);
+    return { stills: stills.get(id) ?? [], sold: sold.get(id) ?? null };
+  } catch (err) {
+    console.warn('[community] basic card unavailable', err);
+    return { stills: [], sold: null };
+  }
+}
+
 /**
  * The community's researched profile, or null. Never throws: the page is
  * worth showing without it.
@@ -376,7 +410,8 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
  */
 async function fetchCommunityProfile(communityId: string): Promise<CommunityProfile | null> {
   try {
-    const { data, error } = await createUncachedAnonClient()
+    // Service role, so that a community that is not `active` yet has its own too.
+    const { data, error } = await createUncachedServiceClient()
       .from('communities')
       .select('profile')
       .eq('id', communityId)

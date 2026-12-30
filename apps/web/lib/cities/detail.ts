@@ -21,6 +21,8 @@
  * notes, of no use to a reader.
  */
 
+import { NO_FUNDAMENTALS } from '@/lib/basic-cards/card';
+import { basicPlace, readStills, stillPhotos } from '@/lib/basic-cards/stills';
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
@@ -312,14 +314,26 @@ export async function fetchCityDetail(
   opts: { offShow?: boolean } = {},
 ): Promise<CityDetailDTO | null> {
   const anon = createUncachedAnonClient();
-  const { data: city, error } = await (opts.offShow ? createUncachedServiceClient() : anon)
-    .from('cities')
-    .select('id, slug, name, state, county, geo_unit_id, lat, lng, website, profile, page_data')
-    .eq('slug', slug)
-    .in('status', opts.offShow ? ['active', 'inactive'] : ['active'])
-    .maybeSingle();
-  if (error) throw new Error(`city read failed: ${error.message}`);
-  const profile = parseCityProfile(city?.profile);
+  const read = async (offShow: boolean) => {
+    const { data, error } = await (offShow ? createUncachedServiceClient() : anon)
+      .from('cities')
+      .select('id, slug, name, state, county, geo_unit_id, lat, lng, website, profile, page_data')
+      .eq('slug', slug)
+      .in('status', offShow ? ['active', 'inactive'] : ['active'])
+      .maybeSingle();
+    if (error) throw new Error(`city read failed: ${error.message}`);
+    return data;
+  };
+  const onShow = await read(opts.offShow ?? false);
+  const researched = parseCityProfile(onShow?.profile);
+  // A city with a basic card is found in Search, so its page opens, on show or
+  // not: its sections are those that have something to say (phase1553).
+  const basic =
+    !researched && !opts.offShow
+      ? await basicPlace(createUncachedServiceClient(), 'city', slug)
+      : null;
+  const city = onShow ?? (basic ? await read(true) : null);
+  const profile = researched ?? (basic ? { ...NO_FUNDAMENTALS, film: undefined } : null);
   if (!city || !profile) return null;
 
   // Everything but the script. Typed as the shared shape, so a profile field
@@ -368,6 +382,7 @@ export async function fetchCityDetail(
   ]);
 
   let video: { videoUrl: string; posterUrl: string } | undefined;
+  let poster: string | undefined;
   let bodyCut: Pick<CityDetailDTO, 'bodyVideoUrl' | 'bodyTourSegments'> = {};
   let segments: CityDetailDTO['tourSegments'] = [];
   let subtitles: CityDetailDTO['subtitles'] = [];
@@ -375,15 +390,18 @@ export async function fetchCityDetail(
   let credits: CityFilmCredits = { google: [], commons: [] };
   let stills: CityDetailDTO['photos'] = [];
   try {
-    const { data: assembly } = await service
-      .from('city_tour_assemblies')
-      .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues')
-      .eq('city_id', city.id)
-      .eq('status', 'ready')
-      .not('cf_stream_uid', 'is', null)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    // A film the owner has not put on show is no part of a basic card's page.
+    const { data: assembly } = basic
+      ? { data: null }
+      : await service
+          .from('city_tour_assemblies')
+          .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues')
+          .eq('city_id', city.id)
+          .eq('status', 'ready')
+          .not('cf_stream_uid', 'is', null)
+          .order('created_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
     const row = assembly as AssemblyRow | null;
     if (row?.cf_stream_uid) {
       video = {
@@ -416,6 +434,11 @@ export async function fetchCityDetail(
         credits = cityFilmCredits((photos ?? []) as PhotoRow[], ids);
       }
       stills = await fetchCityFilmPhotos(row.ordered_clips);
+    } else {
+      // No film: the photographs of its basic card.
+      const card = (await readStills(service, 'city', [city.id])).get(city.id) ?? [];
+      stills = stillPhotos(card);
+      if (card[0]) poster = card[0].url;
     }
   } catch (err) {
     // The page is worth showing without its film; a credit line must not take it down.
@@ -439,7 +462,7 @@ export async function fetchCityDetail(
     state: city.state,
     ...(city.county ? { county: city.county } : {}),
     ...(city.geo_unit_id ? { geoUnitId: city.geo_unit_id } : {}),
-    ...(video ?? {}),
+    ...(video ?? (poster ? { posterUrl: poster } : {})),
     tourSegments: segments,
     ...(subtitles && subtitles.length > 0 ? { subtitles } : {}),
     ...(frameCredits && frameCredits.length > 0 ? { frameCredits } : {}),

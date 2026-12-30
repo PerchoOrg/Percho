@@ -5812,12 +5812,20 @@ export type Database = {
     Views: {
       basic_card_places: {
         Row: {
+          also: string | null
           city: string | null
+          county: string | null
+          lat: number | null
+          letters: string | null
           level: string | null
+          lng: number | null
           made_at: string | null
           name: string | null
           place_id: string | null
+          size: number | null
+          slug: string | null
           state: string | null
+          zip: string | null
         }
         Relationships: []
       }

@@ -20,6 +20,7 @@
  * and the parts' names. The `metro_areas` row is public while active and is
  * read as anon.
  */
+import { basicPlace, readStills, stillPhotos } from '@/lib/basic-cards/stills';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
@@ -362,13 +363,20 @@ export async function fetchAreaDetail(
 ): Promise<AreaDetailDTO | null> {
   const anon = createUncachedAnonClient();
   const service = createUncachedServiceClient();
-  const { data: area, error } = await (opts.offShow ? service : anon)
-    .from('metro_areas')
-    .select('id, slug, name, state, states, lat, lng, website, page_data')
-    .eq('slug', slug)
-    .in('status', opts.offShow ? ['active', 'inactive'] : ['active'])
-    .maybeSingle();
-  if (error) throw new Error(`area read failed: ${error.message}`);
+  const read = async (offShow: boolean) => {
+    const { data, error } = await (offShow ? service : anon)
+      .from('metro_areas')
+      .select('id, slug, name, state, states, lat, lng, website, page_data')
+      .eq('slug', slug)
+      .in('status', offShow ? ['active', 'inactive'] : ['active'])
+      .maybeSingle();
+    if (error) throw new Error(`area read failed: ${error.message}`);
+    return data;
+  };
+  const onShow = await read(opts.offShow ?? false);
+  // An area with a basic card is found in Search, so its page opens (phase1553).
+  const basic = onShow ? null : await basicPlace(service, 'area', slug);
+  const area = onShow ?? (basic ? await read(true) : null);
   if (!area) return null;
 
   // None of these needs the film's reads or each other's, so they run beside
@@ -392,18 +400,27 @@ export async function fetchAreaDetail(
   let film: AreaFilm | null = null;
   let parts: AreaPart[] = [];
   let photos: NonNullable<AreaDetailDTO['photos']> = [];
+  let poster: string | undefined;
   try {
-    const { data: cut } = await service
-      .from('metro_area_tour_assemblies')
-      .select(CUT_COLUMNS)
-      .eq('metro_area_id', area.id)
-      .eq('status', 'ready')
-      .not('cf_stream_uid', 'is', null)
-      .order('created_at', { ascending: false })
-      // Off-air cuts all carry one date (`OFF_AIR_AT`): of those, the one made last.
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    if (basic) {
+      const card = (await readStills(service, 'area', [basic])).get(basic) ?? [];
+      photos = stillPhotos(card);
+      poster = card[0]?.url;
+    }
+    // A film the owner has not put on show is no part of a basic card's page.
+    const { data: cut } = basic
+      ? { data: null }
+      : await service
+          .from('metro_area_tour_assemblies')
+          .select(CUT_COLUMNS)
+          .eq('metro_area_id', area.id)
+          .eq('status', 'ready')
+          .not('cf_stream_uid', 'is', null)
+          .order('created_at', { ascending: false })
+          // Off-air cuts all carry one date (`OFF_AIR_AT`): of those, the one made last.
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
     const row = cut as unknown as CutRow | null;
     film = row ? areaFilm(row) : null;
     // An area's film is cut from the same photographs table as a city's, so
@@ -445,7 +462,11 @@ export async function fetchAreaDetail(
     name: area.name,
     state: area.state,
     geoUnitId: areaUnitId(area.slug),
-    ...(film ? { videoUrl: film.videoUrl, posterUrl: film.posterUrl } : {}),
+    ...(film
+      ? { videoUrl: film.videoUrl, posterUrl: film.posterUrl }
+      : poster
+        ? { posterUrl: poster }
+        : {}),
     tourSegments: (film?.segments ?? []).map(({ name, endFraction }) => ({ name, endFraction })),
     ...(film && film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
     ...(film && film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
