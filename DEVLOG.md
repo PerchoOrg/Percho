@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:30 UTC — phase1486: the Agents-page demo with counted figures, Vivian's plain line and no place named (`/demos/agents-landing-v1`)
+
+**Owner**, on the demo of phase1482: 「读实际数」; Vivian's line 「不用写founding 就平常用的署名」; 「你去查fmls拿真实的homes数据 - 这个数字有人关心吗？你再想想有没有别的可以展示的」; and of the coverage line, 「不要写只局限某一个地方」.
+
+**Counted** (production, one count each): 4,292 FMLS homes for sale in the app, not the 580 of Vivian's notes; tours on the site 717 (649 communities, 68 cities). Also looked at and too few to print: 11 Community Picks sent, 9 agents, 9 Spotlights.
+
+**Actions**: the demo's proof band has four figures — "700+" tours, "5" languages, "No app" needed by the client, "4,200+" homes refreshed every 6 hours from the local MLS. Vivian's line is "Keller Williams North Atlanta". The coverage line names no place: "Don't see a neighborhood you sell? Tell us where."
+
+**Decisions**:
+- The homes count stays, last of the four. An agent has the MLS and does not need a count from Percho; what the figure says is that the homes a client sees under a pick are current, so it is printed with its "every 6 hours".
+- "No app" is there because it is the first thing an agent asks of a link sent to a client; it is a fact of the product and never needs counting.
+- Not drawn, because it names a place: 493 of the 500 communities that sell most in FMLS have a film (phase1478). It is the strongest coverage figure there is, should he want one for an Atlanta audience.
+- On the page as built, the two counts are read from the database and rounded down to the hundred, so neither is edited by hand.
+- Whether Vivian's line should say what she is to Percho was raised with him once; his word is her usual line.
+
+**Not run**: `pnpm check`, as in phase1482 (no `node_modules` here, the pool full, one static file).
+
+**Next steps**: his word on the demo, then the build.
+
 ## 2026-12-30 05:21 UTC — phase1485: the KW list's 21 cities have their links; a Wikimedia photo is judged by its own page; towns of eight photographs are filmed
 
 **Objective**: the KW North Atlanta list (owner 2026-12-29: 「先做城市 再做社区」, then the communities of market size at once). Oakwood, the first of the batch to be cut, was kept off show; two small towns and Hampton had stopped at the script.
