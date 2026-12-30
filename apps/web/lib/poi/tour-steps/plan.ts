@@ -900,22 +900,7 @@ async function planFilm(
   const demote = linkedPhotos
     .filter((r) => stamps && !chosen.has(r.id) && r.status === 'approved')
     .map((r) => r.id);
-  // Chunked for the same 8 KB header limit as the read above: `demote` is now
-  // community-wide, so it is no longer bounded by one cut's worth of photos.
-  for (let i = 0; i < promote.length; i += 100) {
-    const batch = promote.slice(i, i + 100);
-    await mustWrite(
-      `approve ${batch.length} photo(s) in the cut`,
-      sb.from('poi_photos').update({ status: 'approved' }).in('id', batch),
-    );
-  }
-  for (let i = 0; i < demote.length; i += 100) {
-    const batch = demote.slice(i, i + 100);
-    await mustWrite(
-      `un-approve ${batch.length} photo(s) no longer in the cut`,
-      sb.from('poi_photos').update({ status: 'pending' }).in('id', batch),
-    );
-  }
+  await stampCut(sb, promote, demote);
 
   await saveStep(sb, run, 'photos', {
     ...photosStep,
@@ -962,6 +947,39 @@ async function planFilm(
     },
     bgm,
   };
+}
+
+/**
+ * The cut's photographs are `approved`, and those that left it `pending` again:
+ * each only while its row is still what the plan read.
+ *
+ * A plan takes minutes. A photograph refused in them was stamped usable again
+ * over the reviewer's hand: two of 2026-12-30's 141 refusals (phase1518).
+ */
+export async function stampCut(
+  sb: TourDb,
+  joined: readonly string[],
+  left: readonly string[],
+): Promise<void> {
+  // A hundred at a time, for the 8 KB header limit: `left` is community-wide.
+  for (let i = 0; i < joined.length; i += 100) {
+    const batch = joined.slice(i, i + 100);
+    await mustWrite(
+      `approve ${batch.length} photo(s) in the cut`,
+      sb
+        .from('poi_photos')
+        .update({ status: 'approved' })
+        .in('id', batch)
+        .neq('status', 'rejected'),
+    );
+  }
+  for (let i = 0; i < left.length; i += 100) {
+    const batch = left.slice(i, i + 100);
+    await mustWrite(
+      `un-approve ${batch.length} photo(s) no longer in the cut`,
+      sb.from('poi_photos').update({ status: 'pending' }).in('id', batch).eq('status', 'approved'),
+    );
+  }
 }
 
 /**

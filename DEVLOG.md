@@ -29,6 +29,40 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:44 UTC — phase1518: a place is shown by its own pictures: no rental complex as the neighborhood's pool, no banner or tile of a city's site as a park
+
+**Objective**: of the batch from Vivian's list (21 cities, 133 communities), the reviewing agents had marked 67 pictures `Not this place` by 08:03 UTC. Half were a listing's own (phase1508). The rest came from Google (18), the cities' own sites (13) and Wikimedia (3), and the same faults came back from board to board. Owner: 「是管线里缺少的步骤吗 如果是记得在管线里改好」.
+
+**Actions** (picture layer; no prompt, no film made again by it):
+- `lib/poi/own-places.ts`: `onlyBorrowsTheName` replaces `borrowsTheName`. A Google place that carries the community's name is not the community's own when it is an apartment complex, or a restaurant, bar, shop or hotel of a narrower type, unless the name is exactly the community's; nor when its name lacks a word of the community's and holds another subdivision's noun or no word for a facility. Read where the places are found and again where a film is planned (`shots.ts`), so places linked before are caught too.
+- `tour-steps/city-sites.ts`: every highlight's page is read before anything is stored. `placesOwn` keeps a picture whose file is named after the place, and, when the page is about the place (its address, title or heading names it), one that stands on no other page read: not the site's front page, not another place's. `withoutTiles` (`ingest-page-photos.ts`) first takes out pictures that are links to another page of the same site. A page given for a place it never names goes to the city's general views.
+- `tour-steps/city-commons.ts`: a place named only by common words ("Grayson Park", "Dallas Public Library") needs those words together in the file's title, beside the city; "public" says nothing; "3rd street" is "Third Street".
+- `lib/poi/same-image.ts`: pictures a site hands out by number (`/ImageRepository/Document?documentID=4503`, `/_next/image?url=…`) are told apart by that number. Read without it, every one was a copy of the first and a page gave one picture of each shape.
+- `tour-steps/plan.ts` (`stampCut`): a plan approves and lets go of photographs only while the row is still what it read. Two of the day's 141 refusals had been undone by a plan that was running when they were made.
+- Version table: a `same` entry under `plan.rules` v2 and `city.film.rules` v5. No place is behind for it.
+- Data, not code: 215 city-site pictures and 4 of Wikimedia's in the library refused as of another place, each looked at, none ever judged by a person; the old rows are kept in `site-pictures-old.json` and `commons-pictures-old.json` beside the batch's notes. Five films of this batch that still showed one (Macon, Spalding Woods, Autumn Chace, Raleigh Square, Ravenwood) are cut again with another; they play as they are until then.
+
+**Measured first, nothing written** (the batch's own pages and pictures):
+
+| where a picture came from | looked at | found |
+|---|---|---|
+| Google places filed as a community's own | 732, of 1,972 communities | 83 are not: 42 rental complexes, 19 businesses, 20 with only part of the name, 2 the old rule had |
+| on two or more places' pages of a city's site | 44 different usable pictures | all 44 the site's banner, slider, logo or poster |
+| inside a link to another page of the same site | 39 usable | 35 of somewhere else |
+| on a page that never names the place | 64 usable, about 22 of 143 pages | about 50 of somewhere else: councillors, the front page's news |
+| on the front page too, of the 190 that pass the rest | 1 | so the front page is safe to judge by |
+| Wikimedia on listed places | 745 | 24 turned away: 11 already refused, 4 more wrong, 9 right ones lost |
+
+Of 433 usable city-site pictures on places the rules keep 191 and leave out 242, of which 22 were the place's or could not be shown to be another's.
+
+**Decisions**: links that lead out of the site stay (the Ocmulgee Mounds' good pictures lead to nps.gov). A picture is judged by its address, not its bytes: the same found, and the front page need not be downloaded. The site's own words for a picture (its `alt`) are often the best witness there is ("Trail at Island Ford", filed as Morgan Falls) and are not read yet. The pictures on communities' own sites and schools' sites are read as before.
+
+**Issues**: older films still show such pictures and were left alone: 44 with a city site's (one Roswell banner stands for Leita Thompson Park, Big Creek Park, the East Roswell center or Roswell Area Park in 14 of them) and about 20 with a rental complex's, a business's or another subdivision's as their own. They wait for the owner's word. The library was put right only for the places near this batch's films.
+
+**Resolution**: `pnpm check` green: typecheck, lint, unreachable files, web and mobile tests; new tests for each rule. The city-site step was run whole on Lawrenceville, Union City and Macon with every write turned away: Macon's parks took only their own pages' pictures, and the front page of Union City's building plan gave its park nothing (17 pictures left out).
+
+**Next steps**: the same refusals for the other cities' places before the next batch. Read the `alt` text as evidence.
+
 ## 2026-12-30 08:34 UTC — phase1514.1: OTA of the content-first opening, to 1.3.0 and 1.2.0
 
 **Objective**: the owner, to "cut a store build, and OTA parts 2-4?": 「O T A」. No store build is ordered.

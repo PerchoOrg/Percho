@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   extractImageUrls,
+  headingOf,
   isAreaPage,
   isFurniture,
   isOfTheArea,
   redirectedAway,
+  withoutTiles,
 } from './ingest-page-photos';
 import { filenameWidth, sameImage, variantKey } from './same-image';
 
@@ -90,6 +92,18 @@ describe('extractImageUrls', () => {
     expect(urls).toHaveLength(2);
   });
 
+  it('keeps pictures served from one address apart by what the address asks for', () => {
+    const urls = extractImageUrls(
+      `<img srcset="/_next/image?url=%2Fa.jpg&amp;w=640 640w, /_next/image?url=%2Fa.jpg&amp;w=1920 1920w">
+       <img srcset="/_next/image?url=%2Fb.jpg&amp;w=640 640w">`,
+      PAGE,
+    );
+    expect(urls).toEqual([
+      'https://www.aberdeencommunity.org/_next/image?url=%2Fa.jpg&w=1920',
+      'https://www.aberdeencommunity.org/_next/image?url=%2Fb.jpg&w=640',
+    ]);
+  });
+
   it('ignores inline data URIs and non-image links', () => {
     const urls = extractImageUrls(
       `<img src="data:image/gif;base64,R0lGOD">
@@ -122,6 +136,43 @@ describe('extractImageUrls', () => {
   it('survives a malformed src rather than throwing the page away', () => {
     const urls = extractImageUrls(`<img src="http://"><img src="/real.jpg">`, PAGE);
     expect(urls).toContain('https://www.aberdeencommunity.org/real.jpg');
+  });
+});
+
+describe('withoutTiles (phase1518)', () => {
+  const page = 'https://visitmacon.org/things-to-do/ocmulgee-mounds/';
+  const left = (html: string) =>
+    extractImageUrls(withoutTiles(html, page), page).map((u) => u.split('/').pop());
+
+  it("leaves out a picture that leads to another page of the site, and keeps the page's own", () => {
+    expect(
+      left(
+        `<img src="/i/mound.jpg">
+         <a class="tile" href="/directory/amerson-river-park/"><h3>Amerson</h3><img src="/i/bridge.jpg"></a>
+         <a href="https://www.visitmacon.org/farms"><picture><img src="/i/peaches.jpg"></picture></a>`,
+      ),
+    ).toEqual(['mound.jpg']);
+  });
+
+  it('keeps a picture that leads out of the site, to itself, to its own file or nowhere', () => {
+    expect(
+      left(
+        `<a href="https://www.nps.gov/ocmu/"><img src="/i/lodge.jpg"></a>
+         <a href="#gallery"><img src="/i/a.jpg"></a>
+         <a href="/things-to-do/ocmulgee-mounds"><img src="/i/b.jpg"></a>
+         <a href="/i/full/c.jpg"><img src="/i/c.jpg"></a>
+         <a href="/ImageRepository/Document?documentID=7"><img src="/ImageRepository/Document?documentID=7"></a>
+         <a name="top"><img src="/i/d.jpg"></a>`,
+      ),
+    ).toEqual(['lodge.jpg', 'a.jpg', 'b.jpg', 'c.jpg', 'Document?documentID=7', 'd.jpg', 'c.jpg']);
+  });
+});
+
+describe('headingOf', () => {
+  it('reads the title and the headings as plain words', () => {
+    expect(
+      headingOf('<title>Hay House &amp; Garden</title><h1 class="x"><span>Hay</span> House</h1>'),
+    ).toBe('Hay House & Garden | Hay  House');
   });
 });
 
@@ -292,6 +343,14 @@ describe('variantKey / sameImage', () => {
     );
     expect(variantKey('https://t.com/model/XTpqcZH7jhM/image')).not.toBe(
       variantKey('https://t.com/model/vhVzqXzxPFv/image'),
+    );
+  });
+  it('tells pictures served by an id apart, whatever their size (phase1518)', () => {
+    const doc = 'https://www.lawrencevillega.org/ImageRepository/Document';
+    expect(variantKey(`${doc}?documentID=5946`)).not.toBe(variantKey(`${doc}?documentID=5598`));
+    expect(variantKey(`${doc}?documentID=5946`)).toBe(variantKey(`${doc}?documentId=5946&t=2`));
+    expect(variantKey('https://x.com/media/pool.ashx?h=300&hash=A1')).toBe(
+      variantKey('https://x.com/media/pool.ashx?h=900&hash=B2'),
     );
   });
 

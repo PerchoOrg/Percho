@@ -113,12 +113,12 @@ const BORROWED_NAME_TYPES = new Set([
   'parking_lot',
 ]);
 
-/**
- * Is a place of this primary type a business or a station that borrows the
- * community's name, never the community's own? PURE.
- */
-export const borrowsTheName = (primaryType: string | null | undefined): boolean =>
-  !!primaryType && BORROWED_NAME_TYPES.has(primaryType);
+/** Homes let by a company: the pool and the gym are its tenants'. */
+const RENTAL_TYPES = new Set(['apartment_complex', 'apartment_building']);
+
+/** Somewhere to eat, drink, shop or stay by its narrower type ("mexican_restaurant", "resort_hotel"). */
+const TRADE_TYPE =
+  /(^|_)(restaurant|bar|shop|hotel|market)$|^(bar_and_grill|brewery|coworking_space|meal_takeaway)$/;
 
 const words = (s: string) =>
   s
@@ -127,6 +127,66 @@ const words = (s: string) =>
     .trim()
     .split(' ')
     .filter(Boolean);
+
+/** Words that say nothing of whose a place is. */
+const FILLER_WORDS = new Set(
+  words('the at of and on in new hoa community townhome town inc llc ga georgia'),
+);
+
+/** The words of a name that tell places apart, "Estate" and "Estates" as one. */
+const tellingWords = (s: string) =>
+  words(s)
+    .map((w) => (w.length > 3 ? w.replace(/s$/, '') : w))
+    .filter((w) => !FILLER_WORDS.has(w));
+
+/**
+ * What a community's own place is called beside its name: a facility, its
+ * association, or its builder ("Brackley Homes by Providence Group").
+ */
+const OWN_WORDS = new Set(
+  tellingWords(`clubhouse club pool swim swimming tennis pickleball basketball baseball softball
+    court cabana playground fitness gym golf marina dock lodge pavilion recreation rec amenities
+    facility entrance homeowner owner association assn condominium subdivision neighborhood
+    homes by`),
+);
+
+/** The nouns subdivisions are named with: one that is not in the community's name is another's. */
+const RIVAL_WORDS = new Set(
+  [...GENERIC_WORDS]
+    .flatMap((w) => tellingWords(w))
+    .filter((w) => !['country', 'club', 'home'].includes(w)),
+);
+
+/**
+ * Does a place carry the community's name without being the community's own? By
+ * what it is — a business, a station, a rental complex — or by the rest of its
+ * name. PURE.
+ *
+ * Of 732 places filed as a community's own, 81 were not (phase1518): 42 rental
+ * complexes, whose pools and gyms stood in films as the neighborhood's
+ * ("Columbia Mechanicsville"), 19 restaurants, bars and hotels typed more
+ * narrowly than `restaurant` ("Eclipse di Luna"), and 20 that share one word of
+ * the name: "Alcovy mill", a public waterfall, was "Alcovy Creek Amenities".
+ */
+export function onlyBorrowsTheName(
+  communityName: string,
+  place: { name: string | null | undefined; primaryType: string | null | undefined },
+): boolean {
+  const type = place.primaryType ?? '';
+  // The place the pipeline makes for a community's own photographs.
+  if (type === 'community_amenity') return false;
+  if (BORROWED_NAME_TYPES.has(type)) return true;
+  const its = tellingWords(communityName);
+  const said = tellingWords(place.name ?? '');
+  const lacks = its.some((w) => !said.includes(w));
+  const more = said.filter((w) => !its.includes(w));
+  if (RENTAL_TYPES.has(type) || TRADE_TYPE.test(type)) return lacks || more.length > 0;
+  // The whole name, and whatever else: "Wild Timber Hoa Cabin Club".
+  if (!lacks || type === 'golf_course') return false;
+  return (
+    more.some((w) => RIVAL_WORDS.has(w)) || (more.length > 0 && !more.some((w) => OWN_WORDS.has(w)))
+  );
+}
 
 /** Does `placeName` carry the community's name? PURE. */
 export function carriesCommunityName(communityName: string, placeName: string): boolean {
@@ -167,7 +227,11 @@ export function isOwnPlace(
   // What the place IS is its primary type. A club with a restaurant lists
   // `restaurant` among its secondary types — TPC Sugarloaf did, and was
   // turned away as a business borrowing the name (phase366.10).
-  if (borrowsTheName(p.primaryType)) return false;
+  if (
+    onlyBorrowsTheName(communityName, { name: p.displayName?.text, primaryType: p.primaryType })
+  ) {
+    return false;
+  }
   if (p.businessStatus && p.businessStatus !== 'OPERATIONAL') return false;
   if (
     isReligiousPlace({

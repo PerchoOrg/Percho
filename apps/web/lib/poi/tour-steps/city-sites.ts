@@ -22,13 +22,24 @@
  *   the sites' pages about the city (parks, history, things to do)
  *                              →  onto the city's general views
  *
+ * A picture on a highlight's page is the highlight's only when the page is
+ * (`placesOwn`, phase1518): not a tile that leads to another page, not the
+ * site's banner, and not one from a page that never names the place.
+ *
  * Every image lands `pending` with `source: 'city_site'` and the page it came
  * from, and goes through `tag` like every other photo.
  */
 import { highlightsOf } from '@/lib/cities/highlights';
-import { type PageImage, collectPagePhotos, fetchPageHtml } from '../ingest-page-photos';
-import { sameImage } from '../same-image';
+import {
+  type PageImage,
+  collectPagePhotos,
+  extractImageUrls,
+  fetchPageHtml,
+  withoutTiles,
+} from '../ingest-page-photos';
+import { sameImage, variantKey } from '../same-image';
 import { sameOriginPageLinks } from '../site-map';
+import { isPageOf, namesPlace } from './city-commons';
 import {
   cityOfRun,
   cityViewsPlaceId,
@@ -106,6 +117,55 @@ function largest(images: readonly PageImage[], n: number): PageImage[] {
   return kept;
 }
 
+/** A page as it was read: a site's front page, or a highlight's own. */
+interface ReadPage<P extends { url: string } = PageImage> {
+  page: string;
+  /** What it was read for: the highlight, or the city itself. */
+  place: string;
+  /** What the page calls itself. */
+  heading: string;
+  images: readonly P[];
+}
+
+const addressOf = (page: string) => page.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+/** "…/uploads/Gateway%20Park-1.jpg" → "Gateway Park-1.jpg", "NatureCenter.jpg" → "Nature Center.jpg". */
+const fileName = (url: string) =>
+  (url.split('/').pop() ?? '').replace(/%[0-9a-f]{2}/gi, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
+
+/** Whether a page is about the place it was read for, by its address or its heading. PURE. */
+function isItsOwn(p: Pick<ReadPage, 'page' | 'place' | 'heading'>, city: string): boolean {
+  return isPageOf(`${new URL(p.page).pathname} ${p.heading}`, p.place, city);
+}
+
+/**
+ * Of the pictures on a highlight's page, those that are of the highlight: one
+ * whose file is named after it, and, when the page is about it, one that stands
+ * on no other page here.
+ *
+ * A picture that also stands on the site's front page or on another place's is
+ * the site's banner, its slider or its logo: all 44 of this list's cities were,
+ * and of 190 pictures that were the place's one stood on the front page too.
+ * And research gives the wrong page for one place in seven: the front page of
+ * Union City's building plan came for its Ronald Bridges Park, and the picture
+ * of Gateway Park on it played as that park (phase1518). PURE.
+ */
+export function placesOwn<P extends { url: string }>(
+  its: ReadPage<P>,
+  all: ReadonlyArray<Omit<ReadPage<{ url: string }>, 'heading'>>,
+  city: string,
+): P[] {
+  const elsewhere = new Set(
+    all
+      .filter((p) => p.place !== its.place && addressOf(p.page) !== addressOf(its.page))
+      .flatMap((p) => p.images.map((i) => variantKey(i.url))),
+  );
+  const about = isItsOwn(its, city);
+  return its.images.filter(
+    ({ url }) =>
+      namesPlace(fileName(url), its.place, city) || (about && !elsewhere.has(variantKey(url))),
+  );
+}
+
 export async function runCitySites(sb: TourDb, run: RunRow) {
   if (run.scope.kind !== 'city') {
     return { error: 'not_supported', message: "A city's sites are a city film's step." };
@@ -127,19 +187,17 @@ export async function runCitySites(sb: TourDb, run: RunRow) {
   }
 
   const pages: Array<{ page: string; place: string; result: string }> = [];
-  const read = new Set<string>();
   let added = 0;
-  const ingest = async (page: string, poiId: string, place: string) => {
-    if (read.has(page)) return;
-    read.add(page);
-    const harvest = await collectPagePhotos(page);
-    if ('error' in harvest) {
-      pages.push({ page, place, result: harvest.message });
-      return;
-    }
+  const store = async (
+    page: string,
+    poiId: string,
+    place: string,
+    images: readonly PageImage[],
+    note = '',
+  ) => {
     const held = await heldHashes(sb, poiId);
     let here = 0;
-    for (const image of largest(harvest.images, PHOTOS_PER_PAGE)) {
+    for (const image of largest(images, PHOTOS_PER_PAGE)) {
       const stored = await storePhoto(sb, poiId, held, {
         bytes: image.bytes,
         contentType: image.contentType,
@@ -151,18 +209,24 @@ export async function runCitySites(sb: TourDb, run: RunRow) {
       if (stored) here += 1;
     }
     added += here;
-    pages.push({ page, place, result: `${here} photo(s)` });
+    pages.push({ page, place, result: `${here} photo(s)${note}` });
   };
 
   // The sites' own links: their front page and their pages about the city.
   const about: string[] = [];
   const links = new Set<string>();
+  const fronts: Array<{ page: string; place: string; images: Array<{ url: string }> }> = [];
   for (const site of sites) {
     const html = await fetchPageHtml(site);
     if (!html) {
       pages.push({ page: site, place: city.name, result: 'could not be read' });
       continue;
     }
+    fronts.push({
+      page: site,
+      place: city.name,
+      images: extractImageUrls(withoutTiles(html, site), site).map((url) => ({ url })),
+    });
     const front = sameOriginPageLinks(html, site, 120).map((l) => l.url);
     const own = front
       .filter((url) => {
@@ -181,32 +245,44 @@ export async function runCitySites(sb: TourDb, run: RunRow) {
   // Each highlight's own page, onto its place: the one research named when it
   // is an official page, and the one the sites' links name. A school's site
   // is the `schools` step's; a neighbourhood has no page.
-  const named = new Set<string>();
+  const harvests = new Map<string, Awaited<ReturnType<typeof collectPagePhotos>>>();
+  const read: Array<ReadPage & { poiId: string }> = [];
   for (const h of highlights) {
     if (!h.place_id || h.kind === 'schools' || h.kind === 'homes') continue;
-    const own = [
+    const own = new Set([
       ...(officialPage(h.source, official) ? [h.source as string] : []),
       ...[pageNaming(h.name, city.name, [...links])].flatMap((page) => page ?? []),
-    ];
-    if (own.length === 0) continue;
+    ]);
+    if (own.size === 0) continue;
     const poiId = await poiIdOf(sb, h.place_id);
     if (!poiId) continue;
     for (const page of own) {
-      named.add(page);
-      await ingest(page, poiId, h.name);
+      const harvest = harvests.get(page) ?? (await collectPagePhotos(page, { tiles: false }));
+      harvests.set(page, harvest);
+      if ('error' in harvest) pages.push({ page, place: h.name, result: harvest.message });
+      else read.push({ page, place: h.name, poiId, ...harvest });
     }
   }
+  for (const p of read) {
+    const own = placesOwn(p, [...fronts, ...read], city.name);
+    const others = p.images.length - own.length;
+    await store(p.page, p.poiId, p.place, own, others ? `, ${others} not of this place` : '');
+  }
 
-  // The sites' pages about the city, onto its general views.
+  // The sites' pages about the city, onto its general views — a page given for
+  // a highlight it does not name is one of them.
+  const named = new Set(read.filter((p) => isItsOwn(p, city.name)).map((p) => p.page));
   let viewsId: string | null = null;
-  for (const page of about) {
+  for (const page of new Set(about)) {
     if (named.has(page)) continue;
     viewsId ??= await ensureCityPlace(sb, city, {
       placeId: cityViewsPlaceId(city.id),
       name: city.name,
       type: 'city_view',
     });
-    await ingest(page, viewsId, city.name);
+    const harvest = await collectPagePhotos(page);
+    if ('error' in harvest) pages.push({ page, place: city.name, result: harvest.message });
+    else await store(page, viewsId, city.name, harvest.images);
   }
 
   const result = { added, pages_read: pages.length, sites, pages };

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { PlaceResult } from './google-places';
-import { borrowsTheName, carriesCommunityName, isOwnPlace } from './own-places';
+import { carriesCommunityName, isOwnPlace, onlyBorrowsTheName } from './own-places';
 
 const WILD_TIMBER = { lat: 34.112867, lng: -84.093641 };
 
@@ -171,11 +171,73 @@ describe('isOwnPlace — a station named for the area (phase1263)', () => {
   });
 
   it('turns the same kinds away in the plan, by primary type', () => {
-    expect(borrowsTheName('subway_station')).toBe(true);
-    expect(borrowsTheName('parking_lot')).toBe(true);
-    expect(borrowsTheName('restaurant')).toBe(true);
-    expect(borrowsTheName('association_or_organization')).toBe(false);
-    expect(borrowsTheName('community_amenity')).toBe(false);
-    expect(borrowsTheName(null)).toBe(false);
+    const borrows = (primaryType: string | null) =>
+      onlyBorrowsTheName('North Springs', { name: 'North Springs', primaryType });
+    expect(borrows('subway_station')).toBe(true);
+    expect(borrows('parking_lot')).toBe(true);
+    expect(borrows('restaurant')).toBe(true);
+    expect(borrows('association_or_organization')).toBe(false);
+    expect(borrows('community_amenity')).toBe(false);
+    expect(borrows(null)).toBe(false);
+  });
+});
+
+// Every case is a place that was filed as a community's own (phase1518).
+describe('onlyBorrowsTheName', () => {
+  const borrows = (community: string, name: string, primaryType: string) =>
+    onlyBorrowsTheName(community, { name, primaryType });
+
+  it('turns away a rental complex, unless the community is that complex', () => {
+    expect(borrows('Mechanicsville', 'Columbia Mechanicsville', 'apartment_complex')).toBe(true);
+    expect(borrows('Vinings View', 'City View Vinings', 'apartment_complex')).toBe(true);
+    expect(borrows('Bentley Ridge', 'ReNew Bentley', 'apartment_building')).toBe(true);
+    expect(borrows('Harbour Point', 'Harbour Point', 'apartment_complex')).toBe(false);
+  });
+
+  it('turns away a restaurant, a bar or a hotel by its narrower type', () => {
+    expect(borrows('Eclipse', 'Eclipse di Luna - Buckhead', 'tapas_restaurant')).toBe(true);
+    expect(borrows('Midtown East', 'Midtown Beach Club', 'cocktail_bar')).toBe(true);
+    expect(borrows('Inman Park', 'Inman Perk Coffee - Atlanta', 'coffee_shop')).toBe(true);
+    // The community is the resort's.
+    expect(borrows('Chateau Elan', 'Chateau Elan', 'resort_hotel')).toBe(false);
+  });
+
+  it('turns away a place that shares one word of the name and is called something else', () => {
+    expect(borrows('Alcovy Creek', 'Alcovy mill', 'service')).toBe(true);
+    expect(borrows('Tuxedo Park', 'Tuxedo Atrium', 'business_center')).toBe(true);
+    expect(borrows('Mulberry Park', 'Braselton Mulberry RiverWalk', 'hiking_area')).toBe(true);
+  });
+
+  it('turns away another subdivision of the name, its pool and its association too', () => {
+    expect(borrows('Brooks Village', 'Brooks Crossing Hoa', 'association_or_organization')).toBe(
+      true,
+    );
+    expect(borrows('Grant Place', 'Grant Park Pool', 'swimming_pool')).toBe(true);
+    expect(
+      borrows('The Towns at Auburn Station West', 'The Towns at Auburn Station East', 'service'),
+    ).toBe(true);
+  });
+
+  it('keeps its own facility, association or builder under a shorter name', () => {
+    expect(borrows('Oak Creek Estates', 'Oak Creek', 'swimming_pool')).toBe(false);
+    expect(borrows('Medlock Park', 'Medlock Pool', 'swimming_pool')).toBe(false);
+    expect(
+      borrows('Fieldstone Park', 'Fieldstone Recreation Association', 'sports_activity_location'),
+    ).toBe(false);
+    expect(
+      borrows('Vinings Estates', 'Summit Clubhouse at Vinings Estate', 'community_center'),
+    ).toBe(false);
+    expect(
+      borrows('Polo Golf & Country Club', 'Polo Golf & Country Clb-Tennis', 'sports_club'),
+    ).toBe(false);
+    expect(borrows('Monticello Park', 'DRB Homes Monticello', 'service')).toBe(false);
+    expect(borrows('Sugarloaf Country Club', 'TPC Sugarloaf', 'golf_course')).toBe(false);
+  });
+
+  it('keeps what carries the whole name, whatever else it is called', () => {
+    expect(borrows('Trilogy Park', 'Trilogy Park CLUBHOUSE', 'event_venue')).toBe(false);
+    expect(borrows('Settendown Reserve', 'Settendown Reserve by Starlight Homes', 'service')).toBe(
+      false,
+    );
   });
 });

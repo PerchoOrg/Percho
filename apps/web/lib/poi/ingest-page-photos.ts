@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createServiceClient } from '@/lib/supabase/server';
 import { imageSizeOf } from './image-size';
-import { filenameWidth, sameImage } from './same-image';
+import { askedFor, filenameWidth, sameImage } from './same-image';
 import { storePoiPhoto } from './store-photo';
 
 /** A page's own chrome — logos, spacers, share icons — is never content. */
@@ -199,7 +199,7 @@ export function extractImageUrls(html: string, pageUrl: string): string[] {
     const width = declared ?? named?.width ?? null;
     const key =
       declared !== null
-        ? `${parsed.origin}${parsed.pathname}`
+        ? `${parsed.origin}${parsed.pathname}${askedFor(parsed.toString())}`
         : named
           ? `${parsed.origin}${named.key}`
           : parsed.toString();
@@ -222,6 +222,46 @@ export function extractImageUrls(html: string, pageUrl: string): string[] {
   }
 
   return [...best.values()].map((v) => v.url);
+}
+
+const LINK = /<a\b[^>]*?\bhref\s*=\s*["']([^"']*)["'][^>]*>[\s\S]*?<\/a>/gi;
+
+/**
+ * A page without its tiles: a picture that is a link to another page of the
+ * same site shows what THAT page is about.
+ *
+ * Macon's tourism site ends its page on the Ocmulgee Mounds with tiles for its
+ * parks, its orchards and its kayaking, and the footbridge of Amerson River
+ * Park played as the Mounds under a card on their trails. Of 39 such pictures
+ * on 185 official pages, 35 were of somewhere else (phase1518). A link out of
+ * the site stays (the Mounds' own pictures lead to nps.gov), and so does one to
+ * the file itself, which is how a gallery opens a photograph. PURE.
+ */
+export function withoutTiles(html: string, pageUrl: string): string {
+  const page = new URL(pageUrl);
+  const site = (u: URL) => u.hostname.replace(/^www\./, '');
+  const at = (u: URL) => u.pathname.replace(/\/$/, '');
+  return html.replace(LINK, (link: string, href: string) => {
+    let to: URL;
+    try {
+      to = new URL(decodeEntities(href.trim()), page);
+    } catch {
+      return link;
+    }
+    const stays =
+      site(to) !== site(page) ||
+      at(to) === at(page) ||
+      /\.(jpe?g|png|webp)$/i.test(to.pathname) ||
+      extractImageUrls(link, pageUrl).includes(to.toString());
+    return stays ? link : '';
+  });
+}
+
+/** What a page calls itself: its title and its headings. PURE. */
+export function headingOf(html: string): string {
+  return [...html.matchAll(/<(title|h1)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+    .map((m) => decodeEntities((m[2] ?? '').replace(/<[^>]+>/g, ' ')).trim())
+    .join(' | ');
 }
 
 async function fetchWithTimeout(url: string, init?: RequestInit): Promise<Response> {
@@ -310,6 +350,8 @@ export interface PageImage {
 }
 
 export interface PagePhotoHarvest {
+  /** What the page calls itself (`headingOf`). */
+  heading: string;
   /** Every image URL the page pointed at, before any filtering. */
   found: number;
   images: PageImage[];
@@ -327,6 +369,8 @@ export interface PagePhotoHarvest {
  */
 export async function collectPagePhotos(
   pageUrl: string,
+  /** False on a page about one place of many: its links' pictures are left out (`withoutTiles`). */
+  { tiles = true }: { tiles?: boolean } = {},
 ): Promise<PagePhotoHarvest | { error: string; message: string }> {
   let html: string;
   try {
@@ -348,7 +392,7 @@ export async function collectPagePhotos(
     };
   }
 
-  const urls = extractImageUrls(html, pageUrl);
+  const urls = extractImageUrls(tiles ? html : withoutTiles(html, pageUrl), pageUrl);
   if (urls.length === 0) {
     return { error: 'no_images', message: 'No images found on that page.' };
   }
@@ -419,7 +463,7 @@ export async function collectPagePhotos(
     });
   }
 
-  return { found: urls.length, images, skipped };
+  return { heading: headingOf(html), found: urls.length, images, skipped };
 }
 
 /**

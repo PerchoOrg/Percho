@@ -45,28 +45,59 @@ const GENERIC = new Set(
   recreation market garden gardens creek big east west north south home house plantation heart
   college station`.split(/\s+/),
 );
+/** Google's "3rd street park" is Macon's "Third Street Park". */
+const ORDINALS = new Map(
+  'first second third fourth fifth sixth seventh eighth ninth tenth'
+    .split(' ')
+    .map((word, i) => [`${i + 1}${['st', 'nd', 'rd'][i] ?? 'th'}`, word]),
+);
+/** "Public" is in half the libraries' names and says nothing. */
 const wordsOf = (s: string) =>
   s
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .filter((w) => w.length > 2);
+    .filter((w) => w.length > 2 && w !== 'public')
+    .map((w) => ORDINALS.get(w) ?? w);
+
+/** A place's own words, the city's name left out, and which of them tell it from others. */
+function namingWords(place: string, city: string) {
+  const cityWords = wordsOf(city);
+  const all = wordsOf(place).filter((w) => !cityWords.includes(w));
+  return { cityWords, all, distinctive: all.filter((w) => !GENERIC.has(w)) };
+}
 
 /**
  * Whether a Commons file's title names the place: every distinctive word of
  * the place's name ("Bulloch", "Barrington") — or, for a name made only of
- * common words ("Town Square", "Old Mill Park"), the city's name beside two
- * of them. PURE.
+ * common words ("Town Square", "Old Mill Park"), those words together beside
+ * the city's name; of one common word ("Grayson Park") the whole name.
+ *
+ * Any two of them, wherever they stood, used to do (until phase1518): Dallas
+ * Public Library had the New Georgia Public Library, Grayson Park the field of
+ * Bay Creek Park, and Monroe Area High School a catalogue of 1876. PURE.
  */
 export function namesPlace(title: string, place: string, city: string): boolean {
-  const have = new Set(wordsOf(title));
-  const cityWords = wordsOf(city);
-  const all = wordsOf(place).filter((w) => !cityWords.includes(w));
-  const distinctive = all.filter((w) => !GENERIC.has(w));
-  if (distinctive.length > 0) return distinctive.every((w) => have.has(w));
+  const said = wordsOf(title);
+  const { cityWords, all, distinctive } = namingWords(place, city);
+  if (distinctive.length > 0) return distinctive.every((w) => said.includes(w));
+  const name = all.length > 1 ? all : wordsOf(place);
   return (
-    cityWords.every((w) => have.has(w)) &&
-    all.filter((w) => have.has(w)).length >= Math.min(2, all.length)
+    cityWords.every((w) => said.includes(w)) &&
+    ` ${said.join(' ')} `.includes(` ${name.join(' ')} `)
   );
+}
+
+/**
+ * Whether a page is about the place, by what its address, title and heading
+ * say: one distinctive word is enough, for a site has its own name for a place
+ * (Google's "Depot Park History Center" is Acworth's "Depot Park"); of a name
+ * made only of common words, two. PURE.
+ */
+export function isPageOf(said: string, place: string, city: string): boolean {
+  const have = new Set(wordsOf(said));
+  const { all, distinctive } = namingWords(place, city);
+  if (distinctive.length > 0) return distinctive.some((w) => have.has(w));
+  return all.length > 0 && all.filter((w) => have.has(w)).length >= Math.min(2, all.length);
 }
 
 /**
