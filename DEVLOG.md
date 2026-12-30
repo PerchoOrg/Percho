@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:49 UTC — phase1530: each of a community's facts is given the section of the Explore page it goes under (`facts.section` v1)
+
+**Objective**: the owner on `/demos/explore-content-v6`, 2026-12-30: 「按照你的建议 / 分段 跑codex拿到每一条的类别 / 先不加 / 不算」 — the seven sections in the form recommended (all A), the Facts spread under the sections, no For sale now or Market for now, upkeep not counted in the monthly payment. This phase is the second line: say, for every fact, which section it is about. The page itself is not built here.
+
+**Actions**
+- `apps/web/lib/communities/fact-sections.ts` (new): `sectionPrompt` — one run a community, nothing searched, no fact reworded; each fact its page prints gets `price`, `homes`, `community`, `schools`, `convenience`, `getting_around`, `crime` or `none`. `sectionsIn` reads the answer, `sortFacts` writes it on the rows, `keepSections` on rows already kept.
+- Migration `20261230150000_community_fact_sections.sql` (additive): `community_facts.section`, null until asked. `database.types.ts` by hand, three lines.
+- `facts-ask.ts`: a community's ask sorts its own answer before it is kept and stamps `facts.section` with `facts`; a sorting that fails leaves the facts kept without a section and without that stamp.
+- `scripts/admin/fact-sections.ts` (`pnpm --filter @percho/web facts:sections <slug…> [--dry] | --missing`) for the communities asked before.
+- Content map: track `facts.section` v1 (`versions.ts`, key `b37c960`, sample in `prompts-today.ts`, file named in `versions.test.ts`), part `facts.sections` (`parts.ts`, community only, self-stamped).
+
+**Decisions**
+- A part of its own, not a wording of `facts`: no fact is found, checked or worded otherwise by it, so no community is behind on `facts` for it.
+- Tried first, nothing written (§11.4): eight communities, then the same eight and four more after one change. First run put "Piedmont Park's pool costs $5 per visit" under Price; the rule now says what a place outside the community charges at the door goes with that place, and Price is what living here costs. Between the two runs one other fact moved (Seven Oaks, "The HOA has shared the dam repair bill": price, then community) — a fact on the line between two sections can fall either way.
+- Of the 141 facts of the twelve: community 67, getting around 34, convenience 18, homes 12, price 10; schools, crime and none 0. Schools and crime have no facts because the facts' own rules keep schools' ranks and crime out of them.
+- One level only (§11.6): a metro area's facts have had their groups from the ask since phase1399; a city's page has no sections to go under.
+
+**Issues**: `npx biome format` run from the repo root uses no project settings and re-wrapped four files at 80 columns; put back, and the formatter is run from `apps/web` (or with `--config-path=../../scripts`).
+
+**Resolution**: `pnpm check` passes (3,593 web tests, 1,690 mobile, none unreachable). After the merge: `db push`, then `facts:sections --missing` for the 888 communities with facts (6,175 facts; about six seconds a community on the Codex plan, no dollars; the week's allowance stood at 23% used before it) — its outcome is in the entry above this one once run.
+
+**Next steps**: the Explore page in the app by the settled drawing (seven sections, form A, facts under their sections, payment without upkeep) — a plan is put to the owner first; it needs the crime figure's hold lifted (`VIOLENT_CRIME_FIGURE_ON_HOLD`), the page's API to carry `section`, and the five languages for the new lines.
+
 ## 2026-12-30 14:46 UTC — phase1529: the round button on a city's card says "Communities"
 
 **Objective**: the owner, told the city card's word is "Community" only for want of room (his own fix of 2026-12-06, phase723) while a metro area's is "Cities": 「那也改communities。ota」. Layer: one word on the app's cards.

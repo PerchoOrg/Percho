@@ -34,6 +34,7 @@ import { stamp } from '../content/stamps';
 import type { TrackKey } from '../content/versions';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import { readByIds } from '../supabase/paginate';
+import { sortFacts } from './fact-sections';
 import { buildFactsCheckPrompt, checkedFacts, factsToCheck } from './facts-check';
 import {
   type AnyFactRow,
@@ -168,6 +169,18 @@ export async function askFactsOf(
     seconds += check.seconds;
     tokens = tokens === null || check.tokens === null ? null : tokens + check.tokens;
   }
+  // A community's facts are each given the section of its page they go under
+  // (`fact-sections.ts`, phase1530): a small run, nothing searched. An ask it
+  // fails for is kept all the same, its facts without a section and its place
+  // without that stamp — `facts:sections --missing` asks again.
+  let sorted = false;
+  if (level === 'community' && rows.length > 0) {
+    try {
+      sorted = (await sortFacts(place, rows)).unanswered === 0;
+    } catch (err) {
+      console.warn(`[facts] ${place.name}: sections not asked:`, (err as Error).message);
+    }
+  }
   if (keep) {
     await keepFactsOf(sb, level, rows);
     // A community has its newest answer and no other (owner 2026-12-27: 「之前的
@@ -177,6 +190,7 @@ export async function askFactsOf(
     await dropOtherAnswersOf(sb, level, place.id, answerId(foundFacts(raw)));
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
       FACTS_TRACK[level],
+      ...(sorted ? (['facts.section'] as const) : []),
     ]);
   }
   return { rows, seconds, tokens, ...(checked ? { checked } : {}) };

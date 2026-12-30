@@ -9,6 +9,7 @@ import { CITY_FILM_SECTIONS } from '@/lib/cities/chapters';
 import { buildCityResearchPrompt } from '@/lib/cities/city-research';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { buildCityStoryPrompt } from '@/lib/cities/story';
+import { sectionPrompt as factSectionPrompt } from '@/lib/communities/fact-sections';
 import { buildFactsCheckPrompt } from '@/lib/communities/facts-check';
 import { cityPagesPrompt, countyPagesPrompt } from '@/lib/communities/find-links';
 import { buildFactsPrompt } from '@/lib/communities/own-lines';
@@ -277,6 +278,9 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       buildFactsCheckPrompt(lake, [{ id: 'f1', side: 'good', ...fact }]),
       ...wording('community'),
     ),
+  'facts.section': () => [
+    factSectionPrompt(lake, [{ id: 'g0', side: 'good', line: fact.line, why: fact.why }]),
+  ],
   'city.facts': () =>
     all(
       buildCityFactsPrompt({ name: 'Milltown', state: 'GA' }),

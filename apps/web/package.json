@@ -60,6 +60,7 @@
     "review:chinese": "tsx ../../scripts/admin/board-chinese.ts",
     "place:lines": "tsx ../../scripts/admin/place-lines.ts",
     "facts:ask": "tsx ../../scripts/admin/wider-facts-ask.ts",
+    "facts:sections": "tsx ../../scripts/admin/fact-sections.ts",
     "osm:region": "tsx ../../scripts/admin/build-osm-region.ts",
     "city:schools": "tsx ../../scripts/admin/build-city-schools.ts",
     "city:crime": "tsx ../../scripts/admin/import-city-crime.ts",
