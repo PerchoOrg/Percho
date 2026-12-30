@@ -34,7 +34,7 @@ import { stamp } from '../content/stamps';
 import type { TrackKey } from '../content/versions';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import { readByIds } from '../supabase/paginate';
-import { sortFacts } from './fact-sections';
+import { keepSections, sortFacts } from './fact-sections';
 import { buildFactsCheckPrompt, checkedFacts, factsToCheck } from './facts-check';
 import {
   type AnyFactRow,
@@ -182,12 +182,26 @@ export async function askFactsOf(
     }
   }
   if (keep) {
-    await keepFactsOf(sb, level, rows);
+    // The sections are written after the facts, by themselves (phase1530.2):
+    // a section that cannot be written never costs a place its facts.
+    await keepFactsOf(
+      sb,
+      level,
+      rows.map(({ section: _later, ...row }) => row),
+    );
     // A community has its newest answer and no other (owner 2026-12-27: 「之前的
     // 不留」): what earlier asks found of it is deleted as this one is kept. A
     // city's likewise (owner 2026-12-28, of the first ask's facts: replaced as
     // each city is asked again), and an area's, whose draft he refused with the city's.
     await dropOtherAnswersOf(sb, level, place.id, answerId(foundFacts(raw)));
+    if (sorted) {
+      try {
+        await keepSections(sb, place.id, rows);
+      } catch (err) {
+        sorted = false;
+        console.warn(`[facts] ${place.name}: sections not kept:`, (err as Error).message);
+      }
+    }
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
       FACTS_TRACK[level],
       ...(sorted ? (['facts.section'] as const) : []),
