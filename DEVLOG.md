@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:12 UTC — phase1536: no film may be downloaded as a file; an agent's share button sends the link
+
+**Objective**: the owner: 「不允许下载视频了」. Read as an order, not a fault report: the route worked (five 200s on 2026-12-29 20:04, the file made in ten seconds). It takes back his 2026-12-03 ruling that every agent has the file (phase624); "Send link" is untouched. The only download in the product was "Download video" on an agent's share panel; buyers never had one.
+**Actions**: one switch, `VIDEO_DOWNLOADS = false` in `apps/web/lib/share/share-cut.ts`, read in three places:
+- `GET/POST /api/mobile/agent`: `canShareVideo` is false. `share-sheet.ts` already sends an agent without it straight to the link sheet, so every installed version follows with no OTA.
+- `POST /api/mobile/agent/share-video`: 403 `not_offered` to everyone, the paid card included (a test holds it).
+- `run-share-cuts.ts` `fill`: asks for nothing, so no file is made ahead for a new film. The `--fill` pass is a process of its own, so it follows the reference worktree's next pull; the daemon needs no restart.
+Site: `/agents` "One tour, sent two ways" is now "One tap sends the tour" with the link alone; "On the video you post" is now "On the link you send". Terms §6: a tour may not be downloaded or copied as a video; dated December 30, 2026. The Jobs page's hint for the queue says it is off.
+**Decisions**: a switch, not a removal: the app's download code and the share-cut drawing stay, and turning it back on is one word. No exception for the owner's or Vivian's account; he named none.
+**Issues**: an app that has not asked for the agent's card since the change still draws the old panel; its "Download video" then says "The video isn't ready yet". It goes when the card is next read.
+**Resolution**: `pnpm check` clean; `/agents` looked at in 1280 and 500 px, `/terms` read, on a local server. Not seen on a phone. Not stopped by this: files agents already have, and the 1,137 made files, which stay at their public addresses in `ai-videos/share-cuts/`.
+**Learnings**: the paid part (`video_share_enabled`) is now the card on the shared page only; the film's closing card was half of it. Instagram and Rednote take no link, which is why the file was built (phase592).
+**Next steps**: his word on merging; on deleting the made files (Percho's own cuts, not uploads); on whether anyone keeps the download.
+
 ## 2026-12-30 15:11 UTC — phase1535: no facts under the sections; a tag after each fact, drawn three ways (`/demos/fact-tags-v1`)
 
 **Objective**: the owner on `/demos/fact-sections-v1`: 「每个部分加facts有点乱 先不加 然后给每个facts后加个tag如何？」. The facts stay in the Facts block; each carries a small tag saying which section's subject it is about.
