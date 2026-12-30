@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:13 UTC — The photo queue is worked place by place, so boards, reviews and renders run side by side (phase1495)
+
+**Objective**: the owner, looking at the Mac mini page with a batch of 97 films under way: 「渲染怎么是空的？要多路并发 一个做board 一个做review 一个做渲染 不要线性处理」.
+
+**Found**: nothing was broken and nothing was idle but the last two lanes. Forty tours were waiting for their photos to be enlarged, and the workers took the next photo by `id`, which is random. All the places' photos were one heap, so every place was ready when the last one was: 39 places waited an hour and finished within the same few minutes. Until then there was no board to review and nothing to render, and afterwards all of it at once.
+
+**Actions**:
+- `claim_enhance_job` (`scripts/render-worker/worker.py`) takes the photo described first (`tagged_at`, then `id`). A place's photos are described together, so they are enlarged together, and its board opens while the next place's are being done. For every level: community, city and metro area photos are in the one table.
+- `tests/test_enhance_order.py`: three places of ten photos come out one after the other (fails on the old order).
+
+**Decisions**: `tagged_at` and not a new column: every row in the queue has it since photos are queued after they are judged (phase1474), it needs no migration, and tours begun on older code are ordered by it too. A photo that a person asks for again on the admin page was described long ago, so it goes first, as it should.
+
+**Learnings**: one photo is 2.3 s of work, 1.85 of it on the GPU (the model itself opens in 0.2 s), and six at once already fill the GPU, at about 2,100 photos an hour. More processes would not help. A community had 35 photos waiting to be enlarged on average (35 communities of this batch) and its film shows 24: enlarging only the ones a film shows would save about a third, not done.
+
+**Next steps**: the workers load this when they are asked to start again between two jobs ("Restart when free").
+
 ## 2026-12-30 06:07 UTC — phase1494: demo — the Explore page on a swipe up, its middle redrawn after how Redfin and Zillow describe a home (`/demos/swipe-up-explore-v9`)
 
 **Objective**: the owner on v8's one screen of answers (phase1483), 2026-12-29: 「对上滑explore页面 保留之前facts左右分开放前几个的设计 点击all再看全部 / safety 有歧义 low表示没有自然灾害 但是人想的是不安全 / 中间这几个部分要设计一下 要有理有据 你参考下redfin zillow是如何对房子进行描述的 给我你的设计 / you may also like tools reviews 可以保留 / sources something wrong 并排放 / 给我再demo」. So the swipe up brings the page itself, not a short sheet; v8's cut is not taken.
