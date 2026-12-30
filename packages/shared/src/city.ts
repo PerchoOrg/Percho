@@ -104,6 +104,31 @@ export interface CityFundamentals {
   sources: CitySource[];
 }
 
+/**
+ * Work in a city, for the page's Work section (phase1551; owner 2026-12-30:
+ * 「在都会区和城市里应该有一个关于工作的 section」). Three things from three
+ * places, each absent where its source has nothing: what the people who LIVE
+ * here do (Census), the jobs that ARE here and who the largest employers are
+ * (the city's own report, as its Facts told it). Kept in `page_data.work`.
+ */
+export interface CityWork {
+  residents?: {
+    /** Share of workers who work from home, 0–100, here and in the state. */
+    home: number;
+    stateHome: number;
+    /** "Georgia" */
+    against: string;
+    /** The fields most residents work in, largest first; shares 0–100. */
+    fields: Array<{ name: string; pct: number }>;
+    /** "U.S. Census Bureau, ACS 2020–2024" */
+    source: string;
+  };
+  /** Jobs located in the city. */
+  jobs?: { count: number; year?: number };
+  /** The largest employers by head count, largest first. */
+  employers?: { rows: Array<{ name: string; people: number }>; year?: number };
+}
+
 /** Who made the photographs the city's film is cut from. */
 export interface CityFilmCredits {
   /** Google Maps contributors, by display name. */
@@ -274,6 +299,22 @@ export interface CityDetailDTO extends CityFundamentals {
   };
   /** Places to go on from the page, each under a heading. */
   links?: Array<{ label: string; url: string; group?: string }>;
+  /**
+   * The middle sale of each city of the same metro area, lowest first, this
+   * city among them (phase1551): where its price stands, on the page's Price
+   * section. The figures are the cards' own (`city_home_facts`). Absent with
+   * fewer than five, or where the city has no figure of its own.
+   */
+  peers?: { area: string; cities: Array<{ name: string; mid: number }> };
+  /**
+   * The city's communities that have a film (phase1551): how many, and the
+   * ones the page's Communities section shows — cover, name, the card's price.
+   */
+  communities?: {
+    count: number;
+    rows: Array<{ slug: string; name: string; photo: string; mid?: number }>;
+  };
+  work?: CityWork;
   /**
    * Every scored public school in and around the city, best standing first
    * within each level (phase372). `share` is the community page's "Top N%"

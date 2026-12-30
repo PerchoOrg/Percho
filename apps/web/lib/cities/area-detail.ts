@@ -20,6 +20,7 @@
  * and the parts' names. The `metro_areas` row is public while active and is
  * read as anon.
  */
+import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { fetchAreaReviews } from '@/lib/communities/reviews';
@@ -50,6 +51,8 @@ import {
 } from './area-figures';
 import { areaLinks } from './area-links';
 import { type AreaPart as ResearchedPart, parseAreaResearch } from './area-research';
+import { cityPriceById } from './detail';
+import { readAreaWork } from './work';
 
 /** The feed's id for an area: what a save of its card is keyed on. */
 export const areaUnitId = (slug: string) => `area:${slug}`;
@@ -266,6 +269,8 @@ export function areaParts(
   parts: readonly ResearchedPart[],
   area: { state: string; states: readonly string[] },
   cities: ReadonlyArray<{ slug: string; name: string; state: string }>,
+  /** By city slug: its middle sale and its cover, where it has them (phase1551). */
+  of: { mid?: ReadonlyMap<string, number>; photo?: ReadonlyMap<string, string> } = {},
 ): AreaPart[] {
   const key = (name: string) => name.trim().toLowerCase();
   const states = [area.state, ...area.states.filter((s) => s !== area.state)];
@@ -273,14 +278,16 @@ export function areaParts(
     states
       .map((state) => cities.find((c) => c.state === state && key(c.name) === key(name))?.slug)
       .find((slug) => slug !== undefined);
-  return parts.map((p) => ({
-    name: p.name,
-    knownFor: p.known_for,
-    cities: p.cities.map((name) => {
+  return parts.map((p) => {
+    const named = p.cities.map((name) => {
       const slug = slugOf(name);
-      return { name, ...(slug ? { slug } : {}) };
-    }),
-  }));
+      const mid = slug ? of.mid?.get(slug) : undefined;
+      return { name, ...(slug ? { slug } : {}), ...(mid ? { mid } : {}) };
+    });
+    // The part's picture is its first city's that has one.
+    const photo = named.map((c) => (c.slug ? of.photo?.get(c.slug) : undefined)).find((u) => u);
+    return { name: p.name, knownFor: p.known_for, cities: named, ...(photo ? { photo } : {}) };
+  });
 }
 
 /** The parts in the research of the run a cut was made from; none when it cannot be read. */
@@ -292,6 +299,54 @@ async function researchedParts(service: TypedClient, runId: string): Promise<Res
     .maybeSingle();
   if (error) throw new Error(`research read failed: ${error.message}`);
   return parseAreaResearch((data as { area?: unknown } | null)?.area).parts;
+}
+
+/**
+ * What a part's cities are shown with (phase1551): each one's middle sale —
+ * the figure on its own card — and its cover, or the poster of its film where
+ * it has no cover (the cities around Seattle). Never throws: a part without
+ * them is the part as it was.
+ */
+async function partCities(
+  service: ReturnType<typeof createUncachedServiceClient>,
+  cities: ReadonlyArray<{ id: string; slug: string; geo_unit_id: string | null }>,
+): Promise<{ mid: Map<string, number>; photo: Map<string, string> }> {
+  const mid = new Map<string, number>();
+  const photo = new Map<string, string>();
+  if (cities.length === 0) return { mid, photo };
+  try {
+    const units = cities.flatMap((c) => (c.geo_unit_id ? [c.geo_unit_id] : []));
+    const [prices, heroes, films] = await Promise.all([
+      cityPriceById(service),
+      service.from('city_geo_units').select('id, hero_storage_path').in('id', units),
+      service
+        .from('city_tour_assemblies')
+        .select('city_id, cf_stream_uid')
+        .in(
+          'city_id',
+          cities.map((c) => c.id),
+        )
+        .eq('status', 'ready')
+        .not('cf_stream_uid', 'is', null)
+        .order('created_at', { ascending: false }),
+    ]);
+    const hero = new Map((heroes.data ?? []).map((u) => [u.id, u.hero_storage_path]));
+    const poster = new Map<string, string>();
+    for (const f of films.data ?? []) {
+      if (f.cf_stream_uid && !poster.has(f.city_id)) poster.set(f.city_id, f.cf_stream_uid);
+    }
+    for (const c of cities) {
+      const price = prices.get(c.id);
+      if (price) mid.set(c.slug, price.mid);
+      const path = c.geo_unit_id ? hero.get(c.geo_unit_id) : null;
+      const uid = poster.get(c.id);
+      if (path) photo.set(c.slug, publicCoverImageUrl(path));
+      else if (uid) photo.set(c.slug, streamPosterUrl(uid));
+    }
+  } catch (err) {
+    console.warn('[area] part cities unavailable', err);
+  }
+  return { mid, photo };
 }
 
 /**
@@ -344,12 +399,12 @@ export async function fetchAreaDetail(
         names.length > 0
           ? await anon
               .from('cities')
-              .select('slug, name, state')
+              .select('id, slug, name, state, geo_unit_id')
               .eq('status', 'active')
               .in('state', area.states.length > 0 ? area.states : [area.state])
               .in('name', names)
           : { data: [] };
-      parts = areaParts(researched, area, cities ?? []);
+      parts = areaParts(researched, area, cities ?? [], await partCities(service, cities ?? []));
     }
   } catch (err) {
     // The page is worth showing without its film or its parts.
@@ -370,6 +425,7 @@ export async function fetchAreaDetail(
     return null;
   });
   const detail = card ? areaFigureDetail(card) : undefined;
+  const work = readAreaWork(area.page_data);
   const { data: cities, error: citiesError } = await anon
     .from('cities')
     .select(CITY_COLUMNS)
@@ -395,6 +451,7 @@ export async function fetchAreaDetail(
     parts,
     ...(citySlugs.length > 0 ? { citySlugs } : {}),
     ...(detail ? { detail } : {}),
+    ...(work ? { work } : {}),
     ...(photos.length > 0 ? { photos } : {}),
     ...(area.lat !== null && area.lng !== null ? { center: { lat: area.lat, lng: area.lng } } : {}),
     ...(links.length > 0 ? { links } : {}),

@@ -342,8 +342,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     lng: row.lng,
     profile,
   });
-  // The city page's own figure is on hold (`VIOLENT_CRIME_FIGURE_ON_HOLD`,
-  // owner 2026-12-28); the community page's section was ordered after it.
+  // The figure the city's own page shows (phase1551), said here as the city's.
   const cityCrime =
     profile && row.city && row.state ? cityViolentCrime(citySlug(row.city, row.state)) : undefined;
   return {

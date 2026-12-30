@@ -15,7 +15,7 @@
 import type { CommunityProfile } from "@percho/shared/community-profile";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 import { type ReactNode, useMemo } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import {
@@ -50,16 +50,19 @@ import { SectionGlyph } from "./SectionGlyph";
 /** A card's own side padding; a photo strip runs out over it to the card's edge. */
 const PAD = 14;
 
-function Card({
+export function Card({
 	icon,
 	title,
 	corner,
+	onCorner,
 	children,
 }: {
 	icon: SectionIcon;
 	title: string;
 	/** What the figures are of, at the head's right: "among Georgia public schools". */
 	corner?: string | undefined;
+	/** The corner is a link: a city's "All 42 schools ›" (phase1551). */
+	onCorner?: (() => void) | undefined;
 	children: ReactNode;
 }) {
 	return (
@@ -69,10 +72,22 @@ function Card({
 					<SectionGlyph name={icon} />
 				</View>
 				<Text style={styles.title}>{title}</Text>
-				{!!corner && (
+				{!!corner && !onCorner && (
 					<Text style={styles.corner} numberOfLines={1}>
 						{corner}
 					</Text>
+				)}
+				{!!corner && onCorner && (
+					<Pressable
+						style={styles.cornerLink}
+						onPress={onCorner}
+						accessibilityRole="button"
+						hitSlop={10}
+					>
+						<Text style={styles.cornerLinkText} numberOfLines={1}>
+							{corner} ›
+						</Text>
+					</Pressable>
 				)}
 			</View>
 			{children}
@@ -81,7 +96,7 @@ function Card({
 }
 
 /** Photographs in a row that scrolls sideways, out to the card's edges. */
-function Strip({ children }: { children: ReactNode }) {
+export function Strip({ children }: { children: ReactNode }) {
 	const rowTouch = useRowTouch();
 	return (
 		<ScrollView
@@ -101,7 +116,7 @@ function Strip({ children }: { children: ReactNode }) {
 const SPARK_W = 92;
 const SPARK_H = 34;
 
-function Spark({ values }: { values: readonly number[] }) {
+export function Spark({ values }: { values: readonly number[] }) {
 	const line = smoothPath(sparkPoints(values, SPARK_W, SPARK_H - 4));
 	return (
 		<Svg width={SPARK_W} height={SPARK_H}>
@@ -147,7 +162,7 @@ function PriceSection({ view, place }: { view: PriceView; place: string }) {
 
 // ─── homes ──────────────────────────────────────────────────────────────────
 
-function Chips({ chips }: { chips: readonly string[] }) {
+export function Chips({ chips }: { chips: readonly string[] }) {
 	if (chips.length === 0) return null;
 	return (
 		<View style={styles.chips}>
@@ -297,7 +312,7 @@ function RouteSection({ view }: { view: RouteView }) {
 
 // ─── crime ──────────────────────────────────────────────────────────────────
 
-function CrimeSection({ view }: { view: CrimeView }) {
+export function CrimeSection({ view }: { view: CrimeView }) {
 	return (
 		<Card icon="report" title="Crime" corner={view.scope}>
 			<Text style={styles.measure}>Violent crimes per 100,000 people</Text>
@@ -377,7 +392,8 @@ export function ExploreSections({
 
 const PHOTO = 86;
 
-const styles = StyleSheet.create({
+/** The cards' own sheet, for a city's and a metro area's sections too (phase1551). */
+export const sectionStyles = StyleSheet.create({
 	sections: { marginTop: 12, gap: 10 },
 	// The Facts block's own card, so the page is one run of them.
 	card: {
@@ -411,6 +427,13 @@ const styles = StyleSheet.create({
 		color: colors.ink3,
 		flex: 1,
 		textAlign: "right",
+	},
+	cornerLink: { flex: 1, alignItems: "flex-end" },
+	cornerLinkText: {
+		...textStyles.note,
+		fontSize: 13,
+		fontWeight: "600",
+		color: colors.accent,
 	},
 
 	amount: {
@@ -633,3 +656,5 @@ const styles = StyleSheet.create({
 	},
 	source: { ...textStyles.note, color: colors.ink3, marginTop: 7 },
 });
+
+const styles = sectionStyles;

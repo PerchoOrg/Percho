@@ -144,6 +144,24 @@ export const TRACKS = {
       },
     ],
   },
+  // The employers, the count of jobs and the job centres a page's Work section
+  // draws (phase1551). Owner 2026-12-30, of the employers being a sentence in a city's
+  // Facts today and one Codex step to keep it as figures: 「可以」. A part of its
+  // own: no fact is asked for or worded otherwise by it.
+  'work.figures': {
+    kind: 'prompt',
+    en: 'Work: employers, jobs and job centres, copied from the Facts',
+    zh: 'Work：从 Facts 里抄出雇主、工作数和就业集中的地方',
+    versions: [
+      {
+        v: 1,
+        key: 'acfc9e3',
+        since: '2026-12-30T17:57',
+        en: 'The first. From the facts a city’s or a metro area’s page already prints, the figures its Work section draws are copied out: how many jobs the place holds and the year, each employer named with its head count there, and — a metro area’s only — the places its jobs are concentrated in. Nothing is searched and no number is worked out; in code, a count whose digits no fact writes is dropped, and a centre no fact names.',
+        zh: '第一版。从城市或都会区页面已经显示的 Facts 里，把 Work 一段要画的数字抄出来：这个地方有多少工作、是哪一年的数，每家点了名的雇主在当地有多少人，以及（只对都会区）工作集中在哪几个地方。不上网查，也不推算任何数字；代码里再挡一道：Facts 里没写过的数字、没提到的地名都不留。',
+      },
+    ],
+  },
   'around.notes': {
     kind: 'prompt',
     en: 'Places around: the one sentence under each',

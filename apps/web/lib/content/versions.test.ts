@@ -37,6 +37,7 @@ const SENT = /\b(runCodex|askWords|askJson|askLong|geminiGenerate)\(/;
  * that begins to ask is named here with its track, or the test below says so.
  */
 const ASKS: Record<string, readonly TrackKey[]> = {
+  'lib/cities/work.ts': ['work.figures'],
   'lib/communities/fact-sections.ts': ['facts.section'],
   'lib/communities/facts-ask.ts': ['facts', 'city.facts', 'area.facts'],
   'lib/communities/find-links.ts': ['place.links'],
