@@ -1,0 +1,646 @@
+/**
+ * The photographs of basic cards: for every place with sales and no film on
+ * show, three to five, kept in `basic_card_photos` (phase1542). Which ones, and
+ * why, is `apps/web/lib/basic-cards/photos.ts`; this is the I/O.
+ *
+ * A community: up to five of its FMLS galleries as numbered sheets, stopping
+ * once there is enough; the few chosen looked at once more; landmarks near by,
+ * from the photographs the film pipeline holds, for the rest. About $0.002.
+ * A city: the landmarks held within four miles, else Google's. A metro area:
+ * Google's. About $0.09 where Google is asked.
+ *
+ * A place that has its photographs is passed over, so a run that stopped is
+ * started again by the same command. `--again` makes them anew.
+ *
+ *   pnpm --filter @percho/web card:photos --level community --limit 20 --dry
+ *   pnpm --filter @percho/web card:photos --level community
+ *   pnpm --filter @percho/web card:photos --level city hogansville-ga --again
+ *   pnpm --filter @percho/web card:photos --level area
+ *
+ * Runs as service role from scripts/admin/ (CLAUDE.md §3).
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { createClient } from '@supabase/supabase-js';
+import sharp from 'sharp';
+import { geminiGenerate } from '../../apps/web/lib/ai/gemini.js';
+import {
+  ASKED,
+  AT_LEAST,
+  AT_MOST,
+  type Checked,
+  type Found,
+  type Gallery,
+  LANDMARK_TYPES,
+  type Landmark,
+  MAX_SHEETS,
+  type Verdict,
+  checkPrompt,
+  enough,
+  forSheet,
+  landmarkPhotoOk,
+  likeliestFirst,
+  miles,
+  nearestLandmarks,
+  ownPhotos,
+  passes,
+  readCheck,
+  readSheet,
+  sheetPrompt,
+  shortlist,
+} from '../../apps/web/lib/basic-cards/photos.js';
+import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
+import type { ResoProperty } from '../../apps/web/lib/mls/reso-types.js';
+import { fetchPhotoBinary, searchText } from '../../apps/web/lib/poi/google-places.js';
+import {
+  isOfCommunity,
+  subdivisionKeys,
+  subdivisionsFilter,
+} from '../../apps/web/lib/poi/tour-steps/listing-galleries.js';
+import type { Database, Json } from '../../apps/web/lib/supabase/database.types.js';
+import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+import { extractJsonObject } from '../../apps/web/lib/utils/extract-json.js';
+
+const ARGS = process.argv.slice(2);
+const flag = (name: string) => ARGS.includes(`--${name}`);
+const value = (name: string) => {
+  const i = ARGS.indexOf(`--${name}`);
+  return i < 0 ? undefined : ARGS[i + 1];
+};
+const LEVEL = value('level');
+const LIMIT = Number(value('limit') ?? Number.POSITIVE_INFINITY);
+const DRY = flag('dry');
+const AGAIN = flag('again');
+const SLUGS = ARGS.filter(
+  (a, i) => !a.startsWith('--') && !['--level', '--limit'].includes(ARGS[i - 1] ?? ''),
+);
+
+const MODEL = 'gemini-3.1-flash-lite';
+const BUCKET = 'listing-photos';
+/** Communities worked on beside each other. The feed's own pace is `FEED_GAP_MS`. */
+const AT_ONCE = 12;
+/** 200 requests a minute: the feed allows 334, and other jobs read it too. */
+const FEED_GAP_MS = 300;
+const GALLERIES_READ = 100;
+/** A city's own landmarks stand this near its centre; a metro area's, and Google's answers, further. */
+const CITY_MILES = 4;
+const GOOGLE_MILES = { city: 8, area: 45 } as const;
+
+// A workspace worktree has no .env.local of its own: the reference worktree's is read.
+for (const file of [
+  join(process.cwd(), '../../.env.local'),
+  join(homedir(), 'Workspace', 'Percho', '.env.local'),
+]) {
+  if (!existsSync(file)) continue;
+  for (const m of readFileSync(file, 'utf8').matchAll(/^([A-Z0-9_]+)=(.*)$/gm)) {
+    const [, name, v] = m;
+    if (name && v !== undefined && !process.env[name]) {
+      process.env[name] = v.trim().replace(/^["']|["']$/g, '');
+    }
+  }
+}
+
+type Row = Database['public']['Tables']['basic_card_photos']['Insert'];
+type Draft = Omit<Row, 'community_id' | 'city_id' | 'metro_area_id' | 'position' | 'asked'>;
+type Owner = 'community_id' | 'city_id' | 'metro_area_id';
+interface Place {
+  id: string;
+  slug: string;
+  name: string;
+  city: string | null;
+  state: string;
+  lat: number;
+  lng: number;
+}
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!url || !serviceKey)
+  throw new Error('NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY required.');
+const sb = createClient<Database>(url, serviceKey, { auth: { persistSession: false } });
+const feed = new BridgeClient();
+
+let nextFeed = 0;
+async function feedTurn() {
+  const at = Math.max(Date.now(), nextFeed);
+  nextFeed = at + FEED_GAP_MS;
+  await new Promise((r) => setTimeout(r, at - Date.now()));
+}
+
+async function bytesOf(from: string): Promise<Buffer | null> {
+  for (let i = 0; i < 2; i++) {
+    try {
+      const res = await fetch(from, { signal: AbortSignal.timeout(20_000) });
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      if (res.status === 404 || res.status === 403) return null;
+    } catch {
+      // asked once more
+    }
+  }
+  return null;
+}
+
+/** Photographs side by side, each with its number: what one ask reads. A photograph that could not be had leaves its number empty. */
+async function contactSheet(
+  photos: readonly (Buffer | null)[],
+  size: { cols: number; w: number; h: number },
+): Promise<{ image: Buffer; shown: number }> {
+  const { cols, w, h } = size;
+  const cells = await Promise.all(
+    photos.map(async (b, i) => {
+      if (!b) return [];
+      const left = (i % cols) * w;
+      const top = Math.floor(i / cols) * h;
+      try {
+        const small = await sharp(b)
+          .resize(w - 4, h - 4, { fit: 'cover' })
+          .toBuffer();
+        const n = Buffer.from(
+          `<svg width="44" height="28"><rect width="44" height="28" fill="#fff"/><text x="22" y="21" font-size="21" font-weight="700" font-family="Helvetica" text-anchor="middle">${i + 1}</text></svg>`,
+        );
+        return [
+          { input: small, left, top },
+          { input: n, left, top },
+        ];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  const image = await sharp({
+    create: {
+      width: cols * w,
+      height: Math.ceil(photos.length / cols) * h,
+      channels: 3,
+      background: '#fff',
+    },
+  })
+    .composite(cells.flat())
+    .jpeg({ quality: 84 })
+    .toBuffer();
+  return { image, shown: cells.filter((c) => c.length > 0).length };
+}
+
+async function look(image: Buffer, prompt: string, label: string): Promise<unknown> {
+  const res = await geminiGenerate(
+    MODEL,
+    {
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: 'image/jpeg', data: image.toString('base64') } },
+            { text: prompt },
+          ],
+        },
+      ],
+      generationConfig: {
+        maxOutputTokens: 1200,
+        temperature: 0,
+        mediaResolution: 'MEDIA_RESOLUTION_HIGH',
+      },
+    },
+    { label, retries: 4 },
+  );
+  if (!res.ok) throw new Error(`${label}: ${res.status} ${res.body.slice(0, 160)}`);
+  try {
+    return JSON.parse(extractJsonObject(res.text ?? '') ?? '{}');
+  } catch {
+    // One unreadable answer is one sheet with nothing on it.
+    return {};
+  }
+}
+
+async function check(what: string, photos: readonly Buffer[]): Promise<(Verdict | null)[]> {
+  if (photos.length === 0) return [];
+  const { image } = await contactSheet(photos, {
+    cols: Math.min(photos.length, 3),
+    w: 512,
+    h: 342,
+  });
+  return readCheck(
+    await look(image, checkPrompt(what, photos.length), 'basic card check'),
+    photos.length,
+  );
+}
+
+type FeedRow = Pick<
+  ResoProperty,
+  | 'ListingKey'
+  | 'ListingId'
+  | 'ListOfficeName'
+  | 'StreetNumber'
+  | 'StreetName'
+  | 'SubdivisionName'
+  | 'Latitude'
+  | 'Longitude'
+  | 'Media'
+> & { ListingContractDate?: string | null; CommunityFeatures?: string[] | string | null };
+const SELECT = [
+  'ListingKey',
+  'ListingId',
+  'ListOfficeName',
+  'StreetNumber',
+  'StreetName',
+  'SubdivisionName',
+  'Latitude',
+  'Longitude',
+  'ListingContractDate',
+  'CommunityFeatures',
+  'Media',
+];
+
+/** The community's own photographs, each with its bytes. */
+async function own(p: Place, feedNames: readonly string[]) {
+  const keys = subdivisionKeys(p.name, feedNames);
+  await feedTurn();
+  const rows = await feed.findProperties<FeedRow>(
+    { raw: subdivisionsFilter(p.name, keys, p) },
+    SELECT,
+    GALLERIES_READ,
+    'ListingContractDate desc',
+  );
+  const galleries = rows
+    .filter((r) => isOfCommunity(r, keys, p))
+    .map(
+      (r): Gallery => ({
+        id: r.ListingId ?? r.ListingKey,
+        date: r.ListingContractDate ?? null,
+        office: r.ListOfficeName ?? null,
+        address: [r.StreetNumber, r.StreetName].filter(Boolean).join(' '),
+        features: String(r.CommunityFeatures ?? ''),
+        shots: (r.Media ?? [])
+          .filter((m) => m.MediaURL && (m.MediaCategory ?? 'Photo') === 'Photo')
+          .map((m) => ({ url: m.MediaURL, order: m.Order ?? 0, label: m.ImageOf ?? null })),
+      }),
+    );
+  const found: Found[] = [];
+  let sheets = 0;
+  for (const g of likeliestFirst(galleries).slice(0, MAX_SHEETS)) {
+    const shots = forSheet(g.shots);
+    const { image, shown } = await contactSheet(
+      await Promise.all(shots.map((s) => bytesOf(s.url))),
+      { cols: 6, w: 256, h: 171 },
+    );
+    if (shown === 0) continue;
+    sheets += 1;
+    const prompt = sheetPrompt(p.name, p.city, shots.length);
+    found.push(...readSheet(await look(image, prompt, 'basic card sheet'), shots, g));
+    if (enough(found)) break;
+  }
+  const picked = await Promise.all(
+    shortlist(p.name, found, galleries).map(async (f) => ({ f, b: await bytesOf(f.shot.url) })),
+  );
+  const had = picked.flatMap(({ f, b }) => (b ? [{ f, b }] : []));
+  const verdicts = await check(
+    `the community "${p.name}" in Georgia`,
+    had.map((x) => x.b),
+  );
+  const kept = ownPhotos(
+    had.map((x) => x.f),
+    verdicts,
+  );
+  return {
+    listings: galleries.length,
+    sheets,
+    photos: kept.map((k) => ({ k, b: had.find((x) => x.f.shot.url === k.shot.url)?.b as Buffer })),
+  };
+}
+
+async function store(path: string, bytes: Buffer): Promise<string> {
+  const { error } = await sb.storage
+    .from(BUCKET)
+    .upload(path, bytes, { contentType: 'image/jpeg', upsert: true });
+  if (error) throw new Error(`upload: ${error.message}`);
+  return path;
+}
+
+const fromLibrary = (l: Landmark & { miles: number }): Draft => ({
+  source: 'library',
+  kind: 'landmark',
+  name: l.name,
+  miles: Number(l.miles.toFixed(2)),
+  poi_photo_id: l.photoId,
+});
+
+async function keep(owner: Owner, id: string, drafts: readonly Draft[]) {
+  if (DRY) return;
+  if (AGAIN) {
+    const { error } = await sb.from('basic_card_photos').delete().eq(owner, id);
+    if (error) throw new Error(error.message);
+  }
+  const { error } = await sb
+    .from('basic_card_photos')
+    .insert(drafts.map((d, position): Row => ({ ...d, [owner]: id, position, asked: ASKED })));
+  if (error) throw new Error(error.message);
+}
+
+async function community(p: Place, feedNames: readonly string[], landmarks: readonly Landmark[]) {
+  const mine = await own(p, feedNames);
+  const drafts: Draft[] = await Promise.all(
+    mine.photos.map(async ({ k, b }: { k: Checked; b: Buffer }): Promise<Draft> => {
+      const path = `basic-cards/community/${p.id}/${k.listing}-${k.shot.order}.jpg`;
+      return {
+        source: 'fmls',
+        kind: k.kind,
+        storage_path: DRY ? path : await store(path, b),
+        credit: k.office,
+        detail: {
+          listing: k.listing,
+          order: k.shot.order,
+          image_of: k.shot.label,
+          sign: k.sign,
+          appeal: k.appeal,
+        },
+      };
+    }),
+  );
+  drafts.push(...nearestLandmarks(p, landmarks, AT_LEAST - drafts.length).map(fromLibrary));
+  if (drafts.length === 0) throw new Error('no photograph at all');
+  await keep('community_id', p.id, drafts);
+  return `${mine.photos.length} own of ${mine.listings} listings, ${mine.sheets} sheets · ${drafts
+    .map((d) => (d.source === 'fmls' ? d.kind : `${d.name} ${d.miles} mi`))
+    .join(', ')}`;
+}
+
+/** Google's landmarks of a city or a metro area: up to four places, two photographs of each read, one kept of each while there are enough. */
+async function google(p: Place, level: 'city' | 'area'): Promise<Draft[]> {
+  const where = `${p.name}, ${p.state}`;
+  const reach = GOOGLE_MILES[level];
+  const hits = await searchText(
+    level === 'area' ? `famous landmarks of ${where}` : `landmarks and parks in ${where}`,
+    { center: p, radiusMeters: reach * 1609 },
+  );
+  const places = hits
+    .filter((h) => {
+      const types = [h.primaryType, ...(h.types ?? [])].filter((t): t is string => !!t);
+      return (
+        !!h.photos?.length &&
+        !!h.location &&
+        miles(p, { lat: h.location.latitude, lng: h.location.longitude }) <= reach &&
+        types.some((t) => LANDMARK_TYPES.has(t)) &&
+        !types.some((t) =>
+          ['church', 'place_of_worship', 'school', 'store', 'restaurant', 'lodging'].includes(t),
+        )
+      );
+    })
+    .slice(0, 4);
+  const got = (
+    await Promise.all(
+      places.flatMap((h) =>
+        [...(h.photos ?? [])]
+          .filter((x) => Math.min(x.widthPx ?? 0, x.heightPx ?? 0) >= 1000)
+          .slice(0, 2)
+          .map(async (x) => {
+            const blob = await fetchPhotoBinary(x.name, { maxHeightPx: 1600, maxWidthPx: 1600 });
+            return { h, x, b: blob.bytes };
+          }),
+      ),
+    )
+  ).slice(0, 8);
+  const verdicts = await check(
+    where,
+    got.map((g) => g.b),
+  );
+  const good = got
+    .flatMap((g, i) => {
+      const v = verdicts[i] ?? null;
+      return passes(v) ? [{ ...g, v }] : [];
+    })
+    .sort((a, b) => b.v.appeal - a.v.appeal);
+  // One of each place first, a second only to make up the number.
+  const first = good.filter((g, i) => good.findIndex((x) => x.h.id === g.h.id) === i);
+  const chosen = [...first, ...good.filter((g) => !first.includes(g))].slice(
+    0,
+    Math.max(AT_LEAST, Math.min(first.length, AT_MOST)),
+  );
+  return Promise.all(
+    chosen.map(async (g, i): Promise<Draft> => {
+      const path = `basic-cards/${level}/${p.id}/${g.h.id}-${i}.jpg`;
+      const at = { lat: g.h.location?.latitude ?? p.lat, lng: g.h.location?.longitude ?? p.lng };
+      return {
+        source: 'google',
+        kind: 'landmark',
+        name: g.h.displayName.text,
+        miles: Number(miles(p, at).toFixed(2)),
+        storage_path: DRY ? path : await store(path, g.b),
+        credit: g.x.authorAttributions?.[0]?.displayName ?? null,
+        detail: {
+          place: g.h.id,
+          photo: g.x.name,
+          author: (g.x.authorAttributions?.[0] ?? null) as Json,
+          appeal: g.v.appeal,
+        },
+      };
+    }),
+  );
+}
+
+async function city(p: Place, landmarks: readonly Landmark[]) {
+  let drafts = nearestLandmarks(p, landmarks, 4, CITY_MILES).map(fromLibrary);
+  if (drafts.length < AT_LEAST) {
+    const asked = await google(p, 'city');
+    // What stands in the city itself before what the library has round it.
+    drafts = [...asked, ...drafts].slice(0, AT_MOST);
+    const names = new Set(drafts.map((d) => d.name));
+    for (const l of nearestLandmarks(p, landmarks, 6)) {
+      if (drafts.length >= AT_LEAST) break;
+      if (!names.has(l.name)) drafts.push(fromLibrary(l));
+    }
+  }
+  if (drafts.length === 0) throw new Error('no photograph at all');
+  await keep('city_id', p.id, drafts);
+  return drafts.map((d) => `${d.name} ${d.miles} mi (${d.source})`).join(', ');
+}
+
+async function area(p: Place) {
+  const drafts = await google(p, 'area');
+  if (drafts.length === 0) throw new Error('no photograph at all');
+  await keep('metro_area_id', p.id, drafts);
+  return drafts.map((d) => `${d.name} ${d.miles} mi`).join(', ');
+}
+
+/** The landmarks the film pipeline holds a good photograph of, the best of each. */
+async function readLandmarks(): Promise<Landmark[]> {
+  const pois = (
+    await readAllPages((from, to) =>
+      sb
+        .from('pois')
+        .select('id, display_name, primary_type, location, user_ratings_total, google_place_id')
+        .in('primary_type', [...LANDMARK_TYPES])
+        .order('id')
+        .range(from, to),
+    )
+  ).filter((p) => !p.google_place_id?.startsWith('percho:community'));
+  const best = new Map<string, { id: string; approved: boolean; score: number }>();
+  for (let i = 0; i < pois.length; i += 80) {
+    const ids = pois.slice(i, i + 80).map((p) => p.id);
+    const photos = await readAllPages((from, to) =>
+      sb
+        .from('poi_photos')
+        .select('id, poi_id, status, source, ai_score, ai_tags, width_px, height_px')
+        .in('poi_id', ids)
+        .in('status', ['approved', 'pending'])
+        .order('id')
+        .range(from, to),
+    );
+    for (const x of photos) {
+      if (!landmarkPhotoOk(x)) continue;
+      const it = { id: x.id, approved: x.status === 'approved', score: x.ai_score ?? 0 };
+      const was = best.get(x.poi_id);
+      if (
+        !was ||
+        Number(it.approved) - Number(was.approved) > 0 ||
+        (it.approved === was.approved && it.score > was.score)
+      )
+        best.set(x.poi_id, it);
+    }
+  }
+  return pois.flatMap((p) => {
+    const photo = best.get(p.id);
+    // A Postgres point: "(lng,lat)".
+    const at = /^\(([-\d.]+),([-\d.]+)\)$/.exec(String(p.location ?? ''));
+    if (!photo || !at) return [];
+    return [
+      {
+        name: p.display_name,
+        type: p.primary_type ?? '',
+        lat: Number(at[2]),
+        lng: Number(at[1]),
+        ratings: p.user_ratings_total ?? 0,
+        photoId: photo.id,
+      },
+    ];
+  });
+}
+
+/** The places of a level with no film on show, those that sell most first. */
+async function wanted(level: 'community' | 'city' | 'area') {
+  const boards = await readAllPages((from, to) =>
+    sb
+      .from('film_boards')
+      .select('community_id, city_id, metro_area_id')
+      .eq('state', 'show')
+      .order('id')
+      .range(from, to),
+  );
+  const have = new Set<string>();
+  if (!AGAIN && !DRY) {
+    for (const r of await readAllPages((from, to) =>
+      sb
+        .from('basic_card_photos')
+        .select('community_id, city_id, metro_area_id')
+        .eq('position', 0)
+        .order('id')
+        .range(from, to),
+    ))
+      have.add(r.community_id ?? r.city_id ?? r.metro_area_id ?? '');
+  }
+  const names = new Map<string, string[]>();
+  let rows: {
+    id: string;
+    slug: string;
+    name: string;
+    city: string | null;
+    state: string;
+    lat: number | null;
+    lng: number | null;
+  }[];
+  if (level === 'community') {
+    const sales = new Map<string, number>();
+    for (const f of await readAllPages((from, to) =>
+      sb
+        .from('community_home_facts')
+        .select('community_id, sales, fmls_names')
+        .order('community_id')
+        .range(from, to),
+    )) {
+      if (f.sales < 1) continue;
+      sales.set(f.community_id, f.sales);
+      names.set(f.community_id, f.fmls_names);
+    }
+    rows = (
+      await readAllPages((from, to) =>
+        sb
+          .from('communities')
+          .select('id, slug, name, city, state, lat, lng')
+          .order('id')
+          .range(from, to),
+      )
+    )
+      .filter((c) => sales.has(c.id))
+      .sort((a, b) => (sales.get(b.id) ?? 0) - (sales.get(a.id) ?? 0));
+  } else if (level === 'city') {
+    rows = (
+      await readAllPages((from, to) =>
+        sb.from('cities').select('id, slug, name, state, lat, lng').order('id').range(from, to),
+      )
+    )
+      .filter((c) => !c.slug.endsWith('-preview'))
+      .map((c) => ({ ...c, city: null }));
+  } else {
+    rows = (
+      await readAllPages((from, to) =>
+        sb
+          .from('metro_areas')
+          .select('id, slug, name, core_city, state, lat, lng')
+          .order('id')
+          .range(from, to),
+      )
+    ).map((a) => ({ ...a, name: a.core_city ?? a.name, city: null }));
+  }
+  const shown = new Set(boards.map((b) => b.community_id ?? b.city_id ?? b.metro_area_id));
+  const places = rows
+    .filter((r) => (SLUGS.length > 0 ? SLUGS.includes(r.slug) : !shown.has(r.id)))
+    .filter((r) => !have.has(r.id))
+    .flatMap((r): Place[] =>
+      r.lat === null || r.lng === null ? [] : [{ ...r, lat: r.lat, lng: r.lng }],
+    )
+    .slice(0, LIMIT);
+  return { places, names };
+}
+
+async function main() {
+  if (LEVEL !== 'community' && LEVEL !== 'city' && LEVEL !== 'area') {
+    console.error(
+      'Usage: card:photos --level community|city|area [slug …] [--limit n] [--again] [--dry]',
+    );
+    process.exit(1);
+  }
+  const [{ places, names }, landmarks] = await Promise.all([
+    wanted(LEVEL),
+    LEVEL === 'area' ? [] : readLandmarks(),
+  ]);
+  console.log(`${places.length} to make, ${landmarks.length} landmarks held`);
+  const queue = [...places];
+  const failed: string[] = [];
+  let done = 0;
+  const started = Date.now();
+  await Promise.all(
+    Array.from({ length: LEVEL === 'community' ? AT_ONCE : 4 }, async () => {
+      for (let p = queue.shift(); p; p = queue.shift()) {
+        try {
+          const said =
+            LEVEL === 'community'
+              ? await community(p, names.get(p.id) ?? [], landmarks)
+              : LEVEL === 'city'
+                ? await city(p, landmarks)
+                : await area(p);
+          done += 1;
+          console.log(`${p.slug}: ${said}`);
+        } catch (err) {
+          failed.push(p.slug);
+          console.warn(`${p.slug}: FAILED ${err instanceof Error ? err.message : err}`);
+        }
+      }
+    }),
+  );
+  console.log(`${done} made, ${Math.round((Date.now() - started) / 1000)} s`);
+  if (failed.length > 0) throw new Error(`${failed.length} not made: ${failed.join(' ')}`);
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

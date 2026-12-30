@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 16:40 UTC — phase1542: `card:photos` finds and keeps the photographs of basic cards; the batch for every place with sales begins
+
+**Objective**: the owner, told what phase1541 found and that all of it is about $34: 「开始」. Photographs for 8,229 communities, 107 cities and 105 metro areas, stored and shown nowhere yet.
+
+**Actions**:
+- `apps/web/lib/basic-cards/photos.ts` (pure, tested): which galleries are opened first, the two asks, what is believed, the order on the card, the landmarks near by.
+- `scripts/admin/basic-card-photos.ts` (`pnpm --filter @percho/web card:photos --level community|city|area`): the I/O. A place with its photographs is passed over, so a stopped run is started again by the same command.
+- Migration `20261230140000_basic_card_photos.sql`: the table `basic_card_photos`, service role only. The community's own photographs are copied to `listing-photos/basic-cards/…`; a library landmark is a pointer to its `poi_photos` row.
+- `BridgeClient.findProperties` takes an order.
+
+**Decisions**: stricter than the trial: a photograph with a map pin is not used, nor one from Wikimedia (39 of the 1,498 landmarks were; 1,322 are left). Google's answers are held to eight miles of a city and 45 of a metro area's core. The asks have a number of their own (`ASKED`, on every row) and no track: they choose what stands in on a card with no film, no part of a film or a page.
+
+**Issues**: the migration of phase1530 (`community_facts.section`) is on main, not in the database, and waits for the owner's word. A plain `db:push` would take it along, so this table alone is pushed, from a folder without that file; its time is set before that one's, so a plain push still works for it afterwards.
+
+**Results**: dry on 20 other communities: 26 s, $0.035, 14 with their own and six on landmarks alone; Hogansville, Waco, Nashville and New York answered from near by.
+
+**Next steps**: rows for the 16 place names with sales and no city row; the list of subdivisions with no community row, for the owner; the totals here when the batch ends; then a plan for the app's card.
+
 ## 2026-12-30 16:04 UTC — phase1541: a photograph for every basic card, tried again on the same 20 communities by the owner's order (`/demos/basic-card-photos-v2`); nothing written to the database
 
 **Objective**: the owner on phase1539: show him what "no suitable photograph" meant; the photograph is only the way in, so keep it cheap, start with the likeliest; the unusual kinds first (gate, a wide view over many homes, clubhouse), the common ones after, a landmark outside the community where there is nothing; and coverage matters most: every place with sales has the card, at all three levels.
