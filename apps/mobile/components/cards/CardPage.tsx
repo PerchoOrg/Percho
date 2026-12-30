@@ -236,12 +236,7 @@ export function CardPage({
 									/>
 								)}
 								{loaded?.kind === "city" && (
-									<CityBody
-										key={topic?.n ?? 0}
-										data={loaded.data}
-										width={width}
-										open={topic?.key}
-									/>
+									<CityBody key={topic?.n ?? 0} data={loaded.data} />
 								)}
 								{!loaded && !failed && wanted && (
 									<ActivityIndicator

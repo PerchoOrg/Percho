@@ -35,6 +35,14 @@
  * badges, bars and donut they had grown are in their sheets, which drew them
  * already. "At a glance" is gone from the page: its cards are in the
  * Potential and Cost sheets (`glancePart`).
+ *
+ * phase1551 (owner 2026-12-30: 「不错 类似这个现在设计city和metro area的
+ * explore」): the tiles and their sheets are sections, a card each, as a
+ * community's page has them — Price, Communities, Life, Schools, Convenience,
+ * Work, Getting around, Crime, People, then What's next and one rating of
+ * natural hazards (`components/city/CitySections.tsx`). The badges of
+ * rankings and the timeline of history are not drawn; one ranking is a line
+ * of Life.
  */
 import type { CityDetailDTO } from "@percho/shared/city";
 import { router, useLocalSearchParams } from "expo-router";
@@ -68,10 +76,7 @@ import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 export default function CityScreen() {
-	const { slug, open } = useLocalSearchParams<{
-		slug: string;
-		open?: string;
-	}>();
+	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there (phase778).
@@ -255,7 +260,7 @@ export default function CityScreen() {
 							: {})}
 					/>
 
-					<CityBody data={data} width={width} open={open} />
+					<CityBody data={data} />
 				</View>
 			</ScrollView>
 			{status.backing}

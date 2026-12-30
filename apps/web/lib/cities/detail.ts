@@ -44,7 +44,6 @@ import { bySection } from './chapters';
 import { fetchCityFacts } from './facts';
 import { cityForecast } from './forecasts';
 import {
-  VIOLENT_CRIME_FIGURE_ON_HOLD,
   articleLinks,
   cityCrime,
   cityEveryday,
@@ -54,7 +53,9 @@ import {
   cityViolentCrime,
   schoolSite,
 } from './links';
+import { fetchCityCommunities, fetchCityPeers } from './peers';
 import { cityPeople, withPeopleStat } from './population';
+import { readCityWork } from './work';
 
 export interface CityFilm {
   slug: string;
@@ -153,7 +154,7 @@ function bodyUid(row: AssemblyRow): string | null {
  * has no policies. Empty, never thrown, when it cannot be read — the card and
  * the page then print the census figure as before.
  */
-async function cityPriceById(
+export async function cityPriceById(
   supabase: TypedClient,
   /** One city's alone; every city's without. */
   cityId?: string,
@@ -399,10 +400,24 @@ export async function fetchCityDetail(
   const forecast = cityForecast(city.county);
   const hazards = cityHazards(city.slug, city.page_data);
   const crime = cityCrime(city.slug);
-  const violentCrime = VIOLENT_CRIME_FIGURE_ON_HOLD ? undefined : cityViolentCrime(city.slug);
+  const violentCrime = cityViolentCrime(city.slug);
+  const work = readCityWork(city.page_data);
   const allSchools = citySchools(city.slug, city.page_data);
   const everyday = cityEveryday(city.slug, city.page_data);
-  const price = (await cityPriceById(createUncachedServiceClient(), city.id)).get(city.id);
+  // Every city's, for where this one stands among its area's (phase1551).
+  const service = createUncachedServiceClient();
+  const prices = await cityPriceById(service);
+  const price = prices.get(city.id);
+  const [peers, communities] = await Promise.all([
+    fetchCityPeers(service, city, prices).catch((err) => {
+      console.warn('[city] peers unavailable', err);
+      return undefined;
+    }),
+    fetchCityCommunities(service, city).catch((err) => {
+      console.warn('[city] communities unavailable', err);
+      return undefined;
+    }),
+  ]);
   const facts = await fetchCityFacts(createUncachedServiceClient(), city.id).catch((err) => {
     console.warn('[city] facts unavailable', err);
     return undefined;
@@ -443,6 +458,9 @@ export async function fetchCityDetail(
     ...(forecast ? { forecast } : {}),
     ...(holding ? { holding } : {}),
     ...(allSchools ? { allSchools } : {}),
+    ...(peers ? { peers } : {}),
+    ...(communities ? { communities } : {}),
+    ...(work ? { work } : {}),
     links: [
       ...cityLinks(
         {

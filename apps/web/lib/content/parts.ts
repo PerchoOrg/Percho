@@ -156,6 +156,23 @@ export const PARTS: readonly Part[] = [
     },
   },
   {
+    key: 'work',
+    en: 'Work: who lives by what, the jobs here, the largest employers',
+    zh: 'Work：居民做哪几行、这里有多少工作、最大的雇主',
+    makers: ['code', 'codex'],
+    layer: 'page',
+    // `pnpm city:work` / `pnpm area:work` (phase1551): the Census Bureau's and
+    // the Bureau of Labor Statistics' figures read by code, and one Codex run
+    // that copies the employers and the job centres out of the place's Facts.
+    // No step of `pnpm tour` makes it, so the commands stamp it themselves.
+    selfStamped: true,
+    at: {
+      community: null,
+      city: { steps: [], start: 'hand', tracks: ['work.figures'] },
+      area: { steps: [], start: 'hand', tracks: ['work.figures'] },
+    },
+  },
+  {
     key: 'profile',
     en: 'A city’s own figures: rankings, history, plans, schools',
     zh: '城市底数：排名、历史、规划、学校',

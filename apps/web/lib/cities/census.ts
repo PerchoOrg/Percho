@@ -43,7 +43,7 @@ export interface CityCensus {
 }
 
 /** TIGERweb answers in a second or not at all: three tries. */
-async function getJson(url: string): Promise<unknown> {
+export async function getJson(url: string): Promise<unknown> {
   let last: unknown;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -109,7 +109,19 @@ export const censusName = (name: string, stateAbbr: string): string =>
   CENSUS_NAMES[`${name}, ${stateAbbr}`] ?? name;
 
 /** Null when the place cannot be found; throws when a service fails. */
-export async function fetchCityCensus(name: string, stateAbbr: string): Promise<CityCensus | null> {
+/**
+ * A city as the Census Bureau files it: its place code and its state's. A
+ * city incorporated after 2020 is found as the designated place it was.
+ */
+export async function findCensusPlace(
+  name: string,
+  stateAbbr: string,
+): Promise<{
+  geoid: string;
+  stateFips: string;
+  stateName: string;
+  pop2020: number | null;
+} | null> {
   const [state] = await tiger('tigerWMS_Current', 80, `STUSAB='${stateAbbr}'`, 'GEOID,NAME');
   if (!state) return null;
   const stateFips = String(state.attributes.GEOID);
@@ -121,7 +133,18 @@ export async function fetchCityCensus(name: string, stateAbbr: string): Promise<
   const [incorporated] = await tiger('tigerWMS_Census2020', 26, where, 'GEOID,POP100');
   const now = incorporated ?? (await tiger('tigerWMS_Census2020', 28, where, 'GEOID,POP100'))[0];
   if (!now) return null;
-  const geoid = String(now.attributes.GEOID);
+  return {
+    geoid: String(now.attributes.GEOID),
+    stateFips,
+    stateName: String(state.attributes.NAME),
+    pop2020: Number(now.attributes.POP100) || null,
+  };
+}
+
+export async function fetchCityCensus(name: string, stateAbbr: string): Promise<CityCensus | null> {
+  const found = await findCensusPlace(name, stateAbbr);
+  if (!found) return null;
+  const { geoid, stateFips } = found;
   const then =
     (await tiger('tigerWMS_Census2010', 34, `GEOID='${geoid}'`, 'POP100'))[0] ??
     (await tiger('tigerWMS_Census2010', 36, `GEOID='${geoid}'`, 'POP100'))[0];
@@ -140,9 +163,9 @@ export async function fetchCityCensus(name: string, stateAbbr: string): Promise<
     acs: `ACS ${years.replace('-', '–')}`,
     acsYear: years.split('-')[1] ?? '',
     pop2010: then ? Number(then.attributes.POP100) || null : null,
-    pop2020: Number(now.attributes.POP100) || null,
+    pop2020: found.pop2020,
     city,
     state: whole,
-    stateName: String(state.attributes.NAME),
+    stateName: found.stateName,
   };
 }
