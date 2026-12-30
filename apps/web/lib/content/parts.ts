@@ -139,6 +139,23 @@ export const PARTS: readonly Part[] = [
     },
   },
   {
+    key: 'facts.sections',
+    en: 'Facts: the section of the page each goes under',
+    zh: 'Facts：每条放在页面的哪一段下面',
+    makers: ['codex'],
+    layer: 'page',
+    // Asked as the facts are (`facts-ask.ts`, phase1530) and stamped there, so
+    // the step's ending stamps nothing; `facts:sections` is for the places
+    // whose facts were asked before it. A community's only: an area's facts
+    // have their groups from the ask, a city's page has no sections.
+    selfStamped: true,
+    at: {
+      community: { steps: ['facts'], start: 'queue', tracks: ['facts.section'] },
+      city: null,
+      area: null,
+    },
+  },
+  {
     key: 'profile',
     en: 'A city’s own figures: rankings, history, plans, schools',
     zh: '城市底数：排名、历史、规划、学校',

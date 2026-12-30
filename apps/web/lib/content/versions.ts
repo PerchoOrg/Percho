@@ -127,6 +127,23 @@ export const TRACKS = {
       },
     ],
   },
+  // Which section of the Explore page each fact goes under (phase1530). Owner
+  // 2026-12-30: 「分段 跑codex拿到每一条的类别」. A part of its own, not a wording
+  // of `facts`: no fact is asked for, checked or worded otherwise by it.
+  'facts.section': {
+    kind: 'prompt',
+    en: 'Facts: the section of the page each goes under',
+    zh: 'Facts：每条放在页面的哪一段下面',
+    versions: [
+      {
+        v: 1,
+        key: 'b37c960',
+        since: '2026-12-30T14:45',
+        en: 'The first. Each fact a community’s page prints is given one of the page’s seven sections — Price, Homes, Community, Schools, Convenience, Getting around, Crime — or none, where no section is about it. What living here costs is Price even when it names the pool; using the pool is Community even when it mentions a fee; what a place outside charges at the door goes with that place. One run a community, nothing searched and no fact reworded.',
+        zh: '第一版。小区页面上显示的每条 Fact，归到页面七段中的一段（Price、Homes、Community、Schools、Convenience、Getting around、Crime）；哪段都不讲它的就不归。讲住在这里要花多少钱的归 Price，哪怕提到泳池；讲怎么用泳池的归 Community，哪怕提到收费；小区外面的地方自己收的钱，跟着那个地方走。每个小区问一次，不上网查，也不改写任何一条。',
+      },
+    ],
+  },
   'around.notes': {
     kind: 'prompt',
     en: 'Places around: the one sentence under each',

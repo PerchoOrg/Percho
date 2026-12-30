@@ -1549,6 +1549,7 @@ export type Database = {
           plain_line: string | null
           plain_side: string | null
           plain_why: string | null
+          section: string | null
           side: string
           source: string
           why: string
@@ -1565,6 +1566,7 @@ export type Database = {
           plain_line?: string | null
           plain_side?: string | null
           plain_why?: string | null
+          section?: string | null
           side: string
           source: string
           why: string
@@ -1581,6 +1583,7 @@ export type Database = {
           plain_line?: string | null
           plain_side?: string | null
           plain_why?: string | null
+          section?: string | null
           side?: string
           source?: string
           why?: string

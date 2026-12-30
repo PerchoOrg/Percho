@@ -12,6 +12,7 @@
  * aliases. Service role: the tables have no policies.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { SectionOrNone } from './fact-sections';
 import { type FoundFact, type WordedFact, answerId, foundFacts, pageFacts } from './plain-facts';
 import type { FactsLevel } from './wider-facts';
 
@@ -38,6 +39,8 @@ export interface AnyFactRow extends PlaceFact {
   community_id?: string;
   city_id?: string;
   metro_area_id?: string;
+  /** A community's only: the section of its page the fact goes under; null until it is asked (`fact-sections.ts`). */
+  section?: SectionOrNone | null;
   /** A city's and an area's only: when a reviewer marked it on /review, and who. */
   dropped_at?: string | null;
   dropped_by?: string | null;
