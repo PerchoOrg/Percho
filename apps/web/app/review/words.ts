@@ -82,7 +82,11 @@ const EN = {
 
   shownKinds: { video: 'Video', basic: 'Basic' },
   basicHint:
-    'Places with no film, and their photos. The first is the cover of the card and of its Explore page; the rest stand by and are not shown. Tap a photo to take it off, tap again to put it back.',
+    'Places with no film, and their photos. The one marked Cover is what people see, on the card and on its Explore page; the rest are kept here and not shown. Tap another photo to make it the cover. Take off is for a photo that should never be used.',
+  basicCover: 'Cover',
+  basicMakeCover: 'Make cover',
+  basicTakeOff: 'Take off',
+  basicPutBack: 'Put back',
   basicOut: 'Off the card',
   /** What a community's own photo is of. */
   basicKind: (k: string) => k.charAt(0).toUpperCase() + k.slice(1),
@@ -464,7 +468,11 @@ const ZH: ReviewWords = {
 
   shownKinds: { video: '视频', basic: '基本' },
   basicHint:
-    '还没有视频的地方，和它们的照片。第一张是卡片和 Explore 页的封面，其余的备用，不会显示。点一下照片就拿下来，再点一下放回去。',
+    '还没有视频的地方，和它们的照片。标着「封面」的那张是大家看到的，卡片和 Explore 页都用它；其余的都留在这里，不会显示。点另一张照片，就换它当封面。「拿下」是给不该用的照片。',
+  basicCover: '封面',
+  basicMakeCover: '设为封面',
+  basicTakeOff: '拿下',
+  basicPutBack: '放回',
   basicOut: '已拿下',
   basicKind: (k) => BASIC_KINDS_ZH[k] ?? k,
 

@@ -1,12 +1,14 @@
 /**
  * The basic cards as /review lists them (phase1546; owner 2026-12-30: 「上线的分成
  * 基本和视频两种 好管理」): the places with no film on show, each with the
- * photographs, its card's cover first as the app has it, and a photograph
- * taken off or put back. Found by `scripts/admin/basic-card-photos.ts`.
+ * photographs, its card's cover first as the app has it; a photograph is made
+ * the cover (phase1567), taken off, or put back. Found by
+ * `scripts/admin/basic-card-photos.ts`.
  */
 import { coverFirst } from '@/lib/basic-cards/photos';
 import { photoSizedUrl } from '@/lib/photos/sizes';
 import type { Database } from '@/lib/supabase/database.types';
+import type { BasicPhotoBody } from '@/lib/zod/film-board';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { LEVELS, type Level, type QueueParams } from './queue-view';
 
@@ -88,7 +90,7 @@ export async function readBasic(
   const rows = got.data ?? [];
   const total = got.count ?? 0;
 
-  const photos = new Map<string, (BasicPhoto & { appeal: unknown })[]>();
+  const photos = new Map<string, (BasicPhoto & { appeal: unknown; cover_at: string | null })[]>();
   await Promise.all(
     LEVELS.map(async (level) => {
       const ids = rows.flatMap((r) => (r.level === level && r.place_id ? [r.place_id] : []));
@@ -96,7 +98,7 @@ export async function readBasic(
       const { data, error } = await sb
         .from('basic_card_photos')
         .select(
-          'id, community_id, city_id, metro_area_id, kind, name, miles, storage_path, out_at, appeal:detail->appeal, poi_photos(storage_path, enhanced_path, enhanced_at)',
+          'id, community_id, city_id, metro_area_id, kind, name, miles, storage_path, out_at, cover_at, appeal:detail->appeal, poi_photos(storage_path, enhanced_path, enhanced_at)',
         )
         .in(OWNER[level], ids)
         .order('position');
@@ -115,6 +117,7 @@ export async function readBasic(
           miles: r.miles,
           out: r.out_at !== null,
           appeal: r.appeal,
+          cover_at: r.cover_at,
         });
         photos.set(place, list);
       }
@@ -123,7 +126,7 @@ export async function readBasic(
   const inOrder = (id: string): BasicPhoto[] => {
     const all = photos.get(id) ?? [];
     return [...coverFirst(all.filter((x) => !x.out)), ...all.filter((x) => x.out)].map(
-      ({ appeal: _appeal, ...photo }) => photo,
+      ({ appeal: _appeal, cover_at: _at, ...photo }) => photo,
     );
   };
   return {
@@ -147,18 +150,40 @@ export async function readBasic(
   };
 }
 
-/** A photograph taken off its card, or put back. False when there is no such photograph. */
-export async function setBasicPhotoOut(
+/** What a reviewer's tap writes on a photograph. One made the cover is on the card; one taken off is no cover. PURE. */
+export function basicPhotoChange(change: BasicPhotoBody, by: string, now: string) {
+  if ('cover' in change) return { cover_at: now, cover_by: by, out_at: null, out_by: null };
+  return change.out
+    ? { out_at: now, out_by: by, cover_at: null, cover_by: null }
+    : { out_at: null, out_by: null };
+}
+
+/**
+ * A photograph made its card's cover, taken off the card, or put back; and
+ * which one is the cover after it (none when all are off). Null when there is
+ * no such photograph.
+ */
+export async function changeBasicPhoto(
   sb: Db,
   id: string,
-  out: boolean,
+  change: BasicPhotoBody,
   by: string,
-): Promise<boolean> {
+): Promise<{ cover: string | null } | null> {
   const { data, error } = await sb
     .from('basic_card_photos')
-    .update({ out_at: out ? new Date().toISOString() : null, out_by: out ? by : null })
+    .update(basicPhotoChange(change, by, new Date().toISOString()))
     .eq('id', id)
-    .select('id');
+    .select('community_id, city_id, metro_area_id');
   if (error) throw new Error(`basic card photo: ${error.message}`);
-  return (data ?? []).length > 0;
+  const row = data?.[0];
+  const owner = row && LEVELS.map((l) => OWNER[l]).find((column) => row[column]);
+  if (!row || !owner) return null;
+  const { data: on, error: read } = await sb
+    .from('basic_card_photos')
+    .select('id, kind, cover_at, appeal:detail->appeal')
+    .eq(owner, row[owner] ?? '')
+    .is('out_at', null)
+    .order('position');
+  if (read) throw new Error(`basic card photos: ${read.message}`);
+  return { cover: coverFirst(on ?? [])[0]?.id ?? null };
 }

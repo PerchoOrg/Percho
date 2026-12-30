@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- Admin, Review: under Basic, the photo people see on a place's card now has a green frame and the word Cover, and you can choose another: tap it. All the photos stay on the page. "Take off", under a photo, is for one that should never be used
 - App: the Search map now also shows the places that have no video tour yet, as small green points under the tours' round photos. Zoomed in they are neighborhoods, further out cities with their name, and further out still metro areas. Tap one and its card comes up at the bottom; the tours keep their marks, their counts and their place in the row of cards. Coming with the next app update
 - App: the card of about fifty cities without a tour opened from Search on an old general picture instead of the photo chosen for it. It now opens on its own. Coming with the next app update
 - Facts about a place are now under three headings instead of two: Perks, Good to know and Heads up. "Trade-off" used to hold everything that was not good news, a road closed until 2027 beside a second HOA bill, and read as a warning. Heads up now holds only what lasts and weighs on the choice, and many places have none. The same on the pages of neighborhoods, cities and metro areas, on Compare, and on the Community Picks page a client opens. In the app it comes with the next update

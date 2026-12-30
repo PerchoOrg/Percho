@@ -174,7 +174,9 @@ describe('landmarks', () => {
 
 describe('the cover of a card', () => {
   const of = (...photos: [string, number | null][]) =>
-    coverFirst(photos.map(([kind, appeal]) => ({ kind, appeal }))).map((p) => p.kind);
+    coverFirst(photos.map(([kind, appeal]) => ({ kind, appeal, cover_at: null }))).map(
+      (p) => p.kind,
+    );
 
   it('is the most appealing of the unusual kinds, before a pool that scored higher', () => {
     expect(of(['entrance', 8], ['water', 9], ['pool', 10])).toEqual(['water', 'entrance', 'pool']);
@@ -189,10 +191,19 @@ describe('the cover of a card', () => {
     expect(of(['landmark', 10], ['street', 5])[0]).toBe('street');
     expect(
       coverFirst([
-        { kind: 'landmark', appeal: null, n: 1 },
-        { kind: 'landmark', appeal: 9, n: 2 },
+        { kind: 'landmark', appeal: null, cover_at: null, n: 1 },
+        { kind: 'landmark', appeal: 9, cover_at: null, n: 2 },
       ])[0]?.n,
     ).toBe(1);
     expect(coverFirst([])).toEqual([]);
+  });
+
+  it('is the one a reviewer chose, the last where there are two, whatever it scored', () => {
+    const photos = [
+      { kind: 'water', appeal: 9, cover_at: null },
+      { kind: 'pool', appeal: 4, cover_at: '2026-12-30T23:40:00+00:00' },
+      { kind: 'landmark', appeal: null, cover_at: '2026-12-30T23:41:00.5+00:00' },
+    ];
+    expect(coverFirst(photos).map((p) => p.kind)).toEqual(['landmark', 'water', 'pool']);
   });
 });

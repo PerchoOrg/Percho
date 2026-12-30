@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:38 UTC — phase1567: a reviewer chooses the cover of a basic card
+
+**Objective**: owner, of On show → Basic on `/review`: 「我现在没有办法看到哪一张是封面上的照片 … 可以保留所有照片同时让我可以选择哪一张当做封面 … 同时你要去显示出现在的封面是哪一张」.
+
+**Actions**: `basic_card_photos.cover_at` / `cover_by` (migration `20261230234500`, pushed before the code, which reads it); `coverFirst` puts the chosen photograph first, so the card, Search, the map, the shared link and the Explore page follow; `changeBasicPhoto` and `POST /api/review/basic-photos/<id>` (`{cover: true}` beside `{out}`, answers with the cover after the tap); `BasicList` (a green frame and "Cover" on the one people see, "Make cover" on the others, "Take off" / "Put back" under each); words in English and Chinese; `scripts/admin/basic-card-photos.ts` keeps a chosen cover when a place is picked again.
+
+**Decisions**: the last one chosen is the cover, so a choice is one write and needs no other row cleared. A photograph taken off loses its choice: put back, it does not jump to the front. A tap on a photograph used to take it off; it now makes it the cover, and taking off has its own word under the picture. The photographs do not change places while he works, the mark moves; the next time the page opens the cover is first.
+
+**Issues**: auto mode refused a try of the writes on Morrow's rows in production, put back after. Not gone round: the write is tested on rows in memory, and the page was drawn from the real component with real photographs (four places, on a phone and a desktop) with the answers made up. Not opened signed in on production.
+
+**Next steps**: his first choice on `/review` is the first write of this kind on the live table; see that the card follows.
+
 ## 2026-12-30 23:29 UTC — phase1566: places with no film are small green points on the Search map
 
 **Objective**: owner, of the four ways drawn on `/demos/map-basic-v1` (phase1562): 「选 A。呃，你确定这个是可以包括 community、city，还有 metro area，对吗？」. The demo had drawn communities only; all three levels are in the app now.
