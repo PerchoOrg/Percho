@@ -19,6 +19,9 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: search now answers on the map. The map stays on top and shows what was found; the places are cards below it. Coming with the next update of the app.
+- App: a search never comes up empty. A neighborhood without a video tour gets its own card, with the nearest ones that have a tour and how far they are; a misspelled name brings the closest names. From there, ask us to make the tour, or, as an agent, make it yourself from your own photos or videos. Coming with the next update.
+- App, for agents: Percho opens on the map of the whole metro area instead of the feed, and Search is the first button at the bottom. Buyers still open on the feed. Coming with the next update.
 - Website: percho.co now opens on the page for agents. Buyers have the same page as before, one tap away under Buyers. The agents' page puts the app first, says how many tours, neighborhood facts and homes for sale there are today, and carries a word from an agent who uses it
 - Website: agents can see what a client gets when they send Community Picks: the text, then the page itself in a phone, scrolling by itself, with the real tours playing in it
 - Website: an agent who is not ready for the app, or has an Android phone, can leave an email address, and name a neighborhood they would like a tour of. The list is in Admin, under Buyers & agents, Sign-ups, and can be downloaded

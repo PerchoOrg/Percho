@@ -29,6 +29,32 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:41 UTC — phase1500: search on the map, an answer for every search, and an agent's first screen
+
+**Objective**: the owner, 2026-12-30: 「对 agent 显示地图是第一页面，对 buyer 显示 feed 是第一页面」; then on the first drawing 「搜索的提示词city第一个字母大写 去掉address，去掉省略号 / 搜索如果没有完全对应的有没有别的设计别让他落空？并且给出new request和new spotlight的选项？ / 搜索出结果能不能结合c的方案 上面依然显示地图 … 展示用整个都会区」, 「b - 竖着来 / new request / new spotlight 有点生硬」, and 「做」 on `/demos/agent-first-screen-v3` (phases 1484, 1489, 1490).
+
+**What changes in the app**:
+- **A search is answered on the map.** The map keeps the upper half and draws only what was found, moved to hold it; the places are cards one under another below (`SearchPile`). A tap on a mark brings its card up, a tap on a card opens the place. ✕ gives back the map where it was.
+- **No search comes up empty** (`lib/search/answer.ts`): a community we have with no film gets its own card and a dashed ring on the map, then the filmed places nearest it with the miles; several of a name, each a card; a misspelling, the closest names; an unknown name, the filmed places nearest where the map was. Each offers "Ask us to make one" and "Make it yourself" (`TourActions`, was `EmptySearchActions`; the address page has them too).
+- The box says "City, community, home, school". The map opens on the whole metro area.
+- **An agent** lands on Search with the map up (`app/index.tsx`, `use-is-agent.ts`), also after signing up or signing in on a new phone; their bar is Search · Feed · Saved · Agent · You. A buyer's launch and bar are as they were.
+
+**Server** (`/api/mobile/search`): a place that is known answers with its state and point; `close: true` when the misspelling step is what answered. Both are additions; phones in the stores ignore them. `fuzzy-name.ts` moved to `packages/shared`, so the phone orders by the same measure.
+
+**Decisions**:
+- Search on the map is everyone's (it is one tab); only opening on the map and landing there are the agent's.
+- Letters inside a word are a weaker match than a word's beginning: "milton" put Hamilton Mill first and drew the map out to hold it (`beginsWord`).
+- A name sharing only a word such as "Farms" is not offered as what was meant (`mayMean`): "zzyx farms" had six of them.
+- An unknown name still asks for the pin on the map before it is sent (his 2026-12-03 ruling). A city with no film has only the first button: an agent makes a community's tour, not a city's.
+
+**Issues**: a ringed place's name was written over a neighbour's, because a dot under it took it out of the names that hold room (`namesThatFit(…, always)`).
+
+**Checks**: `pnpm check`; the real search functions read-only for nine queries, nothing logged; in the iPhone simulator on this build against a stand-in server: an agent's cold start, a city, a school, a known community, several of a name, a misspelling, an unknown name, a mark tapped, a card opened, a request sent, the pin; a buyer's cold start and search in Chinese. **Not tried**: Android, a real phone, Korean, Spanish and Vietnamese on the screen (their words are in), an address looked up on the map.
+
+**Seen, not touched**: a buyer's first cold start held the JS thread for about 37 s in the simulator, on main's code as on this (38 s): an uncompiled bundle, with the Mac under heavy load. Not measured on a phone.
+
+**Next steps**: nothing has gone out by OTA; that waits for his word. Search and the cards can go that way; the landing on a phone's first open needs the next store build.
+
 ## 2026-12-30 06:37 UTC — The drive to the highway is asked for again when the service does not answer (phase1498)
 
 **Objective**: three community films of the KW list (Fox Valley, Old Atlanta
