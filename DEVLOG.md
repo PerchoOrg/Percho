@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 01:17 UTC — phase1478: the communities to sales rank 500 are done — 493 have a film
+
+**Objective**: every community to sales rank 500 filmed (owner: 「一口气跑完前500」).
+**Result**: 493 of 500 on show; 752 communities on show in all, 27.2 % of yearly FMLS sold volume (633 and 24.4 % before). Every board was judged by the owner; none waits.
+**Not made (7)**: no usable photo of the community itself — Chatham (#185), Ashley Falls (#355), Preserve at Mountain Creek (#356), Sweetbay Farm (#149), Glenwood Estates (#332). Only an agent's Spotlight, which the board loop passes over — Laurel Springs (#33), St Ives (#61).
+**Issues**: the disk had no room at 13:10 and stopped the board loop while it opened boards; three were opened by hand. Gemini's credit ran out (402) about 19:18 and failed six; run again, all made. The database stopped 23:13–23:33 (phase1476): nine planned films had no board and were opened by hand, Northcliff was run again, renders cut short were taken up by the workers' own 30-minute rule.
+**Mistake**: Fieldstone Preserve's second board had been passed at 23:48 when I opened a third over it, which closed the passed one. Put back within minutes, before its render began. `openBoard` closes whatever stands: read the newest board first.
+**Marks**: pictures of another place or a private home were marked by Claude on the owner's word and noted so on the board.
+**State after phase1476**: no failed minute check from the fix to 00:11 UTC; memory available 569 MB of 1.9 GB at 01:16 with nothing rendering, 404 MB still in swap.
+**Next steps**: Supabase Small → Medium and the Mac's waiting update are the owner's. The board loop is idle (`--through-rank 500`).
+
 ## 2026-12-29 23:56 UTC — phase1477: the homes for sale update again — the job asked for 667 communities in one request; the weekly count of home facts was called late
 
 **Owner**: pasted the Mac mini page's problems: Community facts "has not run for 59.0h", FMLS refresh "the last run failed", homes for sale 15 hours old, the Seedance worker on older code, CPU 100%, file storage 376 GB.
