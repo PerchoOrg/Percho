@@ -73,11 +73,13 @@ export const APP_TABS: readonly TabItem[] = [
  * An agent's bar: a fifth tab, Agent, before You (phase890; owner: 「a」 off
  * `/demos/agent-tab-v1` — Community Picks and Spotlights out of a You tab
  * that ran four screens). Where a buyer's bar has Messages: an agent's
- * messages are their clients', on the Agent tab.
+ * messages are their clients', on the Agent tab. Search leads since phase1500
+ * (owner, 2026-12-30: 「agents 最常用的就是搜索以及在地图上看」): it is where an
+ * agent's app opens (`app/index.tsx`).
  */
 export const AGENT_TABS: readonly TabItem[] = [
-	{ key: "feed", label: "Feed" },
 	{ key: "search", label: "Search" },
+	{ key: "feed", label: "Feed" },
 	{ key: "saved", label: "Saved" },
 	{ key: "agent", label: "Agent" },
 	{ key: "you", label: "You" },

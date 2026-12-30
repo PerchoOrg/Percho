@@ -80,31 +80,36 @@ describe("parseSearchResult", () => {
 		).toBeUndefined();
 		expect("placeKind" in parseSearchResult({})).toBe(false);
 	});
-	it("names the community only when the server bound one", () => {
+	it("names the place only when the server is sure which it is", () => {
+		const place = {
+			kind: "community",
+			name: "Hamilton Commons",
+			city: "Cumming",
+			state: "GA",
+			communityId: "e1",
+			lat: 34.2,
+			lng: -84.1,
+		};
+		expect(parseSearchResult({ place }).place).toEqual({
+			name: "Hamilton Commons",
+			city: "Cumming",
+			state: "GA",
+			communityId: "e1",
+			lat: 34.2,
+			lng: -84.1,
+		});
 		expect(
-			parseSearchResult({
-				place: {
-					kind: "community",
-					name: "Hamilton Commons",
-					communityId: "e1",
-				},
-			}).placeName,
-		).toBe("Hamilton Commons");
-		expect(
-			parseSearchResult({
-				place: {
-					kind: "community",
-					name: "Hamilton Commons",
-					communityId: "e1",
-				},
-			}).placeCommunityId,
-		).toBe("e1");
-		expect(
-			parseSearchResult({ place: { kind: "community" } }).placeName,
+			parseSearchResult({ place: { kind: "community", name: "Oak" } }).place,
 		).toBeUndefined();
 		expect(
-			parseSearchResult({ place: { kind: "city", name: "Roswell" } }).placeName,
-		).toBeUndefined();
+			parseSearchResult({ place: { kind: "city", name: "Roswell" } }).place
+				?.name,
+		).toBe("Roswell");
+	});
+
+	it("knows the closest names from the names asked for", () => {
+		expect(parseSearchResult({ close: true }).close).toBe(true);
+		expect("close" in parseSearchResult({})).toBe(false);
 	});
 
 	it("reads the communities a request may mean, and which has a film", () => {

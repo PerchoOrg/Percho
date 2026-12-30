@@ -39,7 +39,15 @@ export interface SearchPlaceDTO {
   name?: string;
   /** A community's city. */
   city?: string;
+  state?: string;
   communityId?: string;
+  /**
+   * Where it is (phase1500), so the app can put it on the map and list the
+   * filmed places nearest it: the community's point, or for a city the point
+   * of one of its communities.
+   */
+  lat?: number;
+  lng?: number;
 }
 
 /** The search's own fold (`lib/zod/mobile-search.ts`), so "St. Ives" equals "st ives". */
@@ -51,15 +59,24 @@ function fold(name: string): string {
     .trim();
 }
 
-type NamedRow = { id: string; name: string; city: string | null };
+type Where = { state?: string | null; lat?: number | null; lng?: number | null };
+type NamedRow = Where & { id: string; name: string; city: string | null };
+
+function whereOf(r: Where): Pick<SearchPlaceDTO, 'state' | 'lat' | 'lng'> {
+  return {
+    ...(r.state ? { state: r.state } : {}),
+    ...(r.lat != null && r.lng != null ? { lat: r.lat, lng: r.lng } : {}),
+  };
+}
 
 export function pickSearchPlace(
   q: string,
-  cityRows: { city: string | null }[],
+  cityRows: (Where & { city: string | null })[],
   nameRows: NamedRow[],
 ): SearchPlaceDTO | null {
-  const city = cityRows.find((r) => r.city)?.city;
-  if (city) return { kind: 'city', name: city };
+  const inCity = cityRows.filter((r) => r.city);
+  const city = inCity.find((r) => r.lat != null) ?? inCity[0];
+  if (city?.city) return { kind: 'city', name: city.city, ...whereOf(city) };
 
   if (nameRows.length === 0) return null;
   const exact = nameRows.filter((r) => fold(r.name) === q);
@@ -70,17 +87,21 @@ export function pickSearchPlace(
     name: one.name,
     ...(one.city ? { city: one.city } : {}),
     communityId: one.id,
+    ...whereOf(one),
   };
 }
 
+/** Enough rows of a city to find one that says where it is. */
+const CITY_ROWS = 10;
 /** Enough name rows to tell one match from several, and to find an exact one. */
 const NAME_ROWS = 50;
 
 export async function resolveSearchPlace(q: string): Promise<SearchPlaceDTO | null> {
   const supabase = createUncachedAnonClient();
-  const active = () => supabase.from('communities').select('id, name, city').eq('status', 'active');
+  const active = () =>
+    supabase.from('communities').select('id, name, city, state, lat, lng').eq('status', 'active');
   const [cityRes, nameRes] = await Promise.all([
-    active().ilike('city', q).limit(1),
+    active().ilike('city', q).limit(CITY_ROWS),
     active().ilike('name', nameLike(q)).order('name', { ascending: true }).limit(NAME_ROWS),
   ]);
   if (cityRes.error) throw new Error(`search place: city read failed: ${cityRes.error.message}`);

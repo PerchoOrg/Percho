@@ -63,6 +63,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   '{n} median price': ['中位房价 {n}', '중간 집값 {n}', 'precio típico {n}', 'giá trung vị {n}'],
   '{n} year built': ['{n} 年建', '{n}년 준공', 'construido en {n}', 'xây năm {n}'],
   '{n}/mo HOA fee': ['HOA 每月 {n}', 'HOA 월 {n}', 'HOA {n}/mes', 'HOA {n}/tháng'],
+  'Top {n}% best school': ['最好的学校在前 {n}%', '최고 학교 상위 {n}%', 'mejor escuela: top {n}%', 'trường tốt nhất: top {n}%'],
   '{w} schools': ['学校{w}', '학교 {w}', 'escuelas: {w}', 'trường: {w}'],
   '{n}+ age-restricted': ['{n}+ 年龄限制', '{n}세 이상 제한', 'solo mayores de {n}', 'chỉ từ {n} tuổi'],
   '{n} min to Atlanta': ['到亚特兰大 {n} 分钟', '애틀랜타까지 {n}분', '{n} min a Atlanta', '{n} phút đến Atlanta'],

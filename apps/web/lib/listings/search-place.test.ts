@@ -37,6 +37,24 @@ describe('pickSearchPlace', () => {
     ).toEqual({ kind: 'community' });
   });
 
+  it('says where the place is, when the table does', () => {
+    const at = { state: 'GA', lat: 34.2, lng: -84.1 };
+    expect(
+      pickSearchPlace('wild timber', [], [{ ...row('w', 'Wild Timber', 'Cumming'), ...at }]),
+    ).toEqual({
+      kind: 'community',
+      name: 'Wild Timber',
+      city: 'Cumming',
+      communityId: 'w',
+      ...at,
+    });
+    expect(pickSearchPlace('roswell', [{ city: 'Roswell', ...at }], [])).toEqual({
+      kind: 'city',
+      name: 'Roswell',
+      ...at,
+    });
+  });
+
   it('is null when nothing matches', () => {
     expect(pickSearchPlace('zzqx', [], [])).toBeNull();
   });

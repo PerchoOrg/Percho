@@ -9,7 +9,9 @@ import {
 	parseMapPlaces,
 	placesInView,
 	regionAround,
+	regionHolding,
 	runsInto,
+	standingApart,
 	underNearestCount,
 	zoomRegionFor,
 } from "./map-places";
@@ -300,5 +302,97 @@ describe("Send picks' map (phase1132)", () => {
 				at("b", 34, -83.98, "Seven Oaks Farm"),
 			]),
 		).toEqual(["a"]);
+	});
+
+	it("keeps the room of a name that is drawn whatever lies under it", () => {
+		// The second's dot is in the first's name, and the names would cross.
+		const asked = at("a", 34, -84, "Windsor Downs");
+		const near = at("b", 33.996, -84.01, "Pleasant Wood");
+		expect([...namesThatFit([asked, near], REGION, SIZE)]).toEqual(["b"]);
+		expect([...namesThatFit([asked, near], REGION, SIZE, 1)]).toEqual(["a"]);
+	});
+});
+
+describe("regionHolding", () => {
+	const map = { w: 390, h: 370 };
+	const edges = { top: 120, right: 36, bottom: 44, left: 36 };
+	/** Where the map draws a point, in its own points from the top left. */
+	const at = (
+		p: { lat: number; lng: number },
+		r: NonNullable<ReturnType<typeof regionHolding>>,
+	) => ({
+		x: map.w / 2 + ((p.lng - r.longitude) / r.longitudeDelta) * map.w,
+		y: map.h / 2 - ((p.lat - r.latitude) / r.latitudeDelta) * map.h,
+	});
+
+	it.each([
+		[
+			"wide",
+			[
+				{ lat: 34.05, lng: -84.4 },
+				{ lat: 34.06, lng: -84.1 },
+			],
+		],
+		[
+			"tall",
+			[
+				{ lat: 33.8, lng: -84.3 },
+				{ lat: 34.2, lng: -84.29 },
+			],
+		],
+		["one place", [{ lat: 34.05, lng: -84.4 }]],
+	])("puts every place clear of the edges: %s", (_, points) => {
+		const r = regionHolding(points, map, edges);
+		if (!r) throw new Error("no region");
+		for (const p of points) {
+			const { x, y } = at(p, r);
+			expect(x).toBeGreaterThanOrEqual(edges.left - 0.5);
+			expect(x).toBeLessThanOrEqual(map.w - edges.right + 0.5);
+			expect(y).toBeGreaterThanOrEqual(edges.top - 0.5);
+			expect(y).toBeLessThanOrEqual(map.h - edges.bottom + 0.5);
+		}
+	});
+	it("asks for a shape the map has, so what it shows is what was asked", () => {
+		const r = regionHolding([{ lat: 34, lng: -84 }], map, edges);
+		if (!r) throw new Error("no region");
+		const squeeze = Math.cos((34 * Math.PI) / 180);
+		expect((r.longitudeDelta * squeeze) / r.latitudeDelta).toBeCloseTo(
+			map.w / map.h,
+			5,
+		);
+		expect(r.latitudeDelta).toBeCloseTo(0.05, 5);
+	});
+	it("has none for no places", () => {
+		expect(regionHolding([], map, edges)).toBeNull();
+	});
+});
+
+describe("standingApart", () => {
+	const region = {
+		latitude: 34,
+		longitude: -84,
+		latitudeDelta: 0.5,
+		longitudeDelta: 0.5,
+	};
+	const size = { w: 400, h: 400 };
+	const places = [
+		{ name: "A", lat: 34.001, lng: -84.001 },
+		{ name: "B", lat: 34.002, lng: -84.002 },
+		{ name: "C", lat: 34.2, lng: -84.2 },
+	];
+	it("counts what would lie over each other and leaves the rest alone", () => {
+		const { alone, groups } = standingApart(places, region, size);
+		expect(alone.map((p) => p.name)).toEqual(["C"]);
+		expect(groups.map((g) => g.count)).toEqual([2]);
+	});
+	it("keeps the one whose card is up out of a count", () => {
+		const { alone, groups } = standingApart(
+			places,
+			region,
+			size,
+			(p) => p.name === "A",
+		);
+		expect(alone.map((p) => p.name)).toEqual(["A", "B", "C"]);
+		expect(groups).toEqual([]);
 	});
 });

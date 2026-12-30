@@ -1,5 +1,5 @@
+import { editDistance, fuzzyMatches, fuzzyNameDistance, mayMean } from '@percho/shared/fuzzy-name';
 import { describe, expect, it } from 'vitest';
-import { editDistance, fuzzyMatches, fuzzyNameDistance } from './fuzzy-name';
 
 describe('editDistance', () => {
   it('counts inserts, deletes, substitutions and swaps', () => {
@@ -46,5 +46,17 @@ describe('fuzzyMatches', () => {
     expect(fuzzyMatches('harvst', names, (n) => n)).toEqual(['Harvest Grove', 'Harvest Park']);
     expect(fuzzyMatches('harvesr park', names, (n) => n)).toEqual(['Harvest Park']);
     expect(fuzzyMatches('harvesr grove', names, (n) => n)).toEqual(['Harvest Grove']);
+  });
+});
+
+describe('mayMean', () => {
+  it('takes a slip, and words run together or parted', () => {
+    expect(mayMean('rivewalk', 'River Walk')).toBe(true);
+    expect(mayMean('windsor down', 'Windsor Downs')).toBe(true);
+    expect(mayMean('river walk', 'Riverwalk')).toBe(true);
+  });
+  it('does not take a name that shares a common word', () => {
+    expect(mayMean('zzyx farms', 'Cash Farms')).toBe(false);
+    expect(mayMean('zzyx farms', 'Wayt Farms')).toBe(false);
   });
 });

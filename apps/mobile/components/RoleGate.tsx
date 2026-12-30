@@ -6,9 +6,13 @@
  * the rule), so a step is pushed over wherever the phone was, not under it.
  * A step that is left without being finished (a kill, a swipe) is pushed
  * again the next time it can be.
+ *
+ * An agent who signs in on a new phone is left on the feed the question was put
+ * over; once the account says they are one, they are taken to Search, where an
+ * agent's app opens (phase1500, `app/index.tsx`).
  */
 import { router, usePathname } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { isRoleBusy, roleRoute } from "../lib/agent/role-ask";
 import { useAgentStore } from "../state/agent";
 import { useAuthStore } from "../state/auth";
@@ -35,6 +39,8 @@ export function RoleGate() {
 		void readRole();
 	}, [readRole]);
 
+	/** An agent just finished the question's steps, and is owed their first screen. */
+	const arriving = useRef(false);
 	useEffect(() => {
 		const next = roleRoute({
 			stage,
@@ -44,8 +50,14 @@ export function RoleGate() {
 			agentKnown,
 			isAgent,
 		});
-		if (next === "done") setStage("done");
-		else if (next && !isRoleBusy(pathname)) router.push(next);
+		if (next === "done") {
+			arriving.current = stage === "agent";
+			setStage("done");
+		} else if (next && !isRoleBusy(pathname)) router.push(next);
+		if (arriving.current && !isRoleBusy(pathname)) {
+			arriving.current = false;
+			if (pathname === "/feed") router.navigate("/(tabs)/search");
+		}
 	}, [
 		stage,
 		legacy,

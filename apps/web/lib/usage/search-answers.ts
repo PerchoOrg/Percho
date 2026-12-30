@@ -1,3 +1,5 @@
+import { type NamedPlace, namesPlace } from '@/lib/listings/place-match';
+import type { SearchPlaceDTO } from '@/lib/listings/search-place';
 /**
  * Where a search that found nothing stands TODAY (phase1283).
  *
@@ -9,9 +11,7 @@
  * `answerFromFilms` and `answerFromPlace` are pure; the page does the reads
  * (the filmed places once, `resolveSearchPlace` for the few rows it shows).
  */
-import { fuzzyMatches } from '@/lib/listings/fuzzy-name';
-import { type NamedPlace, namesPlace } from '@/lib/listings/place-match';
-import type { SearchPlaceDTO } from '@/lib/listings/search-place';
+import { fuzzyMatches } from '@percho/shared/fuzzy-name';
 
 /** A community's or a city's open board, by the states of `film_boards`. */
 export interface OpenBoard {
