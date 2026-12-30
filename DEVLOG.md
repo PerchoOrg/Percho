@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:24 UTC — phase1565: a picture taken out of doors keeps its greys when it is enlarged
+
+**Objective**: roads, roofs and boardwalks came out lilac in many of the older films' new pictures (looked at frame by frame as they were cut again). Find the cause and stop it.
+
+**Actions**: `scripts/render-worker/enhance.py` (`outdoors`), `worker.py` (`taken_outdoors`: the tagger's `aerial`, `landscape`, `storefront`, `signage`), `tests/test_enhance_outdoors.py`, and a check of it in `enhance.py --self-check`.
+
+**Decisions**: the enlarger ends with a white balance meant for rooms, up to ±10% a channel, and gave it to every picture without a region of blue sky up top. A view from the air, a trail in a wood and a grey day have none. Its own note said a wrong guess "never" gives "a wrong-looking photo"; it does. The tagger has looked at every photo of a place before it is enlarged, so where it says outdoors the guess is not asked. Interiors, food, people and `other` are done as before: only what was wrong is changed. A home's photos (`listing_photos`) have no such word on the row and keep the guess; they are not enlarged for a film of a place.
+
+**Issues**: of 13,106 pictures on show, 3,934 of the outdoor ones (36%) had been given it. On 150 of them, taken at random, it moved a mid grey by more than 8 levels towards lilac in 52 and by more than 12 in 33: about one picture in ten on show is visibly off.
+
+**Resolution**: five of the worst enlarged again beside their originals: the greys are the originals'. The films on show keep the pictures they were cut with; which pictures still have it is read off the photo (`enhanced_meta.indoor` true on an outdoor kind). The older films waiting to be cut again get theirs corrected first; the rest is for the owner to order.
+
+**Learnings**: a guess that only runs when nobody has said better should ask first whether somebody has.
+
+**Next steps**: the count and the time of doing the films on show again, put to the owner.
+
 ## 2026-12-30 23:19 UTC — phase1563: a community's crime is the figure of the police that serve it
 
 **Objective**: a community's page showed the violent-crime figure of the city in its ADDRESS. Counted on 2026-12-30: of 889 communities on show, 367 had a figure and 122 of those lie outside that city's limits (Marietta 30, Suwanee 25, Atlanta 20, Decatur 20, Alpharetta 13), where another force answers. Owner, of showing whichever police force has the place: 「可以按照你的来」.
