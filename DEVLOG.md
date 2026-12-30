@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:02 UTC — phase1491: the Agents-page demo — the client's page scrolls by itself in the phone (`/demos/agents-landing-v1`)
+
+**Owner**, on phase1488's demo: 「好多了 Community Picks 让这个手机截图自然滚动可以吗？不让不知道下面的东西」.
+
+**Actions** (the demo page only): the page in the phone moves by itself while the phone is on screen — about half a screen in a second, a rest of a second and a half, on to the end, then back to the top and again; one round takes about 17 seconds. A touch, a wheel or the film playing stops it, and it goes on five seconds after the last touch. A visitor who has asked their device for less motion gets a still page they can scroll. The "Scroll the page" label is gone. The agent's bar now stays at the top of the phone as the page moves, as it does on `/p/<code>`.
+
+**Learnings**: headless Chrome with `--virtual-time-budget` runs about ten animation frames in nine seconds, so a `requestAnimationFrame` loop cannot be seen there. The scroll is driven by a 16 ms timer, which virtual time does run; its positions were logged over 26 seconds (0 → 312 → 624 → … → 1753 → 0 → 312) and three moments screenshotted.
+
+**Not seen**: on a real iPhone — whether a finger on the phone takes the scroll over cleanly. Asked of him.
+
+**Not run**: `pnpm check` (as phase1482).
+
 ## 2026-12-30 06:01 UTC — phase1490: the agent's first screen, third demo — found cards one under another, the two buttons in plain words (`/demos/agent-first-screen-v3`); nothing in the app is changed
 
 **Objective**: the owner on phase1489's page: 「b - 竖着来」 (what a search finds is laid as cards one under another, the map above), and 「new request / new spotlight 有点生硬 说点人容易理解的？」.
