@@ -52,7 +52,12 @@ page → `POST /api/listings/[id]/generate-tour` inserts a placeholder
 ## Photo enhancement queue
 
 There is no jobs table — `{listing,poi}_photos.enhanced_status` IS the queue.
-Admin queues from `/admin/pipeline/tour-jobs/[id]` or
+A film's photographs join it once `plan` has chosen them (phase1550): the plan
+judges each by the size this queue will give it (`apps/web/lib/poi/enlarged-size.ts`
+holds the same two limits as `enhance.py`, and a test keeps them the same), and
+the run waits for the ones it shows (`enlargeShown`). Before the plan go only
+those with words or a map pin to take out, since whether they come out is known
+only here. Admin queues single photos from `/admin/pipeline/tour-jobs/[id]` or
 `/admin/pipeline/poi-library/[id]`. A worker takes render jobs first, except
 while fewer than three photographs are being worked on (`PHOTO_HANDS`, phase1502):
 a batch makes films and boards at once, and with films always first no

@@ -5,6 +5,7 @@
 import { type KeptFile, LOCAL_ENGINES, keptFilesOf } from '@/lib/poi/clip-files';
 import { appliedBox, findSubjectBoxes, subjectKeep } from '@/lib/poi/subject-box';
 import { CANVAS_H, CANVAS_W } from '@/lib/poi/tour-orchestrator/scheduler';
+import { stillEnlarging } from './enlarged';
 import { filmedAsCity } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
 import { type PlannedShot, plannedShots } from './shots';
@@ -97,6 +98,20 @@ export async function runGenerate(sb: TourDb, run: RunRow, photoIds?: string[], 
           : { ...s, engine: forceEngine, prompt: null, ai_generated: false, move: null },
       )
     : planned;
+
+  // Its photos are enlarged once the plan has chosen them (phase1550), and no
+  // clip is cut from a small file that a large one is about to replace. The
+  // Mac's run waits for them before it comes here; a click on the page cannot.
+  const enlarging = await stillEnlarging(
+    sb,
+    shotsWithEngine.filter((s) => s.engine !== 'footage').map((s) => s.photo_id),
+  );
+  if (enlarging > 0) {
+    return {
+      error: 'still_enlarging',
+      message: `${enlarging} photo(s) of the film are still being enlarged — run Generate again in a few minutes.`,
+    };
+  }
 
   // The subject of each photo in the cut, for the photos nobody has answered
   // yet (phase600). Before the enqueue, because the box is part of a clip's

@@ -53,6 +53,13 @@ code.
 | 14 | The four other languages | Codex | with the cut and the page | with the cut and the page | subtitles | follows |
 | 15 | On show | code | by the pass | by the pass | never (off air) | — |
 
+At every level the photographs are chosen first and enlarged after
+(phase1550): `plan` counts each as large as it will be
+(`lib/poi/enlarged-size.ts`), then asks the render workers for the ones the
+film shows and waits for them, so its board is looked at and its clips are cut
+from the large files. `tag` sends ahead only those with words or a map pin to
+take out.
+
 A city's film is told from its Facts too (phase1403, `city.script` version 2):
 `script` reads `city_facts` as its page prints them, less what is still to
 come; at least half its lines tell one, each in the section it belongs to, and
