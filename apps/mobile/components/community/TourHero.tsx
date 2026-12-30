@@ -433,10 +433,11 @@ export function TourHero(props: TourHeroProps) {
 	const seekRef = useRef<((fraction: number) => void) | null>(null);
 	const pageFocused = useIsFocused();
 
-	// The switch needs both halves; without a film there is nothing to switch.
-	const stills = videoUrl && photos && photos.length > 0 ? photos : null;
+	// Without a film the photos have the frame to themselves (phase1553); the
+	// switch needs both halves.
+	const stills = photos && photos.length > 0 ? photos : null;
 	const [mode, setMode] = useState<"video" | "photos">(
-		photosFirst ? "photos" : "video",
+		photosFirst || !videoUrl ? "photos" : "video",
 	);
 	const [photoIndex, setPhotoIndex] = useState(0);
 	const showingPhotos = !!stills && mode === "photos";
@@ -731,7 +732,7 @@ export function TourHero(props: TourHeroProps) {
 							</View>
 						</Pressable>
 					)}
-					{stills && (
+					{stills && videoUrl && (
 						// Two words, the chosen one white and underlined — no box
 						// ("A" off `/demos/explore-hero-v3`).
 						<View style={styles.switch} accessibilityRole="tablist">

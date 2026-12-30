@@ -34,7 +34,7 @@ export const GET = timed(
     }
 
     try {
-      const detail = await fetchAreaDetail(parsed.data, { offShow: areasOffShow() });
+      const detail = await fetchAreaDetail(parsed.data, { offShow: areasOffShow(), basic: true });
       if (!detail) return NextResponse.json({ error: 'area not found' }, { status: 404 });
       return NextResponse.json(detail);
     } catch (err) {

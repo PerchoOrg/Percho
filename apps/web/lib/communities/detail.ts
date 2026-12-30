@@ -270,7 +270,11 @@ const COLUMNS =
  * Accepts both for the same reason the listing endpoint does: the feed card
  * carries an id, a shared link carries a slug.
  */
-export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityDetailDTO | null> {
+export async function fetchCommunityDetail(
+  idOrSlug: string,
+  /** The app: a community with no film opens on its basic card's photographs (phase1553). */
+  opts: { basic?: boolean } = {},
+): Promise<CommunityDetailDTO | null> {
   // Uncached (phase436.1): through Next's fetch cache the row was pinned to its
   // first read — St. Ives' city, corrected from Duluth to Johns Creek, still
   // read Duluth here while its profile (read uncached below) had already moved.
@@ -285,7 +289,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     .maybeSingle();
 
   if (error) throw new Error(`community detail fetch failed: ${error.message}`);
-  const row = (data ?? (await rowOffShow(idOrSlug))) as DetailRow | null;
+  const row = (data ?? (opts.basic ? await rowOffShow(idOrSlug) : null)) as DetailRow | null;
   if (!row) return null;
   // Counts of real places, fetched here too so this page cannot show WEAKER
   // facts than the tile the user tapped to reach it.
@@ -295,7 +299,7 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
     fetchCommunityReviews(supabase, row.id),
     fetchCommunityProfile(row.id),
-    readBasic(row.id),
+    opts.basic ? readBasic(row.id) : { stills: [], sold: null },
   ]);
   // The winning-uid rule lives in `fetchVerticalVideos`; re-deciding it here
   // would let this page and the feed card disagree about which film is "the"

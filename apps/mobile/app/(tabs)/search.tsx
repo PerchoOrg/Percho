@@ -364,6 +364,8 @@ type FoundPlace = {
 	card: Omit<MapRailCard, "path">;
 	/** Drawn as a community's photograph; a city is drawn by its name. */
 	community?: { id: string; slug: string; name: string; heroUrl?: string };
+	/** A metro area, which its row says in place of "City". */
+	metro?: true;
 	/** It was not asked for, it is near what was: the line it stands under, and
 	 *  "1.6 mi away" where that is measured from the place itself. */
 	near?: { under?: string; away?: string };
@@ -661,7 +663,10 @@ export default function SearchTab() {
 		if (!hits || !isAnswered || looking || lookup?.address) return null;
 		const [school] = hits.schools;
 		const places =
-			localFound.length + hits.communities.length + hits.cities.length;
+			localFound.length +
+			hits.communities.length +
+			hits.cities.length +
+			hits.areas.length;
 		return school && places === 0 ? by(school) : null;
 	}, [unmet, pick, hits, isAnswered, looking, lookup, localFound.length]);
 	/** The places the cards are of, in their order — also the deck a card opens
@@ -669,7 +674,7 @@ export default function SearchTab() {
 	const foundPlaces = useMemo((): FoundPlace[] => {
 		if (!searching) return [];
 		const community = (
-			c: SearchCommunity | CommunityCardV3,
+			c: Omit<SearchCommunity, "state"> | SearchCommunity | CommunityCardV3,
 			near?: FoundPlace["near"],
 		): FoundPlace => ({
 			path: `/community/${c.slug}`,
@@ -712,6 +717,23 @@ export default function SearchTab() {
 					},
 				};
 			}),
+			...(hits?.areas ?? []).map((a): FoundPlace => {
+				const path = `/area/${a.slug}`;
+				const glance = pool.areas?.find((u) => u.areaSlug === a.slug)?.glance;
+				return {
+					path,
+					at: pointOf(a),
+					card: {
+						kind: "area",
+						lines: {
+							...cityLines({ name: a.name, ...(glance ? { glance } : {}) }),
+							where: a.state,
+						},
+						...(a.posterUrl ? { thumbUrl: a.posterUrl } : {}),
+					},
+					metro: true,
+				};
+			}),
 			...localFound.map((e) => community(e.card)),
 			...(hits?.communities ?? [])
 				.filter((c) => !local.has(c.id))
@@ -720,7 +742,11 @@ export default function SearchTab() {
 		if (unmet?.kind === "several") {
 			const filmed = unmet.candidates.flatMap((c) => {
 				const card = filmedById.get(c.id);
-				return card ? [community(card)] : [];
+				if (card) return [community(card)];
+				// A card of its photographs, or of a film newer than the pool.
+				return c.slug
+					? [community({ ...c, slug: c.slug, city: c.city ?? "" })]
+					: [];
 			});
 			const has = new Set(filmed.map((f) => f.path));
 			return [...filmed, ...nearby.filter((f) => !has.has(f.path))];
@@ -739,6 +765,7 @@ export default function SearchTab() {
 		filmedById,
 		pool.communities,
 		pool.geoUnits,
+		pool.areas,
 	]);
 	const foundHomes = searching ? (hits?.listings ?? []) : [];
 	/** How many answer the words, the places that are only near left out. */
@@ -746,10 +773,10 @@ export default function SearchTab() {
 		foundPlaces.filter((f) => !f.near).length +
 		(hits?.schools.length ?? 0) +
 		foundHomes.length;
-	/** The communities with no film that a request may mean: ringed, each with its card. */
+	/** The communities with no card that a request may mean: ringed, each with what can be done. */
 	const candidates =
 		unmet?.kind === "several"
-			? unmet.candidates.filter((c) => !filmedById.has(c.id))
+			? unmet.candidates.filter((c) => !filmedById.has(c.id) && !c.slug)
 			: [];
 	/** The pin is being placed: the map has the page, and a panel under it. */
 	const pinMode = pinning && searching;
@@ -1576,7 +1603,7 @@ export default function SearchTab() {
 				{...(f.near?.away
 					? { kindWord: f.near.away }
 					: f.card.kind === "area"
-						? { kindWord: KIND_WORD.area }
+						? { kindWord: f.metro ? "Metro area" : KIND_WORD.area }
 						: {})}
 				onPress={() => navigateTo(f.path)}
 			/>

@@ -311,7 +311,11 @@ async function cityHolding(
 export async function fetchCityDetail(
   slug: string,
   /** A city whose first film is not on show yet too, for the pipeline alone (phase1218). */
-  opts: { offShow?: boolean } = {},
+  opts: {
+    offShow?: boolean;
+    /** A city with no film, by its basic card, for the app and the page of a shared link (phase1553). */
+    basic?: boolean;
+  } = {},
 ): Promise<CityDetailDTO | null> {
   const anon = createUncachedAnonClient();
   const read = async (offShow: boolean) => {
@@ -329,7 +333,7 @@ export async function fetchCityDetail(
   // A city with a basic card is found in Search, so its page opens, on show or
   // not: its sections are those that have something to say (phase1553).
   const basic =
-    !researched && !opts.offShow
+    !researched && opts.basic
       ? await basicPlace(createUncachedServiceClient(), 'city', slug)
       : null;
   const city = onShow ?? (basic ? await read(true) : null);

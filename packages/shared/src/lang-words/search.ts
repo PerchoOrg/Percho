@@ -97,6 +97,7 @@ export const SEARCH: Readonly<Record<string, Said>> = {
   "We don't know this one yet": ['这个地方我们还不知道', '아직 모르는 곳이에요', 'Este lugar aún no lo conocemos', 'Chúng tôi chưa biết nơi này'],
   'Not one of these?': ['都不是？', '여기에 없나요?', '¿No es ninguno de estos?', 'Không phải các nơi này?'],
   'Ask us to make one': ['请我们做一个', '만들어 달라고 하기', 'Pídenos uno', 'Nhờ chúng tôi làm'],
+  'Ask us to make a video tour': ['请我们做视频导览', '투어 영상 만들어 달라고 하기', 'Pídenos un video', 'Nhờ chúng tôi làm video'],
   Asked: ['已经告诉我们了', '요청했어요', 'Pedido', 'Đã nhờ'],
   'Make it yourself': ['自己做一个', '직접 만들기', 'Hazlo tú', 'Tự làm'],
   'Your photos or videos, your name on the tour': ['用你的照片或视频，导览上写你的名字', '내 사진이나 동영상으로, 투어에는 내 이름을', 'Tus fotos o videos, con tu nombre en el recorrido', 'Ảnh hoặc video của bạn, tên bạn trên video'],

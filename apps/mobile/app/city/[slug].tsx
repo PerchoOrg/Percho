@@ -56,6 +56,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
+import { TourButtons } from "../../components/cards/TourButtons";
 import { CityBody } from "../../components/city/CityBody";
 import { NameBand } from "../../components/community/NameBand";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
@@ -68,6 +69,7 @@ import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { placeTour } from "../../lib/place/tour-ask";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { useSavedStore } from "../../state/saved";
@@ -260,6 +262,12 @@ export default function CityScreen() {
 							: {})}
 					/>
 
+					{!videoUrl && (
+						<View style={styles.tour}>
+							<TourButtons place={placeTour("city", data)} />
+						</View>
+					)}
+
 					<CityBody data={data} />
 				</View>
 			</ScrollView>
@@ -288,4 +296,6 @@ const styles = StyleSheet.create({
 
 	/** The name band (`NameBand`) bleeds out of this padding. */
 	body: { paddingHorizontal: 18, paddingTop: 20 },
+	/** The two buttons of a place with no film, under its name. */
+	tour: { marginTop: 14 },
 });

@@ -31,6 +31,7 @@ describe("parseSearchResult", () => {
 	it("tolerates a bare or empty body", () => {
 		expect(parseSearchResult(undefined)).toEqual({
 			cities: [],
+			areas: [],
 			schools: [],
 			listings: [],
 			communities: [],
@@ -52,6 +53,16 @@ describe("parseSearchResult", () => {
 		});
 		expect(r.cities.map((c) => c.slug)).toEqual(["peachtree-corners-ga"]);
 		expect(r.cities[0]?.state).toBe("GA");
+	});
+
+	it("reads metro areas (phase1553)", () => {
+		const r = parseSearchResult({
+			areas: [
+				{ slug: "south-florida-fl", name: "South Florida", state: "FL" },
+				{ name: "No slug" },
+			],
+		});
+		expect(r.areas.map((a) => a.slug)).toEqual(["south-florida-fl"]);
 	});
 
 	it("reads schools (phase410) and drops one without a point", () => {

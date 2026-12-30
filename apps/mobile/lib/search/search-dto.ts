@@ -44,6 +44,9 @@ export interface SearchCity {
 	lng?: number;
 }
 
+/** A metro area (phase1553); tapping it opens its card, `/area/[slug]`. */
+export type SearchArea = Omit<SearchCity, "county">;
+
 /** A school (phase410); tapping it flies the map to it. */
 export interface SearchSchool {
 	id: string;
@@ -62,7 +65,7 @@ export interface SearchCandidate {
 	city?: string;
 	lat?: number;
 	lng?: number;
-	/** It has a film: its row opens it instead of requesting it. */
+	/** It has a card, of its film or of its photographs: its row opens it instead of requesting it. */
 	slug?: string;
 }
 
@@ -81,6 +84,8 @@ export interface NamedPlace {
 
 export interface SearchResult {
 	cities: SearchCity[];
+	/** Empty from a server before phase1553. */
+	areas: SearchArea[];
 	schools: SearchSchool[];
 	listings: SearchListing[];
 	communities: SearchCommunity[];
@@ -213,12 +218,14 @@ export function parseSearchResult(json: unknown): SearchResult {
 	const communities = Array.isArray(o.communities) ? o.communities : [];
 	// A server from before phase409 sends no `cities`: an empty group, not a crash.
 	const cities = Array.isArray(o.cities) ? o.cities : [];
+	const areas = Array.isArray(o.areas) ? o.areas : [];
 	const schools = Array.isArray(o.schools) ? o.schools : [];
 	return {
 		schools: schools
 			.map(parseSchool)
 			.filter((x): x is SearchSchool => x !== null),
 		cities: cities.map(parseCity).filter((x): x is SearchCity => x !== null),
+		areas: areas.map(parseCity).filter((x): x is SearchArea => x !== null),
 		listings: listings
 			.map(parseListing)
 			.filter((x): x is SearchListing => x !== null),

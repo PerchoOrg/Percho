@@ -82,10 +82,9 @@ const AMENITY_WORD: Record<HomeAmenity, string> = {
   fitness: 'fitness center',
 };
 
-/** "Pool, tennis, clubhouse and pickleball". */
+/** "Pool, tennis, clubhouse, pickleball": a plain list, which the phone puts in the buyer's language. */
 function listed(words: readonly string[]): string {
-  const last = words.at(-1) ?? '';
-  const said = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${last}` : last;
+  const said = words.join(', ');
   return said.charAt(0).toUpperCase() + said.slice(1);
 }
 

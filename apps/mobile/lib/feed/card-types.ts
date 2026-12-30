@@ -241,6 +241,11 @@ export interface CommunityCardV3 {
 	heroUrl: string;
 	videoUrl?: string;
 	/**
+	 * The photographs of a place with no film (phase1553), played where its film
+	 * would be: the segments, subtitles and credits are then timed on them.
+	 */
+	stills?: readonly string[];
+	/**
 	 * The film's opening frame, sent with `videoUrl`: what the card shows while
 	 * the film loads. `heroUrl` is the community's cover, kept for thumbnails —
 	 * it is not a frame of the film (owner, 2026-12-16, Chestnut Hill).

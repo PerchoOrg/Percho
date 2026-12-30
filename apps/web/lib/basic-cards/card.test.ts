@@ -49,7 +49,7 @@ describe('what the homes sold say', () => {
     feature_share: {},
     computed_at: '2026-12-30T00:00:00Z',
     window_from: '2024-12-01',
-    price: { lo: 350000, mid: 491710, hi: 513410 },
+    price: { lo: 350000, mid: 491710, hi: 513410, basis: 'sold', count: 25 },
   } as unknown as SoldRow;
 
   it('a community nobody has researched has its sales alone', () => {

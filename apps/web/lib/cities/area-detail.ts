@@ -359,7 +359,11 @@ async function partCities(
 export async function fetchAreaDetail(
   slug: string,
   /** An area whose first film is not on show yet too, for checking it before it is. */
-  opts: { offShow?: boolean } = {},
+  opts: {
+    offShow?: boolean;
+    /** An area with no film, by its basic card, for the app and the page of a shared link (phase1553). */
+    basic?: boolean;
+  } = {},
 ): Promise<AreaDetailDTO | null> {
   const anon = createUncachedAnonClient();
   const service = createUncachedServiceClient();
@@ -375,7 +379,7 @@ export async function fetchAreaDetail(
   };
   const onShow = await read(opts.offShow ?? false);
   // An area with a basic card is found in Search, so its page opens (phase1553).
-  const basic = onShow ? null : await basicPlace(service, 'area', slug);
+  const basic = !onShow && opts.basic ? await basicPlace(service, 'area', slug) : null;
   const area = onShow ?? (basic ? await read(true) : null);
   if (!area) return null;
 

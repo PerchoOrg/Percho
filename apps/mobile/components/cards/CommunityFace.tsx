@@ -196,6 +196,7 @@ import {
 	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
+import type { TourPlace } from "../../lib/place/tour-ask";
 import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -221,6 +222,8 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
+import { CardStills } from "./CardStills";
+import { TourButtons } from "./TourButtons";
 import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 /**
@@ -325,6 +328,14 @@ const NO_WORDS: readonly FilmSubtitle[] = [];
 const SUBTITLE_MIN_SCALE = 0.8;
 /** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
 const SUBTITLE_LIFT = 5;
+/**
+ * The two buttons of a place with no film (phase1553), across the card's foot
+ * over the progress bar (owner, 2026-12-30: 「放在卡里面」); what stood there is
+ * raised by the row and its air.
+ */
+const TOUR_INSET = 14;
+const TOUR_BOTTOM = 26;
+const TOUR_RAISE = 49;
 
 interface CommunityFaceProps {
 	card: CommunityCardV3;
@@ -407,6 +418,8 @@ interface CommunityFaceProps {
 	 */
 	drawer?: CardDrawer;
 	page?: ReactNode;
+	/** With `card.stills`: what its two buttons ask for (`TourButtons`). */
+	tour?: TourPlace | null;
 }
 
 export function CommunityFace({
@@ -426,6 +439,7 @@ export function CommunityFace({
 	nameAbove = false,
 	drawer,
 	page,
+	tour,
 }: CommunityFaceProps) {
 	const saved = useSavedStore((s) => s.isSaved(card.id));
 	const toggleSaved = useSavedStore((s) => s.toggle);
@@ -436,6 +450,9 @@ export function CommunityFace({
 	const progress = useSharedValue(0);
 	const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 	const segments = card.tourSegments ?? [];
+	/** A place with no film plays its photographs (phase1553). */
+	const stills = card.videoUrl ? undefined : card.stills;
+	const plays = !!card.videoUrl || !!stills;
 
 	/* ── Scrubbing ────────────────────────────────────────────────────────── */
 
@@ -533,11 +550,13 @@ export function CommunityFace({
 	const words = useSubtitles(
 		card.videoUrl,
 		card.subtitles ?? NO_WORDS,
-		wordRoom,
+		// A photograph's line is a whole one, and is not cut to the width.
+		stills ? 0 : wordRoom,
 	);
 	const subtitles = useMemo(
-		() => (nameAbove && subtitlesOn && !lines ? words : []),
-		[nameAbove, subtitlesOn, lines, words],
+		// Nor is it anybody's speech: it shows with subtitles off.
+		() => (nameAbove && (subtitlesOn || stills) && !lines ? words : []),
+		[nameAbove, subtitlesOn, stills, lines, words],
 	);
 	/**
 	 * The tag and the name are drawn on the film only where the block above
@@ -678,7 +697,7 @@ export function CommunityFace({
 			commit();
 		};
 		let gesture = Gesture.Pan()
-			.enabled(isTop && !!card.videoUrl)
+			.enabled(isTop && plays)
 			.activeOffsetX([-BAR_SLIDE_SLOP, BAR_SLIDE_SLOP])
 			.failOffsetY([-BAR_TAP_SLOP, BAR_TAP_SLOP])
 			.onBegin((e) => {
@@ -717,7 +736,7 @@ export function CommunityFace({
 	}, [
 		bounds,
 		isTop,
-		card.videoUrl,
+		plays,
 		deckGesture,
 		tapSlot,
 		barWidth,
@@ -912,6 +931,15 @@ export function CommunityFace({
 						 */
 						fit="cover"
 					/>
+				) : stills ? (
+					<CardStills
+						cardId={card.id}
+						stills={stills}
+						isTop={isTop}
+						suspended={suspended}
+						progress={progress}
+						scrubbing={scrubbing}
+					/>
 				) : (
 					/*
 					 * Same rule for the photo path. Only 1 of 8,679 communities has a
@@ -1094,6 +1122,7 @@ export function CommunityFace({
 					onLayout={onInfoLayout}
 					style={[
 						styles.info,
+						!!tour && styles.infoRaised,
 						showAround && styles.gone,
 						(exploreButton || !!deck) && {
 							right:
@@ -1110,15 +1139,22 @@ export function CommunityFace({
 						// wrap.
 						// Between two spoken lines the place is empty.
 						<View style={styles.subtitleBox} pointerEvents="none">
-							<NativeText
-								style={styles.subtitle}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-								minimumFontScale={SUBTITLE_MIN_SCALE}
-								accessibilityLiveRegion="polite"
-							>
-								{subtitle?.text ?? ""}
-							</NativeText>
+							{stills ? (
+								// Written for the card, in full: up to two lines.
+								<Text style={styles.subtitle} numberOfLines={2}>
+									{subtitle?.text ?? ""}
+								</Text>
+							) : (
+								<NativeText
+									style={styles.subtitle}
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={SUBTITLE_MIN_SCALE}
+									accessibilityLiveRegion="polite"
+								>
+									{subtitle?.text ?? ""}
+								</NativeText>
+							)}
 						</View>
 					) : nameOnFilm ? (
 						<View style={styles.tagRow}>
@@ -1186,7 +1222,7 @@ export function CommunityFace({
 			    with two. */}
 				{/* On the page after the film both are in its head (phase690, 692). */}
 				{(exploreButton || !!deck) && !showAround && (
-					<View style={styles.actions}>
+					<View style={[styles.actions, !!tour && styles.actionsRaised]}>
 						{!!deck && (
 							<Pressable
 								onTouchStart={arm(DECK_TAP_TARGET)}
@@ -1262,14 +1298,23 @@ export function CommunityFace({
 					</View>
 				)}
 
+				{!!tour && (
+					<View style={styles.tour}>
+						<TourButtons place={tour} onCard arm={tapSlot ? arm : undefined} />
+					</View>
+				)}
+
 				{/* Tour progress — one continuous line (phase1084; owner, 2026-12-20:
 			    「下面的进度条连续线条会好看吗」; it was a dash per place from
 			    2026-08-23). Still draggable, and a touch still names the place
 			    under the finger. Only for a card that actually plays something. */}
-				{!!card.videoUrl && !showAround && (
-					<FrameCredit author={credit?.text} style={styles.frameCredit} />
+				{plays && !showAround && (
+					<FrameCredit
+						{...(stills ? { line: credit?.text } : { author: credit?.text })}
+						style={styles.frameCredit}
+					/>
 				)}
-				{!!card.videoUrl && !showAround && (
+				{plays && !showAround && (
 					<GestureDetector gesture={scrub}>
 						{/* The TOUCH target, not the art: a 3pt bar cannot be hit. The
 					    padding gives it a ~28pt band while the bar stays 3pt, which
@@ -1462,6 +1507,15 @@ const styles = StyleSheet.create({
 		right: 24,
 		bottom: 24,
 		zIndex: 2,
+	},
+	infoRaised: { bottom: 24 + TOUR_RAISE },
+	actionsRaised: { bottom: ACTIONS_BOTTOM + TOUR_RAISE },
+	tour: {
+		position: "absolute",
+		left: TOUR_INSET,
+		right: TOUR_INSET,
+		bottom: TOUR_BOTTOM,
+		zIndex: 4,
 	},
 	/**
 	 * The COMMUNITY tag, above the name (owner 2026-09-05). Plain capitals

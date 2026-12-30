@@ -9,6 +9,9 @@
  * the full-screen player crop a film differently and keep different controls
  * at the bottom, so only the screen knows where its corner is.
  *
+ * A photograph on the card of a place with no film may be a listing's
+ * (phase1553): the server then sends the whole line (`line`).
+ *
  * The caller places it (`style`) and says which credit is on screen; the
  * timings come with the film (`frameCredits`, `apps/web/lib/feed/photo-credits.ts`).
  */
@@ -17,21 +20,24 @@ import { fonts } from "../theme/tokens";
 
 export function FrameCredit({
 	author,
+	line,
 	style,
 }: {
+	/** The whole credit, said as it is sent; `author` is then not read. */
+	line?: string | undefined;
 	/** The photographer, or nothing when the shot on screen is not a Google photo. */
-	author: string | null | undefined;
+	author?: string | null | undefined;
 	style: StyleProp<TextStyle>;
 }) {
-	if (!author) return null;
+	if (!author && !line) return null;
 	return (
 		<Text
 			style={[styles.credit, style]}
 			numberOfLines={1}
 			pointerEvents="none"
-			accessibilityLabel={`Photo by ${author} on Google`}
+			accessibilityLabel={line ?? `Photo by ${author} on Google`}
 		>
-			Google Photo: {author}
+			{line ?? `Google Photo: ${author}`}
 		</Text>
 	);
 }

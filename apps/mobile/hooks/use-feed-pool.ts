@@ -14,7 +14,12 @@
  * so far instead of only the newest slice.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { feedPoolUrl, feedRankedUrl } from "../lib/api/base";
+import {
+	basicCardUrl,
+	basicWithinUrl,
+	feedPoolUrl,
+	feedRankedUrl,
+} from "../lib/api/base";
 import type { FeedCardV3, FunnelStage } from "../lib/feed/card-types";
 import { samplerEnabled } from "../lib/feed/dev-sampler";
 import { EMPTY_POOL, type FeedPool } from "../lib/feed/generate-feed";
@@ -138,34 +143,63 @@ const ASK_TIMEOUT_MS = 5_000;
  * phone's pool does not hold. The pool is read once, as the app opens, so a
  * place put on show since is not in it, and it opened on its Explore page
  * from a shared link and from Search (owner, 2026-12-29, with Bothell: on show
- * at 10:42, the app open since 10:35). Null when the place has no film, or
- * the server did not say.
+ * at 10:42, the app open since 10:35). A place with no film has the card of
+ * its photographs (phase1553); both are asked at once, and that one answers
+ * first. Null when the place has neither, or the server did not say.
  */
 export async function askPlaceCard(ref: SharedRef): Promise<FeedCardV3 | null> {
-	// The server narrows a pool to a city or a community, not to a metro area.
-	if (ref.kind === "area") return null;
+	const [basic, film] = [
+		askCard(basicCardUrl(ref.kind, ref.slug), ref),
+		// The server narrows a pool to a city or a community, not to a metro area.
+		ref.kind === "area" ? null : askFilmCard({ ...ref, kind: ref.kind }),
+	];
+	return (await basic) ?? (await film);
+}
+
+/** A pool holding one place, by the server's answer; null when it has none. */
+async function askPool(url: string): Promise<FeedPool | null> {
 	try {
-		const res = await fetchWithin(
-			feedPoolUrl({
-				stage: 4,
-				offset: 0,
-				limit: FIRST_PAGE_SIZE,
-				videosOnly: true,
-				listings: false,
-				focus: {
-					kind: ref.kind,
-					// A city's unit id (`cityUnitId` on the server).
-					id: ref.kind === "city" ? `city:${ref.slug}` : ref.slug,
-				},
-			}),
-			undefined,
-			ASK_TIMEOUT_MS,
-		);
-		if (!res.ok) return null;
-		return sharedCardInPool(parsePoolResponse(await res.json()).pool, ref);
+		const res = await fetchWithin(url, undefined, ASK_TIMEOUT_MS);
+		return res.ok ? parsePoolResponse(await res.json()).pool : null;
 	} catch {
 		return null;
 	}
+}
+
+async function askCard(
+	url: string,
+	ref: SharedRef,
+): Promise<FeedCardV3 | null> {
+	const pool = await askPool(url);
+	return pool && sharedCardInPool(pool, ref);
+}
+
+/** A city's communities that have no film, as cards; none when the server did not say. */
+export async function askBasicWithin(
+	citySlug: string,
+): Promise<readonly FeedCardV3[]> {
+	return (await askPool(basicWithinUrl(citySlug)))?.communities ?? [];
+}
+
+function askFilmCard(ref: {
+	kind: "city" | "community";
+	slug: string;
+}): Promise<FeedCardV3 | null> {
+	return askCard(
+		feedPoolUrl({
+			stage: 4,
+			offset: 0,
+			limit: FIRST_PAGE_SIZE,
+			videosOnly: true,
+			listings: false,
+			focus: {
+				kind: ref.kind,
+				// A city's unit id (`cityUnitId` on the server).
+				id: ref.kind === "city" ? `city:${ref.slug}` : ref.slug,
+			},
+		}),
+		ref,
+	);
 }
 
 export function primePlacePool(
