@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 17:04 UTC — phase1544: the photographs of basic cards picked so far, on one page for the owner (`/demos/basic-card-photos-v3`)
+
+**Objective**: the owner agreed to rows for the subdivisions and cities that have sales and no row, then: 「不过先给我看看现在挑的照片都是啥」. The rows wait until these have been seen.
+**Actions**: `apps/web/public/demos/basic-card-photos-v3/`: 100 communities at random out of the 1,711 rows done when it was built, every one of the 106 cities and 105 metro areas, each photograph numbered in the order the card plays it, with its kind, or the landmark's name and how far it is. Read from `basic_card_photos`; nothing written.
+**Learnings**: 1,468 of the 1,711 (85%) had photographs of their own. They are the communities that sell most, so the share will fall. Seen on the page: a listing's photographs of the town square pass as the community's own green (Bentley Ridge shows Marietta Square twice). The check asks whether a picture is good, not whether it is inside the community.
+**Issues**: the 6,510 subdivisions without a row, said to the owner, is too many: the match did not take off "Unit 3" or "Ph 2" as `normalizeSubdivision` does. To be counted again with the rules in the code before any row is made.
+**Next steps**: his marks; the count again; then the rows, their facts and photographs.
+
 ## 2026-12-30 17:01 UTC — phase1543: the Explore page of a city and of a metro area, drawn in the community page's form (`/demos/explore-city-area-v1`); nothing in the app changed
 
 **Objective**: the owner, on the community page of phase1540 reaching his phone: 「不错 类似这个现在设计city和metro area的explore」. A design to look at, with real figures, before anything is built.
