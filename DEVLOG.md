@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:54 UTC — phase1512.1: the Explore page's Monthly cost is the whole month, the mortgage in it (`/demos/explore-content-v3`, section 3 drawn again)
+
+**Objective**: the owner, while phase1512 was being merged: 「你这里边提到一个 monthly cost，这个没道理啊。对于买房的或者租房的人，他们最想看到的不是你这个 property tax，而是他最终要花多少钱，对吧？mortgage 在内，或者是 rental 费在内，你再想想。」 The card said "≈ $950 before the mortgage": tax, utilities and HOA. That is not what a month costs.
+
+**Actions**: section 3 of `apps/web/public/demos/explore-content-v3/index.html` drawn again, three ways: a bar in four parts under "≈ $6,750 a month" / a bill of five rows and a total / buy and rent as two rows. A table under the phone says how the figure is made. No app code.
+
+**Decisions** (proposed):
+- The figure is for buying the community's middle home sold ($900K at Windward): 20% down, a 30-year loan at the week's Freddie Mac rate (7.21%, week of 2026-12-24, read from the live `/api/mobile/rates`), property tax at the county's rate (1.02%), insurance 0.35% and upkeep 1% a year, the HOA fee — the listing page's own formula (`apps/mobile/lib/listing/cost.ts`, `buildCost`), so a community and a home in it agree. Mortgage $4,890 + tax $765 + insurance $260 + HOA $80 + upkeep $750 ≈ $6,750; without upkeep ≈ $6,000, and the page asks.
+- Today's tax row ($635) is 1.02% of the ZIP's typical value ($747K, `homeValue.holding`), not of the community's middle price; the new figure uses the community's.
+- Utilities (about $230) leave the figure, as on the listing page.
+
+**Issues**: rent. No like-for-like figure is in hand. Zillow's rent index for ZIP 30005 is $1,915 (November 2026; all home types, the single-family file is not published by ZIP — 404), mostly apartments, and beside a $900K house it would mislead. FMLS carries "Residential Lease" listings (`lookup/fmls-home.ts` filters them out); nothing pulls them. The third drawing shows the two rows with the ZIP figure labelled as what it is, and the page says a true rent row needs the lease listings first — his call.
+
+**Resolution**: the same headless check as phase1512 (eighteen drawings, nothing overflowing or clipped, a click changes the phone, no errors). The six of my picks now come to about 870 pt.
+
+**Next steps**: his letters; upkeep in or out; rent or not.
+
 ## 2026-12-30 07:52 UTC — phase1512: the Explore page's six sections, each drawn three ways for the owner to choose (`/demos/explore-content-v3`); nothing in the app is changed
 
 **Objective**: the owner on `/demos/explore-content-v2` (phase1509): 「刚才不是说了吗？用户不太可能会去点右上角那个 All，所以你尽量把信息以一个简洁的方式呈现在第一个页面里，然后每一个 section 都设计上两到三种不同的呈现方式给我看，我来决定。」 v2 still leaned on an "All" for each card; that was the miss.
