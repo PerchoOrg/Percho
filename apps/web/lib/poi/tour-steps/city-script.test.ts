@@ -146,6 +146,15 @@ describe('scriptPlaces', () => {
     expect(offered([quilt, photo('planes', { score: 0.85 })])).toEqual(['planes']);
     expect(offered([quilt, photo('blur', { score: 0.3 })])).toEqual(['quilt']);
   });
+  it('never lists a place without a photograph (phase1485)', () => {
+    // Hampton High School: its best by score was second in its scene, so none was offered.
+    const pool = [
+      photo('first', { score: 0.6, scene: 'first', sceneRank: 1 }),
+      photo('best', { score: 0.7, scene: 'first', sceneRank: 2 }),
+    ];
+    const places = scriptPlaces(pool, [mill], 'Hampton');
+    expect(places.map((p) => p.photos.map((ph) => ph.id))).toEqual([['best']]);
+  });
   it("offers a neighbourhood's photo of the town as a view of the city (phase1300)", () => {
     const town = photo('town', {
       poiId: 'poi-h',
@@ -391,6 +400,10 @@ describe('offeredPhotos', () => {
       4,
     );
     expect(got.map((p) => p.id)).toEqual(['a1', 'b1', 'c1']);
+  });
+  it('offers the next best of a scene whose best was left out before (phase1485)', () => {
+    const got = offeredPhotos([photo('a2', 0.7, 'a', 2), photo('a3', 0.65, 'a', 3)], 4);
+    expect(got.map((p) => p.id)).toEqual(['a2']);
   });
 });
 

@@ -18,6 +18,7 @@ import {
   type CommonsFile,
   commonsLicenceOk,
   commonsSearchUrl,
+  isOfCity,
   parseCommonsPages,
 } from '../commons';
 import { imageSizeOf } from '../image-size';
@@ -69,9 +70,10 @@ export function namesPlace(title: string, place: string, city: string): boolean 
 }
 
 /**
- * Up to `max` of `files` stored on a place — licence and width checked, each
- * file once per run (`taken`). How many were stored. Shared with the `shots`
- * step (phase859).
+ * Up to `max` of `files` stored on a place — licence and width checked, and
+ * that it is of this city and not of one that shares its name (`isOfCity`),
+ * each file once per run (`taken`). How many were stored. Shared with the
+ * `shots` step (phase859).
  */
 export async function storeCommonsFiles(
   sb: TourDb,
@@ -79,12 +81,14 @@ export async function storeCommonsFiles(
   files: readonly CommonsFile[],
   max: number,
   taken: Set<string>,
+  city: Parameters<typeof isOfCity>[1],
 ): Promise<number> {
   const held = await heldHashes(sb, poiId);
   let here = 0;
   for (const f of files) {
     if (here >= max) break;
     if (taken.has(f.title) || !commonsLicenceOk(f.licence) || f.width < MIN_WIDTH_PX) continue;
+    if (!isOfCity(f, city)) continue;
     taken.add(f.title);
     try {
       const res = await fetch(f.downloadUrl, {
@@ -141,7 +145,12 @@ export async function runCityCommons(sb: TourDb, run: RunRow) {
   const places: Array<{ place: string; found: number; added: number }> = [];
   let added = 0;
   const take = async (poiId: string, place: string, files: CommonsFile[], max: number) => {
-    const here = await storeCommonsFiles(sb, poiId, files, max, taken);
+    const here = await storeCommonsFiles(sb, poiId, files, max, taken, {
+      state,
+      code: city.state,
+      lat: city.lat,
+      lng: city.lng,
+    });
     added += here;
     places.push({ place, found: files.length, added: here });
   };

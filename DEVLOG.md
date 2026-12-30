@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:21 UTC — phase1485: the KW list's 21 cities have their links; a Wikimedia photo is judged by its own page; towns of eight photographs are filmed
+
+**Objective**: the KW North Atlanta list (owner 2026-12-29: 「先做城市 再做社区」, then the communities of market size at once). Oakwood, the first of the batch to be cut, was kept off show; two small towns and Hampton had stopped at the script.
+
+**Found, and what is done**
+- **Oakwood kept off show**: "its page is not whole: Tools lack Redfin, Trulia, Homes.com". `REDFIN_CITIES` is a table by hand and none of the 21 new cities had a row; nine of them are also in counties not in `COUNTY_LINKS`. Added: 21 Redfin pages (each number read off Redfin's own indexed page for that city; Macon's is `36061/GA/Macon-Bibb`), the counties Bibb, Clayton, Coweta, Houston, Monroe, Polk and White (site, assessor, district), and Carrollton City Schools for Carrollton's own page. Bibb's, Clayton's, Monroe's, Polk's and Carrollton's district sites refuse a script and were confirmed by search. The gate is at the last step, so nothing rendered is lost: the board is asked again.
+- **Photos of another town with the same name**: the Commons search was trusted on a file's title. Of 1,646 Wikimedia photos in the library, 71 are of elsewhere by their own pages (39 by coordinates, 32 by the state they name) and 55 say nothing of where they are. In films ON SHOW: 6 cities (Loganville opens on Loganville, Wisconsin; McDonough has the Henry County courthouses of Missouri and Tennessee and a house in Mobile, Alabama; Calhoun, Conyers, Roswell, Rome one each) and 14 communities, whose "Centennial High School" is the one of Ellicott City, Maryland (12) or of Calgary (5 of those) and whose "Heritage High School" is Leesburg, Virginia's (2). `isOfCity` (`lib/poi/commons.ts`): with coordinates, within 60 miles of the city; else its state named in the title, categories or description; neither, not taken. Both users of the search (`city-commons`, `city-shots`) go through it. A metro area and a community borrow their cities' places, so they have it by that; `scripts/admin/city-photos.ts`, by hand, does not.
+- **A place with no photograph was put to the writer**: `offeredPhotos` kept only a scene's first photo, and where that one had been left out before it, the whole scene went. Hampton High School stood last in the list with none, and the writer took its input for cut off. The best of a scene is now the best of those given.
+- **Towns of ten and eleven photographs** (Pendergrass, Bethlehem): `MIN_POOL` 12 → 8, on his words of 2026-12-26 (「都做」) and on Lithonia (「不跳过 有啥拍啥」). Pendergrass is 48 s and 11 pictures; Bethlehem 46 s, 11 pictures, and has no Homes part.
+- `city.film.rules` v5 for the last three; for new films only.
+
+**State of the batch at 05:20**: 15 of the 21 cities and 20 communities have a board; the rest are being made (40 tours at once, the photograph enlarging is the limit). A reviewing agent looks at every board on his word (「你单独开一个agent做审核 如果没问题直接渲染上线 我回去线上做这一批的review 有问题再重新渲染」): it passes or sends back with marks, under no person's name; two communities are on show, three cities are being cut.
+
+**Waits for his word**: the wrong photos in the 20 films on show (counted above) are left as they are.
+
+**Next steps**: pull the reference worktree, ask again for Oakwood; open the six cities still in the film stage; the 16 communities with no photograph of their own in FMLS are named to him.
+
 ## 2026-12-30 05:21 UTC — phase1484: a demo of an agent's first screen being the Search map (`/demos/agent-first-screen-v1`); nothing in the app is changed
 
 **Objective**: the owner: the work now is for agents, an agent searches and looks at a map, and one who lands on the feed does not know where a card is or what it has to do with them. He is weighing the map and search as the first page, pointed at Redfin and Zillow, asked what the feed is then for, and named the middle way himself: the map first for an agent, the feed first for a buyer. He asked for a judgement, then 「可以出demo」.
