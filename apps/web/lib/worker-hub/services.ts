@@ -10,6 +10,8 @@ export const SERVICE_ACTIONS = ['restart', 'start', 'stop', 'drain'] as const;
 export type ServiceAction = (typeof SERVICE_ACTIONS)[number];
 
 export interface Service {
+  /** What the page calls it, where its launchd name says something else. */
+  name?: string;
   what: string;
   /** What stands still while it is off. */
   without: string;
@@ -39,6 +41,8 @@ const SERVICES: Record<string, Service> = {
     without: 'Nothing new is researched; communities already researched still get boards.',
   },
   'community-facts': {
+    // Not the Facts a community's page lists: those are researched once, for its film.
+    name: 'Home prices and sizes',
     what: 'Counts each community’s home facts again from the sales feed, once a week, on Sunday.',
     without: 'Sizes, years and dues on community pages stop moving.',
   },
@@ -68,6 +72,10 @@ const SERVICES: Record<string, Service> = {
   'prune-films': {
     what: 'Clears films replaced a day ago from the video store, every night.',
     without: 'Every re-made film leaves its old copy, and the video store fills up.',
+  },
+  'prune-files': {
+    what: 'Clears share videos of deleted films, and shots no film uses, from file storage, every night.',
+    without: 'Every re-made film leaves its old files, and file storage grows.',
   },
   'request-notify': {
     what: 'Emails people when a community they asked for has its film.',

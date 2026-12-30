@@ -192,12 +192,23 @@ describe('the kept files that can go', () => {
     ).toEqual([]);
   });
 
-  it('is never a file from before files were kept, which has no key in its name', () => {
-    const legacy = file(key('pull_back', 5.5), old, `clips/${photo}-kenburns.mp4`);
-    expect(prunable([legacy], asked, new Set(), now)).toEqual([]);
-    // Nor anything outside the clips folder, whatever the table says.
-    expect(
-      prunable([file(key('pull_back', 5.5), old, 'narration/x.wav')], asked, new Set(), now),
-    ).toEqual([]);
+  it('is a file from before files were kept by the same rule, not by its name', () => {
+    const path = `clips/${photo}-kenburns.mp4`;
+    const legacy = file(key('pull_back', 5.5), old, path);
+    expect(prunable([legacy], asked, new Set(), now)).toEqual([legacy]);
+    expect(prunable([legacy], asked, new Set([path]), now)).toEqual([]);
+    expect(prunable([file(key('push_in', 3.5), old, path)], asked, new Set(), now)).toEqual([]);
+  });
+
+  it('is never a file the render worker did not make, whatever the table says', () => {
+    for (const path of [
+      'narration/x.wav',
+      `listing-clips/${photo}-kenburns.mp4`,
+      `clips/${photo}-footage.mp4`,
+      `clips/${photo}-footage-0123456789ab.mp4`,
+      `clips/${photo}-seedance.mp4`,
+      `clips/${photo}-kenburns.mp4.bak`,
+    ])
+      expect(prunable([file(key('pull_back', 5.5), old, path)], asked, new Set(), now)).toEqual([]);
   });
 });
