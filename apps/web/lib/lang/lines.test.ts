@@ -1,7 +1,7 @@
 import type { CityDetailDTO } from '@percho/shared/city';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import { describe, expect, it } from 'vitest';
-import { aroundLines, cityLines, communityLines } from './lines';
+import { appSays, aroundLines, cityLines, communityLines } from './lines';
 
 const city = {
   name: 'Suwanee',
@@ -91,5 +91,18 @@ describe('the lines a page draws', () => {
     expect(
       aroundLines({ kinds: [{ places: [{ type: 'Park', summary: 'A park with a lake.' }, {}] }] }),
     ).toEqual(['Park', 'A park with a lake.']);
+  });
+});
+
+describe('appSays', () => {
+  it('is a line of the app’s own, with a name or a figure in it', () => {
+    expect(appSays('Library')).toBe(true);
+    expect(appSays('Explore The Shops of Dunwoody')).toBe(true);
+    expect(appSays('+15% from 2010 to 2020')).toBe(true);
+  });
+
+  it('is not a sentence a pattern took for a name, nor one nobody knows', () => {
+    expect(appSays('Explore the wetland on boardwalks and gravel trails.')).toBe(false);
+    expect(appSays('Borrow books or reserve a room for a meeting.')).toBe(false);
   });
 });
