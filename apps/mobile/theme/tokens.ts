@@ -429,7 +429,7 @@ export const explore = {
 	posInk: "#0E4534",
 	negBg: "#F6E7D6",
 	negInk: "#96551A",
-	/** The trade-off half of a place's facts: `negBg` thinned to a wash (phase1210). */
+	/** The Heads up strip of a place's facts: `negBg` thinned to a wash (phase1210). */
 	negWash: "#FFFAF4",
 	/** `--scrim` — dark glass chip over the hero media (counter, ⊞, 🔊). */
 	scrim: "rgba(8,16,13,0.55)",

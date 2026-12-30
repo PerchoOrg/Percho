@@ -179,7 +179,7 @@ export function CompareScreen<T extends string>({
 	);
 }
 
-/** The first tab: a card a place, what is good to know and the trade-off. */
+/** The first tab: a card a place, its facts under their three heads. */
 export function FactsTab({
 	places,
 	facts,
@@ -191,7 +191,7 @@ export function FactsTab({
 	facts: readonly PlaceFacts[];
 	/** What its card prints, where that is a part of them: one topic's. */
 	faces?: readonly PlaceFacts[];
-	/** How many lines a side; null: all of them. */
+	/** How many lines a head; null: all of them. */
 	limit?: number | null;
 }) {
 	/** The place whose facts are open on the sheet. */

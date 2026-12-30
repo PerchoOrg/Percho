@@ -7,7 +7,6 @@
 import type { AreaDetailDTO, AreaFactTopic } from "@percho/shared/area";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { useTradeOff } from "../components/community/Facts";
 import { CountyCard, MonthsCard } from "../components/compare/AreaCharts";
 import {
 	CompareScreen,
@@ -46,7 +45,6 @@ export default function CompareAreasScreen() {
 	const [tab, setTab] = useState<TabKey>("facts");
 	/** The topic of the Facts, once the buyer has tapped one. */
 	const [picked, setPicked] = useState<AreaFactTopic | null>(null);
-	const tradeOff = useTradeOff("tab");
 
 	const areas = state.status === "ready" ? state.places : null;
 	const view = useMemo(
@@ -85,7 +83,7 @@ export default function CompareAreasScreen() {
 				)
 			}
 			tabs={[
-				{ key: "facts", label: tradeOff },
+				{ key: "facts", label: "Facts" },
 				{ key: "numbers", label: "Numbers" },
 				...(view?.counties
 					? [{ key: "counties" as const, label: "Counties" }]

@@ -18,6 +18,7 @@
  * prints them); a city's and a community's have none.
  */
 import type { CityDetailDTO } from './city';
+import type { CommunityFact } from './community-profile';
 import type { GlanceCell } from './glance';
 import type { FilmSubtitle } from './subtitles';
 
@@ -34,18 +35,13 @@ export const AREA_FACT_GROUPS = [
 ] as const;
 export type AreaFactTopic = (typeof AREA_FACT_GROUPS)[number]['topic'];
 
-export interface AreaFact {
-  line: string;
-  why: string;
-  /** The page that says it. */
-  source: string;
-}
+/** As a community's: the line, its sentence, the page that says it, and its head. */
+export type AreaFact = CommunityFact;
 
 export interface AreaFactGroup {
   topic: AreaFactTopic;
-  /** Good to know. */
+  /** The two lists the ask fills; a page draws three heads from them (`factTiers`). */
   good: AreaFact[];
-  /** Trade-offs. */
   watch: AreaFact[];
 }
 
