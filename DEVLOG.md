@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 09:37 UTC — phase1519: a file's own name is read: another community's picture, a machine's drawing, a stock photograph
+
+**Objective**: the last check of the batch from Vivian's list. Vinings Overlook's second picture, on show, was a row of brick townhomes that `tag.elsewhere` had called the community's own. The file is `park-place-smyrna.png`, off an agency's home page: another community. Sent back; the next take from the same page was `Cambridge-Morgan-Falls-.png`, a third one. Owner's standing order: 「是管线里缺少的步骤吗 如果是记得在管线里改好」.
+
+**Actions** (picture layer; no film made again by it):
+- `lib/poi/picture-file.ts`, new: the names of the files an address serves, read through an image proxy and before a size put after the file; the one name with a word in it (none for `IMG_5975.jpg`, a hash, a listing's photograph); and `isMadeUp`, a file that calls itself a machine's, an architect's rendering or a stock library's.
+- `tag.elsewhere` v3: a page's picture whose file is named in words is asked about with that name, and `other` (another community's, a rental complex's) is an answer. Every other picture is asked word for word as in version 2.
+- A made-up picture is not taken from a page (`collectPagePhotos`: communities, cities, schools), and one already in the library is not planned (`shots.ts`, `photo-pool.ts`). `same` entries under `plan.rules`, `city.film.rules` and `area.film.rules`.
+
+**Measured first, nothing written**: 225 site pictures that films on show play as the community itself, asked both ways ($0.8).
+
+| | version 2 | version 3 | with `isMadeUp` |
+|---|---|---|---|
+| of 91 known to be another's | 66 | 77 | 84 |
+| of 134 taken as its own | 15 | 21 | 21 |
+
+The six more were looked at: Garden Hills' "clubhouse" is the Cherokee Town Club, Stratford's homes are The Haven, two are one house, two cannot be settled (Southbrooke's pool on Northbrooke's page, the Lakeview clubhouse on Hamilton Mill's). A first wording told every page's picture that it came from a page, name or none, and wrongly sent away two whose files are hashes; so the wording changes only where there is a name.
+
+**Decisions**: a stock library's photograph stays out even where it shows the place (`Chattahoochee-National-Forest-shutterstock_…`): it is licensed to that site. Of 23,035 site pictures in the library about sixty not yet refused are made up or stock. The phrase "stock photo" is not in the rule (Bellevue's photographer calls his own files that), nor is "firefly", a floor plan's name.
+
+**Resolution**: `pnpm check` green. Vinings Overlook's version 5 is on show without either picture.
+
+**Learnings**: of the 134 taken as right, a dozen more are not the community's when looked at (Cumming City Center's amphitheater as Hillshire's and as Arden on Lanier's green, a living room as Vickery's clubhouse). They were on show before this batch; they join the list that waits for the owner's word. An in-town neighborhood named for its own square or park loses that picture to "town" or "public" (Downtown Alpharetta, East Atlanta Village, Mozley Park: 3 of the 134), in version 2 as in 3; not changed here.
+
 ## 2026-12-30 08:44 UTC — phase1518: a place is shown by its own pictures: no rental complex as the neighborhood's pool, no banner or tile of a city's site as a park
 
 **Objective**: of the batch from Vivian's list (21 cities, 133 communities), the reviewing agents had marked 67 pictures `Not this place` by 08:03 UTC. Half were a listing's own (phase1508). The rest came from Google (18), the cities' own sites (13) and Wikimedia (3), and the same faults came back from board to board. Owner: 「是管线里缺少的步骤吗 如果是记得在管线里改好」.

@@ -8,6 +8,7 @@ import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-di
  * admin page, which shows each highlight against the photos it has.
  */
 import { type PhotoView, parseView } from '@/lib/poi/photo-view';
+import { isMadeUpPhoto } from '@/lib/poi/picture-file';
 import { judgedAsPicture } from '@/lib/poi/picture-rule';
 import { isReligiousPhoto, photoTitle } from '@/lib/poi/religious-content';
 import { CITY_TOUR, type TourScope, cityTablesOf } from '@/lib/poi/tour-steps/scope';
@@ -369,6 +370,9 @@ export async function readCityPhotoPool(
                       // Not its sign rule: a landmark's entrance is a city's
                       // to show, and `describesNoPlace` already has the rest.
                       (notThePlace(tags.description, link?.pois?.display_name ?? '') ??
+                      (isMadeUpPhoto(r.attribution)
+                        ? 'no photograph of the place, by its file’s own name'
+                        : null) ??
                       (!fillsTheFrame(r.width_px, r.height_px)
                         ? 'too small to fill the frame'
                         : overlaidWords(tags.description, r.enhanced_meta)

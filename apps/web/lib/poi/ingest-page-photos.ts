@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { readAllPages } from '@/lib/supabase/paginate';
 import { createServiceClient } from '@/lib/supabase/server';
 import { imageSizeOf } from './image-size';
+import { fileNames, isMadeUp } from './picture-file';
 import { askedFor, filenameWidth, sameImage } from './same-image';
 import { storePoiPhoto } from './store-photo';
 
@@ -98,17 +99,7 @@ export function isAreaPage(pageUrl: string): boolean {
 }
 
 export function isOfTheArea(url: string): boolean {
-  const parsed = new URL(url);
-  const behind = parsed.searchParams.get('url');
-  const paths = [parsed.pathname];
-  if (behind) {
-    try {
-      paths.push(new URL(behind, parsed).pathname);
-    } catch {
-      // Not a URL: the proxy's own path is all there is to judge.
-    }
-  }
-  return paths.some((path) => AREA_FILE.test(decodeURIComponent(path.split('/').pop() ?? '')));
+  return fileNames(url).some((name) => AREA_FILE.test(name));
 }
 
 export interface IngestResult {
@@ -412,6 +403,8 @@ export async function collectPagePhotos(
       skipped.push({ url, reason: 'site furniture, not content' });
     } else if (areaPage || isOfTheArea(url)) {
       skipped.push({ url, reason: 'the site’s picture of the area, not the community' });
+    } else if (isMadeUp(url)) {
+      skipped.push({ url, reason: 'no photograph of the place, by its file’s own name' });
     } else {
       candidates.push(url);
     }

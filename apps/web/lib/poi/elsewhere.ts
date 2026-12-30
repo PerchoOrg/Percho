@@ -20,6 +20,12 @@
  * as the community's own: 23 of the 28, and two of the 395, a mall and one
  * home's front walk. The tagger's model, asked the same, found 13 of the 28.
  *
+ * Since version 3 (phase1519) a site's picture whose file is named in words is
+ * asked with that name: a row of townhomes is any community's, and the file
+ * said `park-place-smyrna`. Tried on 225 pictures of sites on the films on
+ * show: of 91 known to be another's it finds 77 where version 2 found 66, and
+ * seven of the other fourteen are no photographs at all (`isMadeUp`).
+ *
  * What is not the community's is a closed list, and the picture has to show
  * it. Asked for "a different place", with a skyline among the examples, the
  * first wording sent away in-town neighborhoods' own aerials for the towers
@@ -70,20 +76,27 @@ export function buildElsewherePrompt(of: {
   city: string | null;
   state: string | null;
   sold: SoldWith | null;
+  /** The name of the file, on a picture of a web page whose file is named in words (`picture-file.ts`). */
+  file?: string | null;
 }): string {
-  return `This photograph came with a home for sale in ${of.name}, a residential community in ${[of.city, of.state].filter(Boolean).join(', ')}, as a picture of what the community shares. Listing agents also send pictures of the town, of a park or a lake nearby and of the home's own back yard that way. Whose is its main subject?
+  const { file } = of;
+  const community = `${of.name}, a residential community in ${[of.city, of.state].filter(Boolean).join(', ')}`;
+  const came = file
+    ? `This photograph was on a web page about ${community}, as the file "${file}". A builder's or an agency's page also shows the town, the parks nearby, model homes and their other communities.`
+    : `This photograph came with a home for sale in ${community}, as a picture of what the community shares. Listing agents also send pictures of the town, of a park or a lake nearby and of the home's own back yard that way.`;
+  return `${came} Whose is its main subject?
 
 ${asListed(of.sold)}"town": a town square or downtown, a shopping street or centre, a shop, a restaurant or a bar, a school or a university, a stadium, a commercial entertainment venue, a civic building, the city's water tower, apartment blocks round a pond or a green.
 "public": a park, playground, courts, pool, lake, marina, golf course, boardwalk or path of the public's, not this community's. The picture has to show it: a public park's pavilions and car park, a big indoor pool, a marina, a lake too large for one community, a boardwalk on a river, a path under a road bridge or marked for the public. That no listing names such a thing makes it likelier and is not enough alone: a pond, a trail or a basketball court of its own often goes unnamed.
 "private": one home's own: its back yard, patio, deck, garden or hot tub, the pool behind it, a single house seen from the ground, a model home.
-"community": its entrance and signs, streets, homes, lawns, greens, woods and hills, and a pool, clubhouse, courts, playground, trails, pond, lake or golf course that is its own. So is a view from the air over its homes, streets or trees, with one house in the middle of it, or with the city's skyline or towers behind them.
-In any doubt it is the community's.
+${file ? `"other": another community's or a rental complex's own: its sign, its homes, its pool or clubhouse.\n` : ''}"community": its entrance and signs, streets, homes, lawns, greens, woods and hills, and a pool, clubhouse, courts, playground, trails, pond, lake or golf course that is its own. So is a view from the air over its homes, streets or trees, with one house in the middle of it, or with the city's skyline or towers behind them.
+${file ? `Where the file's name is that of another community, a park, a school or a place in town, or says a room or a model home, that is whose it is, whatever the picture looks like. A number, this community's own name or a word for a thing (a lake, a pool, an entrance) says nothing against it.\n` : ''}In any doubt it is the community's.
 
-Answer with JSON only, in this order: {"subject": "what the picture is of, in five words or fewer", "listed": "do the listings name such a thing as shared: yes, no, or not asked", "signs": "what in the picture says it is not the community's, else none", "whose": "community" or "town" or "public" or "private", "name": "only as lettering in the picture says it, else null"}`;
+Answer with JSON only, in this order: {"subject": "what the picture is of, in five words or fewer", "listed": "do the listings name such a thing as shared: yes, no, or not asked", "signs": "what in the picture${file ? ' or the name of its file' : ''} says it is not the community's, else none", "whose": "community" or "town" or "public" or "private"${file ? ' or "other"' : ''}, "name": "only as lettering in the picture${file ? ' or the name of its file' : ''} says it, else null"}`;
 }
 
-/** Whose a place is that is not the community's. */
-const OTHERS = ['town', 'public', 'private'] as const;
+/** Whose a place is that is not the community's; `other`, another community's, only of a named file. */
+const OTHERS = ['town', 'public', 'private', 'other'] as const;
 
 /** What a photograph of the community shows instead; `kind` null for the community itself. */
 export interface Elsewhere {

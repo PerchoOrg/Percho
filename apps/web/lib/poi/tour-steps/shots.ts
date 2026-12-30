@@ -10,6 +10,7 @@ import { showsAChain } from '@/lib/poi/chains';
 import { showsElsewhere } from '@/lib/poi/elsewhere';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import { onlyBorrowsTheName } from '@/lib/poi/own-places';
+import { isMadeUpPhoto } from '@/lib/poi/picture-file';
 import { isStrongPicture, judgedAsPicture } from '@/lib/poi/picture-rule';
 import {
   RELIGIOUS_PHOTO_DROP_REASON,
@@ -1242,7 +1243,7 @@ export async function computeFinalShots(
     if (
       !(p.reviewed_by && p.status === 'approved') &&
       p.source !== 'agent_upload' &&
-      isNoPicture(tags)
+      (isNoPicture(tags) || isMadeUpPhoto(p.attribution))
     ) {
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: NO_PICTURE_DROP_REASON });
       continue;
