@@ -73,6 +73,34 @@ export async function askedBoard(
 }
 
 /**
+ * The Mac's two lanes for boards, side by side (phase1497; owner 2026-12-29:
+ * 「要多路并发 一个做board 一个做review 一个做渲染 不要线性处理」).
+ *
+ * Films wait on the render workers. Five at once since phase1265 (owner
+ * 2026-12-25: 「能再快点吗？我看cpu还有空间」), eight since phase1474: the 590 films
+ * told again on 2026-12-28 were cut eight at a time, 71-82 an hour. The page
+ * says the number too (`FILMS_AT_ONCE` in `lib/worker-hub/queues.ts`).
+ *
+ * A board sent back is a minute of plan, spent waiting on the models. It shared
+ * the films' eight places until 2026-12-30, and waited for a film to be done.
+ */
+const AT_ONCE = { films: 8, boards: 6 };
+
+/** Which of the boards' commands to start now, given those running. PURE. */
+export function boardsToStart<C extends { target: string }>(
+  waiting: readonly C[],
+  running: ReadonlyArray<{ target: string }>,
+): C[] {
+  const lane = (c: { target: string }) => (c.target === 'render' ? 'films' : 'boards');
+  const room = { ...AT_ONCE };
+  for (const c of running) room[lane(c)] -= 1;
+  return waiting.filter((c) => {
+    room[lane(c)] -= 1;
+    return room[lane(c)] >= 0;
+  });
+}
+
+/**
  * What the Mac runs for a board's piece of work, after `pnpm --silent`. PURE.
  *
  * A render cuts the plan its run holds, which is the board that was passed:
