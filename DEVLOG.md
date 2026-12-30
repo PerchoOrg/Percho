@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:16 UTC — phase1521: one hint for the whole app — the feed's made easier to see, a hint for going back, the Agent tab's dark walk-through replaced (`/demos/hints-v1`); nothing in the app is changed
+
+**Objective**: the owner, on the feed after phase1514: 「你去掉了feed页面之前那种heavy模式 只有滑动提示 稍微再醒目一点 并且要有往回滑的提示 agent页面还有别的页面还有些保留之前的风格 统一也改 给demo先」.
+
+**Found**: the dark page (`TutorialOverlay`) has one caller left, the Agent tab's three steps, on main and in the newest update of both runtimes (`ota/8b66a131…`, `ota/1e399e03…`). Two more hints are not dark but each has a look of its own: a home card's photos ("Touch to browse at your own pace") and the homes map in an agent's client flow ("Tap a green dot to move in closer.").
+
+**Actions**: one static page, `apps/web/public/demos/hints-v1/index.html`; its films and figures are `/demos/swipe-up-explore-v1`'s, so that folder stays.
+- The feed can be swiped, three ways: now / A (white, green words) / B (green, white words). Forward: 17 pt for 15, solid, the arrow moving, and the card gives way 38 pt twice as the hint comes, showing the next card's edge. Back, new: on the second film after 2 s, "Swipe right to go back →", the card gives way the other way; gone at a swipe or after 5 s; once; never for someone who went back by themselves.
+- The Agent tab, now against new: "Start here →" beside the ＋, the page in use under it, gone at the first tap on the ＋. Not for an agent who finished the old walk-through or has made a list or a Spotlight.
+- The two others in the same shape. "Drag to browse" and "Tap a green dot to zoom in" are new wording.
+
+**Decisions**: A recommended: the films are full of trees and green sinks into them. On a white page both are green, so the Agent tab has one drawing. "What you've made" and "Your clients" are not taught again: the first is two buttons with words, the second has its own sentence while the list is empty. Labels that stay on a control ("Tap to open the map", "Tap to record") are left alone.
+
+**Issues**: a phone cannot tell who read the old walk-through's "Swipe right to go back" from who skipped it, so everyone would see the back hint once. The home photos and the map on the page are stand-ins, said there.
+
+**Resolution**: driven by touch in headless Chrome at 390 pt: each hint comes and goes as written, the card moves 38 pt each way and returns to 0, no script error, no missing picture, nothing wider than the page. Not tried in Safari on a phone. `pnpm check` not run (one static file, no dependencies in this worktree); the unreachable-file scan is.
+
+**Next steps**: his letter and changes; then the build (`SwipeHint`, `AgentTutorial`, `HomePhotoFace`, `HomesMap`, five rows of `lang-words`), which can go by OTA.
+
 ## 2026-12-30 14:07 UTC — phase1516.1: the Explore drawing's sections renamed, its calculator takes typed numbers, its value line is smooth (`/demos/explore-content-v4`)
 
 **Objective**: the owner on `/demos/explore-content-v4`: 「挺好」, then three things: 「title再想想 不要太局限 比如home size 那块说Homes就好 重新给每个部分命名」; 「monthly 允许数字输入 百分比 total 利率等等」; 「不用写132 sales in 2 years 还有那条曲线不够顺滑」.
