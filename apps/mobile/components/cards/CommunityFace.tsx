@@ -268,7 +268,7 @@ const BAR_SLIDE_SLOP = 4;
  * 「explore page 太隐蔽了 根本找不到」 of the name-as-link). Where the place's page
  * is under the film (phase1326) there is no Explore among them.
  */
-export const ACTIONS_RIGHT = 8;
+export const ACTIONS_RIGHT = 2;
 /**
  * The lowest button's word stands on the name's baseline, so both are the
  * same distance over the progress bar (phase595; owner: 「最下面一个button和
@@ -277,8 +277,13 @@ export const ACTIONS_RIGHT = 8;
  * its own box. At 22 the word sat 9pt under the name.
  */
 export const ACTIONS_BOTTOM = 31;
-/** The column: wide enough for "Community" under its disc. */
-export const ACTIONS_WIDTH = 72;
+/**
+ * The column: wide enough for "Communities" under its disc (phase1527; owner,
+ * 2026-12-30: 「那也改communities」 — it was cut short at 72 and said
+ * "Community"). It grew to both sides of its middle, 44 off the card's edge,
+ * so the discs and the subtitle beside them are where they were.
+ */
+export const ACTIONS_WIDTH = 84;
 const ACTION_DISC = 46;
 const ACTION_LABEL_GAP = 5;
 const ACTION_LABEL_LINE = 14;
@@ -288,7 +293,7 @@ const ACTION_GAP = 14;
 /**
  * What the name's block keeps clear on its right when the column is there: the
  * lowest button — its disc, in the column's middle, which is wider than
- * "Explore" and "Homes" under it (phase1451) — and 8 of air. "Community"
+ * "Explore" and "Homes" under it (phase1451) — and 8 of air. "Communities"
  * fills the column.
  */
 const INFO_RIGHT_BESIDE_DISC =

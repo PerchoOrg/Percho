@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:46 UTC — phase1527: the round button on a city's card says "Communities"
+
+**Objective**: the owner, told the city card's word is "Community" only for want of room (his own fix of 2026-12-06, phase723) while a metro area's is "Cities": 「那也改communities。ota」. Layer: one word on the app's cards.
+
+**Actions**: the buttons' column on a card is 84 wide, was 72 (`ACTIONS_WIDTH`, `ACTIONS_RIGHT` in `CommunityFace.tsx`), grown to both sides of the same middle: the discs, and the subtitle's width beside the lowest, are where they were. `placeButtonLabel` is gone: the button says `placeLinkLabel`, as the page headers do. The plural was in the app's five languages already.
+
+**Seen** in a simulator, production data: "Communities" and "Comunidades" (Spanish, the longest) whole on Suwanee's card; "Cities" / "Ciudades" on Greater Atlanta's; Lansfaire's subtitle as before. **Checks**: typecheck, lint, tests (1,690 and 3,589), unreachable files.
+
+**Next steps**: the OTA, with phase1523 (its own entry).
+
 ## 2026-12-30 14:37 UTC — phase1526: one look for every hint in the app, a hint for the way back, and the Agent tab without its dark page
 
 **Objective**: the owner on `/demos/hints-v1` (phase1521): 「按照你建议的做 做完ota」 — build A, a white pill on pictures and a green one on white pages and maps. The OTA is phase1526.1.
