@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>城市和都会区的 Explore 页面 · 设计 v1</title>
+<style>
+
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:860px;margin:0 auto;padding:26px 16px 70px}
+h1{font-size:27px;line-height:1.3;margin:0 0 12px;color:var(--green)}
+h2{font-size:20px;line-height:1.35;margin:38px 0 8px}
+main>p{margin:0 0 10px;color:var(--soft)}main p b,td b{color:var(--ink)}
+.cap{font-size:13.5px;color:var(--soft);margin:8px 2px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.55;color:var(--soft)}
+th{color:var(--ink);font-weight:600}tr:last-child>*{border-bottom:0}
+tr.h td{font-weight:600;color:var(--ink);background:#F6F8F6;font-size:13.5px}
+.was{color:#9A5B12}.now{color:#0E4534;font-weight:600}
+.ask{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 16px 6px;margin-top:10px}.ask p{color:var(--ink);margin:0 0 8px}
+.today{display:block;width:100%;border-radius:14px;box-shadow:0 0 0 1px var(--line);margin-top:10px}
+.wrap{display:flex;justify-content:center;margin:18px 0 6px}
+
+/* the phone: the Explore page as the app draws it, at 390 wide */
+.phone{position:relative;width:390px;max-width:100%;height:760px;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D5DAD7,0 10px 34px rgba(0,0,0,.16);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;line-height:normal;color:#111}
+.phone *{margin:0}
+.scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.hero{position:relative;height:300px;background:#222 center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 30%,transparent 62%,rgba(0,0,0,.55))}
+.hero .top{position:absolute;z-index:1;left:12px;right:12px;top:14px;display:flex;gap:8px;align-items:center}
+.disc{flex:none;width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+.pill{background:rgba(14,13,11,.5);color:#fff;font-size:12px;font-weight:600;border-radius:14px;padding:7px 11px;margin-right:auto}
+.hero .sw{position:absolute;z-index:1;right:14px;bottom:20px;color:rgba(255,255,255,.6);font-size:13px;font-weight:600}.hero .sw b{color:#fff;margin-right:12px;box-shadow:inset 0 -2px #fff}
+.band{background:#0E4534;color:#fff;padding:16px 18px 15px}
+.band b{display:block;font-size:28px;line-height:34px;font-weight:800}
+.band p{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:16px;color:#B9CEC5}
+.band em{font-style:normal;background:#fff;color:#0E4534;font-size:14px;font-weight:600;border-radius:14px;padding:5px 13px}
+.pad{padding:0 18px 30px}
+.facts{border:1px solid #E2E2E2;border-radius:18px;margin-top:16px;overflow:hidden}
+.facts header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 10px;font-size:17px;font-weight:700}
+.facts header em{font-style:normal;font-size:13px;color:#0E4534;background:#E7F0EB;border-radius:13px;padding:5px 11px;font-weight:600;cursor:pointer}
+.halves{display:flex}.halves>div{flex:1;padding:9px 12px 13px}.halves>div+div{background:#FDF7EE}
+.facts.all .halves{display:block}
+.halves h4{font-size:10.5px;letter-spacing:.5px;color:#0E4534;margin-bottom:8px}.halves>div+div h4{color:#9A5B12}
+.halves p{display:flex;gap:7px;font-size:14px;line-height:18px;margin-bottom:8px}
+.halves p::before{content:"+";flex:none;width:17px;height:17px;border-radius:9px;background:#E7F0EB;color:#0E4534;font-weight:700;font-size:12px;line-height:17px;text-align:center}
+.halves>div+div p::before{content:"−";background:#F8E6CF;color:#9A5B12}
+.also{border:1px solid #EDEDED;border-radius:18px;padding:12px 12px 14px;margin-top:18px}
+.also h3,.tools h3,.rev h3{font-size:18px;font-weight:700;margin-bottom:9px}
+.also h3 span{float:right;font-size:14px;color:#0E4534}
+.also div{display:flex;gap:9px}.also a{flex:1;min-width:0;font-size:14px;font-weight:600}.also a img{display:block;width:100%;aspect-ratio:.88;object-fit:cover;border-radius:12px;margin-bottom:6px}
+.also a small{display:block;font-weight:400;font-size:13px;color:#5E5E5E}
+.tools{margin-top:20px}.tools p{display:flex;align-items:center;gap:14px;font-size:14px;line-height:30px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}.tools p::-webkit-scrollbar{display:none}
+.tools p u{text-decoration:none;color:#5E5E5E;width:76px;flex:none}.tools p span{display:flex;align-items:center;gap:7px}.tools img{width:17px;height:17px}
+.rev h3{margin-top:20px}.rev .field{min-height:70px;border-radius:16px;background:#F2F2F2;padding:12px 14px;font-size:15px;color:#737373}
+.rev .up{height:46px;border-radius:16px;border:1px solid #E2E2E2;margin-top:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.foot2{display:flex;justify-content:space-between;margin-top:18px;font-size:13px;color:#5E5E5E}
+
+/* a tile's sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:#fff;border-radius:24px 24px 0 0;padding:30px 18px 28px;transform:translateY(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.phone.open .dim{opacity:1;pointer-events:auto}.phone.open .sheet{transform:none}
+.sheet::before{content:"";position:absolute;left:50%;top:8px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:#737373}
+.sheet .x{position:absolute;right:14px;top:10px;width:30px;height:30px;border-radius:15px;background:#F2F2F2;color:#5E5E5E;font-size:15px;font-weight:600;line-height:30px;text-align:center;cursor:pointer}
+.sheet h3{font-size:22px;line-height:28px;font-weight:700;margin-bottom:4px;padding-right:36px}
+.sheet .sub{font-size:13.5px;line-height:19px;color:#5E5E5E;margin-bottom:12px}
+.amt{font-size:26px;line-height:32px;font-weight:800;letter-spacing:-.2px}.amt small{font-size:13.5px;font-weight:400;color:#5E5E5E;letter-spacing:0;margin-left:6px}
+.span{position:relative;height:6px;border-radius:3px;background:#E3E8E5;margin:10px 0 5px}.span i{position:absolute;top:-4px;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:#0E4534;border:2px solid #fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:#5E5E5E}
+.parts{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 7px;gap:2px}.parts i{display:block;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13px;color:#5E5E5E}.key i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:5px}.key b{color:#111;font-weight:600}
+.r{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15.5px;line-height:20px;border-bottom:1px solid #EFEFEF}
+.r .nm{flex:1;min-width:0}.r .nm small{display:block;font-size:12.5px;line-height:16px;color:#737373}
+.r .fg{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.r .fg small{display:block;font-weight:400;color:#737373;font-size:12.5px}
+.ring{flex:none;width:56px;height:26px;border-radius:13px;background:#E7F0EB;color:#0E4534;font-size:13px;font-weight:700;line-height:26px;text-align:center}
+.bar{flex:none;width:96px;height:6px;border-radius:3px;background:#EDEDED;position:relative;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;background:#B9CEC5}.bar i+i{background:#0E4534}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{font-size:13.5px;line-height:18px;padding:5px 10px;border-radius:14px;background:#F2F2F2;white-space:nowrap}
+.note{font-size:12.5px;line-height:18px;color:#737373;margin-top:10px}
+.hd{font-size:11px;letter-spacing:.6px;font-weight:700;color:#5E5E5E;margin:16px 0 2px}
+.on{display:flex;align-items:center;justify-content:center;height:48px;border-radius:16px;background:#0E4534;color:#fff;font-size:15.5px;font-weight:600;margin-top:16px}
+.on.q{background:#fff;color:#0E4534;box-shadow:inset 0 0 0 1px #D4D4D4;margin-top:8px}
+.card4{display:flex;justify-content:space-between;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:10px 14px;margin:10px 0;max-width:420px}
+.card4 div{font-size:12px;color:#5E5E5E;line-height:1.3}.card4 b{display:block;font-size:16px;color:#0E4534}
+
+/* v2: a section is a small card, as Facts is */
+.sec{border:1px solid #E2E2E2;border-radius:18px;margin-top:10px;padding:0 14px 12px;cursor:pointer}
+.sec:active{background:#FAFAFA}
+.sec header{display:flex;justify-content:space-between;align-items:center;padding:11px 0 4px;font-size:17px;font-weight:700}
+.sec header em{font-style:normal;font-size:13px;color:#0E4534;background:#E7F0EB;border-radius:13px;padding:5px 11px;font-weight:600}
+.sec .amt{font-size:24px;line-height:30px}
+.sec .line{font-size:13.5px;line-height:18px;color:#5E5E5E;margin-top:3px}
+.sec .span{margin:12px 0 8px}
+.span u{position:absolute;top:-4px;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:#fff;border:2.5px solid #0E4534}
+.mk{display:flex;justify-content:space-between;font-size:13px;color:#5E5E5E}.mk b{color:#111;font-weight:600}
+.mk i{display:inline-block;width:9px;height:9px;border-radius:5px;background:#0E4534;margin-right:5px}.mk i.o{background:#fff;box-shadow:inset 0 0 0 2px #0E4534}
+.sec .chips{margin-top:9px}.sec .chips span{font-size:13px;padding:4px 10px}
+.sec .parts{margin:11px 0 8px}
+.sr{display:flex;align-items:center;gap:10px;min-height:33px;font-size:15px;line-height:19px}
+.sr+.sr{border-top:1px solid #F2F2F2}
+.sr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sr .lv{flex:none;font-size:13px;color:#737373}
+.sr .to{flex:none;width:82px}.sr .bar{flex:1;width:auto}.sr .fg{flex:none;width:112px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.sr .fg small{font-weight:400;color:#737373;font-size:12.5px;margin-left:5px}
+.two{display:flex;gap:28px;margin-top:6px}.two b{display:block;font-size:24px;line-height:28px;font-weight:800;letter-spacing:-.2px}.two span{font-size:13px;color:#5E5E5E}
+.cmpt{font-size:12.5px;color:#737373;margin:9px 0 2px}
+.cmp{display:flex;align-items:center;gap:8px;height:19px;font-size:13px;color:#5E5E5E}.cmp span{flex:none;width:68px}.cmp div{flex:1;height:6px;border-radius:3px;background:#F2F2F2;overflow:hidden}.cmp div i{display:block;height:100%;border-radius:3px;background:#C9C9C9}
+.cmp b{flex:none;width:30px;text-align:right;font-weight:600;color:#5E5E5E;font-variant-numeric:tabular-nums}.cmp.me{color:#111}.cmp.me div i{background:#111}.cmp.me b{color:#111}
+.hero{transition:height .25s}.hero.short{height:190px}
+.sw2{display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin:14px 0 0;flex-wrap:wrap}
+.sw2 button{font:inherit;font-size:14px;border:0;border-radius:16px;padding:6px 14px;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--ink);cursor:pointer}
+.sw2 button.onb{background:var(--green);color:#fff;box-shadow:none}
+
+.wrap{margin-left:-16px;margin-right:-16px}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+/* v3: no "All" on a section; each section drawn two or three ways */
+.sec{cursor:default}.sec:active{background:#fff}
+.sec header{padding:11px 0 6px;align-items:baseline}.sec header span{font-size:12.5px;font-weight:400;color:#737373;white-space:nowrap}
+.tri{display:flex;margin-top:2px}.tri>div{flex:1;min-width:0;padding-left:9px;border-left:1px solid #EAEAEA}.tri>div:first-child{padding-left:0;border-left:0}
+.tri b{display:block;height:26px;font-size:20px;line-height:26px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}.tri b small{font-size:12.5px;font-weight:600;letter-spacing:0;margin-left:2px}
+.tri span{display:block;font-size:12.5px;line-height:16px;color:#5E5E5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tri i{display:block;font-style:normal;font-size:13px;line-height:18px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tri.g b{color:#0E4534}
+.say{font-size:16px;line-height:23px;color:#333}.say b{color:#111;font-weight:700}
+.rc{display:flex;align-items:center;justify-content:space-between;min-height:30px;font-size:15px}.rc i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:8px}
+.rc b{font-weight:600;font-variant-numeric:tabular-nums}.rc.t{border-top:1px solid #E2E2E2;margin-top:4px;padding-top:4px;font-weight:700;font-size:16px}.rc.t b{font-weight:800;font-size:19px}
+.dn{display:flex;align-items:center;gap:18px}.dn svg{flex:none;width:92px;height:92px}.dn .k{flex:1}.dn .rc{min-height:27px}
+.sb{margin-top:2px}.sb+.sb{margin-top:9px}.sb p{display:flex;justify-content:space-between;font-size:14.5px;line-height:19px}.sb p small{color:#737373;font-size:12.5px;margin-left:6px}.sb p b{font-weight:700;color:#0E4534}
+.sb div{height:5px;border-radius:3px;background:#EDEDED;margin-top:4px;overflow:hidden}.sb div i{display:block;height:100%;background:#0E4534;border-radius:3px}
+.rul{position:relative;height:96px;margin:0 2px}.rul .ln{position:absolute;left:0;right:0;top:45px;height:6px;border-radius:3px;background:#E3E8E5}
+.rul .d{position:absolute;top:42px;width:12px;height:12px;margin-left:-6px;border-radius:6px;background:#0E4534;border:2px solid #fff}
+.rul .lb{position:absolute;transform:translateX(-50%);text-align:center;font-size:12.5px;line-height:15px;color:#5E5E5E;white-space:nowrap}.rul .lb b{display:block;font-size:14.5px;line-height:18px;color:#111;font-weight:700}
+.rul .lb.up{top:4px}.rul .lb.dn2{top:59px}.rul .lb.l{transform:none;text-align:left}.rul .lb.e{transform:translateX(-100%);text-align:right}
+.sec .r{min-height:42px;font-size:15px}.sec .r:last-of-type{border-bottom:0}.sec .r .fg{font-size:20px;font-weight:800}
+.src{font-size:12px;line-height:16px;color:#8A8A8A;margin-top:7px}
+/* the chooser */
+.grp{margin-top:30px}.grp h2{margin:0 0 2px}.grp>p{font-size:14.5px;margin:0 0 4px;color:var(--soft)}
+.opt{max-width:354px;margin:16px 0 0;cursor:pointer}
+.opt .tag{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.45;color:var(--soft);margin-bottom:6px}
+.opt .tag b{flex:none;font-size:15px;color:#fff;background:#8A938E;border-radius:9px;padding:0 8px}.opt.sel .tag b{background:var(--green)}
+.opt .tag u{flex:none;text-decoration:none;font-size:12px;font-weight:600;color:#0E4534;background:#E7F0EB;border-radius:9px;padding:1px 7px;margin-top:1px}
+.opt .tag s{flex:none;text-decoration:none;font-size:12px;color:#8A938E;margin-left:auto;margin-top:2px}
+.opt .inner{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;line-height:normal;color:#111}:where(.opt .inner) :where(p,div,header){margin:0}
+.opt .inner .sec{margin-top:0;background:#fff}.opt.sel .inner .sec{border-color:var(--green);box-shadow:0 0 0 1.5px var(--green)}
+.picks{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:12px 16px;margin:10px 0 0;font-size:15px;color:var(--ink)}.picks b{font-size:19px;color:var(--green);letter-spacing:.3px}
+
+/* v4: icons, pictures, charts, and a calculator */
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sec header .ttl{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.bdg{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;background:#E7F0EB;color:#0E4534;font-style:normal}
+.sec header{align-items:center}
+.trend{display:flex;align-items:center;gap:12px;background:#F1F6F3;border-radius:12px;padding:9px 12px;margin-top:11px}
+.trend svg{flex:none;width:92px;height:34px}.trend p{font-size:13px;line-height:17px;color:#5E5E5E}.trend p b{font-size:16px;color:#0E4534;font-weight:800;margin-right:4px}.trend p small{display:block;font-size:12px}
+.chart{display:block;width:100%;height:auto;margin-top:8px}
+.say2{font-size:15px;line-height:21px;color:#5E5E5E}.say2 b{color:#111;font-size:20px;font-weight:800;letter-spacing:-.2px;margin-right:4px}
+.tri.ico>div>.ic{display:block;width:18px;height:18px;color:#0E4534;margin-bottom:5px}
+.strip{display:flex;gap:8px;overflow-x:auto;margin:12px -14px 0;padding:0 14px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.strip a{flex:none;width:86px;font-size:12.5px;line-height:17px;color:#333}.strip img{display:block;width:86px;height:86px;border-radius:12px;object-fit:cover;margin-bottom:4px}
+.ichips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.ichips span{display:flex;align-items:center;gap:5px;font-size:13px;line-height:18px;padding:4px 10px 4px 8px;border-radius:14px;background:#F1F6F3;color:#0E4534;white-space:nowrap}.ichips .ic{width:14px;height:14px}
+/* the calculator */
+.res{background:#F1F6F3;border-radius:14px;padding:11px 12px 12px}
+.res .amt{font-size:27px;line-height:32px;color:#0E4534}.res .parts{margin:9px 0 8px}.res .key{gap:3px 12px}
+.in{display:block;margin-top:9px}.in>span{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:#5E5E5E}.in>span b{font-size:15.5px;color:#111;font-weight:700;font-variant-numeric:tabular-nums}
+.in input{display:block;width:100%;margin:3px 0 0;accent-color:#0E4534;height:22px}
+.pick{margin-top:9px}.pick>span{display:block;font-size:14px;color:#5E5E5E;margin-bottom:5px}.pick>div{display:flex;gap:6px}
+.pick button{flex:1;font:inherit;font-size:14.5px;font-weight:600;line-height:18px;color:#111;background:#fff;border:1px solid #D9D9D9;border-radius:12px;padding:6px 2px;margin:0;cursor:pointer}
+.pick button small{display:block;font-size:11.5px;font-weight:400;color:#737373;line-height:14px}
+.pick button.cur{background:#0E4534;border-color:#0E4534;color:#fff}.pick button.cur small{color:#B9CEC5}
+.pick .step{flex:none;width:44px;font-size:19px}.pick .val{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15.5px;font-weight:700;line-height:18px}.pick .val small{font-size:11.5px;font-weight:400;color:#737373}
+.in>span{align-items:center}.boxes{display:flex;gap:6px}
+.box{display:inline-flex;align-items:center;gap:1px;border:1px solid #D4D4D4;border-radius:10px;padding:4px 8px;font-size:16px;line-height:22px;font-weight:700;color:#111;background:#fff}
+.box:focus-within{border-color:#0E4534;box-shadow:0 0 0 2px #CFE0D8}
+.box input{font:inherit;color:inherit;border:0;outline:0;background:transparent;padding:0;margin:0;text-align:right;min-width:0;border-radius:0;-webkit-appearance:none;appearance:none}
+.in .box input{display:block;height:22px;margin:0}.in .box .n-price{width:8.3ch}.in .box .n-downusd{width:7.6ch}.in .box .n-down{width:3.4ch}.in .box .n-rate{width:4.3ch}
+.in.row{margin-top:8px}
+.near{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.near span{display:flex;align-items:center;gap:5px;font-size:13px;line-height:18px;padding:4px 10px 4px 8px;border-radius:14px;background:#F1F6F3;color:#333;white-space:nowrap}.near .ic{width:14px;height:14px;color:#0E4534}.near b{font-weight:600}
+.cap2{font-size:10.5px;letter-spacing:.6px;font-weight:700;color:#0E4534;margin:13px 0 6px}.cap2.club{color:#9A5B12}
+.ichips.club span{background:#FDF7EE;color:#7A4A10}
+.ends2{display:flex;justify-content:space-between;font-size:11.5px;color:#8A8A8A;margin-top:1px}
+.strip a{position:relative}.strip u{position:absolute;left:5px;top:5px;text-decoration:none;font-size:10.5px;line-height:15px;font-weight:700;border-radius:8px;padding:0 6px;background:rgba(255,255,255,.94);color:#0E4534}.strip u.club{color:#9A5B12}
+.sec .r .fg2{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+/* schools */
+.rings{display:flex;text-align:center}.rings>div{flex:1;min-width:0}.rings svg{display:block;width:74px;height:74px;margin:2px auto 5px}
+.rings b{display:block;font-size:13.5px;line-height:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rings span{display:block;font-size:12px;line-height:16px;color:#737373;white-space:nowrap}
+.rk{display:flex;align-items:center;gap:10px;min-height:46px}.rk+.rk{border-top:1px solid #F2F2F2}
+.rk>b{flex:none;width:46px;font-size:22px;font-weight:800;color:#0E4534;letter-spacing:-.3px}.rk>div{flex:1;min-width:0;font-size:15px;line-height:19px}.rk>div small{display:block;font-size:12.5px;line-height:16px;color:#737373}
+.rk>i{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:#0E4534;background:#E7F0EB;border-radius:11px;padding:3px 8px}
+/* commute */
+.route{position:relative;display:flex;text-align:center;margin-top:4px}.route::before{content:"";position:absolute;left:0;right:10%;top:15px;height:3px;border-radius:2px;background:#B9CEC5}
+.route>div{flex:1;min-width:0;position:relative}.route i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 auto 6px;border-radius:16px;background:#fff;border:2px solid #0E4534;color:#0E4534}
+.route b{display:block;font-size:15.5px;line-height:19px;font-weight:800;white-space:nowrap}.route b small{font-size:11.5px;font-weight:600}.route span{display:block;font-size:12px;line-height:16px;color:#333;white-space:nowrap}.route em{display:block;font-style:normal;font-size:11.5px;line-height:15px;color:#8A8A8A;white-space:nowrap}
+.sr .to2{flex:none;width:104px;display:flex;align-items:center;gap:7px}.sr .to2 .ic{color:#0E4534}
+/* crime */
+.ct{display:flex;gap:8px}.ct>div{flex:1;background:#F5F5F4;border-radius:12px;padding:9px 11px 10px}
+.ct p{display:flex;align-items:center;gap:6px;font-size:13px;color:#5E5E5E}.ct .ic{width:14px;height:14px}.ct b{display:block;font-size:26px;line-height:31px;font-weight:800;letter-spacing:-.3px;margin-top:2px}.ct small{display:block;font-size:12px;line-height:16px;color:#737373}
+.cb{margin-top:4px}.cb+.cb{margin-top:11px;padding-top:10px;border-top:1px solid #F2F2F2}.cb>p{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.cb>p span{display:flex;align-items:center;gap:7px}.cb>p b{font-size:20px;font-weight:800}
+.cb .cmpt{margin:5px 0 1px}
+.strip a small{display:block;color:#737373;font-size:11.5px;line-height:15px}
+.nr{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;line-height:19px}.nr+.nr{border-top:1px solid #F2F2F2}
+.nr>i{flex:none;width:28px;height:28px;border-radius:14px;background:#F1F6F3;color:#0E4534;display:flex;align-items:center;justify-content:center}.nr>i .ic{width:15px;height:15px}
+.nr div{flex:1;min-width:0}.nr div small{display:block;font-size:12.5px;line-height:16px;color:#737373}
+.nr b{flex:none;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.nr b small{font-size:12px;font-weight:600;margin-left:2px}
+.sf{border-top:1px solid #EFEFEF;margin-top:12px;padding-top:10px}
+.sf p{display:flex;gap:7px;font-size:14px;line-height:18px}.sf p+p{margin-top:7px}
+.sf p::before{content:"+";flex:none;width:17px;height:17px;border-radius:9px;background:#E7F0EB;color:#0E4534;font-weight:700;font-size:12px;line-height:17px;text-align:center}
+.sf p.w::before{content:"−";background:#F8E6CF;color:#9A5B12}
+
+
+.pickc{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px}
+.pickc button{font:inherit;font-size:14px;border:0;border-radius:16px;padding:7px 13px;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--ink);cursor:pointer}
+.pickc button.onb{background:var(--green);color:#fff;box-shadow:none}
+.strip a{overflow:hidden}.strip a b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:400}
+.where td:first-child{width:9%;text-align:center;font-weight:700}.where td:last-child{width:30%;white-space:nowrap}
+.where .top{color:var(--green);font-weight:600}.where .all{color:#9A5B12}
+.hero{background-size:cover;background-position:center}
+.rings span{white-space:normal}
+
+/* city and metro area */
+.two-col{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center}
+.lv{margin-top:4px}.lv+.lv{margin-top:12px}
+.lv p{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:600}.lv p span{font-size:12.5px;font-weight:400;color:#5E5E5E}
+.dots{position:relative;height:22px;margin-top:5px;border-radius:11px;background:linear-gradient(90deg,#E2EDE7 0,#E2EDE7 10%,#F2F2F2 10%)}
+.dots i{position:absolute;top:5px;width:12px;height:12px;margin-left:-6px;border-radius:6px;background:#0E4534;opacity:.5}
+.dots u{position:absolute;top:0;bottom:0;width:1px;background:#fff}
+.ax{position:relative;height:15px;font-size:11px;color:#8A8A8A}.ax span{position:absolute;top:1px;white-space:nowrap}
+.best{font-size:13.5px;line-height:19px;color:#5E5E5E;margin-top:11px}.best b{color:#111;font-weight:600}
+.kd{display:flex;gap:10px;align-items:flex-start;padding:7px 0}.kd+.kd{border-top:1px solid #F2F2F2}
+.kd>i{flex:none;width:28px;height:28px;border-radius:14px;background:#E2EDE7;color:#0E4534;display:flex;align-items:center;justify-content:center}.kd>i .ic{width:15px;height:15px}
+.kd div{flex:1;min-width:0;font-size:14.5px;line-height:19px;color:#333}.kd div b{display:block;font-size:12px;line-height:15px;font-weight:600;color:#737373;letter-spacing:.2px}
+.pt{padding:12px 0}.pt+.pt{border-top:1px solid #F2F2F2}
+.pt>div:first-child{display:flex;gap:11px;align-items:center}
+.pt img{flex:none;width:60px;height:60px;border-radius:12px;object-fit:cover;background:#E2EDE7}
+.pt>div>div{flex:1;min-width:0}.pt b{display:block;font-size:15.5px;line-height:20px;font-weight:700}.pt p{font-size:13px;line-height:17px;color:#5E5E5E;margin-top:2px}
+.pt .chips{margin-top:9px;gap:5px}.pt .chips span{font-size:12.5px;line-height:17px;padding:3px 9px;background:#F2F2F2}.pt .chips span b{display:inline;font-size:12.5px;font-weight:700;color:#0E4534;margin-left:5px}.pt .chips span.no{background:#fff;box-shadow:inset 0 0 0 1px #E2E2E2;color:#737373}
+.cty{display:flex;align-items:center;gap:8px;height:19px;font-size:13px;color:#333}.cty span{flex:none;width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cty div{flex:1;height:6px;border-radius:3px;background:#F2F2F2;overflow:hidden}.cty div i{display:block;height:100%;border-radius:3px;background:#6E9C8A}.cty b{flex:none;width:46px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sec .strip a.c{width:104px}.sec .strip a.c img{width:104px;height:104px}.strip a.c b{font-weight:600;color:#111;-webkit-line-clamp:1}.strip a.c small{font-size:12.5px;color:#0E4534;font-weight:700}
+.wx{display:block;width:100%;height:auto;margin-top:10px}
+.sec .res .parts{height:10px}
+.left td:first-child{width:34%;color:var(--ink);font-weight:600}
+.q{counter-reset:q}.q p{position:relative;padding-left:30px}.q p::before{counter-increment:q;content:counter(q);position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:11px;background:var(--green);color:#fff;font-size:12.5px;font-weight:700;line-height:21px;text-align:center}
+.q p small{display:block;color:var(--soft);font-size:13.5px}
+</style>
+</head>
+<body>
+<main>
+	<h1>城市和都会区的 Explore 页面 · 设计 v1</h1>
+	<p>照着刚上线的<b>社区页</b>的样子：最上面的 Facts 不动，下面一段一张卡片，每段讲一件事，<b>不用点开任何东西</b>。下面两部手机里的数字、照片都是这个城市 / 都会区<b>今天线上的真数据</b>，可以切换几个不同的城市看。这只是一张网页，App 里没有动。</p>
+
+	<h2>一、城市页：八段</h2>
+	<p>今天的城市页是五个小格子（Safety · Schools · Convenience · Potential · Cost），内容都在点开的弹窗里。新设计把它们摊开成八段：</p>
+	<table>
+		<tr class="h"><td style="width:26%">段</td><td>在手机上看到什么</td></tr>
+		<tr><th>Price</th><td>中位成交价；这个城市在都会区所有城市里排在哪（一条线，最便宜到最贵）；和社区页一样的月供计算器；租金。</td></tr>
+		<tr><th>Communities</th><td>这个城市里有视频的社区，一排照片，每个带名字和价格。这是城市页独有的：从城市往下挑社区。</td></tr>
+		<tr><th>Life</th><td>城市自己的去处（片子里拍到的公园、商街、演出场地），一排照片。</td></tr>
+		<tr><th>Schools</th><td>小学 / 初中 / 高中各一行，<b>每所学校一个点</b>，越靠左排名越高，一眼看出这个城市的学校整体在哪；下面点名最好的几所。</td></tr>
+		<tr><th>Convenience</th><td>城里有哪些超市、仓储店、药店、医院、图书馆（写店名，不写距离：从市中心量的距离对住在哪个社区的人没意义）。</td></tr>
+		<tr><th>Getting around</th><td>和社区页一样的路线图：到市中心、机场、几个上班的地方各多少分钟。大数字和卡片上的算法一样（平时和高峰的平均），下面小字是「平时–高峰」。</td></tr>
+		<tr><th>Crime</th><td>和社区页同一张：每 10 万人暴力犯罪数，旁边是州和全美，没有评价。</td></tr>
+		<tr><th>People</th><td>多少人住在这里、这些年怎么涨的；家庭收入和大学学历各和全州比一比。</td></tr>
+	</table>
+
+	<h2>选一个城市</h2>
+	<div class="pickc" id="pickc"></div>
+	<p class="cap">Feed 卡片上的四个数字（页面里的数字和它同源）：</p>
+	<div class="card4" id="c4c"></div>
+	<div class="wrap" style="margin-top:14px"><div class="phone" id="phone">
+		<div class="scroll" id="scroll">
+			<div class="hero short" id="hero"><div class="top"><span class="disc">‹</span><span class="pill" id="pill">City</span><span class="disc">♡</span><span class="disc">➤</span></div><span class="sw"><b>Photos</b>Video</span></div>
+			<div class="band"><b id="nm"></b><p><span id="ct"></span><em id="bc"></em></p></div>
+			<div class="pad">
+				<div id="facts"></div>
+				<div id="secs"></div>
+				<div class="tools"><h3>Tools</h3><p><u>City</u><span>City website</span><span>County</span></p><p><u>Homes</u><span>Zillow</span><span>Redfin</span></p></div>
+				<div class="rev"><h3>Reviews</h3><div class="field">Live here? Tell buyers what it's like…</div></div>
+				<div class="foot2"><span>Sources ›</span><span>Something wrong on this page? ›</span></div>
+			</div>
+		</div>
+	</div></div>
+	<p class="cap" style="text-align:center">这个城市的几段一共高约 <span id="mh"></span> pt（不含 Facts；社区页七段约 1,850 pt）。没有数据的段不出现：比如没有存犯罪数字的城市没有 Crime。</p>
+
+	<h2 id="lh">今天弹窗里有、新设计里没放的</h2>
+	<table class="left" id="left"></table>
+	<p class="cap">这些都没有删数据，只是页面上不再画。您觉得哪条该留，说一声就加回去。</p>
+
+	<h2>二、都会区页：四段</h2>
+	<p>今天的都会区页是四个格子（Where to live · Cost · Commute · Weather），图在弹窗里。新设计还是这四件事，只是把图直接画在页面上，<b>没有为了凑数加新的段</b>：</p>
+	<table>
+		<tr class="h"><td style="width:26%">段</td><td>在手机上看到什么</td></tr>
+		<tr><th>Where to live</th><td>都会区分成的几片，每片一张照片、一句话、它的城市，城市后面带中位价。</td></tr>
+		<tr><th>Price</th><td>中位挂牌价；各县的价格画成一条线，一个点一个县，两头写最便宜和最贵的县（县少的时候，比如 Seattle 只有 3 个，直接画横条）。</td></tr>
+		<tr><th>Getting around</th><td>平均通勤时间；各县同样一条线，最短的县到最长的县。</td></tr>
+		<tr><th>Weather</th><td>一年 12 个月的最高 / 最低气温画成一条带子，下面是每个月的雨天数。</td></tr>
+	</table>
+	<h2>选一个都会区</h2>
+	<div class="pickc" id="picka"></div>
+	<p class="cap">Feed 卡片上的四个数字：</p>
+	<div class="card4" id="c4a"></div>
+	<div class="wrap" style="margin-top:14px"><div class="phone" id="phone2">
+		<div class="scroll" id="scroll2">
+			<div class="hero short" id="hero2"><div class="top"><span class="disc">‹</span><span class="pill">Metro area</span><span class="disc">♡</span><span class="disc">➤</span></div><span class="sw"><b>Photos</b>Video</span></div>
+			<div class="band"><b id="nm2"></b><p><span id="ct2"></span><em id="bc2"></em></p></div>
+			<div class="pad">
+				<div id="facts2"></div>
+				<div id="secs2"></div>
+				<div class="tools"><h3>Tools</h3><p><u>Area</u><span>Regional planning</span></p><p><u>Roads</u><span>Transit</span><span>Toll pass</span></p></div>
+				<div class="rev"><h3>Reviews</h3><div class="field">Live here? Tell buyers what it's like…</div></div>
+				<div class="foot2"><span>Sources ›</span><span>Something wrong on this page? ›</span></div>
+			</div>
+		</div>
+	</div></div>
+	<p class="cap" style="text-align:center">四段一共高约 <span id="mh2"></span> pt（不含 Facts）。</p>
+
+	<h2>想请您定的</h2>
+	<div class="ask q">
+		<p><b>城市页的 Crime 放不放？</b><small>城市自己的犯罪数字，您 12 月 28 日说过「先不做这块」，现在还关着。社区页已经在显示所在城市的这个数字了，城市页不放会对不上。我的建议：放，和社区页同一张卡。</small></p>
+		<p><b>城市页的 People 要不要？</b><small>人口、收入、学历。这是八段里我最没把握的一段：数字是真的，但对「要不要住这儿」帮助最小。不要的话城市页是七段。</small></p>
+		<p><b>城市页的月供计算器要不要？</b><small>我画了，和社区页同一个，只是没有 HOA（HOA 是每个社区的）。都会区页我没放：一个都会区没有统一的税率，放了也是个虚数。</small></p>
+		<p><b>上面那张「没放的」表里，有没有要留的？</b><small>我的建议：都不留。规划项目和历史，Facts 里已经在讲。</small></p>
+	</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const D = {"cities": [{"slug": "alpharetta-ga", "name": "Alpharetta", "state": "GA", "county": "Fulton", "hero": "https://videodelivery.net/0d23e79bda3f4ee7c929e02615cda8eb/thumbnails/thumbnail.jpg?time=1s", "cells": [["$725K", "median price"], ["55 min", "to Atlanta"], ["146K", "people"], ["Top-rated", "schools"]], "facts": [{"k": "g", "t": "Walk or bike from downtown to Avalon", "top": true}, {"k": "g", "t": "10 employers account for 16,307 jobs", "top": true}, {"k": "g", "t": "A $45,000 break on taxable home value", "top": false}, {"k": "g", "t": "Bike 8 miles through the woods", "top": false}, {"k": "g", "t": "About 900 tech companies call it home", "top": false}, {"k": "g", "t": "Innovation Academy averaged 1281 on the SAT", "top": false}, {"k": "g", "t": "Catch a bus to the North Springs train", "top": false}, {"k": "g", "t": "Hear a concert from a 5,000-seat lawn", "top": false}, {"k": "w", "t": "GA 400 construction runs into 2031", "top": true}, {"k": "w", "t": "City tax rates top Roswell’s and Milton’s", "top": true}, {"k": "w", "t": "An Alpharetta address can be outside town", "top": false}, {"k": "w", "t": "Innovation Academy seats go by lottery", "top": false}, {"k": "w", "t": "GA 400 loses a lane near Windward", "top": false}], "area": "Greater Atlanta", "price": {"rent": "$1,948", "own": "65%", "tax": 0.0102, "mid": 725000, "line": "median sale price", "peers": [["Riverdale", 230000.0], ["Jonesboro", 255000.0], ["Lithonia", 261000.0], ["Union City", 275000.0], ["Stone Mountain", 280000.0], ["Carrollton", 300000.0], ["Conyers", 305000.0], ["Stockbridge", 310000.0], ["Douglasville", 310000.0], ["Austell", 312000.0], ["Covington", 312000.0], ["Hampton", 315000.0], ["Clarkston", 316000.0], ["Decatur", 320000.0], ["Villa Rica", 320000.0], ["Hiram", 340000.0], ["Cartersville", 345000.0], ["Norcross", 350000.0], ["McDonough", 350000.0], ["Winder", 350000.0], ["Fairburn", 355000.0], ["Snellville", 360000.0], ["Newnan", 360000.0], ["Dallas", 370000.0], ["Dahlonega", 370000.0], ["Powder Springs", 375000.0], ["Bethlehem", 380000.0], ["Lawrenceville", 390000.0], ["Jasper", 394000.0], ["Mableton", 399000.0], ["Loganville", 400000.0], ["Monroe", 400000.0], ["Lilburn", 405000.0], ["Kennesaw", 414000.0], ["Acworth", 415000.0], ["Tucker", 420000.0], ["Atlanta", 435000.0], ["Grayson", 440000.0], ["Sugar Hill", 440000.0], ["Dawsonville", 445000.0], ["Dacula", 452000.0], ["Woodstock", 475000.0], ["Duluth", 475000.0], ["Marietta", 485000.0], ["Buford", 485000.0], ["Smyrna", 488000.0], ["Ball Ground", 501000.0], ["Canton", 516000.0], ["Holly Springs", 528000.0], ["Senoia", 534000.0], ["Peachtree Corners", 577000.0], ["Cumming", 600000.0], ["Suwanee", 620000.0], ["Roswell", 660000.0], ["Dunwoody", 690000.0], ["Alpharetta", 725000.0], ["Sandy Springs", 735000.0], ["Berkeley Lake", 743000.0], ["Brookhaven", 768000.0], ["Johns Creek", 778000.0], ["Milton", 1400000.0]]}, "comms": [["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/00086240-30a8-403a-bc77-8abc9c66adbe/d5e25af6-54ec-441a-9c2c-c380e5ff6bc6.jpg", "Park Brooke", "$1.1M"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/00569453-02b3-4fb9-a7a2-671c2ecf5045/be9fd1ed-1587-411f-aa9c-c5381982f8a9.jpg", "Caravelle at Windward Park", "$613K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/0cbe456a-cbd6-49a1-b877-9b1ab1bdbd68/eea5a1ec-2bac-4894-ba4e-2225cf0a6487.jpg", "Ecco Park", "$562K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/0f0f7194-9f12-430b-969f-29b5fe9b984b/35d6bc0c-40ec-41b4-bdce-0592124d9d59.jpg", "Ashbury", "$680K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/116b6ae0-a11a-4e8c-a0df-1ff0066a3025/3eddd604-effe-4421-823e-0d04fac83ea5.jpg", "Henderson Place", "$293K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/19234bc9-5267-4090-b386-291a25cfe802/13f83efa-3928-418d-b01e-0c936cdde662.jpg", "North Farm", "$715K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1e1dcb9a-c180-43f9-8194-e12262626cb2/72f0891f-f477-4c40-ad83-8c350f7e1739.jpg", "Weatherstone", "$413K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1f9c31cc-27b6-408a-abea-f1d027f6c0c5/316cc5a2-d857-441b-9d4a-38b82d194a4c.jpg", "Planters Ridge", "$327K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1ff381f4-8acd-4760-a610-7cf12d1b621a/db2445ae-802e-4f54-9396-be00b9f566f1.jpg", "Mayfair on Main", "$1.4M"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/29b87dd0-6320-42a4-8c12-cce9756cb0b8/1486d35b-59b7-4dd4-a40f-f3f3685934c4.jpg", "IveyBrooke", "$695K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3610d672-8815-41d4-ba35-b6da5ba1c96d/ce90269a-d7e1-43ef-8df3-c4121b8ecccd.jpg", "Park Walke", "$1.7M"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3f1c4d17-739c-40d7-8070-39eaae6bc1c5/f80b001c-ba7f-4664-ac49-adb75c9bc67a.jpg", "Maxwell", "$534K"]], "commCount": 45, "life": [["https://www.percho.co/api/photo/square/poi/3e9bbb39-196b-4a32-96c5-375a79d34f86/476aef98da9335c8ec21d50324db6298.jpg", "Avalon"], ["https://www.percho.co/api/photo/square/poi/23fc71b6-2e2a-403e-aeb8-be693dd7716d/9f6fe2ad46f15c1da61b925d4a3fadc5.jpg", "Alpha Loop"], ["https://www.percho.co/api/photo/square/poi/63281327-bccd-4e5b-b327-f5e43f07fb6a/b1367d09.jpg", "Wills Park Equestrian Center"], ["https://www.percho.co/api/photo/square/poi/ba18f81c-9320-44e9-9f5a-1b6cd1e3245a/1120eecd.jpg", "Alpharetta Farmer's Market"], ["https://www.percho.co/api/photo/square/poi/f119f6e7-ff47-41b6-a560-4500d4e77579/8ba8a90e.jpg", "Brooke Street Park"], ["https://www.percho.co/api/photo/square/poi/c0e32a15-5fc5-4304-8535-bef0b0825d99/db8936f8f089abf398e29a8a089436c4.jpg", "Ameris Bank Amphitheatre"], ["https://www.percho.co/api/photo/square/poi/2463e4bc-698f-4e77-8def-6ec0da9b476d/d321c746.jpg", "Old Rucker Road Park"], ["https://www.percho.co/api/photo/square/poi/f771cce1-6b64-4eb4-87ba-b97789f7df22/d490a72f16240e6f25944a1ddbf55059.jpg", "Big Creek Greenway"]], "rank": "#2 in Georgia · Best Places to Live · U.S. News & World Report, 2026–27", "schools": {"against": "Georgia", "levels": [{"word": "Elementary", "shares": [1, 1, 1, 3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 9, 11, 16, 18, 18, 79], "n": 20, "top": 5, "top10": 15, "best": ["Barnwell", "top 1%"]}, {"word": "Middle", "shares": [2, 3, 3, 4, 5, 9, 16, 18, 48], "n": 9, "top": 5, "top10": 6, "best": ["Webb Bridge", "top 2%"]}, {"word": "High", "shares": [2, 4, 6, 7, 7, 10], "n": 6, "top": 6, "top10": 6, "best": ["Innovation Academy", "top 2%"]}], "ranked": [["#9", "Lake Windward Elementary", "Elementary", "in Georgia"], ["#16", "Creek View Elementary", "Elementary", "in Georgia"], ["#10", "Webb Bridge Middle", "Middle", "in Georgia"], ["#32", "Alpharetta High", "High", "in Georgia"]], "grad": {"measure": "Graduate in 4 years · class of 2025", "rows": [["Alpharetta HS", 98.4, false], ["Fulton district", 91.9, true]]}}, "every": [["Groceries", ["Publix", "Whole Foods Market", "Walmart Supercenter", "Kroger", "Aldi"]], ["Wholesale", ["Costco", "Sam's Club"]], ["Pharmacy", ["Walgreens", "CVS Pharmacy", "Kaiser Permanente Alpharetta Medical Center", "Walmart Pharmacy", "Publix"]], ["Park", ["Brooke Street Park", "Town Green at City Center", "Alpharetta Memorial Park", "Fitness Park at Westside", "Wills Park"]], ["Library", ["Alpharetta Library", "Alpharetta/Louie E. Jones & Gertrude C. Jones Memorial Library", "Milton Library Branch", "Ocee Branch - Fulton County Library", "East Roswell Branch Library"]], ["Hospital", ["WellStar North Fulton Hospital", "Emory Johns Creek Hospital"]]], "go": {"stops": [["work", 22, "Perimeter", 37], ["train", 24, "MARTA rail", 39], ["shop", 32, "Buckhead", 50], ["city", 45, "Downtown", 65], ["plane", 50, "Airport", 70]], "notes": ["Georgia 400, the city's highway"]}, "crime": {"v": 220, "st": 305, "us": 330, "year": 2025, "agency": "Alpharetta Police Department", "against": "Georgia"}, "people": {"zip": "146,100", "pop": "65,818", "series": [["1980", 3128], ["1990", 13002], ["2000", 34854], ["2010", 57551], ["2020", 65818]], "take": "21× since 1980", "against": "Georgia", "rows": [["Household income", "$147,612", "$77,353", 147612, 77353], ["College degree", "70.7%", "34.9%", 70.7, 34.9]]}, "left": {"history": 8, "rankings": 4, "planning": ["North Point Mall · approved August 2026", "Alpha Loop", "Alpharetta City Center · 2015–2019"], "hazards": "Very Low", "forecast": "+24% from 2020", "holding": "≈ $840", "allSchools": 35, "ranks": 4}}, {"slug": "atlanta-ga", "name": "Atlanta", "state": "GA", "county": "Fulton", "hero": "https://videodelivery.net/c59151c6e5374de292e2679610928f53/thumbnails/thumbnail.jpg?time=1s", "cells": [["$435K", "median price"], ["13 min", "to airport"], ["894K", "people"], ["90.5%", "grad rate"]], "facts": [{"k": "g", "t": "Bike to dinner on the Beltline", "top": true}, {"k": "g", "t": "City after-school care is $35 a week", "top": true}, {"k": "g", "t": "All four train lines meet downtown", "top": false}, {"k": "g", "t": "A new school tax break starts at 65", "top": false}, {"k": "g", "t": "Midtown has bungalows and duplexes too", "top": false}, {"k": "g", "t": "Delta alone employs 8,615 in Atlanta", "top": false}, {"k": "g", "t": "Summerhill gets its own rapid bus stops", "top": false}, {"k": "w", "t": "City tax is over twice Sandy Springs’ rate", "top": true}, {"k": "w", "t": "I-20 west roadwork runs into 2030", "top": true}, {"k": "w", "t": "Atlanta has its own school tax rate", "top": false}, {"k": "w", "t": "Atlanta's average SAT score was 947", "top": false}, {"k": "w", "t": "School transfers can mean a lottery", "top": false}, {"k": "w", "t": "Five Points station is being rebuilt", "top": false}], "area": "Greater Atlanta", "price": {"rent": "$1,711", "own": "46%", "tax": 0.0102, "mid": 435000, "line": "median sale price", "peers": [["Riverdale", 230000.0], ["Jonesboro", 255000.0], ["Lithonia", 261000.0], ["Union City", 275000.0], ["Stone Mountain", 280000.0], ["Carrollton", 300000.0], ["Conyers", 305000.0], ["Stockbridge", 310000.0], ["Douglasville", 310000.0], ["Austell", 312000.0], ["Covington", 312000.0], ["Hampton", 315000.0], ["Clarkston", 316000.0], ["Decatur", 320000.0], ["Villa Rica", 320000.0], ["Hiram", 340000.0], ["Cartersville", 345000.0], ["Norcross", 350000.0], ["McDonough", 350000.0], ["Winder", 350000.0], ["Fairburn", 355000.0], ["Snellville", 360000.0], ["Newnan", 360000.0], ["Dallas", 370000.0], ["Dahlonega", 370000.0], ["Powder Springs", 375000.0], ["Bethlehem", 380000.0], ["Lawrenceville", 390000.0], ["Jasper", 394000.0], ["Mableton", 399000.0], ["Loganville", 400000.0], ["Monroe", 400000.0], ["Lilburn", 405000.0], ["Kennesaw", 414000.0], ["Acworth", 415000.0], ["Tucker", 420000.0], ["Atlanta", 435000.0], ["Grayson", 440000.0], ["Sugar Hill", 440000.0], ["Dawsonville", 445000.0], ["Dacula", 452000.0], ["Woodstock", 475000.0], ["Duluth", 475000.0], ["Marietta", 485000.0], ["Buford", 485000.0], ["Smyrna", 488000.0], ["Ball Ground", 501000.0], ["Canton", 516000.0], ["Holly Springs", 528000.0], ["Senoia", 534000.0], ["Peachtree Corners", 577000.0], ["Cumming", 600000.0], ["Suwanee", 620000.0], ["Roswell", 660000.0], ["Dunwoody", 690000.0], ["Alpharetta", 725000.0], ["Sandy Springs", 735000.0], ["Berkeley Lake", 743000.0], ["Brookhaven", 768000.0], ["Johns Creek", 778000.0], ["Milton", 1400000.0]]}, "comms": [["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/0176a796-a9c7-42e2-ab33-d3df71438b39/eaa026b6-4f12-4345-917c-97e5f5e70d29.jpg", "Mayfair Tower", "$286K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/0216528b-4e77-4fb5-ae86-b351896e29aa/0d7e7f1f-9c9e-4259-86b5-0dd4bbda7a83.jpg", "Collier Heights", "$275K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/03ec61b2-a5f1-45eb-8998-25e1d73dcd92/27aafece-df48-4bb4-b059-0d6a6db2283b.jpg", "River West", "$263K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/05bcca4c-90f4-400d-91b1-18f4a468fa3a/50b4eb17-1478-49db-aa05-2730acab9b1e.jpg", "Brookwood", "$716K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/0bc80609-0a7e-42f7-9dd1-d4ab28914e99/98e3ba6a-05ff-4884-a1c3-88d141ba108b.jpg", "Horizon", "$383K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/108f4462-93a7-4895-bc65-12d5ea2a1526/45853704-f700-47c3-8a15-fe1b87a942f7.jpg", "Margaret Mitchell", "$1.2M"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/12bfdd5d-92da-4d31-87ae-4527b1c6f003/8bb98f10-32e4-45c1-b90f-495ccba0880a.jpg", "Paces 325", "$315K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/15a0cb2b-ce10-484a-95bc-1e0d0061dc0b/b77fe9d0-98b2-4798-bf74-d8b36ad5a504.jpg", "Argonne Forest", "$2.4M"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/175971cd-0d1d-472e-86f3-82db3687143d/a2c5403f-c2ad-454b-825d-55f293573717.jpg", "Dixie Hills", "$251K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1778fc3f-2b3e-412d-9686-5c9460f675cd/7799db43-1913-4d04-8c30-fb87f6a84b19.jpg", "Chadsworth", "$434K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1b133979-63a9-454d-8557-5ba1259dd3d6/313b7d3d-93ea-49bf-acab-06c2c9347dac.jpg", "Freedom Lofts", "$335K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1c9b51d3-d24e-4e87-996f-b522e6906e04/2904800b-c952-40c7-8f3c-375b99cd41a7.jpg", "Bouldercrest Acres", "$240K"]], "commCount": 160, "life": [["https://www.percho.co/api/photo/square/poi/6ed75441-000c-4c4d-9985-aad535697fcf/17fa8f90.jpg", "Piedmont Park"], ["https://www.percho.co/api/photo/square/poi/3fe50c17-79cd-41b7-a3e4-08e1ff23fe4e/76a8a5dc.jpg", "Atlanta Beltline Eastside Trail"], ["https://www.percho.co/api/photo/square/poi/14f71ed4-8e97-4cf8-abab-8ea64eb0833b/c87a1fb6.jpg", "Midtown Alliance"], ["https://www.percho.co/api/photo/square/poi/d22a0b80-5bf2-42a5-aa55-0d9ee7389e39/1d7017315b060e7ceee54c4aa5537441.jpg", "Grant Park"], ["https://www.percho.co/api/photo/square/poi/d206ba80-15c4-45e2-b099-db341aaca261/56fbfdb0.jpg", "Ponce City Market"], ["https://www.percho.co/api/photo/square/poi/29934d18-b253-4c44-8784-10d0fa12af64/3884be44.jpg", "Atlanta History Center"], ["https://www.percho.co/api/photo/square/poi/4f040995-df90-4ecb-9d1b-200125577878/06fa2754.jpg", "Fox Theatre"], ["https://www.percho.co/api/photo/square/poi/e5ec8d55-cc11-4c24-bd5d-833cca901493/dcd031fe.jpg", "Westside Park"]], "rank": "#1 in America · Best Sports Business Cities · Sports Business Journal, 2026", "schools": {"against": "Georgia", "levels": [{"word": "Elementary", "shares": [1, 1, 2, 3, 5, 5, 6, 6, 6, 9, 10, 11, 13, 16, 20, 20, 23, 25, 25, 25, 28, 34, 35, 45, 45, 47, 51, 51, 57, 57, 61, 61, 64, 64, 66, 66, 68, 68, 71, 71, 73, 73, 73, 76, 80, 80, 80, 80, 82, 82, 84, 84, 84, 84, 84, 84, 84, 84, 86, 86, 88, 88, 90, 90, 90, 92, 92, 94, 94, 94, 95, 95, 95, 95, 96, 97, 98], "n": 77, "top": 71, "top10": 11, "best": ["Heards Ferry", "top 1%"]}, {"word": "Middle", "shares": [1, 7, 12, 14, 23, 24, 26, 38, 45, 56, 62, 72, 72, 74, 74, 82, 86, 86, 88, 92, 93, 95, 96, 96, 98], "n": 25, "top": 72, "top10": 2, "best": ["Kittredge Magnet School", "top 1%"]}, {"word": "High", "shares": [15, 17, 24, 34, 34, 36, 36, 43, 56, 63, 66, 71, 74, 77, 77, 77, 80, 82, 82, 85, 90, 90, 95], "n": 23, "top": 71, "top10": 0, "best": ["Charles Drew Charter JA/SR Academy", "top 15%"]}], "ranked": [["#7", "Mary Lin Elementary School", "Elementary", "in Georgia"], ["#8", "Springdale Park Elementary School", "Elementary", "in Georgia"], ["#29", "Atlanta Classical Academy", "High", "in Georgia"], ["#56", "North Atlanta High School", "High", "in Georgia"]], "grad": {"measure": "Graduate in 4 years · class of 2025", "rows": [["Atlanta Public Schools", 90.5, false], ["Georgia", 87.2, true]]}}, "every": [["Groceries", ["Publix", "Walmart Neighborhood Market", "Kroger", "Whole Foods Market", "Trader Joe's"]], ["Pharmacy", ["Express Drugs", "CVS Pharmacy", "Walmart Pharmacy", "Walgreens Specialty Pharmacy", "Walgreens"]], ["Park", ["Georgia Plaza Park", "Capitol Hill", "Liberty Plaza", "Steve Polk Plaza", "Founders Green"]], ["Library", ["Library South", "Library North", "Mechanicsville Branch Library", "Auburn Avenue Research Library", "Atlanta Central Library"]], ["Hospital", ["Grady Health System", "Hughes Spalding Hospital"]]], "go": {"stops": [["plane", 13, "Airport", 13], ["shop", 23, "Buckhead", 32], ["work", 26, "Perimeter", 38]], "notes": ["Average trip to work 27 min"]}, "crime": {"v": 737, "st": 305, "us": 330, "year": 2025, "agency": "Atlanta Police Department", "against": "Georgia"}, "people": {"zip": "894,100", "pop": "498,715", "series": [["2010", 420003], ["2020", 498715]], "take": "+19% from 2010 to 2020", "against": "Georgia", "rows": [["Household income", "$85,652", "$77,353", 85652, 77353], ["College degree", "59.2%", "34.9%", 59.2, 34.9]]}, "left": {"history": 5, "rankings": 5, "planning": ["Centennial Yards Downtown Redevelopment", "The Stitch Highway-Capping Park", "Hartsfield-Jackson Concourse D Widening"], "hazards": "Very Low", "forecast": "+24% from 2020", "holding": "≈ $560", "allSchools": 125, "ranks": 6}}, {"slug": "suwanee-ga", "name": "Suwanee", "state": "GA", "county": "Gwinnett", "hero": "https://videodelivery.net/1c94942c85046ed17b5a7493d5c6aad0/thumbnails/thumbnail.jpg?time=1s", "cells": [["$620K", "median price"], ["62 min", "to Atlanta"], ["86K", "people"], ["Excellent", "schools"]], "facts": [{"k": "g", "t": "Walk from Old Town under the tracks", "top": true}, {"k": "g", "t": "North Gwinnett High averaged 1165 on SAT", "top": true}, {"k": "g", "t": "Look west in Old Town for wooded lots", "top": false}, {"k": "g", "t": "Bike four miles through woods and wetlands", "top": false}, {"k": "g", "t": "Live steps from Town Center concerts", "top": false}, {"k": "g", "t": "Suwanee had nearly 20,000 jobs in 2022", "top": false}, {"k": "g", "t": "A freight company is the biggest employer", "top": false}, {"k": "g", "t": "Old Town has a public orchard", "top": false}, {"k": "w", "t": "Trains add to the afternoon traffic", "top": true}, {"k": "w", "t": "A Suwanee address can be outside the city", "top": true}, {"k": "w", "t": "93% of working residents worked elsewhere", "top": false}, {"k": "w", "t": "McGinnis Ferry has only half an I-85 exit", "top": false}, {"k": "w", "t": "The downtown bike loop is years away", "top": false}], "area": "Greater Atlanta", "price": {"rent": "$1,885", "own": "59%", "tax": 0.0098, "mid": 619500, "line": "median sale price", "peers": [["Riverdale", 230000.0], ["Jonesboro", 255000.0], ["Lithonia", 261000.0], ["Union City", 275000.0], ["Stone Mountain", 280000.0], ["Carrollton", 300000.0], ["Conyers", 305000.0], ["Stockbridge", 310000.0], ["Douglasville", 310000.0], ["Austell", 312000.0], ["Covington", 312000.0], ["Hampton", 315000.0], ["Clarkston", 316000.0], ["Decatur", 320000.0], ["Villa Rica", 320000.0], ["Hiram", 340000.0], ["Cartersville", 345000.0], ["Norcross", 350000.0], ["McDonough", 350000.0], ["Winder", 350000.0], ["Fairburn", 355000.0], ["Snellville", 360000.0], ["Newnan", 360000.0], ["Dallas", 370000.0], ["Dahlonega", 370000.0], ["Powder Springs", 375000.0], ["Bethlehem", 380000.0], ["Lawrenceville", 390000.0], ["Jasper", 394000.0], ["Mableton", 399000.0], ["Loganville", 400000.0], ["Monroe", 400000.0], ["Lilburn", 405000.0], ["Kennesaw", 414000.0], ["Acworth", 415000.0], ["Tucker", 420000.0], ["Atlanta", 435000.0], ["Grayson", 440000.0], ["Sugar Hill", 440000.0], ["Dawsonville", 445000.0], ["Dacula", 452000.0], ["Woodstock", 475000.0], ["Duluth", 475000.0], ["Marietta", 485000.0], ["Buford", 485000.0], ["Smyrna", 488000.0], ["Ball Ground", 501000.0], ["Canton", 516000.0], ["Holly Springs", 528000.0], ["Senoia", 534000.0], ["Peachtree Corners", 577000.0], ["Cumming", 600000.0], ["Suwanee", 620000.0], ["Roswell", 660000.0], ["Dunwoody", 690000.0], ["Alpharetta", 725000.0], ["Sandy Springs", 735000.0], ["Berkeley Lake", 743000.0], ["Brookhaven", 768000.0], ["Johns Creek", 778000.0], ["Milton", 1400000.0]]}, "comms": [["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/0597e39d-1592-4669-a3e5-a75ef5acedb2/b406f83f-59fa-44ca-9f27-fdb1f1953772.jpg", "Bridle Ridge", "$744K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/0d797382-ab66-4a14-bdc8-c478675513d1/fcac49f1-eeff-441d-8b0a-f28d6941e78d.jpg", "Ruby Forest", "$563K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1106d1f4-9f68-4e77-a1fa-f6b17f8b2165/499aaaee-c0a4-4b3a-8e17-8a3fa4174fd1.jpg", "Rivermoore Park", "$1.1M"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1ef3e925-b60f-485c-a2f8-cb44121897a6/9c96c761-3e38-493a-9f0c-6f656e5405f0.jpg", "Olde Atlanta Club", "$792K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/1fc8bff0-3b5d-492d-8940-21b2d15f5bbe/bdec5e67-cc3c-4ff9-a40f-8f1975647f65.jpg", "Lansfaire", "$750K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/20b40474-405e-4a85-9598-34f3a7ec0c9c/99ee4f19-a6f0-4fca-994e-16a74e276251.jpg", "Ellington", "$559K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/2e25266d-24f2-465f-8f19-528494b18ee9/0b47fd6a-a722-42b0-a407-80c85d0f1efe.jpg", "Old Town Suwanee", "$620K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3198035e-d70c-4f6a-b153-159688d584a6/cda1a4f6-b3d7-47fe-b08c-1193fd0ef722.jpg", "Overlook at Old Atlanta", "$650K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/35c02121-a7f2-44d5-a083-1b430e526345/c959bb94-15f7-476c-9a24-e1781cbbee18.jpg", "Three Bridges", "$503K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3815fd2b-6eba-40c1-a594-77d6b0cab59e/b501f4d4-4a67-4a71-bcb9-f7651bcede45.jpg", "Grand Cascades", "$870K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/3ac97622-9611-4a06-8638-35545091c7a2/740b9288-3fc7-4499-8ca0-0adf68d1a7b4.jpg", "Morningview", "$656K"], ["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/4b2fa69b-2765-42af-9967-2ecd52a2ee4e/0d2675d2-704c-49e5-b1af-5dafa5210ca2.jpg", "Suwanee Station", "$413K"]], "commCount": 36, "life": [["https://www.percho.co/api/photo/square/poi/51ef1ae7-ec38-4166-a07d-66e2d420ed48/c8f1c730.jpg", "Suwanee City Hall"], ["https://www.percho.co/api/photo/square/poi/edb0964c-e7bf-4800-82dd-ee80857d1142/01d29df3.jpg", "Town Center on Main"], ["https://www.percho.co/api/photo/square/poi/e8d45043-fc8b-42b0-9760-0ee1eb98fb89/2c144ae5af8ba819a3410ff7d1d8728c.jpg", "Town Center on Main bridge"], ["https://www.percho.co/api/photo/square/poi/767e4822-0546-4514-8970-7102896573b2/012e0c2e.jpg", "Town Center Park"], ["https://www.percho.co/api/photo/square/poi/159aa9e5-7fd5-4f9e-a1e4-9e3e0419a076/aed3f5ea.jpg", "Suwanee Arts Center"], ["https://www.percho.co/api/photo/square/poi/879885fa-9da1-4413-9657-b24383b5e9d4/9eb63a5f.jpg", "Gwinnett County Public Library - Suwanee"], ["https://www.percho.co/api/photo/square/poi/b66a2db7-1a0d-415d-bcf7-9063005d9f1e/eb8ea6b2.jpg", "White Street Park / Harvest Farm"], ["https://www.percho.co/api/photo/square/poi/c6da27f4-3c91-4832-b87c-b643793f2240/0749e4af.jpg", "Suwanee Creek Greenway"]], "rank": "#1 in Georgia · Best Places to Live for Families · Fortune, 2024", "schools": {"against": "Georgia", "levels": [{"word": "Elementary", "shares": [1, 1, 3, 3, 3, 4, 4, 9, 12, 16, 16, 43], "n": 12, "top": 4, "top10": 8, "best": ["Level Creek", "top 1%"]}, {"word": "Middle", "shares": [1, 2, 16], "n": 3, "top": 2, "top10": 2, "best": ["Riverwatch", "top 1%"]}, {"word": "High", "shares": [3, 7, 25, 27, 31], "n": 5, "top": 25, "top10": 2, "best": ["Lambert", "top 3%"]}], "ranked": [["#11", "Level Creek Elementary", "Elementary", "in Georgia"], ["#28", "Johns Creek Elementary", "Elementary", "in Georgia"], ["#6", "North Gwinnett Middle", "Middle", "in Georgia"], ["#7", "Riverwatch Middle", "Middle", "in Georgia"], ["#9", "Lambert High", "High", "in Georgia"], ["#21", "North Gwinnett High", "High", "in Georgia"]], "grad": {"measure": "Graduate in 4 years · class of 2025", "rows": [["North Gwinnett HS", 97.4, false], ["Peachtree Ridge HS", 94.8, false], ["Gwinnett district", 85.4, true]]}}, "every": [["Groceries", ["Kroger", "Publix", "Walmart Supercenter", "ALDI", "The Fresh Market"]], ["Wholesale", ["Costco", "Sam's Club"]], ["Pharmacy", ["CVS Pharmacy", "Walgreens", "Yoo Pharmacy"]], ["Park", ["Playtown Suwanee", "George Pierce Park", "George Pierce County Park", "Neighborhood Pool", "Sims Lake Park"]], ["Library", ["Gwinnett Public Library - Suwanee Branch", "Collins Hill Library", "Gwinnett County Public Library", "Gwinnett County Public Library - Duluth Branch", "Georgia Gwinnett College Library"]], ["Hospital", ["Emory Johns Creek Hospital", "Northside Hospital Duluth"]]], "go": {"stops": [["train", 30, "MARTA rail", 52], ["work", 36, "Perimeter", 66], ["shop", 42, "Buckhead", 68], ["city", 49, "Downtown", 74], ["plane", 53, "Airport", 78]], "notes": ["I-85, the city's interstate"]}, "crime": {"v": 131, "st": 305, "us": 330, "year": 2025, "agency": "Suwanee Police Department", "against": "Georgia"}, "people": {"zip": "86,300", "pop": "20,786", "series": [["1990", 2412], ["2000", 8725], ["2010", 15355], ["2020", 20786]], "take": "8.6× since 1990", "against": "Georgia", "rows": [["Household income", "$103,260", "$77,353", 103260, 77353], ["College degree", "62.5%", "34.9%", 62.5, 34.9]]}, "left": {"history": 6, "rankings": 5, "planning": ["2040 Comprehensive Plan (2019)", "Suwanee Gateway · I-85", "Town Center on Main · 2024", "2040 Strategic Plan"], "hazards": "Relatively Low", "forecast": "+25% from 2020", "holding": "≈ $740", "allSchools": 20, "ranks": 6}}, {"slug": "senoia-ga", "name": "Senoia", "state": "GA", "county": "Coweta", "hero": "https://videodelivery.net/d2b34c2c18f76079ee7f43ab668dd061/thumbnails/thumbnail.jpg?time=1s", "cells": [["$534K", "median price"], ["65 min", "to Atlanta"], ["Excellent", "schools"]], "facts": [{"k": "g", "t": "Take a golf cart downtown for dinner", "top": true}, {"k": "g", "t": "Find a pre-1950 house near downtown", "top": true}, {"k": "g", "t": "Coweta's SAT average was 1085", "top": false}, {"k": "g", "t": "Manufacturing leads the local job market", "top": false}, {"k": "g", "t": "Winpak and TenCate have plants in town", "top": false}, {"k": "g", "t": "Fish at Marimac Lake year-round", "top": false}, {"k": "g", "t": "A splash pad is in the city's plans", "top": false}, {"k": "w", "t": "Golf carts can't cross Highway 85", "top": true}, {"k": "w", "t": "City property tax tops Sharpsburg's", "top": true}, {"k": "w", "t": "Rockaway Road backs up after work", "top": false}, {"k": "w", "t": "Senoia water costs more outside town", "top": false}, {"k": "w", "t": "Historic district renovations need a nod", "top": false}, {"k": "w", "t": "Residents held just 105 of 1,608 jobs", "top": false}, {"k": "w", "t": "Half the local jobs paid $40,000 or less", "top": false}], "area": "Greater Atlanta", "price": {"rent": null, "own": "98%", "tax": 0.0088, "mid": 534410, "line": "median sale price", "peers": [["Riverdale", 230000.0], ["Jonesboro", 255000.0], ["Lithonia", 261000.0], ["Union City", 275000.0], ["Stone Mountain", 280000.0], ["Carrollton", 300000.0], ["Conyers", 305000.0], ["Stockbridge", 310000.0], ["Douglasville", 310000.0], ["Austell", 312000.0], ["Covington", 312000.0], ["Hampton", 315000.0], ["Clarkston", 316000.0], ["Decatur", 320000.0], ["Villa Rica", 320000.0], ["Hiram", 340000.0], ["Cartersville", 345000.0], ["Norcross", 350000.0], ["McDonough", 350000.0], ["Winder", 350000.0], ["Fairburn", 355000.0], ["Snellville", 360000.0], ["Newnan", 360000.0], ["Dallas", 370000.0], ["Dahlonega", 370000.0], ["Powder Springs", 375000.0], ["Bethlehem", 380000.0], ["Lawrenceville", 390000.0], ["Jasper", 394000.0], ["Mableton", 399000.0], ["Loganville", 400000.0], ["Monroe", 400000.0], ["Lilburn", 405000.0], ["Kennesaw", 414000.0], ["Acworth", 415000.0], ["Tucker", 420000.0], ["Atlanta", 435000.0], ["Grayson", 440000.0], ["Sugar Hill", 440000.0], ["Dawsonville", 445000.0], ["Dacula", 452000.0], ["Woodstock", 475000.0], ["Duluth", 475000.0], ["Marietta", 485000.0], ["Buford", 485000.0], ["Smyrna", 488000.0], ["Ball Ground", 501000.0], ["Canton", 516000.0], ["Holly Springs", 528000.0], ["Senoia", 534000.0], ["Peachtree Corners", 577000.0], ["Cumming", 600000.0], ["Suwanee", 620000.0], ["Roswell", 660000.0], ["Dunwoody", 690000.0], ["Alpharetta", 725000.0], ["Sandy Springs", 735000.0], ["Berkeley Lake", 743000.0], ["Brookhaven", 768000.0], ["Johns Creek", 778000.0], ["Milton", 1400000.0]]}, "comms": [["https://tavmbcghxjeyaoptndvn.supabase.co/storage/v1/object/public/community-covers/34f32a67-8c79-4bb1-abc8-ec7bcb3ebb18/1afefd8a-ab4a-442c-90f3-c2abe34e43bb.jpg", "Heritage Pointe", "$529K"]], "commCount": 1, "life": [["https://www.percho.co/api/photo/square/poi/64c4734b-7862-47f3-ae52-d09fdbb5da4e/427081ea.jpg", "Senoia Welcome Center"], ["https://www.percho.co/api/photo/square/poi/a762be85-17e6-44db-b1d3-b39b738deb7c/41391168.jpg", "Main Street"], ["https://www.percho.co/api/photo/square/poi/4384b2eb-bbb9-4a3f-a204-11366f936784/ab19cf7c.jpg", "Senoia Farmers' Market"], ["https://www.percho.co/api/photo/square/poi/eae69f31-21c6-404f-b0c9-9a5593ffe649/a373e34d.jpg", "Senoia Branch Library"], ["https://www.percho.co/api/photo/square/poi/adfa0861-91ae-491d-bf2a-49ffbf8dc97f/5d5f7f73.jpg", "Leroy Johnson Park"], ["https://www.percho.co/api/photo/square/poi/edf4ec12-15d0-4ac3-a498-3e179128b3d4/1a8be315.jpg", "Marimac Lakes"]], "rank": "", "schools": {"against": "Georgia", "levels": [{"word": "Elementary", "shares": [3, 16, 45], "n": 3, "top": 16, "top10": 1, "best": ["Peeples", "top 3%"]}, {"word": "Middle", "shares": [3, 34], "n": 2, "top": 18, "top10": 1, "best": ["Rising Starr", "top 3%"]}, {"word": "High", "shares": [4], "n": 1, "top": 4, "top10": 1, "best": ["Starrs Mill", "top 4%"]}], "ranked": [["#254", "Eastside Elementary School", "Elementary", "in Georgia"], ["#139", "East Coweta Middle School", "Middle", "in Georgia"], ["#161", "East Coweta High School", "High", "in Georgia"]], "grad": {"measure": "Graduate in 4 years · class of 2025", "rows": [["East Coweta HS", 92.3, false], ["Coweta County district", 92.4, true]]}}, "every": [["Groceries", ["Publix", "Kroger", "Trader Joe's", "Aldi", "Walmart Supercenter"]], ["Pharmacy", ["Publix Pharmacy", "Senoia Drug Company", "Kroger Pharmacy", "Walmart Pharmacy", "The Pharmacy Place"]], ["Park", ["Seavy Street Park", "Senoia City Park", "Leroy Johnson Park", "PAC Trails", "Starrs Mill"]], ["Library", ["Senoia Branch Library", "Brooks Town Library", "M.T. Allen Memorial Library"]], ["Hospital", ["Piedmont Fayette Hospital", "Piedmont Newnan Hospital"]]], "go": {"stops": [["plane", 52, "Airport", 58], ["city", 57, "Downtown", 73], ["shop", 70, "Buckhead", 94], ["work", 76, "Perimeter", 100]], "notes": ["Average trip to work 31 min"]}, "crime": null, "people": {"zip": null, "pop": "5,016", "series": [["2010", 3307], ["2020", 5016]], "take": "+52% from 2010 to 2020", "against": "Georgia", "rows": [["Household income", "$124,964", "$77,353", 124964, 77353], ["College degree", "45.8%", "34.9%", 45.8, 34.9]]}, "left": {"history": 8, "rankings": 0, "planning": ["Seavy Street Trail and sidewalk extension", "Trail connection to Peachtree City", "Traffic calming on three streets", "Downtown drainage improvements"], "hazards": "Relatively Low", "forecast": null, "holding": "≈ $580", "allSchools": 6, "ranks": 3}}, {"slug": "bothell-wa", "name": "Bothell", "state": "WA", "county": "King", "hero": "https://videodelivery.net/98c0bc90c992fb4749c92fec358181df/thumbnails/thumbnail.jpg?time=1s", "cells": [["$925K", "median price"], ["37 min", "to Seattle"], ["48K", "people"], ["95.0%", "grad rate"]], "facts": [{"k": "g", "t": "A block of Main Street is car-free", "top": true}, {"k": "g", "t": "Launch a kayak or pick up two bike trails", "top": true}, {"k": "g", "t": "73.9% met the third-grade math standard", "top": false}, {"k": "g", "t": "Older houses beside newer townhomes", "top": false}, {"k": "g", "t": "Bothell has more than 32,000 jobs", "top": false}, {"k": "g", "t": "Big employers include schools and biotech", "top": false}, {"k": "g", "t": "Free Sunday swims at McMenamins", "top": false}, {"k": "w", "t": "City property tax is twice Kenmore's", "top": true}, {"k": "w", "t": "I-405 construction continues into 2027", "top": true}, {"k": "w", "t": "A Bothell address can be outside the city", "top": false}, {"k": "w", "t": "Westhill can feel cut off from downtown", "top": false}, {"k": "w", "t": "Sidewalks stop in parts of the city", "top": false}, {"k": "w", "t": "The county line splits electric service", "top": false}], "area": "Greater Seattle", "price": {"rent": "$2,346", "own": "65%", "tax": null, "mid": 925100, "line": "median home value, Census"}, "comms": [], "commCount": 0, "life": [["https://www.percho.co/api/photo/square/poi/61bdbaa7-3cd2-4341-9079-14f2245085fe/fb3b84e4be6d4121feeedba7a5bb0211.jpg", "Bothell Main Street"], ["https://www.percho.co/api/photo/square/poi/015fa873-e347-41dd-bbb8-e1ffe22b092f/0af79e22.jpg", "The Park at Bothell Landing"], ["https://www.percho.co/api/photo/square/poi/ce52fd69-6bd0-41fd-afdf-3b3bb8488bcb/345363fc.jpg", "McMenamins Anderson School"], ["https://www.percho.co/api/photo/square/poi/1eeb4cbf-5543-4f38-9990-f44d2944a6db/dd2689a2.jpg", "Bothell Library"], ["https://www.percho.co/api/photo/square/poi/3bed694e-ae3e-4e51-b0fa-4734447451e8/660092a2.jpg", "North Creek Wetland Boardwalk"], ["https://www.percho.co/api/photo/square/poi/06929e67-6bcf-4ad8-888c-9b6723520f79/4f0dad3d461c0c2b2d7b202786e2cb27.jpg", "Centennial Park"], ["https://www.percho.co/api/photo/square/poi/e2ebb347-d26c-4adc-bb9f-ac1f4013af31/ab03ea9d.jpg", "Sammamish River Trail"]], "rank": "", "schools": {"against": "Washington", "levels": [], "ranked": [["#14", "Fernwood Elementary", "Elementary", "in Washington"], ["#35", "Canyon Creek Elementary", "Elementary", "in Washington"], ["#33", "Skyview Middle School", "Middle", "in Washington"], ["#60", "Northshore Middle School", "Middle", "in Washington"], ["#10", "Innovation Lab High School", "High", "in Washington"], ["#19", "North Creek High School", "High", "in Washington"]], "grad": {"measure": "Graduate in 4 years · class of 2026", "rows": [["Northshore School District", 95, false], ["Washington state", 83, true]]}}, "every": [["Groceries", ["QFC", "Safeway", "Grocery Outlet", "PCC Community Market", "Trader Joe's"]], ["Wholesale", ["Costco", "Costco Business Center"]], ["Pharmacy", ["Rite Aid", "Haggen Pharmacy", "Ostrom's Drug & Gift", "Safeway", "Woodinville Medical Center Pharmacy"]], ["Park", ["Bothell Landing Park", "Sammamish River Park", "William Penn Park", "Brackett's Landing Park", "Blyth Park"]], ["Library", ["Bothell Library", "Library 1", "Library 2", "Library Annex", "Kenmore Library"]], ["Hospital", ["EvergreenHealth Kirkland", "Swedish Medical Center Edmonds Campus"]]], "go": {"stops": [["city", 24, "Bellevue", 29], ["work", 24, "Redmond", 30], ["city", 31, "Seattle", 42], ["plane", 40, "Sea-Tac", 48]], "notes": ["Average trip to work 28 min"]}, "crime": null, "people": {"zip": null, "pop": "48,161", "series": [["2010", 33505], ["2020", 48161]], "take": "+44% from 2010 to 2020", "against": "Washington", "rows": [["Household income", "$140,427", "$98,141", 140427, 98141], ["College degree", "59.8%", "39.6%", 59.8, 39.6]]}, "left": {"history": 5, "rankings": 0, "planning": ["Park at Bothell Landing expansion", "Stride S3 bus rapid transit", "Bothell Way NE improvements"], "hazards": "Relatively Moderate", "forecast": null, "holding": null, "allSchools": 0, "ranks": 0}}], "areas": [{"slug": "greater-atlanta-ga", "name": "Greater Atlanta", "state": "GA", "hero": "https://videodelivery.net/665bf6c25f5da9fa58844dd48407a304/thumbnails/thumbnail.jpg?time=1s", "cells": [["$403K", "median price"], ["32 min", "avg commute"], ["47", "days at 90°F"], ["116", "wet days a year"]], "facts": [{"k": "g", "t": "I-285 divides the inside from the outside", "top": true}, {"k": "g", "t": "East and west share a train through town", "top": true}, {"k": "g", "t": "Two in three Cobb homes stand alone", "top": false}, {"k": "g", "t": "Midtown condos line Peachtree Street", "top": false}, {"k": "g", "t": "Your address sets your public school", "top": false}, {"k": "g", "t": "Marietta runs schools apart from Cobb", "top": false}, {"k": "g", "t": "Georgia offers free pre-K at age 4", "top": false}, {"k": "g", "t": "Charter schools draw names when full", "top": false}, {"k": "g", "t": "Trade and transport lead the job market", "top": false}, {"k": "g", "t": "Two job hubs sit along the north side", "top": false}, {"k": "g", "t": "The airport is 10 miles south of downtown", "top": false}, {"k": "g", "t": "Apply for a tax break on your main home", "top": false}, {"k": "g", "t": "Fly nonstop to 205 destinations", "top": false}, {"k": "g", "t": "A national park follows 48 miles of river", "top": false}, {"k": "g", "t": "Lake Lanier lies 36 miles northeast", "top": false}, {"k": "g", "t": "Walk the Eastside Trail to food markets", "top": false}, {"k": "w", "t": "North and south get the airport trains", "top": true}, {"k": "w", "t": "Longer commutes in Bartow than in Fulton", "top": true}, {"k": "w", "t": "Some Gwinnett homes need a tank pumped", "top": false}, {"k": "w", "t": "63% drive alone every workday", "top": false}, {"k": "w", "t": "Northwest toll lanes change direction", "top": false}, {"k": "w", "t": "Toll lanes start at $1 for 10 miles", "top": false}, {"k": "w", "t": "Georgia home insurance averaged $2,869", "top": false}, {"k": "w", "t": "Bringing a $30,000 car costs $900 in tax", "top": false}, {"k": "w", "t": "State income tax is $499 per $10,000", "top": false}, {"k": "w", "t": "About 47 days a year hit 90°F", "top": false}, {"k": "w", "t": "March pollen broke a 35-year record", "top": false}, {"k": "w", "t": "Even 1 to 3 inches of snow stranded drivers", "top": false}, {"k": "w", "t": "Helene flooded rivers and knocked out power", "top": false}, {"k": "w", "t": "About 116 days a year bring rain or snow", "top": false}], "parts": [{"name": "Intown and inside the Perimeter", "known": "The older street grids, apartment towers and commercial streets of Atlanta and its inner suburbs sit inside the I-285 loop.", "cities": [["Atlanta", "$435K", true], ["Decatur", "$320K", true], ["East Point", null, false], ["Avondale Estates", null, false], ["Brookhaven", "$768K", true]], "hero": "https://videodelivery.net/c59151c6e5374de292e2679610928f53/thumbnails/thumbnail.jpg?time=1s"}, {"name": "North, along GA-400", "known": "Office campuses and subdivisions follow GA-400 across the Chattahoochee and north toward Lake Lanier and the foothills.", "cities": [["Roswell", "$660K", true], ["Sandy Springs", "$735K", true], ["Alpharetta", "$725K", true], ["Johns Creek", "$778K", true], ["Cumming", "$600K", true]], "hero": "https://videodelivery.net/51689452338c1d59f66071f008be9291/thumbnails/thumbnail.jpg?time=1s"}, {"name": "Northwest and west, along I-75 and I-20", "known": "The Cumberland office district and the old railroad towns give way to subdivisions, warehouses and smaller towns toward the Alabama line.", "cities": [["Marietta", "$485K", true], ["Smyrna", "$488K", true], ["Kennesaw", "$414K", true], ["Woodstock", "$475K", true], ["Douglasville", "$310K", true], ["Carrollton", "$300K", true]], "hero": "https://videodelivery.net/0389cd4ba89308312621e7920eebf494/thumbnails/thumbnail.jpg?time=1s"}, {"name": "Northeast and east, along I-85 and I-20", "known": "Gwinnett's shopping and employment corridors run northeast along I-85, while the eastern branch of I-20 links older town squares and industrial sites.", "cities": [["Lawrenceville", "$390K", true], ["Duluth", "$475K", true], ["Norcross", "$350K", true], ["Stone Mountain", "$280K", true], ["Conyers", "$305K", true], ["Covington", "$312K", true]], "hero": "https://videodelivery.net/f5cb6fe36e54ebccd8cb6c131caa99b3/thumbnails/thumbnail.jpg?time=1s"}, {"name": "Southside, along I-75 and I-85", "known": "The airport and freight corridors lead south to Henry County's subdivisions and southwest to Fayette and Coweta counties' town centres and planned communities.", "cities": [["McDonough", "$350K", true], ["Jonesboro", "$255K", true], ["Stockbridge", "$310K", true], ["Fayetteville", null, false], ["Peachtree City", null, false], ["Newnan", "$360K", true]], "hero": "https://videodelivery.net/fd0a91f6e564502ec6aa024cde56ca36/thumbnails/thumbnail.jpg?time=1s"}], "cityCount": 61, "price": [["Forsyth", 649450], ["Fayette", 549900], ["Cherokee", 535000], ["Coweta", 486975], ["Walton", 467450], ["Cobb", 445000], ["Gwinnett", 440800], ["Barrow", 384950], ["Fulton", 379950], ["Paulding", 375000], ["Bartow", 362500], ["Henry", 360000], ["Douglas", 355000], ["Carroll", 343314], ["Newton", 330000], ["Rockdale", 325000], ["DeKalb", 322500], ["Spalding", 307725], ["Clayton", 250000]], "priceSrc": "Realtor.com, November 2026", "commute": [["Paulding", 40.9], ["Barrow", 36.9], ["Walton", 36.3], ["Henry", 36.2], ["Gwinnett", 34.6], ["Douglas", 34.5], ["Rockdale", 34.5], ["Newton", 33.9], ["Cherokee", 33.1], ["Forsyth", 33], ["Clayton", 31.8], ["Bartow", 31.5], ["Fayette", 31.4], ["Cobb", 31.3], ["Coweta", 31.2], ["DeKalb", 30.7], ["Carroll", 29.9], ["Fulton", 28.6], ["Spalding", 21.6]], "months": [[54, 35.6, 11.1], [58.2, 38.9, 10.4], [65.9, 45.3, 10.5], [73.8, 52.5, 8.9], [81.1, 61.3, 9.4], [87.1, 68.6, 11.1], [90.1, 71.8, 12], [89, 71.3, 10.2], [83.9, 65.9, 7.3], [74.4, 54.9, 6.8], [64.1, 44.2, 7.9], [56.2, 38.4, 10.7]]}, {"slug": "greater-seattle-wa", "name": "Greater Seattle", "state": "WA", "hero": "https://videodelivery.net/c4e31411b558c0c6f24f04dceb8b4057/thumbnails/thumbnail.jpg?time=1s", "cells": [["$725K", "median price"], ["30 min", "avg commute"], ["4", "days at 90°F"], ["156", "wet days a year"]], "facts": [{"k": "g", "t": "Trains cross the lake to the Eastside", "top": true}, {"k": "g", "t": "Industrial jobs stretch south to Tacoma", "top": true}, {"k": "g", "t": "More homes stand alone north and south", "top": false}, {"k": "g", "t": "Bellevue spans 4 school districts", "top": false}, {"k": "g", "t": "College tuition can be free in grades 11–12", "top": false}, {"k": "g", "t": "Charter schools use a lottery when full", "top": false}, {"k": "g", "t": "Greater Seattle has over 2 million jobs", "top": false}, {"k": "g", "t": "Business services are the biggest field", "top": false}, {"k": "g", "t": "Amazon has offices on both lake shores", "top": false}, {"k": "g", "t": "The airport train runs north and south", "top": false}, {"k": "g", "t": "Home insurance averaged $1,516 a year", "top": false}, {"k": "g", "t": "No state income tax through 2027", "top": false}, {"k": "g", "t": "About 4 days a year reach 90°F", "top": false}, {"k": "g", "t": "Snow falls on about 5 days a year", "top": false}, {"k": "g", "t": "Hike at 6,400 feet on Mount Rainier", "top": false}, {"k": "g", "t": "Bike 20 miles from Seattle to Bothell", "top": false}, {"k": "g", "t": "Fly nonstop to 96 US destinations", "top": false}, {"k": "w", "t": "Everett and Federal Way flank Seattle", "top": true}, {"k": "w", "t": "Vashon Island has no mainland bridge", "top": true}, {"k": "w", "t": "Only 64% of homes had air conditioning", "top": false}, {"k": "w", "t": "Even urban King County has septic tanks", "top": false}, {"k": "w", "t": "Changing districts takes two approvals", "top": false}, {"k": "w", "t": "Boeing plans to cut airplane jobs", "top": false}, {"k": "w", "t": "Everett and Tacoma get rush-hour trains", "top": false}, {"k": "w", "t": "The 520 bridge charges both ways", "top": false}, {"k": "w", "t": "Eastside I-405 toll lanes cost $1 to $15", "top": false}, {"k": "w", "t": "Most home policies leave out earthquakes", "top": false}, {"k": "w", "t": "Seattle adds $10.55 to a $100 purchase", "top": false}, {"k": "w", "t": "A year averages 201 cloudy days", "top": false}, {"k": "w", "t": "December gets 18 wet days, July about 5", "top": false}, {"k": "w", "t": "Wildfire smoke can last over a week", "top": false}], "parts": [{"name": "Seattle and the near suburbs", "known": "Seattle occupies the strip between Puget Sound and Lake Washington, with older neighborhoods extending into smaller cities to the north and south.", "cities": [["Seattle", "$939K", true], ["Shoreline", "$811K", true], ["Lake Forest Park", null, false], ["Burien", null, false]], "hero": "https://videodelivery.net/69864d5891cf91801d88d235c022dfe5/thumbnails/thumbnail.jpg?time=1s"}, {"name": "North Sound, up I-5", "known": "Waterfront towns and inland subdivisions follow the highway north toward Everett's port and aircraft factories.", "cities": [["Everett", null, false], ["Lynnwood", "$687K", true], ["Edmonds", "$890K", true], ["Mill Creek", null, false], ["Marysville", null, false]], "hero": "https://videodelivery.net/7242bbd3d10e416e88ff0dde96bd3462/thumbnails/thumbnail.jpg?time=1s"}, {"name": "Eastside", "known": "Office towers and technology campuses sit among lakefront neighborhoods and subdivisions climbing toward the Cascade foothills.", "cities": [["Bellevue", "$1.3M", true], ["Redmond", "$1.2M", true], ["Kirkland", "$1.1M", true], ["Issaquah", "$963K", true]], "hero": "https://videodelivery.net/c487be65fbd35fabbe6a42d3849827c0/thumbnails/thumbnail.jpg?time=1s"}, {"name": "South King County", "known": "The airport and the warehouses of the Kent Valley lie between waterfront communities to the west and newer hillside developments to the east.", "cities": [["Federal Way", null, false], ["SeaTac", null, false], ["Kent", null, false], ["Renton", "$673K", true], ["Auburn", null, false], ["Black Diamond", null, false]], "hero": "https://videodelivery.net/6a0b8144e948869756f2d664df93ad97/thumbnails/thumbnail.jpg?time=1s"}, {"name": "South Sound, Tacoma and Pierce County", "known": "Tacoma has its own downtown and working port, with smaller towns along the Sound and across the Puyallup Valley.", "cities": [["Tacoma", null, false], ["Lakewood", null, false], ["Puyallup", null, false], ["University Place", null, false]], "hero": null}], "cityCount": 13, "price": [["King", 801500], ["Snohomish", 707495], ["Pierce", 599925]], "priceSrc": "Realtor.com, November 2026", "commute": [["Pierce", 32.4], ["Snohomish", 31.9], ["King", 28.3]], "months": [[48, 37.7, 18.7], [50.3, 37.7, 15.9], [54.2, 39.9, 17.1], [59.3, 43.3, 15], [66.3, 48.7, 11.3], [71.1, 53, 9.2], [77.4, 56.8, 4.7], [77.6, 57.2, 4.9], [71.6, 53.6, 8.3], [60.5, 47, 14.3], [52.1, 40.9, 18.4], [47, 37.1, 18.4]]}]};
+const ICON = {
+	tag: `<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/>`,
+	home: `<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>`,
+	calc: `<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>`,
+	school: `<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>`,
+	car: `<path d="M5 17H3v-5l2-5h14l2 5v5h-2M7 17h10"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>`,
+	users: `<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>`,
+	report: `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>`,
+	area: `<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>`,
+	bed: `<path d="M2 19v-8a3 3 0 0 1 3-3h10a5 5 0 0 1 5 5v6M2 15h20M22 15v4M6 11.5h4"/>`,
+	lot: `<path d="M12 22v-6M12 3l5 6h-2.5l4.5 7H5l4.5-7H7z"/>`,
+	road: `<path d="M5 22L8 2M19 22L16 2M12 4v3M12 10.5v3M12 17v3"/>`,
+	work: `<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>`,
+	shop: `<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>`,
+	city: `<path d="M3 22V9l6-3v16M9 22V3l7 3v16M16 22V11l5 2v9M2 22h20M12 9h.01M12 13h.01M12 17h.01"/>`,
+	plane: `<path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>`,
+	person: `<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>`,
+	lock: `<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>`,
+	pool: `<path d="M2 17c2 0 2-1.5 4-1.5S8 17 10 17s2-1.5 4-1.5S16 17 18 17s2-1.5 4-1.5M2 21c2 0 2-1.5 4-1.5S8 21 10 21s2-1.5 4-1.5S16 21 18 21s2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 9h8"/>`,
+	ball: `<circle cx="12" cy="12" r="10"/><path d="M5 5c4 3 4 11 0 14M19 5c-4 3-4 11 0 14"/>`,
+	lake: `<path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M9 6l3-3 3 3"/>`,
+	trail: `<path d="M4 21c4-3 2-7 6-9s2-6 6-9M14 21c3-2 2-5 6-7"/>`,
+	pin: `<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>`,
+	cart: `<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>`,
+	cup: `<path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4zM6 1v3M10 1v3M14 1v3"/>`,
+	cross: `<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>`,
+	play: `<path d="M4 21V5l8-2 8 2v16M4 9h16M9 21v-6h6v6"/>`,
+};
+ICON.star = `<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/>`;
+ICON.sun = `<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`;
+ICON.map = `<path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4z"/><path d="M8 2v16M16 6v16"/>`;
+ICON.train = `<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.5-4M15 21l-1.5-4M9 14h.01M15 14h.01"/>`;
+ICON.book = `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>`;
+ICON.pill = `<rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M8.5 8.5l7 7"/>`;
+ICON.box = `<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>`;
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24">${ICON[n] ?? ICON.pin}</svg>`;
+const f1 = (n) => n.toFixed(1);
+const curve = (P) => P.map((p, i) => {
+	if (!i) return `M${f1(p[0])},${f1(p[1])}`;
+	const a = P[i - 2] ?? P[i - 1], b = P[i - 1], d = P[i + 1] ?? p;
+	return `C${f1(b[0] + (p[0] - a[0]) / 6)},${f1(b[1] + (p[1] - a[1]) / 6)} ${f1(p[0] - (d[0] - b[0]) / 6)},${f1(p[1] - (d[1] - b[1]) / 6)} ${f1(p[0])},${f1(p[1])}`;
+}).join("");
+const short = (n) => (n >= 1e6 ? `$${parseFloat((n / 1e6).toFixed(1))}M` : `$${Math.round(n / 1000)}K`);
+const usd = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
+const card = (name, icon, q, html) => `<div class="sec"><header><b class="ttl"><i class="bdg">${ic(icon)}</i>${name}</b><span>${q}</span></header>${html}</div>`;
+const cmp = (who, n, max, me, say) => `<div class="cmp ${me ? "me" : ""}"><span>${who}</span><div><i style="width:${(n / max) * 100}%"></i></div><b style="width:${say ? 62 : 38}px">${say ?? n.toLocaleString("en-US")}</b></div>`;
+const stop = (icon, min, name, rush) => `<div><i>${ic(icon)}</i><b>${min}<small> min</small></b><span>${name}</span><em>${rush}</em></div>`;
+function spark(v) {
+	const lo = Math.min(...v) * 0.6, hi = Math.max(...v) * 1.03;
+	const P = v.map((x, i) => [(i / (v.length - 1)) * 92, 5 + 26 - ((x - lo) / (hi - lo)) * 26]);
+	const d = curve(P);
+	return `<svg viewBox="0 0 92 34"><path d="${d}L92,34L0,34Z" fill="#CFE0D8"/><path d="${d}" fill="none" stroke="#0E4534" stroke-width="2" stroke-linecap="round"/></svg>`;
+}
+const calcHtml = (p, name) => {
+	const mid = Math.round(p.mid / 1000), lo = Math.round((p.mid * 0.5) / 10000) * 10, hi = Math.round((p.mid * 1.5) / 10000) * 10;
+	return `<p class="cap2">MONTHLY PAYMENT</p><div class="calc" data-price="${mid * 1000}" data-tax="${p.tax ?? 0.011}" data-hoa="0">
+	<div class="res"><div class="amt"><span class="o-total"></span><small>a month</small></div>
+	<div class="parts"><i class="p-pi" style="background:#0E4534"></i><i class="p-ti" style="background:#6E9C8A"></i></div>
+	<div class="key"><span><i style="background:#0E4534"></i>Mortgage <b class="o-pi"></b></span><span><i style="background:#6E9C8A"></i>Tax &amp; insurance <b class="o-ti"></b></span></div></div>
+	<div class="in"><span>Home price<label class="box">$<input class="n-price" inputmode="numeric" autocomplete="off"></label></span><input type="range" class="i-price" min="${lo}" max="${hi}" step="1" value="${mid}"></div>
+	<div class="in"><span>Down payment<span class="boxes"><label class="box"><input class="n-down" inputmode="decimal" autocomplete="off">%</label><label class="box">$<input class="n-downusd" inputmode="numeric" autocomplete="off"></label></span></span><input type="range" class="i-down" min="0" max="50" step="1" value="20"></div>
+	<div class="in"><span>Interest rate<label class="box"><input class="n-rate" inputmode="decimal" autocomplete="off">%</label></span><input type="range" class="i-rate" min="4" max="10" step="0.01" value="7.21"></div>
+	<p class="src">30-year loan. Tax and insurance are filled in for ${name}. A community's HOA is on its own page.</p><p class="src o-pmi" hidden>Under 20% down, lenders add mortgage insurance. It is not in this figure.</p></div>`;
+};
+/* where this city stands among its metro area's cities: a line, a dot a city */
+function peers(p, name, area) {
+	const P = p.peers, lo = P[0][1], hi = P[P.length - 1][1], at = (v) => ((v - lo) / (hi - lo)) * 100;
+	const me = at(p.mid), side = me < 22 ? "l" : me > 78 ? "e" : "";
+	return `<div class="rul" style="height:88px;margin-top:8px"><div class="ln"></div>${P.map(([n, v]) => `<i class="d" style="left:${at(v)}%;${n === name ? "" : "width:8px;height:8px;margin-left:-4px;top:44px;border:0;opacity:.35"}"></i>`).join("")}
+	<i class="d" style="left:${me}%;width:16px;height:16px;margin-left:-8px;top:40px;background:#111"></i>
+	<span class="lb up ${side}" style="left:${me}%"><b>${short(p.mid)}</b>${name}</span>
+	<span class="lb dn2 l" style="left:0"><b style="font-size:13px">${short(lo)}</b>${P[0][0]}</span><span class="lb dn2 e" style="left:100%"><b style="font-size:13px">${short(hi)}</b>${P[P.length - 1][0]}</span></div>
+	<p class="src" style="margin-top:14px">Median sale price in each of ${P.length} cities of ${area}</p>`;
+}
+const KIND = { Groceries: "cart", Wholesale: "box", Pharmacy: "pill", Park: "tree", Library: "book", Hospital: "cross" };
+function citySecs(c) {
+	const out = [], p = c.price;
+	out.push(card("Price", "tag", "", `<div class="amt">${short(p.mid)}</div><p class="line">${p.line}${p.rent ? ` · renting, a median ${p.rent} a month` : ""}</p>${p.peers ? peers(p, c.name, c.area) : ""}${calcHtml(p, c.name)}`));
+	if (c.comms.length) out.push(card("Communities", "home", `${c.commCount} with a video tour`, `<div class="strip" style="margin-top:2px">${c.comms.map(([u, n, v]) => `<a class="c"><img src="${u}" alt="" loading="lazy"><b>${n}</b><small>${v}</small></a>`).join("")}</div>`));
+	if (c.life.length >= 2) out.push(card("Life", "star", "", `<div class="strip" style="margin-top:2px">${c.life.map(([u, n]) => `<a><img src="${u}" alt="" loading="lazy"><b>${n}</b></a>`).join("")}</div>${c.rank ? `<p class="line" style="margin-top:9px">${c.rank}</p>` : ""}`));
+	const s = c.schools;
+	if (s.levels.length) {
+		const best = s.levels.filter((l) => l.best).map((l) => `<b>${l.best[0]}</b> ${l.word === "High" ? "HS" : l.word === "Middle" ? "MS" : "ES"} ${l.best[1]}`);
+		out.push(card("Schools", "school", `among ${s.against} public schools`, s.levels.map((l) => `<div class="lv"><p>${l.word}<span>${l.n} school${l.n > 1 ? "s" : ""} · ${l.top10} in the top 10%</span></p><div class="dots"><u style="left:10%"></u><u style="left:50%"></u>${l.shares.map((x) => `<i style="left:${2 + x * 0.96}%"></i>`).join("")}</div></div>`).join("") +
+			`<div class="ax"><span style="left:0">Best</span><span style="left:10%;margin-left:3px">Top 10%</span><span style="left:50%;margin-left:3px">Top half</span></div>` + (best.length ? `<p class="best">Highest: ${best.join(" · ")}</p>` : "") + (s.grad ? `<p class="best" style="margin-top:4px">${s.grad.rows.map(([l, pct, base]) => `${base ? "" : "<b>"}${pct}%${base ? "" : "</b>"} ${l}`).join(" · ")} graduate in four years</p>` : "")));
+	} else if (s.ranked.length) {
+		out.push(card("Schools", "school", `ranked in ${s.against}`, s.ranked.map(([r, n, w]) => `<div class="rk"><b>${r}</b><div>${n}<small>${w}</small></div></div>`).join("") + (s.grad ? `<p class="best">${s.grad.rows.map(([l, pct, base]) => `${base ? "" : "<b>"}${pct}%${base ? "" : "</b>"} ${l}`).join(" · ")} graduate in four years</p>` : "")));
+	}
+	if (c.every.length) out.push(card("Convenience", "pin", "in and around town", c.every.map(([k, names]) => `<div class="kd"><i>${ic(KIND[k] ?? "pin")}</i><div><b>${k.toUpperCase()}</b>${names.filter((n) => n.length <= 30 && !/^Library /.test(n)).slice(0, 3).join(" · ")}</div></div>`).join("")));
+	if (c.go.stops.length) out.push(card("Getting around", "car", "by car on a weekday", `<div class="route">${c.go.stops.map(([i, a, n, b]) => stop(i, Math.round((a + b) / 2), n, b > a ? `${a}–${b}` : "&nbsp;")).join("")}</div>${c.go.notes.length ? `<p class="line" style="margin-top:10px">${c.go.notes.join(" · ")}</p>` : ""}`));
+	if (c.crime) { const k = c.crime, mx = Math.max(k.v, k.st, k.us); out.push(card("Crime", "report", `${k.year}`, `<p class="cmpt" style="margin-top:2px">Violent crimes per 100,000 people</p>${cmp(c.name, k.v, mx, true)}${cmp(k.against, k.st, mx)}${cmp("U.S.", k.us, mx)}<p class="src">Reported by ${k.agency} · source: FBI</p>`)); }
+	const q = c.people;
+	if (q.zip || q.pop) {
+		const v = q.series.map((x) => x[1]);
+		out.push(card("People", "users", "", `<div class="amt">${q.zip ?? q.pop}</div><p class="line">${q.zip ? `people with ${/^[AEIOU]/.test(c.name) ? "an" : "a"} ${c.name} address${q.pop ? ` · ${q.pop} inside the city limits` : ""}` : "residents"}</p>
+		${v.length >= 3 ? `<div class="trend">${spark(v)}<p><b>${q.take.split(" ")[0]}</b>${q.take.split(" ").slice(1).join(" ")}<small>residents inside the city limits, ${q.series[0][0]}–${q.series[v.length - 1][0]}</small></p></div>` : q.take ? `<p class="line" style="margin-top:6px"><b style="color:#0E4534">${q.take.split(" ")[0]}</b> ${q.take.split(" ").slice(1).join(" ")}</p>` : ""}
+		${q.rows.map(([lab, a, b, av, bv]) => `<p class="cmpt">${lab}</p>${cmp(c.name, av, Math.max(av, bv), true, a)}${cmp(q.against, bv, Math.max(av, bv), false, b)}`).join("")}<p class="src">U.S. Census Bureau</p>`));
+	}
+	return out.join("");
+}
+function weather(M) {
+	const W = 326, H = 150, x = (i) => 14 + (i / 11) * (W - 28), y = (t) => 14 + (1 - (t - 25) / 75) * 76;
+	const hi = M.map((m, i) => [x(i), y(m[0])]), lo = M.map((m, i) => [x(i), y(m[1])]);
+	const band = `${curve(hi)}L${f1(lo[11][0])},${f1(lo[11][1])}${curve([...lo].reverse()).replace(/^M[^C]*/, "")}Z`;
+	const top = M.reduce((a, m, i) => (m[0] > M[a][0] ? i : a), 0), bot = M.reduce((a, m, i) => (m[1] < M[a][1] ? i : a), 0), wet = Math.max(...M.map((m) => m[2]));
+	return `<svg class="wx" viewBox="0 0 ${W} ${H}"><path d="${band}" fill="#CFE0D8"/><path d="${curve(hi)}" fill="none" stroke="#0E4534" stroke-width="2"/><path d="${curve(lo)}" fill="none" stroke="#6E9C8A" stroke-width="2"/>
+	<text x="${hi[top][0]}" y="${hi[top][1] - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#111">${Math.round(M[top][0])}°</text><text x="${lo[bot][0]}" y="${lo[bot][1] + 14}" text-anchor="${bot === 0 ? "start" : bot === 11 ? "end" : "middle"}" font-size="11" font-weight="700" fill="#111">${Math.round(M[bot][1])}°</text>
+	${M.map((m, i) => `<rect x="${x(i) - 6}" y="${138 - (m[2] / wet) * 22}" width="12" height="${(m[2] / wet) * 22}" rx="2" fill="#B9CEC5"/><text x="${x(i)}" y="149" text-anchor="middle" font-size="9.5" fill="#8A8A8A">${"JFMAMJJASOND"[i]}</text>`).join("")}</svg>
+	<div class="key" style="margin-top:4px"><span><i style="background:#0E4534"></i>average high</span><span><i style="background:#6E9C8A"></i>average low</span><span><i style="background:#B9CEC5"></i>wet days in the month</span></div>`;
+}
+function areaSecs(a) {
+	const out = [], cell = (l) => a.cells.find((c) => c[1] === l)?.[0];
+	out.push(card("Where to live", "map", `${a.cityCount} cities with a video tour`, a.parts.map((p) => `<div class="pt"><div>${p.hero ? `<img src="${p.hero}" alt="" loading="lazy">` : ""}<div><b>${p.name}</b><p>${p.known}</p></div></div><div class="chips">${p.cities.map(([n, v, has]) => `<span class="${has ? "" : "no"}">${n}${v ? `<b>${v}</b>` : ""}</span>`).join("")}</div></div>`).join("")));
+	const mx = a.price[0][1];
+	out.push(card("Price", "tag", "by county", `<div class="amt">${cell("median price")}</div><p class="line">median asking price · ${a.priceSrc}</p>` + (a.price.length > 6
+		? (() => { const P = [...a.price].sort((x, y) => x[1] - y[1]), l = P[0][1], h = P[P.length - 1][1], on = (v) => ((v - l) / (h - l)) * 100, mid = num(cell("median price")) * 1000;
+			return `<div class="rul" style="height:88px;margin-top:6px"><div class="ln"></div>${P.map(([n, v]) => `<i class="d" style="left:${on(v)}%;width:8px;height:8px;margin-left:-4px;top:44px;border:0;opacity:.4"></i>`).join("")}<i class="d" style="left:${on(mid)}%;width:16px;height:16px;margin-left:-8px;top:40px;background:#111"></i>
+			<span class="lb up" style="left:${on(mid)}%"><b>${short(mid)}</b>the whole area</span><span class="lb dn2 l" style="left:0"><b style="font-size:13px">${short(l)}</b>${P[0][0]}</span><span class="lb dn2 e" style="left:100%"><b style="font-size:13px">${short(h)}</b>${P[P.length - 1][0]}</span></div><p class="src" style="margin-top:14px">A dot is a county</p>`; })()
+		: `<div style="margin-top:10px">${a.price.map(([n, v]) => `<div class="cty"><span>${n}</span><div><i style="width:${(v / mx) * 100}%"></i></div><b>${short(v)}</b></div>`).join("")}</div>`)));
+	const C = [...a.commute].sort((x, y) => x[1] - y[1]), lo = C[0][1], hi = C[C.length - 1][1], avg = parseFloat(cell("avg commute"));
+	const at = (v) => ((v - lo) / (hi - lo)) * 100;
+	out.push(card("Getting around", "car", "by county", `<div class="amt">${cell("avg commute")}</div><p class="line">average trip to work, one way</p>` + (C.length > 6
+		? `<div class="rul" style="height:88px;margin-top:6px"><div class="ln"></div>${C.map(([n, v]) => `<i class="d" style="left:${at(v)}%;width:8px;height:8px;margin-left:-4px;top:44px;border:0;opacity:.4"></i>`).join("")}<i class="d" style="left:${at(avg)}%;width:16px;height:16px;margin-left:-8px;top:40px;background:#111"></i>
+		<span class="lb up" style="left:${at(avg)}%"><b>${Math.round(avg)} min</b>the whole area</span><span class="lb dn2 l" style="left:0"><b style="font-size:13px">${Math.round(lo)} min</b>${C[0][0]}</span><span class="lb dn2 e" style="left:100%"><b style="font-size:13px">${Math.round(hi)} min</b>${C[C.length - 1][0]}</span></div><p class="src" style="margin-top:14px">A dot is a county · U.S. Census Bureau</p>`
+		: `<div style="margin-top:10px">${C.map(([n, v]) => `<div class="cty"><span>${n}</span><div><i style="width:${(v / hi) * 100}%"></i></div><b>${Math.round(v)} min</b></div>`).join("")}</div><p class="src">U.S. Census Bureau</p>`)));
+	out.push(card("Weather", "sun", "a normal year", `<div class="tri"><div><b>${cell("days at 90°F")}</b><span>days at 90°F</span></div><div><b>${cell("wet days a year")}</b><span>wet days a year</span></div></div>${weather(a.months)}<p class="src">NOAA, 1991–2020 climate normals</p>`));
+	return out.join("");
+}
+/* the calculator: the app's formula, no upkeep */
+const num = (t) => Number(String(t).replace(/[^0-9.]/g, "")) || 0;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+function work(calc, typing) {
+	const d = calc.dataset, price = Number(d.price), down = Number(d.down ?? 20), rate = Number(d.rate ?? 7.21);
+	const loan = price * (1 - down / 100), m = rate / 100 / 12, pi = m ? (loan * m) / (1 - (1 + m) ** -360) : loan / 360, ti = (price * Number(d.tax)) / 12 + (price * 0.0035) / 12;
+	const put = (c, t) => { for (const e of calc.querySelectorAll(c)) e.textContent = t; };
+	const set = (c, v) => { for (const e of calc.querySelectorAll(c)) if (e !== typing) e.value = v; };
+	put(".o-total", `≈ ${usd(Math.round((pi + ti) / 10) * 10)}`); put(".o-pi", usd(Math.round(pi / 10) * 10)); put(".o-ti", usd(Math.round(ti / 10) * 10));
+	calc.querySelector(".p-pi").style.flex = String(Math.round(pi)); calc.querySelector(".p-ti").style.flex = String(Math.round(ti));
+	set(".n-price", Math.round(price).toLocaleString("en-US")); set(".i-price", price / 1000);
+	set(".n-down", String(parseFloat(down.toFixed(1)))); set(".n-downusd", Math.round((price * down) / 100).toLocaleString("en-US")); set(".i-down", down);
+	set(".n-rate", rate.toFixed(2)); set(".i-rate", rate);
+	calc.querySelector(".o-pmi").hidden = down >= 20;
+}
+document.addEventListener("input", (e) => {
+	const t = e.target, calc = t.closest?.(".calc");
+	if (!calc) return;
+	const d = calc.dataset, price = Number(d.price);
+	if (t.matches(".i-price")) d.price = String(Number(t.value) * 1000);
+	else if (t.matches(".n-price")) d.price = String(clamp(num(t.value), 0, 20000000));
+	else if (t.matches(".i-down, .n-down")) d.down = String(clamp(num(t.value), 0, 100));
+	else if (t.matches(".n-downusd")) d.down = String(price ? clamp((num(t.value) / price) * 100, 0, 100) : 0);
+	else if (t.matches(".i-rate, .n-rate")) d.rate = String(clamp(num(t.value), 0, 20));
+	work(calc, t);
+});
+document.addEventListener("change", (e) => { const calc = e.target.closest?.(".calc"); if (calc) work(calc); });
+document.addEventListener("focusin", (e) => { if (e.target.matches?.(".box input")) e.target.select(); });
+
+function facts(el, c, all) {
+	const of = (k) => c.facts.filter((f) => f.k === k && (all || f.top)).map((f) => `<p>${f.t}</p>`).join("");
+	el.innerHTML = `<div class="facts ${all ? "all" : ""}"><header>Facts<em>${all ? "Less" : `All ${c.facts.length} ›`}</em></header><div class="halves"><div><h4>GOOD TO KNOW</h4>${of("g")}</div><div><h4>TRADE-OFF</h4>${of("w")}</div></div></div>`;
+	el.querySelector("em").onclick = () => facts(el, c, !all);
+}
+const c4 = (cells) => cells.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join("");
+const tall = (el) => { const s = el.children; return Math.round((s[s.length - 1].getBoundingClientRect().bottom - s[0].getBoundingClientRect().top) / 10) * 10; };
+function showCity(i) {
+	const c = D.cities[i];
+	for (const [j, b] of [...$("pickc").children].entries()) b.classList.toggle("onb", j === i);
+	$("hero").style.backgroundImage = `url(${c.hero})`;
+	$("nm").textContent = c.name; $("ct").textContent = `${c.state}${c.county ? ` · ${c.county} County` : ""}`; $("bc").textContent = c.commCount ? "Communities ›" : ""; $("bc").style.display = c.commCount ? "" : "none";
+	$("c4c").innerHTML = c4(c.cells);
+	facts($("facts"), c, false);
+	$("secs").innerHTML = citySecs(c);
+	for (const k of $("secs").querySelectorAll(".calc")) work(k);
+	$("scroll").scrollTop = 0;
+	$("mh").textContent = tall($("secs")).toLocaleString("en-US");
+	const L = c.left, rows = [];
+	if (L.history) rows.push(["历史时间线", `${L.history} 个年份节点，一次看一句`]);
+	if (L.planning.length) rows.push(["规划中的项目（What's next）", L.planning.join("；")]);
+	if (L.rankings > 1) rows.push(["其余的排名徽章", `一共 ${L.rankings} 条，Life 里只留了第一条`]);
+	if (L.forecast) rows.push(["所在县的人口预测", L.forecast]);
+	if (L.hazards) rows.push(["自然灾害评级（FEMA）", `整体 ${L.hazards}，13 种灾害各一行。Tools 里的 FEMA 洪水地图还在`]);
+	if (L.holding) rows.push(["水电垃圾等每月账单", `${L.holding}（不含房贷），现在月供里只算了税和保险`]);
+	if (L.allSchools) rows.push(["全部学校的名单", `${L.allSchools} 所，按小学 / 初中 / 高中列名字。新设计里每所是一个点，没有名字`]);
+	if (L.ranks) rows.push(["学校的州内名次（#9 这种）", `${L.ranks} 所学校带名次，来自另一个排名网站。新设计整段只用一个来源：州考试成绩算出的百分位，点和点名的学校都按它`]);
+	rows.push(["各类店到市中心的距离和网址", "新设计只写店名"]);
+	$("lh").textContent = `${c.name}：今天弹窗里有、新设计里没放的`;
+	$("left").innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("");
+}
+function showArea(i) {
+	const a = D.areas[i];
+	for (const [j, b] of [...$("picka").children].entries()) b.classList.toggle("onb", j === i);
+	$("hero2").style.backgroundImage = `url(${a.hero})`;
+	$("nm2").textContent = a.name; $("ct2").textContent = a.state; $("bc2").textContent = "Cities ›";
+	$("c4a").innerHTML = c4(a.cells);
+	facts($("facts2"), a, false);
+	$("secs2").innerHTML = areaSecs(a);
+	$("scroll2").scrollTop = 0;
+	$("mh2").textContent = tall($("secs2")).toLocaleString("en-US");
+}
+$("pickc").innerHTML = D.cities.map((c) => `<button>${c.name}</button>`).join("");
+for (const [i, b] of [...$("pickc").children].entries()) b.onclick = () => showCity(i);
+$("picka").innerHTML = D.areas.map((c) => `<button>${c.name}</button>`).join("");
+for (const [i, b] of [...$("picka").children].entries()) b.onclick = () => showArea(i);
+showCity(0); showArea(0);
+</script>
+</body>
+</html>
