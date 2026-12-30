@@ -1015,6 +1015,8 @@ export type Database = {
           plain_why: string | null
           side: string
           source: string
+          tier: string | null
+          tier_rank: number | null
           why: string
           worded_at: string | null
         }
@@ -1033,6 +1035,8 @@ export type Database = {
           plain_why?: string | null
           side: string
           source: string
+          tier?: string | null
+          tier_rank?: number | null
           why: string
           worded_at?: string | null
         }
@@ -1051,6 +1055,8 @@ export type Database = {
           plain_why?: string | null
           side?: string
           source?: string
+          tier?: string | null
+          tier_rank?: number | null
           why?: string
           worded_at?: string | null
         }
@@ -1641,6 +1647,8 @@ export type Database = {
           section: string | null
           side: string
           source: string
+          tier: string | null
+          tier_rank: number | null
           why: string
           worded_at: string | null
         }
@@ -1658,6 +1666,8 @@ export type Database = {
           section?: string | null
           side: string
           source: string
+          tier?: string | null
+          tier_rank?: number | null
           why: string
           worded_at?: string | null
         }
@@ -1675,6 +1685,8 @@ export type Database = {
           section?: string | null
           side?: string
           source?: string
+          tier?: string | null
+          tier_rank?: number | null
           why?: string
           worded_at?: string | null
         }
@@ -4243,6 +4255,8 @@ export type Database = {
           plain_why: string | null
           side: string
           source: string
+          tier: string | null
+          tier_rank: number | null
           topic: string | null
           why: string
           worded_at: string | null
@@ -4262,6 +4276,8 @@ export type Database = {
           plain_why?: string | null
           side: string
           source: string
+          tier?: string | null
+          tier_rank?: number | null
           topic?: string | null
           why: string
           worded_at?: string | null
@@ -4281,6 +4297,8 @@ export type Database = {
           plain_why?: string | null
           side?: string
           source?: string
+          tier?: string | null
+          tier_rank?: number | null
           topic?: string | null
           why?: string
           worded_at?: string | null
