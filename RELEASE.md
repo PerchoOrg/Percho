@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: in the cities around Seattle, a school on the map or in the list of places now says whether it is public and which grades it teaches, as schools in Georgia do. Private schools, and a few the state's list names differently, still show their name only.
 - App: a new phone opens straight on a video tour. The "Welcome to Percho" page that asked "I'm moving" or "I'm a real estate agent" is gone, and so is the three-page guide that paused the first tour: one short line, "Swipe for the next place", shows over the tour after a few seconds and never again. Not on phones yet: this comes with the next version from the App Store.
 - App: "What brings you here?" is asked after the third tour instead of before the first, and only someone who says Buying is asked their budget, one tour later
 - App, for agents: "I'm a real estate agent" is a full row in three places: on the "What brings you here?" card, on the You tab before signing in, and at the bottom of the sign-in page. It leads to the agent account and card, as before.

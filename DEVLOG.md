@@ -47,7 +47,12 @@ rotation, not on the way in.
 
 **Seen, not touched**: `app:translate` reads a community's places and not a city's (`aroundLines` is called for communities only), so a city's sentence shows in English on a Chinese phone unless a community's page holds the same place.
 
-**Next steps**: deployed, then the import, then the 67.
+**After the merge** (`261f78caa` live first, checked by the deployment's commit; then, by 2026-12-30 08:26 UTC)
+- 2,091 schools of Washington written, 2,090 with a point. Georgia's 2,270 rows read before and after: the same to the letter. Five searches (three names, a Georgia ZIP, a Mercer Island ZIP) answer as they did before.
+- 65 schools linked to the 13 cities have their line, 61 that held `''` and 4 never asked, written once by the same `schoolOnList` and `gradesLine`; nothing that held a sentence was touched. On the pages: 62 of 67, all five of Mercer Island's.
+- Seven left empty: two private schools (Heritage Christian Academy, Woodinville Montessori), and five the list names or places otherwise (Coe is "Frantz Coe", Beacon Hill is "Beacon Hill International", Maplewood Parent Cooperative is "Coop", Lynndale is filed under Edmonds, Mountlake Terrace High under "MTLK TERRACE"). Not mended by hand.
+
+**Learnings**: the list is of the 2023-24 school year; a district that moves a grade since then is said wrong until a newer file is imported.
 
 ## 2026-12-30 08:18 UTC — phase1514: a new phone opens on a film; the questions, the guide and sign-in come when they are of use (`/demos/content-first-v1`, built)
 
