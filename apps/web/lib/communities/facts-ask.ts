@@ -109,7 +109,7 @@ export async function askFactsOf(
   level: FactsLevel,
   place: { id: string; name: string; city?: string | null; state?: string | null },
   prompt: string,
-  { keep = true } = {},
+  { keep = true, sections = true } = {},
 ): Promise<{
   rows: AnyFactRow[];
   seconds: number;
@@ -173,9 +173,10 @@ export async function askFactsOf(
   // A community's facts are each given the section of its page they go under
   // (`fact-sections.ts`, phase1530): a small run, nothing searched. An ask it
   // fails for is kept all the same, its facts without a section and its place
-  // without that stamp — `facts:sections --missing` asks again.
+  // without that stamp — `facts:sections --missing` asks again. A batch leaves
+  // them to that command (`sections: false`).
   let sorted = false;
-  if (level === 'community' && rows.length > 0) {
+  if (sections && level === 'community' && rows.length > 0) {
     try {
       sorted = (await sortFacts(place, rows)).unanswered === 0;
     } catch (err) {
@@ -235,7 +236,7 @@ export async function askFactsOf(
 export async function askForFacts(
   sb: Db,
   place: FactsPlace,
-  opts: { keep?: boolean } = {},
+  opts: { keep?: boolean; sections?: boolean } = {},
 ): Promise<{
   rows: FactRow[];
   seconds: number;
