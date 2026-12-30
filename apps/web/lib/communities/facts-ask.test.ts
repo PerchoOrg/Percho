@@ -261,6 +261,20 @@ describe('factsOnce', () => {
     expect(codex.asks).toEqual([]);
   });
 
+  it('sorts under their heads the facts of a place whose sorting failed, with nobody asking', async () => {
+    const db = factsTestDb(t);
+    await factsOnce(db, 'city', lake, () => 'the ask');
+    for (const r of rowsOf('city_facts')) Object.assign(r, { tier: null, tier_rank: null });
+    codex.asks = [];
+    await factsOnce(db, 'city', lake, () => 'the ask');
+    expect(codex.asks).toEqual(['facts tier lake']);
+    expect(rowsOf('city_facts').every((r) => r.tier)).toBe(true);
+    // And one that has them all is not asked again.
+    codex.asks = [];
+    await factsOnce(db, 'city', lake, () => 'the ask');
+    expect(codex.asks).toEqual([]);
+  });
+
   it('asks alone a community whose facts were only ever found inside a research', async () => {
     t.community_facts = factRowsOf(
       'community',

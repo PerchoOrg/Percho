@@ -2,7 +2,7 @@
 
 /**
  * A place's facts under its photos (phase1288): under the three heads its page
- * has (phase1561), each line with the sentence a buyer opens and the page it came from. A tap
+ * has (phase1563), each line with the sentence a buyer opens and the page it came from. A tap
  * marks one to leave out. A city's and a metro area's are shown the same way
  * (phase1307); theirs are on no page yet.
  */
@@ -42,7 +42,7 @@ export function BoardFactsList({
         </span>
         {children}
       </div>
-      <div className="grid items-start gap-x-4 gap-y-2.5 sm:grid-cols-2">
+      <div className="grid items-start gap-x-4 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {(['perk', 'heads_up', 'know'] as const).map((tier) =>
           tiers[tier].length > 0 ? (
             <div key={tier}>

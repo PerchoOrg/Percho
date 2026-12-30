@@ -1,5 +1,5 @@
 /**
- * Which of three heads each of a place's facts is drawn under (phase1561):
+ * Which of three heads each of a place's facts is drawn under (phase1563):
  * Perks, Good to know, Heads up — a community's, a city's and a metro area's
  * alike.
  *
@@ -20,6 +20,7 @@
  */
 import { FACT_TIERS, type FactTier } from '@percho/shared/community-profile';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { stamp } from '../content/stamps';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import { type AnyFactRow, FACTS_AT } from './facts-store';
 import type { FactsLevel } from './wider-facts';
@@ -206,5 +207,31 @@ export async function keepTiers(
       .eq('side', r.side)
       .eq('place', r.place);
     if (error) throw new Error(`${table}: ${error.message}`);
+  }
+}
+
+/**
+ * Sorts a place that prints a fact under no head yet, and keeps it: one whose
+ * run failed as its facts were asked, or whose facts were worded after. So
+ * nobody has to look for them (owner 2026-12-30: 「要推进管线里 不要每次都人工
+ * 干预 新做的facts都要按照这个分类来」). Asks nothing of a place that has them
+ * all. A run that fails costs the place nothing but its heads, and the next
+ * pass over it asks again.
+ */
+export async function sortUnsorted(
+  sb: Db,
+  level: FactsLevel,
+  place: TierPlace,
+  rows: readonly AnyFactRow[],
+  ask?: (prompt: string) => Promise<string>,
+): Promise<void> {
+  if (toTier(level, rows).every((f) => f.row.tier)) return;
+  try {
+    const { unanswered } = await tierFacts(level, place, rows, ask);
+    await keepTiers(sb, level, place.id, rows);
+    if (unanswered === 0)
+      await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, ['facts.tier']);
+  } catch (err) {
+    console.warn(`[facts] ${place.name}: heads not asked:`, (err as Error).message);
   }
 }

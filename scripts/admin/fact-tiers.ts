@@ -1,7 +1,7 @@
 /**
  * Says which of three heads — Perks, Good to know, Heads up — each of a
  * place's facts is drawn under, for the places whose facts were asked before
- * the ask did it itself (phase1561; `lib/communities/fact-tiers.ts`).
+ * the ask did it itself (phase1563; `lib/communities/fact-tiers.ts`).
  *
  *   pnpm --filter @percho/web facts:tiers windward marietta-ga --dry   # print, keep nothing
  *   pnpm --filter @percho/web facts:tiers windward marietta-ga
