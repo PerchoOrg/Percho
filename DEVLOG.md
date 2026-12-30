@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:08 UTC — phase1548: compare for metro areas and cities drawn, and the community compare gone over again (`/demos/compare-v9`); nothing in the app changed
+
+**Objective**: owner, 2026-12-30: 「类似community层面的compare 现在设计一下area和city的compare 给我demo」 and 「同时再 review 一下小区这四个部分，因为最近我们的嗯小区 Explore 页面还有 Facts 等也有一些变化」.
+**Actions**: `apps/web/public/demos/compare-v9/`: `index.html` (Chinese: what was found, what is asked), `app.html` + `app.js` (one screen for the three levels, `?level=community|city|area&tab=…&set=2|3|5|x&old=1&pics=0`), `data.js` (figures and facts as the live API gave them on 2026-12-30, with the outside figures below).
+**Findings on the community compare as it stands** (`app/compare-communities.tsx`):
+- Facts prints every line. It was drawn for three a side; Windward has 7 and 7 now. Proposed: three a side, "All 14" for the rest, as the Explore block does.
+- Homes still says "A month to hold, before the mortgage" (Windward about $1,080) where the community's page has the whole month with the mortgage (about $6,000). Proposed: the page's calculator in lanes.
+- Community ticks Windward's pool and tennis as "shared by the association"; the research and the page say they are a club's, paid for apart. Proposed: an "Extra fee" mark.
+- Figures written otherwise than on the page (3,878 / 3,900 sq ft, 0.41 / 0.4 acre), rush drive alone, no sold range, no school rank, no Crime.
+**Decisions**: one form at every level (v8's): photographs and names, four tabs, a lane a place, green only where one end is worth having. City: Facts, Trade-off, Life, Cost. Metro area: Facts by topic, Trade-off, Counties, Weather. A row is on one basis for every lane: the sold price where every city has it, else the Census value; ZIP codes, else the city limits. Crime is in the community drawing (the whole city's, no green) and left out of the city's until the owner answers on the city page.
+**Issues**: photographs named by the pipeline are not always of what the name says: "Hillbrooke Courts" is a basketball pad and its first "Pool" is mostly the tennis courts; the demo's two were chosen by eye. A build of photographs side by side needs a kind read from the picture, not from the name. Atlanta's insurance has two figures from two studies ($2,961 for the metro area, $2,869 for the state in a stored fact); the drawing uses the first and leaves the fact off the area's face.
+**Assumptions**: figures in the drawing that no table holds: trip to work, works from home and property tax (Census ACS 2020-2024), home insurance (Consumer Federation of America, 50 metro areas, 2024), largest employer, state income tax (from the stored facts). Washington has no sold prices and no school ranks here.
+**Next steps**: the owner's answers on the page (photographs or words in Community; Crime; the tabs; saving a metro area, which Saved cannot do today, so there is no way into an area compare). Then store those figures, and build.
+
 ## 2026-12-30 18:01 UTC — phase1547.1: no child and no bather on a basic card, and a photograph taken off a card stays off
 
 **Objective**: Trion's card had a splash pad with children in swimwear. A basic card is a placeholder made without a person's pass, so the check itself must keep strangers' children off it.
