@@ -53,8 +53,36 @@ export interface AreaFactGroup {
 export interface AreaPart {
   name: string;
   knownFor: string;
-  /** `slug` only where the city has a page of its own on Percho. */
-  cities: Array<{ name: string; slug?: string }>;
+  /**
+   * `slug` only where the city has a page of its own on Percho; `mid` is that
+   * city's middle sale, the figure on its card (phase1551).
+   */
+  cities: Array<{ name: string; slug?: string; mid?: number }>;
+  /** The cover of the first of its cities that has one (phase1551). */
+  photo?: string;
+}
+
+/**
+ * Work in a metro area, for the page's Work section (phase1551; owner
+ * 2026-12-30). Payroll jobs and the unemployment rate are the Bureau of Labor
+ * Statistics' for the area's newest month; the centres are named by the
+ * area's own Facts. Kept in `page_data.work`.
+ */
+export interface AreaWork {
+  /** Payroll jobs outside farming. */
+  jobs: number;
+  /** Their change in a year, in percent: 0.9 */
+  change?: number;
+  /** The unemployment rate, in percent: 3.6 */
+  unemployment?: number;
+  /** "November 2026" */
+  month: string;
+  /** Jobs by field, the largest first. */
+  fields: Array<{ name: string; jobs: number }>;
+  /** Where the jobs are, by name: "Perimeter Center". */
+  centres?: string[];
+  /** "U.S. Bureau of Labor Statistics" */
+  source: string;
 }
 
 /**
@@ -122,6 +150,7 @@ export interface AreaDetailDTO {
   // is absent when there is nothing real to send. ──
   /** What each figure opens. Absent until the area's figures are fetched again. */
   detail?: AreaFigureDetail;
+  work?: AreaWork;
   /**
    * The film's photographs as stills, in film order — the other half of the
    * hero's Video / Photos switch, in the city page's shape. Absent when there

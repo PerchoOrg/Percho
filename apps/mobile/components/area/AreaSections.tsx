@@ -1,0 +1,346 @@
+/**
+ * The sections of a metro area's Explore page (phase1551): Where to live,
+ * Price, Work, Getting around, Weather — a card each under the page's Facts.
+ *
+ * They stand where the page had four small tiles that each opened a sheet
+ * (phase1470). The cards and the rules are a community's and a city's
+ * (`ExploreSections.tsx`, `CitySections.tsx`): a section tells one thing, and
+ * a buyer who taps nothing has been shown it. The forms are the ones on
+ * `/demos/explore-city-area-v2`. What each says is `lib/area/sections.ts`.
+ *
+ * A city's name in Where to live opens its page where it has one: the way on
+ * from an area is to its cities.
+ */
+import type { AreaDetailDTO } from "@percho/shared/area";
+import { useMemo, useState } from "react";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import Svg, { Path, Rect, Text as SvgText } from "react-native-svg";
+import {
+	type AreaFigureView,
+	type AreaWeatherView,
+	type AreaWhereView,
+	type AreaWorkView,
+	areaCommute,
+	areaPrice,
+	areaWeather,
+	areaWhere,
+	areaWork,
+	weatherChart,
+} from "../../lib/area/sections";
+import { smoothPath } from "../../lib/community/sections";
+import type { SectionIcon } from "../../lib/community/sections";
+import { openPlace } from "../../lib/place/open-card";
+import { colors, explore, radii } from "../../theme/tokens";
+import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
+import { BarRows, Caption, Figures, RulerLine } from "../charts/SectionMarks";
+import {
+	Card,
+	Chips,
+	sectionStyles as shared,
+} from "../community/ExploreSections";
+
+function WhereSection({ view }: { view: AreaWhereView }) {
+	return (
+		<Card icon="map" title="Where to live" corner={view.corner}>
+			{view.parts.map((p, i) => (
+				<View key={p.name} style={[styles.part, i > 0 && styles.partNext]}>
+					<View style={styles.partHead}>
+						{!!p.photo && (
+							<Image source={{ uri: p.photo }} style={styles.partPhoto} />
+						)}
+						<View style={styles.partWords}>
+							<Text style={styles.partName}>{p.name}</Text>
+							{!!p.knownFor && (
+								<Text style={styles.partKnown}>{p.knownFor}</Text>
+							)}
+						</View>
+					</View>
+					<View style={shared.chips}>
+						{p.cities.map((c) => {
+							const { slug } = c;
+							return (
+								<Pressable
+									key={c.name}
+									style={({ pressed }) => [
+										shared.chip,
+										styles.city,
+										pressed && styles.pressed,
+									]}
+									onPress={() =>
+										slug && void openPlace([], `/city/${slug}`, "feed")
+									}
+									disabled={!slug}
+									accessibilityRole={slug ? "link" : "text"}
+								>
+									<Text style={[shared.chipText, !slug && styles.cityQuiet]}>
+										{c.name}
+									</Text>
+									{!!c.price && <Text style={styles.cityPrice}>{c.price}</Text>}
+								</Pressable>
+							);
+						})}
+					</View>
+				</View>
+			))}
+		</Card>
+	);
+}
+
+/** A figure of the whole area, then the same by county: Price, Getting around. */
+function FigureSection({
+	icon,
+	title,
+	view,
+	name,
+	figure,
+}: {
+	icon: SectionIcon;
+	title: string;
+	view: AreaFigureView;
+	/** The bars' columns: a county's name, its figure. */
+	name: number;
+	figure: number;
+}) {
+	return (
+		<Card icon={icon} title={title} corner="by county">
+			{!!view.amount && <Text style={shared.amount}>{view.amount}</Text>}
+			<Text style={shared.line}>{view.line}</Text>
+			{view.ruler && <RulerLine ruler={view.ruler} />}
+			{view.bars && (
+				<View style={styles.bars}>
+					<BarRows rows={view.bars} name={name} figure={figure} />
+				</View>
+			)}
+			{!!view.note && <Text style={shared.source}>{view.note}</Text>}
+		</Card>
+	);
+}
+
+function WorkSection({ view }: { view: AreaWorkView }) {
+	return (
+		<Card icon="work" title="Work" corner={view.corner}>
+			<Figures figures={view.figures} />
+			{view.fields.length > 0 && (
+				<>
+					<Caption>Jobs by field</Caption>
+					<BarRows rows={view.fields} name={176} figure={44} />
+				</>
+			)}
+			{view.centres.length > 0 && (
+				<>
+					<Caption>Where the jobs are</Caption>
+					<Chips chips={view.centres} />
+				</>
+			)}
+			<Text style={shared.source}>{view.source}</Text>
+		</Card>
+	);
+}
+
+const CHART_H = 150;
+const MONTHS = "JFMAMJJASOND";
+
+/** The year as a band between the highs and the lows, a bar of wet days under each month. */
+function WeatherChart({
+	months,
+}: { months: NonNullable<AreaWeatherView["months"]> }) {
+	const [width, setWidth] = useState(0);
+	const chart = useMemo(
+		() => (width > 0 ? weatherChart(months, width) : null),
+		[months, width],
+	);
+	const last = chart?.low[chart.low.length - 1];
+	return (
+		<View
+			style={styles.chart}
+			onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
+		>
+			{chart && last && (
+				<Svg width={width} height={CHART_H}>
+					<Path
+						d={`${smoothPath(chart.high)}L${last[0].toFixed(1)},${last[1].toFixed(1)}${smoothPath([...chart.low].reverse()).replace(/^M[^C]*/, "")}Z`}
+						fill={explore.costBar4}
+					/>
+					<Path
+						d={smoothPath(chart.high)}
+						fill="none"
+						stroke={colors.accent}
+						strokeWidth={2}
+					/>
+					<Path
+						d={smoothPath(chart.low)}
+						fill="none"
+						stroke={explore.costBar2}
+						strokeWidth={2}
+					/>
+					<SvgText
+						x={chart.hottest.x}
+						y={chart.hottest.y - 5}
+						textAnchor="middle"
+						fontSize={11}
+						fontWeight="700"
+						fill={colors.ink}
+					>
+						{chart.hottest.say}
+					</SvgText>
+					<SvgText
+						x={chart.coldest.x}
+						y={chart.coldest.y + 14}
+						textAnchor={
+							chart.coldest.i === 0
+								? "start"
+								: chart.coldest.i === 11
+									? "end"
+									: "middle"
+						}
+						fontSize={11}
+						fontWeight="700"
+						fill={colors.ink}
+					>
+						{chart.coldest.say}
+					</SvgText>
+					{chart.wet.map((w, i) => (
+						<Rect
+							key={MONTHS[i]}
+							x={w.x - 6}
+							y={138 - w.tall}
+							width={12}
+							height={w.tall}
+							rx={2}
+							fill={explore.costBar3}
+						/>
+					))}
+					{chart.wet.map((w, i) => (
+						<SvgText
+							// Twelve months in their order: the position is the identity.
+							// biome-ignore lint/suspicious/noArrayIndexKey: see above
+							key={i}
+							x={w.x}
+							y={149}
+							textAnchor="middle"
+							fontSize={9.5}
+							fill={colors.ink3}
+						>
+							{MONTHS[i]}
+						</SvgText>
+					))}
+				</Svg>
+			)}
+		</View>
+	);
+}
+
+const KEY = [
+	[colors.accent, "average high"],
+	[explore.costBar2, "average low"],
+	[explore.costBar3, "wet days in the month"],
+] as const;
+
+function WeatherSection({ view }: { view: AreaWeatherView }) {
+	return (
+		<Card icon="sun" title="Weather" corner="a normal year">
+			<Figures figures={view.figures} />
+			{view.months && (
+				<>
+					<WeatherChart months={view.months} />
+					<View style={styles.key}>
+						{KEY.map(([ink, word]) => (
+							<View key={word} style={styles.keyItem}>
+								<View style={[styles.keyDot, { backgroundColor: ink }]} />
+								<Text style={styles.keyWord}>{word}</Text>
+							</View>
+						))}
+					</View>
+				</>
+			)}
+			{!!view.source && <Text style={shared.source}>{view.source}</Text>}
+		</Card>
+	);
+}
+
+export function AreaSections({ data }: { data: AreaDetailDTO }) {
+	const where = useMemo(() => areaWhere(data), [data]);
+	const price = useMemo(() => areaPrice(data), [data]);
+	const work = useMemo(() => areaWork(data), [data]);
+	const commute = useMemo(() => areaCommute(data), [data]);
+	const weather = useMemo(() => areaWeather(data), [data]);
+	return (
+		<View style={shared.sections}>
+			{where && <WhereSection view={where} />}
+			{price && (
+				<FigureSection
+					icon="tag"
+					title="Price"
+					view={price}
+					name={112}
+					figure={50}
+				/>
+			)}
+			{work && <WorkSection view={work} />}
+			{commute && (
+				<FigureSection
+					icon="car"
+					title="Getting around"
+					view={commute}
+					name={112}
+					figure={50}
+				/>
+			)}
+			{weather && <WeatherSection view={weather} />}
+		</View>
+	);
+}
+
+const PHOTO = 58;
+
+const styles = StyleSheet.create({
+	pressed: { opacity: 0.6 },
+	part: { paddingBottom: 12 },
+	partNext: {
+		paddingTop: 12,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
+	partHead: { flexDirection: "row", alignItems: "center", gap: 10 },
+	partPhoto: {
+		width: PHOTO,
+		height: PHOTO,
+		borderRadius: 12,
+		backgroundColor: colors.surface2,
+	},
+	partWords: { flex: 1, minWidth: 0 },
+	partName: {
+		...textStyles.footnote,
+		fontSize: 15,
+		lineHeight: 20,
+		fontWeight: "700",
+		color: colors.ink,
+	},
+	partKnown: {
+		...textStyles.footnote,
+		fontSize: 13,
+		lineHeight: 17,
+		color: colors.ink2,
+		marginTop: 1,
+	},
+	city: {
+		flexDirection: "row",
+		alignItems: "baseline",
+		gap: 5,
+		borderRadius: radii.pill,
+	},
+	cityQuiet: { color: colors.ink3 },
+	cityPrice: {
+		...textStyles.note,
+		fontSize: 12.5,
+		fontWeight: "700",
+		color: colors.accent,
+	},
+	bars: { marginTop: 10 },
+	chart: { height: CHART_H, marginTop: 8 },
+	key: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 2 },
+	keyItem: { flexDirection: "row", alignItems: "center", gap: 5 },
+	keyDot: { width: 8, height: 8, borderRadius: 4 },
+	keyWord: { ...textStyles.note, fontSize: 12, color: colors.ink2 },
+});

@@ -40,10 +40,13 @@ const grouped = (n: number) => Math.round(n).toLocaleString("en-US");
 export function PaymentCalculator({
 	calc,
 	place,
+	after,
 }: {
 	calc: NonNullable<PriceView["calc"]>;
 	/** The community, named where its own figures are said to be filled in. */
 	place: string;
+	/** One more line under the note: a city's "A community's HOA is on its own page." */
+	after?: string;
 }) {
 	const week = useRates();
 	// The names VoiceOver reads for a slider and a figure, in the buyer's language.
@@ -221,6 +224,7 @@ export function PaymentCalculator({
 					? `30-year loan. Tax, insurance and HOA are filled in for ${place}.`
 					: `30-year loan. Tax and insurance are filled in for ${place}.`}
 			</Text>
+			{!!after && <Text style={styles.note}>{after}</Text>}
 			{down < 20 && (
 				<Text style={styles.note}>
 					Under 20% down, lenders add mortgage insurance. It is not in this
