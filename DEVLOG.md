@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 21:42 UTC — phase1554.3: OTA of the basic card and the new comparison, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「ota」, to the question whether the card of a place with no film (phase1554) and the new comparison (phase1553) should go to phones together.
+
+**Actions**: the app half of both phases (79 files, one patch for both bases) laid on the newest update of each runtime, never from main. Mended to the bases' own lines: `CommunityFace.tsx` (the bases have the city's rail and no card page), the tap routing in `feed.tsx`, imports in `saved.tsx` and `community/[slug].tsx`. The held card page and Android's part are not in it.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `90a40b68-a90c-418b-8966-90045391e29e` | `637fa44d-5318-40fb-b04e-601ed9bae3df` |
+| 36 | 1.2.0 (`18e8bc6a`) | `93f00db0-d783-469f-b626-93cc17e57f33` | `2c75f39b-6152-4466-8a3d-cff0fc936083` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/basic-cards-ota-2026-12-30/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept).
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,715 and 1,708), fingerprints as before, production's server only, the newest update live was the base expected, both tags on the remote. The 1.3.0 code was looked at in the simulator: a community's card, and communities, cities and metro areas compared, one with a film beside one without. **Not seen**: the 1.2.0 bundle on a screen, a real phone, the card's buttons signed in, Search on this base (seen on main's code).
+
 ## 2026-12-30 19:51 UTC — The older films' wrong pictures: every change on a page for the owner (phase1555)
 
 **Objective**: the wrong pictures, names, lines and number cards in films
