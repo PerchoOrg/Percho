@@ -29,6 +29,132 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 19:24 UTC — A place with no film has a card in the app, a page and an answer in Search (phase1554)
+
+**Objective**: the basic card of `/demos/basic-cards-v3` in the app (owner,
+2026-12-30: 「新的Explore好了 可以接着做了」): every community, city and metro
+area with no film is found by Search, plays its photographs as a film plays,
+opens the redesigned Explore page, and offers to have a tour made.
+
+**Actions**:
+- Server: `lib/basic-cards/read.ts` + `GET /api/mobile/basic` (one place, or a
+  city's communities with `?in=`), in the pool's own shape with `stills` where
+  the film would be; timed lines, labels and credits as a film's.
+- Search: `basic=1` (sent by this build only) adds those places after the
+  filmed ones, each community once; metro areas are a new group, `areas`.
+- Explore: the same detail readers and components (phase1540, 1551), with
+  `basic: true` asked for by the app's routes and by `/watch/…`. The website's
+  own `/city` and `/c` pages do not ask, and answer as they did.
+- App: `CardStills`, `TourButtons`, `lib/feed/stills.ts`, `lib/place/tour-ask.ts`,
+  `lib/place/basic-deck.ts`; Search's rows and map for a metro area; Saved asks
+  once for a place the pool does not hold; the lines in four languages.
+- A shared link of such a place opens on its first photograph, not on black.
+
+**Decisions**:
+- Not in the feed (owner: 「暂时不进feed」): the pool is unchanged.
+- A film always wins: `stills` is not read beside a `videoUrl`, and a place's
+  card is asked for by both roads at once.
+- A community's shared things are said as a plain list, without "and": the
+  phone translates lists word by word.
+- A metro area found alone is shown from far out (0.55°), not at street level.
+
+**Issues**:
+- "From the air" came out as 「来自 the air」, taken for "From {x}"; the test of
+  the card's lines now holds the two that another line's pattern takes.
+- The phase was 1553 until another session's 1553 (comparing places) merged.
+
+**Resolution**: seen in the simulator against a local server of this branch
+with every write kept back: the three cards, the next photograph on a tap,
+Explore at the three levels, a city's Communities, both buttons signed out,
+Search for a metro area, a city and a community. NOT seen: the buttons signed
+in, and a saved city with no film on the Saved tab (tests only).
+
+**Next steps**: OTA on the owner's word. Photographs are still being picked
+(3,202 communities, then 5,036 new ones); a place is found once it has one.
+Communities near each other with no photograph of their own share their city's
+landmark, which shows as the same picture several times on the map.
+
+## 2026-12-30 18:50 UTC — Communities, cities and metro areas side by side, one screen (phase1553)
+
+**Objective**: build the side-by-side drawn on `/demos/compare-v9`
+(phase1548). Owner, 2026-12-30, of its four questions: 「按照你建议的…都会区也
+是可以收藏」, and of the tabs: 「TradeOff 里边其实都是数据的罗列…把第一个部分换成
+TradeOff…第二个 section 换一个名字」. So the Facts tab is **Trade-off**, and the
+measures' tab is **Numbers**.
+
+**Actions**:
+- One screen for three routes, `components/compare/CompareScreen.tsx`; the
+  rows are drawn by `CompareTabs.tsx`. A place is a lane, a measure is a row, a
+  figure over a thin bar. What a tab says is a pure module a level:
+  `lib/community|city|area/compare-rows.ts`, on `lib/compare/rows.ts`.
+- Community: Trade-off · Numbers · Community · Homes. Photographs with their
+  words in Community, violent crime of the community's city (stated, no lane
+  marked), the month of owning with the mortgage in it (`PayCard`, the page's
+  own calculator, down payment and rate typed or slid).
+- City: Trade-off · Numbers · Life · Cost. New: what each city is (photographs
+  its film shows, a kind a row), schools as a share of the state's top 10%,
+  largest employer, works from home, the drives by place.
+- Metro area: Trade-off (a topic at a time) · Numbers · Counties · Weather.
+  New route `/compare-areas`, 2 to 3 of them.
+- `lib/saved/pick.ts`: what on Saved can be compared, and with what. Metro
+  areas are picked among themselves; their tile says "Metro area", as their
+  card does, where it said "City".
+- `photos[].shows` on the community and the city answers: what a photograph
+  shows (`packages/shared/src/photo-kinds.ts`), from the tags already kept.
+- `page_data.costs` of a metro area, and `costs` on its answer: income tax,
+  property tax, insurance (`pnpm --filter @percho/web area:costs`,
+  `lib/cities/area-costs.ts`). Written for Greater Atlanta (4.99%, 0.81%,
+  $2,961) and Greater Seattle (none, 0.85%, $1,516). No migration.
+- Gone with the old screens: `CompareVisuals.tsx`, both `compare-visuals.ts`,
+  `ExploreCharts.tsx`, and what only they read in `explore.ts`, `city/page.ts`,
+  the tokens and the dictionary.
+
+**Decisions**:
+- One basis a row for every lane: the middle sale where every city has one,
+  else the Census value for all of them; the people in ZIP codes, else those
+  inside the limits. A city in Georgia so stands beside one in Washington,
+  whose sales are not on file.
+- Green is the end worth having, and only past a gap that matters. People,
+  growth, jobs, weather and crime are never marked.
+- A row only one place has is left out, not drawn with dashes.
+- Property tax is read by code (Census median bill over median value). The
+  income tax and the insurance have no public door, so they are given by hand
+  with their source; insurance is one study for the same $350,000 home in 2024.
+- Georgia's Facts say insurance "averaged $2,869" (another study). While the
+  area has a stored premium, that line is kept off the comparison's first tab
+  and stays in the sheet of all facts.
+
+**Issues**: I had told the owner metro areas could not be saved. They could
+(phase1461); they could not be picked for a comparison.
+
+**Resolution**: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm unreachable`
+pass. Seen in the simulator on answers served from files: 2, 3 and 5 places,
+Alpharetta beside Bothell, Atlanta beside Seattle, picking two metro areas on
+Saved, and the city and area screens in Chinese.
+
+**Next steps**: phones need an update (「ota」) for the screens; `photos[].shows`
+and `costs` are served from this deploy, and an older app ignores both. A new
+metro area needs `area:costs` before its comparison has the tax rows.
+## 2026-12-30 18:50 UTC — phase1551.1: OTA of a city's and a metro area's Explore page in sections, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「Ota」, to the question whether the two pages should go to phones now.
+
+**Actions**: phase1551's app half laid on the newest update of each runtime (phase1540.1's), never from main. One patch, 25 files, serves both bases. What was mended to the bases' own lines:
+- The bases had no `CityBody.tsx` (it came with the card page, which is held). It is in them now, as main has it; `app/city/[slug].tsx` is main's without the Android status backing, which the bases lack.
+- `ExploreSections.tsx` is main's without `lib/gesture/row-touch`. `CardPage.tsx` is not in the patch.
+- `violentCrime` is on a city in these updates: the hold on a city's crime figure was lifted by the owner on 2026-12-30 (「放吧」). The script now refuses an update WITHOUT it, and one with crime on a metro area.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `3b20ea85-0351-4f77-a8c0-d68ba35b4c72` | `90a40b68-a90c-418b-8966-90045391e29e` |
+| 36 | 1.2.0 (`18e8bc6a`) | `d5a02836-88eb-4cec-a770-282546719f5c` | `93f00db0-d783-469f-b626-93cc17e57f33` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/city-area-explore-2026-12-30/ota/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept, two of them pointed at the files the code moved to).
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,648 and 1,641), fingerprints as before, production's server only, the newest update live was the base expected, what production lists after is what was sent, both tags on the remote. The 1.3.0 bundle was looked at in the iPhone 17e simulator against production before publishing: Alpharetta, Greater Atlanta, and Windward, whose page shares the parts that changed. **Not seen**: the 1.2.0 bundle on a screen, a real phone, another language on screen.
+
+**Next steps**: none owed. Still his to say: `city:crime` for the cities without a figure (free, about three hours).
+
 ## 2026-12-30 18:32 UTC — The city and metro area answers read side by side (phase1552)
 
 **Objective**: phase1551 made `/api/mobile/city/<slug>` about 0.2 s slower

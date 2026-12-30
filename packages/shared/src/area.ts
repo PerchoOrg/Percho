@@ -86,6 +86,21 @@ export interface AreaWork {
 }
 
 /**
+ * What living in a metro area is taxed and insured at (phase1553): the rows
+ * two areas are weighed by, side by side. Each with who says it, for the same
+ * year and by the same study for every area, so that they can stand beside
+ * each other. Kept in `page_data.costs` (`pnpm area:costs`).
+ */
+export interface AreaCosts {
+  /** The state's rate on wages, in percent, its top one where it has several; 0 where it has none. */
+  incomeTax?: { rate: number; source: string };
+  /** What owners pay a year, in percent of what their homes are worth: 0.79 */
+  propertyTax?: { rate: number; source: string };
+  /** An average year of insuring a home, in dollars. */
+  insurance?: { usd: number; source: string };
+}
+
+/**
  * What the page opens from the card's figures (phase1467): each one step
  * finer than the figure, from the figure's own source and read by code for
  * every area the same way — none of it is in the area's Facts. Each part is
@@ -172,4 +187,6 @@ export interface AreaDetailDTO {
    * `community_reviews` with `metro_area_id` set to `id`.
    */
   reviews?: CityDetailDTO['reviews'];
+  /** Taxes and insurance (phase1553): read by the side-by-side. */
+  costs?: AreaCosts;
 }

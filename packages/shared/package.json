@@ -25,6 +25,7 @@
     "./lookup": "./src/lookup.ts",
     "./messages": "./src/messages.ts",
     "./money": "./src/money.ts",
+    "./photo-kinds": "./src/photo-kinds.ts",
     "./picks": "./src/picks.ts",
     "./priorities": "./src/priorities.ts",
     "./recommend": "./src/recommend.ts",
