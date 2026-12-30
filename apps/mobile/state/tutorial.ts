@@ -19,6 +19,11 @@
  * renamed from `guideDone` / `agentDone` in phase994, so the owner, the one
  * person who had seen the first draw of them, sees the fixed one.
  *
+ * phase1514: the feed's walk-through is one line over a playing film
+ * (`components/feed/SwipeHint.tsx`), done with at the first swipe on from a
+ * film. `stepsDone` is that too, so who went through the walk-through is not
+ * shown the line.
+ *
  * The Search tab's walk-through (phase758) and its `searchDone` went in
  * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
  * `/demos/app-subtraction-v1`): its three steps said what the buttons already

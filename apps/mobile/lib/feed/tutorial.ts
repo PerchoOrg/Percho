@@ -1,17 +1,16 @@
 /**
- * The feed's first-visit tutorial (phase416), as data: which steps, in what
- * order, pointing at what. `components/feed/FeedTutorial.tsx` draws it.
+ * A walk-through's page, as geometry: the dark page with its lit windows and
+ * where the words' panel goes. `components/TutorialOverlay.tsx` draws it, for
+ * the Agent tab's walk-through (`components/agent/AgentTutorial.tsx`).
  *
- * One thing a step since phase989 (owner, 2026-12-12: 「之前guide说一次展示
- * 多个按钮 不好 一次一个」). Four steps from phase1083 (owner, 2026-12-20,
- * 「好」 to the shorter one), three since phase1084 took the thumbs-down off
- * the card: the card itself (the swipe), the heart and Explore. Share, the
- * place's own deck and the tabs in the bar are not walked through — each says
- * what it is in its own word.
+ * The feed's own walk-through lived here too, as its steps (phase416; one
+ * thing a step from phase989, three steps from phase1084). It went in
+ * phase1514 (owner 2026-12-29, `/demos/content-first-v1`): a new phone is
+ * told one thing, over a film that goes on playing
+ * (`components/feed/SwipeHint.tsx`). Of 22 phones that had ended the
+ * walk-through 9 had skipped it, and of the 13 that saw it through 6 ever
+ * opened Explore.
  */
-
-/** What a step points at: the card, or one of its controls. */
-export type TutorialTarget = "card" | "heart" | "explore";
 
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
@@ -22,30 +21,6 @@ export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
  * overlap」).
  */
 export const TUTORIAL_PANEL = "rgba(22,24,23,0.97)";
-
-export interface TutorialStep {
-	target: TutorialTarget;
-	title: string;
-	body: string;
-}
-
-export const TUTORIAL_STEPS: readonly TutorialStep[] = [
-	{
-		target: "card",
-		title: "Swipe to look around",
-		body: "Swipe left for the next place. Swipe right to go back.",
-	},
-	{
-		target: "heart",
-		title: "Like it",
-		body: "The heart keeps it in Saved and brings more places like it.",
-	},
-	{
-		target: "explore",
-		title: "Explore",
-		body: "Schools, the commute and what’s nearby.",
-	},
-];
 
 /** A box on the page. */
 export interface Box {

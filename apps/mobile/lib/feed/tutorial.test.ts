@@ -1,20 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TUTORIAL_STEPS, panelTop, scrimPath, union } from "./tutorial";
-
-describe("TUTORIAL_STEPS", () => {
-	/**
-	 * Owner, 2026-12-12: 「一次一个」 (phase989); 2026-12-20: the short one
-	 * (phase1083) — no share, no deck, no tabs; no thumbs-down since
-	 * phase1084 took it off the card.
-	 */
-	it("is three steps, one thing each: the swipe, the heart, Explore", () => {
-		expect(TUTORIAL_STEPS.map((s) => s.target)).toEqual([
-			"card",
-			"heart",
-			"explore",
-		]);
-	});
-});
+import { panelTop, scrimPath, union } from "./tutorial";
 
 describe("union", () => {
 	it("holds both boxes", () => {

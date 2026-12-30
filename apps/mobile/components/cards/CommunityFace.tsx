@@ -1049,7 +1049,7 @@ export function CommunityFace({
 					: {})}
 				save={{
 					saved,
-					onPress: () => toggleSaved(card.id, saveKind),
+					onPress: () => toggleSaved(card.id, saveKind, undefined, card.name),
 					...(tapSlot ? { onTouchStart: arm(SAVE_TAP_TARGET) } : {}),
 				}}
 				{...(onShare

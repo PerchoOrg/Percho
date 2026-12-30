@@ -10,6 +10,10 @@
  * button of its own (`theme/place-block.test.ts`). The question is set on the
  * two lines the bank gives it, and does not shrink — iOS clips a shrunk line
  * that has a `lineHeight`.
+ *
+ * A question the bank gives one line (phase1514, "What brings you here?";
+ * owner 2026-12-29: 「放在同一行不行吗」) is set larger on that line and a
+ * little lower, so the block is as full as with two (`/demos/content-first-v1`).
  */
 import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -23,6 +27,8 @@ const NAME = 17.5;
 const PICKS = 14.2;
 const TITLE = 29;
 const TITLE_LINE = 32;
+const ONE_LINE = 32;
+const ONE_LINE_HEIGHT = 38;
 
 export function QuestionHeader({
 	title,
@@ -42,6 +48,7 @@ export function QuestionHeader({
 	onOpenPicks?: () => void;
 }) {
 	const styles = useMemo(() => sheet(k), [k]);
+	const oneLine = !title.includes("\n");
 	return (
 		<>
 			<View style={styles.row}>
@@ -70,7 +77,11 @@ export function QuestionHeader({
 				)}
 			</View>
 			{withTitle && (
-				<Text style={styles.title} numberOfLines={2} accessibilityRole="header">
+				<Text
+					style={[styles.title, oneLine && styles.oneLine]}
+					numberOfLines={2}
+					accessibilityRole="header"
+				>
 					{title}
 				</Text>
 			)}
@@ -118,6 +129,12 @@ function sheet(k: number) {
 			fontWeight: "700",
 			letterSpacing: -1.2,
 			color: questionCard.ink,
+		},
+		oneLine: {
+			marginTop: 10 * k,
+			fontSize: ONE_LINE * k,
+			lineHeight: ONE_LINE_HEIGHT * k,
+			letterSpacing: -1.4,
 		},
 	});
 }
