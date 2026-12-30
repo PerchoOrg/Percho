@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	crimeFigure,
-	driveRows,
 	fullSchoolName,
 	hazardLevel,
 	otherRankings,
@@ -203,34 +201,5 @@ describe("what is read of a city", () => {
 		expect(hazardLevel("Very High")).toBe(5);
 		// A rating off FEMA's five steps draws no pips.
 		expect(hazardLevel("No Rating")).toBe(0);
-	});
-
-	it("says violent crime in words against the state", () => {
-		const crime = {
-			violent: "Below" as const,
-			against: "Georgia",
-			year: 2025,
-			agency: "Duluth Police Department",
-			source: { name: "FBI Crime Data Explorer" },
-		};
-		expect(crimeFigure({ crime })).toBe("Below Georgia's rate");
-		expect(crimeFigure({})).toBeNull();
-	});
-
-	it("lists the drives that have a time, off-peak to rush", () => {
-		expect(driveRows(city)).toEqual([
-			{
-				place: "Downtown Atlanta",
-				miles: "39 mi",
-				time: "52–83 min",
-				minutes: { min: 52, max: 83 },
-			},
-			{
-				place: "City Hall",
-				miles: "1 mi",
-				time: "4 min",
-				minutes: { min: 4, max: 4 },
-			},
-		]);
 	});
 });

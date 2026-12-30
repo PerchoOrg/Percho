@@ -76,7 +76,9 @@ async function main() {
   });
 
   console.log(`${slug} — ${area.name} (CBSA ${area.cbsa_code ?? 'none'})`);
-  console.log(`  income tax    ${costs.incomeTax?.rate ?? '?'}%   ${costs.incomeTax?.source ?? ''}`);
+  console.log(
+    `  income tax    ${costs.incomeTax?.rate ?? '?'}%   ${costs.incomeTax?.source ?? ''}`,
+  );
   console.log(
     `  property tax  ${costs.propertyTax?.rate ?? '?'}%   ${costs.propertyTax?.source ?? ''}`,
   );
