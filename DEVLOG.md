@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 22:37 UTC — phase1560: the refresh of the homes for sale no longer stops on a photo with no address
+
+**Objective**: get `com.percho.fmls-refresh` through its run again.
+
+**Issues**: the 13:17 Pacific run ended with "Cannot read properties of undefined (reading 'startsWith')": the feed handed back a photo row without `MediaURL`. The job reads everything before it writes anything, so that run changed no home at all: none updated, withdrawn or brought in. The phase1556 entry says only the homes refused with 429 were missed; that was wrong.
+
+**Actions**: `galleryFromMedia` passes over a photo with no address; the row's type says the address may be missing; a test.
+
+**Next steps**: read the log after the 19:17 run.
+
 ## 2026-12-30 22:12 UTC — The Explore page of a place with no film shows the cover alone (phase1559)
 
 **Objective**: owner, told that the photographs that are not the cover are on the Explore pages: 「可以留在存储里 但是不要留在explore里」.

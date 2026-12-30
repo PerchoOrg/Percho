@@ -26,6 +26,16 @@ describe('galleryFromMedia', () => {
   it('is empty for a listing with no media', () => {
     expect(galleryFromMedia(null, new Map())).toEqual([]);
   });
+
+  it('passes over a photo the feed gives no address for', () => {
+    const media = [
+      { MediaCategory: 'Photo', Order: 1 },
+      { MediaURL: 'https://cdn/a.jpg', MediaCategory: 'Photo', Order: 2 },
+    ];
+    expect(galleryFromMedia(media, new Map())).toEqual([
+      { url: 'https://cdn/a.jpg', w: null, h: null },
+    ]);
+  });
 });
 
 describe('placeFieldsFromBridge', () => {
