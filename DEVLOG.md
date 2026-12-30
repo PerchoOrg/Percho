@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:37 UTC — The drive to the highway is asked for again when the service does not answer (phase1498)
+
+**Objective**: three community films of the KW list (Fox Valley, Old Atlanta
+Commons, Brookwood Manor) stopped before their cut: "no highway minutes;
+community:highway failed: } }".
+**Actions**: `lib/communities/osrm.ts` (`driveTable`, tested) is the one way to
+OSRM's public server: five tries, 5, 15, 30 and 60 seconds apart, for a request
+that does not get through, a 429 or a 5xx. Used by `community:highway`,
+`community:commute` and the city profile's fallback. `community-explore-step.ts`
+no longer reports the closing brackets of a printed error in place of its reason.
+**Decisions**: the page keeps asking for the figure (a page without it is not
+whole); only the way of asking changed. No version of a part: nothing comes out
+otherwise. Levels: community and city both have it.
+**Issues**: nothing got through to the server from about 06:32 to 06:34 UTC,
+with eight films being cut; each script asked once. At 06:34:35 the same request
+answered three times in a row. What it was is not known: the brackets were all
+that was kept.
+**Resolution**: the three were asked for again at 06:35. Tried for real on
+Brookwood Manor: 17.4 minutes to I-85, and the four drives to work.
+**Learnings**: a free service that a film's cut waits on has to be asked more
+than once, and an error has to be kept with its reason.
+
 ## 2026-12-30 06:27 UTC — Films and boards each have their own places on the Mac, and a place is filled the moment it is free (phase1497)
 
 **Objective**: the second half of the owner's 「要多路并发 一个做board 一个做review 一个做渲染 不要线性处理」. With the photo queue in order (phase1495) and three reviewers at work, boards arrived and were judged within a minute, and the Mac became the line everyone stood in.

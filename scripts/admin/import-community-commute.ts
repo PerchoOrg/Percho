@@ -45,6 +45,7 @@ import {
   leaveOneOut,
   measuredFrom,
 } from '../../apps/web/lib/communities/commute.js';
+import { driveTable } from '../../apps/web/lib/communities/osrm.js';
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import { ANCHORS } from '../../apps/web/lib/poi/tour-steps/city-profile.js';
 
@@ -52,7 +53,6 @@ const ARGS = process.argv.slice(2);
 const FILMED = ARGS.includes('--filmed');
 const DRY = ARGS.includes('--dry');
 const SLUGS = ARGS.filter((a) => !a.startsWith('--'));
-const AGENT = 'percho-admin/1.0 (hello@percho.co)';
 /** Points routed per OSRM request: the demo server takes a hundred coordinates, the four places among them. */
 const BATCH = 90;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -73,12 +73,9 @@ async function freeFlow(points: readonly Point[]): Promise<FreeFlow[]> {
     const coords = [...part, ...PLACES].map((p) => `${p.lng},${p.lat}`).join(';');
     const sources = part.map((_, k) => k).join(';');
     const destinations = PLACES.map((_, k) => part.length + k).join(';');
-    const res = await fetch(
-      `https://router.project-osrm.org/table/v1/driving/${coords}?sources=${sources}&destinations=${destinations}&annotations=duration`,
-      { headers: { 'User-Agent': AGENT } },
+    const body = await driveTable(
+      `${coords}?sources=${sources}&destinations=${destinations}&annotations=duration`,
     );
-    if (!res.ok) throw new Error(`OSRM ${res.status}`);
-    const body = (await res.json()) as { durations?: Array<Array<number | null>> };
     for (let k = 0; k < part.length; k++) {
       const row = body.durations?.[k] ?? [];
       const ff: FreeFlow = {};

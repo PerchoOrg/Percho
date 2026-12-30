@@ -35,6 +35,7 @@ import {
 import { fetchCityCensus } from '@/lib/cities/census';
 import { driveTimes, driveValue } from '@/lib/cities/drive-times';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
+import { driveTable } from '@/lib/communities/osrm';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
@@ -259,14 +260,7 @@ export async function buildCityFundamentals(
   if (anchors.length > 0 && gettingAround.length === 0) {
     try {
       const points = [city, ...anchors].map((p) => `${p.lng},${p.lat}`).join(';');
-      const res = await fetch(
-        `https://router.project-osrm.org/table/v1/driving/${points}?sources=0&annotations=duration,distance`,
-        { signal: AbortSignal.timeout(30_000) },
-      );
-      const body = (await res.json()) as {
-        durations?: Array<Array<number | null>>;
-        distances?: Array<Array<number | null>>;
-      };
+      const body = await driveTable(`${points}?sources=0&annotations=duration,distance`);
       anchors.forEach((a, i) => {
         const seconds = body.durations?.[0]?.[i + 1];
         const metres = body.distances?.[0]?.[i + 1];
