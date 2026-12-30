@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:44 UTC — phase1488: the Agents-page demo — Community Picks as the client's page in a phone, three counted figures (`/demos/agents-landing-v1`)
+
+**Owner**, on phase1486's demo: "5 languages" and "No app" 「这两个有点weak」; and 「Community Picks 给的demo不够直观 三个并排 不如那种一个页面上下 真实的网页分享感觉」.
+
+**Actions** (the demo page only):
+- Community Picks: the three cards side by side are gone. A text message with its link card, then a phone with the client's page in it as `/p/<code>` lays it out — the agent's bar, the title, a short letter, the criteria, then the three places one under another, each with its cover, figures, facts, homes button and Like / Not for us / Note. The page scrolls inside the phone; Like and Not for us answer a tap; the first cover plays the example film. On a computer the phone is on the left and the four steps on the right.
+- The proof band has three figures, each a count: "700+" tours, "7,000+" facts about those places, "4,200+" homes refreshed every 6 hours. Counted today: 5,975 lines in `community_facts` and 1,085 in `city_facts`.
+
+**Decisions**: the two he found weak were not numbers. What replaces them is the third thing Percho has a count of, and it is what lets an agent speak for a place they do not know. No "checked" is claimed for the facts: older lines were kept before the check existed. The letter in the phone is example copy for him to read, as Emily Carter is.
+
+**Not run**: `pnpm check` (as phase1482).
+
+**Next steps**: his word, then the build. In the build the phone's page should be drawn by the same data as the cards were (`PICKED`), and the two counts read from the database.
+
 ## 2026-12-30 05:40 UTC — phase1487: a sight that is itself a house is shown by its pictures; the library's photos of other towns are out of use
 
 **Objective**: Dunwoody (KW list) stopped at its third board. Its line "Residents saved the Cheek-Spruill House" had no photograph left: the reviewing agent had sent back two pictures of the shed beside the house, and the three of the house itself were refused by the pipeline as "listing photo — one home, not the community".
