@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 02:16 UTC — phase1479: 89 GB of files no film needs deleted from storage, and every night from now on; "Community facts" on the Mac mini page is "Home prices and sizes"
+
+**Owner**: 「存储为啥这么多 能清理吗？」; told what could go, about 100 GB of share videos and shots, 「好 别删除错了」. And of the Mac's job: 「community facts是一次性的 上线一个跑一个 为啥要定时跑？」.
+
+**Found**: 384 GB, 241 of them written in seven days, most of it by the 590 films told again: photos 142 (enhanced 85, originals 57), shots 108, share videos 99, film sections 22.5, voices, music and covers about 12. Nothing had ever deleted a share video or a shot.
+
+**Actions**:
+- `scripts/admin/prune-stored-files.ts`, its rules in `lib/cleanup/stored-files.ts` and `lib/poi/clip-files.ts` (tested). A share video goes when its film is gone: not on Stream, and named by no row. A shot goes when no film asks for its length and move (the newest cut on show and off air, every Spotlight's, any of the last three days, cuts still to be made, runs not yet cut), no clip row holds it and it is three days old; never an agent's footage, never a paid clip. The shots' lines are taken out first, a minute passes, everything is asked again, then the files go.
+- It stops if Stream's list does not hold the films on show.
+- `keep-clip-files.ts --prune` is gone: this is the same chore, and it now covers runs not yet cut and a film that is picking a kept file up.
+- Nightly at 04:51 by `com.percho.prune-files`, half an hour after the films themselves.
+- The Mac mini page calls `community-facts` "Home prices and sizes": it is the weekly count from FMLS sales, not the Facts researched once for a community. It stays weekly.
+
+**Decisions**: shots named before files were kept (2026-12-25) were left alone until now, "not known what else reads it". Looked for: no path column but `photo_clips` and `photo_clip_files`, no stored shot list, board or served page names one. They go by the same rule; most of the 26.5 GB was theirs.
+
+**Result**: 1,671 share videos (62.4 GB) and 8,216 shots (26.5 GB) deleted; 297 GB left. Five of each first. Before and after, what each of the 928 films that count would play for each of its 22,010 shots is the same to the letter; no line, clip row or share row names a file that is not there; 150 of the films asked of Cloudflare one by one were all gone; 200 clips in use and 150 share videos opened. Each file is named in `~/Library/Logs/percho-prune-files.log`; the rows are in `~/Library/Logs/percho-prune-files-2026-12-30-rows.json`.
+
+**Remaining**: still past the 100 GB of the plan (about $4.20 a month), so the spend cap stays off. Not touched, his to decide: the enhanced copies of refused photos (18.5 GB) and old film sections (up to 14 GB). 112 share videos (4 GB) stay because an old row still names their film. A film older than its newest cut can still be restored from its shot list, but its shots may have to be rendered again.
+
 ## 2026-12-30 01:17 UTC — phase1478: the communities to sales rank 500 are done — 493 have a film
 
 **Objective**: every community to sales rank 500 filmed (owner: 「一口气跑完前500」).

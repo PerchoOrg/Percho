@@ -165,8 +165,12 @@ export function driftOfCut(
   return { drifted, nowSeedance, missing };
 }
 
-/** A path only the render worker writes, and only since files are kept: `clips/<photo>-<engine>-<key>.mp4`. */
-const KEY_NAMED = /^clips\/[0-9a-f-]{36}-(kenburns|depthflow|footage)-[0-9a-f]{12}\.mp4$/;
+/**
+ * A shot's file as the render worker names it, and nothing else does: by photo,
+ * engine and key — or, before files were kept (2026-12-25), by photo and engine
+ * alone. Not `footage`: a shot out of an agent's own material is theirs.
+ */
+const WORKERS_OWN = /^clips\/[0-9a-f-]{36}-(kenburns|depthflow)(-[0-9a-f]{12})?\.mp4$/;
 
 /** A shot as `asked` in `prunable` knows it: `<photo>|<engine>|<move>|<seconds>`. */
 export const askedOf = (shot: CutShot): string | null => {
@@ -177,9 +181,13 @@ export const askedOf = (shot: CutShot): string | null => {
 /**
  * The kept files that can go: no shot of a cut that counts asks for their
  * variant (`asked`), no clip row holds them now (`held`, by path), they are
- * older than a film takes to be passed and cut, and they are files the worker
- * made under a key's name. A file from before files were kept — one a photo
- * and engine — is never one of them: it is not known what else reads it.
+ * older than a film takes to be passed and cut, and they are files the render
+ * worker made.
+ *
+ * A file named before files were kept was left alone until phase1479, as it
+ * was not known what else reads it. Looked for on 2026-12-30: nothing does. No
+ * path column but `photo_clips` and this table's, no stored shot list or
+ * board, and no page we serve names one.
  *
  * What it guards is CLAUDE.md §3.8: only what the pipeline made is ever
  * deleted, and this can show that is what each one is. PURE.
@@ -192,7 +200,7 @@ export function prunable(
   spareHours = 48,
 ): KeptFile[] {
   return kept.filter((k) => {
-    if (!KEY_NAMED.test(k.storage_path)) return false;
+    if (!WORKERS_OWN.test(k.storage_path)) return false;
     if (held.has(k.storage_path)) return false;
     if (now - Date.parse(k.made_at) < spareHours * 3_600_000) return false;
     const variant = variantOfKey(k.render_key);

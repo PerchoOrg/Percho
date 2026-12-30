@@ -82,7 +82,7 @@ export async function listManaged(): Promise<ManagedSpec[]> {
     .map((id) => ({
       id,
       label: `${AGENT_PREFIX}${id}`,
-      name: agentName(id),
+      name: serviceOf(id)?.name ?? agentName(id),
       description: serviceOf(id)?.what ?? '',
     }));
 }
