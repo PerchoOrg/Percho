@@ -207,7 +207,6 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
-import { CardStills } from "./CardStills";
 import { TourButtons } from "./TourButtons";
 import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
@@ -439,9 +438,9 @@ export function CommunityFace({
 		height: `${progress.value * 100}%`,
 	}));
 	const segments = card.tourSegments ?? [];
-	/** A place with no film plays its photographs (phase1554). */
-	const stills = card.videoUrl ? undefined : card.stills;
-	const plays = !!card.videoUrl || !!stills;
+	const plays = !!card.videoUrl;
+	/** A place with no film: one photograph, and nothing that plays (phase1557). */
+	const still = !plays && !!card.stills;
 	/**
 	 * A city film is told in PARTS — five at most — and its card names them
 	 * down a rail on its right edge instead of cutting a bar into a dash per
@@ -556,12 +555,12 @@ export function CommunityFace({
 		card.videoUrl,
 		card.subtitles ?? NO_WORDS,
 		// A photograph's line is a whole one, and is not cut to the width.
-		stills ? 0 : wordRoom,
+		still ? 0 : wordRoom,
 	);
 	const subtitles = useMemo(
 		// Nor is it anybody's speech: it shows with subtitles off.
-		() => (nameAbove && (subtitlesOn || stills) && !lines ? words : []),
-		[nameAbove, subtitlesOn, stills, lines, words],
+		() => (nameAbove && (subtitlesOn || still) && !lines ? words : []),
+		[nameAbove, subtitlesOn, still, lines, words],
 	);
 	/**
 	 * The tag and the name are drawn on the film only where the block above
@@ -967,15 +966,6 @@ export function CommunityFace({
 					 */
 					fit="cover"
 				/>
-			) : stills ? (
-				<CardStills
-					cardId={card.id}
-					stills={stills}
-					isTop={isTop}
-					suspended={suspended}
-					progress={progress}
-					scrubbing={scrubbing}
-				/>
 			) : (
 				/*
 				 * Same rule for the photo path. Only 1 of 8,679 communities has a
@@ -1158,7 +1148,7 @@ export function CommunityFace({
 					// fit; one that runs over shrinks a little rather than wrap.
 					// Between two spoken lines the place is empty.
 					<View style={styles.subtitleBox} pointerEvents="none">
-						{stills ? (
+						{still ? (
 							// Written for the card, in full: up to two lines.
 							<Text style={styles.subtitle} numberOfLines={2}>
 								{subtitle?.text ?? ""}
@@ -1385,9 +1375,9 @@ export function CommunityFace({
 					<TourButtons place={tour} onCard arm={tapSlot ? arm : undefined} />
 				</View>
 			)}
-			{plays && !showAround && (
+			{(plays || still) && !showAround && (
 				<FrameCredit
-					{...(stills ? { line: credit?.text } : { author: credit?.text })}
+					{...(still ? { line: credit?.text } : { author: credit?.text })}
 					style={styles.frameCredit}
 				/>
 			)}
