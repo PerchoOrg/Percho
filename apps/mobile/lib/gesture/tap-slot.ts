@@ -159,6 +159,12 @@ export const QUESTION_SKIP_TAP_TARGET = "question-skip";
  */
 export const QUESTION_UNDO_TAP_TARGET = "question-undo";
 
+/**
+ * A question card's row that is not an answer (phase1514, `card.link`): the
+ * first question's "I'm a real estate agent".
+ */
+export const QUESTION_LINK_TAP_TARGET = "question-link";
+
 /** The exclusive-tap gesture's slot; never read by the card faces. */
 export interface TapSlot {
 	/** Latest tap-target id, or `null` when the last release was not a tap. */

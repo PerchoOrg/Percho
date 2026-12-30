@@ -19,6 +19,10 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: a new phone opens straight on a video tour. The "Welcome to Percho" page that asked "I'm moving" or "I'm a real estate agent" is gone, and so is the three-page guide that paused the first tour: one short line, "Swipe for the next place", shows over the tour after a few seconds and never again. Not on phones yet: this comes with the next version from the App Store.
+- App: "What brings you here?" is asked after the third tour instead of before the first, and only someone who says Buying is asked their budget, one tour later
+- App, for agents: "I'm a real estate agent" is a full row in three places: on the "What brings you here?" card, on the You tab before signing in, and at the bottom of the sign-in page. It leads to the agent account and card, as before.
+- App: the sign-in page opens on "Create account" on a phone that has never signed in, names the place whose heart you tapped ("Save Seven Oaks"), and its Apple and Google buttons say "Continue with"
 - App: search now answers on the map. The map stays on top and shows what was found; the places are cards below it. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again.
 - App: a search never comes up empty. A neighborhood without a video tour says so on its own card, where you can ask us to make the tour, or, as an agent, make it yourself from your own photos or videos; a misspelled name brings the closest names. Below that are the neighborhoods nearby that do have a tour, within 1, 2 and 3 miles. A school brings the neighborhoods near it too. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again.
 - App, for agents: Percho opens on the map of the whole metro area instead of the feed, and Search is the first button at the bottom. Buyers still open on the feed. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again.

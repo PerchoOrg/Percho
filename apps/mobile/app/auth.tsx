@@ -26,6 +26,16 @@
  * page ending on "Not now" until phase1083 (owner 2026-12-20, on
  * `/demos/app-subtraction-v1`): a buyer now goes from the question to the
  * feed, and meets this screen as plain sign-in at the first heart.
+ *
+ * phase1514 (owner 2026-12-29, 「按照你说的做」 on `/demos/content-first-v1`):
+ *   - a phone no account has been signed in on opens on "Create account"
+ *     (`useAuthStore`'s `returning`), and one opened by a heart says what it
+ *     is keeping: "Save Seven Oaks" (`pendingSaveName`);
+ *   - Apple and Google say "Continue with", which is true of both forms —
+ *     still under the email form, as he set on 2026-11-14;
+ *   - the foot has "I'm a real estate agent" as a row: it turns this screen
+ *     into the agent's (`role=agent`). There is no question to go back to —
+ *     the agent's Back takes the tap back and leaves the screen.
  */
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -39,6 +49,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AgentRow } from "../components/AgentRow";
 import { GoogleButton } from "../components/GoogleButton";
 import { Text, TextInput } from "../components/Text";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
@@ -64,7 +75,8 @@ import {
 } from "../lib/auth-form";
 import { trackUsage } from "../lib/usage/track";
 import { useAuthStore } from "../state/auth";
-import { useRoleAsk } from "../state/role-ask";
+import { startAgent, useRoleAsk } from "../state/role-ask";
+import { pendingSaveName } from "../state/saved";
 import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
@@ -85,7 +97,11 @@ export default function AuthScreen() {
 	const agentFlow = role === "agent";
 
 	const [appleAvailable, setAppleAvailable] = useState(false);
-	const [mode, setMode] = useState<Mode>(agentFlow ? "signUp" : "signIn");
+	const [mode, setMode] = useState<Mode>(() =>
+		agentFlow || !useAuthStore.getState().returning ? "signUp" : "signIn",
+	);
+	/** The place whose heart opened this screen, when the heart said. */
+	const [saving] = useState(pendingSaveName);
 	/** Reset only: whether the code has been sent and we are waiting for it. */
 	const [codeSent, setCodeSent] = useState(false);
 	const [email, setEmail] = useState("");
@@ -213,21 +229,37 @@ export default function AuthScreen() {
 		/>
 	);
 
-	/** Back to "agent or buyer?", answered afresh. */
-	const backToQuestion = () => {
+	/** "I'm a real estate agent" taken back: the phone owes nothing again. */
+	const leaveAgent = () => {
 		setStage("none");
-		router.replace("/welcome");
+		router.back();
 	};
 
+	/** The foot's row: this screen becomes the agent's first step. */
+	const becomeAgent = () => {
+		startAgent("sign-in");
+		router.setParams({ role: "agent" });
+		switchMode("signUp");
+	};
+
+	const keeping = mode === "signUp" && !agentFlow && saving !== null;
 	const title =
-		mode === "signUp" && agentFlow ? "Create your agent account" : TITLES[mode];
+		mode !== "signUp"
+			? TITLES[mode]
+			: agentFlow
+				? "Create your agent account"
+				: keeping
+					? `Save ${saving}`
+					: TITLES.signUp;
 
 	const sub =
 		mode === "reset"
 			? "We’ll email you a 6-digit code. Enter it, then choose a new password."
 			: agentFlow
 				? null
-				: "Keep what you save, and pick up on any device.";
+				: keeping
+					? "Create an account to keep it on any device."
+					: "Keep what you save, and pick up on any device.";
 
 	const cta = (label: string, onPress: () => void) => (
 		<Pressable
@@ -250,8 +282,8 @@ export default function AuthScreen() {
 				<>
 					<Stack.Screen options={{ gestureEnabled: false }} />
 					<PageBar
-						onBack={backToQuestion}
-						discLabel="Back to agent or buyer"
+						onBack={leaveAgent}
+						discLabel="Back"
 						title={title}
 						collapsed={collapsed}
 						right={<Text style={styles.step}>STEP 1 OF 2</Text>}
@@ -362,9 +394,7 @@ export default function AuthScreen() {
 						{appleAvailable ? (
 							<AppleAuthentication.AppleAuthenticationButton
 								buttonType={
-									mode === "signUp"
-										? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
-										: AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
+									AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
 								}
 								buttonStyle={
 									AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
@@ -375,11 +405,7 @@ export default function AuthScreen() {
 							/>
 						) : null}
 						<GoogleButton
-							label={
-								mode === "signUp"
-									? "Sign up with Google"
-									: "Sign in with Google"
-							}
+							label="Continue with Google"
 							onPress={runGoogle}
 							disabled={busy}
 						/>
@@ -420,6 +446,11 @@ export default function AuthScreen() {
 							Back to sign in
 						</Text>
 					)}
+					{!agentFlow && mode !== "reset" ? (
+						<View style={styles.agentRow}>
+							<AgentRow onPress={becomeAgent} />
+						</View>
+					) : null}
 				</View>
 			</ScrollView>
 		</KeyboardAvoidingView>
@@ -480,4 +511,5 @@ const styles = StyleSheet.create({
 	},
 	footTxt: { ...textStyles.footnote, color: colors.ink2 },
 	footLink: { ...textStyles.footnote, color: colors.accent, fontWeight: "600" },
+	agentRow: { alignSelf: "stretch", marginTop: 20 },
 });

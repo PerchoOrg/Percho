@@ -6,7 +6,6 @@ import { type RoleState, isRoleBusy, roleRoute } from "./role-ask";
 
 const out: RoleState = {
 	stage: "none",
-	legacy: [],
 	userId: null,
 	agentFor: null,
 	agentKnown: false,
@@ -23,18 +22,16 @@ describe("roleRoute", () => {
 	it("waits until the phone's answer is read", () => {
 		expect(roleRoute({ ...out, stage: null })).toBe(null);
 	});
-	it("asks a phone that never signed in", () => {
-		expect(roleRoute(out)).toBe("/welcome");
-	});
-	it("asks a signed-in account that never answered, once the server has said it is no agent", () => {
+	it("asks a phone that said nothing for nothing: it opens on the feed", () => {
+		expect(roleRoute(out)).toBe(null);
+		expect(roleRoute(signedIn)).toBe(null);
 		expect(roleRoute({ ...signedIn, agentKnown: false })).toBe(null);
-		expect(roleRoute({ ...signedIn, agentFor: "u2" })).toBe(null);
-		expect(roleRoute(signedIn)).toBe("/welcome");
 	});
-	it("does not ask an agent, or an account that answered after sign-in before", () => {
+	it("finishes an agent's account that signs in on a phone that said nothing", () => {
 		expect(roleRoute({ ...signedIn, isAgent: true })).toBe("done");
-		expect(roleRoute({ ...signedIn, legacy: ["u1"] })).toBe("done");
-		expect(roleRoute({ ...signedIn, legacy: ["u2"] })).toBe("/welcome");
+		expect(roleRoute({ ...signedIn, isAgent: true, agentFor: "u2" })).toBe(
+			null,
+		);
 	});
 	it("sends an agent to sign up, then to the card, until the card exists", () => {
 		expect(roleRoute({ ...out, stage: "agent" })).toBe("/auth?role=agent");
@@ -62,14 +59,8 @@ describe("roleRoute", () => {
 });
 
 describe("isRoleBusy", () => {
-	it("never lands on sign-in, the question itself or an agent screen", () => {
-		for (const p of [
-			"/auth",
-			"/set-password",
-			"/welcome",
-			"/agent/join",
-			"/agent/new",
-		]) {
+	it("never lands on sign-in or an agent screen", () => {
+		for (const p of ["/auth", "/set-password", "/agent/join", "/agent/new"]) {
 			expect(isRoleBusy(p)).toBe(true);
 		}
 		expect(isRoleBusy("/agents-list")).toBe(false);

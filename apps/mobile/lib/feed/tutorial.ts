@@ -1,29 +1,16 @@
 /**
- * The feed's first-visit tutorial (phase416), as data: which steps, in what
- * order, pointing at what. `components/feed/FeedTutorial.tsx` draws it.
+ * A walk-through's page, as geometry: the dark page with its lit windows and
+ * where the words' panel goes. `components/TutorialOverlay.tsx` draws it, for
+ * the Agent tab's walk-through (`components/agent/AgentTutorial.tsx`).
  *
- * One thing a step since phase989 (owner, 2026-12-12: 「之前guide说一次展示
- * 多个按钮 不好 一次一个」). Four steps from phase1083 (owner, 2026-12-20,
- * 「好」 to the shorter one), three since phase1084 took the thumbs-down off
- * the card: the card itself (the swipe), the heart and Explore. Share, the
- * place's own deck and the tabs in the bar are not walked through — each says
- * what it is in its own word.
- *
- * The third is the swipe up to the place's page since phase1326, when the
- * card's Explore button became the page's own top under the film: it is done
- * by doing it, on the card itself, or skipped. Of 22 phones that had ended the
+ * The feed's own walk-through lived here too, as its steps (phase416; one
+ * thing a step from phase989, three steps from phase1084). It went in
+ * phase1514 (owner 2026-12-29, `/demos/content-first-v1`): a new phone is
+ * told one thing, over a film that goes on playing
+ * (`components/feed/SwipeHint.tsx`). Of 22 phones that had ended the
  * walk-through 9 had skipped it, and of the 13 that saw it through 6 ever
- * opened Explore — a sentence about a control had taught nobody. Whoever has
- * been through the others is shown this one alone, once.
- *
- * With the in-card page set aside (`PAGE_IN_CARD`, 2026-12-29) the third is
- * the Explore button again, as it was before phase1326: the button is back on
- * the card and opens the place's own page, and there is no page to swipe up.
+ * opened Explore.
  */
-import { PAGE_IN_CARD } from "./card-page";
-
-/** What a step points at: the card, or one of its controls. */
-export type TutorialTarget = "card" | "heart" | "page" | "explore";
 
 /** The tutorial's dark page; the tab bar dims to the same. */
 export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
@@ -34,53 +21,6 @@ export const TUTORIAL_SCRIM = "rgba(14,13,11,0.78)";
  * overlap」).
  */
 export const TUTORIAL_PANEL = "rgba(22,24,23,0.97)";
-
-export interface TutorialStep {
-	target: TutorialTarget;
-	title: string;
-	body: string;
-}
-
-/** The steps, by whether a place's page is inside its card. */
-export function tutorialSteps(pageInCard: boolean): readonly TutorialStep[] {
-	return [
-		{
-			target: "card",
-			title: "Swipe to look around",
-			body: "Swipe left for the next place. Swipe right to go back.",
-		},
-		{
-			target: "heart",
-			title: "Like it",
-			body: "The heart keeps it in Saved and brings more places like it.",
-		},
-		pageInCard
-			? {
-					target: "page",
-					title: "Swipe up for more",
-					body: "Schools, the commute and what’s nearby.",
-				}
-			: {
-					target: "explore",
-					title: "Explore",
-					body: "Schools, the commute and what’s nearby.",
-				},
-	];
-}
-
-export const TUTORIAL_STEPS = tutorialSteps(PAGE_IN_CARD);
-
-/**
- * Whether the walk-through is still owed. The swipe up is owed by itself to
- * who finished before it was a step — only while there is a page to swipe up.
- */
-export function tutorialOwed(
-	stepsDone: boolean,
-	pullDone: boolean,
-	pageInCard: boolean,
-): boolean {
-	return pageInCard ? !(stepsDone && pullDone) : !stepsDone;
-}
 
 /** A box on the page. */
 export interface Box {

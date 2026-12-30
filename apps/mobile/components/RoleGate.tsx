@@ -1,14 +1,15 @@
 /**
- * Puts "agent or buyer?", and the steps it owes, in front of a phone that has
- * not finished them (phase876) — see `lib/agent/role-ask.ts`. Draws nothing.
+ * Puts the steps an agent owes — an account, then the card — in front of a
+ * phone that said "I'm a real estate agent" and has not finished them
+ * (phase876) — see `lib/agent/role-ask.ts`. Draws nothing. A phone that said
+ * nothing is owed nothing (phase1514).
  *
  * It waits for sign-in and the agent's screens to leave (the path is part of
  * the rule), so a step is pushed over wherever the phone was, not under it.
  * A step that is left without being finished (a kill, a swipe) is pushed
  * again the next time it can be.
  *
- * An agent who signs in on a new phone is left on the feed the question was put
- * over; once the account says they are one, they are taken to Search, where an
+ * An agent who finishes the steps over the feed is taken to Search, where an
  * agent's app opens (phase1500, `app/index.tsx`).
  */
 import { router, usePathname } from "expo-router";
@@ -26,7 +27,6 @@ export function RoleGate() {
 	const isAgent = useAgentStore((s) => !!s.agent);
 	const loadAgent = useAgentStore((s) => s.load);
 	const stage = useRoleAsk((s) => s.stage);
-	const legacy = useRoleAsk((s) => s.legacy);
 	const readRole = useRoleAsk((s) => s.read);
 	const setStage = useRoleAsk((s) => s.set);
 
@@ -39,12 +39,11 @@ export function RoleGate() {
 		void readRole();
 	}, [readRole]);
 
-	/** An agent just finished the question's steps, and is owed their first screen. */
+	/** An agent just finished the steps, and is owed their first screen. */
 	const arriving = useRef(false);
 	useEffect(() => {
 		const next = roleRoute({
 			stage,
-			legacy,
 			userId,
 			agentFor,
 			agentKnown,
@@ -58,16 +57,7 @@ export function RoleGate() {
 			arriving.current = false;
 			if (pathname === "/feed") router.navigate("/(tabs)/search");
 		}
-	}, [
-		stage,
-		legacy,
-		userId,
-		agentFor,
-		agentKnown,
-		isAgent,
-		pathname,
-		setStage,
-	]);
+	}, [stage, userId, agentFor, agentKnown, isAgent, pathname, setStage]);
 
 	return null;
 }

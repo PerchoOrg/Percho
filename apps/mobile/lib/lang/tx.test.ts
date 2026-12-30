@@ -93,6 +93,8 @@ describe("the dictionary", () => {
 				q.title,
 				q.hint,
 				q.topic,
+				q.link?.label,
+				q.link?.support,
 				...[q.left, q.right, ...(q.options ?? [])].flatMap((o) => [
 					o.label,
 					o.support,

@@ -1,58 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_IN_CARD } from "./card-page";
-import {
-	TUTORIAL_STEPS,
-	panelTop,
-	scrimPath,
-	tutorialOwed,
-	tutorialSteps,
-	union,
-} from "./tutorial";
-
-describe("TUTORIAL_STEPS", () => {
-	/**
-	 * Owner, 2026-12-12: 「一次一个」 (phase989); 2026-12-20: the short one
-	 * (phase1083) — no share, no deck, no tabs; no thumbs-down since
-	 * phase1084 took it off the card. The swipe up is the last: it ends the
-	 * walk-through by being done (phase1326).
-	 */
-	it("is three steps, one thing each: the swipe, the heart, the swipe up", () => {
-		expect(tutorialSteps(true).map((s) => s.target)).toEqual([
-			"card",
-			"heart",
-			"page",
-		]);
-	});
-
-	/**
-	 * Owner, 2026-12-29: 「把拉出的那个新版本放到一边」 — no page in the card,
-	 * so no step may wait for one to open. The third is the Explore button, as
-	 * before phase1326.
-	 */
-	it("ends on the Explore button with the in-card page set aside", () => {
-		const steps = tutorialSteps(false);
-		expect(steps.map((s) => s.target)).toEqual(["card", "heart", "explore"]);
-		expect(steps[2]?.title).toBe("Explore");
-	});
-
-	it("is the steps of the switch as it stands", () => {
-		expect(TUTORIAL_STEPS).toEqual(tutorialSteps(PAGE_IN_CARD));
-	});
-});
-
-describe("tutorialOwed", () => {
-	it("owes the swipe up by itself only while a card has a page", () => {
-		expect(tutorialOwed(true, false, true)).toBe(true);
-		expect(tutorialOwed(true, false, false)).toBe(false);
-	});
-
-	it("is owed to who has not been through it, and not again after", () => {
-		for (const inCard of [true, false]) {
-			expect(tutorialOwed(false, false, inCard)).toBe(true);
-			expect(tutorialOwed(true, true, inCard)).toBe(false);
-		}
-	});
-});
+import { panelTop, scrimPath, union } from "./tutorial";
 
 describe("union", () => {
 	it("holds both boxes", () => {

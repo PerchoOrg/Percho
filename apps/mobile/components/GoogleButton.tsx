@@ -1,6 +1,6 @@
 /**
  * Google's button by its branding rules: white, a grey outline, the
- * full-colour G, and "Sign in / up with Google".
+ * full-colour G, and "Continue with Google".
  */
 import { Image, Pressable, StyleSheet } from "react-native";
 import { radii } from "../theme/tokens";
