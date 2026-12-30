@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:32 UTC — phase1509: the Explore page, each section one thing in the form of Facts (`/demos/explore-content-v2`); nothing in the app is changed
+
+**Objective**: the owner on `/demos/explore-content-v1` (phase1503): the six are right (「这六格可以」), their form is not. Facts reads as a small card, chosen with care, with the choice to see all of it (「给人一种有 control 的感觉，并且是精心挑选过的」); the rest should come in that form or a simpler one. A buyer will not tap every figure, so nothing that matters is hidden (「不要把重要的信息 … 隐藏起来」); shown vividly, not overwhelming, what matters on the first screen; no left-right grid (「左右左右的这个形式不好，还是每一个 section 讲一件事情」). And: 「卡片和页面的数据来源要统一」.
+
+**Actions**: one static page, `apps/web/public/demos/explore-content-v2/index.html`. The same six, each a bordered card with its title and an "All ›" as Facts has, one under another: Sold for (the span with the middle sold and the asking price marked) · Home size (typical size, bedrooms, lot, amenity chips) · Monthly cost (the total and a bar in its three parts) · Schools (three, each with its share) · Commute (three drives, usual and rush hour) · Reported crime (two counts; violent for each 100,000 beside Georgia and the U.S., in grey and black). "All" opens the sheet of v1. A switch above the phone shortens the photo by 110 pt. No app code.
+
+**Decisions** (proposed, his to settle):
+- On the card: what a buyer should know without a tap, drawn. In "All": what few look up (ranges, links, what the HOA covers, flood zone, hospital, fire station).
+- Length said as measured: the six cards are 1,020 pt against about 550 today and 365 in v1 — most of a screen more, and no tap needed for what today takes six.
+- The first screen today is the photo, the name and Facts; the first figure card only begins. With the photo 110 pt shorter the whole of Sold for is on it. His choice; the switch shows both.
+- One source for a figure on the card and the page — proposed: the card's, both times. HOA: `homeFacts.duesMonthly` (what the homes sold listed, $80 a month at Windward; every community with sales has it) for the card, the Monthly cost total and its HOA part; the association's own fee (`profile.dues`, $824 a year, researched places only) kept as a labelled row in "All". The drawing is made that way: ≈ $950, not today's ≈ $940. A city's people: the card's count by ZIP code (`lib/cities/population.ts`, his choice of 2026-12-21) on the page too; the count inside the city limits only beside the crime figures, labelled, because a police department's figures are for the limits.
+
+**Issues**: why Windward's two HOA figures differ by $11 a month is not checked (its Facts say some homes come with a second HOA bill). The crime counts are still the stored rates times the population. Two of v1's questions were not answered in so many words (property crime added; the city's figure on a community page) — the page says they stand as drawn unless he says no. The city page is not drawn again.
+
+**Resolution**: headless Chrome at 390 pt: six cards, each "All" opens its sheet, nothing overflows its card, no picture missing, no script error; with the short photo Sold for ends at 663 of the 760 pt screen. Not checked in Safari on a phone. `pnpm check` not run (one static file; the unreachable-file scan passes).
+
+**Next steps**: his answers to the page's four questions, then the build in the app (`ExploreBody` / `ExploreParts`, `exploreTiles`, `cityTiles`, the crime counts read from the FBI, words in `lang-words/`, one HOA figure and one people figure).
+
 ## 2026-12-30 07:27 UTC — phase1508: a new community's own photographs are asked whose place they show: the community's, the town's, the public's or one home's
 
 **Objective**: of the sixty communities of the KW list boarded so far today, the reviewing agents sent 32 back at the first look. The largest group of marks, 28 pictures, is one fault: a photograph that came with a home for sale, filed as the community's own, shows another's. A marina on Lake Lanier as Mulberry Summit's lake, the city's Morton Road Park as Hunter's Close's playground, the patio behind one house as River Plantation's amenities. The pipeline already asks (phase1419, `lib/poi/elsewhere.ts`), but only whether the picture is of the town, and tells the model that every lake, playground and pool is the community's.
