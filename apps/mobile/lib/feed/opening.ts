@@ -11,7 +11,6 @@
  *                          first (`strong`), and homes for sale are dealt
  *               renting    nothing more — every price on file is a sale price
  *               exploring  nothing more; trade-offs once they like a place
- *               agent      nothing more
  *               not said   nothing more of the opening; the trade-offs they
  *                          answer lean the order (`soft`)
  *
@@ -19,10 +18,12 @@
  * `isQuestionPosition`). Until then someone who had not said was asked the
  * budget too; a question card passed by is not followed by another.
  *
- * An agent — by their account, by "I'm a real estate agent" tapped
- * (`state/role-ask.ts`) or by an old "agent" answer — is not asked why: they
- * are asked where most of their clients buy (`q-agent-area`), and nothing
- * after it (phase1081).
+ * An agent is asked what anyone is (phase1517; owner, 2026-12-30: 「有必要去区分
+ * 它是 agent 或者是 buyer 吗」 — an agent works from Search, and one who opens the
+ * feed is looking as a buyer or for one). It takes back their own question,
+ * where most of their clients buy (`q-agent-area`, phase1081), and 「经纪人不问
+ * 价位」 of 2026-12-20. An "agent" answer given to why before phase821 reads as
+ * not said.
  *
  * phase773 asked five: also whether they live in Atlanta, near where (or
  * which part) and how far along. The owner took them out (phase786):
@@ -55,7 +56,7 @@ import type { OptionMatch, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import type { TradeoffAnswer } from "./signals";
 
-export type Why = "buying" | "renting" | "agent" | "exploring";
+export type Why = "buying" | "renting" | "exploring";
 /** How hard a stated condition acts on the order. */
 export type Strength = "soft" | "strong";
 
@@ -76,17 +77,7 @@ const optionOf = (answers: Answers, cardId: string): string | undefined =>
 export function whyOf(answers: Answers): Why | undefined {
 	const v = optionOf(answers, "q-why");
 	if (v === "looking") return "exploring";
-	return v === "buying" || v === "renting" || v === "agent" || v === "exploring"
-		? v
-		: undefined;
-}
-
-/**
- * Why, as the deck reads it: an agent's account is an agent whatever was
- * answered.
- */
-function whyNow(answers: Answers, agent: boolean): Why | undefined {
-	return agent ? "agent" : whyOf(answers);
+	return v === "buying" || v === "renting" || v === "exploring" ? v : undefined;
 }
 
 /** Only someone who said they are buying is narrowed. */
@@ -100,50 +91,23 @@ export function dealsHomes(answers: Answers): boolean {
 }
 
 /**
- * When the deck may ask at all: an agent is asked nothing after the first
- * question, and someone exploring nothing until they like a place — a
- * question then has a reason.
+ * When the deck may ask at all: someone exploring is asked nothing until they
+ * like a place — a question then has a reason.
  */
-export function asks(answers: Answers): "always" | "after-like" | "never" {
-	const why = whyOf(answers);
-	return why === "agent"
-		? "never"
-		: why === "exploring"
-			? "after-like"
-			: "always";
-}
-
-/** An agent's one question: where most of their clients buy. */
-export const AGENT_QUESTION_ID = "q-agent-area";
-
-/**
- * A deck once its holder turns out to be an agent: the buyer's questions from
- * `from` on leave it, and the agent's own stays (phase1513). An agent opens on
- * Search, so their feed is dealt with that question already in it.
- */
-export function withoutBuyerQuestions<T extends { id: string; kind: string }>(
-	deck: readonly T[],
-	from: number,
-): T[] {
-	return deck.filter(
-		(c, i) => i < from || c.kind !== "tradeoff" || c.id === AGENT_QUESTION_ID,
-	);
+export function asks(answers: Answers): "always" | "after-like" {
+	return whyOf(answers) === "exploring" ? "after-like" : "always";
 }
 
 /**
  * The opening questions this person is asked, in order. `settled` holds the
- * questions what they did in Search already answered (`settledBySearch`);
- * `agent`, an agent's account (`GenerateFeedInput.agent`).
+ * questions what they did in Search already answered (`settledBySearch`).
  */
 export function openingPath(
 	answers: Answers,
 	settled?: ReadonlySet<string>,
-	agent = false,
 ): readonly TradeoffCardV3[] {
-	const why = whyNow(answers, agent);
+	const why = whyOf(answers);
 	return OPENERS.filter((q) => {
-		if (why === "agent") return q.id === AGENT_QUESTION_ID;
-		if (q.id === AGENT_QUESTION_ID) return false;
 		if (q.id === "q-why") return true;
 		if (settled?.has(q.id)) return false;
 		return q.id === "q-budget" ? why === "buying" : true;
@@ -152,14 +116,13 @@ export function openingPath(
 
 /**
  * The trade-offs each kind of person is asked (owner, 2026-12-20, on
- * `/demos/question-review-v2`, with 「租房也问新旧」「经纪人不问价位」):
+ * `/demos/question-review-v2`, with 「租房也问新旧」):
  *
  *       buying, or not said   every one
  *       renting               every one but gated-or-fees: the landlord pays
  *                             the association
  *       exploring             established-or-new and Saturday, once they like
  *                             a place (`asks`) — nothing of money or schools
- *       agent                 none (`openingPath` holds their one question)
  */
 const EXPLORING_ASKS: ReadonlySet<string> = new Set([
 	"to-trees-vs-new-streets",
@@ -167,14 +130,8 @@ const EXPLORING_ASKS: ReadonlySet<string> = new Set([
 ]);
 const RENTING_SKIPS: ReadonlySet<string> = new Set(["to-gate"]);
 
-export function asksTradeoff(
-	answers: Answers,
-	agent: boolean,
-	cardId: string,
-): boolean {
-	switch (whyNow(answers, agent)) {
-		case "agent":
-			return false;
+export function asksTradeoff(answers: Answers, cardId: string): boolean {
+	switch (whyOf(answers)) {
 		case "exploring":
 			return EXPLORING_ASKS.has(cardId);
 		case "renting":
@@ -185,14 +142,10 @@ export function asksTradeoff(
 }
 
 /** Whether a question is one of this person's at all — for My picks. */
-export function isAskedOf(
-	card: TradeoffCardV3,
-	answers: Answers,
-	agent: boolean,
-): boolean {
+export function isAskedOf(card: TradeoffCardV3, answers: Answers): boolean {
 	return card.first !== undefined
-		? openingPath(answers, undefined, agent).some((q) => q.id === card.id)
-		: asksTradeoff(answers, agent, card.id);
+		? openingPath(answers).some((q) => q.id === card.id)
+		: asksTradeoff(answers, card.id);
 }
 
 /**

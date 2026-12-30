@@ -51,7 +51,6 @@ import {
 	openingPath,
 	standingOf,
 	strengthOf,
-	whyOf,
 } from "./opening";
 import {
 	areaFeatures,
@@ -158,11 +157,6 @@ export interface GenerateFeedInput {
 	 * asked. Absent → nothing.
 	 */
 	search?: SearchSignals;
-	/**
-	 * The signed-in account is an agent (`state/agent.ts`): asked nothing, as
-	 * an "agent" answer to the first question was (phase821). Absent → not.
-	 */
-	agent?: boolean;
 }
 
 export interface GenerateFeedResult {
@@ -406,8 +400,6 @@ interface FillContext {
 	score: ScoreContext;
 	/** The questions Search has answered (`settledBySearch`): not asked. */
 	settled: ReadonlySet<string>;
-	/** An agent's account (`GenerateFeedInput.agent`): no questions. */
-	agent: boolean;
 	loopedIds: string[];
 	/**
 	 * When each card was last dealt: its last place in the caller's `seenIds`
@@ -716,7 +708,6 @@ export function lightHouseQuestion(
 			knows: false,
 			score,
 			settled: new Set(),
-			agent: false,
 			loopedIds: [],
 			lastDealt: new Map(),
 		},
@@ -1003,7 +994,7 @@ function dealOpener(
  */
 function pickOpener(ctx: FillContext): TradeoffCardV3 | null {
 	const answers = ctx.signals.answers ?? [];
-	for (const question of openingPath(answers, ctx.settled, ctx.agent)) {
+	for (const question of openingPath(answers, ctx.settled)) {
 		if (ctx.seen.has(question.id)) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
 		if ((ctx.signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
@@ -1013,9 +1004,8 @@ function pickOpener(ctx: FillContext): TradeoffCardV3 | null {
 	return null;
 }
 
-/** Whether the deck may ask now (`asks`): an agent never, someone exploring once they like a place. */
+/** Whether the deck may ask now (`asks`): someone exploring once they like a place. */
 function asksNow(ctx: FillContext): boolean {
-	if (ctx.agent) return false;
 	const { signals } = ctx;
 	const when = asks(signals.answers);
 	if (when !== "after-like") return when === "always";
@@ -1028,10 +1018,6 @@ function asksNow(ctx: FillContext): boolean {
 
 /** The question for a question position (`isQuestionPosition`), or none. */
 function questionAt(ctx: FillContext, position: number): TradeoffCardV3 | null {
-	// An agent is asked their own question (`openingPath`) and nothing after.
-	if (ctx.agent || whyOf(ctx.signals.answers) === "agent") {
-		return pickOpener(ctx);
-	}
 	if (!asksNow(ctx)) return null;
 	// In the opening's places only the opening questions; a trade-off waits
 	// for its place among the films after them (phase1083).
@@ -1120,7 +1106,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		if (ctx.settled.has(question.id)) continue;
 		// The opening questions are asked in their own order (`pickOpener`).
 		if (question.first !== undefined || question.retired) continue;
-		if (!asksTradeoff(answers, ctx.agent, question.id)) continue;
+		if (!asksTradeoff(answers, question.id)) continue;
 		if (answers.some((a) => a.cardId === question.id)) continue;
 		if ((signals.questionSkips?.[question.id] ?? 0) >= SKIPS_MAX) continue;
 		if (question.asks !== undefined && asked.has(question.asks)) continue;
@@ -1760,7 +1746,6 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		knows,
 		score,
 		settled: settledBySearch(input.search),
-		agent: input.agent ?? false,
 		loopedIds: [],
 		lastDealt: new Map(input.seenIds.map((id, i) => [id, i])),
 	};

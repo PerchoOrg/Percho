@@ -18,7 +18,7 @@
  *     (`card.link`, phase1514): the first question's "I'm a real estate
  *     agent", as tall as an answer and with an arrow where its tick would be
  *     (owner, 2026-12-29: 「四个部分应该平均分空间」, and no colour of its own —
- *     「不要用绿色的阴影」);
+ *     「不要用绿色的阴影」), and not drawn for someone who is one (phase1517);
  *   · a foot: "Skip for now" until an answer is given, then nothing — the
  *     feed turns the page by itself a moment later (phase989,
  *     `QUESTION_ADVANCE_MS`), so a line on what comes next only flashed past
@@ -41,6 +41,7 @@ import Animated, {
 	useAnimatedStyle,
 	withTiming,
 } from "react-native-reanimated";
+import { useIsAgent } from "../../hooks/use-is-agent";
 import type {
 	QuestionGlyphName,
 	TradeoffCardV3,
@@ -132,6 +133,9 @@ export function QuestionFace({
 	tapped,
 }: QuestionFaceProps) {
 	const answers = answersOf(card);
+	const isAgent = useIsAgent();
+	/** The agent's way in: nothing for someone who is one. */
+	const link = isAgent ? undefined : card.link;
 	const arm = (target: string) =>
 		tapSlot
 			? {
@@ -192,17 +196,17 @@ export function QuestionFace({
 							</View>
 						)}
 						{answers.map(tile)}
-						{card.link !== undefined && (
+						{link !== undefined && (
 							<View
 								style={[styles.choice, bare ? styles.rowBare : styles.row]}
 								accessible
 								accessibilityRole="button"
-								accessibilityLabel={`${card.link.label}, ${card.link.support}`}
+								accessibilityLabel={`${link.label}, ${link.support}`}
 								{...arm(QUESTION_LINK_TAP_TARGET)}
 							>
 								<View style={styles.symbol}>
 									<QuestionGlyph
-										name={card.link.glyph}
+										name={link.glyph}
 										size={25}
 										color={q.glyph}
 										strokeWidth={1.65}
@@ -213,10 +217,10 @@ export function QuestionFace({
 										style={[styles.label, bare && styles.labelBare]}
 										numberOfLines={2}
 									>
-										{card.link.label}
+										{link.label}
 									</Text>
 									<Text style={styles.support} numberOfLines={2}>
-										{card.link.support}
+										{link.support}
 									</Text>
 								</View>
 								<Text style={styles.go}>›</Text>
