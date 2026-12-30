@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 17:01 UTC — phase1543: the Explore page of a city and of a metro area, drawn in the community page's form (`/demos/explore-city-area-v1`); nothing in the app changed
+
+**Objective**: the owner, on the community page of phase1540 reaching his phone: 「不错 类似这个现在设计city和metro area的explore」. A design to look at, with real figures, before anything is built.
+
+**Actions**: `apps/web/public/demos/explore-city-area-v1/index.html` — one page, two phones. The answers of the live API (`/api/mobile/city/<slug>`, `/api/mobile/area/<slug>`, the feed's cards and each city's filmed communities) for five cities (Alpharetta, Atlanta, Suwanee, Senoia, Bothell) and both metro areas are written into the page; styles, icons and the payment calculator are those of `/demos/fact-sections-v1`. No code in `apps/` changed.
+
+**Decisions**:
+- **City: eight cards under the unchanged Facts** — Price (the card's median price, where the city stands among its metro area's cities, the community page's payment calculator without an HOA, median rent), Communities (the city's filmed communities, photo + name + price), Life (the film's own places), Schools (one dot a school by level on a line from best to last, the highest named from the SAME list), Convenience (the stores, parks, library and hospital by name, no miles), Getting around (the route of the community page), Crime (the community page's card), People (residents, growth, income and degree against the state). A card with no data is absent (Bothell: no Communities, no Crime).
+- **Metro area: today's four tiles opened out, nothing added** (his 「注意不要为了加方块而加」 stands) — Where to live (the parts, each with a picture, its sentence and its cities with their prices), Price and Getting around (the card's figure, then one dot a county on a line with the two ends named; plain bars when there are six counties or fewer), Weather (twelve months of highs and lows as a band, wet days under it). No calculator: an area has no one tax rate.
+- **The route's minutes are the card's.** The card's "55 min to Atlanta" is the mean of off-peak and rush (`glance.ts`); the route drew "45 min, 65 rush" at first and the two did not agree. Each stop now shows the mean large and "45–65" under it.
+- **One source inside Schools.** The dots are `allSchools` (the state's test measure, as a share); the first draft named the best school from the researched list (another site's rank) and Senoia read "top 10%" over "#161". The named schools now come from the dots' list.
+- Left off the page and listed for him by city under the phone: the history timeline, the planned projects, all rankings but one, the county forecast, the hazard ratings, the monthly bills before mortgage, the list of every school, another site's school ranks, store miles and links.
+
+**Issues**: a metro area with 19 counties made Price a list of 19 bars (the page came to ~2,200 pt); drawn as a line of dots it is ~1,900. A city's page is ~2,600 pt against the community's ~1,850 — said to him.
+
+**Resolution**: the page is on show; four questions put to him — Crime on the city page (the city's own tile is held since 2026-12-28 「先不做这块」, while a community's page has shown the city's figure since phase1540), whether People stays, whether the calculator belongs on a city, and whether anything left off should return. Nothing is built before his word.
+
+**Learnings**: draw from the live answer before settling a form — both mismatches above (minutes, school ranks) were only visible with real figures on the page.
+
+**Next steps**: his answers; then the city and area pages built the way phase1540 was (sections module + tests, words in `lang-words`), on main, and to phones only on his 「ota」.
+
+---
+
 ## 2026-12-30 16:40 UTC — phase1542: `card:photos` finds and keeps the photographs of basic cards; the batch for every place with sales begins
 
 **Objective**: the owner, told what phase1541 found and that all of it is about $34: 「开始」. Photographs for 8,229 communities, 107 cities and 105 metro areas, stored and shown nowhere yet.
