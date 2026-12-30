@@ -141,9 +141,9 @@ import {
 	focusDeck,
 	narrowPool,
 	narrowedPlace,
-	placeButtonLabel,
 	placeHeader,
 	placeLinkAccessibilityLabel,
+	placeLinkLabel,
 	placeList,
 	placeParams,
 	placeWithin,
@@ -1575,7 +1575,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (place === null) return {};
 			return {
 				deck: {
-					label: placeButtonLabel(place),
+					label: placeLinkLabel(place),
 					accessibilityLabel: placeLinkAccessibilityLabel(place),
 					onPress: () => openPlace(place, around),
 				},

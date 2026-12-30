@@ -14,9 +14,9 @@ import { placeBlockModel } from "./place-block";
 import {
 	focusDeck,
 	narrowPool,
-	placeButtonLabel,
 	placeDeck,
 	placeLinkAccessibilityLabel,
+	placeLinkLabel,
 	placeWithin,
 } from "./place-deck";
 import { parsePoolResponse } from "./pool-dto";
@@ -186,7 +186,7 @@ describe("a metro area's card", () => {
 			citySlugs: ["atlanta-ga", "suwanee-ga"],
 		});
 		if (!place) throw new Error("no place");
-		expect(placeButtonLabel(place)).toBe("Cities");
+		expect(placeLinkLabel(place)).toBe("Cities");
 		expect(placeLinkAccessibilityLabel(place)).toBe(
 			"Cities in Greater Atlanta",
 		);
