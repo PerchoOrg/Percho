@@ -6,7 +6,7 @@
  * Owner, 2026-12-30: 「类似community层面的compare 现在设计一下area和city的
  * compare」; of the drawing, `/demos/compare-v9`, 「按照你建议的」.
  *
- *   Trade-off  each city's Facts, for and against
+ *   Facts      each city's Facts, for and against
  *   Numbers    every measure once, a bar a city: Homes, Schools, Getting
  *              around, Work, People, Crime
  *   Life       photographs from the cities' films, one kind a row

@@ -5,7 +5,7 @@
  * (phase1469). The tabs, and why they are these, are in
  * `lib/community/compare-rows.ts`; the drawing is `/demos/compare-v9`.
  *
- *   Trade-off  a card a place: its perks, what is good to know, a heads up
+ *   Facts      a card a place: its perks, what is good to know, a heads up
  *   Numbers    every measure once, a bar a place
  *   Community  what the association shares, by its photographs
  *   Homes      what the homes are, and the month of owning one
@@ -21,7 +21,6 @@ import {
 import type { WorkPlace } from "@percho/shared/community-profile";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { useTradeOff } from "../components/community/Facts";
 import {
 	CompareScreen,
 	FactsTab,
@@ -63,7 +62,6 @@ export default function CompareCommunitiesScreen() {
 	const [tab, setTab] = useState<TabKey>("facts");
 	/** The drive's place of work, once the buyer has tapped another. */
 	const [pickedWork, setPickedWork] = useState<WorkPlace | null>(null);
-	const tradeOff = useTradeOff();
 
 	const communities = state.status === "ready" ? state.places : null;
 	const view = useMemo(() => {
@@ -106,7 +104,7 @@ export default function CompareCommunitiesScreen() {
 					);
 			}}
 			tabs={[
-				{ key: "facts", label: tradeOff },
+				{ key: "facts", label: "Facts" },
 				{ key: "numbers", label: "Numbers" },
 				{ key: "community", label: "Community" },
 				{ key: "homes", label: "Homes" },

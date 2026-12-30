@@ -30,18 +30,7 @@ import { trackUsage } from "../../lib/usage/track";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
-import { Text, useTx } from "../Text";
-
-/**
- * "Trade-off", the comparison's first tab, as the other languages say it. The
- * feed heads a two-door question with the same English word, and there it
- * means "pick one of the two", so this one is looked up under its own key.
- */
-export function useTradeOff(): string {
-	const key = "Trade-off (compared)";
-	const said = useTx()(key);
-	return said === key ? "Trade-off" : said;
-}
+import { Text } from "../Text";
 
 const HEAD: Record<FactTier, string> = {
 	perk: "Perks",

@@ -61,9 +61,9 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   Perks: ['加分项', '장점', 'Ventajas', 'Điểm cộng'],
   'Good to know': ['值得知道', '알아두면 좋은 점', 'Bueno saber', 'Nên biết'],
   'Heads up': ['要留意', '유의할 점', 'A tener en cuenta', 'Cần lưu ý'],
-  // "Trade-off" is the feed's word over a two-door question too (`cards.ts`): here it has keys of its own.
+  // These two and "None that we found.": the apps from before phase1564 ask for them still. The first
+  // was the comparison's first tab, "Facts" since; "Trade-off" alone is the feed's (`cards.ts`).
   'Trade-off (compared)': ['取舍', '장단점 비교', 'Pros y contras', 'Đánh đổi'],
-  // This and "None that we found.": the apps from before phase1564 ask for them still.
   'Trade-off (of a place)': ['代价', '감수할 점', 'A cambio', 'Điểm cần cân nhắc'],
   'Nothing found yet.': ['还没查到。', '아직 찾은 내용이 없어요.', 'Aún no hay nada.', 'Chưa tìm thấy gì.'],
   'None that we found.': ['没查到。', '찾은 내용이 없어요.', 'No encontramos ninguno.', 'Chưa thấy điều gì.'],
