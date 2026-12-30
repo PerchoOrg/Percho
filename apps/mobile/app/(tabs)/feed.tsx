@@ -124,11 +124,7 @@ import {
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
 import { isMetroArea } from "../../lib/feed/metro-area";
-import {
-	AGENT_QUESTION_ID,
-	isAskedOf,
-	withoutBuyerQuestions,
-} from "../../lib/feed/opening";
+import { isAskedOf } from "../../lib/feed/opening";
 import {
 	blockNamesCard,
 	deckNamed,
@@ -211,15 +207,13 @@ import {
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { releaseSplash } from "../../lib/splash-gate";
 import { markFeedReady } from "../../lib/usage/timing";
-import { useAgentStore } from "../../state/agent";
 import { useAroundStore } from "../../state/around";
-import { useAuthStore } from "../../state/auth";
 import { useEventQueue } from "../../state/event-queue";
 import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { usePriorityStore } from "../../state/priorities";
-import { startAgent, useRoleAsk } from "../../state/role-ask";
+import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
@@ -389,7 +383,7 @@ function answerIndex(
 
 /**
  * The question cards in the owner's look, for My picks: the opening's first.
- * Each person sees only their own (`isAskedOf`, phase1081).
+ * Each person sees only their own (`isAskedOf`, phase1081): a renter no budget.
  */
 const PICK_CARDS = TRADEOFFS.filter(
 	(t) => t.look !== undefined && !t.retired,
@@ -403,20 +397,6 @@ function searchNow(): SearchSignals {
 		kind: finder.kind,
 		queries: useSearchHistory.getState().queries,
 	};
-}
-
-/**
- * Whether the signed-in account is an agent, for the deal: asked no
- * questions, since sign-in already asked agent or buyer (phase821). Also
- * true from the moment "I'm a real estate agent" is tapped on the first open
- * (phase887): the deck is dealt under that question, and an agent signing in
- * reached the feed while their card was still loading and saw a question.
- */
-function agentNow(): boolean {
-	if (useRoleAsk.getState().stage === "agent") return true;
-	const userId = useAuthStore.getState().session?.user.id;
-	const a = useAgentStore.getState();
-	return userId !== undefined && a.userId === userId && a.agent !== null;
 }
 
 /** Where each tab of a place's own bar goes. */
@@ -848,7 +828,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
 			search: searchNow(),
-			agent: agentNow(),
 		});
 		rotate.current = result.nextRotate;
 		setDeck(result.cards);
@@ -934,7 +913,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
 			search: searchNow(),
-			agent: agentNow(),
 		});
 		rotate.current = result.nextRotate;
 		if (result.cards.length === 0) return;
@@ -1090,7 +1068,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
 					search: searchNow(),
-					agent: agentNow(),
 					rotateEnd: rotate.current,
 				}),
 			);
@@ -1136,34 +1113,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		[redealTail, refreshRanked, inPlace],
 	);
 
-	/*
-	 * An account found to be an agent — sign-in's "I'm a real estate agent",
-	 * or an agent's account loaded — is asked nothing of a buyer's
-	 * (phase821): the questions still to come leave the deck, the one in front
-	 * included, and the tail is dealt again without them (`agentNow`).
-	 */
-	const userId = useAuthStore((s) => s.session?.user.id ?? null);
-	const hasCard = useAgentStore((s) => s.agent !== null && s.userId === userId);
-	const saidAgent = useRoleAsk((s) => s.stage === "agent");
-	const isAgent = hasCard || saidAgent;
-	/**
-	 * "I'm a real estate agent" taken back (sign-in's Back, phase1514): the
-	 * tail is dealt again as a buyer's, and why comes back in it.
-	 */
-	const wasAgent = useRef(false);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: becoming an agent, or no longer being one, is the trigger; the re-deal reads the stores itself
-	useEffect(() => {
-		const at = activeIndexRef.current;
-		if (isAgent) {
-			setDeck((d) => withoutBuyerQuestions(d, at));
-		} else if (wasAgent.current) {
-			setDeck((d) => d.filter((c, i) => i < at || c.id !== AGENT_QUESTION_ID));
-		}
-		if (isAgent || wasAgent.current) {
-			redealTail(useFeedSession.getState().signals);
-		}
-		wasAgent.current = isAgent;
-	}, [isAgent]);
 	// The homes that answer arrives with are dealt into the tail as they land.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the count of homes is the trigger; the re-deal reads the pool itself
 	useEffect(() => {
@@ -1501,7 +1450,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	/** My picks: every question in the owner's look, with what was said. */
 	const [picksOpen, setPicksOpen] = useState(false);
 	const pickTopics: PickTopic[] = PICK_CARDS.filter((card) =>
-		isAskedOf(card, signals.answers, isAgent),
+		isAskedOf(card, signals.answers),
 	).map((card) => ({
 		cardId: card.id,
 		topic: card.topic ?? card.prompt,
