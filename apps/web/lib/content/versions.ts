@@ -145,7 +145,7 @@ export const TRACKS = {
     ],
   },
   // Which of the three heads each fact is drawn under, at every level
-  // (phase1563). Owner 2026-12-30: 「我们可以分成三个档位 明显好的 不好不坏的
+  // (phase1564). Owner 2026-12-30: 「我们可以分成三个档位 明显好的 不好不坏的
   // 需要注意的」, and of the thirteen places tried 「做」. A part of its own: no
   // fact is asked for, checked or worded otherwise by it.
   'facts.tier': {

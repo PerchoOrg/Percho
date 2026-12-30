@@ -351,7 +351,7 @@ async function main() {
   );
 
   if (!PROFILES) return;
-  // The net under the asks (phase1563): a city, a metro area or a community
+  // The net under the asks (phase1564): a city, a metro area or a community
   // that prints a fact under none of the three heads is sorted, before the
   // pages are built. Nothing to do costs one read; a failure stops nothing here.
   const heads = spawnSync('pnpm', ['--silent', 'facts:tiers', '--missing'], {

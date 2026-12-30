@@ -161,7 +161,7 @@ export const PARTS: readonly Part[] = [
     zh: 'Facts：每条放在哪一档（Perks / Good to know / Heads up）',
     makers: ['codex'],
     layer: 'page',
-    // Asked as the facts are (`facts-ask.ts`, phase1563) and stamped there;
+    // Asked as the facts are (`facts-ask.ts`, phase1564) and stamped there;
     // `facts:tiers` is for the places whose facts were asked before it.
     selfStamped: true,
     at: {

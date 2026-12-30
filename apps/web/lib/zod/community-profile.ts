@@ -38,7 +38,7 @@ const fact = z.object({
     .min(1)
     .max(OWN_WHY_MAX * 1.25),
   source: z.string().min(1).max(500),
-  /** The head it is drawn under and its place there (phase1563). */
+  /** The head it is drawn under and its place there (phase1564). */
   tier: z.enum(FACT_TIERS).optional(),
   rank: z.number().int().min(0).optional(),
 });

@@ -184,7 +184,7 @@ export async function askFactsOf(
     }
   }
   // And at every level the head of the three it is drawn under (`fact-tiers.ts`,
-  // phase1563), a small run of its own and kept apart from the facts as the
+  // phase1564), a small run of its own and kept apart from the facts as the
   // sections are. Where it failed, `wordRowsOf` asks again, and the week's job.
   let headed = false;
   if (rows.length > 0) {

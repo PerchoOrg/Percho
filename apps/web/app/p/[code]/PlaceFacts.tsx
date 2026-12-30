@@ -5,7 +5,7 @@
  * `/demos/picks-facts-v1`: 「只加facts」, and 「可以」 to what is not good news
  * being always there), under the four figures: Perks at the left, Good to know
  * at the right, two lines each, and Heads up across under them where the place
- * has any (phase1563). "All 5 ›" opens every line with its reason and where it
+ * has any (phase1564). "All 5 ›" opens every line with its reason and where it
  * is from in the card itself, as all else on this page opens. The app draws
  * the same (`FactsInCard`).
  */

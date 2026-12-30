@@ -1773,7 +1773,7 @@ html:has(.site) {
   font-size: 15px;
   color: var(--ink);
 }
-/* a place's Facts on the client's page (phase1214): Perks, Good to know, and Heads up across under them (phase1563) */
+/* a place's Facts on the client's page (phase1214): Perks, Good to know, and Heads up across under them (phase1564) */
 .site .pick-facts {
   margin: 12px -13px 0;
   display: grid;

@@ -102,7 +102,7 @@ export interface CommunityFact {
   line: string;
   why: string;
   source: string;
-  /** Which of the three heads it is drawn under (phase1563); none until it is sorted. */
+  /** Which of the three heads it is drawn under (phase1564); none until it is sorted. */
   tier?: FactTier;
   /** Its place under that head, 0 the one that matters most to a reader. */
   rank?: number;
@@ -111,7 +111,7 @@ export interface CommunityFact {
 export type CommunityFacts = NonNullable<CommunityProfile['facts']>;
 
 /**
- * The three heads a place's facts are drawn under, at every level (phase1563).
+ * The three heads a place's facts are drawn under, at every level (phase1564).
  * Owner 2026-12-30, of the two there were: 「good to know and tradeoff 听着有点
  * 吓人 比如什么路要在2027年关闭 这是一个信息 但是不会过于影响生活」 — "perk" is
  * Perks, "know" is Good to know, "heads_up" is Heads up.
@@ -122,7 +122,7 @@ export type FactTier = (typeof FACT_TIERS)[number];
 /**
  * A place's facts by head, each head's most telling first. They still come as
  * the two lists they were found in, which the films and the apps before
- * phase1563 read; a fact not sorted yet is a perk from "good" and plain from
+ * phase1564 read; a fact not sorted yet is a perk from "good" and plain from
  * "watch", never a heads up nobody judged it to be. PURE.
  */
 export function factTiers<F extends CommunityFact>(facts: {

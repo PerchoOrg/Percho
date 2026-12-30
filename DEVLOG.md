@@ -29,7 +29,7 @@ rotation, not on the way in.
 
 ---
 
-## 2026-12-30 23:10 UTC — phase1563: a place's facts are under three heads, everywhere, and sorted by the pipeline itself
+## 2026-12-30 23:10 UTC — phase1564: a place's facts are under three heads, everywhere, and sorted by the pipeline itself
 
 **Objective**: owner, of Good to know / Trade-off: 「听着有点吓人」; of the thirteen places tried (`/demos/fact-tiers-v1`, phase1558) 「看着不错」, 「做」, 「别漏了 有几个地方都得改」, and while it was built 「要推进管线里 不要每次都人工干预 新做的facts都要按照这个分类来」. Names Perks / Good to know / Heads up (加分项 / 值得知道 / 要留意), layout C, a school's score always in the middle.
 

@@ -10,7 +10,7 @@
  * card of an agent's Community Picks (phase1214) the lines open in the card,
  * as the web page's do.
  *
- * Three heads since phase1563, for the two there were (owner 2026-12-30:
+ * Three heads since phase1564, for the two there were (owner 2026-12-30:
  * 「good to know and tradeoff 听着有点吓人 … 我们可以分成三个档位 明显好的
  * 不好不坏的 需要注意的」; drawn on `/demos/fact-tiers-v1`, the third way): Perks
  * at the left and Good to know at the right, and under them, only where a

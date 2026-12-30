@@ -1,5 +1,5 @@
 /**
- * Which of three heads each of a place's facts is drawn under (phase1563):
+ * Which of three heads each of a place's facts is drawn under (phase1564):
  * Perks, Good to know, Heads up — a community's, a city's and a metro area's
  * alike.
  *

@@ -57,13 +57,13 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   'On what we have, these read as near twins — nothing I can point at splits them.': ['从现有资料看，它们几乎一样，没有明显的差别。', '가진 자료로는 거의 똑같아 보여요. 딱히 갈리는 점이 없습니다.', 'Con lo que tenemos, parecen casi gemelos; nada los separa.', 'Theo những gì chúng tôi có, các nơi này gần như giống nhau.'],
   // The community side-by-side in four tabs, and a place's facts (phase1210).
   Facts: ['事实', '사실', 'Datos', 'Thực tế'],
-  // The three heads of a place's facts (phase1563).
+  // The three heads of a place's facts (phase1564).
   Perks: ['加分项', '장점', 'Ventajas', 'Điểm cộng'],
   'Good to know': ['值得知道', '알아두면 좋은 점', 'Bueno saber', 'Nên biết'],
   'Heads up': ['要留意', '유의할 점', 'A tener en cuenta', 'Cần lưu ý'],
   // "Trade-off" is the feed's word over a two-door question too (`cards.ts`): here it has keys of its own.
   'Trade-off (compared)': ['取舍', '장단점 비교', 'Pros y contras', 'Đánh đổi'],
-  // This and "None that we found.": the apps from before phase1563 ask for them still.
+  // This and "None that we found.": the apps from before phase1564 ask for them still.
   'Trade-off (of a place)': ['代价', '감수할 점', 'A cambio', 'Điểm cần cân nhắc'],
   'Nothing found yet.': ['还没查到。', '아직 찾은 내용이 없어요.', 'Aún no hay nada.', 'Chưa tìm thấy gì.'],
   'None that we found.': ['没查到。', '찾은 내용이 없어요.', 'No encontramos ninguno.', 'Chưa thấy điều gì.'],
