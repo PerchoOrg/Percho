@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:13 UTC — phase1482: a demo of percho.co opening on the Agents page (`/demos/agents-landing-v1`); nothing on the site is changed
+
+**Owner**: he and Vivian talked through promotion. percho.co should open on the Agents page, the three tabs in the order they have, and the page should do more to bring an agent in. Vivian's notes: no proof (numbers, a quote), the app button is not the first button, no way to leave an address (an Android agent above all), coverage is said only in a FAQ answer, links per channel. To the plan: 「就说1000+」, 「我觉得不要局限在 Metro Atlanta」, "the local MLS" over naming FMLS (「听你的」), 「放数字也挺好的」, and 「给我demo先」.
+
+**Actions**: `apps/web/public/demos/agents-landing-v1/index.html`, one static page: the live `/agents` page's own HTML and stylesheets with the changes drawn in. Agents lit in the bar; the hero's first button is the app and its second "See how it works"; the code for a computer under it; a proof band under the hero (three figures, Vivian's words, one line on coverage); the app button again after Community Picks; an address field at the foot ("Get agent updates"), and on an Android phone in the hero in place of the app button. Two switches at the lower right: the Android look, and an outline round what is new. No button or field there sends anything.
+
+**Decisions**:
+- Nothing of the site itself is touched until he has seen it: the default page, `/buyers`, the list of addresses and its table, the `?s=` carried from the page to its buttons are all still to build.
+- The figures in the demo are placeholders. "1,000+" is his word; the sitemap lists 649 communities and 68 cities today (717), and the log has 752 communities on show. "580+" homes is from Vivian's notes and was not counted. Told to him with the demo: the page should read both and round down.
+- Coverage is one line under the quote, "Tours around Atlanta and Seattle today", that sends an agent elsewhere to the address field; the hero says only "For agents". Thirteen cities around Seattle are on show.
+- Vivian's quote is hers, under her name. Its last words, "Percho's founding agent", are a placeholder for what she is to Percho, which he has to say. His other thought, another name or made-up figures, was not drawn: a quote nobody said, or a number that is not so, is not put on a page that asks agents to trust it. The second quote in her notes is a blank for a real agent's words.
+- Her dash in the quote is a full stop, as the site writes.
+
+**Not run**: `pnpm check`. This worktree has no `node_modules`, the pool's eight workspaces are all claimed, and the change is one static file and this entry.
+
+**Next steps**: his word on the demo, on Vivian's line and on the two figures; then the build as one phase, web only.
+
 ## 2026-12-30 05:12 UTC — phase1481: a design page for the first open and the sign-in page (`/demos/first-open-v1`); nothing in the app is changed
 
 **Objective**: the owner, on a buyer's word: 「一开始的界面是不是搞得这种简单一点？buyer反馈刚刚看到sign in as buyer or as agent 已经看晕了」, and to look at how Redfin, Zillow and Homes.com do sign-in. He asked for a judgement and a plan, then 「好给我demo」.
