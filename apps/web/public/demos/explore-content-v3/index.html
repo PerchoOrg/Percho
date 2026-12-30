@@ -176,6 +176,15 @@ tr.h td{font-weight:600;color:var(--ink);background:#F6F8F6;font-size:13.5px}
 	</div></div>
 	<p class="cap" style="text-align:center">Windward 的真实数据。犯罪的两个总数是用 FBI 的比率乘人口算出来的，正式做时直接读原数。</p>
 
+	<h2>Monthly cost 这个数是怎么来的</h2>
+	<table>
+		<tr><th style="width:30%">房贷 $4,890</th><td>$900K，首付 20%（$180K），贷 $720K，30 年固定 7.21%。利率每周跟 Freddie Mac 的数走。</td></tr>
+		<tr><th>地税 $765</th><td>按 Fulton 县的估计税率 1.02% 算。今天页面上的 $635 是按邮编的典型房价（$747K）算的，不是这个社区的中间价，这次一并改掉。</td></tr>
+		<tr><th>保险 $260、维护 $750</th><td>房价的 0.35% 和 1% 一年，和房源页一样。维护不是账单，是该留出来的钱；您要是觉得不该算进总数，说一声，总数就是 ≈ $6,000。</td></tr>
+		<tr><th>不在里面</th><td>水电（约 $230）。首付不到 20% 时的贷款保险。</td></tr>
+		<tr><th>租金</th><td><b>我们现在没有对口的数。</b>3C 里的 $1,900 是 Zillow 给邮编 30005 的典型租金（11 月 $1,915），里面大多是公寓，和 Windward 的独栋不可比，放在一起会误导。FMLS 的数据里有独栋出租的挂牌，我们目前没有拉。要做「买和租并排」，得先把它拉进来；要不要做，请您定。</td></tr>
+	</table>
+
 	<h2>拿掉 All 之后，少了什么</h2>
 	<table>
 		<tr><th style="width:30%">还在页面上</th><td>学校主页、HOA 网站、警局的犯罪地图、FEMA 洪水图：都在下面的 Tools 里。在售的房子：在名字旁边的按钮上。</td></tr>
@@ -210,8 +219,7 @@ const sb = (name, level, top, fill) => `<div class="sb"><p><span>${name}<small>$
 const at = (min) => `${(min / 60) * 100}%`;
 const CRIME = "";
 const SRC = `<p class="src">Whole city, not Windward alone · source: FBI</p>`;
-const C = 2 * Math.PI * 36;
-const arc = (from, part, colour) => `<circle cx="46" cy="46" r="36" fill="none" stroke="${colour}" stroke-width="12" stroke-dasharray="${(part / 949) * C - 2} ${C}" stroke-dashoffset="${-(from / 949) * C}" transform="rotate(-90 46 46)"/>`;
+const LOAN = `<p class="src">20% down · 30-year loan at 7.21% (Freddie Mac)</p>`;
 
 const SECS = [
 	{ h: "Sold for", q: "132 sales in 2 years", rec: "A", zh: "卖多少钱", v: [
@@ -233,17 +241,20 @@ const SECS = [
 		{ id: "C", zh: "一句话，下面是设施",
 			html: `<p class="say">A typical home is <b>3,900 sq ft</b> with <b>3 to 6 bedrooms</b>, on <b>0.4 acre</b>.</p>${CHIPS}` },
 	] },
-	{ h: "Monthly cost", q: "before the mortgage", rec: "A", zh: "一个月花多少", v: [
-		{ id: "A", zh: "一条色带：总数在上，色带分三段",
-			html: `<div class="amt">≈ $950<small>a month</small></div>
-			<div class="parts"><i style="flex:635;background:#0E4534"></i><i style="flex:234;background:#6E9C8A"></i><i style="flex:80;background:#C9A227"></i></div>
-			<div class="key"><span><i style="background:#0E4534"></i>Tax <b>$635</b></span><span><i style="background:#6E9C8A"></i>Utilities <b>$234</b></span><span><i style="background:#C9A227"></i>HOA <b>$80</b></span></div>` },
-		{ id: "B", zh: "一张账单：三行，最后一行是合计",
-			html: `<div class="rc"><span>Property tax</span><b>$635</b></div><div class="rc"><span>Utilities</span><b>$234</b></div><div class="rc"><span>HOA</span><b>$80</b></div>
-			<div class="rc t"><span>A month</span><b>≈ $950</b></div>` },
-		{ id: "C", zh: "一个圆环：总数在中间，三项在右边",
-			html: `<div class="dn"><svg viewBox="0 0 92 92">${arc(0, 635, "#0E4534")}${arc(635, 234, "#6E9C8A")}${arc(869, 80, "#C9A227")}<text x="46" y="44" text-anchor="middle" font-size="15" font-weight="800" fill="#111">≈ $950</text><text x="46" y="58" text-anchor="middle" font-size="9.5" fill="#5E5E5E">a month</text></svg>
-			<div class="k"><div class="rc"><span><i style="background:#0E4534"></i>Property tax</span><b>$635</b></div><div class="rc"><span><i style="background:#6E9C8A"></i>Utilities</span><b>$234</b></div><div class="rc"><span><i style="background:#C9A227"></i>HOA</span><b>$80</b></div></div></div>` },
+	{ h: "Monthly cost", q: "to buy the middle home, $900K", rec: "A", zh: "一个月总共付多少，含房贷",
+		note: "您说得对：买家要看的是<b>连房贷在内</b>一个月总共付多少，不是地税。现在这一段算的是：按中间成交价 $900K 买，首付 20%，30 年固定利率 7.21%（Freddie Mac 12 月 24 日那一周的数）。房源页已经在用同一个利率来源和同一套算法，两边会对得上。",
+		v: [
+		{ id: "A", zh: "一条色带：总数在上，色带分四段，最下面一行写假设",
+			html: `<div class="amt">≈ $6,750<small>a month</small></div>
+			<div class="parts"><i style="flex:4892;background:#0E4534"></i><i style="flex:1027;background:#6E9C8A"></i><i style="flex:750;background:#B9CEC5"></i><i style="flex:80;background:#C9A227"></i></div>
+			<div class="key"><span><i style="background:#0E4534"></i>Mortgage <b>$4,890</b></span><span><i style="background:#6E9C8A"></i>Tax &amp; insurance <b>$1,030</b></span><span><i style="background:#B9CEC5"></i>Upkeep <b>$750</b></span><span><i style="background:#C9A227"></i>HOA <b>$80</b></span></div>
+			${LOAN}` },
+		{ id: "B", zh: "一张账单：五行，最后一行是合计",
+			html: `<div class="rc"><span>Mortgage</span><b>$4,890</b></div><div class="rc"><span>Property tax</span><b>$765</b></div><div class="rc"><span>Home insurance</span><b>$260</b></div><div class="rc"><span>HOA</span><b>$80</b></div><div class="rc"><span>Upkeep</span><b>$750</b></div>
+			<div class="rc t"><span>A month</span><b>≈ $6,750</b></div>${LOAN}` },
+		{ id: "C", q: "the middle home, $900K", zh: "买和租并排：两行，各一个月多少（租金的数还不对口，见下面的说明）",
+			html: `<div class="r"><span class="nm">Buy<small>mortgage, tax, insurance, HOA, upkeep</small></span><span class="fg">≈ $6,750</span></div>
+			<div class="r"><span class="nm">Rent<small>typical in ZIP 30005, apartments included</small></span><span class="fg">≈ $1,900</span></div>${LOAN}` },
 	] },
 	{ h: "Schools", q: "rank among Georgia public schools", rec: "B", zh: "学校", v: [
 		{ id: "A", zh: "三行：每所学校一行，排名在最前面",
@@ -280,7 +291,7 @@ const SECS = [
 ];
 const pick = Object.fromEntries(SECS.map((s) => [s.h, s.rec]));
 const card = (s, v) => `<div class="sec"><header>${s.h}<span>${v.q ?? s.q}</span></header>${v.html}</div>`;
-$("groups").innerHTML = SECS.map((s, i) => `<div class="grp"><h2>${i + 1}. ${s.h}（${s.zh}）</h2>${s.v.map((v) =>
+$("groups").innerHTML = SECS.map((s, i) => `<div class="grp"><h2>${i + 1}. ${s.h}（${s.zh}）</h2>${s.note ? `<p>${s.note}</p>` : ""}${s.v.map((v) =>
 	`<div class="opt" data-s="${i}" data-v="${v.id}"><span class="tag"><b>${i + 1}${v.id}</b>${v.id === s.rec ? "<u>推荐</u>" : ""}<span>${v.zh}</span><s></s></span><div class="inner">${card(s, v)}</div></div>`).join("")}</div>`).join("");
 function draw() {
 	for (const o of document.querySelectorAll(".opt")) o.classList.toggle("sel", pick[SECS[o.dataset.s].h] === o.dataset.v);
