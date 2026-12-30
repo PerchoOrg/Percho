@@ -46,7 +46,9 @@ export function censusBlocks(c: CityCensus) {
       value: `${Math.round(c.city.ownerPct)}%`,
       note: 'the rest rented',
     },
-    { label: 'Median rent', value: medianUsd(c.city.medianRent), note: `a month · ${c.acs}` },
+    ...(c.city.medianRent
+      ? [{ label: 'Median rent', value: medianUsd(c.city.medianRent), note: `a month · ${c.acs}` }]
+      : []),
     {
       label: 'Average trip to work',
       value: `${Math.round(c.city.commuteMin)} min`,

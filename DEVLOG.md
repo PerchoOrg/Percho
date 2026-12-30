@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 03:53 UTC — phase1480: a city without a rent figure can be made (Senoia); the 21 cities of the KW North Atlanta list are begun
+
+**Objective**: the owner's goal is every community and city of the list Vivian sent (KW North Atlanta's sales, July to December). His order today: 「先做城市 再做社区」. It takes back "no new city films" (2026-12-29) for this list's 21 cities.
+**Actions**: `lib/cities/census.ts` (`medianRent` may be null), `lib/cities/auto-profile.ts` (no rent, no rent row), two tests. The cities run by a one-shot launchd job a stage (`com.percho.kw-cities-*`; scripts, logs and `results.jsonl` in `~/.config/percho/session-notes/kw-north-atlanta-list-2026-12-29/cities/`): first `resolve,profile,facts` for all 21, then Dunwoody alone to its board, read by me, then the others.
+**Issues**: Senoia stopped at `profile`: "The Census Bureau lists no incorporated place named Senoia". It does list it. The bureau prints no median rent for a place with so few homes rented (98% are lived in by their owners), and one figure missing threw every figure away.
+**Decisions**: only the rent may be missing. It is one line of the page and no comparison is drawn from it; a city without a population, an income or a home value still stops.
+**Learnings**: `tour:batch --city` researches a city again even when it has a research: only a community's is carried over. A city researched before is taken further with `pnpm tour <slug> --city --run <run> --steps resolve,…`. The message `no_census` also covers "found, but a figure is missing".
+**Next steps**: the other cities to their boards; then the communities, eight boards at once to begin with, once the owner has looked at Gemini's balance and the database's size.
+
 ## 2026-12-30 02:16 UTC — phase1479: 89 GB of files no film needs deleted from storage, and every night from now on; "Community facts" on the Mac mini page is "Home prices and sizes"
 
 **Owner**: 「存储为啥这么多 能清理吗？」; told what could go, about 100 GB of share videos and shots, 「好 别删除错了」. And of the Mac's job: 「community facts是一次性的 上线一个跑一个 为啥要定时跑？」.

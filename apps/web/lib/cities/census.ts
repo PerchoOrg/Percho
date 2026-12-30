@@ -20,7 +20,8 @@ export interface CensusPlace {
   population: number;
   medianIncome: number;
   medianHomeValue: number;
-  medianRent: number;
+  /** Null where the bureau prints none: too few homes are rented (Senoia). */
+  medianRent: number | null;
   /** Share of occupied homes lived in by their owner, 0–100. */
   ownerPct: number;
   /** Adults 25+ with a bachelor's degree or higher, 0–100. */
@@ -83,12 +84,14 @@ export function placeFigures(tables: Estimates): CensusPlace | null {
     population: at('B01003', '001'),
     medianIncome: at('B19013', '001'),
     medianHomeValue: at('B25077', '001'),
-    medianRent: at('B25064', '001'),
+    medianRent: at('B25064', '001') ?? null,
     ownerPct: homes ? ((at('B25003', '002') ?? 0) / homes) * 100 : null,
     bachelorsPct: adults ? (bachelors / adults) * 100 : null,
     commuteMin: commuters ? (at('B08013', '001') ?? 0) / commuters : null,
   };
-  for (const v of Object.values(figures)) if (v == null || !(v > 0)) return null;
+  for (const [name, v] of Object.entries(figures)) {
+    if (name !== 'medianRent' && (v == null || !(v > 0))) return null;
+  }
   return figures as CensusPlace;
 }
 

@@ -66,6 +66,31 @@ describe('placeFigures', () => {
   it('is null when a table is missing', () => {
     expect(placeFigures({ B01003: { estimate: { B01003001: 100 } } })).toBeNull();
   });
+
+  // Senoia, GA on 2026-12-30: every figure but the rent, which the bureau
+  // prints for no place with so few homes rented.
+  const senoia = (rent: number | null, value: number | null = 440800) => ({
+    B01003: { estimate: { B01003001: 5589 } },
+    B19013: { estimate: { B19013001: 124964 } },
+    B25077: { estimate: { B25077001: value } },
+    B25064: { estimate: { B25064001: rent } },
+    B25003: { estimate: { B25003001: 2009, B25003002: 1700 } },
+    B15003: { estimate: { B15003001: 3500, B15003022: 900, B15003023: 400 } },
+    B08303: { estimate: { B08303001: 2385 } },
+    B08013: { estimate: { B08013001: 73865 } },
+  });
+
+  it('stands without a rent, and the profile prints no rent', () => {
+    const city = placeFigures(senoia(null));
+    expect(city).toMatchObject({ population: 5589, medianRent: null });
+    if (!city) return;
+    const labels = censusBlocks({ ...roswell, city }).stats.map((s) => s.label);
+    expect(labels).toEqual(['Population', 'Homes owner-occupied', 'Average trip to work']);
+  });
+
+  it('does not stand without any other figure', () => {
+    expect(placeFigures(senoia(1500, null))).toBeNull();
+  });
 });
 
 describe('locationNote', () => {
