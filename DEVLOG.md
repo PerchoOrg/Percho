@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 22:08 UTC — phase1558: facts under three heads, tried on 13 places and drawn three ways (`/demos/fact-tiers-v1`); nothing in the app changed
+
+**Objective**: owner, of a place's Facts: 「good to know and tradeoff 听着有点吓人 比如什么路要在2027年关闭 这是一个信息 但是不会过于影响生活 我们可以分成三个档位 明显好的 不好不坏的 需要注意的」, then of the proposal 「好先demo」. Part: facts, page layer, all three levels.
+
+**Actions**: `apps/web/public/demos/fact-tiers-v1/index.html`. Ten communities (seven drawn at random from those with a page, a cover and four facts or more; Windward, Silverton and Breckinridge Station named), Marietta, Bellevue and Greater Atlanta: the 130 facts their pages print, sorted by one Codex run a place into **Perks**, **Good to know** and **Heads up**, each place twice. Nothing written to the database, no fact reworded. The page draws today's block beside three layouts (A one column; B two halves, the right one Heads up where there is any; C Perks and Good to know in halves with a Heads up strip under them only where there is any), the opened list, and where each fact was and went, in Chinese and English.
+
+**Decisions**: Heads up takes both of two things: it lasts (still so in two years; the building work itself does not), and it weighs (could change the choice of place, about $1,000 or more, stops an ordinary use of the home, or is there daily with no way round). In doubt it is Good to know; an empty Heads up is a good answer and its head is not drawn. A school's score, high or low, is Good to know. That goes against his rule of phase1393 (under the state's figure, Trade-off) and is put to him on the page.
+
+**Learnings**: of 61 lines under Trade-off, 14 are a Heads up, 45 Good to know, 2 a perk; of the 26 a page shows before a tap, 3 are a Heads up. The cause is the ask, which has two lists and no place for a plain fact, and puts "a change that is coming" near the top of the second. Eight of the 13 places have no Heads up. The two runs agree on 127 of 130. 2,700 tokens and about 8 seconds a run; about 1,300 places have facts, so about 3.5M tokens for all.
+
+**Issues**: one fact is wrong under Heads up: Marietta's $1,500 tuition is paid only by those who live outside the district. Said on the page. All eight ws worktrees were claimed; the work was done in the session's own worktree.
+
+**Resolution**: checked in headless Chrome at 390 pt, every place in both languages: no overflow, every fact in the list and in the table. Trial script, prompt and answers: `~/.config/percho/session-notes/fact-tiers-2026-12-30/`.
+
+**Next steps**: his letter, the three names, and the school scores. Then: a column for the tier (migration), the sort for the places that have facts, the ask giving three lists for new places (a version row), and every screen that prints the two lists (Explore at three levels, compare, Community Picks in the app and on the web, /review). The films read the two old sides and are not touched.
+
 ## 2026-12-30 22:05 UTC — phase1557.1: OTA of the one-photograph card, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「ota」, to the question whether the empty progress line under a basic card's photograph should go now.
