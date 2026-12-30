@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:43 UTC — phase1526.1: OTA of the one hint look and the way back, to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「按照你建议的做 做完ota」.
+
+**Actions**: phase1526's `apps/mobile` and `packages/shared` changes, 22 files, laid on the newest update of each runtime, never from main. One patch served both. By hand: `TutorialOverlay.tsx` (older on the base, deleted outright), and three places in `feed.tsx`, `HomesMap.tsx` and `state/tutorial.ts` where main has the page in the card or Android's map.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `8b66a131-38c8-4f6d-b6c5-62c3981c8f8b` | `a0f634d1-19d5-43ef-99ee-2c7db6ebfbd0` |
+| 36 | 1.2.0 (`18e8bc6a`) | `1e399e03-37a8-43eb-94a8-72d3ca517bc2` | `7a2a7b8c-516e-4342-b5e5-be6652294017` |
+
+**The two on the right are the bases for the next OTA.**
+
+**Not in it**: phase1523's "Cities" button and phase1524's six dictionary rows, which are on main and were not part of this order.
+
+**Verified**: fingerprints match, types clean, 1,633 and 1,626 tests, bundles hold the production server only, both groups are what the update server hands a phone of that version, both tagged on origin. The 1.3.0 base with the patch was walked in a simulator: a new phone gets both lines; a phone that already knew the way on gets the way back once, on its second film, and not again. 1.2.0 was not walked, nor a real phone.
+
+**Files**: `~/.config/percho/session-notes/one-hint-2026-12-30/ota/` (`run.sh`, `patch.diff`, logs).
+
 ## 2026-12-30 14:37 UTC — phase1526: one look for every hint in the app, a hint for the way back, and the Agent tab without its dark page
 
 **Objective**: the owner on `/demos/hints-v1` (phase1521): 「按照你建议的做 做完ota」 — build A, a white pill on pictures and a green one on white pages and maps. The OTA is phase1526.1.
