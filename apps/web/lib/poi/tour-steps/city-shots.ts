@@ -187,6 +187,7 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     return { error: 'not_found', message: 'No such city.' };
   const state = (await stateName(city.state).catch(() => null)) ?? city.state;
   const centre = { lat: Number(city.lat), lng: Number(city.lng) };
+  const where = { ...centre, state, code: city.state };
   // Places the library already holds here: a wanted picture's place that is
   // one of them, whole, is not searched for again (phase1022.15 — a Text
   // Search is a paid call; 2,342 were made on 2026-12-13 in eleven hours).
@@ -399,7 +400,7 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
       );
       const home = await beatHome(beat);
       const n = files.length
-        ? await storeCommonsFiles(sb, home, files, COMMONS_PER_SHOT, taken)
+        ? await storeCommonsFiles(sb, home, files, COMMONS_PER_SHOT, taken, where)
         : 0;
       row.commons = c;
       row.commons_added = n;
@@ -415,7 +416,7 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
       );
       const home = await beatHome(beat);
       const n = files.length
-        ? await storeCommonsFiles(sb, home, files, COMMONS_PER_SHOT, taken)
+        ? await storeCommonsFiles(sb, home, files, COMMONS_PER_SHOT, taken, where)
         : 0;
       row.downtown = query;
       row.downtown_added = n;

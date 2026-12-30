@@ -7,6 +7,8 @@
  * the caboose by the tracks is not a business.
  */
 
+import { type LatLng, haversineMiles } from '../geo/distance';
+
 export const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
 
 /**
@@ -44,6 +46,10 @@ export interface CommonsFile {
   height: number;
   licence: string;
   author: string;
+  /** What its page says of it: the categories it is filed in, and its description. */
+  about: string;
+  /** Where it was taken, when its page says. */
+  at: LatLng | null;
 }
 
 /**
@@ -65,6 +71,33 @@ export function commonsLicenceOk(licence: string | null | undefined): boolean {
   return /^cc by( \d(\.\d)?)?( [a-z]{2,})?$/.test(l.replace(/-/g, ' '));
 }
 
+/** Farther from the city than this, and it is another town of the same name. */
+const NEAR_MILES = 60;
+
+/**
+ * Whether a file is of the city, by its own page: taken near it, or, where the
+ * page has no coordinates, filed or described under the city's state.
+ *
+ * A search for "Loganville, Georgia" answers with "Loganville, Wisconsin.jpg", and
+ * a file was taken when its title held the name: that village opened Loganville's
+ * film, McDonough's played the Henry County courthouses of Missouri and
+ * Tennessee, and Rome's a bridge in Italy (phase1485). A page that says neither
+ * is not enough: of 142 good files in the films on show, three said neither. PURE.
+ */
+export function isOfCity(
+  file: Pick<CommonsFile, 'title' | 'about' | 'at'>,
+  /** `state` in full ("Georgia"), `code` as a title may have it ("GA"). */
+  city: { state: string; code: string; lat: number | null; lng: number | null },
+): boolean {
+  if (file.at && city.lat !== null && city.lng !== null) {
+    return haversineMiles(file.at, { lat: city.lat, lng: city.lng }) <= NEAR_MILES;
+  }
+  return (
+    new RegExp(`\\b${city.state}\\b`).test(`${file.title} | ${file.about}`) ||
+    new RegExp(`\\b${city.code}\\b`).test(file.title)
+  );
+}
+
 const stripTags = (html: string) =>
   html
     .replace(/<[^>]+>/g, '')
@@ -72,7 +105,7 @@ const stripTags = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const INFO = `prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist&iiurlwidth=${THUMB_WIDTH}`;
+const INFO = `prop=imageinfo&iiprop=url|size|extmetadata&iiextmetadatafilter=LicenseShortName|Artist|Categories|ImageDescription|GPSLatitude|GPSLongitude&iiurlwidth=${THUMB_WIDTH}`;
 
 /** Search the File namespace. */
 export function commonsSearchUrl(query: string, limit = 40): string {
@@ -105,14 +138,21 @@ export function parseCommonsPages(json: unknown): CommonsFile[] {
     const page = raw as Page;
     const info = page.imageinfo?.[0];
     if (!page.title || !info?.url || !/\.(jpe?g|png|webp)$/i.test(page.title)) continue;
+    const meta = info.extmetadata ?? {};
+    const lat = Number.parseFloat(meta.GPSLatitude?.value ?? '');
+    const lng = Number.parseFloat(meta.GPSLongitude?.value ?? '');
     out.push({
       title: page.title,
       downloadUrl: renditionOf({ ...info, url: info.url }),
       pageUrl: info.descriptionurl ?? '',
       width: info.width ?? 0,
       height: info.height ?? 0,
-      licence: stripTags(info.extmetadata?.LicenseShortName?.value ?? ''),
-      author: stripTags(info.extmetadata?.Artist?.value ?? '').slice(0, 120),
+      licence: stripTags(meta.LicenseShortName?.value ?? ''),
+      author: stripTags(meta.Artist?.value ?? '').slice(0, 120),
+      about: stripTags(
+        `${meta.Categories?.value ?? ''} | ${meta.ImageDescription?.value ?? ''}`,
+      ).slice(0, 1200),
+      at: Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null,
       index: page.index ?? 0,
     });
   }

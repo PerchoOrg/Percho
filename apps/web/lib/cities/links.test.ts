@@ -136,6 +136,48 @@ describe('cityLinks', () => {
     expect(url('Homes.com')).toBe('https://www.homes.com/atlanta-ga/');
   });
 
+  // phase1485: Oakwood's film was rendered and kept off show, its Tools three
+  // links short; so were the other twenty of the KW list's cities.
+  it.each([
+    ['Austell', 'Cobb'],
+    ['Berkeley Lake', 'Gwinnett'],
+    ['Bethlehem', 'Barrow'],
+    ['Carrollton', 'Carroll'],
+    ['Cedartown', 'Polk'],
+    ['Clarkston', 'DeKalb'],
+    ['Cleveland', 'White'],
+    ['Dunwoody', 'DeKalb'],
+    ['Forsyth', 'Monroe'],
+    ['Hampton', 'Henry'],
+    ['Hiram', 'Paulding'],
+    ['Holly Springs', 'Cherokee'],
+    ['Jonesboro', 'Clayton'],
+    ['Macon', 'Bibb'],
+    ['Newnan', 'Coweta'],
+    ['Oakwood', 'Hall'],
+    ['Pendergrass', 'Jackson'],
+    ['Riverdale', 'Clayton'],
+    ['Senoia', 'Coweta'],
+    ['Union City', 'Fulton'],
+    ['Warner Robins', 'Houston'],
+  ])("has every one of %s's Tools", (name, county) => {
+    const links = cityLinks({ name, county, lat: 33.7, lng: -84.4, website: null });
+    expect(missingTools(links)).toEqual([]);
+  });
+
+  it("gives Carrollton its own district, not Carroll County's", () => {
+    const links = cityLinks({
+      name: 'Carrollton',
+      county: 'Carroll',
+      lat: 33.58,
+      lng: -85.08,
+      website: null,
+    });
+    expect(links.find((l) => l.label === 'School district')?.url).toBe(
+      'https://www.carrolltoncityschools.net/',
+    );
+  });
+
   it("gives Woodstock Redfin's page and the homes sites with it", () => {
     const woodstock = cityLinks({
       name: 'Woodstock',

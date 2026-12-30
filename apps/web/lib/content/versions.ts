@@ -616,6 +616,12 @@ export const TRACKS = {
           },
         ],
       },
+      {
+        v: 5,
+        since: '2026-12-30T05:21',
+        en: 'A Wikimedia photograph is taken only where its own page puts it here: taken within 60 miles of the city or, with no coordinates, filed or described under its state. A place is never put to the writer without a photograph. A town with eight good photographs is filmed; it was twelve.',
+        zh: 'Wikimedia 的照片，要它自己的页面写明是本地的才用：有坐标的，看是不是在城市 60 英里以内；没有坐标的，看分类和说明里有没有写本州。没有照片的地点不再列给写稿的。好照片有八张的小镇就做，原来要十二张。',
+      },
     ],
   },
 
