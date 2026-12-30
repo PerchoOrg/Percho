@@ -124,8 +124,6 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Under {n}': ['{n} 以下', '{n} 미만', 'Menos de {n}', 'Dưới {n}'],
   'Over {n}': ['{n} 以上', '{n} 초과', 'Más de {n}', 'Trên {n}'],
   'Where do most of your clients buy?': ['你的客户大多在哪里买？', '고객이 주로 어디에서 집을 사나요?', '¿Dónde compran la mayoría de tus clientes?', 'Khách của bạn thường mua ở đâu?'],
-  "We'll show those neighborhoods first.": ['我们先给你看那些地方。', '그 동네부터 보여드릴게요.', 'Primero te mostraremos esos vecindarios.', 'Chúng tôi sẽ hiện các khu đó trước.'],
-  'Your market': ['你的市场', '내 활동 지역', 'Tu mercado', 'Thị trường của bạn'],
   'Atlanta and Decatur': ['亚特兰大和 Decatur', '애틀랜타와 Decatur', 'Atlanta y Decatur', 'Atlanta và Decatur'],
   "We'll show matching neighborhoods first.": ['我们先给你看符合的小区。', '맞는 동네부터 보여드릴게요.', 'Primero te mostraremos los vecindarios que encajan.', 'Chúng tôi sẽ hiện các khu phù hợp trước.'],
   'Neighborhood age': ['小区新旧', '동네 연식', 'Antigüedad del vecindario', 'Tuổi của khu'],

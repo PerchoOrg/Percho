@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:27 UTC — phase1517: one feed for everyone; an agent is asked what a buyer is
+
+**Objective**: the owner, told that an agent's feed opened on "Where do most of your clients buy?": 「有必要去区分它是 agent 或者是 buyer 吗？… 如果它用 feed，那我们可以假设它就是要 move 的人或者要买房子的人 … 这样比较统一 … buyer 用 feed 和搜索，agent 的话大概率只用搜索」, and 「好的，做吧」 to the three changes below.
+
+**Actions**: `lib/feed/opening.ts`, `generate-feed.ts`, `content.ts`, `app/(tabs)/feed.tsx`, `components/cards/QuestionFace.tsx`, two rows of `lang-words/cards.ts`, tests.
+1. `q-agent-area` is retired: asked of nobody.
+2. The deal no longer knows an agent: `agent` is out of `GenerateFeedInput`, `openingPath`, `asksTradeoff` and `isAskedOf`, and so are `withoutBuyerQuestions` (phase1513), `agentNow` and the effect that dealt the tail again when an account turned out to be an agent's. Three films, then why, then a film and the budget for someone buying, then the trade-offs, for everyone.
+3. An agent's card of "What brings you here?" has no "I'm a real estate agent" row (`useIsAgent`).
+
+**Decisions**:
+- Who someone is still sets two things outside the feed: where the app opens and what is in the bar (phase1500).
+- An answer an agent gave to `q-agent-area` no longer orders their feed: no page shows it any more, so they could not have changed it. An "agent" answer to why, from before phase821, reads as not said.
+- Not added: a question about where they want to be. He took those out on 2026-12-07 (「用户很多的动作已经说明需求了」), and likes, searches and conditions order the feed already. Said to him; he did not ask for it again.
+- Takes back his 「经纪人不问价位」 (2026-12-20, `/demos/question-review-v2`).
+
+**Resolution**: simulator, both: an agent's feed opens on a film, the fourth card is why with three rows, Buying brings the budget after one more film; a buyer's has the fourth row. Not on phones: it goes with phase1514, which waits for the owner's word on a release.
+
+**Learnings**: an agent's likes and budget also order the communities in Search's list, as a buyer's do. One agent choosing for several clients changes them by hand in My picks; keeping them apart by client is for when agents are seen to do it.
+
 ## 2026-12-30 08:27 UTC — phase1516: the Explore page with a payment calculator and richer sections (`/demos/explore-content-v4`); nothing in the app is changed
 
 **Objective**: the owner on `/demos/explore-content-v3`: 「Monthly cost 这一块儿可以去类似 Redfin、Zillow 给一个计算器的形式，让他去自己选择不同的输入，最后给他一个动态的 monthly cost。但是其他的除了房子的 down payment 或者是利率什么的，其他部分都提供好。另外，整体感觉还是内容平了一些，大片大片的文字和数字，有没有可能再去丰富一点？你再设计一下。」

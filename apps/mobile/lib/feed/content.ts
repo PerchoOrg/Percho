@@ -1099,25 +1099,18 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			where: { field: "priceBand" as const, from: b.from, to: b.to },
 		})),
 	},
-	// An agent's one question (phase1081; owner, 2026-12-20, on
-	// `/demos/question-review-v2`: 「经纪人不问价位」). Asked of agents only, in
-	// place of why — sign-in already said agent (`openingPath`). The answer
-	// puts that part of the metro first (`regions.ts`); four rows leave no
-	// room for a photo, so it is bare, as the first question is for everyone
-	// else.
+	// An agent's one question from phase1081, asked of nobody since phase1517:
+	// the feed is one for everyone (`opening.ts`). Kept so an answer given to it
+	// still reads (`apps/web/lib/usage/person-story.ts`); it no longer orders
+	// the feed, for no page shows it any more to change it.
 	{
 		kind: "tradeoff",
 		id: "q-agent-area",
 		theme: "location",
 		axis: "agent-area",
 		places: true,
-		first: 3,
-		part: "live",
+		retired: true,
 		prompt: "Where do most of your clients buy?",
-		look: "list",
-		title: "Where do most of\nyour clients buy?",
-		hint: "We’ll show those neighborhoods first.",
-		topic: "Your market",
 		left: NO_DOOR,
 		right: NO_DOOR,
 		options: [
