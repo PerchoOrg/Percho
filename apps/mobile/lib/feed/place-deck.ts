@@ -257,22 +257,12 @@ export function placeWithin(
  * what is inside, not the place's name again. It shares the feed's place row
  * with the place line, and "More of Johns Creek" left the line too little
  * room (owner, 2026-11-26: 「如果社区或者city名字长 前半部分就很小」); the name
- * is on the card right under it.
+ * is on the card right under it. Under the card's round button too (phase1529),
+ * whose column has the room for the plural now.
  */
 export function placeLinkLabel(focus: PlaceFocus | AreaFocus): string {
 	if (focus.kind === "area") return "Cities";
 	return focus.kind === "city" ? "Communities" : "Homes";
-}
-
-/**
- * The word under the card's round deck button (phase723). "Communities" did
- * not fit the button's column and was cut to "Communit…" (owner, 2026-12-06:
- * 「city card 右下角的communities被省略了 fix 用community就行」); the page
- * headers and the after-film page keep the plural, they have the room.
- */
-export function placeButtonLabel(focus: PlaceFocus | AreaFocus): string {
-	if (focus.kind === "area") return "Cities";
-	return focus.kind === "city" ? "Community" : "Homes";
 }
 
 /** The same link read aloud, where there is no card to say whose. */

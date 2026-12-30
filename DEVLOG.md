@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:46 UTC — phase1529: the round button on a city's card says "Communities"
+
+**Objective**: the owner, told the city card's word is "Community" only for want of room (his own fix of 2026-12-06, phase723) while a metro area's is "Cities": 「那也改communities。ota」. Layer: one word on the app's cards.
+
+**Actions**: the buttons' column on a card is 84 wide, was 72 (`ACTIONS_WIDTH`, `ACTIONS_RIGHT` in `CommunityFace.tsx`), grown to both sides of the same middle: the discs, and the subtitle's width beside the lowest, are where they were. `placeButtonLabel` is gone: the button says `placeLinkLabel`, as the page headers do. The plural was in the app's five languages already.
+
+**Seen** in a simulator, production data: "Communities" and "Comunidades" (Spanish, the longest) whole on Suwanee's card; "Cities" / "Ciudades" on Greater Atlanta's; Lansfaire's subtitle as before. **Checks**: typecheck, lint, tests (1,690 and 3,589), unreachable files.
+
+**Next steps**: the OTA, with phase1523 (its own entry).
+
 ## 2026-12-30 14:45 UTC — phase1528: the app's words in a language are read in a quarter of the time (`/api/mobile/lang/<lang>`)
 
 **Objective**: told that the answer takes 10 s, and 18 s when four languages are asked for together, of the 20 s the app waits, the owner: 「latency很重要 不要regress」.
