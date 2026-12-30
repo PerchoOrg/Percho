@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:56 UTC — phase1568: the crime figures come from the FBI's yearly files, sixty-seven more forces have one, and a metro area has a Crime section
+
+**Objective**: owner, of the FBI's queue (ten requests, then two hours and more): 「这个如果是一个静态的数据，应该是有办法把它拿到的吧？」. He was right.
+
+**Actions**: `scripts/admin/import-city-crime.ts` reads the files the FBI puts out for a whole year (Return A master file, Table 8, Tables 1 and 5), no key, about ten seconds for all 91 forces; `data/police-forces.json` (`ask` holds each force's name beside its ORI); `apps/web/lib/cities/city-crime.json` (11 cities → 55 cities and 23 counties). A metro area's page has a Crime section, drawn first on `/demos/area-crime-v1` (owner, shown it: 「可以」): the server sends the cities' rates without their names (`areaViolentCrime`, `lib/cities/links.ts`; `crime` on `AreaDetailDTO`), the app draws them (`areaCrime`, `CrimeSection` in `AreaSections.tsx`) after Getting around; two rows in the dictionary.
+
+**Decisions**:
+- Not several accounts (he asked): that goes round the FBI's limit, and nobody needs one for a file that is public.
+- One measure for all: the year's reports over the population, as the FBI prints it. The API adds twelve monthly rates; the eleven cities already shown came within 6 of it and are now the file's: Alpharetta 220 → 219, Atlanta 737 → 732, Conyers 398 → 393, Decatur 131 → 127, Duluth 173 → 167; Georgia 305 → 297, U.S. 330 → 328. Washington is 284.
+- A force is left out when a month was not reported, or when two or more months hold under a third of its usual month. The FBI marks such months as reported: Bartow County has no violent crime from June on, after 65 and 152 in the two years before.
+- A metro area has no total: a dot a city, the state and the country marked, the highest and the lowest not named, no word of judgement.
+
+**Issues**: thirteen forces have no figure for 2025: Banks and Clayton counties, Calhoun, Loganville, McDonough, Powder Springs, Riverdale, Union City (months missing), Bartow County, Sammamish, Shoreline, Woodinville (thin months), Fulton County's police (serves no counted population). Holly Springs is 0: it reports in every month (74 property crimes in the year), and had 2 and 1 violent crimes in the two years before.
+
+**Learnings**: Table 8 has a city's whole population; the master file names three of its counties at most (Braselton lies in four).
+
+**Next steps**: the metro-area section and the app half of phase1563 (a county's figure on a community's page) wait for an update to phones, on his word. Next year: `city:crime 2026` when the FBI has put the year out (summer 2027).
+
 ## 2026-12-30 23:38 UTC — phase1567: a reviewer chooses the cover of a basic card
 
 **Objective**: owner, of On show → Basic on `/review`: 「我现在没有办法看到哪一张是封面上的照片 … 可以保留所有照片同时让我可以选择哪一张当做封面 … 同时你要去显示出现在的封面是哪一张」.

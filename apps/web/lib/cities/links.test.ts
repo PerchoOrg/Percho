@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cityForecast } from './forecasts';
 import {
+  areaViolentCrime,
   articleLinks,
   cityCrime,
   cityEveryday,
@@ -369,9 +370,9 @@ describe('cityCrime', () => {
 describe('cityViolentCrime', () => {
   it('sends the figure with the state’s and the country’s beside it, the year and who reported it', () => {
     expect(cityViolentCrime('duluth-ga')).toEqual({
-      rate: 173,
-      stateRate: 305,
-      usRate: 330,
+      rate: 167,
+      stateRate: 297,
+      usRate: 328,
       against: 'Georgia',
       year: 2025,
       agency: 'Duluth Police Department',
@@ -383,6 +384,27 @@ describe('cityViolentCrime', () => {
     expect(cityViolentCrime('sugar-hill-ga')).toBeUndefined();
     expect(cityViolentCrime('lithonia-ga')).toBeUndefined();
     expect(cityViolentCrime('nowhere-ga')).toBeUndefined();
+  });
+});
+
+describe('areaViolentCrime', () => {
+  const north = ['alpharetta-ga', 'milton-ga', 'johns-creek-ga', 'roswell-ga', 'duluth-ga'];
+
+  it('sends the cities’ rates, lowest first, and no city’s name', () => {
+    expect(areaViolentCrime([...north, 'cumming-ga'])).toEqual({
+      year: 2025,
+      rates: [34, 40, 111, 167, 219],
+      cities: 6,
+      against: 'Georgia',
+      stateRate: 297,
+      usRate: 328,
+    });
+  });
+
+  it('says nothing for a handful, and keeps two states’ cities apart', () => {
+    expect(areaViolentCrime(north.slice(1))).toBeUndefined();
+    expect(areaViolentCrime([])).toBeUndefined();
+    expect(areaViolentCrime([...north, 'seattle-wa'])?.rates).toHaveLength(5);
   });
 });
 

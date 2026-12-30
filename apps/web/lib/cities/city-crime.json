@@ -1,83 +1,564 @@
 {
-  "asOf": "2026-12-28",
+  "asOf": "2026-12-30",
   "against": "Georgia",
   "cities": {
+    "acworth-ga": {
+      "agency": "Acworth Police Department",
+      "year": 2025,
+      "violentPer100k": 44,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
     "alpharetta-ga": {
       "agency": "Alpharetta Police Department",
       "year": 2025,
-      "violentPer100k": 220,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "violentPer100k": 219,
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "atlanta-ga": {
       "agency": "Atlanta Police Department",
       "year": 2025,
-      "violentPer100k": 737,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "violentPer100k": 732,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "bellevue-wa": {
+      "agency": "Bellevue Police Department",
+      "year": 2025,
+      "violentPer100k": 111,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "bothell-wa": {
+      "agency": "Bothell Police Department",
+      "year": 2025,
+      "violentPer100k": 78,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "braselton-ga": {
+      "agency": "Braselton Police Department",
+      "year": 2025,
+      "violentPer100k": 70,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "brookhaven-ga": {
+      "agency": "Brookhaven Police Department",
+      "year": 2025,
+      "violentPer100k": 257,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "canton-ga": {
+      "agency": "Canton Police Department",
+      "year": 2025,
+      "violentPer100k": 120,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "carrollton-ga": {
+      "agency": "Carrollton Police Department",
+      "year": 2025,
+      "violentPer100k": 220,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "cartersville-ga": {
+      "agency": "Cartersville Police Department",
+      "year": 2025,
+      "violentPer100k": 297,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "cedartown-ga": {
+      "agency": "Cedartown Police Department",
+      "year": 2025,
+      "violentPer100k": 493,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "chamblee-ga": {
+      "agency": "Chamblee Police Department",
+      "year": 2025,
+      "violentPer100k": 426,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "clarkston-ga": {
+      "agency": "Clarkston Police Department",
+      "year": 2025,
+      "violentPer100k": 474,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "college-park-ga": {
+      "agency": "College Park Police Department",
+      "year": 2025,
+      "violentPer100k": 1302,
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "conyers-ga": {
       "agency": "Conyers Police Department",
       "year": 2025,
+      "violentPer100k": 393,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "covington-ga": {
+      "agency": "Covington Police Department",
+      "year": 2025,
       "violentPer100k": 398,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "dallas-ga": {
+      "agency": "Dallas Police Department",
+      "year": 2025,
+      "violentPer100k": 150,
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "decatur-ga": {
       "agency": "Decatur Police Department",
       "year": 2025,
-      "violentPer100k": 131,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "violentPer100k": 127,
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "douglasville-ga": {
       "agency": "Douglasville Police Department",
       "year": 2025,
       "violentPer100k": 491,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "duluth-ga": {
       "agency": "Duluth Police Department",
       "year": 2025,
-      "violentPer100k": 173,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "violentPer100k": 167,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "dunwoody-ga": {
+      "agency": "Dunwoody Police Department",
+      "year": 2025,
+      "violentPer100k": 160,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "east-point-ga": {
+      "agency": "East Point Police Department",
+      "year": 2025,
+      "violentPer100k": 1013,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "edmonds-wa": {
+      "agency": "Edmonds Police Department",
+      "year": 2025,
+      "violentPer100k": 205,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "fairburn-ga": {
+      "agency": "Fairburn Police Department",
+      "year": 2025,
+      "violentPer100k": 200,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "gainesville-ga": {
+      "agency": "Gainesville Police Department",
+      "year": 2025,
+      "violentPer100k": 402,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "holly-springs-ga": {
+      "agency": "Holly Springs Police Department",
+      "year": 2025,
+      "violentPer100k": 0,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "issaquah-wa": {
+      "agency": "Issaquah Police Department",
+      "year": 2025,
+      "violentPer100k": 48,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "jefferson-ga": {
+      "agency": "Jefferson Police Department",
+      "year": 2025,
+      "violentPer100k": 23,
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "johns-creek-ga": {
       "agency": "Johns Creek Police Department",
       "year": 2025,
       "violentPer100k": 40,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "kennesaw-ga": {
       "agency": "Kennesaw Police Department",
       "year": 2025,
       "violentPer100k": 190,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "kirkland-wa": {
+      "agency": "Kirkland Police Department",
+      "year": 2025,
+      "violentPer100k": 64,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "lawrenceville-ga": {
+      "agency": "Lawrenceville Police Department",
+      "year": 2025,
+      "violentPer100k": 199,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "lilburn-ga": {
+      "agency": "Lilburn Police Department",
+      "year": 2025,
+      "violentPer100k": 149,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "lynnwood-wa": {
+      "agency": "Lynnwood Police Department",
+      "year": 2025,
+      "violentPer100k": 354,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
     },
     "marietta-ga": {
       "agency": "Marietta Police Department",
       "year": 2025,
       "violentPer100k": 291,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "mercer-island-wa": {
+      "agency": "Mercer Island Police Department",
+      "year": 2025,
+      "violentPer100k": 67,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
     },
     "milton-ga": {
       "agency": "Milton Police Department",
       "year": 2025,
       "violentPer100k": 34,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "monroe-ga": {
+      "agency": "Monroe Police Department",
+      "year": 2025,
+      "violentPer100k": 277,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "newnan-ga": {
+      "agency": "Newnan Police Department",
+      "year": 2025,
+      "violentPer100k": 337,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "norcross-ga": {
+      "agency": "Norcross Police Department",
+      "year": 2025,
+      "violentPer100k": 182,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "redmond-wa": {
+      "agency": "Redmond Police Department",
+      "year": 2025,
+      "violentPer100k": 104,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "renton-wa": {
+      "agency": "Renton Police Department",
+      "year": 2025,
+      "violentPer100k": 258,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "rome-ga": {
+      "agency": "Rome Police Department",
+      "year": 2025,
+      "violentPer100k": 559,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "roswell-ga": {
+      "agency": "Roswell Police Department",
+      "year": 2025,
+      "violentPer100k": 111,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "sandy-springs-ga": {
+      "agency": "Sandy Springs Police Department",
+      "year": 2025,
+      "violentPer100k": 113,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "seattle-wa": {
+      "agency": "Seattle Police Department",
+      "year": 2025,
+      "violentPer100k": 699,
+      "statePer100k": 284,
+      "usPer100k": 328,
+      "against": "Washington"
+    },
+    "smyrna-ga": {
+      "agency": "Smyrna Police Department",
+      "year": 2025,
+      "violentPer100k": 237,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "snellville-ga": {
+      "agency": "Snellville Police Department",
+      "year": 2025,
+      "violentPer100k": 171,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "south-fulton-ga": {
+      "agency": "South Fulton Police Department",
+      "year": 2025,
+      "violentPer100k": 476,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "stockbridge-ga": {
+      "agency": "Stockbridge Police Department",
+      "year": 2025,
+      "violentPer100k": 431,
+      "statePer100k": 297,
+      "usPer100k": 328
     },
     "suwanee-ga": {
       "agency": "Suwanee Police Department",
       "year": 2025,
       "violentPer100k": 131,
-      "statePer100k": 305,
-      "usPer100k": 330
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "villa-rica-ga": {
+      "agency": "Villa Rica Police Department",
+      "year": 2025,
+      "violentPer100k": 235,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "warner-robins-ga": {
+      "agency": "Warner Robins Police Department",
+      "year": 2025,
+      "violentPer100k": 511,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "winder-ga": {
+      "agency": "Winder Police Department",
+      "year": 2025,
+      "violentPer100k": 188,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "woodstock-ga": {
+      "agency": "Woodstock Police Department",
+      "year": 2025,
+      "violentPer100k": 89,
+      "statePer100k": 297,
+      "usPer100k": 328
+    }
+  },
+  "counties": {
+    "barrow-ga": {
+      "agency": "Barrow County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 125,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "carroll-ga": {
+      "agency": "Carroll County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 148,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "cherokee-ga": {
+      "agency": "Cherokee County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 88,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "cobb-ga": {
+      "agency": "Cobb County Police Department",
+      "year": 2025,
+      "violentPer100k": 181,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "coweta-ga": {
+      "agency": "Coweta County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 261,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "dawson-ga": {
+      "agency": "Dawson County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 179,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "dekalb-ga": {
+      "agency": "DeKalb County Police Department",
+      "year": 2025,
+      "violentPer100k": 710,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "fayette-ga": {
+      "agency": "Fayette County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 52,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "forsyth-ga": {
+      "agency": "Forsyth County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 55,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "gilmer-ga": {
+      "agency": "Gilmer County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 181,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "gwinnett-ga": {
+      "agency": "Gwinnett County Police Department",
+      "year": 2025,
+      "violentPer100k": 201,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "habersham-ga": {
+      "agency": "Habersham County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 63,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "hall-ga": {
+      "agency": "Hall County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 194,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "henry-ga": {
+      "agency": "Henry County Police Department",
+      "year": 2025,
+      "violentPer100k": 291,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "jackson-ga": {
+      "agency": "Jackson County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 76,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "lumpkin-ga": {
+      "agency": "Lumpkin County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 117,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "newton-ga": {
+      "agency": "Newton County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 218,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "oconee-ga": {
+      "agency": "Oconee County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 64,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "paulding-ga": {
+      "agency": "Paulding County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 288,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "pickens-ga": {
+      "agency": "Pickens County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 90,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "rockdale-ga": {
+      "agency": "Rockdale County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 216,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "spalding-ga": {
+      "agency": "Spalding County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 211,
+      "statePer100k": 297,
+      "usPer100k": 328
+    },
+    "walton-ga": {
+      "agency": "Walton County Sheriff's Office",
+      "year": 2025,
+      "violentPer100k": 61,
+      "statePer100k": 297,
+      "usPer100k": 328
     }
   }
 }

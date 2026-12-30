@@ -1,11 +1,13 @@
 /**
  * The sections of a metro area's Explore page, as data (phase1551): Where to
- * live, Price, Work, Getting around, Weather — a card each under the page's
+ * live, Price, Work, Getting around, Crime, Weather — a card each under the page's
  * Facts, as a city's page has them (`lib/city/sections.ts`). PURE.
  *
  * Owner, 2026-12-30: 「不错 类似这个现在设计city和metro area的explore」, then of
  * the drawing (`/demos/explore-city-area-v2`) that an area has a Work section
- * too, and no Crime: 「都会区的 crime 不好定义，地方太大了」. No calculator
+ * too, and no Crime: 「都会区的 crime 不好定义，地方太大了」. Crime came the
+ * same day as a dot a city, with no figure for the whole (phase1568, drawn on
+ * `/demos/area-crime-v1`: 「可以」). No calculator
  * either: a payment is worked out for a city's price, not for nineteen
  * counties'.
  *
@@ -200,6 +202,63 @@ export function areaCommute(d: Area): AreaFigureView | null {
 		]
 			.filter(Boolean)
 			.join(" · "),
+	};
+}
+
+// ─── crime ──────────────────────────────────────────────────────────────────
+
+export interface AreaCrimeView {
+	corner: string;
+	/** A dot a city: how far along the line, and how many lie under it. */
+	dots: { x: number; level: number }[];
+	levels: number;
+	/** The state and the country, the lower first. */
+	marks: { who: string; rate: number; x: number }[];
+	ticks: { say: string; x: number }[];
+	line: string;
+	note: string;
+}
+
+/** Two dots closer than this share of the line would cover each other. */
+const DOT_APART = 0.03;
+
+/**
+ * The cities' rates on one line, dots that would cover each other stacked.
+ * Neither the highest nor the lowest is named and no word says which is good:
+ * each city's figure is on its own page.
+ */
+export function areaCrime(d: Area): AreaCrimeView | null {
+	const crime = d.crime;
+	if (!crime?.rates.length) return null;
+	const rates = [...crime.rates].sort((a, b) => a - b);
+	const most = Math.max(...rates, crime.stateRate, crime.usRate);
+	const step = most > 1000 ? 500 : 200;
+	const top = Math.ceil(most / step) * step;
+	const last: number[] = [];
+	const dots = rates.map((rate) => {
+		const x = rate / top;
+		let level = last.findIndex((l) => x - l >= DOT_APART);
+		if (level < 0) level = last.length;
+		last[level] = x;
+		return { x, level };
+	});
+	const half = rates[Math.ceil(rates.length / 2) - 1];
+	return {
+		corner: String(crime.year),
+		dots,
+		levels: last.length,
+		marks: [
+			{ who: crime.against, rate: crime.stateRate },
+			{ who: "U.S.", rate: crime.usRate },
+		]
+			.sort((a, b) => a.rate - b.rate)
+			.map((m) => ({ ...m, x: m.rate / top })),
+		ticks: Array.from({ length: top / step + 1 }, (_, i) => ({
+			say: String(i * step),
+			x: (i * step) / top,
+		})),
+		line: `Each dot is a city. Half are at ${half} or lower.`,
+		note: `${rates.length} of ${crime.cities} cities have figures · source: FBI`,
 	};
 }
 
