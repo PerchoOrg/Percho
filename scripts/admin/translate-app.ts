@@ -16,7 +16,7 @@
  *   films   every community's and city's film with subtitles, one film in one
  *           language a call
  *   lines   a city's history, plans, rankings; a community's events and dues;
- *           the note under each place on the page after a film. Thousands of
+ *           the note under each place on the page after either's film. Thousands of
  *           short lines, in batches.
  *
  * Every word of it by Codex, on the owner's subscription (phase1220; owner,
@@ -287,7 +287,9 @@ async function main() {
   // Read after the environment above: these build their clients from it.
   const { runCodex } = await import('../../apps/web/lib/insights/codex.js');
   const { fetchCityDetail } = await import('../../apps/web/lib/cities/detail.js');
-  const { fetchCommunityAround } = await import('../../apps/web/lib/communities/around.js');
+  const { fetchCityAround, fetchCommunityAround } = await import(
+    '../../apps/web/lib/communities/around.js'
+  );
   const { filmLinesProblem, filmSource, sha, spaced, strangeWord, tooWide } = await import(
     '../../apps/web/lib/lang/film.js'
   );
@@ -504,9 +506,15 @@ async function main() {
     await each(cities, async (slug) => {
       // A new city is not `active` until its first film is put on show.
       const city: CityDetailDTO | null = await fetchCityDetail(slug, { offShow: cut !== null });
-      if (city?.videoUrl) {
-        add(pages, cityLines(city));
-        its('city', city.id, cityLines(city));
+      if (!city?.videoUrl) return;
+      add(pages, cityLines(city));
+      its('city', city.id, cityLines(city));
+      // Its places, as a community's below; none until the city is on show,
+      // and then `film:review live` asks for them (phase1520).
+      const around = await fetchCityAround(slug).catch(() => null);
+      if (around) {
+        add(notes, aroundLines(around));
+        its('city', city.id, aroundLines(around));
       }
     });
     for (let i = 0; i < filmed.length; i += 100) {

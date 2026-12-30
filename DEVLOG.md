@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 13:56 UTC — phase1520: the sentence under a place on a city's page is in the other four languages, as on a community's
+
+**Objective**: the owner's 「好的」 to putting the city pages' sentences into Chinese, Korean, Spanish and Vietnamese (found in phase1515: the library's line in his own screenshot was English on a Chinese phone). Layer: the page's translations; no English line, film or prompt touched.
+
+**Cause**: `app:translate` read a community's places (`fetchCommunityAround`) and never a city's. A city's sentence was translated only where a community's page held the same place, so the cities with no communities (Washington's) had none.
+
+**Actions**
+- `translate-app.ts`: a city's places are read with its page (`fetchCityAround`), by `--film`, `--lines … --city` and the run over everything alike.
+- `film:review live`, for a city, ends by asking for its page's lines: a city's places can be read only once it is on show, so the translation that comes with its cut goes without them. `city:around`, run by hand, asks for what it wrote.
+- `newestKey`: a `same` row with no key says the wording did not change, so the key is that of the newest row that has one. Its first use after a row WITH a key (this phase's, on `translation`) failed `versions.test.ts`.
+- Run: Mercer Island first (23 lines, read through), then all 89 cities on show: 1,102 notes and 5 page lines, 38 answers, 167k tokens on the Codex plan. Asked again: 0 left.
+- A school's grades in Chinese are set by hand (`model` "by hand", which `app:translate` never replaces), every range `gradesLine` can make from K or pre-K, 52 rows: 学前班（K）, 幼儿班（Pre-K）. The model had called K 幼儿园 and pre-K 学前班, which reads the wrong way round.
+
+**Other levels**: a community's places were done already. A metro area's page is NOT translated at all: 86 sentences of Greater Seattle's and 78 of Greater Atlanta's, none in Chinese (`cutOf` still says an area has no page). Put to the owner.
+
+**Seen, not touched**: in lines the research wrote, K is 幼儿园 in 27 and 学前班 in 15, pre-K 学前班 in 29. One rule for the prompt would settle it; that is a new wording and wants its own trial.
+
 ## 2026-12-30 13:11 UTC — phase1517.1: OTA of one feed for everyone, to 1.3.0 and 1.2.0
 
 **Objective**: the owner: 「ota」, to phase1517, which phase1514.1's OTA had gone out without.

@@ -413,6 +413,11 @@ export const TRACKS = {
             en: 'A board’s lines are put into Chinese too, for the reviewer, before the film is cut. How the app’s own words are asked for did not change.',
             zh: '审核台上的台词也翻成中文给审核的人看，不用等渲染。app 自己的文字怎么翻没有变。',
           },
+          {
+            since: '2026-12-30T14:00',
+            en: 'The places on a city’s page are put into the languages too, as a community’s were; every city on show was done that day. How they are asked for did not change.',
+            zh: '城市页上每个地方的一句话也翻，以前只翻社区页的；当天在上线的城市都补翻了。怎么翻没有变。',
+          },
         ],
       },
     ],
@@ -904,7 +909,8 @@ const moment = (since: string) => (since.length === 10 ? `${since}T00:00` : sinc
 /** The key of a track's prompt as it is asked today: the newest wording of its newest version. PURE. */
 export function newestKey(track: TrackKey): string | undefined {
   const last = versionsOf(track).at(-1);
-  return last?.same?.at(-1)?.key ?? last?.key;
+  // A row with no key says the wording did not change.
+  return last?.same?.filter((w) => w.key).at(-1)?.key ?? last?.key;
 }
 
 /** The version a track stands at today. PURE. */

@@ -55,6 +55,7 @@ import { isReligiousPlace } from '../../apps/web/lib/poi/religious-content.js';
 import { nameKey } from '../../apps/web/lib/poi/stored-places.js';
 import { tagPoiPhoto } from '../../apps/web/lib/poi/vision-tagger.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+import { translateLines } from './translate-new.js';
 
 function requireEnv(name: string): string {
   const v = process.env[name];
@@ -419,6 +420,8 @@ async function main() {
       if (!uErr && note) written += 1;
     }
   }
+  // Said before the line below, which `film:review live` reads as the last.
+  if (written > 0) translateLines([slug], 'city');
   console.log(
     `notes … ${unsaid.length} place(s) without one, ${dry ? 'none written (dry)' : `${written} written`}`,
   );

@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App, in Chinese, Korean, Spanish and Vietnamese: on a city's map and page, the sentence saying what you can do at each place is now in your language. It was in English in most cities. Close the app and open it again.
 - 21 more Georgia cities and 132 more neighborhoods have their video tour and page. The cities: Austell, Berkeley Lake, Bethlehem, Carrollton, Cedartown, Clarkston, Cleveland, Dunwoody, Forsyth, Hampton, Hiram, Holly Springs, Jonesboro, Macon, Newnan, Oakwood, Pendergrass, Riverdale, Senoia, Union City and Warner Robins. Most of the neighborhoods are in and around Cumming, Alpharetta, Woodstock, Suwanee, Atlanta and Roswell. They come from the places one brokerage's agents sold homes in this year; 17 more on that list have no photos of their own that we can use, and need someone to take some.
 - Tours made from now on check whose place a photo shows. An apartment complex's pool no longer stands for the neighborhood's own, nor one home's living room for the clubhouse, nor another town's park for the one that is named; pictures made by a computer are left out.
 - App: in the cities around Seattle, a school on the map or in the list of places now says whether it is public and which grades it teaches, as schools in Georgia do. Private schools, and a few the state's list names differently, still show their name only.
