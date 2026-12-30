@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:11 UTC — phase1535: no facts under the sections; a tag after each fact, drawn three ways (`/demos/fact-tags-v1`)
+
+**Objective**: the owner on `/demos/fact-sections-v1`: 「每个部分加facts有点乱 先不加 然后给每个facts后加个tag如何？」. The facts stay in the Facts block; each carries a small tag saying which section's subject it is about.
+
+**Actions**: `apps/web/public/demos/fact-tags-v1/index.html`, made from the shown page: the twelve tried communities, their real page data, the sections with no facts under them; the Facts block drawn four ways to choose from — A a word tag after the line, B the section's icon after the line, C the tag on a line of its own, and none — each with its height collapsed and opened. The tag is the section the trial gave the fact (phase1530). No app code, nothing written.
+
+**Decisions**: what he took back is where the facts are printed, not the sorting: the tags are the same `facts.section` answer, so the step on main stands and its column and batch are still what the tags need.
+
+**Issues**: a word tag rarely fits on its fact's line — a fact is up to 44 characters and fills the row — so A and C make the opened list 25–45% taller (Windward: 498 pt without, 696 with A, 722 with C); the icon costs nothing but has to be learned. Nearly half the tags read "Community". Said on the page with my leaning (A).
+
+**Resolution**: checked in headless Chrome at 390 pt, locally and live: twelve communities, four drawings each, no facts under any section, no overflow, the opened list carries a tag on every fact that has a section, no errors. Not checked on a phone.
+
+**Next steps**: his letter; then the database column and the run over the 888 communities (his word), and the plan for the page in the app.
+
 ## 2026-12-30 15:06 UTC — phase1534: the basic card drawn again on the owner's six points, full-bleed and playing like a film (`/demos/basic-cards-v2`); nothing in the app is changed
 
 **Objective**: the owner's answer to `/demos/basic-cards-v1` (phase1527): 「卡要占满 和视频完全一样的感觉 / 也可以进入explore页面 / 也可以看city community home等button / feed卡下面显示两个按钮 如果想要video tour / 搜索里应该变成搜得到的逻辑 / 照片fmls里挑可以放在片头的 或者找点好看的你想想 不要wiki上质量不行 / 你demo」. Draw that.
