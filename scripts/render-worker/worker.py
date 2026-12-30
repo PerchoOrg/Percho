@@ -1138,6 +1138,13 @@ def claim_enhance_job() -> tuple[str, list[dict[str, Any]]] | None:
     come one at a time). Grouping is not an optimisation — exposure matching
     targets the MEDIAN brightness of the listing, which is unknowable one photo at
     a time. It also amortises the 66 MB Real-ESRGAN model load across the group.
+
+    The photo described first is taken first. A place's photos are described
+    together, so they are enlarged together and its board opens while the next
+    place's are being done. Taken by id, which is random, the photos of all the
+    places waiting were done as one heap (2026-12-30: 39 places waited an hour
+    and were all ready within the same few minutes, with nothing to render
+    until then).
     """
     for table in ENHANCE_TABLES:
         select = _enhance_select(table)
@@ -1146,7 +1153,7 @@ def claim_enhance_job() -> tuple[str, list[dict[str, Any]]] | None:
             {
                 "select": select,
                 "enhanced_status": "eq.queued",
-                "order": "id.asc",
+                "order": "tagged_at.asc.nullsfirst,id.asc",
                 "limit": "1",
             },
         )
