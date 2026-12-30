@@ -47,6 +47,13 @@ describe('the queue as asked for', () => {
     expect(queueHref(now, { city: undefined })).toBe('/review?q=show');
   });
 
+  it('has two kinds on show, the films first; the other queues have none (phase1546)', () => {
+    expect(readParams({ q: 'show' }).of).toBe('video');
+    const basic = readParams({ q: 'show', of: 'basic', page: '2' });
+    expect(queueHref(basic, { page: 3 })).toBe('/review?q=show&of=basic&page=3');
+    expect(queueHref(basic, { q: 'review' })).toBe('/review?q=review');
+  });
+
   it('narrows by level, city and name', () => {
     const items = [
       board('Morningview'),

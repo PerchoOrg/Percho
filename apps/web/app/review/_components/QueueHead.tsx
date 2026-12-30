@@ -7,6 +7,7 @@ import type { QueueItem } from '@/lib/review/boards';
 import type { Production } from '@/lib/review/production';
 import {
   LEVELS,
+  type Level,
   type QueueKey,
   type QueueParams,
   citiesAmong,
@@ -54,6 +55,7 @@ export function Tabs({
   const queue = (q: QueueKey) =>
     queueHref(params, {
       q,
+      of: 'video',
       name: undefined,
       v: undefined,
       // The production table opens on what is waiting for a board, as "To make" always meant.
@@ -113,6 +115,69 @@ export function Tabs({
   );
 }
 
+const chip = (on: boolean) =>
+  `whitespace-nowrap rounded-full border px-3 py-1 text-[13px] ${
+    on ? 'border-green bg-green text-white' : 'border-line bg-surface hover:border-green'
+  }`;
+
+/** What is on show, in its two kinds (phase1546): the films, and the basic cards of the places without one. */
+export function ShownKinds({
+  params,
+  films,
+  basic,
+  w,
+}: { params: QueueParams; films: number; basic: number | null; w: ReviewWords }) {
+  const kinds = [
+    { of: 'video' as const, n: films },
+    { of: 'basic' as const, n: basic },
+  ];
+  return (
+    <div className="mb-3 flex gap-4 border-line border-b">
+      {kinds.map((k) => (
+        <Link
+          key={k.of}
+          href={queueHref(params, { of: k.of, city: undefined, name: undefined })}
+          className={`-mb-px border-b-2 px-1 pb-2 text-[15px] ${
+            params.of === k.of ? 'border-green font-semibold' : 'border-transparent text-ink2'
+          }`}
+        >
+          {w.shownKinds[k.of]} {k.n ?? '–'}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** What to narrow the basic cards to. */
+export function NarrowBasic({
+  params,
+  counts,
+  w,
+}: { params: QueueParams; counts: Record<Level, number>; w: ReviewWords }) {
+  return (
+    <>
+      <p className="mt-0 mb-2.5 text-[13px] text-ink2">{w.basicHint}</p>
+      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+        <Link href={queueHref(params, { level: undefined })} className={chip(!params.level)}>
+          {w.all(LEVELS.reduce((n, l) => n + counts[l], 0))}
+        </Link>
+        {LEVELS.map((l) => (
+          <Link key={l} href={queueHref(params, { level: l })} className={chip(params.level === l)}>
+            {w.levels[l].many} {counts[l]}
+          </Link>
+        ))}
+        <QueueFind key={params.name ?? ''} params={params} />
+        <Link
+          href={queueHref(params, { sort: params.sort === 'new' ? 'old' : 'new' })}
+          className="ml-auto whitespace-nowrap text-[13px] text-green underline"
+        >
+          {params.sort === 'new' ? w.newestFirst : w.oldestFirst}
+        </Link>
+      </div>
+    </>
+  );
+}
+
 /** What to narrow the queue to, and how to draw it. */
 export function Narrow({
   params,
@@ -124,10 +189,6 @@ export function Narrow({
     key: l,
     n: inQueue.filter((i) => i.level === l).length,
   }));
-  const chip = (on: boolean) =>
-    `whitespace-nowrap rounded-full border px-3 py-1 text-[13px] ${
-      on ? 'border-green bg-green text-white' : 'border-line bg-surface hover:border-green'
-    }`;
   const side = (on: boolean) =>
     `px-2.5 py-1 text-[13px] ${on ? 'bg-ink text-white' : 'bg-surface'}`;
   return (
