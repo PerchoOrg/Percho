@@ -29,6 +29,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:11 UTC — phase1549: /review's On show counts the basic cards too
+
+**Objective**: Owner, on the split of On show into Video and Basic: 「上线的数量应该包括基本卡」.
+**Actions**: The On show tile is films on show plus places with a basic card, on every view of `/review` (`Tabs` in `QueueHead.tsx`; `countBasic` is now read beside the queue, three head counts of ~80 ms at once). A dash when the cards could not be counted, never the films alone. The line under the tiles says both kinds.
+**Decisions**: The figures on To make (listed, researched, on show, share of FMLS sales) stay films alone: they say what is left to film. The app does not draw basic cards yet, so the number counts places that are ready, not yet seen by a buyer.
+
 ## 2026-12-30 18:08 UTC — phase1548: compare for metro areas and cities drawn, and the community compare gone over again (`/demos/compare-v9`); nothing in the app changed
 
 **Objective**: owner, 2026-12-30: 「类似community层面的compare 现在设计一下area和city的compare 给我demo」 and 「同时再 review 一下小区这四个部分，因为最近我们的嗯小区 Explore 页面还有 Facts 等也有一些变化」.

@@ -186,13 +186,18 @@ export default async function ReviewPage({
   if (!me) redirect('/auth/continue?redirect=%2Freview');
   const sb = createServiceClient();
   const params = readParams(await searchParams);
-  const [items, made] = await Promise.all([
+  const [items, made, basic] = await Promise.all([
     readQueue(sb, me.id, params.view === 'cards'),
     production().catch((err) => {
       console.warn('[review] places to make not read', err);
       return null;
     }),
+    countBasic(sb).catch((err) => {
+      console.warn('[review] basic cards not counted', err);
+      return null;
+    }),
   ]);
+  const basicTotal = basic && basic.area + basic.city + basic.community;
   const now = Date.now();
   const w = wordsOf(readReviewLang());
 
@@ -201,7 +206,7 @@ export default async function ReviewPage({
     const max = Math.max(1, ...a.reasons.map((r) => r.count));
     return (
       <>
-        <Tabs on="activity" items={items} made={made} params={params} w={w} />
+        <Tabs on="activity" items={items} made={made} basic={basicTotal} params={params} w={w} />
         <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
           <div className="space-y-4">
             <table className="w-full overflow-hidden rounded-[10px] border border-line bg-surface text-sm">
@@ -278,7 +283,9 @@ export default async function ReviewPage({
   if (params.q === 'make') {
     const mw = makeWordsOf(readReviewLang());
     const data = await production();
-    const tabs = <Tabs on="make" items={items} made={made} params={params} w={w} />;
+    const tabs = (
+      <Tabs on="make" items={items} made={made} basic={basicTotal} params={params} w={w} />
+    );
     if (params.tab === 'versions')
       return (
         <>
@@ -377,20 +384,15 @@ export default async function ReviewPage({
   const tracked = queue?.key === 'waiting' ? await readWithoutOwnFootage(sb) : [];
   const stopped = queue?.key === 'waiting' ? (made?.stopped ?? []) : [];
   const inQueue = items.filter((i) => queue?.states.includes(i.state));
-  const basic = queue?.key === 'show' ? await countBasic(sb) : null;
-  const shownKinds = basic ? (
-    <ShownKinds
-      params={params}
-      films={inQueue.length}
-      basic={basic.area + basic.city + basic.community}
-      w={w}
-    />
-  ) : null;
-  if (basic && params.of === 'basic') {
+  const shownKinds =
+    queue?.key === 'show' ? (
+      <ShownKinds params={params} films={inQueue.length} basic={basicTotal} w={w} />
+    ) : null;
+  if (queue?.key === 'show' && basic && params.of === 'basic') {
     const cut = await readBasic(sb, params);
     return (
       <>
-        <Tabs on="show" items={items} made={made} params={params} w={w} />
+        <Tabs on="show" items={items} made={made} basic={basicTotal} params={params} w={w} />
         {shownKinds}
         <NarrowBasic params={params} counts={basic} w={w} />
         {cut.places.length === 0 ? (
@@ -422,7 +424,14 @@ export default async function ReviewPage({
     <>
       {/* A page being judged keeps still; everything else follows the Mac. */}
       {params.view === 'list' && queue?.key === 'review' ? null : <Refresh />}
-      <Tabs on={queue?.key ?? 'review'} items={items} made={made} params={params} w={w} />
+      <Tabs
+        on={queue?.key ?? 'review'}
+        items={items}
+        made={made}
+        basic={basicTotal}
+        params={params}
+        w={w}
+      />
       {shownKinds}
       <Narrow params={params} inQueue={inQueue} w={w} />
       <PlacesWithout

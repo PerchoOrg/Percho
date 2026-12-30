@@ -72,7 +72,7 @@ const EN = {
     },
     show: {
       title: 'On show',
-      hint: 'Every film on show. Watch it, change its photos or their order, or send it back with a note.',
+      hint: 'Every place on show, with a film or a basic card. Watch a film, change its photos or their order, or send it back with a note.',
     },
     waiting: {
       title: 'Need photos',
@@ -451,7 +451,10 @@ const ZH: ReviewWords = {
       hint: '不用做什么。Mac 正在替换退回的照片，换完回到「待审核」。',
     },
     rendering: { title: '渲染中', hint: '不用做什么。Mac 正在做片子，做好就上线。' },
-    show: { title: '已上线', hint: '所有上线的片子。可以看片、改照片或顺序，也可以写明问题退回。' },
+    show: {
+      title: '已上线',
+      hint: '所有上线的地方，视频和基本卡都算。视频可以看片、改照片或顺序，也可以写明问题退回。',
+    },
     waiting: {
       title: '缺照片',
       hint: '先放着：社区里的照片太少，或某个镜头没有更好的照片可换。点开看原因；你觉得能通过就重新审核。',
