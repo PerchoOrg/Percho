@@ -1,7 +1,7 @@
 import type { CityDetailDTO } from '@percho/shared/city';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import { describe, expect, it } from 'vitest';
-import { appSays, aroundLines, cityLines, communityLines } from './lines';
+import { appSays, areaLines, aroundLines, cityLines, communityLines } from './lines';
 
 const city = {
   name: 'Suwanee',
@@ -11,7 +11,12 @@ const city = {
   stats: [{ label: 'Median rent', value: '$1,900', note: 'a month · ACS 2020–2024' }],
   compare: { rows: [{ label: 'Median household income · county', takeaway: '1.2× the state' }] },
   gettingAround: [{ label: 'Buckhead · 31 mi', value: "the city's roads out" }],
-  education: { measure: 'Graduate in 4 years · class of 2026', note: 'One district.', schools: [] },
+  education: {
+    measure: 'Graduate in 4 years · class of 2026',
+    rows: [{ label: 'North Gwinnett HS' }, { label: 'Gwinnett district' }],
+    note: 'One district.',
+    schools: [],
+  },
   growth: { takeaway: '+13% from 2010 to 2020' },
   tourSegments: [{ name: 'Town Center Park' }],
 } as unknown as CityDetailDTO;
@@ -43,6 +48,37 @@ describe('the lines a page draws', () => {
     });
     expect(lines).toContain('Catch the train on the square');
     expect(lines).toContain('The station is on the Blue Line.');
+  });
+
+  it('lists a metro area’s facts, and its parts with what each is known for', () => {
+    const fact = (line: string, why: string) => ({ line, why, source: 'https://itsmarta.com' });
+    expect(
+      areaLines({
+        facts: [
+          { topic: 'sides', good: [fact('A ring road splits it', 'Locals say ITP.')], watch: [] },
+          { topic: 'costs', good: [], watch: [fact('Fulton taxes more', 'By the county’s rate.')] },
+        ],
+        parts: [
+          {
+            name: 'North, along GA-400',
+            knownFor: 'Office campuses.',
+            cities: [{ name: 'Roswell', slug: 'roswell-ga' }],
+          },
+        ],
+      }),
+    ).toEqual([
+      'A ring road splits it',
+      'Locals say ITP.',
+      'Fulton taxes more',
+      'By the county’s rate.',
+      'North, along GA-400',
+      'Office campuses.',
+    ]);
+  });
+
+  it('lists a row of graduation rates that says more than a name', () => {
+    expect(cityLines(city)).toContain('Gwinnett district');
+    expect(cityLines(city)).not.toContain('North Gwinnett HS');
   });
 
   it('lists no name', () => {

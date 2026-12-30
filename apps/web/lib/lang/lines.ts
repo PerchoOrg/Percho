@@ -1,13 +1,14 @@
 /**
  * The lines a place's pages draw that the app was not built with (phase1123):
- * a city's history and plans, what a ranking is of, the note under a place
- * after a film. PURE.
+ * a city's history and plans, what a ranking is of, what a side of a metro
+ * area is known for, the note under a place after a film. PURE.
  *
  * Only free text is listed. A label or a figure the app knows how to say
  * ("Relatively Low", "+15% from 2010 to 2020") is in the app's dictionary and
  * is left out by the caller (`appSays`); a name — a place, a school, a
  * photographer — is never translated and never listed.
  */
+import type { AreaDetailDTO } from '@percho/shared/area';
 import type { CityDetailDTO } from '@percho/shared/city';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import { tx, txKnown } from '@percho/shared/lang-tx';
@@ -31,6 +32,11 @@ export const appSays = (line: string): boolean =>
 /** Two facts joined by " · " are looked up apart by the app, so they are listed apart. */
 const parts = (line: string | null | undefined) => (line ?? '').split(/ [·—] /);
 
+/** A place's facts, at any level: the line and the sentence under it. */
+const factLines = (
+  facts: Record<'good' | 'watch', readonly { line: string; why: string }[]> | null | undefined,
+) => [...(facts?.good ?? []), ...(facts?.watch ?? [])].flatMap((f) => [f.line, f.why]);
+
 export function cityLines(city: CityDetailDTO): string[] {
   return said([
     ...city.rankings.flatMap((r) => [r.title, r.scope]),
@@ -40,11 +46,24 @@ export function cityLines(city: CityDetailDTO): string[] {
     ...city.compare.rows.flatMap((r) => [...parts(r.label), r.takeaway]),
     ...city.gettingAround.flatMap((r) => [...parts(r.label), ...parts(r.value)]),
     ...parts(city.education.measure),
+    // A row of graduation rates is a place's name, or words with one ("Edmonds district").
+    ...city.education.rows.flatMap((r) => parts(r.label)).filter((l) => ENGLISH.test(l)),
     city.education.note,
     ...parts(city.growth.takeaway),
     ...(city.forecast ? [city.forecast.takeaway] : []),
-    // The city's facts (phase1386), as a community's: the line and the sentence under it.
-    ...[...(city.facts?.good ?? []), ...(city.facts?.watch ?? [])].flatMap((f) => [f.line, f.why]),
+    // The city's facts (phase1386), as a community's.
+    ...factLines(city.facts),
+  ]);
+}
+
+/**
+ * A metro area's page (phase1524). A part's name says where it is ("North,
+ * along GA-400"), so it is listed, unlike a place's own name.
+ */
+export function areaLines(area: Pick<AreaDetailDTO, 'facts' | 'parts'>): string[] {
+  return said([
+    ...area.facts.flatMap(factLines),
+    ...area.parts.flatMap((p) => [p.name, p.knownFor]),
   ]);
 }
 
@@ -63,11 +82,8 @@ export function communityLines(profile: CommunityProfile): string[] {
     profile.ranks?.note,
     profile.highway?.basis,
     profile.estimate?.basis,
-    // The place's facts (phase1210): the line and the sentence under it.
-    ...[...(profile.facts?.good ?? []), ...(profile.facts?.watch ?? [])].flatMap((f) => [
-      f.line,
-      f.why,
-    ]),
+    // The place's facts (phase1210).
+    ...factLines(profile.facts),
   ]);
 }
 

@@ -161,8 +161,12 @@ const ALL_STEPS = [
   'page',
 ] as const;
 type Step = (typeof ALL_STEPS)[number];
-/** The steps that write what a place's pages say, the Explore page apart: `community:profile` sees to its own. */
-const PAGE_TEXT_STEPS: ReadonlySet<Step> = new Set<Step>(['around', 'profile', 'page']);
+/**
+ * The steps that write what a place's pages say, the Explore page apart:
+ * `community:profile` sees to its own. A city's page and a metro area's print
+ * what `facts` keeps.
+ */
+const PAGE_TEXT_STEPS: ReadonlySet<Step> = new Set<Step>(['around', 'facts', 'profile', 'page']);
 
 /**
  * What a bare `pnpm tour <slug>` runs — the automated first half only.
@@ -1060,9 +1064,8 @@ async function main() {
   }
   // The page's text written again for a place that has a film (phase1218); a
   // new film's comes with its cut, from the render worker.
-  // An area has no page yet (phase1262), so nothing of one to put into languages.
-  if (!area && steps.some((s) => PAGE_TEXT_STEPS.has(s)) && !process.argv.includes('--dry'))
-    translateLines([slug], city ? 'city' : 'community');
+  if (steps.some((s) => PAGE_TEXT_STEPS.has(s)) && !process.argv.includes('--dry'))
+    translateLines([slug], area ? 'area' : city ? 'city' : 'community');
 }
 
 /** Whether any film of the community has been cut — Percho's or an agent's. */

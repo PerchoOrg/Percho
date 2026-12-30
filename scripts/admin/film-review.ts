@@ -827,6 +827,8 @@ async function live(slugs: string[]) {
           : `${slug}: FAILED — ${after.live?.id.slice(0, 8)} is on show, not ${pending.id.slice(0, 8)}`,
       );
     } else console.log(`${slug}: on show already — ${onShow?.id.slice(0, 8)}`);
+    // Its page's lines in the other languages: facts asked for while it was off show have none.
+    if (scope.kind === 'area') translateLines([slug], 'area');
     if (scope.kind !== 'city') continue;
     let gaps = await cityPageAfterFilm(slug);
     if (gaps.blocking.some((g) => g.startsWith('highlights without a sentence'))) {

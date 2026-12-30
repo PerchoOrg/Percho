@@ -382,11 +382,11 @@ export const PARTS: readonly Part[] = [
         tracks: ['translation'],
       },
       city: {
-        steps: ['assemble', 'page'],
+        steps: ['assemble', 'facts', 'page'],
         start: 'pass',
         tracks: ['translation'],
       },
-      area: { steps: ['assemble'], start: 'pass', tracks: ['translation'] },
+      area: { steps: ['assemble', 'facts'], start: 'pass', tracks: ['translation'] },
     },
   },
   {

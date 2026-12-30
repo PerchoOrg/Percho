@@ -6,7 +6,7 @@
 import type { FilmSubtitle } from './subtitles';
 
 export interface LangServed {
-  /** English line → the same line in this language. */
+  /** English line, as `plain` (`lang-tx.ts`) writes it → the same line in this language. */
   words: Record<string, string>;
   /** Film id → its subtitles, each [from, to, text] in fractions of the film. */
   films: Record<string, [from: number, to: number, text: string][]>;

@@ -8,12 +8,12 @@
  *   … --dry              # asks and words, prints, keeps nothing
  *   … --out facts.json   # what came back, as a file
  *   … --again            # asks even where the place was asked before
- *   … --no-translate     # leaves a city's new lines in English for a later `app:translate`
+ *   … --no-translate     # leaves the new lines in English for a later `app:translate`
  *
  * Kept in `city_facts` / `metro_area_facts`, where /review shows them. A
- * city's page prints its own (phase1386), so a city's new lines are put in the
+ * city's page and an area's print their own, so the new lines are put in the
  * app's other four languages as the run ends (`--no-translate` leaves that to
- * a later `app:translate`); no page prints an area's yet.
+ * a later `app:translate`).
  *
  * A community's are `community:facts-ask`. On the Codex plan: one searching
  * run that writes the facts in plain words and one that holds each against
@@ -98,7 +98,7 @@ async function main() {
   const results: unknown[] = [];
   const failed: string[] = [];
   /** The cities whose page has new lines. */
-  const written: string[] = [];
+  const written = { city: [] as string[], area: [] as string[] };
   for (const { level, slug } of places) {
     try {
       const of = await placeOfSlug(sb, level, slug);
@@ -116,7 +116,6 @@ async function main() {
         if (answer.checked)
           checked = `, check: ${answer.checked.fixed} put right, ${answer.checked.dropped} dropped, ${answer.checked.closed} unread`;
         rows = DRY ? answer.rows : await readFactsOf(sb, level, of.place.id);
-        if (!DRY && level === 'city') written.push(slug);
       }
       const wordTokens = await wordRowsOf(
         sb,
@@ -125,6 +124,8 @@ async function main() {
         new Map([[of.place.id, of.place.name]]),
         { keep: !DRY },
       );
+      // Asked before too: its plain words may be from now, and what is translated is not asked for again.
+      if (!DRY) written[level].push(slug);
       // What was just asked: the newest answer's rows, which the wording changed in place.
       const newest = rows
         .filter(
@@ -163,7 +164,10 @@ async function main() {
       console.warn(`${level} ${slug}: FAILED ${err instanceof Error ? err.message : err}`);
     }
   }
-  if (!ARGS.includes('--no-translate')) translateLines(written, 'city');
+  if (!ARGS.includes('--no-translate')) {
+    translateLines(written.city, 'city');
+    translateLines(written.area, 'area');
+  }
   if (OUT) {
     writeFileSync(OUT, `${JSON.stringify(results, null, 1)}\n`);
     console.log(`written to ${OUT}`);

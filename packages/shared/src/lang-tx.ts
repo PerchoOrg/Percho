@@ -44,8 +44,11 @@ interface Pattern {
   weight: number;
 }
 
-/** Curly quotes and runs of white space are how a line was typed, not what it says. */
-const plain = (s: string) =>
+/**
+ * Curly quotes and runs of white space are how a line was typed, not what it
+ * says. A line is looked up by this, so what the server sends is keyed by it.
+ */
+export const plain = (s: string) =>
   s
     .replace(/[’‘]/g, "'")
     .replace(/[“”]/g, '"')
