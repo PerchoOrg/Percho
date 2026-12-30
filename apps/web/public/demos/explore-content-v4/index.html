@@ -166,6 +166,13 @@ tr.h td{font-weight:600;color:var(--ink);background:#F6F8F6;font-size:13.5px}
 .pick button small{display:block;font-size:11.5px;font-weight:400;color:#737373;line-height:14px}
 .pick button.cur{background:#0E4534;border-color:#0E4534;color:#fff}.pick button.cur small{color:#B9CEC5}
 .pick .step{flex:none;width:44px;font-size:19px}.pick .val{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15.5px;font-weight:700;line-height:18px}.pick .val small{font-size:11.5px;font-weight:400;color:#737373}
+.in>span{align-items:center}.boxes{display:flex;gap:6px}
+.box{display:inline-flex;align-items:center;gap:1px;border:1px solid #D4D4D4;border-radius:10px;padding:4px 8px;font-size:16px;line-height:22px;font-weight:700;color:#111;background:#fff}
+.box:focus-within{border-color:#0E4534;box-shadow:0 0 0 2px #CFE0D8}
+.box input{font:inherit;color:inherit;border:0;outline:0;background:transparent;padding:0;margin:0;text-align:right;min-width:0;border-radius:0;-webkit-appearance:none;appearance:none}
+.in .box input{display:block;height:22px;margin:0}.in .box .n-price{width:8.3ch}.in .box .n-downusd{width:7.6ch}.in .box .n-down{width:3.4ch}.in .box .n-rate{width:4.3ch}
+.in.row{margin-top:8px}
+.near{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.near span{display:flex;align-items:center;gap:5px;font-size:13px;line-height:18px;padding:4px 10px 4px 8px;border-radius:14px;background:#F1F6F3;color:#333;white-space:nowrap}.near .ic{width:14px;height:14px;color:#0E4534}.near b{font-weight:600}
 /* schools */
 .rings{display:flex;text-align:center}.rings>div{flex:1;min-width:0}.rings svg{display:block;width:74px;height:74px;margin:2px auto 5px}
 .rings b{display:block;font-size:13.5px;line-height:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rings span{display:block;font-size:12px;line-height:16px;color:#737373;white-space:nowrap}
@@ -187,8 +194,19 @@ tr.h td{font-weight:600;color:var(--ink);background:#F6F8F6;font-size:13.5px}
 <body>
 <main>
 	<h1>Explore 页：计算器，和更丰富的画法</h1>
-	<p>这一版改两件事。<b>Monthly cost 做成计算器</b>：买家自己调房价、首付、利率，总数跟着变；地税、保险、HOA 这些我们填好。<b>其他几段不再只是字和数</b>：加了图标、社区自己的照片、走势图、圆环和路线。</p>
+	<p><b>Monthly payment 是计算器</b>：房价、首付、利率可以拖，也可以点数字直接打；首付既能填百分比，也能填金额。地税、保险、HOA 这些我们填好。<b>其他几段有图标、社区自己的照片、走势图、圆环和路线。</b></p>
 	<p>每段两种画法，都能直接操作。<b>点一下就选中</b>，最下面的手机按您选的拼成整页。回我六个代号，比如「1A 2A 3A 4A 5A 6A」。</p>
+	<h2>每段的新名字</h2>
+	<table>
+		<tr class="h"><td style="width:26%">原来</td><td style="width:30%">现在</td><td>也可以叫</td></tr>
+		<tr><td>Sold for</td><th>Prices</th><td>Home prices · Market</td></tr>
+		<tr><td>Home size</td><th>Homes</th><td>The homes</td></tr>
+		<tr><td>Monthly cost</td><th>Monthly payment</th><td>Payment · Cost to own</td></tr>
+		<tr><td>Schools</td><th>Schools</th><td>不变</td></tr>
+		<tr><td>Commute</td><th>Getting around</th><td>Location · Nearby</td></tr>
+		<tr><td>Reported crime</td><th>Crime</th><td>Crime &amp; safety</td></tr>
+	</table>
+	<p class="cap">名字放宽之后，Getting around 里加了一行最近的超市和公园。Crime 我没有叫 Safety：Safety 是个结论，这一段只给数。要换哪个，直接说。</p>
 	<div id="groups"></div>
 
 	<h2>合起来看</h2>
@@ -218,7 +236,7 @@ tr.h td{font-weight:600;color:var(--ink);background:#F6F8F6;font-size:13.5px}
 
 	<h2>计算器：谁填什么</h2>
 	<table>
-		<tr><th style="width:30%">买家调的</th><td><b>房价</b>：在这个社区两年成交的最低到最高之间（$694K–$1.9M），一开始停在中间价 $900K。<b>首付</b>：5% 到 50%，一开始 20%。<b>利率</b>：一开始是 Freddie Mac 这一周的平均数 7.21%，每周自动跟。</td></tr>
+		<tr><th style="width:30%">买家调的</th><td><b>房价</b>：一开始是中间成交价 $900K；滑杆在这个社区两年成交的最低到最高之间（$694K–$1.9M），打数字可以填任何价。<b>首付</b>：一开始 20%，可以填百分比，也可以填金额。<b>利率</b>：一开始是 Freddie Mac 这一周的平均数 7.21%，每周自动跟。</td></tr>
 		<tr><th>我们填好的</th><td>地税（Fulton 县估计税率 1.02%）、保险（房价的 0.35% 一年）、HOA（$80/月，成交房源里的数）、维护（房价的 1% 一年）。算法和房源页是同一套。</td></tr>
 		<tr><th>没算进去的</th><td>首付不到 20% 时的贷款保险：这时卡片上会多出一行字说明。水电（约 $230）。</td></tr>
 		<tr><th>还没定</th><td>维护算不算进总数（不算的话默认是 ≈ $6,000）。贷款年限现在固定 30 年，要不要加 15 年的选项。</td></tr>
@@ -278,16 +296,24 @@ const ICON = {
 };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24">${ICON[n]}</svg>`;
 const SERIES = [[2016, 414, 197], [2017, 432, 213], [2018, 447, 233], [2019, 453, 246], [2020, 467, 263], [2021, 559, 320], [2022, 686, 384], [2023, 714, 385], [2024, 759, 394], [2025, 756, 382], [2026, 747, 376]];
-const pts = (k, w, h, lo, hi, x0 = 0, y0 = 0) => SERIES.map((p, i) => `${(x0 + (i / (SERIES.length - 1)) * w).toFixed(1)},${(y0 + h - ((p[k] - lo) / (hi - lo)) * h).toFixed(1)}`).join(" ");
-const SPARK = `<svg viewBox="0 0 92 34"><polygon points="0,34 ${pts(1, 92, 28, 380, 780, 0, 3)} 92,34" fill="#CFE0D8"/><polyline points="${pts(1, 92, 28, 380, 780, 0, 3)}" fill="none" stroke="#0E4534" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const xy = (k, w, h, lo, hi, x0 = 0, y0 = 0) => SERIES.map((p, i) => [x0 + (i / (SERIES.length - 1)) * w, y0 + h - ((p[k] - lo) / (hi - lo)) * h]);
+const f1 = (n) => n.toFixed(1);
+/* a smooth line through the points: each stretch a cubic, its handles a sixth of the way along its neighbours */
+const curve = (P) => P.map((p, i) => {
+	if (!i) return `M${f1(p[0])},${f1(p[1])}`;
+	const a = P[i - 2] ?? P[i - 1], b = P[i - 1], d = P[i + 1] ?? p;
+	return `C${f1(b[0] + (p[0] - a[0]) / 6)},${f1(b[1] + (p[1] - a[1]) / 6)} ${f1(p[0] - (d[0] - b[0]) / 6)},${f1(p[1] - (d[1] - b[1]) / 6)} ${f1(p[0])},${f1(p[1])}`;
+}).join("");
+const SP = curve(xy(1, 92, 26, 380, 780, 0, 5));
+const SPARK = `<svg viewBox="0 0 92 34"><path d="${SP}L92,34L0,34Z" fill="#CFE0D8"/><path d="${SP}" fill="none" stroke="#0E4534" stroke-width="2" stroke-linecap="round"/></svg>`;
+const ZIPL = curve(xy(1, 262, 84, 0, 800, 0, 12)), METL = curve(xy(2, 262, 84, 0, 800, 0, 12));
 const CHART = `<svg class="chart" viewBox="0 0 326 118">
-	<polygon points="0,96 ${pts(1, 262, 84, 0, 800, 0, 12)} 262,96" fill="#DDE9E3"/><polyline points="${pts(1, 262, 84, 0, 800, 0, 12)}" fill="none" stroke="#0E4534" stroke-width="2.5" stroke-linejoin="round"/>
-	<polyline points="${pts(2, 262, 84, 0, 800, 0, 12)}" fill="none" stroke="#8A8A8A" stroke-width="1.5" stroke-dasharray="4 3"/>
+	<path d="${ZIPL}L262,96L0,96Z" fill="#DDE9E3"/><path d="${ZIPL}" fill="none" stroke="#0E4534" stroke-width="2.5" stroke-linecap="round"/>
+	<path d="${METL}" fill="none" stroke="#8A8A8A" stroke-width="1.5" stroke-dasharray="4 3"/>
 	<line x1="0" y1="96" x2="262" y2="96" stroke="#D9D9D9"/>
 	<text x="268" y="21" font-size="13" font-weight="700" fill="#0E4534">$747K</text><text x="268" y="34" font-size="10.5" fill="#5E5E5E">ZIP 30005</text>
 	<text x="268" y="57" font-size="13" font-weight="700" fill="#5E5E5E">$376K</text><text x="268" y="70" font-size="10.5" fill="#5E5E5E">Metro</text>
-	<text x="0" y="112" font-size="11" fill="#737373">2016</text><text x="104.8" y="112" font-size="11" fill="#737373" text-anchor="middle">2020</text><text x="262" y="112" font-size="11" fill="#737373" text-anchor="end">2026</text>
-	<line x1="104.8" y1="12" x2="104.8" y2="96" stroke="#fff" stroke-width="1" opacity=".7"/></svg>`;
+	<text x="0" y="112" font-size="11" fill="#737373">2016</text><text x="104.8" y="112" font-size="11" fill="#737373" text-anchor="middle">2020</text><text x="262" y="112" font-size="11" fill="#737373" text-anchor="end">2026</text></svg>`;
 const SPAN = `<div class="span"><i style="left:17%"></i><u style="left:25.5%"></u></div><div class="mk"><span><i></i>Sold, in the middle <b>$900K</b></span><span><i class="o"></i>Asking now <b>$1M</b></span></div>`;
 const STATS = `<div class="tri ico"><div>${ic("area")}<b>3,900<small>sq ft</small></b><span>typical home</span></div><div>${ic("bed")}<b>3–6</b><span>bedrooms</span></div><div>${ic("lot")}<b>0.4<small>acre</small></b><span>typical lot</span></div></div>`;
 const PHOTO = (f, n) => `<a><img src="/demos/explore-content-v4/${f}.jpg" alt="">${n}</a>`;
@@ -296,21 +322,28 @@ const SRC = `<p class="src">Whole city, not Windward alone · source: FBI</p>`;
 const ring = (pct, top, level, name, rank) => `<div><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" fill="none" stroke="#E7F0EB" stroke-width="8"/><circle cx="37" cy="37" r="31" fill="none" stroke="#0E4534" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(pct / 100) * 194.8} 194.8" transform="rotate(-90 37 37)"/><text x="37" y="33" text-anchor="middle" font-size="10" fill="#5E5E5E">Top</text><text x="37" y="49" text-anchor="middle" font-size="17" font-weight="800" fill="#0E4534">${top}</text></svg><b>${name}</b><span>${level}</span><span>${rank}</span></div>`;
 const stop = (icon, min, name, rush) => `<div><i>${ic(icon)}</i><b>${min}<small> min</small></b><span>${name}</span><em>${rush}</em></div>`;
 const go = (icon, to, usual, rush) => `<div class="sr"><span class="to2">${ic(icon)}${to}</span><span class="bar"><i style="width:${(rush / 74) * 100}%"></i><i style="width:${(usual / 74) * 100}%"></i></span><span class="fg">${usual} min<small>${rush} rush</small></span></div>`;
+const NEAR = `<div class="near"><span>${ic("shop")}Trader Joe\'s <b>1.4 mi</b></span><span>${ic("lot")}Union Hill Park <b>0.2 mi</b></span></div>`;
 const RES = `<div class="res"><div class="amt"><span class="o-total"></span><small>a month</small></div>
 	<div class="parts"><i class="p-pi" style="background:#0E4534"></i><i class="p-ti" style="background:#6E9C8A"></i><i class="p-up" style="background:#B9CEC5"></i><i class="p-hoa" style="background:#C9A227"></i></div>
 	<div class="key"><span><i style="background:#0E4534"></i>Mortgage <b class="o-pi"></b></span><span><i style="background:#6E9C8A"></i>Tax &amp; insurance <b class="o-ti"></b></span><span><i style="background:#B9CEC5"></i>Upkeep <b class="o-up"></b></span><span><i style="background:#C9A227"></i>HOA <b>$80</b></span></div></div>`;
+const BOX = {
+	price: `<label class="box">$<input class="n-price" inputmode="numeric" autocomplete="off" value="900,000"></label>`,
+	down: `<label class="box"><input class="n-down" inputmode="decimal" autocomplete="off" value="20">%</label>`,
+	downusd: `<label class="box">$<input class="n-downusd" inputmode="numeric" autocomplete="off" value="180,000"></label>`,
+	rate: `<label class="box"><input class="n-rate" inputmode="decimal" autocomplete="off" value="7.21">%</label>`,
+};
 const FILLED = `<p class="src">30-year loan. Tax, insurance, HOA and upkeep are filled in for Windward.</p><p class="src o-pmi" hidden>Under 20% down, lenders add mortgage insurance. It is not in this figure.</p>`;
 
 const SECS = [
-	{ h: "Sold for", icon: "tag", q: "132 sales in 2 years", rec: "A", zh: "卖多少钱", v: [
+	{ h: "Prices", icon: "tag", q: "", rec: "A", zh: "原 Sold for", v: [
 		{ id: "A", zh: "区间画在一条线上；下面一小条走势：2020 年以来涨了多少",
 			html: `<div class="amt">$694K – $1.9M</div>${SPAN}
-			<div class="trend">${SPARK}<p><b>+60%</b>since 2020<small>ZIP 30005 home values · Metro +43%</small></p></div>` },
+			<div class="trend">${SPARK}<p><b>+60%</b>since 2020<small>ZIP 30005 values · Metro +43%</small></p></div>` },
 		{ id: "B", zh: "走势图为主：十年的房价线，和整个都会区比；区间写成一行",
 			html: `<div class="amt">$694K – $1.9M</div><p class="line">Middle $900K · asking now $1M</p>${CHART}
-			<p class="src" style="margin-top:2px">Typical home value, up 60% since 2020 · Zillow</p>` },
+			<p class="src" style="margin-top:2px">Typical home value, ZIP 30005 · Zillow</p>` },
 	] },
-	{ h: "Home size", icon: "home", q: "the homes sold in 2 years", rec: "A", zh: "房子多大，社区里有什么",
+	{ h: "Homes", icon: "home", q: "", rec: "A", zh: "原 Home size",
 		note: "照片是社区影片自己的，可以左右划。",
 		v: [
 		{ id: "A", zh: "三个带图标的数，下面一排社区设施的照片",
@@ -318,21 +351,21 @@ const SECS = [
 		{ id: "B", zh: "三个带图标的数，设施用带图标的小标签（没有照片的社区用这种）",
 			html: `${STATS}<div class="ichips"><span>${ic("pool")}Pool</span><span>${ic("lake")}Lake</span><span>${ic("ball")}Tennis</span><span>${ic("trail")}Trails</span><span>${ic("play")}Playground</span></div>` },
 	] },
-	{ h: "Monthly cost", icon: "calc", q: "with the mortgage", rec: "A", zh: "计算器：一个月总共付多少",
-		note: "两种都可以直接试：动一下，上面的总数和色带跟着变。",
+	{ h: "Monthly payment", icon: "calc", q: "with the mortgage", rec: "A", zh: "原 Monthly cost",
+		note: "两种都可以直接试：点数字框打一个数，上面的总数和色带跟着变。首付的百分比和金额是连着的，改一个另一个跟着变。",
 		v: [
-		{ id: "A", zh: "三根滑杆：房价、首付、利率",
+		{ id: "A", zh: "滑杆加数字框：可以拖，也可以点数字直接打",
 			html: `<div class="calc">${RES}
-			<label class="in"><span>Home price<b class="o-price"></b></span><input type="range" class="i-price" min="694" max="1900" step="1" value="900"></label>
-			<label class="in"><span>Down payment<b class="o-down"></b></span><input type="range" class="i-down" min="5" max="50" step="1" value="20"></label>
-			<label class="in"><span>Interest rate<b class="o-rate"></b></span><input type="range" class="i-rate" min="5" max="9" step="0.01" value="7.21"></label>${FILLED}</div>` },
-		{ id: "B", zh: "按钮：房价三档、首付四档、利率加减",
+			<div class="in"><span>Home price${BOX.price}</span><input type="range" class="i-price" min="694" max="1900" step="1" value="900"></div>
+			<div class="in"><span>Down payment<span class="boxes">${BOX.down}${BOX.downusd}</span></span><input type="range" class="i-down" min="0" max="50" step="1" value="20"></div>
+			<div class="in"><span>Interest rate${BOX.rate}</span><input type="range" class="i-rate" min="4" max="10" step="0.01" value="7.21"></div>${FILLED}</div>` },
+		{ id: "B", zh: "只有数字框：三行，点数字直接打，没有滑杆，矮一些",
 			html: `<div class="calc">${RES}
-			<div class="pick" data-k="price"><span>Home price</span><div><button data-v="694">$694K<small>lowest sold</small></button><button data-v="900" class="cur">$900K<small>middle</small></button><button data-v="1900">$1.9M<small>highest sold</small></button></div></div>
-			<div class="pick" data-k="down"><span>Down payment</span><div><button data-v="5">5%</button><button data-v="10">10%</button><button data-v="20" class="cur">20%</button><button data-v="30">30%</button></div></div>
-			<div class="pick" data-k="rate"><span>Interest rate</span><div><button class="step" data-d="-0.25">−</button><span class="val"><b class="o-rate"></b><small class="o-week">this week's average</small></span><button class="step" data-d="0.25">+</button></div></div>${FILLED}</div>` },
+			<div class="in row"><span>Home price${BOX.price}</span></div>
+			<div class="in row"><span>Down payment<span class="boxes">${BOX.down}${BOX.downusd}</span></span></div>
+			<div class="in row"><span>Interest rate${BOX.rate}</span></div>${FILLED}</div>` },
 	] },
-	{ h: "Schools", icon: "school", q: "among Georgia public schools", rec: "A", zh: "学校", v: [
+	{ h: "Schools", icon: "school", q: "among Georgia public schools", rec: "A", zh: "名字不变", v: [
 		{ id: "A", zh: "三个圆环：环越满排得越靠前，下面是学校和州内名次",
 			html: `<div class="rings">${ring(99.6, "1%", "Elementary", "Lake Windward", "#3 of 1,220")}${ring(98.7, "2%", "Middle", "Webb Bridge", "#7 of 472")}${ring(93.2, "7%", "High", "Alpharetta", "#31 of 443")}</div>` },
 		{ id: "B", zh: "三行：州内名次最大，后面是学校，最右是前百分之几",
@@ -340,13 +373,13 @@ const SECS = [
 			<div class="rk"><b>#7</b><div>Webb Bridge MS<small>of 472 middle schools</small></div><i>Top 2%</i></div>
 			<div class="rk"><b>#31</b><div>Alpharetta HS<small>of 443 high schools</small></div><i>Top 7%</i></div>` },
 	] },
-	{ h: "Commute", icon: "car", q: "by car on a weekday", rec: "A", zh: "通勤", v: [
+	{ h: "Getting around", icon: "car", q: "by car on a weekday", rec: "A", zh: "原 Commute", v: [
 		{ id: "A", zh: "一条路线：五站带图标，每站平时几分钟，下面小字是高峰",
-			html: `<div class="route">${stop("road", 3, "GA-400", "&nbsp;")}${stop("work", 28, "Perimeter", "46 rush")}${stop("shop", 35, "Buckhead", "55 rush")}${stop("city", 48, "Downtown", "69 rush")}${stop("plane", 53, "Airport", "74 rush")}</div>` },
+			html: `<div class="route">${stop("road", 3, "GA-400", "&nbsp;")}${stop("work", 28, "Perimeter", "46 rush")}${stop("shop", 35, "Buckhead", "55 rush")}${stop("city", 48, "Downtown", "69 rush")}${stop("plane", 53, "Airport", "74 rush")}</div>${NEAR}` },
 		{ id: "B", zh: "四行横杠：每行一个图标，深色是平时，浅色是高峰多出来的",
-			html: `${go("work", "Perimeter", 28, 46)}${go("shop", "Buckhead", 35, 55)}${go("city", "Downtown", 48, 69)}${go("plane", "Airport", 53, 74)}<p class="line">The lighter bar is rush hour · 3 min to GA-400</p>` },
+			html: `${go("work", "Perimeter", 28, 46)}${go("shop", "Buckhead", 35, 55)}${go("city", "Downtown", 48, 69)}${go("plane", "Airport", 53, 74)}<p class="line">The lighter bar is rush hour · 3 min to GA-400</p>${NEAR}` },
 	] },
-	{ h: "Reported crime", icon: "report", q: "all of Alpharetta, 2025", rec: "A", zh: "犯罪", v: [
+	{ h: "Crime", icon: "report", q: "all of Alpharetta, 2025", rec: "A", zh: "原 Reported crime", v: [
 		{ id: "A", zh: "两块：各一个图标和总数；下面三条横杠和佐治亚、全美比",
 			html: `<div class="ct"><div><p>${ic("person")}Violent crimes</p><b>145</b><small>220 per 100,000</small></div><div><p>${ic("lock")}Property crimes</p><b>685</b><small>1,041 per 100,000</small></div></div>
 			<p class="cmpt">Violent crimes per 100,000 people</p>${cmp("Alpharetta", 220, 330, true)}${cmp("Georgia", 305, 330)}${cmp("U.S.", 330, 330)}${SRC}` },
@@ -358,41 +391,43 @@ const SECS = [
 
 /* the calculator: the listing page's formula */
 const usd = (n) => `$${Math.round(n).toLocaleString("en-US")}`;
-const short = (k) => (k >= 1000 ? `$${parseFloat((k / 1000).toFixed(2))}M` : `$${k}K`);
-function work(calc) {
+const num = (t) => Number(String(t).replace(/[^0-9.]/g, "")) || 0;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+/* `typing` is the box being typed in: everything else follows it, it is left as typed */
+function work(calc, typing) {
 	const d = calc.dataset;
-	const price = Number(d.price ?? 900) * 1000, down = Number(d.down ?? 20), rate = Number(d.rate ?? 7.21);
+	const price = Number(d.price ?? 900000), down = Number(d.down ?? 20), rate = Number(d.rate ?? 7.21);
 	const loan = price * (1 - down / 100), m = rate / 100 / 12;
-	const pi = (loan * m) / (1 - (1 + m) ** -360);
+	const pi = m ? (loan * m) / (1 - (1 + m) ** -360) : loan / 360;
 	const ti = (price * 0.0102) / 12 + (price * 0.0035) / 12, up = (price * 0.01) / 12, hoa = 80;
 	const put = (c, t) => { for (const e of calc.querySelectorAll(c)) e.textContent = t; };
+	const set = (c, v) => { for (const e of calc.querySelectorAll(c)) if (e !== typing) e.value = v; };
 	put(".o-total", `≈ ${usd(Math.round((pi + ti + up + hoa) / 10) * 10)}`);
 	put(".o-pi", usd(Math.round(pi / 10) * 10)); put(".o-ti", usd(Math.round(ti / 10) * 10)); put(".o-up", usd(Math.round(up / 10) * 10));
-	for (const [c, n] of [[".p-pi", pi], [".p-ti", ti], [".p-up", up], [".p-hoa", hoa]]) calc.querySelector(c).style.flex = String(Math.round(n));
-	put(".o-price", short(price / 1000));
-	put(".o-down", `${down}% · ${short(Math.round((price * down) / 100000))}`);
-	put(".o-rate", `${rate.toFixed(2)}%`);
-	put(".o-week", Math.abs(rate - 7.21) < 0.001 ? "this week's average" : "this week: 7.21%");
+	for (const [c, n] of [[".p-pi", pi], [".p-ti", ti], [".p-up", up], [".p-hoa", hoa]]) calc.querySelector(c).style.flex = String(Math.max(1, Math.round(n)));
+	set(".n-price", Math.round(price).toLocaleString("en-US")); set(".i-price", price / 1000);
+	set(".n-down", String(parseFloat(down.toFixed(1)))); set(".n-downusd", Math.round((price * down) / 100).toLocaleString("en-US")); set(".i-down", down);
+	set(".n-rate", rate.toFixed(2)); set(".i-rate", rate);
 	calc.querySelector(".o-pmi").hidden = down >= 20;
 }
 document.addEventListener("input", (e) => {
-	const calc = e.target.closest?.(".calc");
+	const t = e.target, calc = t.closest?.(".calc");
 	if (!calc) return;
-	for (const k of ["price", "down", "rate"]) { const i = calc.querySelector(`.i-${k}`); if (i) calc.dataset[k] = i.value; }
-	work(calc);
+	const d = calc.dataset, price = Number(d.price ?? 900000);
+	if (t.matches(".i-price")) d.price = String(Number(t.value) * 1000);
+	else if (t.matches(".n-price")) d.price = String(clamp(num(t.value), 0, 20000000));
+	else if (t.matches(".i-down, .n-down")) d.down = String(clamp(num(t.value), 0, 100));
+	else if (t.matches(".n-downusd")) d.down = String(price ? clamp((num(t.value) / price) * 100, 0, 100) : 0);
+	else if (t.matches(".i-rate, .n-rate")) d.rate = String(clamp(num(t.value), 0, 20));
+	work(calc, t);
 });
-document.addEventListener("click", (e) => {
-	const b = e.target.closest?.(".calc button");
-	if (!b) return;
-	const calc = b.closest(".calc"), k = b.closest(".pick").dataset.k;
-	if (b.dataset.d) calc.dataset.rate = String(Math.min(10, Math.max(4, Number(calc.dataset.rate ?? 7.21) + Number(b.dataset.d))));
-	else { calc.dataset[k] = b.dataset.v; for (const o of b.parentNode.children) o.classList.toggle("cur", o === b); }
-	work(calc);
-});
+/* leaving a box writes it out in full: 900000 becomes 900,000 */
+document.addEventListener("change", (e) => { const calc = e.target.closest?.(".calc"); if (calc) work(calc); });
+document.addEventListener("focusin", (e) => { if (e.target.matches?.(".box input")) e.target.select(); });
 
 const pick = Object.fromEntries(SECS.map((s) => [s.h, s.rec]));
 const card = (s, v) => `<div class="sec"><header><b class="ttl"><i class="bdg">${ic(s.icon)}</i>${s.h}</b><span>${v.q ?? s.q}</span></header>${v.html}</div>`;
-$("groups").innerHTML = SECS.map((s, i) => `<div class="grp"><h2>${i + 1}. ${s.h}（${s.zh}）</h2>${s.note ? `<p>${s.note}</p>` : ""}${s.v.map((v) =>
+$("groups").innerHTML = SECS.map((s, i) => `<div class="grp"><h2>${i + 1}. ${s.h}<small style="font-size:14px;font-weight:400;color:var(--soft);margin-left:8px">${s.zh}</small></h2>${s.note ? `<p>${s.note}</p>` : ""}${s.v.map((v) =>
 	`<div class="opt" data-s="${i}" data-v="${v.id}"><span class="tag"><b>${i + 1}${v.id}</b>${v.id === s.rec ? "<u>推荐</u>" : ""}<span>${v.zh}</span><s></s></span><div class="inner">${card(s, v)}</div></div>`).join("")}</div>`).join("");
 function draw() {
 	for (const o of document.querySelectorAll(".opt")) o.classList.toggle("sel", pick[SECS[o.dataset.s].h] === o.dataset.v);

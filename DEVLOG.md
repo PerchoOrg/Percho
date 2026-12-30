@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:07 UTC — phase1516.1: the Explore drawing's sections renamed, its calculator takes typed numbers, its value line is smooth (`/demos/explore-content-v4`)
+
+**Objective**: the owner on `/demos/explore-content-v4`: 「挺好」, then three things: 「title再想想 不要太局限 比如home size 那块说Homes就好 重新给每个部分命名」; 「monthly 允许数字输入 百分比 total 利率等等」; 「不用写132 sales in 2 years 还有那条曲线不够顺滑」.
+
+**Actions**: the one page, `apps/web/public/demos/explore-content-v4/index.html`.
+- Names: Sold for → **Prices**, Home size → **Homes**, Monthly cost → **Monthly payment**, Schools as it was, Commute → **Getting around**, Reported crime → **Crime**. A table on the page gives each with one or two others he may prefer. With the wider name, Getting around also carries the nearest grocery and park (`nearest`).
+- "132 sales in 2 years" and "the homes sold in 2 years" are gone from the two headers.
+- The calculator: every figure the buyer sets is a box to type in — the price in dollars, the down payment as a percentage or as an amount (the two follow each other), the rate. 3A keeps its sliders under the boxes; 3B is the three rows of boxes alone (338 pt against 416). A box is left as typed while it is typed in and written out in full ("250,000") when it is left.
+- The value line (the strip in Prices A, the chart in B) is a curve through the yearly points instead of straight stretches.
+
+**Decisions**: "Crime", not "Safety": Safety is a conclusion and the section gives counts (his 2026-12-29 word); said on the page. The buttons form of the calculator (three prices, four down payments) is dropped for the boxes: a typed number covers it.
+
+**Issues**: he gave no letters; the page still opens on the A of each, 1,560 pt for the six (the calculator 416). Open as before: upkeep in the total, a 15-year choice, rent.
+
+**Resolution**: headless Chrome at 390 pt, numbers typed through the browser's own text input: 10 in the percentage gives $90,000 and ≈ $7,360 with the mortgage-insurance line; 250000 in the amount gives 27.8% and ≈ $6,270, and reads "250,000" once left; a price of 1200000 at 6.5% gives ≈ $8,520 (checked by hand: 6,068 + 1,020 + 350 + 1,000 + 80). Twelve drawings, nothing overflowing, no box cutting its number, no errors. Not tried on a phone's keyboard.
+
+**Next steps**: his letters and the names; then the build.
+
 ## 2026-12-30 14:04 UTC — phase1520.1: a sentence the app's dictionary took for a name is translated ("探索 the wetland on boardwalks")
 
 **Found** checking phase1520 on the live answers: five sentences of four cities had no translation and none was asked for. The dictionary's pattern for a button, "Explore {x}", takes any words after it for a name, so `txKnown` said the app knew the line; the phone drew "探索 the wetland on boardwalks and gravel trails." The same with "From {x}", "About {n} …", "Up to {n} …", "Ask …", "… at rush hour".
