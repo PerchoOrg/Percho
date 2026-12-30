@@ -78,12 +78,13 @@ import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { SavedGrid } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
-import { useFeedPool } from "../../hooks/use-feed-pool";
+import { askPlaceCard, useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { coverCardUrl } from "../../lib/api/base";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import { countyKeyForPoint } from "../../lib/areas/locate";
 import { useBackKey } from "../../lib/back-key";
+import type { GeoUnit } from "../../lib/feed/geo-unit";
 import { isMetroArea, unitHref, unitInPool } from "../../lib/feed/metro-area";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
@@ -116,6 +117,9 @@ import {
 import { clearLike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+
+/** The saved places already asked the server for. */
+const askedFor = new Set<string>();
 
 /** Which kinds the filter can narrow to. `all` is the default and the norm. */
 type Filter = "all" | "listing" | "community" | "area";
@@ -211,6 +215,36 @@ export default function SavedTab() {
 	const [selecting, setSelecting] = useState(false);
 	const [picked, setPicked] = useState<string[]>([]);
 
+	/**
+	 * The saved cities and metro areas with no film (phase1554): the pool does
+	 * not hold them, so each is asked for once, and kept after that as any
+	 * other is.
+	 */
+	const [asked, setAsked] = useState<Readonly<Record<string, GeoUnit>>>({});
+	const unitOf = useCallback(
+		(unitId: string) => unitInPool(pool, unitId) ?? asked[unitId],
+		[pool, asked],
+	);
+	useEffect(() => {
+		if (pool.geoUnits.length === 0) return;
+		for (const item of items) {
+			if (item.kind !== "area" || keptAreas[item.id]) continue;
+			const id = areaUnitId(item.id);
+			const [kind, slug] = id.split(":");
+			if (!slug || (kind !== "city" && kind !== "area")) continue;
+			if (unitInPool(pool, id) || askedFor.has(id)) continue;
+			askedFor.add(id);
+			void askPlaceCard({ kind, slug }).then((card) => {
+				if (card?.kind !== "area") {
+					// Not said: asked again when the tab next has reason to.
+					askedFor.delete(id);
+					return;
+				}
+				setAsked((had) => ({ ...had, [id]: card.unit }));
+			});
+		}
+	}, [items, keptAreas, pool]);
+
 	// Lens metrics for the saved AREAS. A saved area is a city; the numbers are
 	// per county, so each city is placed by its centroid — see `locate.ts` for
 	// what that resolution is and is not good enough for.
@@ -241,7 +275,7 @@ export default function SavedTab() {
 	 */
 	const placeLineFor = useCallback(
 		(unitId: string): string | undefined => {
-			const geo = unitInPool(pool, unitId);
+			const geo = unitOf(unitId);
 			// A metro area is in no one county: its name and its state.
 			if (geo && isMetroArea(geo)) return `${geo.name}, ${geo.state}`;
 			const place = geo?.glance?.place;
@@ -251,7 +285,7 @@ export default function SavedTab() {
 			const line = [city, county && `${county} County`].filter(Boolean);
 			return line.length > 0 ? line.join(" · ") : undefined;
 		},
-		[pool, countyOf],
+		[unitOf, countyOf],
 	);
 
 	// The rows are fetched as soon as the saved list is known; opening the tab
@@ -264,7 +298,7 @@ export default function SavedTab() {
 			if (item.kind === "area") {
 				const unit = areaUnitId(item.id);
 				// A city's unit, or a metro area's (phase1461).
-				const geo = unitInPool(pool, unit);
+				const geo = unitOf(unit);
 				const placeLine = placeLineFor(unit);
 				// The pool has not answered yet: what this area was last time.
 				const kept = keptAreas[item.id];
@@ -325,7 +359,7 @@ export default function SavedTab() {
 				...(r.center ? { center: r.center } : {}),
 			};
 		});
-	}, [items, rows, keptAreas, pool, countyOf, placeLineFor]);
+	}, [items, rows, keptAreas, unitOf, countyOf, placeLineFor]);
 
 	useEffect(() => {
 		for (const e of savedEntries) {

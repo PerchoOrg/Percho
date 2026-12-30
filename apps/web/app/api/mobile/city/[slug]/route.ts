@@ -34,7 +34,7 @@ export const GET = timed(
     }
 
     try {
-      const detail = await fetchCityDetail(parsed.data);
+      const detail = await fetchCityDetail(parsed.data, { basic: true });
       if (!detail) return NextResponse.json({ error: 'city not found' }, { status: 404 });
       return NextResponse.json(detail);
     } catch (err) {

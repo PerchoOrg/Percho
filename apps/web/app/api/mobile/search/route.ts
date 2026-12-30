@@ -1,10 +1,13 @@
 /**
  * Mobile entity search (phase D).
  *
- *   GET /api/mobile/search?q=<text>
+ *   GET /api/mobile/search?q=<text>[&basic=1]
  *   → 200 SearchResultDTO | 400 { error } | 500 { error }
  *
  * Projection and the two queries live in `lib/listings/search.ts`.
+ *
+ * `basic=1` (phase1554) is sent by the app that has a card for a place with no
+ * film: those places, and metro areas, are then found as filmed ones are.
  *
  * Every answered search is written to `search_log` (phase507) — the words
  * and how many of each kind came back — so "what are people looking for
@@ -18,12 +21,13 @@
  * (phase625), a misspelt name included.
  */
 
+import { basicSlugs } from '@/lib/basic-cards/search';
 import { type SearchResultDTO, searchEntities } from '@/lib/listings/search';
 import { searchCandidates } from '@/lib/listings/search-place';
 import { timed } from '@/lib/site-health/timed';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
-import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
+import { mobileBasicFlagSchema, mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -31,21 +35,25 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 20;
 
 export const GET = timed('/api/mobile/search', 'GET', async function GET(req: Request) {
-  const raw = new URL(req.url).searchParams.get('q') ?? '';
+  const params = new URL(req.url).searchParams;
+  const raw = params.get('q') ?? '';
   const parsed = mobileSearchQuerySchema.safeParse(raw);
   if (!parsed.success) {
     return NextResponse.json({ error: 'q must be at least 2 characters' }, { status: 400 });
   }
 
+  const basic = mobileBasicFlagSchema.parse(params.get('basic'));
   try {
     const result = await searchEntities(parsed.data, {
       listings: parseMobileListingsFlag(new URL(req.url)),
+      basic,
     });
     // No filmed place came back — schools or homes may have ("roswell"
     // finds Roswell High School), but the buyer asked for a place.
-    const noPlace = result.cities.length + result.communities.length === 0;
+    const noPlace =
+      result.cities.length + result.communities.length + (result.areas?.length ?? 0) === 0;
     if (noPlace && result.place?.kind !== 'city') {
-      const candidates = await candidatesOrNone(result.q);
+      const candidates = await candidatesOrNone(result.q, basic);
       if (candidates.length > 0) result.candidates = candidates;
     }
     await logSearch(result);
@@ -61,7 +69,8 @@ async function logSearch(r: SearchResultDTO): Promise<void> {
     .from('search_log')
     .insert({
       q: r.q,
-      cities: r.cities.length,
+      // A metro area found is a place found, and is counted with the cities.
+      cities: r.cities.length + (r.areas?.length ?? 0),
       communities: r.communities.length,
       listings: r.listings.length,
       schools: r.schools.length,
@@ -71,9 +80,19 @@ async function logSearch(r: SearchResultDTO): Promise<void> {
 }
 
 /** Extra, like the place: a failed read leaves the plain request button. */
-async function candidatesOrNone(q: string) {
+async function candidatesOrNone(q: string, basic: boolean) {
   try {
-    return await searchCandidates(q);
+    const found = await searchCandidates(q);
+    if (!basic) return found;
+    // One with a basic card opens it, as one with a film does.
+    const slugs = await basicSlugs(
+      createUncachedServiceClient(),
+      found.flatMap((c) => (c.slug ? [] : [c.id])),
+    );
+    return found.map((c) => {
+      const slug = c.slug ?? slugs.get(c.id);
+      return slug ? { ...c, slug } : c;
+    });
   } catch (err) {
     console.warn(
       '[mobile-search] candidates read failed',

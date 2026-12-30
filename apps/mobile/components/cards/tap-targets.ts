@@ -9,5 +9,8 @@
 export const SAVE_TAP_TARGET = "save";
 /** The FMLS notice's DMCA link. */
 export const FMLS_DMCA_TAP_TARGET = "fmls-dmca";
+/** The two buttons on the card of a place with no film (`TourButtons`, phase1554). */
+export const ASK_TOUR_TAP_TARGET = "ask-tour";
+export const MAKE_TOUR_TAP_TARGET = "make-tour";
 /** The explore link's target id. */
 export const EXPLORE_TAP_TARGET = "explore";

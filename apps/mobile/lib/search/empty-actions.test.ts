@@ -45,6 +45,7 @@ describe("takePhotosRoute", () => {
 
 const result = (over: Partial<SearchResult> = {}): SearchResult => ({
 	cities: [],
+	areas: [],
 	schools: [],
 	listings: [],
 	communities: [],
@@ -54,6 +55,10 @@ const result = (over: Partial<SearchResult> = {}): SearchResult => ({
 const school = { id: "s", name: "Roswell High School", lat: 34, lng: -84 };
 
 describe("showRequestActions", () => {
+	it("stays away when a metro area came back", () => {
+		const areas = [{ slug: "tampa-bay-fl", name: "Tampa Bay", state: "FL" }];
+		expect(showRequestActions(result({ areas }))).toBe(false);
+	});
 	it("shows on an empty result", () => {
 		expect(showRequestActions(result())).toBe(true);
 	});

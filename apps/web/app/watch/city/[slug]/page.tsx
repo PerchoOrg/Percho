@@ -17,7 +17,7 @@ import { WatchFilm } from '../../_components/WatchFilm';
 type PageParams = { slug: string };
 type PageSearch = { agent?: string | string[] };
 
-const getCity = cache(fetchCityDetail);
+const getCity = cache((slug: string) => fetchCityDetail(slug, { basic: true }));
 
 export async function generateMetadata({
   params,
@@ -56,7 +56,7 @@ export default async function WatchCityPage({
       // The film fills the screen (phase705): under it, the name and the button.
       line={null}
       film={city.videoUrl ? { url: city.videoUrl, poster: city.posterUrl ?? null } : null}
-      figures
+      {...(city.videoUrl ? { figures: true } : { photo: city.posterUrl ?? null })}
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
         agent: Array.isArray(named) ? named[0] : named,

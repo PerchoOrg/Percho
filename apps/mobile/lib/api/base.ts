@@ -174,9 +174,23 @@ export function ratesUrl(): string {
  */
 const LISTINGS_FLAG = LISTINGS_IN_APP ? "" : "&listings=0";
 
-/** `/api/mobile/search?q=…` — listings + communities by text (phase D). */
+/**
+ * `/api/mobile/search?q=…` — listings + communities by text (phase D).
+ * `basic=1` (phase1554): this build has a card for a place with no film, so
+ * Search may answer with one.
+ */
 export function searchUrl(q: string): string {
-	return `${apiBase()}/api/mobile/search?q=${encodeURIComponent(q)}${LISTINGS_FLAG}`;
+	return `${apiBase()}/api/mobile/search?q=${encodeURIComponent(q)}&basic=1${LISTINGS_FLAG}`;
+}
+
+/** `/api/mobile/basic?kind=…&slug=…` — the card of a place with no film (phase1554). */
+export function basicCardUrl(kind: string, slug: string): string {
+	return `${apiBase()}/api/mobile/basic?kind=${kind}&slug=${encodeURIComponent(slug)}`;
+}
+
+/** `/api/mobile/basic?in=<city>` — the cards of a city's communities with no film. */
+export function basicWithinUrl(citySlug: string): string {
+	return `${apiBase()}/api/mobile/basic?in=${encodeURIComponent(citySlug)}`;
 }
 
 /**

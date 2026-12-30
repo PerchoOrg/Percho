@@ -54,10 +54,17 @@
  * rule as `detail.ts`: absent means the key is OMITTED.
  */
 
+import {
+  type BasicFound,
+  type BasicMatches,
+  closeBasic,
+  searchBasic,
+} from '@/lib/basic-cards/search';
 import { fetchCityFilms } from '@/lib/cities/detail';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type CommunityListCard, fetchCommunityListCards } from '@/lib/communities/list';
-import { namesPlace } from '@/lib/listings/place-match';
+import { streamPosterUrl } from '@/lib/feed/vertical-videos';
+import { nameLike, namesPlace } from '@/lib/listings/place-match';
 import {
   type SearchCandidateDTO,
   type SearchPlaceDTO,
@@ -115,6 +122,9 @@ export interface SearchCityDTO {
   lng?: number;
 }
 
+/** A metro area — what `/area/[slug]` opens (phase1554). */
+export type SearchAreaDTO = Omit<SearchCityDTO, 'county'>;
+
 /** A school (phase410); the app flies the map to it at street zoom. */
 export interface SearchSchoolDTO {
   id: string;
@@ -130,6 +140,8 @@ export interface SearchResultDTO {
   q: string;
   /** Added 2026-11-27 (phase409): "search里搜不到city". */
   cities: SearchCityDTO[];
+  /** The metro areas the words name; only for the app that asks for basic cards (phase1554). */
+  areas?: SearchAreaDTO[];
   /** Added 2026-11-27 (phase410), by name or by ZIP. */
   schools: SearchSchoolDTO[];
   listings: SearchListingDTO[];
@@ -236,6 +248,59 @@ async function filmedCities(): Promise<SearchCityDTO[]> {
     }));
 }
 
+/** The metro areas on show whose name, main city or Census name holds the words. */
+async function filmedAreas(q: string): Promise<SearchAreaDTO[]> {
+  const like = nameLike(q);
+  const { data, error } = await createUncachedServiceClient()
+    .from('metro_areas')
+    .select('slug, name, state, lat, lng, metro_area_tour_assemblies!inner(cf_stream_uid)')
+    .eq('status', 'active')
+    .or(`name.ilike.${like},core_city.ilike.${like},census_name.ilike.${like}`)
+    .eq('metro_area_tour_assemblies.status', 'ready')
+    .not('metro_area_tour_assemblies.cf_stream_uid', 'is', null)
+    .order('created_at', { referencedTable: 'metro_area_tour_assemblies', ascending: false })
+    .limit(1, { referencedTable: 'metro_area_tour_assemblies' })
+    .limit(AREA_LIMIT);
+  if (error) throw new Error(`search: areas read failed: ${error.message}`);
+  return data.flatMap((a) => {
+    const uid = a.metro_area_tour_assemblies[0]?.cf_stream_uid;
+    return uid
+      ? [
+          {
+            slug: a.slug,
+            name: a.name,
+            state: a.state,
+            posterUrl: streamPosterUrl(uid),
+            ...(coord(a.lat, a.lng) ?? {}),
+          },
+        ]
+      : [];
+  });
+}
+const AREA_LIMIT = 5;
+
+/** A place with a basic card, as Search sends one with a film. */
+const basicCity = (c: BasicFound): SearchCityDTO => ({
+  slug: c.slug,
+  name: c.name,
+  state: c.state,
+  ...(c.county ? { county: c.county } : {}),
+  posterUrl: c.photo,
+  ...(coord(c.lat, c.lng) ?? {}),
+});
+const basicArea = ({ county: _county, ...a }: BasicFound): SearchAreaDTO =>
+  basicCity({ ...a, county: null });
+const basicCommunity = (c: BasicFound): SearchCommunityDTO => ({
+  id: c.id,
+  slug: c.slug,
+  name: c.name,
+  // A row whose city was never filled in still says where it is.
+  city: c.city ?? (c.county ? `${c.county} County` : ''),
+  state: c.state,
+  heroUrl: c.photo,
+  ...(coord(c.lat, c.lng) ?? {}),
+});
+
 /** A five-digit query is a ZIP (phase410): it matches `zip` exactly, not names. */
 export function isZipQuery(q: string): boolean {
   return /^\d{5}$/.test(q);
@@ -341,13 +406,20 @@ function listingsInBounds(
  */
 export async function searchEntities(
   q: string,
-  opts: { listings: boolean } = { listings: true },
+  opts: {
+    listings: boolean;
+    /** The places with a basic card too, and metro areas (phase1554): the app that has their card asks. */
+    basic?: boolean;
+  } = { listings: true },
 ): Promise<SearchResultDTO> {
   const supabase = createUncachedAnonClient();
   const zip = isZipQuery(q);
-  const [allCities, filmed, listingRes, schoolRes] = await Promise.all([
+  const films = filmedCommunities();
+  const [allCities, filmed, basic, areasOnShow, listingRes, schoolRes] = await Promise.all([
     zip ? Promise.resolve([] as SearchCityDTO[]) : filmedCities(),
-    filmedCommunities(),
+    films,
+    opts.basic ? searchBasic(createUncachedServiceClient(), q, films) : NO_BASIC,
+    opts.basic && !zip ? areasOrNone(q) : [],
     opts.listings ? listingSearch(supabase, q) : NO_LISTINGS,
     schoolSearch(supabase, q),
   ]);
@@ -369,24 +441,43 @@ export async function searchEntities(
   // a like name.
   let place: SearchPlaceDTO | null = null;
   let close = false;
-  if (cities.length === 0 && communities.length === 0) {
+  // A place with a basic card is found as one with a film is, after those.
+  let extra = basic;
+  const none = () =>
+    cities.length + communities.length + areasOnShow.length === 0 &&
+    extra.city.length + extra.community.length + extra.area.length === 0;
+  if (none()) {
     place = await placeOrNull(q);
     if (!zip && !place) {
       cities = fuzzyMatches(q, allCities, (c) => c.name).slice(0, FUZZY_LIMIT);
       communities = fuzzyMatches(q, filmed, (c) => c.name).slice(0, FUZZY_LIMIT);
-      close = cities.length + communities.length > 0;
+      if (opts.basic) extra = await closeBasic(createUncachedServiceClient(), q);
+      close = !none();
     }
   }
 
   return {
     q,
-    cities,
+    cities: [...cities, ...extra.city.map(basicCity)],
+    ...(opts.basic ? { areas: [...areasOnShow, ...extra.area.map(basicArea)] } : {}),
     schools: projectSearchSchools((schoolRes.data ?? []) as SchoolRow[]),
     listings: projectSearchListings((listingRes.data ?? []) as ListingRow[]),
-    communities: projectSearchCommunities(communities),
+    communities: [...projectSearchCommunities(communities), ...extra.community.map(basicCommunity)],
     ...(place ? { place } : {}),
     ...(close ? { close } : {}),
   };
+}
+
+const NO_BASIC: BasicMatches = { community: [], city: [], area: [] };
+
+/** Extra, as a basic card is: a failed read leaves the search without metro areas. */
+async function areasOrNone(q: string): Promise<SearchAreaDTO[]> {
+  try {
+    return await filmedAreas(q);
+  } catch (err) {
+    console.warn('[mobile-search] areas read failed', err instanceof Error ? err.message : err);
+    return [];
+  }
 }
 
 /** Most places one misspelling may bring back; the nearest come first. */

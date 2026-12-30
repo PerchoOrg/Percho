@@ -25,3 +25,6 @@ export const mobileSearchQuerySchema = z
   .pipe(z.string().min(2, 'query too short'));
 
 export type MobileSearchQuery = z.infer<typeof mobileSearchQuerySchema>;
+
+/** `basic=1`: the app that has a card for a place with no film (phase1554); anything else is one that has not. */
+export const mobileBasicFlagSchema = z.unknown().transform((v) => v === '1');

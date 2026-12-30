@@ -1230,8 +1230,7 @@ function paysDues(facts: SoldFacts): boolean {
  * spans are passed on whole — the page prints a range, Search and the feed's
  * questions read the middle.
  */
-function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] | undefined {
-  const facts = ctx.inputs.sold?.get(c.slug);
+export function soldHomeFacts(facts: SoldFacts | undefined): Profile['homeFacts'] | undefined {
   // Under five sales a row carries only the price range (phase776).
   if (!facts || facts.sales < MIN_SALES) return undefined;
   const kinds = (['house', 'townhome', 'condo'] as const)
@@ -1253,6 +1252,10 @@ function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] |
         }
       : {}),
   };
+}
+
+function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] | undefined {
+  return soldHomeFacts(ctx.inputs.sold?.get(c.slug));
 }
 
 /**

@@ -81,6 +81,29 @@ const filmed = [
   card('walden-park', 'Walden Park', 'Cumming'),
   { ...card('far-off', 'Zebulon Far', 'Savannah'), lat: 32.1, lng: -81.1 },
 ];
+/** What a search finds with a basic card (phase1554). */
+const basicRead: string[] = [];
+const basicPlace = (slug: string, name: string) => ({
+  id: slug,
+  slug,
+  name,
+  city: null,
+  state: 'GA',
+  county: 'Bibb',
+  lat: 33,
+  lng: -84,
+  photo: `https://x/${slug}.jpg`,
+});
+vi.mock('@/lib/basic-cards/search', () => ({
+  searchBasic: async (_sb: unknown, q: string) => {
+    basicRead.push(q);
+    return q === 'macon'
+      ? { city: [basicPlace('macon-ga', 'Macon')], area: [], community: [basicPlace('oak', 'Oak')] }
+      : { city: [], area: [], community: [] };
+  },
+  closeBasic: async () => ({ city: [], area: [], community: [] }),
+}));
+
 vi.mock('@/lib/communities/list', () => ({ fetchCommunityListCards: async () => filmed }));
 
 const { mapEntities, searchEntities } = await import('./search');
@@ -194,5 +217,34 @@ describe('searchEntities — a ZIP (phase410)', () => {
   it('a name never filters by ZIP', async () => {
     await searchEntities('lambert', { listings: false });
     expect(eqFilters.some((f) => f.endsWith('.zip=lambert'))).toBe(false);
+  });
+});
+
+describe('searchEntities — places with a basic card (phase1554)', () => {
+  it('an app that does not ask is answered as before', async () => {
+    basicRead.length = 0;
+    const res = await searchEntities('macon', { listings: false });
+    expect(basicRead).toEqual([]);
+    expect(res.cities).toEqual([]);
+    expect(res).not.toHaveProperty('areas');
+  });
+
+  it('one that asks finds them as it finds a place with a film', async () => {
+    const res = await searchEntities('macon', { listings: false, basic: true });
+    expect(res.cities).toEqual([
+      expect.objectContaining({ slug: 'macon-ga', posterUrl: 'https://x/macon-ga.jpg' }),
+    ]);
+    // A row whose city was never filled in still says where it is.
+    expect(res.communities).toEqual([
+      expect.objectContaining({ slug: 'oak', city: 'Bibb County', heroUrl: 'https://x/oak.jpg' }),
+    ]);
+    expect(res.place).toBeUndefined();
+    expect(res.close).toBeUndefined();
+  });
+
+  it('misspelt words still find the films closest to them', async () => {
+    const res = await searchEntities('waldon park', { listings: false, basic: true });
+    expect(res.close).toBe(true);
+    expect(res.communities.map((c) => c.id)).toEqual(['walden-park']);
   });
 });

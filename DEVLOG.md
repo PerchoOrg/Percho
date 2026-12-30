@@ -29,6 +29,51 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 19:24 UTC — A place with no film has a card in the app, a page and an answer in Search (phase1554)
+
+**Objective**: the basic card of `/demos/basic-cards-v3` in the app (owner,
+2026-12-30: 「新的Explore好了 可以接着做了」): every community, city and metro
+area with no film is found by Search, plays its photographs as a film plays,
+opens the redesigned Explore page, and offers to have a tour made.
+
+**Actions**:
+- Server: `lib/basic-cards/read.ts` + `GET /api/mobile/basic` (one place, or a
+  city's communities with `?in=`), in the pool's own shape with `stills` where
+  the film would be; timed lines, labels and credits as a film's.
+- Search: `basic=1` (sent by this build only) adds those places after the
+  filmed ones, each community once; metro areas are a new group, `areas`.
+- Explore: the same detail readers and components (phase1540, 1551), with
+  `basic: true` asked for by the app's routes and by `/watch/…`. The website's
+  own `/city` and `/c` pages do not ask, and answer as they did.
+- App: `CardStills`, `TourButtons`, `lib/feed/stills.ts`, `lib/place/tour-ask.ts`,
+  `lib/place/basic-deck.ts`; Search's rows and map for a metro area; Saved asks
+  once for a place the pool does not hold; the lines in four languages.
+- A shared link of such a place opens on its first photograph, not on black.
+
+**Decisions**:
+- Not in the feed (owner: 「暂时不进feed」): the pool is unchanged.
+- A film always wins: `stills` is not read beside a `videoUrl`, and a place's
+  card is asked for by both roads at once.
+- A community's shared things are said as a plain list, without "and": the
+  phone translates lists word by word.
+- A metro area found alone is shown from far out (0.55°), not at street level.
+
+**Issues**:
+- "From the air" came out as 「来自 the air」, taken for "From {x}"; the test of
+  the card's lines now holds the two that another line's pattern takes.
+- The phase was 1553 until another session's 1553 (comparing places) merged.
+
+**Resolution**: seen in the simulator against a local server of this branch
+with every write kept back: the three cards, the next photograph on a tap,
+Explore at the three levels, a city's Communities, both buttons signed out,
+Search for a metro area, a city and a community. NOT seen: the buttons signed
+in, and a saved city with no film on the Saved tab (tests only).
+
+**Next steps**: OTA on the owner's word. Photographs are still being picked
+(3,202 communities, then 5,036 new ones); a place is found once it has one.
+Communities near each other with no photograph of their own share their city's
+landmark, which shows as the same picture several times on the map.
+
 ## 2026-12-30 18:50 UTC — Communities, cities and metro areas side by side, one screen (phase1553)
 
 **Objective**: build the side-by-side drawn on `/demos/compare-v9`

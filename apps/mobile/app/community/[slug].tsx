@@ -59,6 +59,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
+import { TourButtons } from "../../components/cards/TourButtons";
 import { AgeMark } from "../../components/community/AgeMark";
 import { CommunityBody } from "../../components/community/CommunityBody";
 import { CommunityFilms } from "../../components/community/CommunityFilms";
@@ -78,6 +79,7 @@ import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { communityTour } from "../../lib/place/tour-ask";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { useSavedStore } from "../../state/saved";
@@ -314,6 +316,12 @@ export default function CommunityWhyScreen() {
 							: {})}
 					/>
 
+					{!videoUrl && (
+						<View style={styles.tour}>
+							<TourButtons place={communityTour(data)} />
+						</View>
+					)}
+
 					{film && (
 						<CommunityFilms
 							films={films}
@@ -356,4 +364,6 @@ const styles = StyleSheet.create({
 
 	/** The name band (`NameBand`) bleeds out of this padding. */
 	body: { paddingHorizontal: 18, paddingTop: 20 },
+	/** The two buttons of a place with no film, under its name. */
+	tour: { marginTop: 14 },
 });

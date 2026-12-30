@@ -25,7 +25,7 @@ import { WatchFilm } from '../../_components/WatchFilm';
 type PageParams = { slug: string };
 type PageSearch = { agent?: string | string[] };
 
-const getArea = cache((slug: string) => fetchAreaDetail(slug));
+const getArea = cache((slug: string) => fetchAreaDetail(slug, { basic: true }));
 
 export async function generateMetadata({
   params,
@@ -65,7 +65,7 @@ export default async function WatchAreaPage({
       line={null}
       film={area.videoUrl ? { url: area.videoUrl, poster: area.posterUrl ?? null } : null}
       // An area's film has figures burned in, as a city's has.
-      figures
+      {...(area.videoUrl ? { figures: true } : { photo: area.posterUrl ?? null })}
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
         agent: Array.isArray(named) ? named[0] : named,

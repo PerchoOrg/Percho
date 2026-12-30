@@ -24,6 +24,7 @@
  * does not put their card under it.
  */
 import { linkAgent, sharingAgent, spotlightCredits } from '@/lib/agent-films/server';
+import { readStills } from '@/lib/basic-cards/stills';
 import {
   fetchVerticalVideos,
   streamManifestUrl,
@@ -77,12 +78,14 @@ const getCommunity = cache(async (slug: string) => {
     .eq('slug', slug)
     .maybeSingle();
   if (!community || community.status !== 'active') return null;
-  const films = await fetchVerticalVideos(createUncachedServiceClient(), {
-    communityIds: [community.id],
-  });
+  const service = createUncachedServiceClient();
+  const films = await fetchVerticalVideos(service, { communityIds: [community.id] });
   const agentFilmId = films.agentFilmByCommunity.get(community.id);
   const credit = agentFilmId ? (await spotlightCredits([agentFilmId])).get(agentFilmId) : undefined;
-  return { community, filmUid: films.byCommunity.get(community.id), credit };
+  const filmUid = films.byCommunity.get(community.id);
+  // No film: the first photograph of its card in the app (phase1554).
+  const stills = filmUid ? null : await readStills(service, 'community', [community.id]);
+  return { community, filmUid, credit, photo: stills?.get(community.id)?.[0]?.url ?? null };
 });
 
 export async function generateMetadata({
@@ -105,9 +108,12 @@ export async function generateMetadata({
       ? `${community.name} — a Neighborhood Spotlight by ${spotlightBy.name}`
       : `${community.name} · ${where}`,
     description:
-      community.description?.trim() || `Watch ${community.name}'s neighborhood film on Percho.`,
+      community.description?.trim() ||
+      (filmUid
+        ? `Watch ${community.name}'s neighborhood film on Percho.`
+        : `See ${community.name} on Percho.`),
     path: `/watch/c/${community.slug}`,
-    image: filmUid ? streamPosterUrl(filmUid) : null,
+    image: filmUid ? streamPosterUrl(filmUid) : hit.photo,
     origin: siteOrigin(),
   });
 }
@@ -140,6 +146,7 @@ export default async function WatchCommunityPage({
       line={null}
       where={community.city ? `${community.city}, ${community.state}` : community.state}
       film={url ? { url, poster: filmUid ? streamPosterUrl(filmUid) : null } : null}
+      photo={hit.photo}
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
         agent: agentParam((await searchParams).agent),

@@ -31,7 +31,7 @@ export const GET = timed(
     }
 
     try {
-      const detail = await fetchCommunityDetail(id.trim());
+      const detail = await fetchCommunityDetail(id.trim(), { basic: true });
       if (!detail) {
         return NextResponse.json({ error: 'community not found' }, { status: 404 });
       }
