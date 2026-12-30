@@ -17,7 +17,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Metro area': ['都会区', '광역권', 'Área metropolitana', 'Vùng đô thị'],
   'METRO AREA': ['都会区', '광역권', 'ÁREA METROPOLITANA', 'VÙNG ĐÔ THỊ'],
   Cities: ['城市', '도시', 'Ciudades', 'Thành phố'],
-  // A card of photographs, of a place with no film (phase1553): what each shows, and its line
+  // A card of photographs, of a place with no film (phase1554): what each shows, and its line
   Entrance: ['入口', '입구', 'Entrada', 'Lối vào'],
   'From the air': ['空中俯瞰', '하늘에서 본 모습', 'Vista aérea', 'Nhìn từ trên cao'],
   'Golf course': ['高尔夫球场', '골프장', 'Campo de golf', 'Sân golf'],

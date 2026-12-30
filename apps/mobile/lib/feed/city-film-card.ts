@@ -12,7 +12,7 @@
  * signal are a city's. Only the face is shared.
  *
  * A city or a metro area with no film whose photographs stand in for it
- * (phase1553) wears it too.
+ * (phase1554) wears it too.
  *
  * Null for a city with neither — that city has nothing for this face to
  * play, and `AreaFace` still draws it.

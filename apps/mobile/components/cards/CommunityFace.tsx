@@ -329,7 +329,7 @@ const SUBTITLE_MIN_SCALE = 0.8;
 /** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
 const SUBTITLE_LIFT = 5;
 /**
- * The two buttons of a place with no film (phase1553), across the card's foot
+ * The two buttons of a place with no film (phase1554), across the card's foot
  * over the progress bar (owner, 2026-12-30: 「放在卡里面」); what stood there is
  * raised by the row and its air.
  */
@@ -450,7 +450,7 @@ export function CommunityFace({
 	const progress = useSharedValue(0);
 	const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
 	const segments = card.tourSegments ?? [];
-	/** A place with no film plays its photographs (phase1553). */
+	/** A place with no film plays its photographs (phase1554). */
 	const stills = card.videoUrl ? undefined : card.stills;
 	const plays = !!card.videoUrl || !!stills;
 

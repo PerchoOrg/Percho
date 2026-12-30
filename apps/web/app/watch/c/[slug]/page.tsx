@@ -83,7 +83,7 @@ const getCommunity = cache(async (slug: string) => {
   const agentFilmId = films.agentFilmByCommunity.get(community.id);
   const credit = agentFilmId ? (await spotlightCredits([agentFilmId])).get(agentFilmId) : undefined;
   const filmUid = films.byCommunity.get(community.id);
-  // No film: the first photograph of its card in the app (phase1553).
+  // No film: the first photograph of its card in the app (phase1554).
   const stills = filmUid ? null : await readStills(service, 'community', [community.id]);
   return { community, filmUid, credit, photo: stills?.get(community.id)?.[0]?.url ?? null };
 });

@@ -1,5 +1,5 @@
 /**
- * The basic cards as the app asks for them (phase1553): a place with no film
+ * The basic cards as the app asks for them (phase1554): a place with no film
  * on show, in the pool shape a film's card comes in, and the photographs its
  * Explore page opens on. Which places have one is `basic_card_places`; what a
  * card says is `card.ts`; the photographs are chosen by

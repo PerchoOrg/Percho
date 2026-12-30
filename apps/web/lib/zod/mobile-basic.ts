@@ -1,5 +1,5 @@
 /**
- * GET /api/mobile/basic (phase1553): one place's basic card, by its kind and
+ * GET /api/mobile/basic (phase1554): one place's basic card, by its kind and
  * its page's slug, or the cards of a city's communities (`in`).
  */
 import { z } from 'zod';

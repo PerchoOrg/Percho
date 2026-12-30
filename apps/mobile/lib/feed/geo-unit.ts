@@ -44,7 +44,7 @@ export interface GeoUnit {
 	heroUrl?: string;
 	/** The city's film. Only a city we have made one of has it (phase327). */
 	videoUrl?: string;
-	/** The photographs of a place with no film, played in its place (phase1553). */
+	/** The photographs of a place with no film, played in its place (phase1554). */
 	stills?: readonly string[];
 	/**
 	 * How many of a city's communities have such a card: they are not in the

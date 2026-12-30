@@ -55,7 +55,7 @@ describe("parseSearchResult", () => {
 		expect(r.cities[0]?.state).toBe("GA");
 	});
 
-	it("reads metro areas (phase1553)", () => {
+	it("reads metro areas (phase1554)", () => {
 		const r = parseSearchResult({
 			areas: [
 				{ slug: "south-florida-fl", name: "South Florida", state: "FL" },

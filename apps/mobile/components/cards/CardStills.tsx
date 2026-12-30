@@ -1,6 +1,6 @@
 /**
  * The photographs of a place with no film, played as its film would be
- * (phase1553) — what `CardVideo` is to a film: it fills the card and writes
+ * (phase1554) — what `CardVideo` is to a film: it fills the card and writes
  * `progress`, which everything else on the card reads. The rules are
  * `lib/feed/stills.ts`.
  */

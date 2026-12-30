@@ -6,7 +6,7 @@
  *
  * Projection and the two queries live in `lib/listings/search.ts`.
  *
- * `basic=1` (phase1553) is sent by the app that has a card for a place with no
+ * `basic=1` (phase1554) is sent by the app that has a card for a place with no
  * film: those places, and metro areas, are then found as filmed ones are.
  *
  * Every answered search is written to `search_log` (phase507) — the words

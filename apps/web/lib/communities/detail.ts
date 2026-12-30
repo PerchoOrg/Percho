@@ -272,7 +272,7 @@ const COLUMNS =
  */
 export async function fetchCommunityDetail(
   idOrSlug: string,
-  /** The app: a community with no film opens on its basic card's photographs (phase1553). */
+  /** The app: a community with no film opens on its basic card's photographs (phase1554). */
   opts: { basic?: boolean } = {},
 ): Promise<CommunityDetailDTO | null> {
   // Uncached (phase436.1): through Next's fetch cache the row was pinned to its
@@ -307,7 +307,7 @@ export async function fetchCommunityDetail(
   const uid = videos.byCommunity.get(row.id);
   const all = videos.filmsByCommunity.get(row.id) ?? [];
   // A place with no film opens on its basic card's photographs, and says what
-  // the card says of the homes sold there (phase1553).
+  // the card says of the homes sold there (phase1554).
   const stills = uid ? [] : basic.stills;
   const [firstStill] = stills;
   const profile = firstStill ? withSold(stored, basic.sold) : stored;

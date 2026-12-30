@@ -1,5 +1,5 @@
 /**
- * What a card of photographs says (phase1553) is written by the server
+ * What a card of photographs says (phase1554) is written by the server
  * (`apps/web/lib/basic-cards/card.ts`), so the coverage check does not see it.
  */
 import { tx, txKnown } from "@percho/shared/lang-tx";

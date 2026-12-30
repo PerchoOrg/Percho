@@ -1,5 +1,5 @@
 /**
- * Each community once (phase1553). The table holds a community as its plats
+ * Each community once (phase1554). The table holds a community as its plats
  * were recorded, so one name in one place may be several rows, and a row with
  * no film may be the community whose film hangs on another. PURE.
  */

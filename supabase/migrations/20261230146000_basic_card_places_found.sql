@@ -1,4 +1,4 @@
--- Basic cards in the app (phase1553; owner 2026-12-30: 「搜索里应该变成搜得到的
+-- Basic cards in the app (phase1554; owner 2026-12-30: 「搜索里应该变成搜得到的
 -- 逻辑」): what Search finds a place by and puts it on the map with — its slug,
 -- county, ZIP, point, other names, and its size, which orders what it finds.
 --

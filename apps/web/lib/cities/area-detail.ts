@@ -361,7 +361,7 @@ export async function fetchAreaDetail(
   /** An area whose first film is not on show yet too, for checking it before it is. */
   opts: {
     offShow?: boolean;
-    /** An area with no film, by its basic card, for the app and the page of a shared link (phase1553). */
+    /** An area with no film, by its basic card, for the app and the page of a shared link (phase1554). */
     basic?: boolean;
   } = {},
 ): Promise<AreaDetailDTO | null> {
@@ -378,7 +378,7 @@ export async function fetchAreaDetail(
     return data;
   };
   const onShow = await read(opts.offShow ?? false);
-  // An area with a basic card is found in Search, so its page opens (phase1553).
+  // An area with a basic card is found in Search, so its page opens (phase1554).
   const basic = !onShow && opts.basic ? await basicPlace(service, 'area', slug) : null;
   const area = onShow ?? (basic ? await read(true) : null);
   if (!area) return null;

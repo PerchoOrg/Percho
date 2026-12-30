@@ -433,7 +433,7 @@ export function TourHero(props: TourHeroProps) {
 	const seekRef = useRef<((fraction: number) => void) | null>(null);
 	const pageFocused = useIsFocused();
 
-	// Without a film the photos have the frame to themselves (phase1553); the
+	// Without a film the photos have the frame to themselves (phase1554); the
 	// switch needs both halves.
 	const stills = photos && photos.length > 0 ? photos : null;
 	const [mode, setMode] = useState<"video" | "photos">(

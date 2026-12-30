@@ -1978,7 +1978,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					return;
 				}
 				const top = deckRef.current[activeIndex];
-				// A place with no film goes on to its next photograph (phase1553).
+				// A place with no film goes on to its next photograph (phase1554).
 				if (top && cardTour(top)) {
 					useTourCardsStore.getState().goOn(top.id);
 					return;

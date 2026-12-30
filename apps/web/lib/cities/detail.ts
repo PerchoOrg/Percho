@@ -313,7 +313,7 @@ export async function fetchCityDetail(
   /** A city whose first film is not on show yet too, for the pipeline alone (phase1218). */
   opts: {
     offShow?: boolean;
-    /** A city with no film, by its basic card, for the app and the page of a shared link (phase1553). */
+    /** A city with no film, by its basic card, for the app and the page of a shared link (phase1554). */
     basic?: boolean;
   } = {},
 ): Promise<CityDetailDTO | null> {
@@ -331,7 +331,7 @@ export async function fetchCityDetail(
   const onShow = await read(opts.offShow ?? false);
   const researched = parseCityProfile(onShow?.profile);
   // A city with a basic card is found in Search, so its page opens, on show or
-  // not: its sections are those that have something to say (phase1553).
+  // not: its sections are those that have something to say (phase1554).
   const basic =
     !researched && opts.basic
       ? await basicPlace(createUncachedServiceClient(), 'city', slug)

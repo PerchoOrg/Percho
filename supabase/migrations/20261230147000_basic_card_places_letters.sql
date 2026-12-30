@@ -1,4 +1,4 @@
--- Basic cards in Search (phase1553): a place's name run together, with its city
+-- Basic cards in Search (phase1554): a place's name run together, with its city
 -- on either side, so that "RiverWalk Johns Creek" finds River Walk in Johns
 -- Creek (`namesPlace`, `apps/web/lib/listings/place-match.ts`, reads a filmed
 -- place's name so in memory; there are too many of these to hold there).

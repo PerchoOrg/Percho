@@ -1,5 +1,5 @@
 /**
- * How a card with no film shows its photographs (phase1553; owner,
+ * How a card with no film shows its photographs (phase1554; owner,
  * 2026-12-30: 「卡要占满 和视频完全一样的感觉」): each holds the card for a while
  * with a slow push in and fades into the next, round and round. The card's
  * `progress`, 0..1 over all of them, says where it is — the film's own number,

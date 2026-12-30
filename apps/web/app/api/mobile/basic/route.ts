@@ -1,5 +1,5 @@
 /**
- * The basic card of a place with no film (phase1553).
+ * The basic card of a place with no film (phase1554).
  *
  *   GET /api/mobile/basic?kind=community|city|area&slug=<slug>   that place's card
  *   GET /api/mobile/basic?in=<city slug>                         its communities' cards

@@ -1,5 +1,5 @@
 /**
- * The communities of a city whose own card is its photographs (phase1553).
+ * The communities of a city whose own card is its photographs (phase1554).
  * They are not in the pool the phone holds, so the city's "Communities" asks
  * for them and opens them as a list: the ones with a film first, as the pool
  * has them, then the rest, the most homes sold first.

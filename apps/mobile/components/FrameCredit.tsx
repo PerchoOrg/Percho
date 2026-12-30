@@ -10,7 +10,7 @@
  * at the bottom, so only the screen knows where its corner is.
  *
  * A photograph on the card of a place with no film may be a listing's
- * (phase1553): the server then sends the whole line (`line`).
+ * (phase1554): the server then sends the whole line (`line`).
  *
  * The caller places it (`style`) and says which credit is on screen; the
  * timings come with the film (`frameCredits`, `apps/web/lib/feed/photo-credits.ts`).

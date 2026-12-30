@@ -81,7 +81,7 @@ const filmed = [
   card('walden-park', 'Walden Park', 'Cumming'),
   { ...card('far-off', 'Zebulon Far', 'Savannah'), lat: 32.1, lng: -81.1 },
 ];
-/** What a search finds with a basic card (phase1553). */
+/** What a search finds with a basic card (phase1554). */
 const basicRead: string[] = [];
 const basicPlace = (slug: string, name: string) => ({
   id: slug,
@@ -220,7 +220,7 @@ describe('searchEntities — a ZIP (phase410)', () => {
   });
 });
 
-describe('searchEntities — places with a basic card (phase1553)', () => {
+describe('searchEntities — places with a basic card (phase1554)', () => {
   it('an app that does not ask is answered as before', async () => {
     basicRead.length = 0;
     const res = await searchEntities('macon', { listings: false });

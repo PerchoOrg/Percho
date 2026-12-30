@@ -730,7 +730,7 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 	const listings = Array.isArray(pool.listings) ? pool.listings : [];
 	const communities = Array.isArray(pool.communities) ? pool.communities : [];
 	// The metro areas' cards (phase1461), a field of their own. Only one with a
-	// film — or the photographs that stand in for it (phase1553) — and a page
+	// film — or the photographs that stand in for it (phase1554) — and a page
 	// is a card: this deck has no other face for an area.
 	const areas = (Array.isArray(pool.areas) ? pool.areas : [])
 		.map(parseGeoUnit)

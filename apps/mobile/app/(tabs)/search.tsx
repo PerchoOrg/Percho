@@ -295,6 +295,7 @@ import {
 } from "../../lib/search/answer";
 import { foundAmong } from "../../lib/search/finder-answer";
 import {
+	HOLD_AREA,
 	clusterAt,
 	clusterPlaces,
 	namesThatFit,
@@ -1547,10 +1548,12 @@ export default function SearchTab() {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `foundKey` stands in for `foundPoints`
 	useEffect(() => {
 		if (!searching || pinMode || !mapReady) return;
-		const target = regionHolding(foundPoints, foundMap, {
-			...FOUND_EDGES,
-			top: insets.top + BOX_CLEAR,
-		});
+		const target = regionHolding(
+			foundPoints,
+			foundMap,
+			{ ...FOUND_EDGES, top: insets.top + BOX_CLEAR },
+			foundPlaces.some((f) => f.metro) ? HOLD_AREA : undefined,
+		);
 		if (!target) return;
 		mapRef.current?.animateToRegion(target, 500);
 		// As `flyTo`: the completion event is not guaranteed.

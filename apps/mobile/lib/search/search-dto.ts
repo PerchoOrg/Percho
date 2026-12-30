@@ -44,7 +44,7 @@ export interface SearchCity {
 	lng?: number;
 }
 
-/** A metro area (phase1553); tapping it opens its card, `/area/[slug]`. */
+/** A metro area (phase1554); tapping it opens its card, `/area/[slug]`. */
 export type SearchArea = Omit<SearchCity, "county">;
 
 /** A school (phase410); tapping it flies the map to it. */
@@ -84,7 +84,7 @@ export interface NamedPlace {
 
 export interface SearchResult {
 	cities: SearchCity[];
-	/** Empty from a server before phase1553. */
+	/** Empty from a server before phase1554. */
 	areas: SearchArea[];
 	schools: SearchSchool[];
 	listings: SearchListing[];

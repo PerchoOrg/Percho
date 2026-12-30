@@ -144,7 +144,7 @@ const ASK_TIMEOUT_MS = 5_000;
  * place put on show since is not in it, and it opened on its Explore page
  * from a shared link and from Search (owner, 2026-12-29, with Bothell: on show
  * at 10:42, the app open since 10:35). A place with no film has the card of
- * its photographs (phase1553); both are asked at once, and that one answers
+ * its photographs (phase1554); both are asked at once, and that one answers
  * first. Null when the place has neither, or the server did not say.
  */
 export async function askPlaceCard(ref: SharedRef): Promise<FeedCardV3 | null> {

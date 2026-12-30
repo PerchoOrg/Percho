@@ -26,5 +26,5 @@ export const mobileSearchQuerySchema = z
 
 export type MobileSearchQuery = z.infer<typeof mobileSearchQuerySchema>;
 
-/** `basic=1`: the app that has a card for a place with no film (phase1553); anything else is one that has not. */
+/** `basic=1`: the app that has a card for a place with no film (phase1554); anything else is one that has not. */
 export const mobileBasicFlagSchema = z.unknown().transform((v) => v === '1');

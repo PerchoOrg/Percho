@@ -122,7 +122,7 @@ export interface SearchCityDTO {
   lng?: number;
 }
 
-/** A metro area — what `/area/[slug]` opens (phase1553). */
+/** A metro area — what `/area/[slug]` opens (phase1554). */
 export type SearchAreaDTO = Omit<SearchCityDTO, 'county'>;
 
 /** A school (phase410); the app flies the map to it at street zoom. */
@@ -140,7 +140,7 @@ export interface SearchResultDTO {
   q: string;
   /** Added 2026-11-27 (phase409): "search里搜不到city". */
   cities: SearchCityDTO[];
-  /** The metro areas the words name; only for the app that asks for basic cards (phase1553). */
+  /** The metro areas the words name; only for the app that asks for basic cards (phase1554). */
   areas?: SearchAreaDTO[];
   /** Added 2026-11-27 (phase410), by name or by ZIP. */
   schools: SearchSchoolDTO[];
@@ -408,7 +408,7 @@ export async function searchEntities(
   q: string,
   opts: {
     listings: boolean;
-    /** The places with a basic card too, and metro areas (phase1553): the app that has their card asks. */
+    /** The places with a basic card too, and metro areas (phase1554): the app that has their card asks. */
     basic?: boolean;
   } = { listings: true },
 ): Promise<SearchResultDTO> {

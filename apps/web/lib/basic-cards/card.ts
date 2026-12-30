@@ -1,5 +1,5 @@
 /**
- * What a basic card says — the card of a place with no film (phase1553; owner
+ * What a basic card says — the card of a place with no film (phase1554; owner
  * 2026-12-30: 「卡要占满 和视频完全一样的感觉」, on `/demos/basic-cards-v3`). It
  * plays its photographs as a film plays, so it is sent as a film is: a stretch
  * of the whole for each photograph, with the place's label, one line and who

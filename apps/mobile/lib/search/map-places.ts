@@ -280,6 +280,8 @@ export interface MapEdges {
 
 /** The closest a map goes in on one found place: a few streets around it. */
 const HOLD_MIN = 0.05;
+/** And on a found metro area: its point is a downtown, not a street (phase1554). */
+export const HOLD_AREA = 0.55;
 
 /**
  * The region that puts these points inside a map of `mapSize`, clear of what
@@ -291,6 +293,7 @@ export function regionHolding(
 	points: readonly { lat: number; lng: number }[],
 	mapSize: { w: number; h: number },
 	edges: MapEdges,
+	closest: number = HOLD_MIN,
 ): MapRegion | null {
 	const clearW = mapSize.w - edges.left - edges.right;
 	const clearH = mapSize.h - edges.top - edges.bottom;
@@ -306,7 +309,7 @@ export function regionHolding(
 	const perPt = Math.max(
 		(north - south) / clearH,
 		((east - west) * squeeze) / clearW,
-		HOLD_MIN / mapSize.h,
+		closest / mapSize.h,
 	);
 	return {
 		latitude: midLat + ((edges.top - edges.bottom) / 2) * perPt,
