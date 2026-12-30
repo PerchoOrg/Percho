@@ -8,20 +8,50 @@
  * 22 phones that ended it 9 had skipped it. The heart and Explore are not
  * taught: each is a button with its own picture and word.
  *
+ * Since phase1526 there are two (`lib/feed/swipe-hint.ts`), in the app's one
+ * look for a hint (`components/Hint.tsx`): the way on, and on the next film
+ * the way back. A line leaves with its card, under the finger.
+ *
  * When it shows and when it is done with is the feed's (`app/(tabs)/feed.tsx`).
  * It takes no touch.
  */
 import { StyleSheet } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import { fonts } from "../../theme/tokens";
-import { Text } from "../Text";
-
-/** How long the film in front plays before the line comes up. */
-export const SWIPE_HINT_AFTER_MS = 4000;
+import Animated, {
+	FadeIn,
+	FadeOut,
+	useAnimatedStyle,
+} from "react-native-reanimated";
+import {
+	SWIPE_HINTS,
+	type SwipeHintKind,
+	hintFade,
+} from "../../lib/feed/swipe-hint";
+import { Hint } from "../Hint";
+import type { DeckFollow } from "../SwipeStack";
 
 const FADE_MS = 300;
 
-export function SwipeHint({ top }: { top: number }) {
+export function SwipeHint({
+	kind,
+	top,
+	cardKey,
+	follow,
+}: {
+	kind: SwipeHintKind;
+	top: number;
+	/** The card it came up over, by its key in the stack. */
+	cardKey: string;
+	follow: DeckFollow | null;
+}) {
+	const withCard = useAnimatedStyle(() => {
+		const ui = follow?.uiIndexOf.value[cardKey];
+		return {
+			opacity:
+				follow === null || ui === undefined
+					? 1
+					: hintFade(follow.at.value - ui),
+		};
+	});
 	return (
 		<Animated.View
 			entering={FadeIn.duration(FADE_MS)}
@@ -29,35 +59,18 @@ export function SwipeHint({ top }: { top: number }) {
 			pointerEvents="none"
 			style={[styles.wrap, { top }]}
 		>
-			<Animated.View style={styles.pill} accessible accessibilityRole="text">
-				<Text style={styles.text}>←</Text>
-				<Text style={styles.text}>Swipe for the next place</Text>
+			<Animated.View style={[styles.line, withCard]}>
+				<Hint
+					line={SWIPE_HINTS[kind].line}
+					arrow={kind === "on" ? "left" : "right"}
+					on="picture"
+				/>
 			</Animated.View>
 		</Animated.View>
 	);
 }
 
 const styles = StyleSheet.create({
-	wrap: {
-		position: "absolute",
-		left: 0,
-		right: 0,
-		alignItems: "center",
-		zIndex: 200,
-	},
-	pill: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		paddingVertical: 10,
-		paddingHorizontal: 16,
-		borderRadius: 22,
-		backgroundColor: "rgba(14,13,11,0.66)",
-	},
-	text: {
-		fontFamily: fonts.ui,
-		fontSize: 15,
-		fontWeight: "600",
-		color: "#FFFFFF",
-	},
+	wrap: { position: "absolute", left: 0, right: 0, zIndex: 200 },
+	line: { alignItems: "center" },
 });

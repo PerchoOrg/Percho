@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: the short hints now look the same everywhere and are easier to see: a solid white pill with a moving arrow over a video or photo, a green one on a white page. "Swipe for the next place" now comes with a small nudge of the card. New: on the tour after that, "Swipe right to go back" shows once for a few seconds; people who already use the app see it once too.
+- App, for agents: the dark three-step guide on the Agent tab is gone. A new agent sees "Start here" beside the + button, and the page can be used straight away.
 - App, in Chinese, Korean, Spanish and Vietnamese: the pages of Greater Atlanta and Greater Seattle are now in your language, their tours' subtitles too. About one in ten facts on city and neighborhood pages that still showed in English are now translated as well. Close the app and open it again.
 - App: a metro area's card has a "Cities" button, as a city's has "Community". It opens the tours of every city there, the ones nearest the center first: 61 in Greater Atlanta and 13 in Greater Seattle. "Browse cities" on the area's page opens the same list, which used to leave out more than half of them, Suwanee and Dunwoody among them. It comes to phones with the next update.
 - App, in Chinese, Korean, Spanish and Vietnamese: about 200 facts and descriptions of places that came out half in English ("探索 the wetland…") are now whole. Close the app and open it again.

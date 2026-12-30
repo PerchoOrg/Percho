@@ -11,7 +11,7 @@ export const HOMES: Readonly<Record<string, Said>> = {
   'This home is no longer listed.': ['这套房子已经下架。', '이 집은 더 이상 매물이 아니에요.', 'Esta casa ya no está en venta.', 'Căn này không còn đăng bán.'],
   "Couldn't load this home.": ['这套房子没加载出来。', '집 정보를 불러오지 못했어요.', 'No se pudo cargar esta casa.', 'Không tải được căn này.'],
   'Explore this home': ['看这套房子', '이 집 둘러보기', 'Ver esta casa', 'Xem căn này'],
-  'Touch to browse at your own pace': ['点一下，自己慢慢看', '탭해서 천천히 둘러보세요', 'Toca para ver a tu ritmo', 'Chạm để tự xem theo ý bạn'],
+  'Drag to browse': ['拖动看照片', '드래그해서 둘러보기', 'Arrastra para ver las fotos', 'Kéo để xem ảnh'],
   'About this home': ['房子介绍', '집 소개', 'Sobre esta casa', 'Về căn nhà'],
   'Read more': ['展开', '더 보기', 'Leer más', 'Xem thêm'],
   'Lot size': ['地块', '대지', 'Lote', 'Lô đất'],

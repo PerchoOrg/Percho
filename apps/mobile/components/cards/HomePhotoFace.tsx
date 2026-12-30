@@ -97,6 +97,7 @@ import { useStripHintStore } from "../../state/strip-hint";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { FmlsLogo } from "../FmlsListingTag";
+import { Hint } from "../Hint";
 import { Text } from "../Text";
 import { CardCorner } from "./CardCorner";
 import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
@@ -339,9 +340,7 @@ export function HomePhotoFace({
 							pointerEvents="none"
 							exiting={FadeOut.duration(400)}
 						>
-							<Text style={styles.hintText}>
-								Touch to browse at your own pace
-							</Text>
+							<Hint line="Drag to browse" arrow="updown" on="picture" />
 						</Animated.View>
 					)}
 					{/* With the listing, on its photo: FMLS's logo (VOW 12.3(i)) and
@@ -535,17 +534,6 @@ const styles = StyleSheet.create({
 		backgroundColor: "rgba(255,255,255,0.94)",
 	},
 	fmlsNumber: { ...textStyles.note, fontWeight: "600", color: colors.ink },
-	hintText: {
-		...textStyles.footnote,
-		fontSize: 14,
-		fontWeight: "600",
-		color: "#FFFFFF",
-		backgroundColor: PILL,
-		borderRadius: 16,
-		overflow: "hidden",
-		paddingHorizontal: 14,
-		paddingVertical: 7,
-	},
 	foot: {
 		flexDirection: "row",
 		alignItems: "center",

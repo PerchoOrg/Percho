@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:37 UTC — phase1526: one look for every hint in the app, a hint for the way back, and the Agent tab without its dark page
+
+**Objective**: the owner on `/demos/hints-v1` (phase1521): 「按照你建议的做 做完ota」 — build A, a white pill on pictures and a green one on white pages and maps. The OTA is phase1526.1.
+
+**Actions** (`apps/mobile`, `packages/shared`)
+- `components/Hint.tsx` (new): the one pill, 17 pt, solid, its arrow moving the way the finger goes. Used by the four below.
+- **Feed**. `lib/feed/swipe-hint.ts` (new) says which line is owed: "Swipe for the next place" 4 s into the first film, then "Swipe right to go back" 2 s into the next, once. As a line comes up the card gives way (`nudge` in `use-swipe-card.ts`, 38 pt then 22) and shows the edge of the card it means. The way on ends at the first swipe on; the way back at any swipe or after 5 s, and is not said to someone who has swiped back already, nor over a home. A line fades with its card, under the finger. `backDone` is new in `state/tutorial.ts`, so a phone that knows the way on is told the way back once.
+- **Agent tab**: the dark three-step page is gone. "Start here →" stands beside the ＋ until its first tap; not shown to an agent who ended the old walk-through or has made picks or a Spotlight.
+- **A home's photos**: "Drag to browse" in place of "Touch to browse at your own pace". **The homes map** in an agent's client flow: "Tap a green dot to zoom in" in the same pill.
+- Removed, nothing uses them: `TutorialOverlay.tsx`, `AgentTutorial.tsx`, `lib/agent/tutorial.ts`, `lib/feed/tutorial.ts` and their tests, the tab bar's dimming, `barSpot`.
+- Words: one new row and one changed, in four languages.
+
+**Decisions**: the pill's foot stands at 53% of the card, not at 57% as drawn. A city's and a metro area's film print their figures from about 54% down, and the first card of a new phone is one of those: at 57% the solid pill covered "6.5 million". Read off nine films' first 15 seconds. A figure of several rows can begin higher (up to 33%) and would still be covered while a line is up.
+
+**Issues**: `ws claim` found no idle workspace; done in this session's own worktree. Another session merged a phase1523 while this was being built; renumbered to 1526.
+
+**Verified**: `pnpm check` passes. In a simulator (iPhone 17, a stand-in server, nothing written to production): both feed lines come, nudge and leave as said, swiping as one comes up works, the way back leaves by itself after 5 s and does not return; in Spanish, the longest, both fit; "Drag to browse" on a home; "Start here" goes at the first tap on ＋. Not looked at: the homes map, a real phone, a small screen.
+
+**Next steps**: the OTA.
+
 ## 2026-12-30 14:31 UTC — phase1525: the Explore drawing with a Convenience section, "Price" for a name, and the Facts tried under the sections (`/demos/explore-content-v6`)
 
 **Objective**: the owner on v5: 「Price 就好 / 加一个convenience 部分」, and while it was being drawn 「facts如果太长有咩有可能每个部分下面放几个？」.

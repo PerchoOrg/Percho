@@ -111,6 +111,8 @@ export interface PagerHandle {
 	 * must remove it from `items` there.
 	 */
 	dismiss: () => void;
+	/** The card in front gives way towards that page turn, twice, and rests (phase1526). */
+	nudge: (step: PageStep) => void;
 	/** Where the deck is, live — for what sits above it to follow (phase476). */
 	follow: DeckFollow;
 }
@@ -463,6 +465,7 @@ export function SwipeStack<T>({
 		tapStatus,
 		page,
 		dismiss,
+		nudge,
 		gone,
 		hole,
 	} = useSwipeCard({
@@ -584,8 +587,9 @@ export function SwipeStack<T>({
 				setLeavingKey(front.key);
 				dismiss();
 			},
+			nudge,
 		});
-	}, [onPagerReady, page, dismiss, follow]);
+	}, [onPagerReady, page, dismiss, nudge, follow]);
 
 	/**
 	 * The FIXED stage (owner spec 2026-08-15: 「页面骨架固定, card 可以不同

@@ -54,6 +54,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
+import { HINT_HEIGHT } from "../../components/Hint";
 import {
 	type CardRenderArgs,
 	type DeckFollow,
@@ -89,10 +90,7 @@ import {
 	type PickTopic,
 	PicksSheet,
 } from "../../components/feed/QuestionSheets";
-import {
-	SWIPE_HINT_AFTER_MS,
-	SwipeHint,
-} from "../../components/feed/SwipeHint";
+import { SwipeHint } from "../../components/feed/SwipeHint";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { useBuried } from "../../hooks/use-buried";
 import { useCardDrawer } from "../../hooks/use-card-drawer";
@@ -167,6 +165,12 @@ import {
 	type SignalState,
 	type TradeoffAnswer,
 } from "../../lib/feed/signals";
+import {
+	BACK_HINT_MS,
+	SWIPE_HINTS,
+	type SwipeHintKind,
+	swipeHintOwed,
+} from "../../lib/feed/swipe-hint";
 import { placePool, poolAround } from "../../lib/feed/test-homes";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
@@ -373,8 +377,12 @@ const QUESTION_ADVANCE_MS = 650;
 /** How long an answer shows as tapped before it is recorded (phase752's reason). */
 const QUESTION_MARK_MS = 180;
 
-/** Where the swipe's line stands on the film, as a share of the card's height. */
-const SWIPE_HINT_AT = 0.57;
+/**
+ * Where the foot of the swipe's line stands on the film, as a share of the
+ * card's height: just over the figures a city's and a metro area's film prints,
+ * which begin at about 54% (`FIGURE_BOTTOM` in `render-worker/callouts.py`).
+ */
+const SWIPE_HINT_FOOT_AT = 0.53;
 
 /** The answer given to a question card, by index (a door question: 0 left, 1 right). */
 function answerIndex(
@@ -502,10 +510,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// Saved state — the card heart toggles it; nothing else reads it yet
 	// (the Saved tab is still the task-5 placeholder).
 	const toggleSaved = useSavedStore((s) => s.toggle);
-	// What a new phone is told (`SwipeHint`): owed until the first swipe on.
+	// What a new phone is told (`SwipeHint`): owed until the first swipe on, and
+	// then the way back until that is told or done.
 	const tutorialHydrated = useTutorialStore((s) => s.hydrated);
 	const tutorialDone = useTutorialStore((s) => s.stepsDone);
 	const finishTutorial = useTutorialStore((s) => s.finish);
+	const backDone = useTutorialStore((s) => s.backDone);
+	const finishBack = useTutorialStore((s) => s.finishBack);
+	const [hintUp, setHintUp] = useState<SwipeHintKind | null>(null);
 
 	// BOTH stores must be read back before a deck is built, or the first render
 	// composes a stage-0 deck for a returning stage-3 buyer (§1.7).
@@ -1217,6 +1229,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (step === 1 && card.kind !== "tradeoff" && !tutorialDone) {
 				finishTutorial();
 			}
+			// Swiped back, or on with the way back said: that is known too.
+			if (!backDone && (step === -1 || hintUp === "back")) finishBack();
 			if (step === 1) {
 				// Unless the card was left almost at once, the first time it came
 				// up, with nothing done to it: that is a small "not this"
@@ -1244,6 +1258,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			inPlace,
 			tutorialDone,
 			finishTutorial,
+			backDone,
+			finishBack,
+			hintUp,
 		],
 	);
 
@@ -1657,22 +1674,38 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * way. It comes up once the film has played a few seconds, and the film
 	 * plays on under it — the walk-through it replaces held the film.
 	 */
-	const hintOwed =
-		!inPlace &&
-		launched &&
-		tutorialHydrated &&
-		!tutorialDone &&
-		stageY !== null &&
-		topCard !== undefined &&
-		topCard.kind !== "tradeoff";
+	const hintOwed = swipeHintOwed({
+		onFilm:
+			!inPlace &&
+			launched &&
+			tutorialHydrated &&
+			stageY !== null &&
+			topCard !== undefined &&
+			topCard.kind !== "tradeoff",
+		onDone: tutorialDone,
+		backDone,
+		// Not over a home: its photos have a line of their own.
+		canGoBack: canGoBack && topCard?.kind !== "listing",
+	});
 	/** The film in front waits: something covers it, or the buyer paused it. */
 	const held = !focused || paused;
-	const [hintUp, setHintUp] = useState(false);
+	const hintShown = hintOwed !== null && hintUp === hintOwed;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `activeIndex` is a trigger — the wait is each film's own
 	useEffect(() => {
-		if (!hintOwed || held || hintUp) return;
-		const timer = setTimeout(() => setHintUp(true), SWIPE_HINT_AFTER_MS);
+		if (hintOwed === null || held || hintShown) return;
+		const timer = setTimeout(() => {
+			setHintUp(hintOwed);
+			// The card shows what the line means: it gives way, and the edge of
+			// the one it is about comes in.
+			pager.current?.nudge(SWIPE_HINTS[hintOwed].step);
+		}, SWIPE_HINTS[hintOwed].afterMs);
 		return () => clearTimeout(timer);
-	}, [hintOwed, held, hintUp]);
+	}, [hintOwed, held, hintShown, activeIndex]);
+	useEffect(() => {
+		if (!hintShown || hintOwed !== "back" || held) return;
+		const timer = setTimeout(finishBack, BACK_HINT_MS);
+		return () => clearTimeout(timer);
+	}, [hintShown, hintOwed, held, finishBack]);
 
 	/** The questions answered — a question card draws its chosen door open. */
 	const answers = signals.answers;
@@ -2578,8 +2611,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						accessible={false}
 					/>
 				)}
-				{hintOwed && hintUp && stageY !== null && (
-					<SwipeHint top={stageY + page.cardHeight * SWIPE_HINT_AT} />
+				{hintShown && stageY !== null && (
+					<SwipeHint
+						key={hintOwed}
+						kind={hintOwed}
+						top={stageY + page.cardHeight * SWIPE_HINT_FOOT_AT - HINT_HEIGHT}
+						cardKey={keys[activeIndex] ?? ""}
+						follow={deckFollow}
+					/>
 				)}
 			</View>
 			{/*
