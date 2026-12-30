@@ -1216,6 +1216,10 @@ export function spread<T>(
 	limit = Number.POSITIVE_INFINITY,
 ): T[] {
 	const left = [...items];
+	// How near each of `left` is to the nearest of those dealt, kept as they are
+	// dealt: measured afresh for each, a first feed took over half a minute with 836
+	// communities (phase1513).
+	const near = left.map(() => Number.POSITIVE_INFINITY);
 	const out: Ranked<T>[] = [];
 	const gap = (a: ItemFeatures, b: ItemFeatures): number =>
 		(a.unitId === b.unitId ? 0 : 1) +
@@ -1224,17 +1228,18 @@ export function spread<T>(
 			: 0.5);
 	while (left.length > 0 && out.length < limit) {
 		let pick = 0;
-		let far = -1;
-		for (let i = 0; i < left.length && out.length > 0; i++) {
-			const f = (left[i] as Ranked<T>).features;
-			let nearest = Number.POSITIVE_INFINITY;
-			for (const o of out) nearest = Math.min(nearest, gap(f, o.features));
-			if (nearest > far) {
-				far = nearest;
-				pick = i;
-			}
+		for (let i = 1; i < left.length; i++) {
+			if ((near[i] as number) > (near[pick] as number)) pick = i;
 		}
-		out.push(...left.splice(pick, 1));
+		const [dealt] = left.splice(pick, 1) as [Ranked<T>];
+		near.splice(pick, 1);
+		out.push(dealt);
+		for (let i = 0; i < left.length; i++) {
+			near[i] = Math.min(
+				near[i] as number,
+				gap((left[i] as Ranked<T>).features, dealt.features),
+			);
+		}
 	}
 	return out.map((r) => r.item);
 }

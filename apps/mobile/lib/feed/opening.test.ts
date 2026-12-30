@@ -31,6 +31,7 @@ import {
 	standingOf,
 	strengthOf,
 	whyOf,
+	withoutBuyerQuestions,
 } from "./opening";
 import { communityFeatures, profileOf, tasteOf } from "./place-score";
 import { parsePoolResponse } from "./pool-dto";
@@ -626,5 +627,45 @@ describe("an answer, as it is kept and read", () => {
 		});
 		expect(next[1]?.id).toBe("q-budget");
 		expect(next[2]?.kind).not.toBe("tradeoff");
+	});
+});
+
+describe("an agent found with a deck already dealt (phase1513)", () => {
+	const deck = [
+		{ id: "a", kind: "community" },
+		{ id: "q-why", kind: "tradeoff" },
+		{ id: "q-agent-area", kind: "tradeoff" },
+		{ id: "to-gate", kind: "tradeoff" },
+		{ id: "b", kind: "city" },
+	];
+
+	it("loses a buyer's questions and keeps the agent's own", () => {
+		expect(withoutBuyerQuestions(deck, 0).map((c) => c.id)).toEqual([
+			"a",
+			"q-agent-area",
+			"b",
+		]);
+	});
+
+	it("leaves what was already gone past", () => {
+		expect(withoutBuyerQuestions(deck, 2).map((c) => c.id)).toEqual([
+			"a",
+			"q-why",
+			"q-agent-area",
+			"b",
+		]);
+	});
+
+	it("still opens on the agent's question", () => {
+		const { cards } = generateFeed({
+			stage: 4,
+			signals: EMPTY_SIGNALS,
+			pool,
+			seenIds: [],
+			count: 26,
+			listings: false,
+			agent: true,
+		});
+		expect(withoutBuyerQuestions(cards, 0)[0]?.id).toBe("q-agent-area");
 	});
 });
