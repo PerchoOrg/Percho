@@ -2,41 +2,16 @@ import { usdShort } from "@percho/shared/money";
 import { topShare } from "@percho/shared/rank-share";
 import { describe, expect, it } from "vitest";
 import {
-	CURVE_STEPS,
 	awayDistance,
-	axisTop,
-	closeBy,
 	holdingLine,
 	linkGroups,
 	logoFor,
 	milesOf,
-	monotoneSlopes,
-	nearbyStops,
-	pointAt,
 	schoolName,
 	schoolRanks,
-	strokes,
 } from "./explore";
 
-const seg = (name: string, distance: string, bucket: string) => ({
-	name,
-	distance,
-	bucket,
-	endFraction: 0,
-});
-
-describe("nearbyStops", () => {
-	const film = [
-		seg("Windward Pool", "0 mi", "amenities"),
-		seg("Trader Joe's", "1.4 mi", "daily_errands"),
-		seg("Trader Joe's", "1.4 mi", "daily_errands"),
-		seg("Halcyon", "4.8 mi", "shopping"),
-		seg("Vinny's", "2.1 mi", "dining"),
-		seg("Lake Windward Drive", "0.9 mi", "waterfront"),
-		seg("Alpharetta High School", "1.9 mi", "schools"),
-		seg("Avalon", "2.9 mi", "kids"),
-	];
-
+describe("how far a place is", () => {
 	it("reads the miles out of a distance label", () => {
 		expect(milesOf("1.4 mi")).toBe(1.4);
 		expect(milesOf("0 mi")).toBe(0);
@@ -51,59 +26,6 @@ describe("nearbyStops", () => {
 		expect(awayDistance(undefined)).toBeNull();
 		// Not miles (a city's "from downtown"): shown as it is.
 		expect(awayDistance("downtown")).toBe("downtown");
-	});
-
-	it("counts each place once and leaves the community's own amenities out", () => {
-		const view = nearbyStops(film);
-		expect(view?.stops.map((s) => s.name)).toEqual([
-			"Lake Windward Drive",
-			"Trader Joe's",
-			"Alpharetta High School",
-			"Vinny's",
-			"Avalon",
-			"Halcyon",
-		]);
-	});
-
-	it("files the stops under five kinds in a fixed order, empty kinds dropped", () => {
-		expect(nearbyStops(film)?.rows.map((r) => r.group)).toEqual([
-			"Errands",
-			"Food & drink",
-			"Outdoors",
-			"Schools",
-			"More",
-		]);
-	});
-
-	it("names one place of each kind for the sheet, the closest filmed", () => {
-		const view = nearbyStops([
-			...film,
-			seg("Publix", "0.6 mi", "shopping"),
-			seg("Big Creek Greenway", "2.4 mi", "outdoor"),
-		]);
-		expect(view && closeBy(view)).toEqual([
-			{ group: "Errands", name: "Publix", miles: 0.6 },
-			{ group: "Food & drink", name: "Vinny's", miles: 2.1 },
-			{ group: "Outdoors", name: "Lake Windward Drive", miles: 0.9 },
-		]);
-	});
-
-	it("falls back to whatever was filmed when no everyday kind was", () => {
-		const view = nearbyStops([
-			seg("Alpharetta High School", "1.9 mi", "schools"),
-			seg("Webb Bridge Middle School", "2.2 mi", "schools"),
-			seg("Avalon", "2.9 mi", "kids"),
-			seg("City Hall", "3.1 mi", "civic"),
-		]);
-		expect(view && closeBy(view).map((s) => s.group)).toEqual([
-			"Schools",
-			"More",
-		]);
-	});
-
-	it("says nothing about a film that names too few places", () => {
-		expect(nearbyStops(film.slice(0, 4))).toBeNull();
-		expect(nearbyStops(undefined)).toBeNull();
 	});
 });
 
@@ -238,37 +160,8 @@ describe("holdingLine", () => {
 	});
 });
 
-describe("lines", () => {
-	it("places a value in its box, largest at the top", () => {
-		expect(pointAt([0, 50, 100], 2, 200, 100, 100)).toEqual({ x: 200, y: 0 });
-		expect(pointAt([0, 50, 100], 1, 200, 100, 100)).toEqual({ x: 100, y: 50 });
-	});
-
-	it("joins the points with a smooth run of short pieces", () => {
-		const pieces = strokes([0, 100, 100], 200, 100, 100);
-		expect(pieces).toHaveLength(2 * CURVE_STEPS);
-		// Rising on screen is a negative (anticlockwise) turn; the flat end is level.
-		expect(pieces[0]?.angle).toBeLessThan(0);
-		expect(pieces.at(-1)?.angle).toBeCloseTo(0);
-		// No corner: neighbouring pieces turn by a few degrees at most.
-		for (let i = 1; i < pieces.length; i++) {
-			const turn = Math.abs(
-				(pieces[i]?.angle ?? 0) - (pieces[i - 1]?.angle ?? 0),
-			);
-			expect(turn).toBeLessThan(0.35);
-		}
-		expect(strokes([5], 200, 100, 100)).toEqual([]);
-	});
-
-	it("never swings past the data between two points", () => {
-		// Rising then flat: the curve must not overshoot the top (y = 0).
-		const pieces = strokes([0, 100, 100, 100], 300, 100, 100);
-		for (const p of pieces) expect(p.cy).toBeGreaterThanOrEqual(-1e-9);
-		expect(monotoneSlopes([0, 10, 10])).toEqual([10, 0, 0]);
-	});
-
-	it("rounds a money axis up, and prints money short", () => {
-		expect(axisTop([414000, 759000])).toBe(800000);
+describe("money", () => {
+	it("prints money short", () => {
 		expect(usdShort(747000)).toBe("$747K");
 		expect(usdShort(1200000)).toBe("$1.2M");
 	});

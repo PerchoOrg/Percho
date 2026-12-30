@@ -58,6 +58,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
+import { TourButtons } from "../../components/cards/TourButtons";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { AgeMark } from "../../components/community/AgeMark";
 import { AlsoLike } from "../../components/community/AlsoLike";
@@ -86,6 +87,7 @@ import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { communityTour } from "../../lib/place/tour-ask";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
@@ -405,6 +407,12 @@ export default function CommunityWhyScreen() {
 							: {})}
 					/>
 
+					{!videoUrl && (
+						<View style={styles.tour}>
+							<TourButtons place={communityTour(data)} />
+						</View>
+					)}
+
 					{film && (
 						<CommunityFilms
 							films={films}
@@ -610,4 +618,6 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 	},
 	chipTxt: { ...textStyles.footnote, fontSize: 16, color: colors.ink },
+	/** The two buttons of a place with no film, under its name. */
+	tour: { marginTop: 14 },
 });

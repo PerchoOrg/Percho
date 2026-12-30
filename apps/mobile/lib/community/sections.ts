@@ -228,6 +228,13 @@ const FEATURES: Record<HomeFeature, string> = {
 	garage3: "Three-car garage",
 };
 
+/** "3,900": a size as every screen prints it, to the hundred. */
+export const sqftWords = (sqft: number): string =>
+	(Math.round(sqft / 100) * 100).toLocaleString("en-US");
+/** "0.4", "0.08": a lot under a tenth of an acre keeps its second decimal. */
+export const lotWords = (acres: number): string =>
+	acres < 0.1 ? acres.toFixed(2) : acres.toFixed(1);
+
 export function homesSection(
 	facts: CommunityHomeFacts | undefined,
 ): HomesView | null {
@@ -237,7 +244,7 @@ export function homesSection(
 	if (sqft)
 		stats.push({
 			icon: "area",
-			figure: (Math.round(sqft.mid / 100) * 100).toLocaleString("en-US"),
+			figure: sqftWords(sqft.mid),
 			unit: "sq ft",
 			label: "typical home",
 		});
@@ -253,9 +260,7 @@ export function homesSection(
 	if (lotAcres)
 		stats.push({
 			icon: "lot",
-			// A lot under a tenth of an acre keeps its second decimal.
-			figure:
-				lotAcres.mid < 0.1 ? lotAcres.mid.toFixed(2) : lotAcres.mid.toFixed(1),
+			figure: lotWords(lotAcres.mid),
 			unit: "acre",
 			label: "typical lot",
 		});

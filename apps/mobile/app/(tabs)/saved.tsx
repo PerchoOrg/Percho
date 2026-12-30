@@ -1,7 +1,3 @@
-import {
-	COMMUNITY_COMPARE_MAX,
-	COMMUNITY_COMPARE_MIN,
-} from "@percho/shared/community-compare";
 /**
  * Saved tab (spec-v3 05 §5.2) — the shortlist, grouped by place.
  *
@@ -26,11 +22,10 @@ import {
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
  *     要说compare" — it names what the mode is for) — turns cards (and area headers) into checkboxes, up to
  *     COMPARE_MAX. The FIRST pick sets the kind and the rest dim: homes,
- *     neighbourhoods and cities have three different compare tables and there
- *     is no such thing as comparing a house against a city. A saved city
- *     with no page of its own is dimmed from the start: cities are compared
- *     by their pages (`/compare-cities`), and the county table that took the
- *     rest went with the county page in phase1083.
+ *     communities, cities and metro areas (phase1553) are each compared among
+ *     themselves (`lib/saved/pick.ts`). A saved city with no page of its own
+ *     is dimmed from the start: cities are compared by their pages, and the
+ *     county table that took the rest went with the county page in phase1083.
  *
  * Removal is the heart on each tile (phase1083; owner, 2026-12-20: 「全部按照
  * 推荐的做」, on `/demos/app-subtraction-v1`). From phase272 it lived in the
@@ -83,22 +78,24 @@ import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { SavedGrid } from "../../components/saved/SavedViews";
 import { useAreas } from "../../hooks/use-areas";
-import { useFeedPool } from "../../hooks/use-feed-pool";
+import { askPlaceCard, useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import { coverCardUrl } from "../../lib/api/base";
 import { areasByKey } from "../../lib/areas/areas-dto";
 import { countyKeyForPoint } from "../../lib/areas/locate";
-import {
-	CITY_COMPARE_MAX,
-	CITY_COMPARE_MIN,
-	citySlugsOf,
-} from "../../lib/city/compare-visuals";
+import type { GeoUnit } from "../../lib/feed/geo-unit";
 import { isMetroArea, unitHref, unitInPool } from "../../lib/feed/metro-area";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { cityLines } from "../../lib/place/lines";
 import { openPlace } from "../../lib/place/open-card";
 import { type Lifted, lift, withLifted } from "../../lib/saved/lifted";
+import {
+	BOUNDS,
+	PICK_KINDS,
+	compareRoute,
+	pickKindOf,
+} from "../../lib/saved/pick";
 import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type SavedTile,
@@ -120,6 +117,9 @@ import { clearLike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
+/** The saved places already asked the server for. */
+const askedFor = new Set<string>();
+
 /** Which kinds the filter can narrow to. `all` is the default and the norm. */
 type Filter = "all" | "listing" | "community" | "area";
 
@@ -138,17 +138,6 @@ const FILTERS_WITH_HOMES: readonly Filter[] = [
 	"area",
 ];
 const FILTERS_NO_HOMES: readonly Filter[] = ["all", "community", "area"];
-
-/** Per-kind compare bounds, so the action bar can speak in the right units. */
-const BOUNDS = {
-	listing: { min: COMPARE_MIN, max: COMPARE_MAX, noun: "homes" },
-	community: {
-		min: COMMUNITY_COMPARE_MIN,
-		max: COMMUNITY_COMPARE_MAX,
-		noun: "communities",
-	},
-	area: { min: CITY_COMPARE_MIN, max: CITY_COMPARE_MAX, noun: "cities" },
-} as const;
 
 /** The empty state's three covers: left and right behind, the third in front. */
 const FAN = [
@@ -224,6 +213,36 @@ export default function SavedTab() {
 	const [selecting, setSelecting] = useState(false);
 	const [picked, setPicked] = useState<string[]>([]);
 
+	/**
+	 * The saved cities and metro areas with no film (phase1554): the pool does
+	 * not hold them, so each is asked for once, and kept after that as any
+	 * other is.
+	 */
+	const [asked, setAsked] = useState<Readonly<Record<string, GeoUnit>>>({});
+	const unitOf = useCallback(
+		(unitId: string) => unitInPool(pool, unitId) ?? asked[unitId],
+		[pool, asked],
+	);
+	useEffect(() => {
+		if (pool.geoUnits.length === 0) return;
+		for (const item of items) {
+			if (item.kind !== "area" || keptAreas[item.id]) continue;
+			const id = areaUnitId(item.id);
+			const [kind, slug] = id.split(":");
+			if (!slug || (kind !== "city" && kind !== "area")) continue;
+			if (unitInPool(pool, id) || askedFor.has(id)) continue;
+			askedFor.add(id);
+			void askPlaceCard({ kind, slug }).then((card) => {
+				if (card?.kind !== "area") {
+					// Not said: asked again when the tab next has reason to.
+					askedFor.delete(id);
+					return;
+				}
+				setAsked((had) => ({ ...had, [id]: card.unit }));
+			});
+		}
+	}, [items, keptAreas, pool]);
+
 	// Lens metrics for the saved AREAS. A saved area is a city; the numbers are
 	// per county, so each city is placed by its centroid — see `locate.ts` for
 	// what that resolution is and is not good enough for.
@@ -254,7 +273,7 @@ export default function SavedTab() {
 	 */
 	const placeLineFor = useCallback(
 		(unitId: string): string | undefined => {
-			const geo = unitInPool(pool, unitId);
+			const geo = unitOf(unitId);
 			// A metro area is in no one county: its name and its state.
 			if (geo && isMetroArea(geo)) return `${geo.name}, ${geo.state}`;
 			const place = geo?.glance?.place;
@@ -264,7 +283,7 @@ export default function SavedTab() {
 			const line = [city, county && `${county} County`].filter(Boolean);
 			return line.length > 0 ? line.join(" · ") : undefined;
 		},
-		[pool, countyOf],
+		[unitOf, countyOf],
 	);
 
 	// The rows are fetched as soon as the saved list is known; opening the tab
@@ -277,7 +296,7 @@ export default function SavedTab() {
 			if (item.kind === "area") {
 				const unit = areaUnitId(item.id);
 				// A city's unit, or a metro area's (phase1461).
-				const geo = unitInPool(pool, unit);
+				const geo = unitOf(unit);
 				const placeLine = placeLineFor(unit);
 				// The pool has not answered yet: what this area was last time.
 				const kept = keptAreas[item.id];
@@ -338,7 +357,7 @@ export default function SavedTab() {
 				...(r.center ? { center: r.center } : {}),
 			};
 		});
-	}, [items, rows, keptAreas, pool, countyOf, placeLineFor]);
+	}, [items, rows, keptAreas, unitOf, countyOf, placeLineFor]);
 
 	useEffect(() => {
 		for (const e of savedEntries) {
@@ -358,21 +377,6 @@ export default function SavedTab() {
 			lifted.map((l) => l.entry.id).filter((id) => !saved.has(id)),
 		);
 	}, [lifted, allItems]);
-	/**
-	 * The saved cities that cannot be picked for a comparison: those with no
-	 * page of their own. Cities are compared by their pages; the county table
-	 * that took any two of them went in phase1083. A metro area's page is not
-	 * a city's, so it is not picked either (phase1461).
-	 */
-	const unpickable = useMemo(
-		() =>
-			new Set(
-				entries
-					.filter((e) => e.kind === "area" && !e.href?.startsWith("/city/"))
-					.map((e) => e.id),
-			),
-		[entries],
-	);
 
 	/** The cities the saves are in, with how many — the filter's second list. */
 	const towns = useMemo(() => {
@@ -406,46 +410,46 @@ export default function SavedTab() {
 	/** The same saves, flat — what the grid and the list draw. */
 	const tiles = useMemo(() => buildTiles(shownEntries), [shownEntries]);
 
+	/** The saves picked, in the order they were picked. */
+	const picks = useMemo(
+		() => picked.flatMap((id) => entries.find((e) => e.id === id) ?? []),
+		[picked, entries],
+	);
 	/** The kind the first pick locked us into, if anything is picked. */
-	const lockedKind = useMemo((): keyof typeof BOUNDS | null => {
-		const first = picked[0];
-		if (!first) return null;
-		const e = entries.find((x) => x.id === first);
-		return e ? e.kind : null;
-	}, [picked, entries]);
+	const lockedKind = picks[0] ? pickKindOf(picks[0]) : null;
+	/**
+	 * The saves a tap cannot pick: a city with no page of its own, and, once
+	 * one is picked, every save of another kind.
+	 */
+	const unpickable = useMemo(
+		() =>
+			new Set(
+				entries
+					.filter((e) => {
+						const kind = pickKindOf(e);
+						return !kind || (lockedKind !== null && kind !== lockedKind);
+					})
+					.map((e) => e.id),
+			),
+		[entries, lockedKind],
+	);
 
 	const closeSelect = () => {
 		setSelecting(false);
 		setPicked([]);
 	};
 
-	const togglePick = (id: string, kind: ShelfEntry["kind"]) => {
-		if (lockedKind && lockedKind !== kind) return;
+	const togglePick = (tile: SavedTile) => {
+		const kind = pickKindOf(tile);
+		if (!kind || unpickable.has(tile.id)) return;
 		setPicked((p) => {
-			if (p.includes(id)) return p.filter((x) => x !== id);
-			return p.length < BOUNDS[kind].max ? [...p, id] : p;
+			if (p.includes(tile.id)) return p.filter((x) => x !== tile.id);
+			return p.length < BOUNDS[kind].max ? [...p, tile.id] : p;
 		});
 	};
 
-	/**
-	 * The picked cities as city pages (phase402): what the city comparison
-	 * opens on. Only a city with a page can be picked, so every pick is one.
-	 */
-	const pickedCitySlugs = useMemo(
-		() =>
-			lockedKind === "area"
-				? (citySlugsOf(
-						picked.map((id) => entries.find((e) => e.id === id)?.href),
-					) ?? [])
-				: [],
-		[picked, entries, lockedKind],
-	);
-
 	const canCompare =
-		lockedKind !== null &&
-		(lockedKind === "area"
-			? pickedCitySlugs.length >= CITY_COMPARE_MIN
-			: picked.length >= BOUNDS[lockedKind].min);
+		lockedKind !== null && picks.length >= BOUNDS[lockedKind].min;
 
 	/**
 	 * How many towns the current picks span.
@@ -456,27 +460,15 @@ export default function SavedTab() {
 	 * it just was not said. So the bar says it, before you pick and after.
 	 */
 	const pickedTowns = useMemo(() => {
-		const towns = picked
-			.map((id) => entries.find((e) => e.id === id)?.place)
+		const towns = picks
+			.map((e) => e.place)
 			.filter((p): p is string => p !== undefined);
 		return new Set(towns).size;
-	}, [picked, entries]);
+	}, [picks]);
 
 	const openCompare = () => {
 		if (!lockedKind || !canCompare) return;
-		if (lockedKind === "listing") {
-			router.push({ pathname: "/compare", params: { ids: picked.join(",") } });
-		} else if (lockedKind === "community") {
-			router.push({
-				pathname: "/compare-communities",
-				params: { ids: picked.join(",") },
-			});
-		} else {
-			router.push({
-				pathname: "/compare-cities",
-				params: { slugs: pickedCitySlugs.slice(0, CITY_COMPARE_MAX).join(",") },
-			});
-		}
+		router.push(compareRoute(lockedKind, picks) as never);
 		closeSelect();
 	};
 
@@ -485,7 +477,7 @@ export default function SavedTab() {
 	 * card in a deck of the places on the tab (phase1469).
 	 */
 	const pressTile = (t: SavedTile) => {
-		if (selecting) return togglePick(t.id, t.kind);
+		if (selecting) return togglePick(t);
 		if (t.href && t.kind === "listing") return router.push(t.href as never);
 		if (t.href) {
 			void openPlace(
@@ -528,7 +520,6 @@ export default function SavedTab() {
 		tiles,
 		selecting,
 		picked,
-		lockedKind,
 		unsaved,
 		unpickable,
 		onPress: pressTile,
@@ -616,12 +607,13 @@ export default function SavedTab() {
 	// neighbourhood, where the kind-lock makes every second tap illegal — a
 	// mode you can enter but cannot finish. A city with no page is no half of
 	// a pair, for the same reason.
-	const canSelect = (["listing", "community", "area"] as const).some(
+	const canSelect = PICK_KINDS.some(
 		(k) =>
-			items.filter((i) => i.kind === k && !unpickable.has(i.id)).length >=
-			COMPARE_MIN,
+			savedEntries.filter((e) => pickKindOf(e) === k).length >= BOUNDS[k].min,
 	);
 	const bounds = lockedKind ? BOUNDS[lockedKind] : null;
+	// Cities are not "across cities", nor are metro areas.
+	const inTowns = lockedKind === "listing" || lockedKind === "community";
 
 	return (
 		<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
@@ -804,7 +796,7 @@ export default function SavedTab() {
 						</Text>
 						<Text style={styles.barSub} numberOfLines={2}>
 							{bounds
-								? `Comparing ${bounds.noun}${pickedTowns > 1 ? ` across ${pickedTowns} cities` : ""}`
+								? `Comparing ${bounds.noun}${inTowns && pickedTowns > 1 ? ` across ${pickedTowns} cities` : ""}`
 								: "Tap what you’re torn between — different cities are fine"}
 						</Text>
 					</View>

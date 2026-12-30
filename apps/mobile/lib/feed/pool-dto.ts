@@ -351,6 +351,8 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const parentId = str(raw.parentId);
 	const heroUrl = str(raw.heroUrl);
 	const videoUrl = str(raw.videoUrl);
+	const stills = videoUrl ? [] : strings(raw.stills);
+	const within = num(raw.basicCommunities);
 	const citySlug = str(raw.citySlug);
 	const areaSlug = str(raw.areaSlug);
 	const citySlugs = areaSlug ? strings(raw.citySlugs) : [];
@@ -372,6 +374,8 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		centroid: { lat, lng },
 		...(heroUrl ? { heroUrl } : {}),
 		...(videoUrl ? { videoUrl } : {}),
+		...(stills.length > 0 ? { stills } : {}),
+		...(within ? { basicCommunities: within } : {}),
 		...(citySlug ? { citySlug } : {}),
 		...(areaSlug ? { areaSlug } : {}),
 		...(citySlugs.length > 0 ? { citySlugs } : {}),
@@ -568,6 +572,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 
 	const county = str(raw.county);
 	const videoUrl = str(raw.videoUrl);
+	const stills = videoUrl ? [] : strings(raw.stills);
 	const posterUrl = str(raw.posterUrl);
 	const geoUnitId = str(raw.geoUnitId);
 	// Both or neither — a lone coordinate cannot place a point.
@@ -606,6 +611,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		heroUrl,
 		...(videoUrl ? { videoUrl } : {}),
 		...(videoUrl && posterUrl ? { posterUrl } : {}),
+		...(stills.length > 0 ? { stills } : {}),
 		...(geoUnitId ? { geoUnitId } : {}),
 		...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
 		...(priceLabel ? { priceLabel } : {}),
@@ -730,12 +736,16 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 	const listings = Array.isArray(pool.listings) ? pool.listings : [];
 	const communities = Array.isArray(pool.communities) ? pool.communities : [];
 	// The metro areas' cards (phase1461), a field of their own. Only one with a
-	// film and a page is a card: this deck has no other face for an area.
+	// film — or the photographs that stand in for it (phase1554) — and a page
+	// is a card: this deck has no other face for an area.
 	const areas = (Array.isArray(pool.areas) ? pool.areas : [])
 		.map(parseGeoUnit)
 		.filter(
 			(u): u is GeoUnit =>
-				u !== null && u.level === "area" && !!u.areaSlug && !!u.videoUrl,
+				u !== null &&
+				u.level === "area" &&
+				!!u.areaSlug &&
+				!!(u.videoUrl || u.stills),
 		);
 
 	const parsedListings = listings

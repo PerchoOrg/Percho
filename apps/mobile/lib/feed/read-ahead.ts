@@ -30,7 +30,8 @@ export function readAheadUrls(
 	const after = (c: FeedCardV3 | undefined): string[] => {
 		if (c?.kind === "community" && c.videoUrl && !c.spotlightBy)
 			return [communityAroundUrl(c.id)];
-		if (c?.kind === "area" && c.unit.citySlug)
+		// A card of photographs has no page after it (phase1554).
+		if (c?.kind === "area" && c.unit.citySlug && !c.unit.stills)
 			return [cityAroundUrl(c.unit.citySlug)];
 		return [];
 	};

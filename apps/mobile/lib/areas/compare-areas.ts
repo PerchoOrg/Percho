@@ -26,7 +26,7 @@
  * The phone no longer draws this table: its screen (`/compare-areas`) and the
  * Saved tab's way into it went in phase1083 (owner, 2026-12-20: 「全部按照推荐
  * 的做」, on `/demos/app-subtraction-v1`) — saved cities are compared by
- * their own pages (`lib/city/compare-visuals.ts`). The table stays for
+ * their own pages (`lib/city/compare-rows.ts`). The table stays for
  * `scripts/admin/build-compare-demo.ts`, which builds its demo from it.
  */
 
