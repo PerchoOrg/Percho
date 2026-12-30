@@ -334,11 +334,44 @@ const fromLibrary = (l: Landmark & { miles: number }): Draft => ({
   poi_photo_id: l.photoId,
 });
 
+/** Where the rows of photographs taken off a card are kept, past any it shows. */
+const OFF_FROM = 50;
+
+/**
+ * What a reviewer took off a place's card (`out_at`): a landmark by its name, a
+ * listing's photograph by its file. Picked again, the card does not get them
+ * back.
+ */
+async function takenOff(owner: Owner, id: string): Promise<Set<string>> {
+  if (!AGAIN) return new Set();
+  const { data, error } = await sb
+    .from('basic_card_photos')
+    .select('name, storage_path')
+    .eq(owner, id)
+    .not('out_at', 'is', null);
+  if (error) throw new Error(error.message);
+  return new Set((data ?? []).map((r) => r.name ?? r.storage_path ?? ''));
+}
+
 async function keep(owner: Owner, id: string, drafts: readonly Draft[]) {
   if (DRY) return;
   if (AGAIN) {
-    const { error } = await sb.from('basic_card_photos').delete().eq(owner, id);
+    const { error } = await sb.from('basic_card_photos').delete().eq(owner, id).is('out_at', null);
     if (error) throw new Error(error.message);
+    const { data, error: read } = await sb
+      .from('basic_card_photos')
+      .select('id, position')
+      .eq(owner, id)
+      .order('position', { ascending: false });
+    if (read) throw new Error(read.message);
+    let next = Math.max(OFF_FROM, (data?.[0]?.position ?? 0) + 1);
+    for (const r of (data ?? []).filter((x) => x.position < OFF_FROM)) {
+      const { error: moved } = await sb
+        .from('basic_card_photos')
+        .update({ position: next++ })
+        .eq('id', r.id);
+      if (moved) throw new Error(moved.message);
+    }
   }
   const { error } = await sb.from('basic_card_photos').insert(
     // Every row with every column any of them has: the client fills what a row lacks with null.
@@ -390,26 +423,27 @@ async function community(
   const looking = before ?? ownDrafts(p, feedNames);
   looked.set(key, looking);
   const mine = await looking;
-  const drafts = [
-    ...mine.drafts,
-    ...nearestLandmarks(p, landmarks, AT_LEAST - mine.drafts.length).map(fromLibrary),
-  ];
+  const off = await takenOff('community_id', p.id);
+  const kept = mine.drafts.filter((d) => !off.has(d.storage_path ?? ''));
+  const others = landmarks.filter((l) => !off.has(l.name));
+  const drafts = [...kept, ...nearestLandmarks(p, others, AT_LEAST - kept.length).map(fromLibrary)];
   if (drafts.length === 0) throw new Error('no photograph at all');
   await keep('community_id', p.id, drafts);
   const how = before ? 'as its other row' : `${mine.sheets} sheets`;
-  return `${mine.drafts.length} own of ${mine.listings} listings, ${how} · ${drafts
+  return `${kept.length} own of ${mine.listings} listings, ${how} · ${drafts
     .map((d) => (d.source === 'fmls' ? d.kind : `${d.name} ${d.miles} mi`))
     .join(', ')}`;
 }
 
 /** Google's landmarks of a city or a metro area: up to four places, two photographs of each read, one kept of each while there are enough. */
-async function google(p: Place, level: 'city' | 'area'): Promise<Draft[]> {
+async function google(p: Place, level: 'city' | 'area', off: Set<string>): Promise<Draft[]> {
   const where = `${p.name}, ${p.state}`;
   const reach = GOOGLE_MILES[level];
   const near = { center: p, radiusMeters: reach * 1609 };
   const usable = (h: PlaceResult) => {
     const types = [h.primaryType, ...(h.types ?? [])].filter((t): t is string => !!t);
     return (
+      !off.has(h.displayName.text) &&
       !!h.photos?.length &&
       !!h.location &&
       miles(p, { lat: h.location.latitude, lng: h.location.longitude }) <= reach &&
@@ -485,10 +519,12 @@ async function google(p: Place, level: 'city' | 'area'): Promise<Draft[]> {
   );
 }
 
-async function city(p: Place, landmarks: readonly Landmark[]) {
+async function city(p: Place, held: readonly Landmark[]) {
+  const off = await takenOff('city_id', p.id);
+  const landmarks = held.filter((l) => !off.has(l.name));
   let drafts = nearestLandmarks(p, landmarks, 4, CITY_MILES).map(fromLibrary);
   if (drafts.length < AT_LEAST) {
-    const asked = await google(p, 'city');
+    const asked = await google(p, 'city', off);
     // What stands in the city itself before what the library has round it, and each place once.
     drafts = [...asked, ...drafts]
       .filter((d, i, all) => all.findIndex((x) => x.name === d.name) === i)
@@ -505,7 +541,7 @@ async function city(p: Place, landmarks: readonly Landmark[]) {
 }
 
 async function area(p: Place) {
-  const drafts = await google(p, 'area');
+  const drafts = await google(p, 'area', await takenOff('metro_area_id', p.id));
   if (drafts.length === 0) throw new Error('no photograph at all');
   await keep('metro_area_id', p.id, drafts);
   return drafts.map((d) => `${d.name} ${d.miles} mi`).join(', ');
