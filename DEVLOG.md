@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:20 UTC — phase1537: the basic card as the owner settled it (`/demos/basic-cards-v3`), and what Facts for every such place would take of the Codex week; nothing in the app is changed
+
+**Objective**: the owner's answer to `/demos/basic-cards-v2` (phase1534): 「放在卡里面 / 去掉那些小字 / button可以说 ask us to make a video tour / make it yourself 之类的 / 可以用google但是只找地标照片 / 暂时不进feed / 跑全部的facts需要用多少codex」. Draw the card as settled, and answer the last line from what was measured.
+
+**Actions**: `apps/web/public/demos/basic-cards-v3/index.html` (one page; its photographs are v1's and v2's by their full paths). Nothing in `apps/mobile`, no migration, no database write, no model call.
+- The two buttons are in the card, over the foot of the photograph, the subtitle and the round buttons above them. "No video tour of … yet" and "Agents: your photos or videos, your name on the tour" are gone from the card and from the Explore page. The photograph's credit stays where a film has it (my reading of 「那些小字」 is the two lines round the buttons; said on the page).
+- Buttons: "Ask us to make a video tour" / "Make it yourself"; a city and a metro area have the first alone. The "now" Search phone keeps today's words, since it draws today's app.
+- The page states: Google photographs for landmarks only; not dealt in the feed for now.
+
+**Found** (how much Codex Facts take; `~/.config/percho/codex-ledger.jsonl`, the logs' "week N%" lines, `readCodexLimits()` at 15:17 UTC):
+- A community's Facts: the ask 29.6k tokens and 163 s, its check 11.0k and 42 s over 1,217 asks since facts v1 (37.2k a community with the asks that had nothing to check), translation about 3.5k (390 calls over 563 communities in the redo of 2026-12-27), the section about 3.3k: **about 44k tokens a community**. A city about 55k and a metro area about 75k before translation (`facts-ask.ts`).
+- 1% of the week is 1.07–1.30M ledger tokens on the plan as it is now (three stretches of the research and board loops' readings against the ledger; 28.4M tokens since the window opened at 03:32 UTC today read 23%). Taken as 1.2M: a week is about 120M tokens.
+- So: the 8,229 communities with a sale in two years and no film ≈ 360M tokens ≈ three weeks of the whole plan; the 6,119 with five sales or more ≈ 270M ≈ 2.2 weeks; all 22,727 without a film ≈ 1,000M ≈ more than eight weeks; 92 cities ≈ 5M (4%); 105 metro areas ≈ 8M (7%).
+
+**Decisions**: nothing run. The numbers are put to him with what else lives on the same week (films' narration, translation, boards) and a smaller first lot proposed; which places are asked is his.
+
+**Issues**: none.
+
+**Resolution**: page checked in headless Chrome at 1100 and 500 px (7 phones, no script error, no missing image, no clipped text; the "Asked ✓" state looked at).
+
+**Next steps**: his word on Facts (which places, if any); the trial of 20 communities' photographs, the list shown to him, nothing written.
+
 ## 2026-12-30 15:11 UTC — phase1535: no facts under the sections; a tag after each fact, drawn three ways (`/demos/fact-tags-v1`)
 
 **Objective**: the owner on `/demos/fact-sections-v1`: 「每个部分加facts有点乱 先不加 然后给每个facts后加个tag如何？」. The facts stay in the Facts block; each carries a small tag saying which section's subject it is about.
