@@ -2,7 +2,7 @@
  * What the metro-area side-by-side says, tab by tab (phase1553): the
  * community side-by-side's form, filled from the areas' own pages. PURE.
  *
- *   Trade-off  each area's Facts, a topic at a time
+ *   Facts      each area's Facts, a topic at a time
  *   Numbers    Homes, Taxes and insurance, Work, Weather, a bar an area
  *   Counties   every county on one scale of price and one of the trip to work
  *   Weather    the twelve months, low to high, and the wet days
@@ -34,7 +34,7 @@ export const AREA_COMPARE_MAX = 3;
 
 type Area = AreaDetailDTO;
 
-// ── Trade-off ───────────────────────────────────────────────────────────────
+// ── Facts ───────────────────────────────────────────────────────────────────
 
 /** An area's Facts whole: what its sheet holds. */
 export function areaFactsOf(a: Area): PlaceFacts {

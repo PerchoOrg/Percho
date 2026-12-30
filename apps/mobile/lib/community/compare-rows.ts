@@ -10,7 +10,7 @@
  * 2026-12-30, of the second tab, 「TradeOff 里边其实都是数据的罗列 … 把第一个部分
  * 换成 TradeOff」. So:
  *
- *   Trade-off  what research found about each place itself, for and against
+ *   Facts      what research found about each place itself, for and against
  *   Numbers    every measure once, a bar a place: Homes, Getting around,
  *              Convenience, Schools, Crime
  *   Community  what the association shares, by its photographs
