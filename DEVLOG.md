@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 10:03 UTC — phase1519.2: three films of the batch put right after the reviewers' last word: two lines and an old picture
+
+**Objective**: the two reviewing agents' closing reports named doubts that were not in the log. Each was looked at; what was wrong was put right at once, as the owner asked for this batch (「有问题再重新渲染」).
+
+**Actions** (all three on show again by 10:01 UTC, stream and page read online)
+- **Riverstone Plantation v2**: the film opened on "There's no fee to join the homeowners association" and left out the annual dues, which the same fact names. It now ends "just the annual dues". All 10,404 lines of the 975 films on show were searched for such a half (no fee, included, optional, covered): no other.
+- **Rhodes Glen v5**: "You can walk … to dinner in downtown Lawrenceville" was the builder's page ("less than a mile"). By road the places shown are 1.4 to 1.6 miles away; the line now says about a mile and a half, and the fact is off the community's page (`dropBoardFacts`, as /review does it).
+- **Maple Street Townhomes v4**: the junior high's picture still had the middle school's name over the door (the same building, before the schools changed places). Swapped for one with its own name.
+- Doubted and right: Shadowbrook's trails (67% of its own sales name them); "EST. 1817" on Suwanee's city hall, which the photograph's own file reads too, so the enlarging changed nothing.
+- What the agents found only dull or loosely matched is listed beside the batch's notes (`review/small-notes.md`) for the owner's review online.
+
+**Learnings**
+- **A picture marked on a told film has every line of it written again**, not the swapped section's alone: `runRetell` follows `plan --keep-board` (phase1373.1). The entry below says of the older films "no photograph or voice bought"; that holds only if their lines are kept. All 179 communities on that list are told films whose lines the owner passed on 2026-12-28, so the redo should leave the lines and skip the retell wherever each line keeps a picture. Not built; it goes with his word on the list. 42 lines in 40 of those films have only wrong pictures over them and need another picture of the place, or go.
+- One line of a film can be put right without touching the rest: open the next board (`cutBack`), change the segment's words on its run, pass it. Two films took two minutes, one voice call each.
+
+**Next steps**: as in the entry below, each on the owner's word.
+
 ## 2026-12-30 09:44 UTC — phase1519.1: the batch from Vivian's list is on show: 21 cities and 132 communities; what it leaves for the owner's word
 
 **Objective**: every community and city KW North Atlanta sold in, July to December (owner, 2026-12-29: 「百分之百的覆盖」). Ordered so far: the 21 cities, then the 149 communities of market size. The 296 small ones are not ordered.
