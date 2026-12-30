@@ -584,7 +584,8 @@ export type QuestionGlyphName =
 	| "book"
 	| "leaf"
 	| "key"
-	| "compass";
+	| "compass"
+	| "briefcase";
 
 export interface TradeoffCardV3 {
 	kind: "tradeoff";
@@ -619,8 +620,9 @@ export interface TradeoffCardV3 {
 	first?: number;
 	/**
 	 * The opening questions' two parts (phase759; owner, 2026-12-07, on
-	 * `/demos/feed-questions-v2`: 「可以」): `move` is asked before the first
-	 * film — why; `live` after it — a buyer's budget (phase786).
+	 * `/demos/feed-questions-v2`: 「可以」): `move` is why, asked after the
+	 * third film (phase1514; before the first until then); `live` comes after
+	 * it — a buyer's budget (phase786).
 	 */
 	part?: "move" | "live";
 	/**
@@ -659,6 +661,17 @@ export interface TradeoffCardV3 {
 	topic?: string;
 	/** The picture over a `list` card's answers. */
 	scene?: "commute" | "school";
+	/**
+	 * A last row of a `list` card that is not an answer (phase1514): it goes
+	 * somewhere. The first question's "I'm a real estate agent" starts the
+	 * agent's sign-up (`state/role-ask.ts`).
+	 */
+	link?: {
+		to: "agent";
+		label: string;
+		support: string;
+		glyph: QuestionGlyphName;
+	};
 }
 
 export type FeedCardV3 =

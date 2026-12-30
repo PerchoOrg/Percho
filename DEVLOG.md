@@ -29,6 +29,37 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:18 UTC — phase1514: a new phone opens on a film; the questions, the guide and sign-in come when they are of use (`/demos/content-first-v1`, built)
+
+**Objective**: build the four parts of `/demos/content-first-v1` in the app. Owner, 2026-12-29: 「按照你说的做」, told on the page which of his words it takes back: 2026-12-10 「第一次下载的user 必须选择agent或者buyer 不能skip」 (the whole sentence; 「如果是agent 必须要注册 不能skip」 stands), 2026-12-20's two question cards before the first film (`app-subtraction-v1`), and 2026-12-12's walk-through (「一次一个」, three steps).
+
+**Actions** (all `apps/mobile` unless said):
+- **1 · first open.** `lib/agent/role-ask.ts`: a phone that said nothing owes nothing (`roleRoute` → null for stage `none`); `app/welcome.tsx` deleted; the list of phase506's accounts (`legacy`) left the rule, the store and `RoleGate` with it. `state/role-ask.ts` has `startAgent(from)`: the one thing "I'm a real estate agent" does, from its three rows — sets the stage to `agent`, and `RoleGate` puts the account's page over wherever the row was. The `role_pick` event now carries `from` (`question` / `you` / `sign-in`); no `buyer` pick is sent any more, since nobody is asked.
+- **2 · the guide.** `components/feed/FeedTutorial.tsx` deleted, with the steps in `lib/feed/tutorial.ts` (the file keeps the page's geometry for the Agent tab's walk-through). `components/feed/SwipeHint.tsx`: "← Swipe for the next place" over the film at 57% of the card, 4 s after the film starts playing, gone at the first swipe on from a film and never shown again (`useTutorialStore`'s `stepsDone`, so a phone that went through the old walk-through never sees it). The film is no longer held (`held` in `feed.tsx`).
+- **3 · the questions.** `lib/feed/generate-feed.ts`: the opening's places are cards 4 and 6 (`OPENING_AT = [3, 5]`), trade-offs from card 11, every fourth. `lib/feed/opening.ts`: the budget is asked only of someone who said Buying — until now someone who had not said was asked it too. `lib/feed/content.ts`: "What brings you here?" on one line, no line under it, and a fourth row that is not an answer (`link`: "I'm a real estate agent" / "Branded community video tours for your clients", an arrow where the tick would be). `QuestionFace` draws it, `QuestionHeader` sets a one-line question at 32 on one line, `tap-slot.ts` has its target, `QuestionGlyph` a briefcase.
+- **4 · the agent's other two rows, and sign-in.** `components/AgentRow.tsx`, under the You tab's sign-in box (signed out only) and at the foot of sign-in. `app/auth.tsx`: opens on "Create account" on a phone no account has been signed in on (`state/auth.ts` `returning`, one flag in AsyncStorage, no token), titled "Save Seven Oaks" / "Create an account to keep it on any device." when a heart opened it (`state/saved.ts` `pendingSaveName`; the feed's hearts hand the name over); Apple and Google say "Continue with"; the email form stays above them (his 2026-11-14 order). The agent's Back on that page takes the tap back and leaves the page — there is no question to go back to.
+- Words: five rows added to `packages/shared/src/lang-words/` (the hint, the row's support line, "Continue with Google", "Save {s}", its line), and the rows only the welcome page and the walk-through used taken out.
+- Tests: `role-ask.test.ts`, `opening.test.ts`, `place-score.test.ts`, `question-effect.test.ts`, `tutorial.test.ts`, `tx.test.ts` (a question's `link` is in the dictionary).
+
+**Decisions**:
+- The agent's row on the question card is its own field (`link`), not a fourth option: every reader of `options` (My picks, the You tab's answers, the score) would otherwise have had to learn that one of them is not an answer.
+- Taking the tap back (Back on the agent's account page) deals the tail again as a buyer's and drops the agent's question from it (`feed.tsx`, `wasAgent`): a mis-tap on a buyer's card is one tap from undone, and the question card comes back a film later.
+- No usage event for the hint: the first swipe is already a `swipe` event. The Dashboard's "tutorials done / skipped" will read zero for new phones.
+- The one-line question is 32, not the page's 34: I could not see it on a phone, and 34 leaves about 30 points to spare in English on a 393-point screen.
+- Rebased over phase1513 (another session's, merged while this was being built): its `withoutBuyerQuestions` is kept in the `isAgent` effect, and its test of the agent's question now expects it at card 4, where every opening question is — the owner's word to that session the same hour, relayed by it: whoever opens the feed sees the feed first.
+
+**Issues**:
+- **Not seen on a phone or a simulator.** `pnpm check`: typecheck, lint, the app's 1,698 tests, the shared package's and the unreachable scan pass. One web test fails in the full run, `rank.test.ts` "ranks a page in well under a second" (3.0 s against a 0.4 s budget): the Mac's load average was 176 with a film batch running; alone it takes 0.39 s and passes, and nothing here touches what it measures.
+- `TutorialOverlay`'s `arrows` and `doing` have no caller now (the Agent tab's walk-through uses neither); left in place, noted in its header.
+- A phone signed out today that has had an account opens sign-in on "Create account" once (the flag starts with this build); "Already have an account? Sign in" is at the foot.
+- The pool was full (ws1–ws8 claimed): built in the session's own worktree, dependencies installed there.
+
+**Resolution**: on main with this entry. **Nothing published**: no OTA, no build. Part 1 reaches a newly installed phone only with a new App Store build — a fresh install's first open runs the build's own bundle, and an OTA arrives at the second.
+
+**Learnings**: before this, of 17 new phones that answered "buyer" from 2026-12-21 (team phones among them), 11 watched a film and 6 none. That is the figure to read again once a build with this is out: new phone → first film → three films → heart → signed in.
+
+**Next steps**: his look on the phone (Metro, from main); then his word on a store build for 1.3.x or 1.4.0, and on an OTA of parts 2–4 to 1.3.0 / 1.2.0 (bases: 44 = `ota/8096ac22-cb1c-45bd-bf27-db54ccb033ea`, 36 = `ota/29a193c2-729e-48b6-ba55-a5e5835a41d2`). Offered, not ordered: a line on percho.co's Agents page, "open the app, tap You, tap I'm a real estate agent".
+
 ## 2026-12-30 08:08 UTC — phase1513.1: OTA of an agent's app opening on Search, to 1.3.0 and 1.2.0
 
 **Objective**: the owner: 「A 这一打开 App 就落在 Search 这个页界面上，也要 OT，也要 OTA。」

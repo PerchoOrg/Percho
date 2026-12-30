@@ -103,7 +103,8 @@ export function AreaFace({
 					: {})}
 				save={{
 					saved,
-					onPress: () => toggleSaved(card.id, "area"),
+					onPress: () =>
+						toggleSaved(card.id, "area", undefined, card.unit.name),
 					...(tapSlot ? { onTouchStart: arm(SAVE_TAP_TARGET) } : {}),
 				}}
 				{...(onShare

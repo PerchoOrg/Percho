@@ -14,6 +14,11 @@
  *   · the answers, in one of three looks (`card.look`) — four pictures in a
  *     square, a picture over a list of answers with glyphs, or two pictures
  *     side by side (a door question's two sides);
+ *   · under a list's answers, a row that goes somewhere instead of answering
+ *     (`card.link`, phase1514): the first question's "I'm a real estate
+ *     agent", as tall as an answer and with an arrow where its tick would be
+ *     (owner, 2026-12-29: 「四个部分应该平均分空间」, and no colour of its own —
+ *     「不要用绿色的阴影」);
  *   · a foot: "Skip for now" until an answer is given, then nothing — the
  *     feed turns the page by itself a moment later (phase989,
  *     `QUESTION_ADVANCE_MS`), so a line on what comes next only flashed past
@@ -44,6 +49,7 @@ import { QUESTION_FRAMES } from "../../lib/feed/question-frames";
 import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
+	QUESTION_LINK_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
 	QUESTION_UNDO_TAP_TARGET,
 	type TapSlot,
@@ -186,6 +192,37 @@ export function QuestionFace({
 							</View>
 						)}
 						{answers.map(tile)}
+						{card.link !== undefined && (
+							<View
+								style={[styles.choice, bare ? styles.rowBare : styles.row]}
+								accessible
+								accessibilityRole="button"
+								accessibilityLabel={`${card.link.label}, ${card.link.support}`}
+								{...arm(QUESTION_LINK_TAP_TARGET)}
+							>
+								<View style={styles.symbol}>
+									<QuestionGlyph
+										name={card.link.glyph}
+										size={25}
+										color={q.glyph}
+										strokeWidth={1.65}
+									/>
+								</View>
+								<View style={styles.capRow}>
+									<Text
+										style={[styles.label, bare && styles.labelBare]}
+										numberOfLines={2}
+									>
+										{card.link.label}
+									</Text>
+									<Text style={styles.support} numberOfLines={2}>
+										{card.link.support}
+									</Text>
+								</View>
+								<Text style={styles.go}>›</Text>
+								<View style={styles.ring} pointerEvents="none" />
+							</View>
+						)}
 					</>
 				)}
 			</View>
@@ -487,6 +524,15 @@ const styles = StyleSheet.create({
 		shadowOffset: { width: 0, height: 1 },
 	},
 	tickInRow: { width: 20.7, height: 20.7 },
+	/** The arrow of a row that goes somewhere, in the tick's place. */
+	go: {
+		width: 20.7,
+		textAlign: "center",
+		fontFamily: fonts.ui,
+		fontSize: 26,
+		lineHeight: 28,
+		color: q.soft,
+	},
 	tickOffPhoto: { backgroundColor: q.tickOnPhoto, borderColor: q.white },
 	tickOffRow: { backgroundColor: q.clear, borderColor: q.tickRing },
 	/** The chosen tick, laid over the ring and its border. */

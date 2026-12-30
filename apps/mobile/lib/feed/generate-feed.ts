@@ -160,8 +160,7 @@ export interface GenerateFeedInput {
 	search?: SearchSignals;
 	/**
 	 * The signed-in account is an agent (`state/agent.ts`): asked nothing, as
-	 * an "agent" answer to the first question is. Sign-in already asked agent
-	 * or buyer (`/welcome`), so the feed does not (phase821). Absent → not.
+	 * an "agent" answer to the first question was (phase821). Absent → not.
 	 */
 	agent?: boolean;
 }
@@ -773,16 +772,17 @@ function askableForHomes(ctx: FillContext, card: TradeoffCardV3): boolean {
 /**
  * Where in a deck the build without homes may ask:
  *
- *     0 1              the opening: why, then a buyer's budget — and then
- *                      the first film
- *     6 10 14 …        a trade-off, or an opening question still open: three
+ *     3 5              the opening: why after the third film, and a buyer's
+ *                      budget one film later
+ *     10 14 18 …       a trade-off, or an opening question still open: three
  *                      places between two of them, never on the mix's city
  *                      slot (every fourth from 0)
  *
- * Owner, 2026-12-20, on the app's subtraction (phase1083): 「好」 to two
- * question cards before the first film and the trade-offs back between the
- * films. From phase989 (2026-12-12, 「全部」) all eight were asked in a row at
- * the start, and a new buyer's first film came after them; before that
+ * A visit opens on a film (phase1514; owner 2026-12-29, 「按照你说的做」 on
+ * `/demos/content-first-v1`, which takes back his 「好」 of 2026-12-20 to two
+ * question cards before the first film, phase1083): someone is asked why
+ * they are here once they have seen what here is. From phase989 (2026-12-12,
+ * 「全部」) all eight were asked in a row at the start; before that
  * (phase786–987) why was the first card, the budget came after the first
  * film and a trade-off every fourth card from the sixth.
  *
@@ -797,13 +797,13 @@ export function isQuestionPosition(position: number): boolean {
 	);
 }
 
-/** The opening's room: why and the budget. Only an opening question is asked there. */
-export const RUN_LENGTH = 2;
-/** The first question position among the films. */
-const FIRST_BETWEEN = 6;
+/** The opening's two places: why and the budget. Only an opening question is asked there. */
+export const OPENING_AT: readonly number[] = [3, 5];
+/** The first question position among the films after the opening. */
+const FIRST_BETWEEN = 10;
 
 function isOpeningPosition(position: number): boolean {
-	return position < RUN_LENGTH;
+	return OPENING_AT.includes(position);
 }
 
 /**
@@ -1033,8 +1033,8 @@ function questionAt(ctx: FillContext, position: number): TradeoffCardV3 | null {
 		return pickOpener(ctx);
 	}
 	if (!asksNow(ctx)) return null;
-	// Before the first film only the opening questions; a trade-off waits for
-	// its place among the films, so a visit never starts on one (phase1083).
+	// In the opening's places only the opening questions; a trade-off waits
+	// for its place among the films after them (phase1083).
 	const opener = pickOpener(ctx);
 	if (isOpeningPosition(position)) return opener;
 	return opener ?? pickPlaceQuestion(ctx);

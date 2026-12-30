@@ -158,6 +158,7 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AgentRow } from "../../components/AgentRow";
 import { Text } from "../../components/Text";
 import { CardCorner } from "../../components/cards/CardCorner";
 import { PriorityRows } from "../../components/you/PriorityRows";
@@ -178,6 +179,7 @@ import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useLangStore } from "../../state/lang";
 import { usePriorityStore } from "../../state/priorities";
+import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
 import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
@@ -375,22 +377,35 @@ export default function YouTab() {
 			</View>
 
 			{/* Signed out: what an account is for, and the one green button on
-			    the page (`/demos/you-tab-v4`, "A"). */}
+			    the page (`/demos/you-tab-v4`, "A"); under it, an agent's way in
+			    (phase1514, `/demos/content-first-v1`) — signed in, that is the
+			    account page's "I'm an agent". */}
 			{!session && (
-				<View style={styles.signIn}>
-					<Text style={styles.signInHead}>Sign in to Percho</Text>
-					<Text style={styles.signInSub}>
-						Save the places you like and message agents.
-					</Text>
-					<Pressable
-						onPress={() => router.push("/auth")}
-						onPressIn={() => haptics.press()}
-						accessibilityRole="button"
-						style={({ pressed }) => [styles.signInBtn, pressed && styles.down]}
-					>
-						<Text style={styles.signInTxt}>Sign in or create account</Text>
-					</Pressable>
-				</View>
+				<>
+					<View style={styles.signIn}>
+						<Text style={styles.signInHead}>Sign in to Percho</Text>
+						<Text style={styles.signInSub}>
+							Save the places you like and message agents.
+						</Text>
+						<Pressable
+							onPress={() => router.push("/auth")}
+							onPressIn={() => haptics.press()}
+							accessibilityRole="button"
+							style={({ pressed }) => [
+								styles.signInBtn,
+								pressed && styles.down,
+							]}
+						>
+							<Text style={styles.signInTxt}>Sign in or create account</Text>
+						</Pressable>
+					</View>
+					<View style={styles.agentRow}>
+						<AgentRow
+							support="Branded community video tours for your clients"
+							onPress={() => startAgent("you")}
+						/>
+					</View>
+				</>
 			)}
 
 			{/*
@@ -632,6 +647,7 @@ const styles = StyleSheet.create({
 	},
 	signInTxt: { ...textStyles.headline, color: colors.onCard },
 	down: { opacity: 0.7 },
+	agentRow: { marginTop: 12 },
 	/** The Settings row's card carries no heading, so it keeps the heading's gap. */
 	lastCard: { marginTop: 22 },
 	/** A section's head — the app's one style for it (phase940). */
