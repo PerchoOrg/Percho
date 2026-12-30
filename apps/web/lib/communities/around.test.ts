@@ -213,6 +213,20 @@ describe('pagePhotoRank — a tile may be an interior when there is no exterior 
     expect(pagePhotoRank(photo('storefront', { status: 'rejected' }))).toBeNull();
   });
 
+  it('takes the front of a sight that is a house, and no other house', () => {
+    const house = photo('landscape', {
+      ai_tags: {
+        primary_category: 'landscape',
+        description: 'Exterior view of Barrington Hall, a historic mansion with white columns.',
+        residential_scope: 'single_home',
+        usable: true,
+      },
+    });
+    const hall = { display_name: 'Barrington Hall', primary_type: 'museum' };
+    expect(pagePhotoRank(house, hall)).not.toBeNull();
+    expect(pagePhotoRank(house)).toBeNull();
+  });
+
   it('still keeps food, pets, logos and the unusable off the page', () => {
     expect(pagePhotoRank(photo('food'))).toBeNull();
     expect(

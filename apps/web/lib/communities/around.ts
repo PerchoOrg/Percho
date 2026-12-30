@@ -37,6 +37,7 @@ import { isReligiousPlace } from '@/lib/poi/religious-content';
 import { formatDistance } from '@/lib/poi/tour-orchestrator/clip-label';
 import {
   EDITORIAL_DROP_REASON,
+  type PhotoPlace,
   initialVerdict,
   isEditorialReject,
 } from '@/lib/poi/tour-steps/shots';
@@ -561,8 +562,8 @@ export type PhotoRow = {
  * interior stands in when there is none. Food close-ups, pets, logos, maps,
  * anything the tagger calls unusable and anything a person rejected stay out.
  */
-export function pagePhotoRank(row: PhotoRow): number | null {
-  const verdict = initialVerdict(row);
+export function pagePhotoRank(row: PhotoRow, place?: PhotoPlace): number | null {
+  const verdict = initialVerdict(row, { place });
   const base = (row.status === 'approved' ? 10 : 0) + (row.ai_score ?? 0);
   if (verdict.ok) return row.status === 'rejected' ? null : 100 + base;
   const tags = (row.ai_tags ?? {}) as { primary_category?: string; description?: string };
@@ -692,11 +693,13 @@ async function readAround(
           ...at,
         });
     }
+    const placeOf = new Map((p.data ?? []).map((row) => [row.id, row]));
     for (const row of (ph.data ?? []) as PhotoRow[]) {
-      const rank = pagePhotoRank(row);
+      const place = placeOf.get(row.poi_id);
+      const rank = pagePhotoRank(row, place);
       if (rank === null) continue;
       const seen = best.get(row.poi_id);
-      if (!seen || rank > (pagePhotoRank(seen) ?? -1)) best.set(row.poi_id, row);
+      if (!seen || rank > (pagePhotoRank(seen, place) ?? -1)) best.set(row.poi_id, row);
     }
   }
 

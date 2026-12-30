@@ -190,6 +190,29 @@ function clipsAllowedFor(bucket: string | null | undefined): number {
 const LISTING_SCOPES = new Set(['single_home', 'home_interior']);
 export const LISTING_PHOTO_DROP_REASON = 'listing photo — one home, not the community';
 
+/** The place a photo is filed under, as `pois` has it. */
+export interface PhotoPlace {
+  display_name: string | null;
+  primary_type: string | null;
+}
+const SIGHT_TYPE =
+  /^(historical_landmark|historical_place|cultural_landmark|((art|history)_)?museum)$/;
+const SIGHT_NAME_FILLER = /^(historic(al)?|national|home|museum|site|district|park|square)$/;
+/**
+ * A sight that is itself a house, called by its own name (phase1487): that
+ * picture is the sight, not one home. Dunwoody's line on the Cheek-Spruill
+ * House had no photograph to show — its farmhouse was refused by the rule
+ * above, front and porch, and only the shed beside it was kept. The name has to
+ * be there: a rented room filed under Roswell's Historic District, or a house
+ * under Newnan Square, is still one home. PURE.
+ */
+function isHouseThatIsTheSight(description: string | undefined, place?: PhotoPlace | null) {
+  if (!SIGHT_TYPE.test(place?.primary_type ?? '')) return false;
+  const own = nameWords(place?.display_name ?? '').filter((w) => !SIGHT_NAME_FILLER.test(w));
+  const said = new Set(nameWords(description ?? ''));
+  return own.length > 0 && own.every((w) => said.has(w));
+}
+
 /**
  * What the editorial pass rejected by eye on every batch — food and drink
  * close-ups, the inside of shops, gyms and cafés, dogs (phase511: 21 + 31 + 3;
@@ -808,8 +831,11 @@ export function initialVerdict(
     source?: string | null;
     attribution?: unknown;
   },
-  /** `life`: a community film's rule — food and interiors are pictures like any other (`isNoPicture`). */
-  opts: { life?: boolean } = {},
+  /**
+   * `life`: a community film's rule — food and interiors are pictures like any other (`isNoPicture`).
+   * `place`: what the photo is filed under, so a sight that is a house is not taken for a home.
+   */
+  opts: { life?: boolean; place?: PhotoPlace | null } = {},
 ): { ok: true } | { ok: false; reason: string } {
   const tags = (p.ai_tags ?? {}) as {
     description?: string;
@@ -838,7 +864,11 @@ export function initialVerdict(
   if (tags.usable === false && !agentOwn) return { ok: false, reason: 'tagger-unusable' };
   // Defaults to 'none' when the tagger did not say, so photos tagged before
   // `residential_scope` existed keep whatever verdict they already had.
-  if (!agentOwn && LISTING_SCOPES.has(String(tags.residential_scope ?? 'none'))) {
+  if (
+    !agentOwn &&
+    LISTING_SCOPES.has(String(tags.residential_scope ?? 'none')) &&
+    !isHouseThatIsTheSight(tags.description, opts.place)
+  ) {
     return { ok: false, reason: LISTING_PHOTO_DROP_REASON };
   }
   if (!agentOwn && opts.life && isNoPicture(tags)) {
