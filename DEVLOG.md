@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 17:55 UTC — phase1547: rows for the communities and cities homes are sold in that had none: 5,036 and 60
+
+**Objective**: owner, 2026-12-30, after seeing the photographs of phase1544: 「我觉得质量很不错 就这么做」. Every place with sales is to have a basic card (「覆盖率是最最重要的」).
+**Actions**: `lib/basic-cards/missing-rows.ts` (which names get a row, and what each is called; tested) and `pnpm card:rows` (dry by default). Applied from the day's read of the sales: 5,036 communities with 19,415 sales, `source = fmls`. Cities with ten sales or more: 42 by `city:add`, 18 the Census Bureau lists no incorporated place for (Conley, Rydal, Augusta by its county's name) by the middle of their sales; all inactive. `card:photos --level city`: 60 made, none failed. `buildHomeFacts` now gives an entry to a community with one to four sales and nothing for sale: its count and names, no figure.
+**Decisions**: a sale is a row's by `rowsByCommunity`, as in the weekly count. Left out: one sale (10,525 names), a row there already (585), several places of one name (183), a section or a pod of another (150), no place's name (127), a shortened or a double name (125), a city's name (76), a person's (52). Two sales, not five: he asked for every place with sales, and one sale is as often a misspelling. Vinings, Smoke Rise and Big Canoe have community rows and get no city row.
+**Issues**: said to the owner first as 6,510, then 5,344; it is 5,036 with the sections, the people and the shortened names out.
+**Learnings**: live reads of `communities` are by id, slug or an index; no request reads them all, so 21% more rows slow nothing. 585 names are of a row that stands more than 3 km from its sales, so the count gives that row none of them.
+**Next steps**: once the feed answers again (18:38 UTC): `community:facts --apply`, then `card:photos --level community` for what was left of the first batch and for the new rows. The 5,198 rows with one to four sales are not in the price he agreed to.
+
 ## 2026-12-30 17:47 UTC — phase1546: /review's "On show" is in two kinds, Video and Basic; the photograph batch used up the feed's hour and is slowed
 
 **Objective**: owner, 2026-12-30: 「admin review里 上线的分成 基本和视频两种 好管理」. And 「我觉得质量很不错 就这么做」 to the photographs and to rows for the places without one.

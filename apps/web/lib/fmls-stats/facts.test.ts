@@ -66,9 +66,11 @@ describe('buildHomeFacts', () => {
     expect(facts?.amenityShare.golf).toBe(0);
   });
 
-  it('gives no entry below five sales', () => {
+  it('counts the sales and says nothing of the homes below five; none, no entry (phase1547)', () => {
     const closed = [sale(), sale(), sale(), sale()];
-    expect(buildHomeFacts({ closed, active: [], communities: [windward] })).toEqual([]);
+    const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
+    expect(facts).toMatchObject({ sales: 4, fmlsNames: ['windward'], price: null, built: null });
+    expect(buildHomeFacts({ closed: [], active: [], communities: [windward] })).toEqual([]);
   });
 
   it('ranges the price over the 10th to the 90th sale', () => {
