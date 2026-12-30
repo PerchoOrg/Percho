@@ -1,5 +1,5 @@
-import { KINDS } from '@/lib/basic-cards/photos';
 import { wordsOf } from '@/app/review/words';
+import { KINDS } from '@/lib/basic-cards/photos';
 import { describe, expect, it } from 'vitest';
 import { typedPattern } from './basic-cards';
 
