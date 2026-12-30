@@ -151,11 +151,13 @@ export async function runTag(sb: TourDb, run: RunRow) {
     return filtered;
   }
 
-  // Enhance what the filter kept — queued here, not at fetch, so the render
-  // worker never upscales a photo the filter is about to reject (phase524).
-  // Every source's photos since phase1474: the site, school and FMLS ones were
-  // queued as they were stored. `enhanceTargets` leaves rows already queued,
-  // processing or settled alone.
+  // Enhance what the plan has to see enhanced, of what the filter kept — queued
+  // here, not at fetch, so the render worker never upscales a photo the filter
+  // is about to reject (phase524). Every source's photos since phase1474: the
+  // site, school and FMLS ones were queued as they were stored. The film's
+  // other photos are enlarged once it has chosen them (`enlargeShown`,
+  // phase1550). `enhanceTargets` leaves rows already queued, processing or
+  // settled alone.
   const kept: Array<{
     id: string;
     enhanced_status: string;

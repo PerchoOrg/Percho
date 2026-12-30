@@ -536,9 +536,26 @@ export function selectSurroundingPois({
  */
 const ENHANCE_SETTLED = new Set(['ready', 'approved', 'rejected', 'queued', 'processing']);
 
-/** Photos in scope that still owe the render worker an enhance pass. PURE. */
-export function enhanceTargets(photos: Array<{ id: string; enhanced_status: string }>): string[] {
-  return photos.filter((p) => !ENHANCE_SETTLED.has(p.enhanced_status)).map((p) => p.id);
+/** Whether the tagger found a map pin, or words, laid over the photo. */
+const hasBoxes = (v: unknown) => Array.isArray(v) && v.length > 0;
+
+/**
+ * Photos in scope to enlarge before the film is planned. PURE.
+ *
+ * Until phase1550, every one that still owed the render worker an enhance pass.
+ * Now those with a pin or words to take out — whether they come out is known
+ * only once the job has tried, and the plan leaves out a photo that kept them
+ * (`wordsLeftOn`) — and those whose pass failed, which the plan would judge by
+ * the size they were taken at. The rest are enlarged when a film has chosen
+ * them (`enlargeShown`).
+ */
+export function enhanceTargets(
+  photos: Array<{ id: string; enhanced_status: string; pins?: unknown; text?: unknown }>,
+): string[] {
+  return photos
+    .filter((p) => !ENHANCE_SETTLED.has(p.enhanced_status))
+    .filter((p) => p.enhanced_status === 'failed' || hasBoxes(p.pins) || hasBoxes(p.text))
+    .map((p) => p.id);
 }
 
 /**
@@ -562,7 +579,6 @@ export function missedOverlays(
     enhanced_meta?: unknown;
   }>,
 ): string[] {
-  const boxes = (v: unknown) => Array.isArray(v) && v.length > 0;
   return photos
     .filter((p) => {
       if (p.enhanced_status !== 'ready' && p.enhanced_status !== 'approved') return false;
@@ -571,7 +587,8 @@ export function missedOverlays(
           ? (p.enhanced_meta as Record<string, unknown>)
           : {};
       return (
-        (boxes(p.pins) && !('pins_removed' in meta)) || (boxes(p.text) && !('text_removed' in meta))
+        (hasBoxes(p.pins) && !('pins_removed' in meta)) ||
+        (hasBoxes(p.text) && !('text_removed' in meta))
       );
     })
     .map((p) => p.id);

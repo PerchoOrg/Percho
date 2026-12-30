@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:24 UTC — phase1550: a film's photographs are chosen first, and only the ones it shows are enlarged
+
+**Objective**: owner, 2026-12-30, on my proposal of the morning: 「咱不是已经把惯性改成先选读再放大了吗？你还没改吗？」. Half of it was done (phase1474 had put reading before enlarging, so refused photographs were not enlarged); every usable photograph of a film's places still was, before the plan looked at them. Of 1,936 enlarged on the batch's boards, 490 were shown, and enlarging was what bounded the batch.
+**Why it had waited**: the plan leaves out a photograph too small for the screen, and measured it as it lay: 1,024 px as taken, 2,048 px enlarged. One place in the code did so (`computeFinalShots`, with the clip length beside it).
+**Actions**:
+- `lib/poi/enlarged-size.ts`: `playedSize` says how large a photograph is when a film shows it — the enlarged file's own size where it is made, what `enhance.py` will make of it where it is not, as taken where enlarging failed or the enlarged file was turned down. A test reads the two limits out of `enhance.py`.
+- `tour-steps/enlarged.ts`: `enlargeShown` asks for the photographs of the plan, waits for them (the wait of phase1510, now by photograph as well as by place) and names those that came out unfit: too small after all, or with words that would not come out. A new community film with one of those is planned again without it; a city's and a board's say so in the step's line.
+- `tag` sends ahead only photographs with words or a map pin to take out, and those whose enlarging failed: what becomes of them is known only when it is done.
+- `pnpm tour … --steps plan` waits for the film's photographs after the plan, so a board is looked at with the large files; `generate` asks again (a film planned on the admin's page) and refuses with `still_enlarging` while any is on its way, so no clip is cut from a small file.
+- The admin's photo table queued every photograph it drew: of a tour's, only the ones in the cut now.
+**Decisions**: no prompt and no rule of choice changed, so no version: a wording under `plan.rules` 2. It holds at the three levels, since the enlarging sits in the runner; a city's and an area's choice never read the enlarged size.
+**Verified**: against all 76,582 photographs already enlarged, "too small" foreseen and "too small" made differ for 2 of the 75,943 no words were cut from. Twelve communities of the batch planned twice with nothing written, once as they stand and once as if nothing had been enlarged: the same photographs, order, moves and lengths, all twelve, and again for the eight whose wider choice needed no paid read. Three photographs no film shows asked for and enlarged for real: 16 seconds, the sizes foreseen. `pnpm check` clean.
+**Remaining**: not yet run on a batch. Boards run 24 at once because that kept up with the enlarging; more may now.
+**Next steps**: measure boards an hour on the next batch and set `--api-parallel` by it.
+
+## 2026-12-30 18:24 UTC — The homes-site links on 69 older community pages (data only)
+
+**Objective**: owner, 2026-12-30: 「可以做」, on the pages without Redfin, Trulia, Homes.com and Realtor.com that phase1519.1 left for his word.
+**Actions**: `community:profile <slugs> --apply` for the pages that lacked them, after `ensurePlaceLinks` had found 22 cities and five counties (Habersham, Oconee, Banks, Fayette, Spalding) and stored them in `place_links`. The profiles were compared before and after: links added, nothing gone; two Dunwoody pages' shares of words moved by a point or two, since one more community counts.
+**Resolution**: it was 80 pages, not the 60 I had said. 69 have the four links now, checked on the address the app reads (`/api/mobile/community/<id>`), not on the website's page. 11 do not: nine in the City of Mulberry and Big Canoe, for which no Redfin page was found (`place_links`, `redfin: null`), and Fripp Island, which is in South Carolina.
+
 ## 2026-12-30 18:11 UTC — phase1549: /review's On show counts the basic cards too
 
 **Objective**: Owner, on the split of On show into Video and Basic: 「上线的数量应该包括基本卡」.

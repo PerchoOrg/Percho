@@ -402,10 +402,14 @@ export function PhotoTable({
   // still need enhancement (none/failed) get queued; photos the worker already
   // finished (ready) get auto-approved so thumbnails + clips use the enhanced
   // file. Fires on mount + whenever the photo set changes (re-fetch, tag).
+  // Of a tour's photos only the ones in the cut: a film enlarges what it has
+  // chosen, and opening this page is not a reason to do the rest (phase1550).
   const [enhancedRefreshing, setEnhancedRefreshing] = useState(false);
   useEffect(() => {
     const needsEnhance = photos.filter(
-      (p) => p.enhanced_status === 'none' || p.enhanced_status === 'failed',
+      (p) =>
+        (isListing || verdictOf(p) === 'approved') &&
+        (p.enhanced_status === 'none' || p.enhanced_status === 'failed'),
     );
     const autoApprove = photos.filter((p) => p.enhanced_status === 'ready' && p.enhanced_path);
     if (needsEnhance.length === 0 && autoApprove.length === 0) return;
@@ -420,7 +424,7 @@ export function PhotoTable({
       setEnhancedRefreshing(false);
       router.refresh();
     })();
-  }, [photos, table, router]);
+  }, [photos, table, router, isListing, verdictOf]);
 
   if (photos.length === 0) {
     return (

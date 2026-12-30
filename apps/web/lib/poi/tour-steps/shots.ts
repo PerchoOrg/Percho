@@ -8,6 +8,7 @@
 import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { showsAChain } from '@/lib/poi/chains';
 import { showsElsewhere } from '@/lib/poi/elsewhere';
+import { playedSize } from '@/lib/poi/enlarged-size';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
 import { onlyBorrowsTheName } from '@/lib/poi/own-places';
 import { isMadeUpPhoto } from '@/lib/poi/picture-file';
@@ -1273,15 +1274,12 @@ export async function computeFinalShots(
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: WORDS_LEFT_DROP_REASON });
       continue;
     }
-    // Measure the file the render will actually read. The worker reads the
-    // enhanced file once an admin approves it (approved_enhanced_path in
-    // scripts/render-worker/worker.py), and Real-ESRGAN x2 doubles both
-    // edges — so judging an approved photo on its pre-enhance width is what
-    // the enhance pass exists to prevent. width_px/height_px are never
-    // rewritten on enhance; enhanced_meta carries the new size.
-    const enhanced = p.enhanced_status === 'approved' ? p.enhanced_meta : null;
-    const w = enhanced?.width ?? p.width_px;
-    const h = enhanced?.height ?? p.height_px;
+    // Measure the file the render will actually read (approved_enhanced_path in
+    // scripts/render-worker/worker.py): Real-ESRGAN x2 doubles both edges, so
+    // judging a photo on its pre-enhance width is what the enhance pass exists
+    // to prevent. One not enlarged yet is judged by the size it will have: it is
+    // enlarged only if it is chosen (phase1550).
+    const { width: w, height: h } = playedSize(p);
     if (w && h && isTooLowRes(w, h)) {
       dropped.push({
         photo_id: p.id,
@@ -1634,9 +1632,7 @@ export async function computeFinalShots(
     // pre-enhance file: three 1024px photos of Harvest Park's pool and green,
     // rendered from their 2048px enhanced copies, got the 2-second floor each
     // and the community act ran 4.5 seconds (phase366.19).
-    const enhancedSize = p.enhanced_status === 'approved' ? p.enhanced_meta : null;
-    const widthPx = enhancedSize?.width ?? p.width_px ?? 0;
-    const heightPx = enhancedSize?.height ?? p.height_px ?? 0;
+    const { width: widthPx, height: heightPx } = playedSize(p);
     if (!p.storage_path || widthPx <= 0 || heightPx <= 0) {
       dropped.push({
         photo_id: p.id,
