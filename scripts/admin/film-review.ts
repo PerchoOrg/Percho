@@ -50,6 +50,7 @@ import { cityLinks } from '../../apps/web/lib/cities/links';
 import { cityPageGaps } from '../../apps/web/lib/cities/page-check';
 import { videoState } from '../../apps/web/lib/cloudflare/stream';
 import { fetchCityAround } from '../../apps/web/lib/communities/around';
+import { readFoundLinks } from '../../apps/web/lib/communities/found-links';
 import { TOUR_XFADE_S } from '../../apps/web/lib/feed/tour-segments';
 import { isOffAir, putOnShow } from '../../apps/web/lib/poi/tour-steps/assemble';
 import { COMMERCIAL_BUCKETS } from '../../apps/web/lib/poi/tour-steps/photos';
@@ -750,7 +751,8 @@ async function cityToolsGaps(slug: string): Promise<string[]> {
     .eq('slug', slug)
     .single();
   if (error) throw new Error(`${slug}: ${error.message}`);
-  return cityPageGaps({ links: cityLinks(city), hasLimits: !!city.boundary }).blocking;
+  const links = cityLinks(city, await readFoundLinks(sb, city));
+  return cityPageGaps({ links, hasLimits: !!city.boundary }).blocking;
 }
 
 /** The page after the film, as the app reads it, once the film is on show. */

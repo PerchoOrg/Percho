@@ -44,6 +44,7 @@ import {
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { preferredPhotoPath } from '@/lib/supabase/storage';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
+import { readFoundLinks } from './found-links';
 import { namedPlaces, researchNames } from './named';
 import { type NearCommunityDTO, communitiesNearPlaces, metres } from './near-places';
 import { schoolNote } from './school-note';
@@ -977,6 +978,10 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
       .limit(1),
   ]);
   if (links.error) throw new Error(`around: places read failed: ${links.error.message}`);
+  const found = await readFoundLinks(sb, city).catch((err) => {
+    console.warn('[around] found links unavailable', err);
+    return {};
+  });
   const home = city.lat != null && city.lng != null ? { lat: city.lat, lng: city.lng } : null;
   const page = await readAround(sb, {
     name: city.name,
@@ -988,14 +993,17 @@ export async function fetchCityAround(idOrSlug: string): Promise<AroundDTO | nul
     links: links.data ?? [],
     highlights: {},
     named: namedIn(named),
-    pageLinks: cityLinks({
-      name: city.name,
-      state: city.state,
-      county: city.county,
-      lat: city.lat,
-      lng: city.lng,
-      website: city.website,
-    }),
+    pageLinks: cityLinks(
+      {
+        name: city.name,
+        state: city.state,
+        county: city.county,
+        lat: city.lat,
+        lng: city.lng,
+        website: city.website,
+      },
+      found,
+    ),
     withFilm: true,
     kinds: CITY_KINDS,
     maxM: null,

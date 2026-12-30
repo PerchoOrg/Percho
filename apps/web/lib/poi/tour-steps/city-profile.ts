@@ -34,7 +34,10 @@ import {
 } from '@/lib/cities/auto-profile';
 import { fetchCityCensus } from '@/lib/cities/census';
 import { driveTimes, driveValue } from '@/lib/cities/drive-times';
+import { cityLinks } from '@/lib/cities/links';
+import { cityPageGaps } from '@/lib/cities/page-check';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
+import { ensurePlaceLinks } from '@/lib/communities/find-links';
 import { driveTable } from '@/lib/communities/osrm';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
 import { type RunRow, type TourDb, saveStep } from './shared';
@@ -162,7 +165,7 @@ export async function runCityProfile(sb: TourDb, run: RunRow) {
   }
   const { data: city } = (await sb
     .from('cities')
-    .select('id, slug, name, state, county, lat, lng, profile')
+    .select('id, slug, name, state, county, lat, lng, website, boundary, profile')
     .eq('id', run.entity_id)
     .maybeSingle()) as {
     data: {
@@ -173,10 +176,39 @@ export async function runCityProfile(sb: TourDb, run: RunRow) {
       county: string | null;
       lat: number;
       lng: number;
+      website: string | null;
+      boundary: unknown;
       profile: unknown;
     } | null;
   };
   if (!city) return { error: 'not_found', message: 'No such city.' };
+  const failed = async (error: string, message: string) => {
+    // On the run, so the admin chip turns red; what an earlier run of the step
+    // stood up stays for `script` to use.
+    const previous = (run.step_results.profile ?? {}) as Record<string, unknown>;
+    await saveStep(sb, run, 'profile', { ...previous, error: message });
+    return { error, message };
+  };
+
+  // What keeps a city off show for its page — a link every city's page has, its
+  // limits — is looked at before anything is made (phase1499), and the links
+  // the tables have no row for are looked up. By the check `film:review live`
+  // makes: Oakwood's film was whole when it said so.
+  const { found, said } = await ensurePlaceLinks(
+    sb,
+    { level: 'city', placeId: city.id, runId: run.id },
+    city,
+    { again: true },
+  );
+  const { blocking } = cityPageGaps({
+    links: cityLinks(city, found),
+    hasLimits: !!city.boundary,
+  });
+  if (blocking.length > 0)
+    return failed(
+      'page_incomplete',
+      `the page would not be whole: ${[...blocking, ...said].join('; ')}`,
+    );
 
   // The profile is saved on the run only. It reaches the city's own row with
   // a cut of this run (phase1308, `lib/cities/film-draft.ts`); `script` is the
@@ -185,13 +217,7 @@ export async function runCityProfile(sb: TourDb, run: RunRow) {
   // GA only today: the scores table holds Georgia's schools.
   const scored = await cityScoredSchools(sb, city).catch(() => []);
   const built = await buildCityFundamentals(city, scored);
-  if ('error' in built) {
-    // On the run, so the admin chip turns red; what an earlier run of the step
-    // stood up stays for `script` to use.
-    const previous = (run.step_results.profile ?? {}) as Record<string, unknown>;
-    await saveStep(sb, run, 'profile', { ...previous, error: built.message });
-    return built;
-  }
+  if ('error' in built) return failed(built.error, built.message);
   // Research's places are not checked again (phase875): research cites a
   // page and a quote for each — 「不要重复验证」.
   await saveStep(sb, run, 'profile', built);

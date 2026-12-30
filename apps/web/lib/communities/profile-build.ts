@@ -52,7 +52,8 @@ import {
 import { usdShort } from '@percho/shared/money';
 import { MIN_SALES, type NamedSchools, schoolKey as feedSchoolKey } from '../fmls-stats/facts';
 import type { StoredCommunityProfile } from '../zod/community-profile';
-import { CITY_DISTRICTS, CITY_SITES, COUNTY_LINKS, REDFIN_CITIES } from './local-links';
+import { type AllFoundLinks, countyPages } from './found-links';
+import { CITY_DISTRICTS, CITY_SITES, REDFIN_CITIES } from './local-links';
 
 // ─── inputs ─────────────────────────────────────────────────────────────────
 
@@ -237,6 +238,8 @@ export interface BuildInputs {
    * sales of its own. Georgia's cities: FMLS has no other state's sales.
    */
   cityPrices?: ReadonlyMap<string, { mid: number; sales: number }>;
+  /** The pages looked up for the cities and counties `local-links.ts` has no row for (phase1499). */
+  foundLinks?: AllFoundLinks;
   /** The day the figures were gathered, YYYY-MM-DD. */
   asOf: string;
 }
@@ -878,16 +881,19 @@ const LEVEL_ABBR: Record<SchoolLevel, string> = { elementary: 'ES', middle: 'MS'
  * the name rather than to a URL that may not exist. Redfin has no such URL —
  * its pages need an id — so it is linked by city, from the ids in
  * `local-links.ts` (owner 2026-11-22: "链接里没看到redfin啥的 … 尽量全"), as are
- * Trulia and Homes.com, whose city pages follow the city's name.
+ * Trulia and Homes.com, whose city pages follow the city's name. A city or a
+ * county the tables have no row for has its pages in `found`.
  * School links go to GreatSchools because the stored school websites (NCES)
  * are http and often dead.
  */
 function profileLinks(
   c: BuildCommunity,
   schools: ReadonlyArray<{ level: SchoolLevel; school: BuildSchool }>,
+  found?: AllFoundLinks,
 ): NonNullable<Profile['links']> {
   const links: NonNullable<Profile['links']> = [];
-  const county = COUNTY_LINKS[key(c.county)];
+  const county = countyPages(key(c.county), found?.counties.get(key(c.county)));
+  const ofCity = found?.cities.get(key(c.city));
   if (c.website?.startsWith('https://'))
     links.push({
       group: 'Community',
@@ -951,7 +957,7 @@ function profileLinks(
   }
   // By city, and only for a city whose pages were looked at: these three are
   // addressed by the city's name or id, not by a search.
-  const redfin = REDFIN_CITIES[key(c.city)];
+  const redfin = REDFIN_CITIES[key(c.city)] ?? ofCity?.redfin;
   if (redfin && c.city) {
     links.push({ group: 'Homes', label: 'Redfin', url: redfin });
     links.push({
@@ -970,7 +976,8 @@ function profileLinks(
       url: `https://www.realtor.com/realestateandhomes-search/${c.city.trim().replace(/\s+/g, '-')}_GA`,
     });
   }
-  if (county) links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
+  if (county?.assessor)
+    links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
   // The two rating sites by their own names, ahead of the single schools
   // (owner 2026-12-05: 「schools 里为啥没有great schools, niche...」 — the school
   // links below do go to GreatSchools, but under each school's name).
@@ -996,6 +1003,8 @@ function profileLinks(
       url: greatSchools(school),
     });
   }
+  // Not a found city's own district: an address in the city's name can be outside
+  // it, where the county's serves (`CITY_PAGE_DISTRICTS`, `cities/links.ts`).
   const district = CITY_DISTRICTS[key(c.city)] ?? county?.district;
   if (district) links.push({ group: 'Schools', label: 'School district', url: district });
   // The page's schools are its listings' or the nearby ones; the district's own
@@ -1020,13 +1029,13 @@ function profileLinks(
       label: 'FEMA flood map',
       url: `https://hazards-fema.maps.arcgis.com/apps/webappviewer/index.html?id=8b0adb51996444d4879338b5529aa9cd&center=${c.lng},${c.lat}&level=15`,
     });
-  const site = CITY_SITES[key(c.city)];
+  const site = CITY_SITES[key(c.city)] ?? ofCity?.site;
   if (site && c.city) {
     // "City of Peachtree Corners" is past the pill's 18 characters.
     const full = `City of ${c.city}`;
     links.push({ group: 'City', label: full.length <= 18 ? full : linkLabel(c.city), url: site });
   }
-  if (county && c.county)
+  if (county?.site && c.county)
     links.push({ group: 'City', label: linkLabel(`${c.county} County`), url: county.site });
   // Walk Score reads a point, so it scores this community rather than its city.
   if (c.lat !== null && c.lng !== null)
@@ -1036,8 +1045,8 @@ function profileLinks(
       url: `https://www.walkscore.com/score/loc/lat=${c.lat}/lng=${c.lng}`,
     });
   // What it is like on the ground and getting out of it, from the community's
-  // own point. The drives are for the Atlanta metro only — the counties in
-  // `COUNTY_LINKS` — and an out-of-state community gets neither.
+  // own point. The drives are for the counties whose pages are known, all of
+  // them Georgia's: an out-of-state community gets neither.
   if (c.lat !== null && c.lng !== null) {
     const at = `${c.lat},${c.lng}`;
     links.push({
@@ -1268,6 +1277,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const links = profileLinks(
     c,
     page.levels.flatMap(({ level, schools: at }) => at.map((school) => ({ level, school }))),
+    ctx.inputs.foundLinks,
   );
   const safe = safety(c, ctx);
   const worth = estimate(c, ctx);

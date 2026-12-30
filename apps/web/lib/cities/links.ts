@@ -9,13 +9,8 @@
  * Pure, so the page's links can be tested without a database.
  */
 import type { CityDetailDTO, CrimeLevel } from '@percho/shared/city';
-import {
-  CITY_DISTRICTS,
-  CITY_SITES,
-  COUNTY_LINKS,
-  REDFIN_CITIES,
-  placeKey,
-} from '../communities/local-links';
+import { type FoundLinks, countyPages } from '../communities/found-links';
+import { CITY_DISTRICTS, CITY_SITES, REDFIN_CITIES, placeKey } from '../communities/local-links';
 import crimeFile from './city-crime.json';
 import hazardsFile from './city-hazards.json';
 import placesFile from './city-places.json';
@@ -92,21 +87,24 @@ const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
 /**
  * The same sites a community's page links to (`profile-build.ts`), addressed
  * to the city: its own site and its county's, the homes sites by city, the
- * district, the two safety maps, and where people talk about it.
+ * district, the two safety maps, and where people talk about it. `found` is
+ * what the pipeline looked up where the tables have no row (`found-links.ts`).
  */
-export function cityLinks(c: CityPlace): Links {
+export function cityLinks(c: CityPlace, found: FoundLinks = {}): Links {
   const links: Links = [];
   const q = encodeURIComponent;
   const st = c.state ?? 'GA';
   const stateName = STATE_NAMES[st] ?? st;
   const cityKey = placeKey(c.name, st);
-  const county = COUNTY_LINKS[placeKey(c.county, st)];
-  const site = c.website?.startsWith('https://') ? c.website : CITY_SITES[cityKey];
+  const county = countyPages(placeKey(c.county, st), found.county);
+  const site = c.website?.startsWith('https://')
+    ? c.website
+    : (CITY_SITES[cityKey] ?? found.city?.site);
   if (site) {
     const full = `City of ${c.name}`;
     links.push({ group: 'City', label: full.length <= 18 ? full : label(c.name), url: site });
   }
-  if (county && c.county)
+  if (county?.site && c.county)
     links.push({ group: 'City', label: label(`${c.county} County`), url: county.site });
   links.push({
     group: 'City',
@@ -130,7 +128,7 @@ export function cityLinks(c: CityPlace): Links {
     label: 'Homes on Zillow',
     url: `https://www.zillow.com/homes/${c.name.trim().replace(/\s+/g, '-')}-${st}_rb/`,
   });
-  const redfin = REDFIN_CITIES[cityKey];
+  const redfin = REDFIN_CITIES[cityKey] ?? found.city?.redfin;
   if (redfin) {
     links.push({ group: 'Homes', label: 'Redfin', url: redfin });
     links.push({
@@ -144,9 +142,14 @@ export function cityLinks(c: CityPlace): Links {
       url: `https://www.homes.com/${c.name.trim().toLowerCase().replace(/\s+/g, '-')}-${st.toLowerCase()}/`,
     });
   }
-  if (county) links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
+  if (county?.assessor)
+    links.push({ group: 'Homes', label: 'Property records', url: county.assessor });
 
-  const district = CITY_PAGE_DISTRICTS[cityKey] ?? CITY_DISTRICTS[cityKey] ?? county?.district;
+  const district =
+    CITY_PAGE_DISTRICTS[cityKey] ??
+    CITY_DISTRICTS[cityKey] ??
+    found.city?.district ??
+    county?.district;
   const slug = c.name.trim().toLowerCase().replace(/\s+/g, '-');
   // The sites a community's Tools lead its Schools and Community groups with
   // (owner 2026-12-05, on Avensong: 「schools 里为啥没有great schools」, 「community

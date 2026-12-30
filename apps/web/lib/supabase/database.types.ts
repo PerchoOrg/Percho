@@ -4788,6 +4788,27 @@ export type Database = {
           },
         ]
       }
+      place_links: {
+        Row: {
+          found_at: string
+          kind: string
+          links: Json
+          place: string
+        }
+        Insert: {
+          found_at?: string
+          kind: string
+          links: Json
+          place: string
+        }
+        Update: {
+          found_at?: string
+          kind?: string
+          links?: Json
+          place?: string
+        }
+        Relationships: []
+      }
       poi_photos: {
         Row: {
           ai_model: string | null

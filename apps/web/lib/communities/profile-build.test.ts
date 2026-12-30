@@ -807,6 +807,56 @@ describe('buildProfile', () => {
     ]);
   });
 
+  it('links the pages looked up for a city and a county the tables have no row for (phase1499)', () => {
+    const away = { ...subject, name: 'Mill Run', city: 'Milltown', county: 'Mill' };
+    const redfin = 'https://www.redfin.com/city/777/GA/Milltown';
+    const found = {
+      cities: new Map([
+        [
+          'milltown',
+          {
+            redfin,
+            site: 'https://milltownga.gov/',
+            district: 'https://milltown.k12.ga.us/',
+          },
+        ],
+      ]),
+      counties: new Map([
+        [
+          'mill',
+          {
+            site: 'https://mill.gov/',
+            assessor: 'https://mill.gov/tax',
+            district: 'https://mill.k12.ga.us/',
+          },
+        ],
+      ]),
+    };
+    const links = (foundLinks?: typeof found) => {
+      const built = buildProfile(away, buildContext({ ...ctx.inputs, foundLinks }))?.links ?? [];
+      return (label: string) => built.find((l) => l.label === label)?.url;
+    };
+    const without = links();
+    const all = [
+      'Redfin',
+      'Trulia',
+      'Homes.com',
+      'Realtor.com',
+      'Property records',
+      'School district',
+      'City of Milltown',
+      'Mill County',
+    ];
+    expect(all.filter((label) => without(label))).toEqual([]);
+    const at = links(found);
+    expect(all.filter((label) => !at(label))).toEqual([]);
+    expect(at('Redfin')).toBe(redfin);
+    expect(at('Trulia')).toBe('https://www.trulia.com/GA/Milltown/');
+    expect(at('Property records')).toBe('https://mill.gov/tax');
+    // The county's: an address in the city's name can be outside the city.
+    expect(at('School district')).toBe('https://mill.k12.ga.us/');
+  });
+
   it('says nothing about a community it knows nothing about', () => {
     const blank = community(60, {
       city: null,

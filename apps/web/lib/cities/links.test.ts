@@ -178,6 +178,63 @@ describe('cityLinks', () => {
     );
   });
 
+  // phase1499: a city nobody has filmed near. Its pages are looked up.
+  it('has every tool of a city the tables have no row for, from what was looked up', () => {
+    const milltown = {
+      name: 'Milltown',
+      county: 'Mill',
+      lat: 33.7,
+      lng: -84.4,
+      website: null,
+    };
+    expect(missingTools(cityLinks(milltown))).toEqual([
+      'Redfin',
+      'Trulia',
+      'Homes.com',
+      'Property records',
+      'School district',
+    ]);
+    const city = {
+      redfin: 'https://www.redfin.com/city/777/GA/Milltown',
+      site: 'https://milltownga.gov/',
+      district: null,
+    };
+    const county = {
+      site: 'https://mill.gov/',
+      assessor: 'https://mill.gov/tax',
+      district: 'https://mill.k12.ga.us/',
+    };
+    const url = (links: ReturnType<typeof cityLinks>, label: string) =>
+      links.find((l) => l.label === label)?.url;
+    const found = cityLinks(milltown, { city, county });
+    expect(missingTools(found)).toEqual([]);
+    expect(url(found, 'City of Milltown')).toBe('https://milltownga.gov/');
+    expect(url(found, 'Mill County')).toBe('https://mill.gov/');
+    expect(url(found, 'School district')).toBe('https://mill.k12.ga.us/');
+    // A city that runs its own schools; and a county with no page of its own to give.
+    const own = { ...city, district: 'https://milltown.k12.ga.us/' };
+    expect(url(cityLinks(milltown, { city: own, county }), 'School district')).toBe(
+      'https://milltown.k12.ga.us/',
+    );
+    const bare = { site: null, assessor: null, district: null };
+    expect(missingTools(cityLinks(milltown, { city: own, county: bare }))).toEqual([
+      'Property records',
+    ]);
+  });
+
+  it("keeps the tables' page where they have one, whatever was looked up", () => {
+    const links = cityLinks(
+      { name: 'Roswell', county: 'Fulton', lat: 34, lng: -84.3, website: null },
+      {
+        city: { redfin: 'https://www.redfin.com/city/1/GA/Roswell', site: null, district: null },
+        county: { site: 'https://x.gov/', assessor: 'https://x.gov/a', district: null },
+      },
+    );
+    const url = (label: string) => links.find((l) => l.label === label)?.url;
+    expect(url('Redfin')).toBe('https://www.redfin.com/city/17232/GA/Roswell');
+    expect(url('Property records')).toBe('https://fultonassessor.org/');
+  });
+
   it("gives Woodstock Redfin's page and the homes sites with it", () => {
     const woodstock = cityLinks({
       name: 'Woodstock',

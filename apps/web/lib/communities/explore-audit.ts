@@ -100,6 +100,6 @@ export function exploreIssues(
 
   if (!p.estimate) warnings.push('no own home-value estimate');
   if (!links.some((l) => l.group === 'Homes' && l.label === 'Redfin'))
-    warnings.push('city not in local-links.ts (no Redfin / city site)');
+    warnings.push('no Redfin page known for its city (local-links.ts, place_links)');
   return { blocking, warnings };
 }

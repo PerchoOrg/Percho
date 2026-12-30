@@ -332,12 +332,26 @@ export const PARTS: readonly Part[] = [
     key: 'page',
     en: 'The page’s figures, links and cover',
     zh: '页面数据：价格、学校、安全、通勤、链接、封面',
-    makers: ['code'],
+    makers: ['code', 'codex'],
     layer: 'page',
     at: {
-      // `page` alone writes the page again from what is kept (phase1306).
-      community: { steps: ['explore', 'page'], start: 'pass' },
-      city: { steps: ['page'], start: 'pass' },
+      // `page` alone writes the page again from what is kept (phase1306). The
+      // pages a place links out to are looked up where the code's tables have
+      // none (phase1499), once a city and once a county, and stamped there: a
+      // city's before anything else is made (`profile`), a community's as its
+      // page is written.
+      community: {
+        steps: ['explore', 'page'],
+        start: 'pass',
+        tracks: ['place.links'],
+        stamps: {},
+      },
+      city: {
+        steps: ['profile', 'page'],
+        start: 'pass',
+        tracks: ['place.links'],
+        stamps: {},
+      },
       area: null,
     },
   },

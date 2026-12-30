@@ -13,7 +13,9 @@
  *   1. `community:values`, `:highway`, `:safety`, `:commute` — what the page
  *      is computed from (`:commute` since phase1095: the drive to each place
  *      of work, which Search's "Close to work" finds communities by)
- *   2. `community:profile --apply`
+ *   2. the pages it links out to, looked up where the tables have none for
+ *      its city or county (`find-links.ts`, phase1499), then
+ *      `community:profile --apply`
  *   3. a cover from one of the film's own shots when the community has none,
  *      or only the one it was imported with
  *   4. `exploreIssues` — a blocking issue fails the step
@@ -42,6 +44,7 @@ import {
 } from '../../apps/web/lib/communities/cover-pick.js';
 import { exploreIssues } from '../../apps/web/lib/communities/explore-audit.js';
 import { factsAsked } from '../../apps/web/lib/communities/facts-ask.js';
+import { ensurePlaceLinks } from '../../apps/web/lib/communities/find-links.js';
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), '../../apps/web');
 function script(name: string, args: string[]): { ok: boolean; tail: string } {
@@ -187,6 +190,23 @@ export async function runPage(
   slug: string,
   { notes = [], cover = false }: { notes?: string[]; cover?: boolean } = {},
 ): Promise<ExploreResult> {
+  // Told, not held: a page without them is whole but for a few links. Georgia's
+  // only, as every site a community's page links to is addressed.
+  const { data: at } = await sb
+    .from('communities')
+    .select('id, city, county, state')
+    .eq('slug', slug)
+    .single();
+  if (at?.state === 'GA')
+    await ensurePlaceLinks(
+      sb,
+      { level: 'community', placeId: at.id as string },
+      { name: at.city, county: at.county },
+    ).then(
+      ({ said }) => notes.push(...said),
+      (err: Error) => notes.push(`links not looked up: ${err.message}`),
+    );
+
   const applied = script('community:profile', [slug, '--apply']);
   if (!applied.ok)
     return { error: 'explore_incomplete', message: `community:profile failed: ${applied.tail}` };
