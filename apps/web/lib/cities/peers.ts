@@ -55,11 +55,13 @@ export function peersOf(
 export async function fetchCityPeers(
   service: Service,
   city: PeerCity,
-  prices: ReadonlyMap<string, { mid: number }>,
+  /** Still being read: the two reads here do not wait for it. */
+  pricing: Promise<ReadonlyMap<string, { mid: number }>>,
 ): Promise<CityDetailDTO['peers'] | undefined> {
-  const [areas, cities] = await Promise.all([
+  const [areas, cities, prices] = await Promise.all([
     service.from('metro_areas').select('name, states, page_data').eq('status', 'active'),
     service.from('cities').select('id, name, state, county').eq('status', 'active'),
+    pricing,
   ]);
   if (areas.error || cities.error) {
     console.warn('[city] peers unavailable', areas.error ?? cities.error);

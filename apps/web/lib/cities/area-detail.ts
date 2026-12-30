@@ -371,6 +371,24 @@ export async function fetchAreaDetail(
   if (error) throw new Error(`area read failed: ${error.message}`);
   if (!area) return null;
 
+  // None of these needs the film's reads or each other's, so they run beside
+  // them, as a city's do (phase1552).
+  const reading = Promise.all([
+    readFactsOf(service, 'area', area.id)
+      .then(areaFactGroups)
+      .catch((err) => {
+        console.warn('[area] facts unavailable', err);
+        return [] as AreaFactGroup[];
+      }),
+    // Read with the anon client on purpose, as a city's are: RLS hands it
+    // approved rows only. An area not on show has no reviews to read.
+    fetchAreaReviews(anon, area.id).catch((err) => {
+      console.warn('[area] reviews unavailable', err);
+      return null;
+    }),
+    anon.from('cities').select(CITY_COLUMNS).eq('status', 'active'),
+  ]);
+
   let film: AreaFilm | null = null;
   let parts: AreaPart[] = [];
   let photos: NonNullable<AreaDetailDTO['photos']> = [];
@@ -412,24 +430,9 @@ export async function fetchAreaDetail(
   }
 
   const card = readAreaCard(area.page_data);
-  const facts = await readFactsOf(service, 'area', area.id)
-    .then(areaFactGroups)
-    .catch((err) => {
-      console.warn('[area] facts unavailable', err);
-      return [] as AreaFactGroup[];
-    });
-  // Read with the anon client on purpose, as a city's are: RLS hands it
-  // approved rows only. An area not on show has no reviews to read.
-  const reviews = await fetchAreaReviews(anon, area.id).catch((err) => {
-    console.warn('[area] reviews unavailable', err);
-    return null;
-  });
+  const [facts, reviews, { data: cities, error: citiesError }] = await reading;
   const detail = card ? areaFigureDetail(card) : undefined;
   const work = readAreaWork(area.page_data);
-  const { data: cities, error: citiesError } = await anon
-    .from('cities')
-    .select(CITY_COLUMNS)
-    .eq('status', 'active');
   if (citiesError) console.warn('[area] cities unavailable', citiesError);
   const citySlugs = areaCitySlugs(area, card?.counties, cities ?? []);
   const links = areaLinks(
