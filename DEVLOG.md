@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:51 UTC — phase1530.2: a fact's section is written after the fact, so a section that cannot be written costs no community its facts
+
+**Objective**: phase1530 put `section` on the rows a community's ask upserts. Until `community_facts.section` exists in the database, that upsert fails — after the ask and its check are paid for — and the community is left unasked. The column is not there yet: the `db push` was refused to me by the session's automatic check and waits for the owner's word.
+**Actions**: `facts-ask.ts` — the facts are kept as before, without `section`; the sections are then written by `keepSections`, and a failure there is a warning: the facts stay, the `facts.section` stamp is not written, `facts:sections --missing` asks again.
+**Resolution**: `pnpm check` passes. Main is safe to run with or without the column.
+**Next steps**: on the owner's word — `echo | pnpm db:push` (migration `20261230150000_community_fact_sections.sql`, one additive column), then `pnpm --filter @percho/web facts:sections --missing` for the 888 communities.
+
 ## 2026-12-30 14:51 UTC — phase1529.1: OTA of a metro area's "Cities" and a city's "Communities", to 1.3.0 and 1.2.0
 
 **Objective**: the owner: 「那也改communities。ota」. Phases 1523 and 1529 on phones.
