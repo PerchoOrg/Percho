@@ -50,9 +50,12 @@ import { hasLink } from "@percho/shared/lookup";
  *     open with nothing typed.
  *   · a search that is not met never comes up empty (`lib/search/answer.ts`):
  *     a community we have with no film, on its own card with a dashed ring at
- *     its point and the filmed ones nearest it; the closest names for a
- *     misspelling; the filmed ones near where the map was for a name we do not
- *     know. Each has the two ways on, `TourActions`.
+ *     its point; the closest names for a misspelling; a name we do not know
+ *     says so. Each has the two ways on, `TourActions`.
+ *   · the filmed communities nearby come after all of that, as an aside
+ *     (phase1506), by 1, 2 and 3 miles: near a community with no film, near
+ *     the one chosen of several, near a school. For a city, and for a name we
+ *     do not know, there is no point to measure from: they have no miles.
  *
  * ── Taken out in phase1083 ──────────────────────────────────────────────────
  * Owner, 2026-12-20: 「全部按照推荐的做」, on `/demos/app-subtraction-v1`:
@@ -284,6 +287,7 @@ import {
 	awayWords,
 	closestFirst,
 	heldTogether,
+	nearbyByMile,
 	nearestByMiles,
 	pileTitle,
 	pointOf,
@@ -360,8 +364,9 @@ type FoundPlace = {
 	card: Omit<MapRailCard, "path">;
 	/** Drawn as a community's photograph; a city is drawn by its name. */
 	community?: { id: string; slug: string; name: string; heroUrl?: string };
-	/** "1.6 mi away": it was not asked for, it is near what was. */
-	away?: string;
+	/** It was not asked for, it is near what was: the line it stands under, and
+	 *  "1.6 mi away" where that is measured from the place itself. */
+	near?: { under?: string; away?: string };
 };
 
 /** A name on the map that opens, with its card on the rail (phase1468). */
@@ -436,7 +441,7 @@ const METRO_REGION = {
 const FOUND_MAP_SHARE = 0.5;
 const FOUND_EDGES = { right: 36, bottom: 58, left: 36 };
 const BOX_CLEAR = 76;
-/** Filmed places listed around one that has no film. */
+/** Filmed places listed where there is no point to measure miles from. */
 const NEAR_ROWS = 8;
 const LINE_NO_TOUR = "No video tour yet";
 
@@ -616,13 +621,56 @@ export default function SearchTab() {
 		lat: METRO_REGION.latitude,
 		lng: METRO_REGION.longitude,
 	});
+	/** What the communities at the foot of the answer are near (phase1506). */
+	const nearWhat = useMemo((): {
+		at: Point;
+		says: string;
+		/** `at` is the place itself, so miles from it mean something. */
+		measured: boolean;
+	} | null => {
+		const by = (p: { name: string; lat?: number; lng?: number }) => {
+			const at = pointOf(p);
+			return at
+				? { at, says: `Communities near ${p.name}`, measured: true }
+				: null;
+		};
+		const mapWas = {
+			at: restAt.current,
+			says: "Communities near where the map was",
+			measured: false,
+		};
+		switch (unmet?.kind) {
+			case "known": {
+				const near = by(unmet.place);
+				// A city's point is one of its communities', not its middle.
+				return near ? { ...near, measured: !!unmet.place.communityId } : mapWas;
+			}
+			case "several": {
+				const chosen = unmet.candidates.find((c) => c.id === pick);
+				if (!chosen) return null;
+				// Several have the name: this one is said with its city.
+				const name = [chosen.name, chosen.city].filter(Boolean).join(", ");
+				return by({ ...chosen, name });
+			}
+			case "unknown":
+				return mapWas;
+			case "close":
+				return null;
+		}
+		// A school, when no place answered with it.
+		if (!hits || !isAnswered || looking || lookup?.address) return null;
+		const [school] = hits.schools;
+		const places =
+			localFound.length + hits.communities.length + hits.cities.length;
+		return school && places === 0 ? by(school) : null;
+	}, [unmet, pick, hits, isAnswered, looking, lookup, localFound.length]);
 	/** The places the cards are of, in their order — also the deck a card opens
 	 *  in: the cities first, then the communities (phase1469). */
 	const foundPlaces = useMemo((): FoundPlace[] => {
 		if (!searching) return [];
 		const community = (
 			c: SearchCommunity | CommunityCardV3,
-			away?: string,
+			near?: FoundPlace["near"],
 		): FoundPlace => ({
 			path: `/community/${c.slug}`,
 			at: pointOf(c),
@@ -632,8 +680,17 @@ export default function SearchTab() {
 				...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
 			},
 			community: c,
-			...(away ? { away } : {}),
+			...(near ? { near } : {}),
 		});
+		const nearby = nearWhat
+			? nearWhat.measured
+				? nearbyByMile(pool.communities, nearWhat.at).map((n) =>
+						community(n.place, { under: n.under, away: awayWords(n.miles) }),
+					)
+				: nearestByMiles(pool.communities, nearWhat.at, NEAR_ROWS).map((n) =>
+						community(n.place, {}),
+					)
+			: [];
 		const local = new Set(localFound.map((e) => e.id));
 		const met = [
 			...(hits?.cities ?? []).map((c): FoundPlace => {
@@ -661,26 +718,24 @@ export default function SearchTab() {
 				.map((c) => community(c)),
 		];
 		if (unmet?.kind === "several") {
-			return unmet.candidates.flatMap((c) => {
+			const filmed = unmet.candidates.flatMap((c) => {
 				const card = filmedById.get(c.id);
 				return card ? [community(card)] : [];
 			});
+			const has = new Set(filmed.map((f) => f.path));
+			return [...filmed, ...nearby.filter((f) => !has.has(f.path))];
 		}
 		if (unmet?.kind === "close") {
 			return closestFirst(words, met, (f) => f.card.lines.name);
 		}
-		if (!unmet) return met;
-		const from =
-			(unmet.kind === "known" ? pointOf(unmet.place) : null) ?? restAt.current;
-		return nearestByMiles(pool.communities, from, NEAR_ROWS).map((n) =>
-			community(n.place, awayWords(n.miles)),
-		);
+		return unmet ? nearby : [...met, ...nearby];
 	}, [
 		searching,
 		words,
 		hits,
 		localFound,
 		unmet,
+		nearWhat,
 		filmedById,
 		pool.communities,
 		pool.geoUnits,
@@ -688,7 +743,7 @@ export default function SearchTab() {
 	const foundHomes = searching ? (hits?.listings ?? []) : [];
 	/** How many answer the words, the places that are only near left out. */
 	const matched =
-		foundPlaces.filter((f) => !f.away).length +
+		foundPlaces.filter((f) => !f.near).length +
 		(hits?.schools.length ?? 0) +
 		foundHomes.length;
 	/** The communities with no film that a request may mean: ringed, each with its card. */
@@ -831,6 +886,11 @@ export default function SearchTab() {
 	/** What the map is moved to hold: the places, else the schools, else the homes. */
 	const foundPoints = useMemo((): Point[] => {
 		if (!searching) return [];
+		// One of several chosen: the map goes in to it and what is near it.
+		if (unmet?.kind === "several" && nearWhat) {
+			const near = foundPlaces.filter((f) => f.near);
+			return [nearWhat.at, ...near.flatMap((f) => f.at ?? [])];
+		}
 		// "Hamilton Mill" has the letters of "milton": it is among the cards,
 		// and does not draw the map away from Milton.
 		const asked = foundPlaces.filter(
@@ -846,6 +906,8 @@ export default function SearchTab() {
 				(f) => f.at ?? {},
 			),
 		].flatMap((p) => pointOf(p) ?? []);
+		// A school keeps the map: the communities near it are around it.
+		if (hits && !unmet && nearWhat) own.unshift(nearWhat.at);
 		return heldTogether(
 			own.length > 0
 				? own
@@ -853,7 +915,7 @@ export default function SearchTab() {
 						(p) => pointOf(p) ?? [],
 					),
 		);
-	}, [searching, words, lookup, unmet, hits, foundPlaces]);
+	}, [searching, words, lookup, unmet, nearWhat, hits, foundPlaces]);
 
 	/** A search's communities as marks: on their own where there is room, else
 	 *  a count. None while a pin is being placed. */
@@ -884,6 +946,8 @@ export default function SearchTab() {
 		const asked = [
 			...(unmet?.kind === "known" ? [{ ...unmet.place, id: "asked" }] : []),
 			...(unmet?.kind === "several" ? unmet.candidates : []),
+			// A school's name is beside its dot: only the dot is kept clear.
+			...(hits?.schools ?? []).map((x) => ({ ...x, name: "" })),
 		].flatMap((p) => {
 			const at = pointOf(p);
 			return at ? [{ id: p.id, name: p.name, ...at }] : [];
@@ -902,7 +966,7 @@ export default function SearchTab() {
 			mapSize,
 			asked.length,
 		);
-	}, [unmet, foundMarks, foundPlaces, region, mapSize]);
+	}, [unmet, hits, foundMarks, foundPlaces, region, mapSize]);
 
 	const lastNav = useRef(0);
 	const navigateTo = (path: string) => {
@@ -1386,11 +1450,14 @@ export default function SearchTab() {
 		? foundPlaces.map((f) => f.path)
 		: railCards.map((c) => c.path);
 	/** The card that is up: that one while it is still in view, else the
-	 *  first — so one mark is always ringed and says which card is whose. */
+	 *  first — so one mark is always ringed and says which card is whose. Places
+	 *  that are only near what was asked for are not picked out. */
 	const upCard =
 		activeMark !== null && cardPaths.includes(activeMark)
 			? activeMark
-			: (cardPaths[0] ?? null);
+			: searching && foundPlaces.every((f) => f.near)
+				? null
+				: (cardPaths[0] ?? null);
 
 	/**
 	 * The tap path that does not go through react-native-maps at all.
@@ -1506,8 +1573,8 @@ export default function SearchTab() {
 			<PlaceRow
 				{...(f.card.thumbUrl ? { imageUrl: f.card.thumbUrl } : {})}
 				lines={f.card.lines}
-				{...(f.away
-					? { kindWord: f.away }
+				{...(f.near?.away
+					? { kindWord: f.near.away }
 					: f.card.kind === "area"
 						? { kindWord: KIND_WORD.area }
 						: {})}
@@ -1618,8 +1685,7 @@ export default function SearchTab() {
 			});
 		}
 		// Schools and homes that hold the words come before places that are only near.
-		const met = foundPlaces.filter((f) => !f.away);
-		const near = foundPlaces.filter((f) => f.away);
+		const met = foundPlaces.filter((f) => !f.near);
 		items.push(...met.map(placeItem));
 		for (const school of pinMode ? [] : (hits?.schools ?? [])) {
 			// A school is a point: the map comes up on it.
@@ -1670,7 +1736,6 @@ export default function SearchTab() {
 				),
 			});
 		}
-		items.push(...near.map(placeItem));
 		if (unmet?.kind === "close" || unmet?.kind === "several") {
 			items.push({
 				key: "none",
@@ -1680,6 +1745,19 @@ export default function SearchTab() {
 					</NoTourCard>
 				),
 			});
+		}
+		// What is only near comes last, under its own words.
+		const near = foundPlaces.filter((f) => f.near);
+		if (nearWhat && near.length > 0) {
+			say("near", <Text style={styles.nearTitle}>{nearWhat.says}</Text>);
+			let under: string | undefined;
+			for (const f of near) {
+				if (f.near?.under && f.near.under !== under) {
+					under = f.near.under;
+					say(under, <Text style={styles.nearUnder}>{under}</Text>);
+				}
+				items.push(placeItem(f));
+			}
 		}
 		// IDX rule 13.7(e)i — under any list that shows an FMLS home.
 		if (
@@ -1899,7 +1977,7 @@ export default function SearchTab() {
 											<SchoolMarker
 												key={`found-${x.id}`}
 												pin={{ ...x, level: "high" }}
-												labelled={foundPlaces.length === 0}
+												labelled={matched === (hits?.schools.length ?? 0)}
 												onPress={() =>
 													claimTap({ latitude: x.lat, longitude: x.lng })
 												}
@@ -2071,6 +2149,7 @@ export default function SearchTab() {
 				{searching && !pinMode && (
 					<SearchPile
 						title={pileSays}
+						answer={words}
 						items={waiting ? [] : pileItems()}
 						up={upCard}
 						brought={brought}
@@ -2681,6 +2760,18 @@ const styles = StyleSheet.create({
 	rowText: { flex: 1, gap: 2 },
 	rowName: { ...textStyles.headline, color: colors.ink },
 	rowSub: { ...textStyles.footnote, color: colors.ink2 },
+	nearTitle: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.ink2,
+		paddingHorizontal: 6,
+		paddingTop: 14,
+	},
+	nearUnder: {
+		...textStyles.footnote,
+		color: colors.ink3,
+		paddingHorizontal: 6,
+	},
 	fmls: { paddingHorizontal: 16, paddingTop: 16 },
 
 	// ── The preview rail's place, along the foot of the map ───────────────────

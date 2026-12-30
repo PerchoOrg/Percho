@@ -23,11 +23,14 @@ export interface PileItem {
 
 export function SearchPile({
 	title,
+	answer,
 	items,
 	up,
 	brought,
 }: {
 	title: string | null;
+	/** The words that are answered: a new answer starts from its first card. */
+	answer: string;
 	items: readonly PileItem[];
 	/** The place whose mark is ringed: its card has the ring too. */
 	up: string | null;
@@ -37,9 +40,7 @@ export function SearchPile({
 	const list = useRef<ScrollView>(null);
 	const tops = useRef(new Map<string, number>());
 
-	// A new answer starts from its first card.
-	const answer = items.map((i) => i.key).join(",");
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `answer` stands in for `items`
+	// biome-ignore lint/correctness/useExhaustiveDependencies: run for each answer
 	useEffect(() => {
 		list.current?.scrollTo({ y: 0, animated: false });
 	}, [answer]);

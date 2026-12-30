@@ -85,9 +85,14 @@ export const SEARCH: Readonly<Record<string, Said>> = {
 
   // A search with no answer
   '{n} for "{x}"': ['「{x}」找到 {n} 个', '"{x}" 결과 {n}개', '{n} para "{x}"', '{n} kết quả cho "{x}"'],
-  'No video tour of {x} yet · nearest with one': ['{x} 还没有视频导览 · 离它最近的有导览的地方', '{x} 투어 영상은 아직 없어요 · 영상이 있는 가까운 곳', 'Aún no hay video de {x} · los más cercanos con video', 'Chưa có video về {x} · các nơi gần nhất đã có'],
+  'No video tour of {x} yet': ['{x} 还没有视频导览', '{x} 투어 영상은 아직 없어요', 'Aún no hay video de {x}', 'Chưa có video về {x}'],
   'Closest names to "{x}"': ['和「{x}」最像的名字', '"{x}"와(과) 비슷한 이름', 'Nombres más parecidos a "{x}"', 'Tên gần giống "{x}" nhất'],
-  "We don't know \"{x}\" yet · tours near here": ['我们还不知道「{x}」 · 这附近有导览的地方', '"{x}"은(는) 아직 모르는 곳이에요 · 이 근처 투어 영상', 'Aún no conocemos "{x}" · videos cerca de aquí', 'Chúng tôi chưa biết "{x}" · các video gần đây'],
+  "We don't know \"{x}\" yet": ['我们还不知道「{x}」', '"{x}"은(는) 아직 모르는 곳이에요', 'Aún no conocemos "{x}"', 'Chúng tôi chưa biết "{x}"'],
+  'Communities near {x}': ['{x} 附近的小区', '{x} 근처 커뮤니티', 'Comunidades cerca de {x}', 'Khu dân cư gần {x}'],
+  'Communities near where the map was': ['刚才地图附近的小区', '지도가 있던 곳 근처 커뮤니티', 'Comunidades cerca de donde estaba el mapa', 'Khu dân cư gần chỗ bản đồ vừa hiển thị'],
+  'Within 1 mile': ['1 英里内', '1마일 이내', 'A menos de 1 milla', 'Trong vòng 1 dặm'],
+  'Within {n} miles': ['{n} 英里内', '{n}마일 이내', 'A menos de {n} millas', 'Trong vòng {n} dặm'],
+  'None within 3 miles. The nearest:': ['3 英里内没有，最近的是：', '3마일 이내에는 없어요. 가장 가까운 곳:', 'Ninguna a menos de 3 millas. Las más cercanas:', 'Không có nơi nào trong vòng 3 dặm. Gần nhất:'],
   'No video tour yet': ['还没有视频导览', '투어 영상이 아직 없어요', 'Aún no hay video', 'Chưa có video'],
   "We don't know this one yet": ['这个地方我们还不知道', '아직 모르는 곳이에요', 'Este lugar aún no lo conocemos', 'Chúng tôi chưa biết nơi này'],
   'Not one of these?': ['都不是？', '여기에 없나요?', '¿No es ninguno de estos?', 'Không phải các nơi này?'],

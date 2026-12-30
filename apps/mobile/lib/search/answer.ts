@@ -5,11 +5,16 @@
  * 选项？」; 「做」 on v3 of it.
  *
  *   known    — a community (or a city) we have, with no film: it says so, on
- *              its own card, and the filmed places nearest it follow.
+ *              its own card.
  *   several  — more than one community may be meant: each is a card.
  *   close    — nothing by that name: the filmed names closest to it.
- *   unknown  — nothing by that name and nothing close: the filmed places
- *              nearest where the map was.
+ *   unknown  — nothing by that name and nothing close.
+ *
+ * What was asked for is answered first, and plainly: there is none, and the
+ * two ways on. The filmed communities nearby come last, as an aside (phase1506;
+ * owner, 2026-12-30: 「要尊重事实，先告诉他没有一模一样的，他可以有两个 option，
+ * 但是在最后可以给他一个 nearby 的 community」, 「不要把它作为主要的…应该作为一个
+ * 辅助」), by 1, 2 and 3 miles.
  *
  * PURE.
  */
@@ -66,13 +71,13 @@ export function pileTitle(
 ): string {
 	switch (unmet?.kind) {
 		case "known":
-			return `No video tour of ${unmet.place.name} yet · nearest with one`;
+			return `No video tour of ${unmet.place.name} yet`;
 		case "several":
 			return "Which one do you mean?";
 		case "close":
 			return `Closest names to “${words}”`;
 		case "unknown":
-			return `We don’t know “${words}” yet · tours near here`;
+			return `We don’t know “${words}” yet`;
 		default:
 			return `${found} for “${words}”`;
 	}
@@ -110,6 +115,32 @@ export function nearestByMiles<P extends { lat?: number; lng?: number }>(
 		})
 		.sort((a, b) => a.miles - b.miles)
 		.slice(0, n);
+}
+
+/** How far "nearby" reaches, a mile at a time. */
+const NEARBY_MI = [1, 2, 3];
+const NEARBY_ROWS = 8;
+/** Listed where there is none that near. */
+const FARTHER_ROWS = 3;
+
+/** The filmed places near a point, nearest first, under the mile each is
+ *  within: those within three miles, or where there are none, the few nearest. */
+export function nearbyByMile<P extends { lat?: number; lng?: number }>(
+	places: readonly P[],
+	from: Point,
+): { place: P; miles: number; under: string }[] {
+	const all = nearestByMiles(places, from, NEARBY_ROWS);
+	const near = all.flatMap((n) => {
+		const mi = NEARBY_MI.find((m) => n.miles <= m);
+		return mi
+			? [{ ...n, under: `Within ${mi} mile${mi === 1 ? "" : "s"}` }]
+			: [];
+	});
+	return near.length > 0
+		? near
+		: all
+				.slice(0, FARTHER_ROWS)
+				.map((n) => ({ ...n, under: "None within 3 miles. The nearest:" }));
 }
 
 /** A row's point, when it has both halves of one. */

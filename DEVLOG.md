@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:02 UTC — phase1506: a search with no tour says so first; the communities nearby come last, by 1, 2 and 3 miles
+
+**Objective**: the owner, before phase1500 goes out by OTA, 2026-12-30: 「用户不管搜索任何信息，都尽量不要落空 … 提供附近一脉、两脉、三脉之内的别的 community」; then, on a proposal to lead with what is nearby: 「要尊重事实，先告诉他没有一模一样的，他可以有两个 option，但是在最后可以给他一个 nearby 的 community」, 「不要把它作为主要的…应该作为一个辅助」, 「第二点可以做」.
+
+**Actions** (`apps/mobile`): `lib/search/answer.ts` — `nearbyByMile`, and titles that say only what is so ("No video tour of Windsor Downs yet", "We don't know "zzyx farms" yet"); `app/(tabs)/search.tsx` — `nearWhat`, the section at the foot of the answer; five rows of words in four languages.
+
+**What changes**:
+- Order: there is none → "Ask us to make one" / "Make it yourself" → "Communities near …", under "Within 1 mile", "Within 2 miles", "Within 3 miles". Eight at most. None within three miles: it says so, and lists the three nearest. No card or mark of them is ringed until it is tapped.
+- Two searches that had nothing nearby now do: one chosen of several of a name (the map goes in to it), and a school found with no place.
+
+**Decisions**:
+- Miles only where they are measured from the place itself. A city's point is one of its communities', and for a name we do not know there is only where the map was: both list what is near and give no miles. Until now the unknown name's cards said "0.4 mi away", of the middle of the map.
+- Under a school it says near, never that a home there goes to that school.
+- Several schools found: near the first, which the heading names.
+- Not taken up by him, so not built: an unknown name's list following the pin, and "Same city / Same ZIP" on the cards.
+
+**Measured** (read-only, straight-line, 4,000 of the 21,775 communities of the metro area with no tour): one with a tour within 1 mile of 51%, 2 miles of 80%, 3 miles of 91%, 5 miles of 98%; three or more within 3 miles of 74%.
+
+**Checks**: `pnpm check`; in the iPhone simulator against a stand-in server: a known community, one with none within three miles, several of a name with one chosen, a school, an unknown name; English and Chinese. Not tried: Android, a real phone, several schools at once.
+
+**Next steps**: OTA of this with phase1500's search waits for his word.
+
 ## 2026-12-30 07:01 UTC — phase1505: a dead worker's claim no longer keeps the workers from the photographs; a city's early page check has its tests
 
 **Objective**: phase1502 has a render worker take a photograph first while fewer than three are in hand. Four minutes after all nine workers had started on it, one photograph had been enlarged and all six general workers were cutting films.
@@ -678,6 +700,7 @@ than once, and an error has to be kept with its reason.
 **Checks**: typecheck, lint, unreachable, mobile 1659, web 3445.
 
 **Next**: on his 「ota」, phase1469 and this one together, narrow, on 44 `ota/b7a8de1a-5774-42de-b3e5-d2b7617df111` and 36 `ota/05d30356-176e-4a96-ab75-023349951249`.
+
 ## 2026-12-29 19:09 UTC — phase1470: a metro area's page at a city's parity — four tiles that open their figures, no Facts twice, photos, Map, Share, cities to browse, Tools, reviews, "wrong on this page"
 
 **Objective**: the phone's half of phase1467. The owner's four rulings on `/demos/area-page-v2`: no tile for its own sake; Facts are not repeated; everything a city's page has; every place opens its own page.
@@ -848,6 +871,7 @@ than once, and an error has to be kept with its reason.
 **Issues**: the Mac's disk was full from about 13:15 to 13:29 UTC, no command could start; it came back by itself (12 GB), nothing was deleted and no step was lost.
 
 **Next steps**: Redmond, Sammamish, Issaquah, a board each; the owner's pass of the three.
+
 ## 2026-12-29 13:21 UTC — phase1460.1: the eight hand-written cities are boards on /review, told from their Facts; the Mac's disk is full
 
 **Actions**: Johns Creek v1, Alpharetta v1, Cumming v3, Duluth v3, Buford v5, Peachtree Corners v4, Sugar Hill v1 and Suwanee v2, each researched again for its places and written from its Facts (6 to 8 lines a film). No failure. 24 to 34 photographs a film, nearly nine in ten not in the film on show; every section 14% or more; every home value over a neighbourhood. About $12 in all. The city rows are as they were (`profile` compared with the copy taken before).
@@ -923,6 +947,7 @@ than once, and an error has to be kept with its reason.
 **Checks**: `pnpm check` green.
 
 **Next steps**: 「ota」, on phase1451.2's tags; rehearsed.
+
 ## 2026-12-29 11:03 UTC — phase1458.1: the same on a shared link's page — a city film fills the screen and keeps its figures
 
 **Owner**: 「分享在网页的视频也有这个问题 也得修」. `/watch/city/<slug>` fills the screen by his word of phase705 (「铺满」), which trims a sixth off each side; the figures moved into that sixth on 2026-12-28.
@@ -978,6 +1003,7 @@ than once, and an error has to be kept with its reason.
 **Actions**: `readPicks` opens on the gate where a picture of it is chosen, else on the picture named. No word of the prompt changed.
 
 **Not touched**: films passed already. Gate second still: Harbour Point, Peachtree Station, Delmont, Raintree Forest, Chimney Oaks.
+
 ## 2026-12-29 10:21 UTC — phase1454.1: a city spelled two ways would have stopped the feed's daily city refresh from tomorrow
 
 **Found** by running `refresh_city_geo_units()` by hand after phase1454's migration: "duplicate key … city:mcdonough-ga". Not that change: the first insert, as it has stood since 2026-12-07, groups by the exact spelling, and "Mcdonough, GA" got its first cover at 08:30 UTC today beside the 165 communities of "McDonough, GA". The last good refresh was today's 05:00; every one after would have failed without a word, and the feed's cities stayed as they were.
@@ -1099,6 +1125,7 @@ than once, and an error has to be kept with its reason.
 **Checks**: headless Chrome at 1440, 390 and 428: no line over its room, none at a button, no page overflow.
 
 **Next steps**: his yes on the commas, then the app as phase1448 has it, one row.
+
 ## 2026-12-29 09:25 UTC — phase1449: an area's picture rules are held at its pool — a refused photograph is never replaced by one with people (`area.film.rules` v8)
 
 **Objective**: the owner on Greater Atlanta's board, passed as v16 and cut: 「最后一张照片还是有人 其他不错」.
@@ -1198,6 +1225,7 @@ than once, and an error has to be kept with its reason.
 **Told to him**: Dunwoody Club Forest's line says it was built with no pool or courts while pictures 4 and 5 are labelled its own; Delmont's 4, 6 and 7 look like Garden Hills' pool and playground and the Duck Pond.
 
 **Next steps**: his pass; about 130 are left to rank 500.
+
 ## 2026-12-29 07:48 UTC — phase1441: a picture taken too near is not offered to an area's film (`area.film.rules` v5)
 
 **Issue**: with `area.script` v7 on main, Greater Atlanta's board v10 opened as he asked ("When someone says they live in Atlanta…") — and still put a produce stall and a market's aisle with shoppers under the sales tax line: the very pictures he had named. The writer, told in words, kept them, because those were what the two markets research gave the Costs chapter had.
@@ -1592,6 +1620,7 @@ The other session tried it on six more by the old cut's budgets: lines as good, 
 **Decisions**: the gate is his rule (2026-12-12: 「保证以后上线的同时这部分也要完成」) and the sentences are the page's part, another layer than this work: neither was changed. The batch of scripts and boards goes on, since nothing in it failed.
 
 **Next steps**: his word on the page gate for a re-telling of a city already on show (hold the board, or let it through and list the gaps) and on who mends the sentences; then Kennesaw's board asked `live` again, and the three passed. The eight trial runs and cuts (`trials.json`, `trials2.json`) are still there, off air, to be taken down on his word. When the batch ends: its last line in `run.log`, `ws release` of ws6.
+
 ## 2026-12-28 23:36 UTC — phase1421: demo — one card a line, listing its figures and staying up (`/demos/card-list-v1`); what he meant was the cards, not the subtitles
 
 **Objective**: I had read 「每句话都字幕视觉疲劳」 as the subtitles and drawn four ways with them. Owner: 「我不是说字幕 我说的是数字卡片 每个照片都蹦出来一个」, and of subtitles 「字幕是用户选择 要永远尊重选择」 — they are not touched. The card's figures: 「B - 要用统一风格的卡片 和city community一样」. Cut the two films again for the wider label: 「要」. Of three ways to thin the cards (a line's main figure only; one card a line that lists its figures and stays; cards in Budget and Costs alone): 「给我出2的demo」.
@@ -1616,6 +1645,7 @@ The other session tried it on six more by the old cut's budgets: lines as good, 
 **Decisions**: nothing of the app or the server is built until he has chosen; the code map for it is in the session's memory. An area in the app is a geo unit of the level above a city — the app's card kind "area" already means a city.
 
 **Next steps**: his four answers (figures, subtitles and for which films, the page, whether the two films are cut again for the label). Then the server's half, the app's on a branch seen in the simulator, and his word before anything reaches phones.
+
 ## 2026-12-28 23:15 UTC — phase1403: a city's film is told from its Facts and opens on the photograph its views choose; a city's research asks for the places and the direction alone — on main, on the owner's word
 
 **Objective**: owner 2026-12-28, of `/demos/city-film-facts-v3` (phase1417): 「四部 可以 | 47部 做 | 调研v3 合 | Calhoun 那张 撤」, and 「有一点 调研全部归成v1」.
@@ -2048,6 +2078,7 @@ The batch: 319 of 580 on show at 12:54 UTC, 1.3 a minute; nothing has failed sin
 **Remaining risks**: the ask now says "the page prints" a county's home value, year built and yearly tax — true only once the step that writes them from the Census Bureau's figures is built (next). The check's "turn it round" clause was run on two areas, in neither of which the jobs fact came back reversed; it is not yet seen to fire. Seattle's state sites still would not open for the check.
 
 **Next steps**: `echo | pnpm db:push`; the three Census lines (home value, year built, yearly home tax, county by county) as a step of their own for an area; the Facts section of the area's Explore page drawn for him, with those lines in it; his word on asking Greater Atlanta and Greater Seattle again.
+
 ## 2026-12-28 08:23 UTC — phase1398: a city's violent crime as its figure on the Safety tile, beside the state's — for every city that has one, and no word of ours for it
 
 **Objective**: owner 2026-12-28, of the crime line the city facts' version 1 left to code: 「要做 但是如果是trade off怎么办？」. Three cities fetched to answer him are over Georgia's 305 for each 100,000 (Atlanta 737, Douglasville 491, Conyers 398). Four ways put to him — under Trade-off by the rule; every city under Good to know; not in Facts at all but on the Safety tile, the figure with the state's beside it, the same for every city; show only the ones under the state's (never). My advice the third: Facts has two lists and a line in it must take a side, the tile has none. His word: 「同意」. It takes back 「只定性 … 不显示具体数量」 of 2026-11-24.
@@ -2368,6 +2399,7 @@ The batch: 319 of 580 on show at 12:54 UTC, 1.3 a minute; nothing has failed sin
 **Remaining risks**: the check drops a true fact whose line has one wrong word (two of ten in the trial); a page the check cannot open leaves its facts unread; two asks of a city differ by several facts. A school figure under the state's comes back under Trade-off by the ask's own choice — said to the owner with the result.
 
 **Next steps**: `echo | pnpm db:push`; the 55 asked (`facts:ask --city … --again`, several at once), the count and the totals in an entry of their own; then the sample of a city's page with its Facts, and his word on the crime line.
+
 ## 2026-12-28 05:58 UTC — phase1383: a retold line that reads a distance out as a decimal is sent back; where the batch stands
 
 **Objective**: reading the first ten v8 boards (owner: 「直接出渲染不用等我review 有10个新视频的时候给我review」), two of ten said "one point six miles", "two point four miles": a guide's label figure read out. `MILES_RULE` forbids it and nothing checked it.
@@ -2388,6 +2420,7 @@ The batch: 319 of 580 on show at 12:54 UTC, 1.3 a minute; nothing has failed sin
 - Tried on the ten, nothing written: six or seven ways of saying it in ten; three give a figure; two say the county and "outside …'s city limits" (the county fact, copied). I offered to drop that fact; he chose to go as it is.
 
 **Next steps**: all 590 on show to boards (the fifty first: the 37 open boards are replaced), under launchd, first failure stops it; he reviews, a pass renders.
+
 ## 2026-12-28 05:44 UTC — phase1381: demo — a city's facts, the version to go to production, on ten cities (`/demos/city-facts-v6`); nothing kept, nothing built
 
 **Objective**: owner. Of the crime line, after asking whether a figure, violent crime alone and the placement rule break the fair-housing law (answered from HUD's letter of 2026-04-24, read in full: none does by itself; what is left is a pattern in which cities fall under Trade-off, state law on expansion, private suits; a lawyer's read before live listings stands): 「暴力only」, the placement rule 「好」, a threshold of 10,000 residents 「好」. Then 「给我最终版本」.
