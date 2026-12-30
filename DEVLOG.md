@@ -39,7 +39,7 @@ rotation, not on the way in.
 
 **Next steps**: the OTA, with phase1523 (its own entry).
 
-## 2026-12-30 14:45 UTC — phase1528: the app's words in a language are read in a quarter of the time (`/api/mobile/lang/<lang>`)
+## 2026-12-30 14:45 UTC — phase1528: the app's words in a language are read in less than half the time (`/api/mobile/lang/<lang>`)
 
 **Objective**: told that the answer takes 10 s, and 18 s when four languages are asked for together, of the 20 s the app waits, the owner: 「latency很重要 不要regress」.
 
@@ -49,7 +49,9 @@ rotation, not on the way in.
 
 **Decisions**: eight parts, not sixteen: 1.1 s and 1.0 s alone, 3.5 s and 3.8 s with four languages at once, and half as many requests in a burst. No longer CDN time: a stale copy would hide the read, not shorten it.
 
-**Verified**: the whole answer built on this Mac in 2.2–3.9 s, the same as the live one word for word in all four languages (47,000 lines, 975 films).
+**Verified**: the whole answer built on this Mac in 2.2–3.9 s, the same as the live one word for word in all four languages (47,000 lines, 975 films). Live, past the CDN: 3.5 s and 4.7 s to the first byte (9.6 s before), 8.1 s for the first request after the deployment; four languages together 8.4–8.9 s (17–18 s before). From the CDN 0.2 s.
+
+**Learnings**: the database is no longer what takes the time. The rest is the function's own work, about 1 s of processor time on this Mac and three times that on the server: reading 49,000 rows and every film's shot list, breaking the Chinese.
 
 **Open**: the answer is 3.7 MB gzipped (8.4 MB), and about half of its lines are on no page any more: lines that were written again keep their old translation. The phone uses the copy it kept until the new one is there.
 
