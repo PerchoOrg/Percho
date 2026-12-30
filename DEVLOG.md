@@ -29,6 +29,35 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:44 UTC — phase1527: a basic card for a community, a city and a metro area with no film, drawn (`/demos/basic-cards-v1`); nothing in the app is changed
+
+**Objective**: the owner: 「对没有视频的community city metro area 能不能有基本卡 先展示照片和research的信息？尽量cover 搜索需求 然后在卡片上可以显示ask or make等选项 给我demo看看」.
+
+**Found** (read-only, the database and the FMLS feed):
+- Searches, 2026-12-01 to 12-30, one per typing run (`search_log`, the team's own tests included): about 500. 244 found a place with a film; 95 named a place we know with none (82 communities, 13 cities); 92 matched nothing (misspellings and addresses for the most part); 69 found a home or a school.
+- Communities: 23,611 rows, 884 on show. Of the 22,727 without a film, 8,684 have `community_home_facts` (8,229 with a sale in the two-year window, 6,119 with five or more, 6,757 with a home for sale); 23,607 have a computed `profile`; 10 have Facts; about 14,500 have neither sales nor photographs.
+- Cities: 92 rows not on show, 76 with a stored research answer (`city_tour_runs.step_results.agent_research`), none with Facts, figures or photographs.
+- Metro areas: 105 rows with a name, a CBSA code and a population only. `pnpm area:figures <slug> --dry` gives the median price and the commute for any of them today; the two weather figures need the airport station of each (`AREA_WEATHER_STATION` lists two).
+
+**Actions**: one static page, `apps/web/public/demos/basic-cards-v1/index.html`, with fifteen pictures beside it. No app code.
+- The card: the name block and the figures of a filmed card unchanged; where the film is, photographs above (they change by themselves) and what is known below; "Ask us to make one" / "Make it yourself" at the foot. A city and a metro area have the first button alone, as in Search.
+- Three real places: Hamilton Commons, Roswell (searched three times; seven sales and one home for sale in FMLS; five photographs from its listings' galleries, unaltered, each with its listing office), Peachtree City (median of 87 FMLS sales in twelve months, ACS people, the drive by OSRM, three lines shortened from its stored research, three photographs from Wikimedia Commons with author and licence), Dallas–Fort Worth (the four figures by the script's dry run plus NOAA normals at DFW airport, three rows by county, four Commons photographs).
+- Two forms of the card's lower part (I the photographs filling the card with a line over each, II photographs above and four rows below), three places for the buttons (A at the foot, B a pill on the photograph that opens a sheet, C a slide after the last photograph), and Search before and after: the card of a place with no film gets a photograph and its figures and opens the basic card; his order of 2026-12-30 (says there is none, the two choices, what is near last) is kept.
+- A table of how many cards each level can have and from what, and five questions.
+
+**Decisions** (mine, each put to him on the page): form II, because the feed's listing photographs are landscape and 1,024 px wide and a portrait crop keeps 45% of one at 2.4 times its size; buttons at the foot, because he has said what is behind a tap is not used; a basic card is reached from Search and from links and is not dealt in the feed; no card for the 14,500 communities with neither sales nor photographs; communities first (82 of the 95 searches).
+
+**Issues**:
+- Whether a listing gallery's photographs may be shown as stills outside a film has been his to rule since 2026-12-02 (`LISTING_MATERIAL` in `lib/communities/photos.ts`); the page asks again.
+- Photographs chosen by the feed's `ImageOf` label can be of somewhere else (Palisades at Sawnee Village, phase641: 27 of 27). The page proposes a trial of 20 communities with nothing written before any batch, and a price only after it.
+- Wikimedia Commons is thin for a small city: three usable photographs for Peachtree City. Its search answered "too busy" and then 429; the photographs were found through the Wikipedia articles' image lists.
+- The map on the two Search phones is a drawing; its marks are not placed truly (said on the page). The Explore page of a place with no film is not drawn.
+- `pnpm check` not run: this worktree has no `node_modules` and the change is static files under `public/`; the unreachable-file scan passes.
+
+**Resolution**: loaded in headless Chrome at 1,100 and 500 px: eleven phones, no script error, no missing picture, no text cut, nothing wider than the page; the sheet, the last slide and the Asked state driven by script.
+
+**Next steps**: his five answers (form, place of the buttons, FMLS photographs, Commons photographs, not in the feed). Then the trial of 20 communities' photographs, and the build: a server answer for a known place with no film, the card, the Search row.
+
 ## 2026-12-30 14:43 UTC — phase1526.1: OTA of the one hint look and the way back, to 1.3.0 and 1.2.0
 
 **Objective**: the owner: 「按照你建议的做 做完ota」.
