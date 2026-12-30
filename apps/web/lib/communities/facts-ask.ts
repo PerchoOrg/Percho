@@ -35,6 +35,7 @@ import type { TrackKey } from '../content/versions';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import { readByIds } from '../supabase/paginate';
 import { keepSections, sortFacts } from './fact-sections';
+import { keepTiers, sortUnsorted, tierFacts } from './fact-tiers';
 import { buildFactsCheckPrompt, checkedFacts, factsToCheck } from './facts-check';
 import {
   type AnyFactRow,
@@ -182,13 +183,24 @@ export async function askFactsOf(
       console.warn(`[facts] ${place.name}: sections not asked:`, (err as Error).message);
     }
   }
+  // And at every level the head of the three it is drawn under (`fact-tiers.ts`,
+  // phase1564), a small run of its own and kept apart from the facts as the
+  // sections are. Where it failed, `wordRowsOf` asks again, and the week's job.
+  let headed = false;
+  if (rows.length > 0) {
+    try {
+      headed = (await tierFacts(level, place, rows)).unanswered === 0;
+    } catch (err) {
+      console.warn(`[facts] ${place.name}: heads not asked:`, (err as Error).message);
+    }
+  }
   if (keep) {
     // The sections are written after the facts, by themselves (phase1530.2):
     // a section that cannot be written never costs a place its facts.
     await keepFactsOf(
       sb,
       level,
-      rows.map(({ section: _later, ...row }) => row),
+      rows.map(({ section: _later, tier: _head, tier_rank: _place, ...row }) => row),
     );
     // A community has its newest answer and no other (owner 2026-12-27: 「之前的
     // 不留」): what earlier asks found of it is deleted as this one is kept. A
@@ -203,9 +215,18 @@ export async function askFactsOf(
         console.warn(`[facts] ${place.name}: sections not kept:`, (err as Error).message);
       }
     }
+    if (headed) {
+      try {
+        await keepTiers(sb, level, place.id, rows);
+      } catch (err) {
+        headed = false;
+        console.warn(`[facts] ${place.name}: heads not kept:`, (err as Error).message);
+      }
+    }
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
       FACTS_TRACK[level],
       ...(sorted ? (['facts.section'] as const) : []),
+      ...(headed ? (['facts.tier'] as const) : []),
     ]);
   }
   return { rows, seconds, tokens, ...(checked ? { checked } : {}) };
@@ -314,8 +335,7 @@ export async function factsOnce(
   const before = await factsAsked(sb, level, place.id);
   if (!before) await askFactsOf(sb, level, place, await prompt());
   const rows = await readFactsOf(sb, level, place.id);
-  if (toWord(rows).length > 0)
-    await wordRowsOf(sb, level, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
+  await wordRowsOf(sb, level, new Map([[place.id, rows]]), new Map([[place.id, place.name]]));
   return factsDone(rows, !before);
 }
 
@@ -326,6 +346,8 @@ const AT_ONCE = 4;
  * Words `rows` in place and in the level's table, for the places named in
  * `names` (id → name), and says how many tokens of the plan it took. With
  * `keep` false they are worded in place only: for a trial that writes nothing.
+ * Kept, a place left with a printed fact under no head is sorted too
+ * (`sortUnsorted`): whatever asks or words facts comes through here.
  */
 export async function wordRowsOf(
   sb: Db,
@@ -339,8 +361,7 @@ export async function wordRowsOf(
     toWord(rows.get(place) ?? []).map((row) => ({ row, neighbourhood: name })),
   );
   let tokens = 0;
-  if (todo.length === 0) return tokens;
-  console.log(`${todo.length} facts to put in plain words`);
+  if (todo.length > 0) console.log(`${todo.length} facts to put in plain words`);
   const runs: (typeof todo)[] = [];
   for (let i = 0; i < todo.length; i += A_RUN) runs.push(todo.slice(i, i + A_RUN));
   const one = async (some: typeof todo) => {
@@ -386,6 +407,20 @@ export async function wordRowsOf(
       }
     }),
   );
+  if (keep) {
+    const places = [...names];
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        for (let p = places.shift(); p; p = places.shift())
+          await sortUnsorted(
+            sb,
+            level,
+            { id: p[0], name: p[1] },
+            newestAnswer(rows.get(p[0]) ?? []),
+          );
+      }),
+    );
+  }
   return tokens;
 }
 

@@ -7,6 +7,7 @@
  */
 import { researchVersionOf } from '@/lib/ai/research-versions';
 import type { ResearchAnswer, ResearchDetail, Researched } from '@/lib/review/research';
+import { factTiers } from '@percho/shared/community-profile';
 import type { ReviewWords } from '../words';
 import { Source } from './BoardFactsList';
 
@@ -83,6 +84,7 @@ export function ResearchCard({
 
 function Answer({ a, w }: { a: ResearchAnswer; w: ReviewWords }) {
   const miles = (n: number | null) => (n === null ? '' : ` · ${n} mi`);
+  const tiers = factTiers(a);
   return (
     <>
       {a.narrative_angle ? (
@@ -105,13 +107,13 @@ function Answer({ a, w }: { a: ResearchAnswer; w: ReviewWords }) {
           <Source of={a.age.source} />
         </div>
       ) : null}
-      <div className="mt-3 grid items-start gap-x-5 gap-y-3 sm:grid-cols-2">
-        {(['good', 'watch'] as const).map((side) => (
+      <div className="mt-3 grid items-start gap-x-5 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        {(['perk', 'heads_up', 'know'] as const).map((tier) => (
           <Column
-            key={side}
-            title={`${side === 'good' ? w.factsGood : w.factsWatch} · ${a[side].length}`}
+            key={tier}
+            title={`${{ perk: w.factsPerk, know: w.factsKnow, heads_up: w.factsHeadsUp }[tier]} · ${tiers[tier].length}`}
           >
-            {a[side].map((f) => (
+            {tiers[tier].map((f) => (
               <Entry key={f.line} name={f.line} says={f.why} source={f.source} />
             ))}
           </Column>

@@ -46,7 +46,7 @@ export default function CompareAreasScreen() {
 	const [tab, setTab] = useState<TabKey>("facts");
 	/** The topic of the Facts, once the buyer has tapped one. */
 	const [picked, setPicked] = useState<AreaFactTopic | null>(null);
-	const tradeOff = useTradeOff("tab");
+	const tradeOff = useTradeOff();
 
 	const areas = state.status === "ready" ? state.places : null;
 	const view = useMemo(

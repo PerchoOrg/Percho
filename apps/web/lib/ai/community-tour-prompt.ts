@@ -54,6 +54,7 @@
  * place's own site wherever one exists.
  */
 
+import type { FactTier } from '@percho/shared/community-profile';
 import { withSearchBudget } from './search-budget';
 
 export type TourBucket =
@@ -124,6 +125,9 @@ export interface TourOwnLine {
   /** One sentence a buyer reads on tapping it. */
   why: string;
   source: string;
+  /** The head a page draws it under and its place there, once it is sorted (`fact-tiers.ts`). */
+  tier?: FactTier;
+  rank?: number;
 }
 
 /**

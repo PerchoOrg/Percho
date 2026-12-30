@@ -1773,7 +1773,7 @@ html:has(.site) {
   font-size: 15px;
   color: var(--ink);
 }
-/* a place's Facts on the client's page (phase1214): two good to know, two trade-offs */
+/* a place's Facts on the client's page (phase1214): Perks, Good to know, and Heads up across under them (phase1564) */
 .site .pick-facts {
   margin: 12px -13px 0;
   display: grid;
@@ -1785,8 +1785,13 @@ html:has(.site) {
 .site .pick-facts div {
   padding: 9px 10px 10px 13px;
 }
-.site .pick-facts .off {
-  background: #fbf6ec;
+.site .pick-facts .know {
+  border-left: 1px solid var(--line);
+}
+.site .pick-facts .up {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  background: #fffaf4;
 }
 .site .pick-facts b {
   display: block;
@@ -1794,8 +1799,11 @@ html:has(.site) {
   font-size: 11px;
   color: var(--green);
 }
-.site .pick-facts .off b {
-  color: #a4571c;
+.site .pick-facts .know b {
+  color: #5e5e5e;
+}
+.site .pick-facts .up b {
+  color: #96551a;
 }
 .site .pick-facts span {
   display: block;

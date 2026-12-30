@@ -148,7 +148,7 @@ export async function AgentsPage({
               </div>
               <div>
                 <b>{atLeast(figures.facts)}</b>
-                <span>facts about the neighborhoods: what is good to know, and the trade-offs</span>
+                <span>facts about the neighborhoods: perks, good to know, and heads up</span>
               </div>
               <div>
                 <b>{atLeast(figures.homes)}</b>
