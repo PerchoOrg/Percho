@@ -74,7 +74,7 @@ export const PARTS = ['0', '2', '4', '6', '8', 'a', 'c', 'e'] as const;
 
 /**
  * Every translation in a language, its parts read beside each other
- * (phase1530). One page after another, each skipping all the rows before it,
+ * (phase1528). One page after another, each skipping all the rows before it,
  * took 1 s for the first few thousand rows and 7 s for 49,000: with the films'
  * read, 11 s of the 20 the app waits.
  */

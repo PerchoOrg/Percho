@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:49 UTC — phase1530.1: a comment of phase1528's put back as it was
+
+**Objective**: phase1530's merge changed one line that was not its own: `apps/web/lib/lang/served.ts` said "(phase1528)" and came out "(phase1530)".
+**Actions**: the line as phase1528 wrote it. A comment only; nothing runs otherwise.
+**Issues**: my landing script wrote the phase number it was given into every file that held the number I had written the work under — and another session's phase1528 had landed in between, with that number in its own file.
+**Learnings**: a placeholder for a phase number is a word no file can hold (`__N__`), never a number another phase may take.
+
 ## 2026-12-30 14:49 UTC — phase1530: each of a community's facts is given the section of the Explore page it goes under (`facts.section` v1)
 
 **Objective**: the owner on `/demos/explore-content-v6`, 2026-12-30: 「按照你的建议 / 分段 跑codex拿到每一条的类别 / 先不加 / 不算」 — the seven sections in the form recommended (all A), the Facts spread under the sections, no For sale now or Market for now, upkeep not counted in the monthly payment. This phase is the second line: say, for every fact, which section it is about. The page itself is not built here.
