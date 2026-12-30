@@ -92,3 +92,34 @@ describe('initialVerdict — an agent’s own Spotlight photos', () => {
     });
   });
 });
+
+describe('initialVerdict — a sight that is itself a house', () => {
+  const at = (description: string, display_name: string, primary_type: string) =>
+    initialVerdict(
+      { ...photo('single_home'), ai_tags: { ...photo('single_home').ai_tags, description } },
+      { place: { display_name, primary_type } },
+    ).ok;
+
+  it('is shown under its own name', () => {
+    const house = 'Historical Cheek-Spruill house exterior seen from the sidewalk';
+    expect(at(house, 'Cheek-Spruill House', 'historical_landmark')).toBe(true);
+    const hall = 'Exterior view of Barrington Hall, a historic mansion with white columns.';
+    expect(at(hall, 'Barrington Hall', 'museum')).toBe(true);
+    const herndon = 'The front facade of the historic Herndon Home Museum, a brick mansion.';
+    expect(at(herndon, 'Historic Herndon Home Museum', 'museum')).toBe(true);
+  });
+
+  it('is still one home when it is not called by the name', () => {
+    const porch = 'Exterior view of a historic house featuring a wide front porch.';
+    expect(at(porch, 'Roswell Historic District', 'historical_place')).toBe(false);
+    const dusk = 'Historical antebellum-style house exterior at twilight.';
+    expect(at(dusk, 'Newnan Square.', 'historical_landmark')).toBe(false);
+    expect(at('A historic house, now a museum.', 'Historic House Museum', 'museum')).toBe(false);
+  });
+
+  it('is still one home in a place that is no sight, or an unknown one', () => {
+    const model = 'Exterior of a two-story home at Bellmoore Park.';
+    expect(at(model, 'Bellmoore Park', 'housing_complex')).toBe(false);
+    expect(initialVerdict(photo('single_home'), { place: null }).ok).toBe(false);
+  });
+});

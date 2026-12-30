@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:40 UTC — phase1487: a sight that is itself a house is shown by its pictures; the library's photos of other towns are out of use
+
+**Objective**: Dunwoody (KW list) stopped at its third board. Its line "Residents saved the Cheek-Spruill House" had no photograph left: the reviewing agent had sent back two pictures of the shed beside the house, and the three of the house itself were refused by the pipeline as "listing photo — one home, not the community".
+
+**Found**: that rule (owner 2026-08-23, houses for sale are no community) looks at what the tagger says is in the frame and not at what the place is. At a museum or a landmark that is a house it takes out the sight's best pictures: Barrington Hall's front in Roswell, Stately Oaks in Jonesboro, the Archibald Smith home, the Herndon Home, Dr. King's birth home.
+
+**Actions**: `initialVerdict` (`lib/poi/tour-steps/shots.ts`) is told the place. Where its type is a museum or a historical or cultural landmark AND the tagger calls the picture by the place's whole name, it is the sight, not one home. Every level has it: the `filter` step is one for communities, cities and metro areas, and the page's tiles (`pagePhotoRank`) use the same verdict. A community's own places are not touched (the amenity rule in `computeFinalShots` stands).
+
+**Decisions**:
+- By name, not by type alone. Read on all 38 one-home pictures at the 281 sights in the library, type alone also lets in a rented room filed under Roswell's Historic District and a house under Newnan Square; the name lets in 24, each of the sight, and keeps out 14. Lyons Farm's farmhouse is not named by the tagger and stays out.
+- `same` rows under the current versions of `plan.rules`, `city.film.rules` and `area.film.rules`, not new numbers: it changes 24 pictures of 13 sights, and nearly no place would come out otherwise.
+- The 24 go back to `pending` (8 in the library, 24 city verdicts; none was a person's) — candidates only. No film on show changes.
+
+**Also done**: the photos of phase1485 that their own Wikimedia pages put elsewhere. 86 in the library, 13 already refused; the other 73 are refused now (`board: Not this place — by its own Wikimedia page: …`, the old rows kept in the batch's notes). No board still waiting held one; the 20 films on show that do are untouched and wait for his word.
+
+**Checks**: typecheck, lint, unreachable; 3,494 web and 1,674 mobile tests.
+
+**Next steps**: pull the reference worktree, bring the 24 back, ask Dunwoody again. Bethlehem has the same stop for another reason — its one "post office" photograph is an advertisement — and gets its lines written again.
+
 ## 2026-12-30 05:30 UTC — phase1486: the Agents-page demo with counted figures, Vivian's plain line and no place named (`/demos/agents-landing-v1`)
 
 **Owner**, on the demo of phase1482: 「读实际数」; Vivian's line 「不用写founding 就平常用的署名」; 「你去查fmls拿真实的homes数据 - 这个数字有人关心吗？你再想想有没有别的可以展示的」; and of the coverage line, 「不要写只局限某一个地方」.

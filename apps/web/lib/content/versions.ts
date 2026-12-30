@@ -275,6 +275,11 @@ export const TRACKS = {
             en: 'A new film opens on the community’s own gate or name sign where one is among its photographs, as the films on show do; else on the photograph chosen to open it.',
             zh: '新片选到小区自己的大门或名牌照片时，用它开场，和在线的片子一样；没有时，才用选图时挑的开场照片。',
           },
+          {
+            since: '2026-12-30T05:40',
+            en: 'A museum or a landmark that is itself a house is shown by pictures of the house, where they are read as that house by name; they had been left out as one home for sale.',
+            zh: '博物馆或历史地标本身就是一栋房子的，读图时认出是它的照片可以用；以前当成「单独一栋住宅」去掉了。',
+          },
         ],
       },
     ],
@@ -621,6 +626,13 @@ export const TRACKS = {
         since: '2026-12-30T05:21',
         en: 'A Wikimedia photograph is taken only where its own page puts it here: taken within 60 miles of the city or, with no coordinates, filed or described under its state. A place is never put to the writer without a photograph. A town with eight good photographs is filmed; it was twelve.',
         zh: 'Wikimedia 的照片，要它自己的页面写明是本地的才用：有坐标的，看是不是在城市 60 英里以内；没有坐标的，看分类和说明里有没有写本州。没有照片的地点不再列给写稿的。好照片有八张的小镇就做，原来要十二张。',
+        same: [
+          {
+            since: '2026-12-30T05:40',
+            en: 'A museum or a landmark that is itself a house is shown by pictures of the house, where they are read as that house by name; they had been left out as one home for sale.',
+            zh: '博物馆或历史地标本身就是一栋房子的，读图时认出是它的照片可以用；以前当成「单独一栋住宅」去掉了。',
+          },
+        ],
       },
     ],
   },
@@ -797,6 +809,13 @@ export const TRACKS = {
         since: '2026-12-29T09:24',
         en: 'The area’s rules for pictures — no people, nothing taken too near — are held where its photographs are pooled, so a refused photograph is never replaced by one that breaks them; and a photograph the Curator reads as people in front is out too, whatever its description says.',
         zh: '都会区的选图规则（不要有人、不要拍得太近）改在图库这一层执行，所以打回一张照片后换上来的也必须守规则；另外，编排时判定「人在前景」的照片也排除，不管文字描述里有没有提到人。',
+        same: [
+          {
+            since: '2026-12-30T05:40',
+            en: 'A museum or a landmark that is itself a house is shown by pictures of the house, where they are read as that house by name; they had been left out as one home for sale.',
+            zh: '博物馆或历史地标本身就是一栋房子的，读图时认出是它的照片可以用；以前当成「单独一栋住宅」去掉了。',
+          },
+        ],
       },
     ],
   },

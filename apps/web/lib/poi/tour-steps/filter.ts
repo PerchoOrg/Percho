@@ -31,7 +31,7 @@ import { readCityVerdictRows, writeCityVerdicts } from '@/lib/cities/photo-verdi
 import { tourPoiIds } from '../tour-poi-set';
 import { filmedAsCity } from './scope';
 import { type RunRow, type TourDb, mustWrite, saveStep, setRunStatus } from './shared';
-import { initialVerdict } from './shots';
+import { type PhotoPlace, initialVerdict } from './shots';
 
 export async function runFilter(
   sb: TourDb,
@@ -74,13 +74,14 @@ export async function runFilter(
     id: string;
     status: string | null;
     rejection_reason: string | null;
+    place: PhotoPlace | null;
   };
   const toJudge: Judgeable[] = [];
   for (let i = 0; i < poiIds.length; i += 100) {
     const q = sb
       .from('poi_photos')
       .select(
-        'id, status, rejection_reason, source, ai_tags, width_px, height_px, enhanced_status, enhanced_meta, storage_path, attribution',
+        'id, status, rejection_reason, source, ai_tags, width_px, height_px, enhanced_status, enhanced_meta, storage_path, attribution, place:pois(display_name, primary_type)',
       )
       .in('poi_id', poiIds.slice(i, i + 100));
     const { data } = (await (cityRows ? q : q.eq('status', 'pending'))) as {
@@ -119,6 +120,7 @@ export async function runFilter(
   for (const row of toJudge) {
     const v = initialVerdict(row as Parameters<typeof initialVerdict>[0], {
       life: run.scope.kind === 'community',
+      place: row.place,
     });
     if (v.ok) continue;
     const ids = byReason.get(v.reason) ?? [];
