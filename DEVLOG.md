@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:11 UTC — phase1563: a community's crime is the figure of the police that serve it
+
+**Objective**: a community's page showed the violent-crime figure of the city in its ADDRESS. Counted on 2026-12-30: of 889 communities on show, 367 had a figure and 122 of those lie outside that city's limits (Marietta 30, Suwanee 25, Atlanta 20, Decatur 20, Alpharetta 13), where another force answers. Owner, of showing whichever police force has the place: 「可以按照你的来」.
+**Actions**:
+- `lib/communities/police.ts`: the rule (`forceAt`: the city's police inside the limits of a city that has them, else the county's) and the figure (`policeCrimeOf`). Kept once a community in `community_page_data`, kind `police` (migration `20261230233000`), by `community:police <slug…> | --missing` from the Census Bureau's map; the `explore` step runs it for a new community. 888 kept, the same as an independent count; one community in South Carolina has no force in the list.
+- The answer has a new field, `policeCrime` (`level`, `place`). `cityCrime` stays for the app now on phones, which prints the address's city over whatever figure it is sent: it goes out only where that city's police are the force. So the 122 wrong figures leave the phones with this deploy, and a county's figure appears only with the next OTA.
+- App: the Crime section and the comparison draw `policeCrime`, a county's as the county's ("The area the Forsyth County Sheriff's Office serves, not Bridle Ridge alone").
+- `city:crime` reads its forces from `data/police-forces.json` (`ask`), counties and Washington too, ten at once, and waits as long as the FBI's service says.
+**Decisions**: a small city with police of its own and under 10,000 residents still has no figure, and its county's does not stand in: that force does not serve it. Where a county has a police department and a sheriff (Gwinnett, Cobb, DeKalb, Henry, Clayton, Fulton) it is the police department. A city's page is unchanged.
+**Issues**: `db push` also applied `20261230150000_community_fact_sections`, merged in phase1530 and waiting on the owner's word: an empty column, nothing written to it and nothing on a page changed; he has been told. The figures for the counties are not in the file yet: the FBI's public key gives ten requests and then a wait of over two hours.
+**Learnings**: a place's mailing city is not its city. `db push` applies everything waiting, so read the list first.
+**Next steps**: put the fetched figures in `city-crime.json` as they come (80 forces, `~/.config/percho/session-notes/city-crime-2026-12-30/`); the app's half waits for 「ota」.
+
 ## 2026-12-30 23:02 UTC — phase1561: Facts for the thousand most sold communities without a film, and every one on the KW list
 
 **Objective**: owner, to the offer of researching the 1,000 most sold communities that have a basic card and no film, about 33% of the Codex week: 「做」, then 「包括kw名单上的所有」.

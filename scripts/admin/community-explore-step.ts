@@ -173,6 +173,7 @@ export async function runExplore(sb: SupabaseClient, slug: string): Promise<Expl
     'community:highway',
     'community:safety',
     'community:commute',
+    'community:police',
   ]) {
     const r = script(name, [slug]);
     if (!r.ok) notes.push(`${name} failed: ${r.tail.slice(0, 120)}`);

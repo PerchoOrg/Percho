@@ -57,6 +57,7 @@
     "community:safety": "tsx ../../scripts/admin/import-community-safety.ts",
     "community:values": "tsx ../../scripts/admin/import-community-values.ts",
     "community:highway": "tsx ../../scripts/admin/import-community-highway.ts",
+    "community:police": "tsx ../../scripts/admin/import-community-police.ts",
     "community:commute": "tsx ../../scripts/admin/import-community-commute.ts",
     "card:photos": "tsx ../../scripts/admin/basic-card-photos.ts",
     "card:rows": "tsx ../../scripts/admin/basic-card-rows.ts",

@@ -547,6 +547,12 @@ export const PLACES: Readonly<Record<string, Said>> = {
   'Violent crimes per 100,000 people': ['每 10 万居民暴力犯罪数', '인구 10만 명당 폭력 범죄', 'Delitos violentos por 100,000 habitantes', 'Số vụ bạo lực trên 100.000 dân'],
   'U.S.': ['全美', '미국', 'EE. UU.', 'Hoa Kỳ'],
   'Whole city, not {s} alone': ['全市的数字，不只是 {s}', '{s}만이 아닌 시 전체', 'Toda la ciudad, no solo {s}', 'Cả thành phố, không riêng {s}'],
+  'The area the {s1} serves, not {s2} alone': [
+    '{s1} 管辖的整个范围，不只是 {s2}',
+    '{s2}만이 아닌 {s1} 관할 구역 전체',
+    'Toda la zona que atiende {s1}, no solo {s2}',
+    'Toàn khu vực do {s1} phụ trách, không riêng {s2}',
+  ],
   'source: FBI': ['来源：FBI', '출처: FBI', 'fuente: FBI', 'nguồn: FBI'],
   // A city's sections (phase1551): Price, Communities, Life, Schools, Convenience, Work, Getting around, Crime, People
   'median sale price': ['成交价中位数', '거래가 중간값', 'precio de venta típico', 'giá bán trung vị'],
