@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:58 UTC — phase1531: four drawings for the "Cities" button, for the owner to choose (`/demos/cities-icon-v1`); nothing in the app is changed
+
+**Objective**: the owner: 「cities的图标换一个」. The button on a metro area's card has the two houses of a city's "Communities" (`ActionGlyph`, "homes").
+
+**Actions**: `apps/web/public/demos/cities-icon-v1/` — today's and four others at the app's size and place on Greater Atlanta's card: A three buildings, B a tower with a mast, C one tall and one low with windows (advised), D two map pins. Drawn as the app's own are: 24 square, one line of 1.9.
+
+**Learnings**: three plain towers read as a bar chart at 24 points and a pointed tower as a church; windows and a flat roof mended both.
+
+**Next steps**: his letter; then a new name in `ActionGlyph`, and an OTA on his word (the glyphs are drawn, not in a font, so an update can carry it).
+
 ## 2026-12-30 14:51 UTC — phase1530.2: a fact's section is written after the fact, so a section that cannot be written costs no community its facts
 
 **Objective**: phase1530 put `section` on the rows a community's ask upserts. Until `community_facts.section` exists in the database, that upsert fails — after the ask and its check are paid for — and the community is left unasked. The column is not there yet: the `db push` was refused to me by the session's automatic check and waits for the owner's word.

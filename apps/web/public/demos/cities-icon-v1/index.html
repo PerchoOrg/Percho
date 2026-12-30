@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<base href="/demos/cities-icon-v1/">
+<title>「Cities」的图标</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#181b18;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}
+p{margin:0 0 20px;color:#555}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:22px 14px}
+.card{position:relative;height:270px;border-radius:26px;overflow:hidden;background:#333 url(atlanta.jpg) 60% 40%/cover}
+.card:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(0,0,0,.45) 60%,rgba(0,0,0,.88))}
+.col{position:absolute;z-index:1;right:2px;bottom:31px;width:84px;display:flex;flex-direction:column;gap:14px}
+.b{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:11.5px;line-height:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.disc{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.bar{position:absolute;z-index:1;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}
+.bar i{display:block;width:16%;height:100%;border-radius:2px;background:#fff}
+svg{fill:none;stroke:#181b18;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.t{display:flex;align-items:center;gap:10px;margin-top:10px}
+.t b{font-size:17px}
+.t svg{width:44px;height:44px;flex:none}
+.n{font-size:13px;color:#555;margin-top:2px}
+.rec{color:#0f4a34;font-weight:600}
+</style>
+</head>
+<body><main>
+<h1>「Cities」的图标，选一个</h1>
+<p>大小和位置跟 App 里一样。城市卡的「Communities」继续用两栋小房子，不变。</p>
+<div class="grid" id="g"></div>
+</main>
+<script>
+const I=[
+['现在','和「Communities」一样','<path d="M2.5 12.5L8 8l5.5 4.5"/><path d="M4 11.5V19h8v-7.5"/><path d="M12 9l3.5-3 6 5"/><path d="M15 19h5v-8.8"/>'],
+['A','三栋楼，中间高，带窗','<path d="M2.5 20h19"/><path d="M4 20v-7h4.5"/><path d="M8.5 20V4h7v16"/><path d="M15.5 9.5H20V20"/><path d="M11.2 8h1.6M11.2 12h1.6M11.2 16h1.6"/>'],
+['B','带天线的高楼，像市中心的天际线','<path d="M2.5 20h19"/><path d="M4 20v-6.5h4"/><path d="M8 20V9h8v11"/><path d="M10 9V5.500h4V9"/><path d="M12 5.500V2.5"/><path d="M16 12.500h4V20"/>'],
+['C','一高一矮，带窗','<path d="M2.5 20h19"/><path d="M4.5 20V4h9v16"/><path d="M13.5 10h6v10"/><path d="M7.7 8h2.6M7.7 12h2.6M7.7 16h2.6"/>'],
+['D','两个地点','<path d="M9 20.5c-3.2-3.4-5.5-6.3-5.5-9.2a5.5 5.5 0 0 1 11 0c0 2.9-2.3 5.8-5.5 9.200z"/><circle cx="9" cy="11.2" r="1.7"/><path d="M14.2 4.300a4.7 4.7 0 0 1 6.3 4.400c0 2.3-1.6 4.6-3.9 7.1"/>'],
+];
+const ex='<circle cx="12" cy="12" r="9"/><path d="M12 11.2v5.3"/><circle cx="12" cy="7.9" r="1.25" fill="#181b18" stroke="none"/>';
+const s=(p,z)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24">${p}</svg>`;
+document.getElementById('g').innerHTML=I.map(([k,n,p])=>`<div><div class="card"><div class="col"><div class="b"><div class="disc">${s(p,24)}</div>Cities</div><div class="b"><div class="disc">${s(ex,24)}</div>Explore</div></div><div class="bar"><i></i></div></div><div class="t">${s(p,44)}<div><b>${k}</b>${k==='C'?' <span class="rec">推荐</span>':''}<div class="n">${n}</div></div></div></div>`).join('');
+</script>
+</body></html>
