@@ -3,7 +3,8 @@
 Percho render worker.
 
 Long-running poller on the Mac mini. Each pass takes at most one row from the
-first queue that has work, in this order:
+first queue that has work, in this order — 3 and 4 before 1 and 2 while fewer
+than three photographs are being worked on (`PHOTO_HANDS`):
 
   1. `tour_assemblies` / `city_tour_assemblies` / `metro_area_tour_assemblies` —
      the final cut of a film:
@@ -2814,6 +2815,44 @@ def cpu_only_loop() -> None:
         time.sleep(POLL_IDLE_SEC)
 
 
+# Photographs being worked on at once before a worker turns to films (phase1502).
+# Films used to come first whatever waited: a render was one somebody had
+# clicked and was watching. A batch makes both by the dozen. On 2026-12-30,
+# with eight films always being cut, all six general workers cut films and
+# fifteen minutes enlarged 38 photographs of a thousand waiting; no board could
+# be made until the films ran out. A photograph holds the graphics card for 1.85
+# of its 2.3 seconds, so three keep it full; the processor's work is the films'.
+PHOTO_HANDS = 3
+
+
+def photos_short_of_hands() -> bool:
+    """Whether fewer than `PHOTO_HANDS` photographs are being worked on now."""
+    busy = 0
+    for table in ENHANCE_TABLES:
+        busy += len(sb_get(table, {
+            "select": "id", "enhanced_status": "eq.processing", "limit": str(PHOTO_HANDS),
+        }))
+    return busy < PHOTO_HANDS
+
+
+def take_one(photos_first: bool) -> bool:
+    """Do one job, from the first queue that has any. Whether there was one."""
+    films = [(claim_assembly, process_assembly), (claim_photo_clip, process_photo_clip)]
+    # Outpainting before enhancement: which of the two a photo needs first is
+    # settled by who queues what (the photos step queues enhance only once the
+    # reframed file exists), not here.
+    photos = [
+        (claim_outpaint_job, process_outpaint),
+        (claim_enhance_job, lambda job: process_enhance_job(*job)),
+    ]
+    for claim, process in photos + films if photos_first else films + photos:
+        job = claim()
+        if job is not None:
+            process(job)
+            return True
+    return False
+
+
 def main() -> None:
     if CPU_ONLY:
         cpu_only_loop()
@@ -2830,60 +2869,11 @@ def main() -> None:
         # holding. Cheap, and it is the only thing that ever unsticks a row
         # this process abandoned when it was killed.
         reclaim_stale_jobs()
-        # Tour assemblies (approved final concat) — above per-photo clips.
         try:
-            assembly = claim_assembly()
+            if take_one(photos_short_of_hands()):
+                continue
         except Exception:
             traceback.print_exc()
-            time.sleep(POLL_IDLE_SEC)
-            continue
-
-        if assembly is not None:
-            process_assembly(assembly)
-            continue
-
-        # Photo clips (depthflow/kenburns) — interactive, above enhancement.
-        try:
-            clip_row = claim_photo_clip()
-        except Exception:
-            traceback.print_exc()
-            time.sleep(POLL_IDLE_SEC)
-            continue
-
-        if clip_row is not None:
-            process_photo_clip(clip_row)
-            continue
-
-        # Outpainting sits just above enhancement and below every render, for
-        # the same reason: it is batch work. Ordering against enhance on a
-        # given photo comes from who queues what, not from this loop — the
-        # photos step queues outpaint first and enhance only once the reframed
-        # file exists.
-        try:
-            outpaint_row = claim_outpaint_job()
-        except Exception:
-            traceback.print_exc()
-            time.sleep(POLL_IDLE_SEC)
-            continue
-
-        if outpaint_row is not None:
-            process_outpaint(outpaint_row)
-            continue
-
-        # Photo enhancement is LAST in the priority order: a render job is
-        # interactive (owner clicked Generate and is watching), an enhance job is
-        # batch. Enhancing never delays a render.
-        try:
-            enhance_job = claim_enhance_job()
-        except Exception:
-            traceback.print_exc()
-            time.sleep(POLL_IDLE_SEC)
-            continue
-
-        if enhance_job is not None:
-            process_enhance_job(*enhance_job)
-            continue
-
         time.sleep(POLL_IDLE_SEC)
 
 

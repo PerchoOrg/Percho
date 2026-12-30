@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:53 UTC — Photographs are enlarged while films wait (phase1502)
+
+**Objective**: owner 2026-12-29, of the KW batch: 「要多路并发 一个做board 一个做
+review 一个做渲染 不要线性处理」. With films and boards each given their own places
+(phase1497), eight films were being cut from 06:28 UTC on, and new boards
+stopped: 38 photographs enlarged in the fifteen minutes from 06:34, more than a
+thousand waiting, 47 places with them.
+**Actions**: `scripts/render-worker/worker.py`: a general worker takes a
+photograph before a film while fewer than three are being worked on
+(`PHOTO_HANDS`), and films before photographs otherwise. The four blocks of the
+main loop are one (`take_one`). Tests; README.
+**Decisions**: a rule each worker reads off the queue, not a setting on three of
+the six: nothing to remember on the Mac, and with only one kind of work waiting
+all six do it. Three, because a photograph holds the graphics card for 1.85 of
+its 2.3 seconds; the processor's work is the films'. The order was "a render is
+one somebody is watching"; three general workers and the three that take no
+photographs still keep it so.
+**Issues**: found by counting, not by the lanes' own numbers: they said eight
+films were being cut and 47 boards were being made, both true.
+**Next steps**: watch both rates over the rest of the batch.
+
 ## 2026-12-30 06:47 UTC — A new place's links are looked up by the pipeline, before its film is made (phase1499)
 
 **Objective**: owner 2026-12-29, of Oakwood's film held off show ("its page is

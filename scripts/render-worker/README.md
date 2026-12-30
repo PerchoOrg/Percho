@@ -53,8 +53,12 @@ page → `POST /api/listings/[id]/generate-tour` inserts a placeholder
 
 There is no jobs table — `{listing,poi}_photos.enhanced_status` IS the queue.
 Admin queues from `/admin/pipeline/tour-jobs/[id]` or
-`/admin/pipeline/poi-library/[id]`; the worker polls it *after* render jobs so
-batch enhancement never delays a render someone is watching.
+`/admin/pipeline/poi-library/[id]`. A worker takes render jobs first, except
+while fewer than three photographs are being worked on (`PHOTO_HANDS`, phase1502):
+a batch makes films and boards at once, and with films always first no
+photograph was enlarged, so no board made, until the films ran out. The workers
+that take no photographs (`-cpu-1` to `-3`) and the rest of the six keep a render
+someone is watching from waiting.
 
 Photos are claimed **per listing, not per photo** (`ENHANCE_GROUP_MAX = 24`).
 That is not an optimisation: exposure matching targets the median brightness of
