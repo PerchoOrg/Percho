@@ -116,6 +116,20 @@ export function asks(answers: Answers): "always" | "after-like" | "never" {
 export const AGENT_QUESTION_ID = "q-agent-area";
 
 /**
+ * A deck once its holder turns out to be an agent: the buyer's questions from
+ * `from` on leave it, and the agent's own stays (phase1513). An agent opens on
+ * Search, so their feed is dealt with that question already in it.
+ */
+export function withoutBuyerQuestions<T extends { id: string; kind: string }>(
+	deck: readonly T[],
+	from: number,
+): T[] {
+	return deck.filter(
+		(c, i) => i < from || c.kind !== "tradeoff" || c.id === AGENT_QUESTION_ID,
+	);
+}
+
+/**
  * The opening questions this person is asked, in order. `settled` holds the
  * questions what they did in Search already answered (`settledBySearch`);
  * `agent`, an agent's account (`GenerateFeedInput.agent`).

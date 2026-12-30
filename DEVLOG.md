@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:00 UTC — phase1513: a first feed is dealt in a moment; an agent's own question stays in their deck
+
+**Objective**: the owner: 「A 这一打开 App 就落在 Search 这个页界面上，也要 OT，也要 OTA。」 — the part of phase1500 left out of phase1506.1's OTA. Trying it on the simulator before sending it showed two faults to mend first.
+
+**Actions**: `packages/shared/src/recommend.ts` (`spread`), `apps/mobile/lib/feed/opening.ts` (`withoutBuyerQuestions`), `apps/mobile/app/(tabs)/feed.tsx`; `lib/feed/spread.test.ts` new, `lib/feed/opening.test.ts` three more.
+
+**Issues**:
+- The first feed of anyone with no likes yet froze the app. `spread`, the order dealt to them, measured every place left against every place dealt, again for every card: cubic, and there are 836 communities now. On the simulator tapping Feed held an agent's app over 45 s and a buyer's launch stayed on the launch drawing over 37 s. **It is on phones today**, and was before phase1500; an account with likes takes the other path (`interleave`), so the owner's own phone never showed it. I had seen it in phase1500's walk and put it down to a loaded Mac; that was wrong.
+- An agent's one question ("Where do most of your clients buy?") was gone from their feed. The effect that takes a buyer's questions out once an account is known to be an agent (phase821, from before agents had a question of their own) used to run while the deck was still empty. Opening on Search, the feed mounts with the pool in hand, is dealt at once, and the effect took the question out with the rest.
+
+**Resolution**: `spread` keeps each place's distance to the nearest one dealt and only compares it with the newest: 8,072 ms → 33 ms over the live pool, the order the same for all 836 and for 20 random samples of 150. The test counts the prices read, not the time. The filter keeps `AGENT_QUESTION_ID`. On the simulator, both seen: an agent's Feed opens at once on their question and then the tutorial; a buyer's launch shows its first question within 8 s. Not timed on a real phone.
+
+**Learnings**: walk a new install (no likes, no history) as well as an account with a history; the two take different code, and the pool only grows.
+
+**Next steps**: the OTA of the landing with these two, to 1.3.0 and 1.2.0.
+
 ## 2026-12-30 07:54 UTC — phase1512.1: the Explore page's Monthly cost is the whole month, the mortgage in it (`/demos/explore-content-v3`, section 3 drawn again)
 
 **Objective**: the owner, while phase1512 was being merged: 「你这里边提到一个 monthly cost，这个没道理啊。对于买房的或者租房的人，他们最想看到的不是你这个 property tax，而是他最终要花多少钱，对吧？mortgage 在内，或者是 rental 费在内，你再想想。」 The card said "≈ $950 before the mortgage": tax, utilities and HOA. That is not what a month costs.
