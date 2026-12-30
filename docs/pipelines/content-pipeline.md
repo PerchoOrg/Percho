@@ -81,7 +81,8 @@ A new community film's photographs are settled before a word of it is written
 (phase1419), as a city's never are and a film told again always were. `plan`
 offers a place's strong pictures less the upright, the rooms and the dark ones
 where it has three better (`plainest`), and less what came with a home for sale
-and shows the town (`elsewhere.ts`); one ask chooses among them
+and shows the town, a public park or lake, or one home's own yard
+(`elsewhere.ts`); one ask chooses among them
 (`pick-pictures.ts`); they are put together by kind (`regroup`); the places
 shown are looked up, no others; and the lines are written over them by the
 prompt a film on show is told again by (`tellOver`). A film sent back on
