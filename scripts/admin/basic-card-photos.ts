@@ -52,7 +52,11 @@ import {
 } from '../../apps/web/lib/basic-cards/photos.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import type { ResoProperty } from '../../apps/web/lib/mls/reso-types.js';
-import { fetchPhotoBinary, searchText } from '../../apps/web/lib/poi/google-places.js';
+import {
+  type PlaceResult,
+  fetchPhotoBinary,
+  searchText,
+} from '../../apps/web/lib/poi/google-places.js';
 import {
   isOfCommunity,
   subdivisionKeys,
@@ -103,6 +107,7 @@ for (const file of [
 
 type Row = Database['public']['Tables']['basic_card_photos']['Insert'];
 type Draft = Omit<Row, 'community_id' | 'city_id' | 'metro_area_id' | 'position' | 'asked'>;
+type PlacePhoto = NonNullable<PlaceResult['photos']>[number];
 type Owner = 'community_id' | 'city_id' | 'metro_area_id';
 interface Place {
   id: string;
@@ -330,15 +335,17 @@ async function keep(owner: Owner, id: string, drafts: readonly Draft[]) {
     const { error } = await sb.from('basic_card_photos').delete().eq(owner, id);
     if (error) throw new Error(error.message);
   }
-  const { error } = await sb
-    .from('basic_card_photos')
-    .insert(drafts.map((d, position): Row => ({ ...d, [owner]: id, position, asked: ASKED })));
+  const { error } = await sb.from('basic_card_photos').insert(
+    // Every row with every column any of them has: the client fills what a row lacks with null.
+    drafts.map((d, position): Row => ({ detail: {}, ...d, [owner]: id, position, asked: ASKED })),
+  );
   if (error) throw new Error(error.message);
 }
 
-async function community(p: Place, feedNames: readonly string[], landmarks: readonly Landmark[]) {
+/** The community's own, stored and ready for its rows. */
+async function ownDrafts(p: Place, feedNames: readonly string[]) {
   const mine = await own(p, feedNames);
-  const drafts: Draft[] = await Promise.all(
+  const drafts = await Promise.all(
     mine.photos.map(async ({ k, b }: { k: Checked; b: Buffer }): Promise<Draft> => {
       const path = `basic-cards/community/${p.id}/${k.listing}-${k.shot.order}.jpg`;
       return {
@@ -356,10 +363,36 @@ async function community(p: Place, feedNames: readonly string[], landmarks: read
       };
     }),
   );
-  drafts.push(...nearestLandmarks(p, landmarks, AT_LEAST - drafts.length).map(fromLibrary));
+  return { drafts, listings: mine.listings, sheets: mine.sheets };
+}
+
+/**
+ * One community filed as many rows — a county's plats: "Hidden Hills Unit
+ * 11-d", "-e", "17-a" — has the same sales under the same names in the feed,
+ * and is looked at once: 2,083 of the 9,098 rows with sales are such, of 833
+ * communities (2026-12-30).
+ */
+const looked = new Map<string, ReturnType<typeof ownDrafts>>();
+
+async function community(
+  p: Place,
+  feedNames: readonly string[],
+  sales: number,
+  landmarks: readonly Landmark[],
+) {
+  const key = `${[...feedNames].sort().join('|')} ${sales}`;
+  const before = looked.get(key);
+  const looking = before ?? ownDrafts(p, feedNames);
+  looked.set(key, looking);
+  const mine = await looking;
+  const drafts = [
+    ...mine.drafts,
+    ...nearestLandmarks(p, landmarks, AT_LEAST - mine.drafts.length).map(fromLibrary),
+  ];
   if (drafts.length === 0) throw new Error('no photograph at all');
   await keep('community_id', p.id, drafts);
-  return `${mine.photos.length} own of ${mine.listings} listings, ${mine.sheets} sheets · ${drafts
+  const how = before ? 'as its other row' : `${mine.sheets} sheets`;
+  return `${mine.drafts.length} own of ${mine.listings} listings, ${how} · ${drafts
     .map((d) => (d.source === 'fmls' ? d.kind : `${d.name} ${d.miles} mi`))
     .join(', ')}`;
 }
@@ -368,28 +401,39 @@ async function community(p: Place, feedNames: readonly string[], landmarks: read
 async function google(p: Place, level: 'city' | 'area'): Promise<Draft[]> {
   const where = `${p.name}, ${p.state}`;
   const reach = GOOGLE_MILES[level];
-  const hits = await searchText(
-    level === 'area' ? `famous landmarks of ${where}` : `landmarks and parks in ${where}`,
-    { center: p, radiusMeters: reach * 1609 },
-  );
-  const places = hits
-    .filter((h) => {
-      const types = [h.primaryType, ...(h.types ?? [])].filter((t): t is string => !!t);
-      return (
-        !!h.photos?.length &&
-        !!h.location &&
-        miles(p, { lat: h.location.latitude, lng: h.location.longitude }) <= reach &&
-        types.some((t) => LANDMARK_TYPES.has(t)) &&
-        !types.some((t) =>
-          ['church', 'place_of_worship', 'school', 'store', 'restaurant', 'lodging'].includes(t),
-        )
-      );
-    })
-    .slice(0, 4);
-  const got = (
-    await Promise.all(
+  const near = { center: p, radiusMeters: reach * 1609 };
+  const usable = (h: PlaceResult) => {
+    const types = [h.primaryType, ...(h.types ?? [])].filter((t): t is string => !!t);
+    return (
+      !!h.photos?.length &&
+      !!h.location &&
+      miles(p, { lat: h.location.latitude, lng: h.location.longitude }) <= reach &&
+      types.some((t) => LANDMARK_TYPES.has(t)) &&
+      !types.some((t) =>
+        ['church', 'place_of_worship', 'school', 'store', 'restaurant', 'lodging'].includes(t),
+      )
+    );
+  };
+  const asks =
+    level === 'area'
+      ? [
+          `famous landmarks of ${where}`,
+          `museums and parks in ${where}`,
+          `historic places in ${where}`,
+        ]
+      : [`landmarks and parks in ${where}`];
+  const seen = new Set<string>();
+  const good: { h: PlaceResult; x: PlacePhoto; b: Buffer; v: Verdict }[] = [];
+  for (const ask of asks) {
+    // Asked again only while there are not three places with a photograph that passes.
+    if (new Set(good.map((g) => g.h.id)).size >= AT_LEAST) break;
+    const places = (await searchText(ask, near))
+      .filter((h) => usable(h) && !seen.has(h.id))
+      .slice(0, 4);
+    for (const h of places) seen.add(h.id);
+    const got = await Promise.all(
       places.flatMap((h) =>
-        [...(h.photos ?? [])]
+        (h.photos ?? [])
           .filter((x) => Math.min(x.widthPx ?? 0, x.heightPx ?? 0) >= 1000)
           .slice(0, 2)
           .map(async (x) => {
@@ -397,18 +441,17 @@ async function google(p: Place, level: 'city' | 'area'): Promise<Draft[]> {
             return { h, x, b: blob.bytes };
           }),
       ),
-    )
-  ).slice(0, 8);
-  const verdicts = await check(
-    where,
-    got.map((g) => g.b),
-  );
-  const good = got
-    .flatMap((g, i) => {
+    );
+    const verdicts = await check(
+      where,
+      got.map((g) => g.b),
+    );
+    for (const [i, g] of got.entries()) {
       const v = verdicts[i] ?? null;
-      return passes(v) ? [{ ...g, v }] : [];
-    })
-    .sort((a, b) => b.v.appeal - a.v.appeal);
+      if (passes(v)) good.push({ ...g, v });
+    }
+  }
+  good.sort((a, b) => b.v.appeal - a.v.appeal);
   // One of each place first, a second only to make up the number.
   const first = good.filter((g, i) => good.findIndex((x) => x.h.id === g.h.id) === i);
   const chosen = [...first, ...good.filter((g) => !first.includes(g))].slice(
@@ -441,8 +484,10 @@ async function city(p: Place, landmarks: readonly Landmark[]) {
   let drafts = nearestLandmarks(p, landmarks, 4, CITY_MILES).map(fromLibrary);
   if (drafts.length < AT_LEAST) {
     const asked = await google(p, 'city');
-    // What stands in the city itself before what the library has round it.
-    drafts = [...asked, ...drafts].slice(0, AT_MOST);
+    // What stands in the city itself before what the library has round it, and each place once.
+    drafts = [...asked, ...drafts]
+      .filter((d, i, all) => all.findIndex((x) => x.name === d.name) === i)
+      .slice(0, AT_MOST);
     const names = new Set(drafts.map((d) => d.name));
     for (const l of nearestLandmarks(p, landmarks, 6)) {
       if (drafts.length >= AT_LEAST) break;
@@ -538,6 +583,7 @@ async function wanted(level: 'community' | 'city' | 'area') {
       have.add(r.community_id ?? r.city_id ?? r.metro_area_id ?? '');
   }
   const names = new Map<string, string[]>();
+  const sales = new Map<string, number>();
   let rows: {
     id: string;
     slug: string;
@@ -548,7 +594,6 @@ async function wanted(level: 'community' | 'city' | 'area') {
     lng: number | null;
   }[];
   if (level === 'community') {
-    const sales = new Map<string, number>();
     for (const f of await readAllPages((from, to) =>
       sb
         .from('community_home_facts')
@@ -598,7 +643,7 @@ async function wanted(level: 'community' | 'city' | 'area') {
       r.lat === null || r.lng === null ? [] : [{ ...r, lat: r.lat, lng: r.lng }],
     )
     .slice(0, LIMIT);
-  return { places, names };
+  return { places, names, sales };
 }
 
 async function main() {
@@ -608,7 +653,7 @@ async function main() {
     );
     process.exit(1);
   }
-  const [{ places, names }, landmarks] = await Promise.all([
+  const [{ places, names, sales }, landmarks] = await Promise.all([
     wanted(LEVEL),
     LEVEL === 'area' ? [] : readLandmarks(),
   ]);
@@ -623,7 +668,7 @@ async function main() {
         try {
           const said =
             LEVEL === 'community'
-              ? await community(p, names.get(p.id) ?? [], landmarks)
+              ? await community(p, names.get(p.id) ?? [], sales.get(p.id) ?? 0, landmarks)
               : LEVEL === 'city'
                 ? await city(p, landmarks)
                 : await area(p);
