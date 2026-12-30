@@ -1038,6 +1038,18 @@ def _enhance_select(table: str) -> str:
     return ",".join(cols)
 
 
+# What the tagger calls a picture taken out of doors (`PHOTO_CATEGORIES` in
+# apps/web/lib/poi/vision-tagger.ts). `food`, `people` and `other` are either.
+OUTDOOR_KINDS = frozenset({"aerial", "landscape", "storefront", "signage"})
+
+
+def taken_outdoors(row: dict[str, Any]) -> bool:
+    """The tagger looked at this photo and called it an outdoor one: the
+    interiors' white balance is not for it (`enhance.py`). PURE."""
+    tags = row.get("ai_tags")
+    return isinstance(tags, dict) and tags.get("primary_category") in OUTDOOR_KINDS
+
+
 def pins_to_remove(row: dict[str, Any], source: str) -> list[list[float]]:
     """The tagger's map pins on this photo, when they can be painted out of
     the file being enhanced. PURE.
@@ -1222,7 +1234,8 @@ def process_enhance_job(table: str, rows: list[dict[str, Any]]) -> None:
         proc = subprocess.run(
             [PYTHON_BIN, str(ENHANCE_SCRIPT), "--group-json",
              json.dumps({"preset": preset,
-                         "pairs": [[str(s), str(d)] for s, d in zip(srcs, dests)]})],
+                         "pairs": [[str(s), str(d)] for s, d in zip(srcs, dests)],
+                         "outdoors": [taken_outdoors(r) for r in ok_rows]})],
             capture_output=True, text=True, timeout=ENHANCE_TIMEOUT_SEC * len(ok_rows),
         )
         if proc.returncode != 0:

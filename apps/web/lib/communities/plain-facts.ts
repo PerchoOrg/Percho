@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { FactTier } from '@percho/shared/community-profile';
 import type { TourOwnLine } from '../ai/community-tour-prompt';
 import { OWN_LINES_PRINTED, OWN_LINE_MAX, type OwnLines, cleanOwnLines } from './own-lines';
 import { AREA_FACT_TOPICS, type AreaFactTopic, FACTS_WORDS, type FactsLevel } from './wider-facts';
@@ -35,7 +36,7 @@ export type Side = 'good' | 'watch';
 export type LeftOut = 'everywhere' | 'means nothing' | 'unclear' | 'rule';
 
 /** One fact as an answer had it. */
-export interface FoundFact extends TourOwnLine {
+export interface FoundFact extends Pick<TourOwnLine, 'line' | 'why' | 'source'> {
   side: Side;
   /** Its place in that list, the most telling first. */
   place: number;
@@ -49,7 +50,14 @@ export interface WordedFact {
   plain_line: string | null;
   plain_why: string | null;
   left_out: LeftOut | null;
+  /** The head it is drawn under and its place there; null until it is sorted (`fact-tiers.ts`). */
+  tier?: FactTier | null;
+  tier_rank?: number | null;
 }
+
+/** A row's head as its page carries it; nothing for a fact not sorted yet. PURE. */
+export const headOf = (r: Pick<WordedFact, 'tier' | 'tier_rank'>) =>
+  r.tier ? { tier: r.tier, ...(typeof r.tier_rank === 'number' ? { rank: r.tier_rank } : {}) } : {};
 
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 
@@ -82,7 +90,10 @@ export function answerId(facts: readonly FoundFact[]): string {
 }
 
 /** A fact as the rules of `own-lines.ts` print it, or null when they do not. */
-const printable = (f: TourOwnLine & { side: Side }, wider: boolean): TourOwnLine | null =>
+const printable = (
+  f: Pick<TourOwnLine, 'line' | 'why' | 'source'> & { side: Side },
+  wider: boolean,
+): TourOwnLine | null =>
   cleanOwnLines({ [f.side]: [f] }, { inPlainWords: true, wider })[f.side][0] ?? null;
 /** As it was found: how long it is does not matter yet. */
 const allowed = (f: FoundFact, wider: boolean): TourOwnLine | null =>
@@ -302,7 +313,12 @@ export function pageFacts(rows: readonly (FoundFact & WordedFact)[]): OwnLines {
       .filter((r) => r.left_out === null && r.plain_side === side && r.plain_line && r.plain_why)
       .sort((a, b) => a.place - b.place)
       .slice(0, OWN_LINES_PRINTED)
-      .map((r) => ({ line: r.plain_line as string, why: r.plain_why as string, source: r.source }));
+      .map((r) => ({
+        line: r.plain_line as string,
+        why: r.plain_why as string,
+        source: r.source,
+        ...headOf(r),
+      }));
   const lists = (among: readonly (FoundFact & WordedFact)[]) =>
     cleanOwnLines({ good: of('good', among), watch: of('watch', among) }, { inPlainWords: true });
   // A metro area's facts are in groups (phase1399): each group is a list of

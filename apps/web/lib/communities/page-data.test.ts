@@ -29,6 +29,6 @@ describe('what a save of a community’s page data writes', () => {
   });
 
   it('knows the four kinds the page is computed from', () => {
-    expect(PAGE_DATA_KINDS).toEqual(['safety', 'values', 'highway', 'commute']);
+    expect(PAGE_DATA_KINDS).toEqual(['safety', 'values', 'highway', 'commute', 'police']);
   });
 });

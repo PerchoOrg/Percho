@@ -315,10 +315,12 @@ def _apply_exposure(img: np.ndarray, gain: float) -> np.ndarray:
 def _looks_indoor(img: np.ndarray) -> bool:
     """Cheap indoor test: no large bright-blue region up top = no sky = indoor.
 
-    # ponytail: heuristic. photo_tagger.py already returns room_type from vision
-    # and is the better source — wire it in when it's ported off the broken
-    # ANTHROPIC_API_KEY path (DEVLOG 2026-07-26). A misclassification here only
-    # costs a skipped or a ±10% white balance, never a wrong-looking photo.
+    A guess, and a poor one out of doors: a view from the air, a trail in a wood
+    and a grey sky have no such region either. The white balance that follows
+    turned their greys lilac — of the outdoor pictures on show on 2026-12-30 it
+    had been given to 36%, and one in three of those was off by eight levels or
+    more (roads, roofs, boardwalks). So a picture that somebody has looked at and
+    called an outdoor one never comes here: `outdoors` in `enhance`.
     """
     top = img[: img.shape[0] // 3]
     hsv = cv2.cvtColor(top, cv2.COLOR_BGR2HSV)
@@ -410,7 +412,7 @@ def _color_correct(img: np.ndarray, saturation: float, wb_clamp: float) -> np.nd
 
 
 def enhance(img: np.ndarray, preset: str = "default", use_sr: bool = True,
-            exposure_gain: float = 1.0) -> tuple[np.ndarray, dict]:
+            exposure_gain: float = 1.0, outdoors: bool = False) -> tuple[np.ndarray, dict]:
     """Full chain. Returns (image, meta) — meta records what actually fired.
 
     Order matters: straighten runs FIRST (on the original pixels, before any
@@ -420,6 +422,9 @@ def enhance(img: np.ndarray, preset: str = "default", use_sr: bool = True,
 
     `exposure_gain` comes from `exposure_gains()` over a whole listing; 1.0 (the
     default) is a no-op, so single-photo callers behave exactly as before.
+
+    `outdoors`: the picture is known to be taken out of doors, so the interiors'
+    white balance is not for it, whatever `_looks_indoor` would make of it.
     """
     denoise_h, sharpen_amt, clahe_clip, sat, wb_clamp = PRESETS[preset]
     meta: dict = {"preset": preset}
@@ -454,8 +459,9 @@ def enhance(img: np.ndarray, preset: str = "default", use_sr: bool = True,
     img = _local_contrast(img, clahe_clip)
     img = _color_correct(img, sat, wb_clamp)
 
-    meta["indoor"] = _looks_indoor(img)
-    img = _indoor_wb(img)
+    meta["indoor"] = not outdoors and _looks_indoor(img)
+    if meta["indoor"]:
+        img = _indoor_wb(img)
     meta["exposure_gain"] = round(exposure_gain, 3)
     img = _apply_exposure(img, exposure_gain)
 
@@ -470,11 +476,12 @@ def enhance(img: np.ndarray, preset: str = "default", use_sr: bool = True,
 
 
 def enhance_file(src: Path, dest: Path, preset: str = "default", use_sr: bool = True,
-                 exposure_gain: float = 1.0) -> tuple[int, int, dict]:
+                 exposure_gain: float = 1.0, outdoors: bool = False) -> tuple[int, int, dict]:
     img = cv2.imread(str(src), cv2.IMREAD_COLOR)
     if img is None:
         raise RuntimeError(f"cannot read image: {src}")
-    out, meta = enhance(img, preset=preset, use_sr=use_sr, exposure_gain=exposure_gain)
+    out, meta = enhance(img, preset=preset, use_sr=use_sr, exposure_gain=exposure_gain,
+                        outdoors=outdoors)
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not cv2.imwrite(str(dest), out, [cv2.IMWRITE_JPEG_QUALITY, 92]):
         raise RuntimeError(f"cannot write image: {dest}")
@@ -482,7 +489,7 @@ def enhance_file(src: Path, dest: Path, preset: str = "default", use_sr: bool = 
 
 
 def enhance_group(srcs: list[Path], dests: list[Path], preset: str = "default",
-                  use_sr: bool = True) -> list[dict]:
+                  use_sr: bool = True, outdoors: list[bool] | None = None) -> list[dict]:
     """Enhance photos that belong to ONE listing together.
 
     This exists only because exposure matching needs the group: the target is the
@@ -490,8 +497,9 @@ def enhance_group(srcs: list[Path], dests: list[Path], preset: str = "default",
     every source twice (once to measure luma, once to process) is cheaper than
     holding N full-size decoded images in RAM alongside a 2x SR buffer.
     """
-    if len(srcs) != len(dests):
-        raise ValueError("srcs/dests length mismatch")
+    outdoors = outdoors or [False] * len(srcs)
+    if len(srcs) != len(dests) or len(srcs) != len(outdoors):
+        raise ValueError("srcs/dests/outdoors length mismatch")
     thumbs = []
     for s in srcs:
         img = cv2.imread(str(s), cv2.IMREAD_COLOR)
@@ -501,8 +509,8 @@ def enhance_group(srcs: list[Path], dests: list[Path], preset: str = "default",
         thumbs.append(cv2.resize(img, (160, 120), interpolation=cv2.INTER_AREA))
     gains = exposure_gains(thumbs)
     out = []
-    for s, d, g in zip(srcs, dests, gains):
-        w, h, meta = enhance_file(s, d, preset=preset, use_sr=use_sr, exposure_gain=g)
+    for s, d, g, o in zip(srcs, dests, gains, outdoors):
+        w, h, meta = enhance_file(s, d, preset=preset, use_sr=use_sr, exposure_gain=g, outdoors=o)
         # No src/dest here: they are per-run temp paths and this dict is persisted
         # to enhanced_meta, where a dead /tmp path is pure noise.
         out.append({**meta, "width": w, "height": h})
@@ -571,6 +579,17 @@ def _self_check() -> None:
     assert _looks_indoor(room)
     spread = lambda a: float(a.reshape(-1, 3).mean(axis=0).std())
     assert spread(_indoor_wb(room)) < spread(room), "indoor_wb did not reduce the cast"
+    # A path in a wood, no sky in it: its grey stays grey when the picture is
+    # known to be an outdoor one, and goes lilac when it is left to the guess.
+    wood = np.full((300, 400, 3), (50, 110, 60), np.uint8)
+    wood[150:, 150:250] = 150
+    lilac = lambda a: float((a[200:290, 170:230, 2].mean() + a[200:290, 170:230, 0].mean()) / 2
+                            - a[200:290, 170:230, 1].mean())
+    kept, said = enhance(wood, use_sr=False, outdoors=True)
+    guessed, taken = enhance(wood, use_sr=False)
+    assert not said["indoor"] and "indoor_wb" not in said["chain"], said
+    assert taken["indoor"] and lilac(guessed) > 20, (taken, lilac(guessed))
+    assert lilac(kept) < 8, lilac(kept)        # the ±2% every picture gets
 
     # Tiling must be seam-free and geometrically exact. Substitute a trivial
     # "net" (nearest 2x) for the real one: any indexing bug in _esrgan_x2 then
@@ -607,9 +626,10 @@ if __name__ == "__main__":
     ap.add_argument("--exposure-gain", type=float, default=1.0,
                     help="from exposure_gains() over a listing; 1.0 = no-op")
     ap.add_argument("--group-json",
-                    help='{"preset":..., "pairs":[[src,dest],...]} — one listing. '
-                         "Exposure is matched across the group; prints a JSON "
-                         "array of per-photo meta on the last stdout line.")
+                    help='{"preset":..., "pairs":[[src,dest],...], "outdoors":[bool,...]}'
+                         " — one listing. Exposure is matched across the group; "
+                         "`outdoors` says which are known to be taken out of doors; "
+                         "prints a JSON array of per-photo meta on the last stdout line.")
     ap.add_argument("--self-check", action="store_true")
     args = ap.parse_args()
 
@@ -618,7 +638,8 @@ if __name__ == "__main__":
         pairs = [(Path(s), Path(d)) for s, d in spec["pairs"]]
         metas = enhance_group([s for s, _ in pairs], [d for _, d in pairs],
                              preset=spec.get("preset", "default"),
-                             use_sr=not args.no_sr)
+                             use_sr=not args.no_sr,
+                             outdoors=spec.get("outdoors"))
         print(json.dumps(metas))
     elif args.self_check or not args.src:
         _self_check()

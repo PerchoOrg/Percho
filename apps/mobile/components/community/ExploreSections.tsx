@@ -357,7 +357,7 @@ export function ExploreSections({
 	/** The film's stills: the community's own places and the places around it. */
 	photos: readonly CommunityPhotoDTO[] | undefined;
 	segments: readonly TourSegment[] | undefined;
-	/** The city's reported crime, where its police report one. */
+	/** What the police who serve it reported, where they report one. */
 	crime: CityCrime | undefined;
 }) {
 	const { name, city } = place;

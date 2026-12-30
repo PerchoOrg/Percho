@@ -487,6 +487,27 @@ describe("crimeSection", () => {
 		},
 	};
 
+	it("says a county force's figure as that force's, never as the address's city", () => {
+		const view = crimeSection(
+			{
+				...alpharetta,
+				rate: 90,
+				agency: "Forsyth County Sheriff's Office",
+				level: "county",
+				place: "Forsyth County",
+			},
+			"Suwanee",
+			"Bridle Ridge",
+		);
+		expect(view?.scope).toBe("2025");
+		expect(view?.rows[0]?.who).toBe("Forsyth County");
+		expect(view?.note).toBe(
+			"The area the Forsyth County Sheriff's Office serves, not Bridle Ridge alone · source: FBI",
+		);
+		expect(JSON.stringify(view)).not.toMatch(/Suwanee/);
+		expect(read(view?.note ?? "")).toBe(true);
+	});
+
 	it("puts the city's figure beside the state's and the country's, and says whose it is", () => {
 		const view = crimeSection(alpharetta, "Alpharetta", "Windward");
 		expect(view?.scope).toBe("all of Alpharetta, 2025");

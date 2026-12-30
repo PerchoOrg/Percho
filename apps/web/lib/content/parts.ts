@@ -123,8 +123,8 @@ export const PARTS: readonly Part[] = [
   },
   {
     key: 'facts',
-    en: 'Facts: good to know, trade-off',
-    zh: 'Facts：Good to know / Trade-off',
+    en: 'Facts: what is asked, checked and worded',
+    zh: 'Facts：问什么、复查、白话',
     makers: ['codex'],
     layer: 'page',
     // A step of its own since phase1307: after `research` for a community and
@@ -153,6 +153,21 @@ export const PARTS: readonly Part[] = [
       community: { steps: ['facts'], start: 'queue', tracks: ['facts.section'] },
       city: null,
       area: null,
+    },
+  },
+  {
+    key: 'facts.tiers',
+    en: 'Facts: the head each is drawn under — Perks, Good to know, Heads up',
+    zh: 'Facts：每条放在哪一档（Perks / Good to know / Heads up）',
+    makers: ['codex'],
+    layer: 'page',
+    // Asked as the facts are (`facts-ask.ts`, phase1564) and stamped there;
+    // `facts:tiers` is for the places whose facts were asked before it.
+    selfStamped: true,
+    at: {
+      community: { steps: ['facts'], start: 'queue', tracks: ['facts.tier'] },
+      city: { steps: ['facts'], start: 'run', tracks: ['facts.tier'] },
+      area: { steps: ['facts'], start: 'run', tracks: ['facts.tier'] },
     },
   },
   {

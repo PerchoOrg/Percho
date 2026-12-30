@@ -37,7 +37,7 @@ export function ExploreBody({
 	/** The film's stills, for the sections that show the place. */
 	photos: readonly CommunityPhotoDTO[] | undefined;
 	segments: readonly TourSegment[] | undefined;
-	/** The city's reported crime; absent where its police report none. */
+	/** What the police who serve it reported; absent where they report none. */
 	crime: CityCrime | undefined;
 	/** Drawn between the cards and Resources — "You may also like" (phase470). */
 	beforeResources?: React.ReactNode;

@@ -40,12 +40,11 @@
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { type SoldRow, type Still, withSold } from '@/lib/basic-cards/card';
 import { basicPlace, coverPhoto, readSold, readStills } from '@/lib/basic-cards/stills';
-import { citySlug } from '@/lib/cities/add-city';
-import { cityViolentCrime } from '@/lib/cities/links';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
 import { type CommunityPhotoDTO, fetchCommunityPhotos } from '@/lib/communities/photos';
+import { type PoliceCrime, fetchPolice, policeCrimeOf } from '@/lib/communities/police';
 import { type CommunityReviewsDTO, fetchCommunityReviews } from '@/lib/communities/reviews';
 import { fetchPoiCounts } from '@/lib/feed/community-pool';
 import { communityGlance } from '@/lib/feed/glance';
@@ -236,6 +235,15 @@ export interface CommunityDetailDTO {
    */
   cityCrime?: NonNullable<CityDetailDTO['violentCrime']>;
   /**
+   * The violent crime reported by the force that serves this community — its
+   * city's inside the limits, the county's outside them (phase1563; owner,
+   * 2026-12-30: 「可以按照你的来」, of showing whichever police force has it) —
+   * and whose it is. `cityCrime` above stays for the app before it, which
+   * prints the city of the address over the figure: sent only where that is
+   * the force.
+   */
+  policeCrime?: PoliceCrime;
+  /**
    * The figures the feed card prints above this community (phase404.23) —
    * built by the same `communityGlance`, so the Saved tab's line and the card
    * say the same thing. Absent when the row has no city.
@@ -293,13 +301,14 @@ export async function fetchCommunityDetail(
   if (!row) return null;
   // Counts of real places, fetched here too so this page cannot show WEAKER
   // facts than the tile the user tapped to reach it.
-  const [poiCounts, videos, reviews, stored, basic] = await Promise.all([
+  const [poiCounts, videos, reviews, stored, basic, police] = await Promise.all([
     fetchPoiCounts(supabase, [row.id]),
     // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
     fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
     fetchCommunityReviews(supabase, row.id),
     fetchCommunityProfile(row.id),
     opts.basic ? readBasic(row.id) : { stills: [], sold: null },
+    fetchPolice(row.id),
   ]);
   // The winning-uid rule lives in `fetchVerticalVideos`; re-deciding it here
   // would let this page and the feed card disagree about which film is "the"
@@ -354,15 +363,16 @@ export async function fetchCommunityDetail(
     lng: row.lng,
     profile,
   });
-  // The figure the city's own page shows (phase1551), said here as the city's.
+  const policeCrime = profile ? policeCrimeOf(police) : undefined;
   const cityCrime =
-    profile && row.city && row.state ? cityViolentCrime(citySlug(row.city, row.state)) : undefined;
+    policeCrime?.level === 'city' && policeCrime.place === row.city ? policeCrime : undefined;
   return {
     ...detail,
     ...(firstStill ? { heroUrl: firstStill.url } : {}),
     ...(reviews ? { reviews } : {}),
     ...(profile ? { profile } : {}),
     ...(cityCrime ? { cityCrime } : {}),
+    ...(policeCrime ? { policeCrime } : {}),
     ...(glance ? { glance } : {}),
     ...(films.length > 0 ? { films } : {}),
     ...(videoBy ? { videoBy } : {}),

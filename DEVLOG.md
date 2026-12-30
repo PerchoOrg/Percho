@@ -29,6 +29,75 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 23:24 UTC — phase1565: a picture taken out of doors keeps its greys when it is enlarged
+
+**Objective**: roads, roofs and boardwalks came out lilac in many of the older films' new pictures (looked at frame by frame as they were cut again). Find the cause and stop it.
+
+**Actions**: `scripts/render-worker/enhance.py` (`outdoors`), `worker.py` (`taken_outdoors`: the tagger's `aerial`, `landscape`, `storefront`, `signage`), `tests/test_enhance_outdoors.py`, and a check of it in `enhance.py --self-check`.
+
+**Decisions**: the enlarger ends with a white balance meant for rooms, up to ±10% a channel, and gave it to every picture without a region of blue sky up top. A view from the air, a trail in a wood and a grey day have none. Its own note said a wrong guess "never" gives "a wrong-looking photo"; it does. The tagger has looked at every photo of a place before it is enlarged, so where it says outdoors the guess is not asked. Interiors, food, people and `other` are done as before: only what was wrong is changed. A home's photos (`listing_photos`) have no such word on the row and keep the guess; they are not enlarged for a film of a place.
+
+**Issues**: of 13,106 pictures on show, 3,934 of the outdoor ones (36%) had been given it. On 150 of them, taken at random, it moved a mid grey by more than 8 levels towards lilac in 52 and by more than 12 in 33: about one picture in ten on show is visibly off.
+
+**Resolution**: five of the worst enlarged again beside their originals: the greys are the originals'. The films on show keep the pictures they were cut with; which pictures still have it is read off the photo (`enhanced_meta.indoor` true on an outdoor kind). The older films waiting to be cut again get theirs corrected first; the rest is for the owner to order.
+
+**Learnings**: a guess that only runs when nobody has said better should ask first whether somebody has.
+
+**Next steps**: the count and the time of doing the films on show again, put to the owner.
+
+## 2026-12-30 23:19 UTC — phase1563: a community's crime is the figure of the police that serve it
+
+**Objective**: a community's page showed the violent-crime figure of the city in its ADDRESS. Counted on 2026-12-30: of 889 communities on show, 367 had a figure and 122 of those lie outside that city's limits (Marietta 30, Suwanee 25, Atlanta 20, Decatur 20, Alpharetta 13), where another force answers. Owner, of showing whichever police force has the place: 「可以按照你的来」.
+**Actions**:
+- `lib/communities/police.ts`: the rule (`forceAt`: the city's police inside the limits of a city that has them, else the county's) and the figure (`policeCrimeOf`). Kept once a community in `community_page_data`, kind `police` (migration `20261230233000`), by `community:police <slug…> | --missing` from the Census Bureau's map; the `explore` step runs it for a new community. 888 kept, the same as an independent count; one community in South Carolina has no force in the list.
+- The answer has a new field, `policeCrime` (`level`, `place`). `cityCrime` stays for the app now on phones, which prints the address's city over whatever figure it is sent: it goes out only where that city's police are the force. So the 122 wrong figures leave the phones with this deploy, and a county's figure appears only with the next OTA.
+- App: the Crime section and the comparison draw `policeCrime`, a county's as the county's ("The area the Forsyth County Sheriff's Office serves, not Bridle Ridge alone").
+- `city:crime` reads its forces from `data/police-forces.json` (`ask`), counties and Washington too, ten at once, and waits as long as the FBI's service says.
+**Decisions**: a small city with police of its own and under 10,000 residents still has no figure, and its county's does not stand in: that force does not serve it. Where a county has a police department and a sheriff (Gwinnett, Cobb, DeKalb, Henry, Clayton, Fulton) it is the police department. A city's page is unchanged.
+**Issues**: `db push` also applied `20261230150000_community_fact_sections`, merged in phase1530 and waiting on the owner's word: an empty column, nothing written to it and nothing on a page changed; he has been told. The figures for the counties are not in the file yet: the FBI's public key gives ten requests and then a wait of over two hours.
+**Learnings**: a place's mailing city is not its city. `db push` applies everything waiting, so read the list first.
+**Next steps**: put the fetched figures in `city-crime.json` as they come (80 forces, `~/.config/percho/session-notes/city-crime-2026-12-30/`); the app's half waits for 「ota」.
+
+## 2026-12-30 23:10 UTC — phase1564: a place's facts are under three heads, everywhere, and sorted by the pipeline itself
+
+**Objective**: owner, of Good to know / Trade-off: 「听着有点吓人」; of the thirteen places tried (`/demos/fact-tiers-v1`, phase1558) 「看着不错」, 「做」, 「别漏了 有几个地方都得改」, and while it was built 「要推进管线里 不要每次都人工干预 新做的facts都要按照这个分类来」. Names Perks / Good to know / Heads up (加分项 / 值得知道 / 要留意), layout C, a school's score always in the middle.
+
+**Actions**:
+- Data: `tier` and `tier_rank` on `community_facts`, `city_facts`, `metro_area_facts` (migration `20261230148000`, merged first as `7eb16b2fc` and pushed alone; its comments say phase1561, the number it had then). `side` stays: the films and the apps in hand read it. A community's stored page carries both on each fact (`headOf`), a city's and a metro area's are read with the row.
+- Pipeline: `lib/communities/fact-tiers.ts`, one small Codex run a place (about 2.4k tokens, nothing searched, no fact reworded), called by `askFactsOf` at all three levels. Track `facts.tier` v1. What it missed is sorted with nobody asking: by the next step that asks or words the place's facts (`sortUnsorted` in `wordRowsOf`: the film's `facts` step, `facts:ask`, `community:profile --apply`), and by the week's job (`build-community-facts --profiles` runs `facts:tiers --missing` first).
+- App: `components/community/Facts.tsx` alone draws them, so the Explore pages of the three levels, the compare cards, the opened list and the Picks card changed with it. Perks and Good to know side by side, Heads up across under them where there is any; opened, Heads up comes second.
+- Web: the client's page (`PlaceFacts.tsx`, words in five languages), both lists of `/review` (three columns, English and Chinese), the site (`PicksPhone`, the text of the buyers and agents pages, `app-place.jpg` taken again).
+- Every place that had facts: 106 metro areas and 251 cities sorted, none failed; the communities are running (`facts:tiers --missing`), their stored pages after.
+
+**Decisions**:
+- A fact nobody sorted falls to Perks or Good to know by its old side, never to Heads up.
+- Two rules the thirteen places taught the prompt: work that ends is not a heads up; what only people from elsewhere pay is not one either.
+- The tab of Compare keeps its name, Trade-off (the owner named it on 2026-12-30).
+- The words the older apps ask the dictionary for stay in it.
+
+**Issues**:
+- 14% of a metro area's facts and 10% of a city's are a heads up: railways, city taxes, no sewer, a limit on changing a house. Forty of the cities' read one by one: all last.
+- `rank.test.ts` holds a page of 10,000 homes under 400 ms and fails when the Mac is rendering films (load over 300): 430 and 535 ms in the full run, passes alone.
+- `community:facts-ask --batch` (phase1561) began before this was on main, so what it finds has no heads until `facts:tiers --missing` passes over it.
+
+**Resolution**: looked at on a simulator with this branch and the real rows (Windward, Marietta, Greater Atlanta, Compare, Picks, in Chinese too), on `/p/<code>?preview=1`, and `/review`'s two lists on a local page, not signed in. Typecheck, lint, tests, unreachable files pass.
+
+**Next steps**: the OTA on the owner's word: until it, phones draw the two heads as before. App Store screenshots show the old block.
+
+## 2026-12-30 23:02 UTC — phase1561: Facts for the thousand most sold communities without a film, and every one on the KW list
+
+**Objective**: owner, to the offer of researching the 1,000 most sold communities that have a basic card and no film, about 33% of the Codex week: 「做」, then 「包括kw名单上的所有」.
+
+**Actions**: `community:facts-ask --batch` reads the slugs from stdin, passes over places asked before, asks for no sections and stops at 85% of the plan's week. Lists `facts-kw.txt` (274) and `facts-top.txt` (1,000) in `~/.config/percho/session-notes/basic-cards-facts-2026-12-30/`.
+
+**Decisions**:
+- By sales alone the first thousand held about 250 rows that are a part of a community and carry the whole's sales (`windward-place`: Windward's). A row counts only where the feed's names hold its own name, and once a community; the places left out were made up from further down the order. The last of the thousand has 13 sales in two years.
+- Of the KW list's 583 communities: 266 had been asked, 274 are added, 16 are in the thousand, 27 have no row in our table, so nothing to hang facts on.
+- No sections now: `community_facts.section` is not in the database (its migration waits for the owner's word), and each ask had spent 3k tokens on an answer that could not be kept.
+- English only; the translation is owed.
+
+**Next steps**: totals when it ends; the 27 names without a row; `facts:sections --missing` once the column is there.
+
 ## 2026-12-30 22:57 UTC — phase1562: basic cards on the Search map, four options drawn
 
 **Objective**: the owner asked whether the map can show the places with a basic card without polluting the ones with a film, and for a few options to look at (「有没有办法在地图上也能显示基本卡同时呢 … 又不要污染了其他视频卡。你给我出几个方案看看。」).

@@ -134,7 +134,7 @@ export function CommunityBody({
 					place={{ name: data.name, slug: data.slug, city: data.city }}
 					photos={data.photos}
 					segments={data.tourSegments}
-					crime={data.cityCrime}
+					crime={data.policeCrime ?? data.cityCrime}
 					// Above Resources (owner, 2026-11-29: 「放在resources上面」).
 					beforeResources={
 						<AlsoLike
