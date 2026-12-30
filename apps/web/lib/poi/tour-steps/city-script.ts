@@ -901,21 +901,43 @@ const NAME_STOP = new Set(
  *   photo of its own gets no callout.
  *   A Schools line plays schools' photos only.
  */
+/** The words of a place's name that tell it from others: the city's own name and filler left out. PURE. */
+function tellingWords(name: string, cityName: string): string[] {
+  const city = cityName.toLowerCase().split(/\s+/);
+  return name
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2 && !NAME_STOP.has(w) && !city.includes(w));
+}
+
 /**
- * The words of a place's name that tell it from others — the city's own name
- * and filler left out — and which place a text names. PURE.
+ * Where a line says a place, in characters; -1 where it does not. Its whole
+ * name, or that without its last word ("School", or the "Community" a filmed
+ * one is stored with); else every word that tells it from others —
+ * or, with `part`, any one of them ("the stadium"). "Bethlehem Elementary
+ * School" has no such word, being the city's name and filler, and read as not
+ * said at all (phase1492). PURE.
  */
+function saidAt(say: string, name: string, cityName: string, part = false): number {
+  const plain = (s: string) => s.toLowerCase().replace(/[‘’]/g, "'");
+  const text = plain(say);
+  const whole = plain(name);
+  for (const form of [whole, whole.replace(/ (school|community)$/, '')]) {
+    const at = text.indexOf(form);
+    if (at >= 0) return at;
+  }
+  const words = tellingWords(name, cityName);
+  const at = words.map((w) => text.search(new RegExp(`\\b${w}\\b`))).filter((i) => i >= 0);
+  return at.length > 0 && (part || at.length === words.length) ? Math.min(...at) : -1;
+}
+
+/** Which place a text names. PURE. */
 function placeNamer(
   places: readonly ScriptPlace[],
   photoless: readonly string[],
   cityName: string,
 ) {
-  const city = cityName.toLowerCase().split(/\s+/);
-  const words = (name: string) =>
-    name
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length > 2 && !NAME_STOP.has(w) && !city.includes(w));
+  const words = (name: string) => tellingWords(name, cityName);
   const named = (label: string) => {
     const said = new Set(label.toLowerCase().split(/[^a-z0-9]+/));
     const hit = (name: string) => {
@@ -944,16 +966,12 @@ export function orderBySaying(
 ): DraftLine[] {
   const placeOf = new Map<string, ScriptPlace>();
   for (const place of places) for (const p of place.photos) placeOf.set(short(p.id), place);
-  const { words } = placeNamer(places, [], cityName);
   return lines.map((line) => {
-    const said = (line.say ?? '').toLowerCase().split(/[^a-z0-9]+/);
     const at = (shot: { photo?: string }) => {
       const place = placeOf.get(shot.photo ?? '');
       if (!place || place.general) return Number.POSITIVE_INFINITY;
-      const hits = words(place.name)
-        .map((w) => said.indexOf(w))
-        .filter((i) => i >= 0);
-      return hits.length ? Math.min(...hits) : Number.POSITIVE_INFINITY;
+      const said = saidAt(line.say ?? '', place.name, cityName, true);
+      return said >= 0 ? said : Number.POSITIVE_INFINITY;
     };
     const shots = (line.shots ?? [])
       .map((shot, i) => ({ shot, i, at: at(shot) }))
@@ -970,44 +988,101 @@ export function orderBySaying(
  * "about eighty-two thousand people" was said nine seconds after its card
  * came and went, and two cards showed acres the narration never said. The
  * writer copies the words that say the figure ("said"); where they sit in the
- * line places the card — a line's photos share its time about evenly. A card
- * whose words the line does not say is dropped. PURE.
+ * line places the card (`putCards`) — a line's photos share its time about
+ * evenly. A card whose words the line does not say is dropped, and so is one
+ * that is no figure (phase1424). A metro area's film too since phase1492.
+ * PURE.
  */
-export function timeCallouts(lines: readonly DraftLine[]): DraftLine[] {
+export function timeCallouts(
+  lines: readonly DraftLine[],
+  /** The name of the place a photo shows; nothing for the city's general views. */
+  placeOf: (photo: string) => string | null | undefined,
+  cityName: string,
+): DraftLine[] {
   return lines.map((line) => {
-    const shots = (line.shots ?? []).map((sh) => ({ ...sh }));
-    const cards = shots.flatMap((sh) => (sh.callout ? [sh.callout] : []));
-    for (const sh of shots) sh.callout = undefined;
-    for (const card of cards) placeCard(shots, line.say ?? '', card);
+    const cards = (line.shots ?? []).flatMap((sh) =>
+      sh.callout && /\d/.test(String(sh.callout.big ?? '')) ? [sh.callout] : [],
+    );
+    const shots: NonNullable<DraftLine['shots']> = (line.shots ?? []).map(
+      ({ callout: _c, ...shot }) => shot,
+    );
+    putCards(shots, line.say ?? '', cards, (sh) => placeOf(sh.photo ?? ''), cityName);
     return { ...line, shots };
   });
 }
 
 /**
- * Put one card on the free shot on screen as its "said" words are spoken —
- * a line's photos share its time about evenly. A card whose words the line
- * does not say, or a line with no free shot, places nothing. Mutates `shots`.
+ * A line's cards on its free pictures (phase1492): as many as fit, NEVER on
+ * the photograph of another place the line names, in the order the line says
+ * them, each as near its words as that allows. The place a figure is said of
+ * is the one it is said "at" ("about half at Shorewood"), else the last named
+ * before it, else the first after.
+ *
+ * A card went to the free picture nearest its words, first come first served,
+ * whoever was in it. "Quail Run Elementary ranks around three hundredth and
+ * Feagin Mill Middle around ninetieth" showed each school under the other's
+ * rank (Warner Robins), and an elementary school's "Top 1%" sat on a middle
+ * school (Milton). The metro areas' cards had been put in the order they are
+ * said since phase1271; this is one rule for both. Mutates `shots`.
  */
-function placeCard(
-  shots: Array<{ callout?: Record<string, unknown> }>,
-  sayText: string,
-  card: Record<string, unknown>,
-): boolean {
-  const say = sayText.toLowerCase();
-  const said = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
-  const at = said ? say.indexOf(said) : -1;
-  if (at < 0 || shots.length === 0) return false;
-  const { said: _s, ...shown } = card;
-  // The middle of the words, as a share of the line.
-  const share = (at + said.length / 2) / Math.max(1, say.length);
-  const want = Math.min(shots.length - 1, Math.floor(share * shots.length));
-  const free = [...shots.keys()]
-    .filter((i) => !shots[i]?.callout)
-    .sort((x, y) => Math.abs(x - want) - Math.abs(y - want))[0];
-  const target = free !== undefined ? shots[free] : undefined;
-  if (!target) return false;
-  target.callout = shown;
-  return true;
+function putCards<S extends { callout?: Record<string, unknown> }>(
+  shots: S[],
+  say: string,
+  cards: readonly Record<string, unknown>[],
+  placeOf: (shot: S) => string | null | undefined,
+  cityName: string,
+): void {
+  const text = say.toLowerCase();
+  const names = shots.map((shot) => placeOf(shot));
+  const saids = names.map((name) => (name ? saidAt(say, name, cityName) : -1));
+  const said = cards
+    .flatMap((card) => {
+      const words = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
+      const at = words ? text.indexOf(words) : -1;
+      if (at < 0) return [];
+      const end = at + words.length;
+      const places = [...shots.keys()]
+        .map((i) => ({ name: names[i], at: saids[i] ?? -1 }))
+        .filter((p) => p.at >= 0)
+        .sort((a, b) => a.at - b.at);
+      const own =
+        places.find(
+          (p) => p.at >= end && /^\s+(at|in|for|of)\s+(the\s+)?$/.test(text.slice(end, p.at)),
+        ) ??
+        places.findLast((p) => p.at < end) ??
+        places[0];
+      const free = [...shots.keys()].filter(
+        (i) => !shots[i]?.callout && ((saids[i] ?? -1) < 0 || names[i] === own?.name),
+      );
+      // The picture on screen at the middle of its words. Of two as near, the
+      // later: a figure is better shown after it is said than before.
+      const mid = (at + words.length / 2) / text.length;
+      const want = Math.min(shots.length - 1, Math.floor(mid * shots.length));
+      return { card, at, want, free: free.reverse() };
+    })
+    .sort((a, b) => a.at - b.at);
+  // Every way to give each a picture, or none: a line holds four at the most.
+  const ways = said.reduce<Array<Array<number | null>>>(
+    (all, c) =>
+      all.flatMap((way) =>
+        [...c.free.filter((i) => !way.includes(i)), null].map((i) => [...way, i]),
+      ),
+    [[]],
+  );
+  // The fewest left out, then the fewest out of order, then the nearest to their words.
+  const cost = (way: ReadonlyArray<number | null>) => {
+    const on = way.flatMap((i, n) => (i === null ? [] : [{ i, want: said[n]?.want ?? 0 }]));
+    const turned = on.filter((p, n) => n > 0 && p.i < (on[n - 1]?.i ?? 0)).length;
+    const off = on.reduce((sum, p) => sum + Math.abs(p.i - p.want), 0);
+    return (way.length - on.length) * 10_000 + turned * 100 + off;
+  };
+  const best = ways.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+  best.forEach((i, n) => {
+    const shot = i === null ? undefined : shots[i];
+    if (!shot) return;
+    const { said: _s, ...shown } = said[n]?.card ?? {};
+    shot.callout = shown;
+  });
 }
 
 /** A card's kind, best first: what a card is worth on screen. */
@@ -1421,14 +1496,20 @@ export function cardOffClosing(
 export function addCallouts<L extends DraftLine>(
   lines: readonly L[],
   cards: ReadonlyArray<{ line: number } & Record<string, unknown>>,
+  cityName: string,
 ): L[] {
   return lines.map((line, i) => {
     const shots = (line.shots ?? []).map((sh) => ({ ...sh }));
+    const say = (line.say ?? '').toLowerCase();
     const shown = new Set(shots.flatMap((sh) => (sh.callout ? [String(sh.callout.big)] : [])));
-    for (const { line: n, ...card } of cards) {
-      if (n !== i + 1 || shown.has(String(card.big))) continue;
-      if (placeCard(shots, line.say ?? '', card)) shown.add(String(card.big));
-    }
+    const more = cards.flatMap(({ line: n, ...card }) => {
+      if (n !== i + 1 || shown.has(String(card.big))) return [];
+      if (!say.includes(String(card.said).toLowerCase().trim())) return [];
+      shown.add(String(card.big));
+      return [card];
+    });
+    // A stored line's shot carries the name of its place.
+    putCards(shots, line.say ?? '', more, (sh) => (sh as { label?: string }).label, cityName);
     return { ...line, shots };
   });
 }
@@ -2243,8 +2324,9 @@ export async function runCityScript(
         (a, b) => Number(isWideView(b.description)) - Number(isWideView(a.description)),
       ),
     ].map((ph) => short(ph.id));
-    const placeOfShort = (photo: string) =>
-      live.find((p) => !p.general && p.photos.some((ph) => short(ph.id) === photo))?.poiId;
+    const shownBy = (photo: string) =>
+      live.find((p) => !p.general && p.photos.some((ph) => short(ph.id) === photo));
+    const placeOfShort = (photo: string) => shownBy(photo)?.poiId;
     // The first and last pictures are put right in code before any check.
     // …and each callout onto its own place's photo (phase901).
     // …no more than three of one place in the film (phase1300), more of a place
@@ -2265,7 +2347,9 @@ export async function runCityScript(
     };
     let lines = paceCards(
       cardOffClosing(
-        (timed ? (l: DraftLine[]) => l : timeCallouts)(
+        (timed
+          ? (l: DraftLine[]) => l
+          : (l: DraftLine[]) => timeCallouts(l, (photo) => shownBy(photo)?.name, city.name))(
           settleEnds(
             withClosing(
               orderBySaying(
@@ -2644,7 +2728,7 @@ export async function runCityCards(sb: TourDb, run: RunRow) {
     return [{ line, ...parsed.data, said: card.said }];
   });
   const before = lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
-  const film = { ...script.film, lines: paceCards(addCallouts(lines, answered)) };
+  const film = { ...script.film, lines: paceCards(addCallouts(lines, answered, city.name)) };
   const after = film.lines.flatMap((l) => l.shots.filter((s) => s.callout)).length;
   const next = filmScriptSchema.safeParse(film);
   if (!next.success) {

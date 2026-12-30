@@ -63,6 +63,7 @@ import {
   showsHomes,
   storedLine,
   strongOf,
+  timeCallouts,
   twoAPlace,
   unhurried,
   unknownFigures,
@@ -291,47 +292,6 @@ export function areaScriptPlaces(
     if (seen.has(poi)) return false;
     seen.add(poi);
     return true;
-  });
-}
-
-/**
- * Each card on a picture of its line, IN THE ORDER the line says them
- * (phase1271). A city film's timing (`timeCallouts`) puts each card on the
- * free picture nearest its words, and a line that says three prices near its
- * end printed the last one first: "$700K · Alpharetta" over the words
- * "Marietta's typical home costs around $460,000". Here the cards are ranked
- * by where their words fall and take the pictures in that order, each as near
- * its words as the order allows; a card whose words the line does not say, or
- * one more than the line has pictures, is left out. PURE.
- */
-export function cardsInOrder(lines: readonly DraftLine[]): DraftLine[] {
-  return lines.map((line) => {
-    const say = (line.say ?? '').toLowerCase();
-    const shots = (line.shots ?? []).map(({ callout: _c, ...shot }) => ({
-      ...shot,
-    })) as NonNullable<DraftLine['shots']>;
-    const cards = (line.shots ?? [])
-      .flatMap((shot) => (shot.callout ? [shot.callout] : []))
-      // A card is a figure: one that names a part of the area is not drawn (phase1424).
-      .filter((card) => /\d/.test(String(card.big ?? '')))
-      .flatMap((card) => {
-        const said = typeof card.said === 'string' ? card.said.toLowerCase().trim() : '';
-        const at = said ? say.indexOf(said) : -1;
-        return at < 0 ? [] : [{ card, mid: (at + said.length / 2) / Math.max(1, say.length) }];
-      })
-      .sort((a, b) => a.mid - b.mid)
-      .slice(0, shots.length);
-    let next = 0;
-    cards.forEach(({ card, mid }, i) => {
-      // As near its words as the order allows, leaving a picture for each card after it.
-      const want = Math.min(shots.length - 1, Math.floor(mid * shots.length));
-      const at = Math.min(Math.max(want, next), shots.length - (cards.length - i));
-      const { said: _said, ...shown } = card;
-      const shot = shots[at];
-      if (shot) shot.callout = shown;
-      next = at + 1;
-    });
-    return { ...line, shots };
   });
 }
 
@@ -585,7 +545,7 @@ export function overKeptPhotographs(
     return {
       ...now,
       chapter: was.chapter,
-      // The cards ride on the line's photographs; `cardsInOrder` puts each where its words fall.
+      // The cards ride on the line's photographs; `timeCallouts` puts each where its words fall.
       shots: (was.shots ?? []).map(({ callout: _was, ...shot }, j) => ({
         ...shot,
         ...(cards[j] ? { callout: cards[j] } : {}),
@@ -733,6 +693,8 @@ export async function runAreaScript(
   }
   // Every usable photograph by its short id: one a kept film shows may not be the one its scene offers now.
   const byShort = new Map([...pool, ...offered].map((p) => [short(p.id), p]));
+  const timed = (lines: readonly DraftLine[]) =>
+    timeCallouts(lines, (photo) => byShort.get(photo)?.place, area.name);
   const filmPhotos: FilmPhoto[] = pool.map((p) => ({
     id: p.id,
     poiId: p.poiId,
@@ -791,7 +753,7 @@ export async function runAreaScript(
           callError = `the answer held ${draft.lines.length} lines for the film's ${pictures.length}`;
           continue;
         }
-        lines = cardsInOrder(over);
+        lines = timed(over);
         notes = [];
       } else {
         // No more than two pictures of one place under a line, as in a city's film.
@@ -801,7 +763,7 @@ export async function runAreaScript(
         );
         // Every figure said is printed (owner 2026-12-25: 「显示的数字以及文字不够多 没有跟上
         // 旁白介绍的」) — a city film's count of cards (`paceCards`) is not an area's.
-        lines = cardsInOrder(unhurried(openOnAView(settled.lines, areaOpenings(places))));
+        lines = timed(unhurried(openOnAView(settled.lines, areaOpenings(places))));
         notes = [...settled.notes];
       }
     }

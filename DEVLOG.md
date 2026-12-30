@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:03 UTC — phase1492: a figure's card is never on another place's photograph; the cities' cards follow the order they are said, as the metro areas' do
+
+**Objective**: the reviewing agent of the KW batch left Warner Robins on /review: Quail Run Elementary stood under "#91 · public middle schools in Georgia" and Feagin Mill Middle under "#305 · public elementary schools". Bethlehem had gone on show with a middle school's #185 on Bethlehem Elementary.
+
+**Actions**:
+- `apps/web/lib/poi/tour-steps/city-script.ts`: `putCards` in place of `placeCard`, behind both `timeCallouts` (the `script` and `section` steps) and `addCallouts` (`cards`). A line's cards are given pictures together, not first come first served: as many as fit, none on the photograph of another place the line names, in the order they are said, each as near its words as that allows. The place a figure is said of is the one it is "at" ("about half at Shorewood"), else the last named before it, else the first after. A figure with no picture left but another place's is left out.
+- `saidAt`: where a line says a place. "Bethlehem Elementary School" is the city's name and filler to the last word, so `orderBySaying` read it as not said and put its photograph last; a whole name, or the name without "School", is looked for first.
+- `area-script.ts`: `cardsInOrder` is gone; an area's film uses `timeCallouts` too. The order had been put right there in phase1271 and at that level only: this is the case CLAUDE.md §11.6 was written for.
+- `same` rows under `city.film.rules` v5 and `area.film.rules` v8. A community's film has no figure cards.
+
+**Measured** (read only): the 83 city films on show, 865 cards, each held against where the rule would put it. Seven cards in four older films are on the wrong school: Johns Creek (1,218 and 1,268, SAT, swapped), Norcross (85.4% and "#18 · Best Public High Schools", swapped), Tucker (900 and 99%, swapped), Milton ("Top 1% · Georgia elementary schools" on Northwestern Middle). With Bethlehem, of this batch, five films. My count matches figures to spoken words roughly; the lines it could not match were read by eye.
+
+**Decisions**:
+- No repair step: a stored script keeps no `said`, so a card already placed cannot be placed again by the rule. Bethlehem's and Warner Robins' (this batch) are moved in their stored scripts and planned again, lines and voice kept. The four older films stay as they are until the owner says.
+
+**Checks**: typecheck, lint, unreachable 0; web 3,501 and mobile 1,674 tests passed.
+
 ## 2026-12-30 06:02 UTC — phase1491: the Agents-page demo — the client's page scrolls by itself in the phone (`/demos/agents-landing-v1`)
 
 **Owner**, on phase1488's demo: 「好多了 Community Picks 让这个手机截图自然滚动可以吗？不让不知道下面的东西」.
