@@ -335,6 +335,11 @@ export const TRACKS = {
             en: 'A picture whose own file says it is no photograph of the place, one made by a machine, an architect’s rendering or a stock library’s, is neither taken from a site nor shown.',
             zh: '文件名自己写明不是实拍的图：AI 画的、效果图、图库的，不从网站上取，也不放进片子。',
           },
+          {
+            since: '2026-12-30T18:30',
+            en: 'The photographs are chosen first, by the size they will have, and only those the film shows are enlarged. Before, every usable one of its places was enlarged and waited for first. Those with words or a map pin to take out still are. The choice comes out the same.',
+            zh: '先选图，按放大以后会有多大来判断，再只放大片子里用到的。以前是把所有能用的都放大完才开始选。有文字或地图图钉要去掉的，仍然先处理。选出来的图和以前一样。',
+          },
         ],
       },
     ],

@@ -15,8 +15,8 @@
  * Owner, 2026-12-07: 「有成交价用成交价 没有就用挂牌」. The 10th to the 90th
  * closed sale where a community has `MIN_SALES` sales with a price; otherwise
  * the same of what is for sale today, by its list price. A community with
- * neither has no range and no row — and one with only listings gets a row
- * that carries the range alone (`sales` under `MIN_SALES`): its other figures
+ * neither has no range — and one with only listings, or with fewer sales,
+ * gets a row without the other figures (`sales` under `MIN_SALES`): they
  * would be one or two owners' homes, so nothing reads them.
  *
  * ── Whose sales are a community's ───────────────────────────────────────────
@@ -497,7 +497,9 @@ export function priceRange(
 
 /**
  * One entry per community with `MIN_SALES` sales or more, and one carrying
- * the price range alone for a community with fewer that has homes for sale.
+ * no figure but the price range for a community with fewer: homes sold there,
+ * or for sale (phase1547: a community with one to four sales and nothing for
+ * sale had no row, and a basic card is made for every place with sales).
  */
 export function buildHomeFacts(input: FactsInput): HomeFacts[] {
   const closed = groupRows(input.closed);
@@ -515,7 +517,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
     const price = priceRange(sold.rows, forSale);
     const schools = schoolsNamed([...sold.rows, ...forSale]);
     if (sold.rows.length < MIN_SALES) {
-      if (price) {
+      if (price || sold.rows.length > 0) {
         out.push({
           communityId: community.id,
           fmlsNames,

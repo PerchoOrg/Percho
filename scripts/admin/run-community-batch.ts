@@ -281,8 +281,9 @@ async function main() {
   const replan = argv.includes('--replan');
   if (city || board || render || replan) referenceEnv();
   const parallel = Number(flag(argv, 'parallel') ?? (city ? 2 : 3));
-  // A board is ~27 minutes of waiting on others, and the photos of about 57
-  // communities are enlarged in an hour: 24 at once keeps up with that (phase1474).
+  // A board is ~27 minutes of waiting on others. 24 at once is what kept up with
+  // the enlarging of every usable photo before the plan (phase1474); only the
+  // film's own are enlarged since phase1550, so more may keep up now. Not measured.
   const apiParallel = Number(flag(argv, 'api-parallel') ?? (city ? 2 : board ? 24 : 6));
   const logs = flag(argv, 'logs') ?? '/tmp/tour-batch';
   const valued = new Set([

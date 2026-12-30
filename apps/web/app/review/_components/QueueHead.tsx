@@ -36,18 +36,22 @@ export const QUEUES: Array<{
 /**
  * The queues as count tiles, always on top, so every queue is one tap away on a
  * phone. Before them, the communities researched and waiting for a board
- * (phase1297); `made` is null when they could not be counted.
+ * (phase1297); `made` is null when they could not be counted. On show counts
+ * both its kinds, films and basic cards (phase1549; owner 2026-12-30:
+ * 「上线的数量应该包括基本卡」); `basic` is null when those could not be.
  */
 export function Tabs({
   on,
   items,
   made,
+  basic,
   params,
   w,
 }: {
   on: QueueKey | 'activity';
   items: QueueItem[];
   made: Pick<Production, 'toMake' | 'stopped'> | null;
+  basic: number | null;
   params: QueueParams;
   w: ReviewWords;
 }) {
@@ -66,14 +70,14 @@ export function Tabs({
     });
   const tiles = [
     { key: 'make' as const, n: made?.toMake, act: false },
-    ...QUEUES.map((q) => ({
-      key: q.key,
+    ...QUEUES.map((q) => {
+      const n = items.filter((i) => q.states.includes(i.state)).length;
+      if (q.key === 'show')
+        return { key: q.key, n: basic === null ? undefined : n + basic, act: q.act };
       // A film that stopped for want of photos has no board to be counted by.
-      n:
-        items.filter((i) => q.states.includes(i.state)).length +
-        (q.key === 'waiting' ? (made?.stopped.length ?? 0) : 0),
-      act: q.act,
-    })),
+      const stopped = q.key === 'waiting' ? (made?.stopped.length ?? 0) : 0;
+      return { key: q.key, n: n + stopped, act: q.act };
+    }),
   ];
   return (
     <div className="mb-3">

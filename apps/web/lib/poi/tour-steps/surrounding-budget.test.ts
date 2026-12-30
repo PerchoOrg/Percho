@@ -140,23 +140,30 @@ describe('hand-picked POIs', () => {
 
 describe('enhanceTargets', () => {
   const p = (id: string, enhanced_status: string) => ({ id, enhanced_status });
+  const box = [[0, 0, 120, 1000]];
 
-  it('queues the two statuses that owe work', () => {
-    expect(enhanceTargets([p('a', 'none'), p('b', 'failed')])).toEqual(['a', 'b']);
+  it('leaves the photos a film has not chosen yet out of the line (phase1550)', () => {
+    expect(enhanceTargets([p('a', 'none'), { ...p('b', 'none'), pins: [], text: [] }])).toEqual([]);
+  });
+
+  it('queues what the plan has to see first: words and pins to take out, and one that failed', () => {
+    expect(
+      enhanceTargets([
+        { ...p('a', 'none'), text: box },
+        { ...p('b', 'none'), pins: box },
+        p('c', 'failed'),
+      ]),
+    ).toEqual(['a', 'b', 'c']);
   });
 
   it('leaves a finished verdict alone', () => {
-    expect(enhanceTargets([p('a', 'ready'), p('b', 'approved'), p('c', 'rejected')])).toEqual([]);
+    const done = ['ready', 'approved', 'rejected'].map((s) => ({ ...p(s, s), text: box }));
+    expect(enhanceTargets(done)).toEqual([]);
   });
 
   it('leaves work the worker already holds alone — re-queueing hands it out twice', () => {
-    expect(enhanceTargets([p('a', 'queued'), p('b', 'processing')])).toEqual([]);
-  });
-
-  it('picks only the unsettled rows out of a mixed set', () => {
-    expect(
-      enhanceTargets([p('a', 'approved'), p('b', 'none'), p('c', 'processing'), p('d', 'failed')]),
-    ).toEqual(['b', 'd']);
+    const held = ['queued', 'processing'].map((s) => ({ ...p(s, s), text: box }));
+    expect(enhanceTargets(held)).toEqual([]);
   });
 });
 

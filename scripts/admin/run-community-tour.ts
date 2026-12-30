@@ -698,13 +698,10 @@ async function main() {
       if (!again) throw new Error(`run ${runId} vanished`);
       result = await runTag(sb, again);
     }
-    // `tag` queues enhancement for the photos its filter kept (phase524);
-    // the render worker does the work out of band. Until an enhanced file
-    // is APPROVED, shots.ts still measures the original — and a fresh
-    // Places photo is 1024-1300px, which needs 2.4-2.8x for the 9:16
-    // canvas and gets dropped. That is why an unattended run once produced
-    // 30 photos and zero shots. The photo table auto-approves 'ready' rows
-    // when an admin opens it, so this is the same policy, not a new one.
+    // `tag` queues enhancement for the photos the plan has to see enhanced
+    // (`enhanceTargets`); the render worker does the work out of band. The
+    // photo table auto-approves 'ready' rows when an admin opens it, so this
+    // is the same policy, not a new one.
     if (!(result as { error?: unknown }).error) {
       await settleEnhancements(sb, scope, community.id, runId as string, undefined);
     }
@@ -909,23 +906,33 @@ async function main() {
               else console.warn(`  ${id}: in no cut of this community — not put back`);
             }
           }
-          result = await runPlan(
-            sb,
-            current,
+          const keep =
             (await keepBoardOf(sb, flagValue(argv, 'keep-board'), runId as string)) ??
-              replacing(
-                current.step_results,
-                flagValue(argv, 'replace'),
-                argv.includes('--grow') || Boolean(supplement) || restore.length > 0,
-              ),
-            {
-              keepLines: argv.includes('--keep-lines'),
-              fill: argv.includes('--fill'),
-              grow: argv.includes('--grow'),
-              supplement,
-              restore,
-            },
-          );
+            replacing(
+              current.step_results,
+              flagValue(argv, 'replace'),
+              argv.includes('--grow') || Boolean(supplement) || restore.length > 0,
+            );
+          result = await runPlan(sb, current, keep, {
+            keepLines: argv.includes('--keep-lines'),
+            fill: argv.includes('--fill'),
+            grow: argv.includes('--grow'),
+            supplement,
+            restore,
+          });
+          // One that came out unfit to show is out of a plan made again: a new
+          // community film's. A city's photos are its script's, and a film
+          // planned from what it shows keeps the rest where it is.
+          if (
+            !(result as { error?: string }).error &&
+            (await enlargeFilm(sb, scope, runId as string)).unfit.length > 0 &&
+            !city &&
+            !keep
+          ) {
+            const again = await getRun(sb, runId as string, scope);
+            if (!again) throw new Error(`run ${runId} vanished`);
+            result = await runPlan(sb, again);
+          }
           // A film told over its photographs — told again (`retell`), or new since
           // phase1419 — and sent back stays one: the plan has swapped the marked
           // photos where they stood, and its lines are written again over what now
@@ -960,8 +967,15 @@ async function main() {
             result = await runPlan(sb, again);
           }
         }
+        // The film's photos are all large before its board is looked at.
+        if (!(result as { error?: string }).error) {
+          const enlarged = await enlargeFilm(sb, scope, runId as string);
+          result = { ...(result as Record<string, unknown>), enlarged };
+        }
         break;
       case 'generate':
+        // Of a film planned on the admin's page nobody has asked for them yet.
+        await enlargeFilm(sb, scope, runId as string);
         // `--no-seedance`: no Seedance clip is bought — a shot whose clip is
         // not made yet plays as Ken Burns (phase897).
         if (noSeedance) {
@@ -1213,9 +1227,11 @@ async function settleEnhancements(
   // go before enhancement, so 82 of the board loop's 357 runs gave up with
   // photos still waiting, and `plan` drops what was not enlarged.
   const { waitForEnlarged } = await import('../../apps/web/lib/poi/tour-steps/enlarged.js');
-  const left = await waitForEnlarged(sb, waitedFor, {
-    waiting: (n) => process.stdout.write(`\r  enhancing ${n} photo(s)…      `),
-  });
+  const left = await waitForEnlarged(
+    sb,
+    { places: waitedFor },
+    { waiting: (n) => process.stdout.write(`\r  enhancing ${n} photo(s)…      `) },
+  );
   if (left > 0) {
     console.log(
       `\n  (still enhancing ${left} photo(s), none done for any place in an hour — continuing)`,
@@ -1266,6 +1282,28 @@ async function settleEnhancements(
   };
   await sb.from(scope.runsTable).update({ step_results: sr }).eq('id', runId);
   return recomputed;
+}
+
+/**
+ * The photographs the run's plan shows, enlarged now that they are chosen
+ * (phase1550), so that its board is looked at and its clips are cut from the
+ * large files (`enlargeShown`).
+ */
+async function enlargeFilm(
+  // biome-ignore lint/suspicious/noExplicitAny: service client
+  sb: any,
+  scope: import('../../apps/web/lib/poi/tour-steps/scope.js').TourScope,
+  runId: string,
+): Promise<{ left: number; unfit: string[] }> {
+  const { getRun } = await import('../../apps/web/lib/poi/tour-steps/shared.js');
+  const { plannedShots } = await import('../../apps/web/lib/poi/tour-steps/shots.js');
+  const { enlargeShown } = await import('../../apps/web/lib/poi/tour-steps/enlarged.js');
+  const run = await getRun(sb, runId, scope);
+  if (!run) throw new Error(`run ${runId} vanished`);
+  const stills = plannedShots(run).filter((s) => s.engine !== 'footage');
+  return enlargeShown(sb, [...new Set(stills.map((s) => s.photo_id))], {
+    waiting: (n) => process.stdout.write(`\r  enhancing ${n} photo(s)…      `),
+  });
 }
 
 /** One line per step — the full payloads are megabytes of shot lists. */
@@ -1382,6 +1420,12 @@ function summarise(step: Step, result: unknown): string {
             ? w
             : `${(w as { code?: string }).code ?? ''}: ${(w as { detail?: string }).detail ?? ''}`,
       );
+      const { left = 0, unfit = [] } =
+        (r.enlarged as { left?: number; unfit?: string[] } | undefined) ?? {};
+      if (left > 0)
+        warnings.push(`${left} photo(s) not enlarged: none was, for any place, in an hour`);
+      if (unfit.length > 0)
+        warnings.push(`enlarged, still too small or with words on: ${unfit.join(', ')}`);
       return `${toldLine(r)}${r.shots} shots${r.ownShots === undefined ? '' : ` (${r.ownShots} in the community)`}, ${r.approved} approved, ${r.unapproved} unapproved${warnings
         .map((w) => `\n  WARNING ${w}`)
         .join('')}`;

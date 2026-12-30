@@ -29,6 +29,64 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:24 UTC — phase1550: a film's photographs are chosen first, and only the ones it shows are enlarged
+
+**Objective**: owner, 2026-12-30, on my proposal of the morning: 「咱不是已经把惯性改成先选读再放大了吗？你还没改吗？」. Half of it was done (phase1474 had put reading before enlarging, so refused photographs were not enlarged); every usable photograph of a film's places still was, before the plan looked at them. Of 1,936 enlarged on the batch's boards, 490 were shown, and enlarging was what bounded the batch.
+**Why it had waited**: the plan leaves out a photograph too small for the screen, and measured it as it lay: 1,024 px as taken, 2,048 px enlarged. One place in the code did so (`computeFinalShots`, with the clip length beside it).
+**Actions**:
+- `lib/poi/enlarged-size.ts`: `playedSize` says how large a photograph is when a film shows it — the enlarged file's own size where it is made, what `enhance.py` will make of it where it is not, as taken where enlarging failed or the enlarged file was turned down. A test reads the two limits out of `enhance.py`.
+- `tour-steps/enlarged.ts`: `enlargeShown` asks for the photographs of the plan, waits for them (the wait of phase1510, now by photograph as well as by place) and names those that came out unfit: too small after all, or with words that would not come out. A new community film with one of those is planned again without it; a city's and a board's say so in the step's line.
+- `tag` sends ahead only photographs with words or a map pin to take out, and those whose enlarging failed: what becomes of them is known only when it is done.
+- `pnpm tour … --steps plan` waits for the film's photographs after the plan, so a board is looked at with the large files; `generate` asks again (a film planned on the admin's page) and refuses with `still_enlarging` while any is on its way, so no clip is cut from a small file.
+- The admin's photo table queued every photograph it drew: of a tour's, only the ones in the cut now.
+**Decisions**: no prompt and no rule of choice changed, so no version: a wording under `plan.rules` 2. It holds at the three levels, since the enlarging sits in the runner; a city's and an area's choice never read the enlarged size.
+**Verified**: against all 76,582 photographs already enlarged, "too small" foreseen and "too small" made differ for 2 of the 75,943 no words were cut from. Twelve communities of the batch planned twice with nothing written, once as they stand and once as if nothing had been enlarged: the same photographs, order, moves and lengths, all twelve, and again for the eight whose wider choice needed no paid read. Three photographs no film shows asked for and enlarged for real: 16 seconds, the sizes foreseen. `pnpm check` clean.
+**Remaining**: not yet run on a batch. Boards run 24 at once because that kept up with the enlarging; more may now.
+**Next steps**: measure boards an hour on the next batch and set `--api-parallel` by it.
+
+## 2026-12-30 18:24 UTC — The homes-site links on 69 older community pages (data only)
+
+**Objective**: owner, 2026-12-30: 「可以做」, on the pages without Redfin, Trulia, Homes.com and Realtor.com that phase1519.1 left for his word.
+**Actions**: `community:profile <slugs> --apply` for the pages that lacked them, after `ensurePlaceLinks` had found 22 cities and five counties (Habersham, Oconee, Banks, Fayette, Spalding) and stored them in `place_links`. The profiles were compared before and after: links added, nothing gone; two Dunwoody pages' shares of words moved by a point or two, since one more community counts.
+**Resolution**: it was 80 pages, not the 60 I had said. 69 have the four links now, checked on the address the app reads (`/api/mobile/community/<id>`), not on the website's page. 11 do not: nine in the City of Mulberry and Big Canoe, for which no Redfin page was found (`place_links`, `redfin: null`), and Fripp Island, which is in South Carolina.
+
+## 2026-12-30 18:11 UTC — phase1549: /review's On show counts the basic cards too
+
+**Objective**: Owner, on the split of On show into Video and Basic: 「上线的数量应该包括基本卡」.
+**Actions**: The On show tile is films on show plus places with a basic card, on every view of `/review` (`Tabs` in `QueueHead.tsx`; `countBasic` is now read beside the queue, three head counts of ~80 ms at once). A dash when the cards could not be counted, never the films alone. The line under the tiles says both kinds.
+**Decisions**: The figures on To make (listed, researched, on show, share of FMLS sales) stay films alone: they say what is left to film. The app does not draw basic cards yet, so the number counts places that are ready, not yet seen by a buyer.
+
+## 2026-12-30 18:08 UTC — phase1548: compare for metro areas and cities drawn, and the community compare gone over again (`/demos/compare-v9`); nothing in the app changed
+
+**Objective**: owner, 2026-12-30: 「类似community层面的compare 现在设计一下area和city的compare 给我demo」 and 「同时再 review 一下小区这四个部分，因为最近我们的嗯小区 Explore 页面还有 Facts 等也有一些变化」.
+**Actions**: `apps/web/public/demos/compare-v9/`: `index.html` (Chinese: what was found, what is asked), `app.html` + `app.js` (one screen for the three levels, `?level=community|city|area&tab=…&set=2|3|5|x&old=1&pics=0`), `data.js` (figures and facts as the live API gave them on 2026-12-30, with the outside figures below).
+**Findings on the community compare as it stands** (`app/compare-communities.tsx`):
+- Facts prints every line. It was drawn for three a side; Windward has 7 and 7 now. Proposed: three a side, "All 14" for the rest, as the Explore block does.
+- Homes still says "A month to hold, before the mortgage" (Windward about $1,080) where the community's page has the whole month with the mortgage (about $6,000). Proposed: the page's calculator in lanes.
+- Community ticks Windward's pool and tennis as "shared by the association"; the research and the page say they are a club's, paid for apart. Proposed: an "Extra fee" mark.
+- Figures written otherwise than on the page (3,878 / 3,900 sq ft, 0.41 / 0.4 acre), rush drive alone, no sold range, no school rank, no Crime.
+**Decisions**: one form at every level (v8's): photographs and names, four tabs, a lane a place, green only where one end is worth having. City: Facts, Trade-off, Life, Cost. Metro area: Facts by topic, Trade-off, Counties, Weather. A row is on one basis for every lane: the sold price where every city has it, else the Census value; ZIP codes, else the city limits. Crime is in the community drawing (the whole city's, no green) and left out of the city's until the owner answers on the city page.
+**Issues**: photographs named by the pipeline are not always of what the name says: "Hillbrooke Courts" is a basketball pad and its first "Pool" is mostly the tennis courts; the demo's two were chosen by eye. A build of photographs side by side needs a kind read from the picture, not from the name. Atlanta's insurance has two figures from two studies ($2,961 for the metro area, $2,869 for the state in a stored fact); the drawing uses the first and leaves the fact off the area's face.
+**Assumptions**: figures in the drawing that no table holds: trip to work, works from home and property tax (Census ACS 2020-2024), home insurance (Consumer Federation of America, 50 metro areas, 2024), largest employer, state income tax (from the stored facts). Washington has no sold prices and no school ranks here.
+**Next steps**: the owner's answers on the page (photographs or words in Community; Crime; the tabs; saving a metro area, which Saved cannot do today, so there is no way into an area compare). Then store those figures, and build.
+
+## 2026-12-30 18:01 UTC — phase1547.1: no child and no bather on a basic card, and a photograph taken off a card stays off
+
+**Objective**: Trion's card had a splash pad with children in swimwear. A basic card is a placeholder made without a person's pass, so the check itself must keep strangers' children off it.
+**Actions**: The check has a question of its own, `people` (a child, or anyone in a swimsuit or without a shirt, near enough to be made out), and `passes` refuses it (`lib/basic-cards/photos.ts`, `ASKED` 2). `card:photos --again` no longer deletes the rows a reviewer took off (`out_at`): they move to position 50 and up, and the landmark or the file is not picked again. All 735 Google photographs already stored were read once more: 64 flagged, 15 taken off by eye; the nine cities left with fewer than three, and Greater Spokane (a watermark, a cemetery stair), were picked again and looked at.
+**Issues**: The first try put the rule into the long sentence of `bad`: the model passed the same photographs again. As a question of its own it holds. And `--again` had deleted the very marks that said "not this one".
+**Learnings**: One rule, one question. A photograph of the community's own (FMLS) picked under `ASKED` 1 was not read again: the listings' photographs of a pool are almost always empty.
+**Next steps**: The listings feed allows 5,000 requests an hour and is refused until 18:38 UTC; then `community:facts --apply` and the photographs of the communities left (3,202 of the first batch, 5,036 new rows).
+
+## 2026-12-30 17:55 UTC — phase1547: rows for the communities and cities homes are sold in that had none: 5,036 and 60
+
+**Objective**: owner, 2026-12-30, after seeing the photographs of phase1544: 「我觉得质量很不错 就这么做」. Every place with sales is to have a basic card (「覆盖率是最最重要的」).
+**Actions**: `lib/basic-cards/missing-rows.ts` (which names get a row, and what each is called; tested) and `pnpm card:rows` (dry by default). Applied from the day's read of the sales: 5,036 communities with 19,415 sales, `source = fmls`. Cities with ten sales or more: 42 by `city:add`, 18 the Census Bureau lists no incorporated place for (Conley, Rydal, Augusta by its county's name) by the middle of their sales; all inactive. `card:photos --level city`: 60 made, none failed. `buildHomeFacts` now gives an entry to a community with one to four sales and nothing for sale: its count and names, no figure.
+**Decisions**: a sale is a row's by `rowsByCommunity`, as in the weekly count. Left out: one sale (10,525 names), a row there already (585), several places of one name (183), a section or a pod of another (150), no place's name (127), a shortened or a double name (125), a city's name (76), a person's (52). Two sales, not five: he asked for every place with sales, and one sale is as often a misspelling. Vinings, Smoke Rise and Big Canoe have community rows and get no city row.
+**Issues**: said to the owner first as 6,510, then 5,344; it is 5,036 with the sections, the people and the shortened names out.
+**Learnings**: live reads of `communities` are by id, slug or an index; no request reads them all, so 21% more rows slow nothing. 585 names are of a row that stands more than 3 km from its sales, so the count gives that row none of them.
+**Next steps**: once the feed answers again (18:38 UTC): `community:facts --apply`, then `card:photos --level community` for what was left of the first batch and for the new rows. The 5,198 rows with one to four sales are not in the price he agreed to.
+
 ## 2026-12-30 17:47 UTC — phase1546: /review's "On show" is in two kinds, Video and Basic; the photograph batch used up the feed's hour and is slowed
 
 **Objective**: owner, 2026-12-30: 「admin review里 上线的分成 基本和视频两种 好管理」. And 「我觉得质量很不错 就这么做」 to the photographs and to rows for the places without one.
