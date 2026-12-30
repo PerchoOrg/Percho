@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 13:11 UTC — phase1517.1: OTA of one feed for everyone, to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「ota」, to phase1517, which phase1514.1's OTA had gone out without.
+
+**Actions**: phase1517's `apps/mobile` and `packages/shared` changes, 7 files, laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `fbb93f7f-1071-4b05-a74e-cfdb1575ad5c` | `8b66a131-38c8-4f6d-b6c5-62c3981c8f8b` |
+| 36 | 1.2.0 (`18e8bc6a`) | `70ba74cf-77a4-47e1-ab0b-9d8a988ec37d` | `1e399e03-37a8-43eb-94a8-72d3ca517bc2` |
+
+**The two on the right are the bases for the next OTA.**
+
+**Resolution**: typecheck and tests on each base (1,637 and 1,630), fingerprints as before, the bundles speak to the production server only, both tags pushed. The same change was walked on the simulator on main's code (phase1517), not on these two bases, and not on a real phone.
+
+**Next steps**: none owed. A new install's first open still runs the store build's own code until there is a new one.
+
 ## 2026-12-30 10:03 UTC — phase1519.2: three films of the batch put right after the reviewers' last word: two lines and an old picture
 
 **Objective**: the two reviewing agents' closing reports named doubts that were not in the log. Each was looked at; what was wrong was put right at once, as the owner asked for this batch (「有问题再重新渲染」).
