@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 17:40 UTC — phase1545: the city and metro area Explore drawing with a Work section (`/demos/explore-city-area-v2`); nothing in the app changed
+
+**Objective**: the owner on `/demos/explore-city-area-v1` (phase1543): People stays, the payment calculator stays, why was Crime held, and 「在都会区和城市里应该有一个关于工作的 section … 再设计一下」.
+
+**Actions**: `apps/web/public/demos/explore-city-area-v2/index.html` — the same page with a Work card on both phones. No code in `apps/` changed.
+
+**Decisions**:
+- **City Work** (between Convenience and Getting around): up to three figures (jobs in the city or people there by day, share working from home beside the state's, the average trip to work — moved here from Getting around's note), the largest employers as bars with their headcount, and what residents do as one bar of the three largest fields.
+- **Metro area Work** (between Price and Getting around): payroll jobs, their change in a year, the unemployment rate; the six largest fields as bars; the job centres by name.
+- **Where the figures come from, and what a build needs.** No Work figure is a field today — a city's employers and job count are sentences in its Facts. For the drawing: residents' fields and working from home are Census ACS 2020–2024 (tables C24050, B08301, read from Census Reporter because the Bureau's API answers nothing without a key now); an area's jobs, fields and unemployment are BLS series (`SMU<state><cbsa><field>01`, `LAUMT…03`), November 2026 — they agree with the stored facts (3.1 million; 2,144,200 and +0.9%). The employers were copied by hand from each city's Facts, and the job centres from the areas' Facts. A build needs: the two free reads stored per city and area, and one step that keeps the employers a city's research already found as figures (a word job, so on Codex).
+- City unemployment is left off: the five-year Census figure is old and jumps on a small city (Senoia 1.4%).
+
+**Issues**: none in the page. The Census Bureau's API redirects to a "Missing Key" page for keyless calls; Census Reporter's copy answered.
+
+**Resolution**: on show; put to him — Crime on the city page (its history told to him in the reply), whether these sources and the employers step are right, Work beside the Facts that tell the same thing, and the list of what is left off.
+
+**Next steps**: his answers, then the build.
+
+---
+
 ## 2026-12-30 17:04 UTC — phase1544: the photographs of basic cards picked so far, on one page for the owner (`/demos/basic-card-photos-v3`)
 
 **Objective**: the owner agreed to rows for the subdivisions and cities that have sales and no row, then: 「不过先给我看看现在挑的照片都是啥」. The rows wait until these have been seen.
