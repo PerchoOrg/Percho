@@ -43,11 +43,14 @@ two reads do not wait. The area's facts, reviews and cities do the same.
 **Decisions**: the same reads, no cache and nothing left out, so nothing can be
 stale. The database sees the same number of queries, closer together.
 **Resolution**: the five answers (three cities, two areas) from the branch are
-the same as the live ones, field by field. `pnpm check` passes. The live times
-after the deploy are to be measured.
+the same as the live ones, field by field. `pnpm check` passes. Live after the
+deploy, median of seven (before phase1551 → phase1551 → now): Alpharetta
+0.56 → 0.82 → 0.52 s, Atlanta 0.49 → 0.71 → 0.46 s, Bothell
+0.46 → 0.56 → 0.39 s. Areas, before phase1551 → now: Greater Atlanta
+0.49 → 0.53 s, Greater Seattle 0.50 → 0.46 s, both within the spread of one run.
 **Learnings**: a new read added to these two answers belongs in `reading`, not
 in an `await` of its own.
-**Next steps**: time it live.
+**Next steps**: none here; the phones get phase1551 by OTA on the owner's word.
 
 ## 2026-12-30 18:27 UTC — phase1551: a city's and a metro area's Explore page in sections, with Work
 
