@@ -29,6 +29,7 @@ import { photoCredits } from '@/lib/feed/photo-credits';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
+import { haversineMiles } from '@/lib/geo/distance';
 import {
   type TypedClient,
   createUncachedAnonClient,
@@ -94,6 +95,44 @@ export function areaFilm(cut: CutRow): AreaFilm | null {
   };
 }
 
+/** A city's row, as much of it as says whether it is in an area. */
+interface AreaCityRow {
+  slug: string;
+  state: string;
+  county: string | null;
+  lat: number | null;
+  lng: number | null;
+}
+const CITY_COLUMNS = 'slug, state, county, lat, lng';
+
+/**
+ * The area's cities that have a page on Percho, nearest its centre first
+ * (phase1523): those in one of its counties, the Census Bureau's list of them.
+ * Not the cities its parts name — research names the ones a mover hears of,
+ * and Suwanee, Dunwoody and Sammamish were not among them. A county's name
+ * carries its state only in an area of several states ("Bergen County, NJ").
+ * None until the counties' names are stored (`pnpm area:figures`). PURE.
+ */
+export function areaCitySlugs(
+  area: { states: readonly string[]; lat: number | null; lng: number | null },
+  counties: readonly string[] | undefined,
+  cities: readonly AreaCityRow[],
+): string[] {
+  const names = new Set(counties);
+  const { lat, lng } = area;
+  if (lat === null || lng === null) return [];
+  return cities
+    .flatMap((c) => {
+      if (c.county === null || c.lat === null || c.lng === null) return [];
+      if (!area.states.includes(c.state)) return [];
+      const county = `${c.county} County`;
+      if (!names.has(county) && !names.has(`${county}, ${c.state}`)) return [];
+      return [{ slug: c.slug, miles: haversineMiles({ lat, lng }, { lat: c.lat, lng: c.lng }) }];
+    })
+    .sort((a, b) => a.miles - b.miles)
+    .map((c) => c.slug);
+}
+
 /**
  * An area as a unit of the feed. It has `areaSlug` and never `citySlug`, and
  * its line is its name alone: an area is in no county, and is often in more
@@ -104,6 +143,7 @@ export function areaUnit(
   area: { slug: string; name: string; state: string; lat: number | null; lng: number | null },
   film: AreaFilm,
   card: AreaCardFigures,
+  citySlugs: readonly string[],
 ): GeoUnitDTO | null {
   if (area.lat === null || area.lng === null) return null;
   return {
@@ -115,6 +155,7 @@ export function areaUnit(
     heroUrl: film.posterUrl,
     videoUrl: film.videoUrl,
     areaSlug: area.slug,
+    ...(citySlugs.length > 0 ? { citySlugs: [...citySlugs] } : {}),
     ...(film.segments.length > 0 ? { tourSegments: film.segments } : {}),
     ...(film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
     ...(film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
@@ -142,10 +183,10 @@ export async function fetchAreaUnits(
   supabase: TypedClient,
 ): Promise<GeoUnitDTO[]> {
   const shown = areasOffShow() ? ['active', 'inactive'] : ['active'];
-  const [areas, cuts] = await Promise.all([
+  const [areas, cuts, cities] = await Promise.all([
     supabase
       .from('metro_areas')
-      .select('id, slug, name, state, lat, lng, page_data')
+      .select('id, slug, name, state, states, lat, lng, page_data')
       .in('status', shown)
       .order('name'),
     supabase
@@ -156,11 +197,14 @@ export async function fetchAreaUnits(
       .not('cf_stream_uid', 'is', null)
       .order('created_at', { ascending: false })
       .order('updated_at', { ascending: false }),
+    supabase.from('cities').select(CITY_COLUMNS).eq('status', 'active'),
   ]);
   if (areas.error || cuts.error) {
     console.warn('[area] units unavailable', areas.error ?? cuts.error);
     return [];
   }
+  // The card is worth dealing without the way to its cities.
+  if (cities.error) console.warn('[area] cities unavailable', cities.error);
   // The newest by its date; of cuts with one date, the one made last.
   const newest = new Map<string, CutRow>();
   for (const row of (cuts.data ?? []) as unknown as CutRow[]) {
@@ -171,7 +215,10 @@ export async function fetchAreaUnits(
     const cut = newest.get(area.id);
     const film = cut ? areaFilm(cut) : null;
     const card = readAreaCard(area.page_data);
-    const unit = film && card ? areaUnit(area, film, card) : null;
+    const unit =
+      film && card
+        ? areaUnit(area, film, card, areaCitySlugs(area, card.counties, cities.data ?? []))
+        : null;
     if (!film || !unit) return [];
     films.push(film);
     return [unit];
@@ -323,6 +370,12 @@ export async function fetchAreaDetail(
     return null;
   });
   const detail = card ? areaFigureDetail(card) : undefined;
+  const { data: cities, error: citiesError } = await anon
+    .from('cities')
+    .select(CITY_COLUMNS)
+    .eq('status', 'active');
+  if (citiesError) console.warn('[area] cities unavailable', citiesError);
+  const citySlugs = areaCitySlugs(area, card?.counties, cities ?? []);
   const links = areaLinks(
     area,
     facts.flatMap((g) => [...g.good, ...g.watch].map((f) => f.source)),
@@ -340,6 +393,7 @@ export async function fetchAreaDetail(
     figures: card ? areaFigureCells(card) : [],
     facts,
     parts,
+    ...(citySlugs.length > 0 ? { citySlugs } : {}),
     ...(detail ? { detail } : {}),
     ...(photos.length > 0 ? { photos } : {}),
     ...(area.lat !== null && area.lng !== null ? { center: { lat: area.lat, lng: area.lng } } : {}),

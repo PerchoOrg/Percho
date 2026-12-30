@@ -99,6 +99,12 @@ export const areaCardSchema = z.object({
   priceByCounty: countyPricesSchema.optional().catch(undefined),
   commuteByCounty: countyCommutesSchema.optional().catch(undefined),
   months: monthsSchema.optional().catch(undefined),
+  /**
+   * The names of the area's counties, all of them (phase1523): what says which
+   * of Percho's cities are in the area (`areaCitySlugs`, `area-detail.ts`) —
+   * `metro_areas.counties` has their codes alone, and a city's row a name.
+   */
+  counties: z.array(z.string().min(1)).optional().catch(undefined),
 });
 export type AreaCardFigures = z.infer<typeof areaCardSchema>;
 type AreaFigure = z.infer<typeof figureSchema>;
@@ -504,6 +510,7 @@ export async function fetchAreaFigures(
 
   let priceByCounty: AreaCardFigures['priceByCounty'];
   let commuteByCounty: AreaCardFigures['commuteByCounty'];
+  let countyNames: string[] = [];
   if (counties.length === 0) {
     missing.push('prices and commutes by county: the area has no counties listed');
   } else {
@@ -517,6 +524,7 @@ export async function fetchAreaFigures(
         ),
       ),
     );
+    countyNames = [...names.values()];
     if (names.size === 0) {
       missing.push('prices and commutes by county: Census Reporter did not name the counties');
     } else {
@@ -563,6 +571,7 @@ export async function fetchAreaFigures(
       ...(priceByCounty ? { priceByCounty } : {}),
       ...(commuteByCounty ? { commuteByCounty } : {}),
       ...(months ? { months } : {}),
+      ...(countyNames.length > 0 ? { counties: countyNames } : {}),
     },
     missing,
   };

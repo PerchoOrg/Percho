@@ -136,6 +136,7 @@ import {
 	placeBlockModel,
 } from "../../lib/feed/place-block";
 import {
+	type AreaFocus,
 	type DeckFocus,
 	type PlaceFocus,
 	type SwipeHistory,
@@ -143,10 +144,10 @@ import {
 	narrowPool,
 	narrowedPlace,
 	placeButtonLabel,
-	placeDeck,
 	placeHeader,
 	placeLinkAccessibilityLabel,
 	placeList,
+	placeParams,
 	placeWithin,
 	withoutSwipedAway,
 } from "../../lib/feed/place-deck";
@@ -429,12 +430,10 @@ function leaveToTab(key: string): void {
  * Onto a place's own deck (`app/place.tsx`), handing it the place's part of
  * `pool` so it opens on its first card rather than on a skeleton.
  */
-function openPlace(place: PlaceFocus, pool: FeedPool): void {
-	primePlacePool(place, narrowPool(pool, place));
-	router.push({
-		pathname: "/place",
-		params: { kind: place.kind, id: place.id, name: place.name },
-	});
+function openPlace(place: PlaceFocus | AreaFocus, pool: FeedPool): void {
+	// A metro area's cities are cut from the whole pool, which its page reads.
+	if (place.kind !== "area") primePlacePool(place, narrowPool(pool, place));
+	router.push({ pathname: "/place", params: placeParams(place) });
 }
 
 /** What a place's deck needs to know of the buyer's swipes, read now. */
@@ -1501,9 +1500,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	);
 
 	/**
-	 * The pill at a card's bottom right: the way into its own deck — a city's
-	 * neighbourhoods, a neighbourhood's homes — on every card that has one
-	 * (owner, 2026-11-26: 「这个链接是重要入口 在feed里也应该显示 不应等用户喜欢了
+	 * The pill at a card's bottom right: the way into its own deck — a metro
+	 * area's cities, a city's neighbourhoods, a neighbourhood's homes — on
+	 * every card that has one (owner, 2026-11-26: 「这个链接是重要入口 在feed里也应该显示 不应等用户喜欢了
 	 * 再显示」, then 「把新的communities或者homes 放到右下方」). The same words
 	 * as the Explore page's button; absent for a card with nothing inside.
 	 */
@@ -1517,9 +1516,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const around = poolAround(poolRef.current, topCard, testHomes);
 		const place = placeWithin(topCard, around);
 		if (place === null) return;
-		const first = placeDeck(
-			narrowPool(around, place),
-			place.kind,
+		const first = focusDeck(
+			place.kind === "area" ? around : narrowPool(around, place),
+			place,
 			swipeHistory(),
 		).slice(0, DECK_STILLS_AHEAD);
 		for (const card of first) {

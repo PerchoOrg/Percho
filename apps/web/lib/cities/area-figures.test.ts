@@ -283,6 +283,9 @@ describe('asking the sources', () => {
     ]);
     expect(found.card.commuteByCounty?.rows).toHaveLength(2);
     expect(found.card.months?.rows).toHaveLength(12);
+    // Every county by name, the ones with no price or commute too.
+    expect(found.card.counties).toContain('Dawson County');
+    expect(found.card.counties).toHaveLength(3);
     expect(areaFigureDetail(found.card)).toEqual({
       priceByCounty: {
         rows: found.card.priceByCounty?.rows,
