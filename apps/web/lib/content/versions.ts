@@ -144,6 +144,11 @@ export const TRACKS = {
             en: 'A place added while a city goes on show is asked for with the rest, and a school nothing is said of gets its grades from the state’s list. The ask did not change.',
             zh: '城市上线时新加的地方，跟其他地方一起写；没有介绍的学校，按州名单写上年级。问法没有变。',
           },
+          {
+            since: '2026-12-30T08:20',
+            en: 'A school is found on the state’s list however either writes its name, and the list holds Washington’s schools besides Georgia’s. The ask did not change.',
+            zh: '学校名字写法不同也能在州名单上对上；名单除了佐治亚，也有了华盛顿州的学校。问法没有变。',
+          },
         ],
       },
     ],

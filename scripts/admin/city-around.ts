@@ -43,7 +43,7 @@ import { askWords } from '../../apps/web/lib/ai/words.js';
 import { type KnownPlace, parseKnownPlaces } from '../../apps/web/lib/cities/known.js';
 import { insideLimits, limitsRing } from '../../apps/web/lib/cities/region.js';
 import { aroundKind, fetchCityAround } from '../../apps/web/lib/communities/around.js';
-import { gradesLine } from '../../apps/web/lib/communities/school-note.js';
+import { gradesLine, schoolOnList } from '../../apps/web/lib/communities/school-note.js';
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
 import { bucketFromPlace } from '../../apps/web/lib/poi/community-tour.js';
 import { CITY_SCOPE } from '../../apps/web/lib/poi/entity-scope.js';
@@ -406,13 +406,10 @@ async function main() {
     );
     for (const r of schools) {
       const p = r.raw_place as PlaceResult;
-      const same = listed.filter(
-        (s) =>
-          s.name.toLowerCase() === (p.displayName?.text ?? '').toLowerCase() &&
-          !!s.city &&
-          (p.formattedAddress ?? '').includes(`, ${s.city}, `),
+      const only = schoolOnList(
+        { name: p.displayName?.text ?? '', address: p.formattedAddress ?? '' },
+        listed,
       );
-      const only = same.length === 1 ? same[0] : undefined;
       const note = only ? gradesLine(only.grade_range, only.school_type === 'charter') : null;
       const { error: uErr } = await sb
         .from('pois')

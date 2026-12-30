@@ -31,8 +31,11 @@
  * so nothing that references them breaks. Everything else is inserted with
  * `source = 'nces'`.
  *
+ * `--state WA` (phase1515) does another state from the same two federal files:
+ * its schools and their grades, with no scores — GOSA is Georgia's own.
+ *
  * Usage (from apps/web, with NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY in env):
- *   pnpm exec tsx ../../scripts/admin/import-ga-schools.ts --dir /tmp/nces [--apply]
+ *   pnpm exec tsx ../../scripts/admin/import-ga-schools.ts --dir /tmp/nces [--state WA] [--apply]
  * DRY RUN BY DEFAULT.
  */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -42,6 +45,9 @@ import { createClient } from '@supabase/supabase-js';
 const APPLY = process.argv.includes('--apply');
 const dirArg = process.argv.indexOf('--dir');
 const DIR = dirArg >= 0 ? (process.argv[dirArg + 1] ?? '/tmp/nces') : '/tmp/nces';
+const stateArg = process.argv.indexOf('--state');
+const STATE = stateArg >= 0 ? (process.argv[stateArg + 1] ?? '') : 'GA';
+if (!/^[A-Z]{2}$/.test(STATE)) throw new Error('--state wants two capitals, e.g. WA');
 
 /** Quote-aware CSV split. */
 function splitCsv(line: string): string[] {
@@ -101,6 +107,12 @@ function levelOf(r: Record<string, string>): Level {
 
 function grade(g: string): string {
   return g === 'PK' ? 'PK' : g === 'KG' ? 'K' : g.replace(/^0/, '');
+}
+
+/** Some districts file their city in capitals: "ISSAQUAH" → "Issaquah". */
+function cityName(city: string): string {
+  if (city !== city.toUpperCase()) return city;
+  return city.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 }
 
 /** "Simpson Elementary School" / "peachtree corners" → match key. */
@@ -170,7 +182,7 @@ interface SchoolRow {
   name: string;
   address: string | null;
   city: string | null;
-  state: 'GA';
+  state: string;
   zip: string | null;
   county: string | null;
   district: string | null;
@@ -189,18 +201,18 @@ interface SchoolRow {
 function buildRows(): SchoolRow[] {
   const ccd = readCsv(findFile('ccd_sch_029'), 'latin1').filter(
     (r) =>
-      r.ST === 'GA' && r.UPDATED_STATUS_TEXT === 'Open' && r.SCH_TYPE_TEXT === 'Regular School',
+      r.ST === STATE && r.UPDATED_STATUS_TEXT === 'Open' && r.SCH_TYPE_TEXT === 'Regular School',
   );
   const geo = new Map<string, { lat: number; lng: number; county: string }>();
   for (const line of readFileSync(findFile('EDGE_GEOCODE_PUBLICSCH'), 'utf8').split(/\r?\n/)) {
     const c = line.split('|');
-    if (c[6] !== 'GA') continue;
+    if (c[6] !== STATE) continue;
     const lat = Number.parseFloat(c[12] ?? '');
     const lng = Number.parseFloat(c[13] ?? '');
     if (Number.isFinite(lat) && Number.isFinite(lng))
       geo.set(c[0] ?? '', { lat, lng, county: c[10] ?? '' });
   }
-  const milestones = loadMilestones();
+  const milestones = STATE === 'GA' ? loadMilestones() : new Map<string, Milestones>();
 
   return ccd.map((r) => {
     const g = geo.get(r.NCESSCH ?? '');
@@ -209,8 +221,8 @@ function buildRows(): SchoolRow[] {
       nces_id: r.NCESSCH ?? '',
       name: r.SCH_NAME ?? '',
       address: r.LSTREET1 || null,
-      city: r.LCITY || null,
-      state: 'GA',
+      city: cityName(r.LCITY ?? '') || null,
+      state: STATE,
       zip: r.LZIP || null,
       county: g?.county || null,
       district: r.LEA_NAME || null,
@@ -243,7 +255,7 @@ async function main() {
   const withGeo = rows.filter((r) => r.lat !== null).length;
   const withScores = rows.filter((r) => 'ga_milestones' in r.test_scores).length;
   console.log(
-    `GA schools: ${rows.length} open regular · ${withGeo} geocoded · ${withScores} with Milestones · ` +
+    `${STATE} schools: ${rows.length} open regular · ${withGeo} geocoded · ${withScores} with Milestones · ` +
       `${rows.filter((r) => r.school_type === 'charter').length} charter`,
   );
 

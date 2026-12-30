@@ -58,6 +58,33 @@ export function gradesLine(range: string | null, charter = false): string | null
     : `${school}, ${from} to ${/^\d+$/.test(to) ? `grade ${to}` : to}`;
 }
 
+/** A name without its writer's habits: "Lake Hills Elementary", "Interlake Senior High School", "Woodinville HS". */
+const nameKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/\bhs\b/, 'high')
+    .replace(/\bms\b/, 'middle')
+    .replace(/\bsenior high\b/, 'high')
+    .replace(/\bschool\b/, '')
+    .replace(/[^a-z0-9]/g, '');
+
+/**
+ * The school of the state's list that a place on the map is: the same name in
+ * the same city, as it is written or, failing that, however either is written
+ * (phase1515). Null where the list holds none, or more than one. PURE.
+ */
+export function schoolOnList<T extends { name: string; city: string | null }>(
+  place: { name: string; address: string },
+  listed: readonly T[],
+): T | null {
+  const address = place.address.toLowerCase();
+  const inCity = listed.filter((s) => !!s.city && address.includes(`, ${s.city.toLowerCase()}, `));
+  const written = inCity.filter((s) => s.name.toLowerCase() === place.name.toLowerCase());
+  const same =
+    written.length > 0 ? written : inCity.filter((s) => nameKey(s.name) === nameKey(place.name));
+  return same.length === 1 ? (same[0] ?? null) : null;
+}
+
 export function schoolNote(note: string): string {
   if (!CLAIMS.test(note)) return note;
   let s = note.trim();
