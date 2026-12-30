@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 22:05 UTC — phase1557.1: OTA of the one-photograph card, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「ota」, to the question whether the empty progress line under a basic card's photograph should go now.
+
+**Actions**: the app half of phase1557 (8 files, one patch for both bases) laid on the newest update of each runtime, never from main. `CommunityFace.tsx` mended to the bases' own lines (they have the city's rail and no card page).
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `637fa44d-5318-40fb-b04e-601ed9bae3df` | `1175ffcc-6973-4fdc-90ef-d7d60442bc22` |
+| 36 | 1.2.0 (`18e8bc6a`) | `2c75f39b-6152-4466-8a3d-cff0fc936083` | `ee17ebbd-27f4-4bce-b94b-3628f102d302` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/basic-card-cover-ota-2026-12-30/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept, and it now stops if the slideshow is in the bundle).
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,708 and 1,701), fingerprints as before, production's server only, the newest update live was the base expected, both tags on the remote. The 1.3.0 code looked at in the simulator: a community, a city and a metro area. **Not seen**: the 1.2.0 bundle on a screen, a real phone.
+
+**Storage** (his question): playing the photographs stored nothing, it only showed files already there. The basic cards' photographs are 19,972 files of their own, about 3.5 GB (181 KB each, from 200 drawn at random); the other 16,890 rows point at photographs the films already have. The ones that are not the cover are on the Explore pages.
+
+**Next steps**: none owed.
+
 ## 2026-12-30 21:56 UTC — A basic card is one photograph, the best the place has (phase1557)
 
 **Objective**: owner, having seen the basic card on his phone: 「基本卡 不要视频 就一张最好的照片当封面就行」. It takes back the card that plays its photographs like a film (his 「和视频完全一样的感觉」 on `/demos/basic-cards-v1`; phase1534, 1554).
