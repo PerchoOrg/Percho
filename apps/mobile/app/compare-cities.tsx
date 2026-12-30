@@ -47,7 +47,7 @@ export default function CompareCitiesScreen() {
 	const [tab, setTab] = useState<TabKey>("facts");
 	/** The drive's place, once the buyer has tapped another. */
 	const [to, setTo] = useState<string | null>(null);
-	const tradeOff = useTradeOff("tab");
+	const tradeOff = useTradeOff();
 
 	const cities = state.status === "ready" ? state.places : null;
 	const view = useMemo(

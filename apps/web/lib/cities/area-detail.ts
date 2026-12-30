@@ -24,6 +24,7 @@ import { basicPlace, coverPhoto, readStills } from '@/lib/basic-cards/stills';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
+import { headOf } from '@/lib/communities/plain-facts';
 import { fetchAreaReviews } from '@/lib/communities/reviews';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
@@ -255,6 +256,7 @@ export function areaFactGroups(rows: readonly AnyFactRow[]): AreaFactGroup[] {
           line: r.plain_line as string,
           why: r.plain_why as string,
           source: r.source,
+          ...headOf(r),
         }));
     const good = of('good');
     const watch = of('watch');

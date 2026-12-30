@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type FactsTables, factsTestDb } from './__tests__/facts-db';
 
-/** What Codex answers, by what it is asked: the ask itself, the rewording, the check, the sections. */
+/** What Codex answers, by what it is asked: the ask itself, the rewording, the check, the sections, the heads. */
 const codex = vi.hoisted(() => ({
   asks: [] as string[],
   answer: '{"good":[],"watch":[]}',
@@ -23,22 +23,24 @@ vi.mock('../insights/codex', () => ({
             section: 'community',
           })),
         })
-      : prompt.includes('hold the fact against it')
-        ? JSON.stringify({
-            facts: ids.map((id) => ({ id, verdict: 'ok', ...(codex.held[id as string] ?? {}) })),
-          })
-        : prompt.includes('Hold each rewrite') || prompt.includes('hold each rewrite')
-          ? JSON.stringify({ facts: ids.map((id) => ({ id, verdict: 'ok' })) })
-          : prompt.includes('Put every one of them in plain words')
-            ? JSON.stringify({
-                facts: ids.map((id) => ({
-                  id,
-                  side: 'good',
-                  line: `Plain ${id}`,
-                  why: 'Plain why.',
-                })),
-              })
-            : codex.answer;
+      : prompt.includes('Put every fact below under one of three heads')
+        ? JSON.stringify({ perk: [], know: ids, heads_up: [] })
+        : prompt.includes('hold the fact against it')
+          ? JSON.stringify({
+              facts: ids.map((id) => ({ id, verdict: 'ok', ...(codex.held[id as string] ?? {}) })),
+            })
+          : prompt.includes('Hold each rewrite') || prompt.includes('hold each rewrite')
+            ? JSON.stringify({ facts: ids.map((id) => ({ id, verdict: 'ok' })) })
+            : prompt.includes('Put every one of them in plain words')
+              ? JSON.stringify({
+                  facts: ids.map((id) => ({
+                    id,
+                    side: 'good',
+                    line: `Plain ${id}`,
+                    why: 'Plain why.',
+                  })),
+                })
+              : codex.answer;
     return {
       text,
       tokens: 100,
@@ -97,7 +99,12 @@ describe('askFactsOf', () => {
     await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
     // The ask, then the check that holds each fact a page may print against its page.
     // Then the section of the page each printed fact goes under (phase1530).
-    expect(codex.asks).toEqual(['facts lake', 'facts check lake', 'facts section lake']);
+    expect(codex.asks).toEqual([
+      'facts lake',
+      'facts check lake',
+      'facts section lake',
+      'facts tier lake',
+    ]);
     expect(
       rowsOf('community_facts').map((r) => [
         r.plain_side,
@@ -110,7 +117,11 @@ describe('askFactsOf', () => {
       ['good', 'You can fish in the lake', null, true, 'community'],
       ['watch', 'Changes need approval', 'everywhere', true, null],
     ]);
-    expect(rowsOf('content_stamps').map((r) => r.track)).toEqual(['facts', 'facts.section']);
+    expect(rowsOf('content_stamps').map((r) => r.track)).toEqual([
+      'facts',
+      'facts.section',
+      'facts.tier',
+    ]);
   });
 
   it('takes a city’s answer as its plain words too, holds it against its pages, and leaves the city its newest answer alone', async () => {
@@ -123,7 +134,7 @@ describe('askFactsOf', () => {
     );
     codex.held = { f2: { verdict: 'drop', wrong: 'the page does not say it' } };
     const asked = await askFactsOf(factsTestDb(t), 'city', lake, 'the ask');
-    expect(codex.asks).toEqual(['city facts lake', 'city facts check lake']);
+    expect(codex.asks).toEqual(['city facts lake', 'city facts check lake', 'facts tier lake']);
     expect(asked.checked).toEqual({ fixed: 0, dropped: 1, closed: 0 });
     expect(rowsOf('city_facts').map((r) => [r.line, r.plain_line])).toEqual([
       ['No city property tax', 'No city property tax'],
@@ -158,7 +169,7 @@ describe('askFactsOf', () => {
     // The check drops the first fact it is shown: the weather group's good one, the groups being in their order.
     codex.held = { f1: { verdict: 'drop', wrong: 'the page does not say it' } };
     const asked = await askFactsOf(factsTestDb(t), 'area', lake, 'the ask');
-    expect(codex.asks).toEqual(['area facts lake', 'area facts check lake']);
+    expect(codex.asks).toEqual(['area facts lake', 'area facts check lake', 'facts tier lake']);
     expect(asked.checked).toEqual({ fixed: 0, dropped: 1, closed: 0 });
     expect(
       rowsOf('metro_area_facts').map((r) => [r.topic, r.side, r.place, r.line, r.plain_line]),
@@ -172,7 +183,12 @@ describe('askFactsOf', () => {
     const asked = await askFactsOf(factsTestDb(t), 'community', lake, 'the ask', { keep: false });
     expect(asked.rows).toHaveLength(2);
     expect(rowsOf('community_facts')).toEqual([]);
-    expect(codex.asks).toEqual(['facts lake', 'facts check lake', 'facts section lake']);
+    expect(codex.asks).toEqual([
+      'facts lake',
+      'facts check lake',
+      'facts section lake',
+      'facts tier lake',
+    ]);
   });
 
   it('holds a community’s facts against their pages: one put right, one its page does not say, the rest as written', async () => {
@@ -222,7 +238,7 @@ describe('factsOnce', () => {
   it('asks a place that was never asked, keeps what is found and words it', async () => {
     const done = await factsOnce(factsTestDb(t), 'city', lake, () => 'the ask');
     expect(done).toEqual({ asked: true, found: 2, worded: 2 });
-    expect(codex.asks).toEqual(['city facts lake', 'city facts check lake']);
+    expect(codex.asks).toEqual(['city facts lake', 'city facts check lake', 'facts tier lake']);
     expect(rowsOf('city_facts').map((r) => [r.city_id, r.line, r.plain_line, r.asked_by])).toEqual([
       ['lake', 'No city property tax', 'No city property tax', 'facts'],
       ['lake', 'Own school district', 'Own school district', 'facts'],
@@ -230,6 +246,7 @@ describe('factsOnce', () => {
     // The ask says which version made them: asking and wording are one thing, on one track.
     expect(rowsOf('content_stamps').map((s) => [s.level, s.place_id, s.track])).toEqual([
       ['city', 'lake', 'city.facts'],
+      ['city', 'lake', 'facts.tier'],
     ]);
   });
 
@@ -241,6 +258,20 @@ describe('factsOnce', () => {
       throw new Error('no prompt is built for a place that is not asked');
     });
     expect(again).toEqual({ asked: false, found: 2, worded: 2 });
+    expect(codex.asks).toEqual([]);
+  });
+
+  it('sorts under their heads the facts of a place whose sorting failed, with nobody asking', async () => {
+    const db = factsTestDb(t);
+    await factsOnce(db, 'city', lake, () => 'the ask');
+    for (const r of rowsOf('city_facts')) Object.assign(r, { tier: null, tier_rank: null });
+    codex.asks = [];
+    await factsOnce(db, 'city', lake, () => 'the ask');
+    expect(codex.asks).toEqual(['facts tier lake']);
+    expect(rowsOf('city_facts').every((r) => r.tier)).toBe(true);
+    // And one that has them all is not asked again.
+    codex.asks = [];
+    await factsOnce(db, 'city', lake, () => 'the ask');
     expect(codex.asks).toEqual([]);
   });
 

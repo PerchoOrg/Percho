@@ -1,13 +1,14 @@
 'use client';
 
 /**
- * A place's facts under its photos (phase1288): the two lists its page has,
- * each line with the sentence a buyer opens and the page it came from. A tap
+ * A place's facts under its photos (phase1288): under the three heads its page
+ * has (phase1564), each line with the sentence a buyer opens and the page it came from. A tap
  * marks one to leave out. A city's and a metro area's are shown the same way
  * (phase1307); theirs are on no page yet.
  */
 import type { BoardDetail } from '@/lib/review/boards';
 import type { BoardFacts } from '@/lib/review/facts';
+import { factTiers } from '@percho/shared/community-profile';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { boardAction } from './board-api';
@@ -31,6 +32,7 @@ export function BoardFactsList({
 }) {
   const w = useWords();
   if (!facts) return <p className="mt-3 mb-0 text-[12.5px] text-ink2">{w.factsNone}</p>;
+  const tiers = factTiers(facts);
   return (
     <div className="mt-3 border-line border-t pt-2.5">
       <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink2">
@@ -40,15 +42,15 @@ export function BoardFactsList({
         </span>
         {children}
       </div>
-      <div className="grid items-start gap-x-4 gap-y-2.5 sm:grid-cols-2">
-        {(['good', 'watch'] as const).map((side) =>
-          facts[side].length > 0 ? (
-            <div key={side}>
+      <div className="grid items-start gap-x-4 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {(['perk', 'heads_up', 'know'] as const).map((tier) =>
+          tiers[tier].length > 0 ? (
+            <div key={tier}>
               <div className="mb-1 font-semibold text-[13px]">
-                {side === 'good' ? w.factsGood : w.factsWatch}
+                {{ perk: w.factsPerk, know: w.factsKnow, heads_up: w.factsHeadsUp }[tier]}
               </div>
               <div className="space-y-1.5">
-                {facts[side].map((f) => {
+                {tiers[tier].map((f) => {
                   const off = out.has(f.line);
                   return (
                     <div key={f.line}>

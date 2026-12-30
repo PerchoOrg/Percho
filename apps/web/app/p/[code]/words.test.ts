@@ -94,9 +94,9 @@ describe('the page’s words', () => {
       l.facts,
       l.allFacts(5),
       l.less,
+      l.perks,
       l.goodToKnow,
-      l.noGood,
-      l.noTradeOff,
+      l.headsUp,
       l.ourResearch,
       l.shortlist,
       l.shortlistEmpty('Vivian'),
@@ -108,8 +108,6 @@ describe('the page’s words', () => {
     ];
     for (const lang of LANGS) {
       expect(lines(WORDS.en).map((line) => tx(line, lang))).toEqual(lines(WORDS[lang]));
-      // The feed's question is headed by the same English word: here it has a key of its own.
-      if (lang !== 'en') expect(tx('Trade-off (of a place)', lang)).toBe(WORDS[lang].tradeOff);
     }
   });
 });

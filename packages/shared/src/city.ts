@@ -218,8 +218,7 @@ export interface CityDetailDTO extends CityFundamentals {
    * for a city with no department of its own or no full year of figures.
    */
   /**
-   * The city's Facts — Good to know, Trade-off — as a community's page has
-   * them (phase1386): what a mover would learn only after six months there,
+   * The city's Facts as a community's page has them (phase1386): what a mover would learn only after six months there,
    * each with the page that says it. Read from `city_facts` as the page is
    * asked for; absent for a city not asked yet or with nothing found.
    */
