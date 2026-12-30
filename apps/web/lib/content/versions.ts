@@ -317,6 +317,13 @@ export const TRACKS = {
         en: 'One question of each photograph that came with a home for sale and could play as the community itself: is its subject one of the town’s places — its square, its shops, a university, a stadium? Everything else is the community’s, a view over its homes with the skyline behind them too, and so is any doubt.',
         zh: '房源带来的、可能当成小区自己画面的照片，每张问一句：主体是不是镇上的地方：镇中心、商店、大学、体育场？其余都算小区自己的，包括背景带天际线的航拍；拿不准也算自己的。',
       },
+      {
+        v: 2,
+        key: 'a1f558c',
+        since: '2026-12-30T07:23',
+        en: 'It is asked whose the place is: the community’s, the town’s, the public’s, or one home’s. A public park, a marina, a lake too large for one community, a back yard, a patio and a model home are no longer the community’s. The question carries what its homes’ listings name as shared, and is put to a stronger photo model. A view from the air over its homes stays its own, and so does any doubt.',
+        zh: '改问这是谁的地方：小区的、镇上的、公众的，还是某一户自己的。公共公园、码头、大到不像小区能有的湖、某家的后院和露台、样板房，不再算小区自己的。问的时候附上这个小区的房源都写了哪些共用设施，并换成更强的读图模型。从空中拍自家房子的照片仍算小区的；拿不准也算小区的。',
+      },
     ],
   },
   'tag.view': {

@@ -420,7 +420,12 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       pickPrompt({ ...pickAsk, stops: [mill] }),
       pickPrompt(pickAsk, refused),
     ),
-  'tag.elsewhere': () => all(buildElsewherePrompt(of)),
+  'tag.elsewhere': () =>
+    all(
+      buildElsewherePrompt({ ...of, sold: { sales: 12, share: { pool: 0.92, tennis: 0.75 } } }),
+      // Too few homes sold to say what is shared.
+      buildElsewherePrompt({ ...of, sold: null }),
+    ),
   'lines.retell': () =>
     all(
       ...(['neighbor', 'guide', 'one-story'] as const).map((t) => retellPrompt(retellAsk(t))),

@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:27 UTC — phase1508: a new community's own photographs are asked whose place they show: the community's, the town's, the public's or one home's
+
+**Objective**: of the sixty communities of the KW list boarded so far today, the reviewing agents sent 32 back at the first look. The largest group of marks, 28 pictures, is one fault: a photograph that came with a home for sale, filed as the community's own, shows another's. A marina on Lake Lanier as Mulberry Summit's lake, the city's Morton Road Park as Hunter's Close's playground, the patio behind one house as River Plantation's amenities. The pipeline already asks (phase1419, `lib/poi/elsewhere.ts`), but only whether the picture is of the town, and tells the model that every lake, playground and pool is the community's.
+**Actions**: `tag.elsewhere` version 2. `buildElsewherePrompt` asks whose the subject is (community, town, public, private) and carries what the listings of the community's sold homes name as shared, with the counts, and what none names (`community_home_facts.amenity_share`; left out under five sales). `readElsewhere` keeps whose it is beside what it is. `readElsewhereOf` asks `gemini-3.7-flash`, thinking little, where it asked the tagger's `gemini-3.1-flash-lite`. `plan.ts` hands it the community's id. Version row in both languages, sample prompts, tests, `content-pipeline.md`.
+**Tried first, nothing written**: on the 28 pictures marked and the 395 the reviewers passed as the community's own (all of today's batch). Version 1 had let every one of the 28 through. The new question on the old model: 12 of 28 found, 2 of 395 lost. On the stronger model: 25 of 28. Thinking little, with the last wording: 23 of 28, and 2 of the 395, North Point Mall and one home's front walk, which are not the community's either. Then the step itself, its writes caught, on three communities it had not asked: Riverstone Plantation 1 of 37 (a marina), Duncan Farm 0 of 8, Eclipse 7 of 37 (the restaurants and shops of Buckhead Village around it, and one view from the air of the district).
+**Decisions**:
+- The picture has to show that it is another's. "No listing names a lake" is told to the model and is not a rule in code: by itself it would have taken out ponds, a basketball court and a clubhouse that are the communities' own.
+- A view from the air with one house in the middle stays the community's; an earlier wording lost seven of those.
+- The stronger model costs about $0.002 a photograph, some six cents a community (thirty photographs), where the step cost about one.
+- For new communities. A photograph already asked keeps its answer, no film on show changes, and the batch now running is on the checkout it began with. A city and a metro area have no photographs of "their own" from listings: nothing to change there.
+**Issues**: not found by it: a stock picture of a pool on the community's own site, a public court next to the community's own, a golf course seen past the trees.
+**Resolution**: typecheck, lint, unreachable 0; mobile 1,698 passed; web 3,546 of 3,547, the one being `rank.test.ts`'s 400 ms limit again (461 with films being cut beside it; alone it passes, three of three).
+**Next steps**: the other faults that came back in review, for a later phase: Google and city-site photographs of one park under another's name (Morgan Falls as Abernathy Greenway, three versions running), and marks left after the word and pin removal.
+
 ## 2026-12-30 07:22 UTC — phase1507: the first open, fifth drawing: what stands above the card (`/demos/first-open-v5`); nothing in the app is changed
 
 **Objective**: the owner on `/demos/first-open-v4`'s K (phase1504): 「上面有点空 你再设计设计」.

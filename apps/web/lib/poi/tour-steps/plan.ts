@@ -514,12 +514,13 @@ async function planFilm(
   const story = await storyFor(sb, run, links, amenityIds);
   const lead = story?.lead ?? [];
 
-  // What came with the homes for sale as the community's own and is the town's
-  // (`elsewhere.ts`): asked of a new film's candidates, once a photograph.
+  // What came with the homes for sale as the community's own and is the town's,
+  // a public park's or one home's (`elsewhere.ts`): asked of a new film's
+  // candidates, once a photograph.
   if (telling && !keep && !opts.fill && !process.env.VERCEL) {
     const { data: of } = await sb
       .from('communities')
-      .select('name, city, state')
+      .select('id, name, city, state')
       .eq('id', run.entity_id)
       .single();
     if (of && amenityIds.length > 0) {
