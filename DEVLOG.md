@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:27 UTC — phase1516: the Explore page with a payment calculator and richer sections (`/demos/explore-content-v4`); nothing in the app is changed
+
+**Objective**: the owner on `/demos/explore-content-v3`: 「Monthly cost 这一块儿可以去类似 Redfin、Zillow 给一个计算器的形式，让他去自己选择不同的输入，最后给他一个动态的 monthly cost。但是其他的除了房子的 down payment 或者是利率什么的，其他部分都提供好。另外，整体感觉还是内容平了一些，大片大片的文字和数字，有没有可能再去丰富一点？你再设计一下。」
+
+**Actions**: one static page and five small pictures, `apps/web/public/demos/explore-content-v4/`. Each of the six sections drawn two ways, each with an icon in its header; a tap chooses, a phone below puts the chosen six together.
+- Monthly cost is a working calculator: the buyer moves the home price (between the community's lowest and highest sale, starting at the middle), the down payment (5–50%, starting at 20%) and the interest rate (starting at the week's Freddie Mac average, 7.21%); the total and its bar follow. Tax (county rate 1.02%), insurance (0.35%), HOA ($80) and upkeep (1%) are filled in, by the listing page's formula (`buildCost`). 3A: three sliders. 3B: buttons (three prices, four down payments, the rate stepped by a quarter point). Under 20% down a line says mortgage insurance is not in the figure.
+- Sold for: the span with its marks and a strip with the ZIP's value line since 2016 ("+60% since 2020", the figures the page already holds in `homeValue.series`) / the ten-year chart against the metro area.
+- Home size: three figures with icons and a row of the community's own photographs by name (Pool, Lake, Tennis, Trails, Playground — the film's photos, each already named) / the same with icon chips, for a place with no photographs.
+- Schools: three rings, the fuller the higher, with the state rank under each ("#3 of 1,220", from `ranks`) / three rows led by the rank.
+- Commute: a line of five stops with icons, usual minutes and rush hour / four bars with icons.
+- Reported crime: two blocks with a count each and three bars beside Georgia and the U.S. / violent and property each with its own bars. Grey and black only.
+
+**Decisions**: my picks are the A of each; together 1,460 pt against about 550 today and 870 for my picks in v3 — the calculator alone is 374. Said on the page as measured. The B's are not all shorter.
+
+**Issues**: a style clash found in the check: the chosen button's class `on` was also the earlier sheets' button class and drew the chosen chip as a tall green bar; it has its own class now. Still open from before and listed on the page: upkeep in the total or not, a 15-year choice, rent (no like-for-like figure), what left with "All", the photo's height, the crime counts being rate times population.
+
+**Resolution**: headless Chrome at 390 pt: twelve drawings, nothing overflowing or clipped, both calculators give ≈ $6,750 at the start, ≈ $7,360 at 10% down (and show the mortgage-insurance line), a real click on a button changes the figure and the phone, no picture missing, no script error. Not checked in Safari on a phone — the sliders most of all want that. `pnpm check` not run (static files; the unreachable-file scan passes).
+
+**Next steps**: his letters; then the build.
+
 ## 2026-12-30 08:20 UTC — phase1515: Washington's public schools join `k12_schools`, so the schools of the cities around Seattle say their grades
 
 **Objective**: the owner, on Mercer Island High School's card with nothing under its name: 「有些地方没有一句话描述吗？」, then of the three things put to him 「好，导入。其他的先不做。」 — the schools only. Layer: the page's places; no prompt asked.
