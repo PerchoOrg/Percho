@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:06 UTC — phase1493: the first open drawn again, with the agent's way in made large (`/demos/first-open-v2`); nothing in the app is changed
+
+**Objective**: the owner on `/demos/first-open-v1` (phase1481): 「第一次打开 - 参考下别的app再设计一下 你推荐的那个agent start here 字会不会有点小 他们找不到？」.
+**Actions**: `apps/web/public/demos/first-open-v2/index.html`, made from v1's drawing code; its one picture is `/demos/question-cards-v7/the-river-club.jpg`, already on the site, named by its full path. Two new drawings beside v1's A: **F** (advised), the feed's first card with the agent as a row of its own under the three answers: full width, tinted, an arrow in place of the tick, "I'm a real estate agent / Set up your agent account"; **G**, a welcome page with one picture, "Feel the neighborhood first" (his line), a green "Start exploring" and an outlined "I'm a real estate agent" of the same size, the question card after it.
+**Decisions**: he is right that the small line is too weak. Homesnap, the nearest to us (buyers and agents in one app), makes a buyer by default and has a plain "I am a Real Estate Agent" choice at registration; MLS help pages still have to tell agents who came in as a consumer to log out and begin again. Homes.com has "Are You an Agent?" on its sign-in page, Zillow a tick on the sign-up form; Fiverr and Airbnb keep the other side on the profile page; Upwork asks at sign-up, where the two sides are of a size. So: no one asks everyone on the first screen, and the professional's way in is a row or a button, never small print. F is v1's B built properly: as large as an answer, but drawn as a way out of the card, since an answer ticks and stays and this one leaves. The page says which of his words each takes back: F takes back 2026-12-10 「必须选择agent或者buyer 不能skip」; G does not (still one of two, no skip).
+**Issues**: G's line under the title ("Video tours of Atlanta communities, picked for you.") is mine, marked as such on the page. `pnpm check` not run, as in phase1481: the session's own worktree (the pool full) has no `node_modules`, and the change is a static page and this entry.
+**Next steps**: his letter (F or G; A and B stand), and whether the agent's line on the sign-in page and the You tab is made a row as well (「都加大」). Then the app phase named in phase1481's entry.
+
 ## 2026-12-30 06:03 UTC — phase1492: a figure's card is never on another place's photograph; the cities' cards follow the order they are said, as the metro areas' do
 
 **Objective**: the reviewing agent of the KW batch left Warner Robins on /review: Quail Run Elementary stood under "#91 · public middle schools in Georgia" and Feagin Mill Middle under "#305 · public elementary schools". Bethlehem had gone on show with a middle school's #185 on Bethlehem Elementary.
