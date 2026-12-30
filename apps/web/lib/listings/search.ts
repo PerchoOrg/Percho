@@ -57,6 +57,8 @@
 import {
   type BasicFound,
   type BasicMatches,
+  basicCitiesAndAreas,
+  basicInBounds,
   closeBasic,
   searchBasic,
 } from '@/lib/basic-cards/search';
@@ -538,6 +540,23 @@ export async function mapEntities(
     listings: projectSearchListings((listingRes.data ?? []) as ListingRow[]),
     communities: projectSearchCommunities(filmed.filter(inBounds).slice(0, COMMUNITY_LIMIT)),
   };
+}
+
+/**
+ * The places with a basic card on the map (phase1566): inside a view, its
+ * communities; without one, every city and metro area. A read of its own, so
+ * the places with a film (`mapEntities`) never wait for it.
+ */
+export async function mapBasic(
+  bounds?: Parameters<typeof basicInBounds>[1],
+): Promise<Partial<Pick<SearchResultDTO, 'communities' | 'cities' | 'areas'>>> {
+  const sb = createUncachedServiceClient();
+  if (bounds) {
+    const communities = await basicInBounds(sb, bounds, filmedCommunities());
+    return { communities: communities.map(basicCommunity) };
+  }
+  const { city, area } = await basicCitiesAndAreas(sb);
+  return { cities: city.map(basicCity), areas: area.map(basicArea) };
 }
 
 /** One live place on the zoomed-out map: a filmed community or a filmed city. */

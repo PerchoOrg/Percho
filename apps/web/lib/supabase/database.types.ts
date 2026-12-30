@@ -781,6 +781,8 @@ export type Database = {
           asked: number
           city_id: string | null
           community_id: string | null
+          cover_at: string | null
+          cover_by: string | null
           credit: string | null
           detail: Json
           id: string
@@ -800,6 +802,8 @@ export type Database = {
           asked: number
           city_id?: string | null
           community_id?: string | null
+          cover_at?: string | null
+          cover_by?: string | null
           credit?: string | null
           detail?: Json
           id?: string
@@ -819,6 +823,8 @@ export type Database = {
           asked?: number
           city_id?: string | null
           community_id?: string | null
+          cover_at?: string | null
+          cover_by?: string | null
           credit?: string | null
           detail?: Json
           id?: string
