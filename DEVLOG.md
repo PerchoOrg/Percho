@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:01 UTC — phase1490: the agent's first screen, third demo — found cards one under another, the two buttons in plain words (`/demos/agent-first-screen-v3`); nothing in the app is changed
+
+**Objective**: the owner on phase1489's page: 「b - 竖着来」 (what a search finds is laid as cards one under another, the map above), and 「new request / new spotlight 有点生硬 说点人容易理解的？」.
+**Actions**: `apps/web/public/demos/agent-first-screen-v3/index.html` (it loads Leaflet from v2's folder). The same engine with every search laid his way, one phone that goes from opening to a search, one of a search met, three of a search not met. The page opens on the buttons' words, three pairs to choose from; the phones carry the first.
+**Decisions**:
+- The words drawn: "Ask us to make one" and "Make it yourself", over one small line, "Your photos or videos, your name on the tour". The other pairs on the page: "Request a tour" / "Shoot it yourself", "Get it filmed" / "Film it myself". "New …" reads as a form to fill in; each of these says who does the work.
+- "No video tour yet", not "No film yet" and not "Spotlight" on the card: his word of 2026-12-10 for the welcome page, 「就用video tour 大家都懂的」. The tapped button reads "Asked ✓" and promises no day, as "Requested ✓" does today.
+- A misspelling's last card asks "Not one of these?"; a name nobody has says "We don't know this one yet".
+- Not searching, the map keeps the rail swiped sideways (his 「a」 of the first page); searching, the map is 250 px with the cards under it. Two forms of one tab, said on the page as it was on v2.
+**Next steps**: his number for the words and 「做」; then the order on the page: the box's words, a search answered on the map, the not-met cards (OTA); then an agent landing on Search with the bar reordered (store build). Generator: `template3.html`, `gen3.py` in `~/.config/percho/session-notes/agent-first-screen-2026-12-30/`.
+
 ## 2026-12-30 05:47 UTC — phase1489: the agent's first screen, second demo — a map that moves, search answered on it, no search left empty (`/demos/agent-first-screen-v2`); nothing in the app is changed
 
 **Objective**: the owner's answers to phase1484's page (`/demos/agent-first-screen-v1`): 「a」 (the map with its cards along the foot); the search box's words: 「city第一个字母大写 去掉address，去掉省略号」; 「搜索如果没有完全对应的有没有别的设计别让他落空？并且给出new request和new spotlight的选项」; 「搜索出结果能不能结合c的方案 上面依然显示地图 下面是那种横屏的卡片样子」; 「给我demo」; and, of where the map opens, 「展示用整个都会区」: no question at sign-up.
