@@ -8,6 +8,7 @@ import { mapLimit } from '@/lib/utils/map-limit';
 import sharp from 'sharp';
 import { buildElsewherePrompt, keptElsewhere, readElsewhere } from '../elsewhere';
 import { POI_PHOTO_BUCKET } from '../entity-scope';
+import { pictureFile } from '../picture-file';
 import { STRONG_PICTURE_SCORE } from '../picture-rule';
 import { type TourDb, asJson } from './shared';
 
@@ -26,11 +27,12 @@ export async function readElsewhereOf(
   poiIds: readonly string[],
   of: { id: string; name: string; city: string | null; state: string | null },
 ): Promise<{ read: number; elsewhere: number; failed: number }> {
-  const rows: Array<{ id: string; storage_path: string; ai_tags: unknown }> = [];
+  const rows: Array<{ id: string; storage_path: string; ai_tags: unknown; attribution: unknown }> =
+    [];
   for (let i = 0; i < poiIds.length; i += 100) {
     const { data, error } = await sb
       .from('poi_photos')
-      .select('id, storage_path, ai_tags')
+      .select('id, storage_path, ai_tags, attribution')
       .in('poi_id', poiIds.slice(i, i + 100))
       .eq('source', 'community_site')
       .is('reviewed_by', null)
@@ -45,10 +47,10 @@ export async function readElsewhereOf(
     .eq('community_id', of.id)
     .maybeSingle();
   if (noFacts) throw new Error(`community_home_facts: ${noFacts.message}`);
-  const prompt = buildElsewherePrompt({
+  const community = {
     ...of,
     sold: sold && { sales: sold.sales, share: sold.amenity_share as Record<string, number> },
-  });
+  };
   let elsewhere = 0;
   let failed = 0;
   await mapLimit(rows, 8, async (row) => {
@@ -67,7 +69,9 @@ export async function readElsewhereOf(
               role: 'user',
               parts: [
                 { inlineData: { mimeType: 'image/jpeg', data: small.toString('base64') } },
-                { text: prompt },
+                {
+                  text: buildElsewherePrompt({ ...community, file: pictureFile(row.attribution) }),
+                },
               ],
             },
           ],

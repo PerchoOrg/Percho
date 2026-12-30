@@ -425,6 +425,8 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       buildElsewherePrompt({ ...of, sold: { sales: 12, share: { pool: 0.92, tennis: 0.75 } } }),
       // Too few homes sold to say what is shared.
       buildElsewherePrompt({ ...of, sold: null }),
+      // A picture of a web page, its file named in words.
+      buildElsewherePrompt({ ...of, sold: null, file: 'park-place-smyrna.png' }),
     ),
   'lines.retell': () =>
     all(

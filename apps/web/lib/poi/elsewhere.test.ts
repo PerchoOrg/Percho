@@ -22,6 +22,10 @@ describe('a photograph filed as the community’s own', () => {
     );
     expect(own).toEqual({ kind: null, name: null });
     expect(showsElsewhere({ elsewhere: own })).toBe(false);
+    const townhomes = readElsewhere(
+      '{"subject": "row of townhomes", "whose": "other", "name": "Park Place"}',
+    );
+    expect(townhomes).toEqual({ kind: 'row of townhomes', name: 'Park Place', whose: 'other' });
     // Asked, and not to be asked again.
     expect(keptElsewhere({ elsewhere: own })).toBeTruthy();
   });
@@ -42,5 +46,19 @@ describe('a photograph filed as the community’s own', () => {
     // Two sales say nothing of what is not there.
     for (const sold of [null, { sales: 2, share }])
       expect(buildElsewherePrompt({ ...of, sold })).not.toContain('homes sold there');
+  });
+
+  it('is asked with the name of its file, on a page’s picture whose file is named', () => {
+    const of = { name: 'Vinings Overlook', city: 'Atlanta', state: 'GA', sold: null };
+    const named = buildElsewherePrompt({ ...of, file: 'park-place-smyrna.png' });
+    expect(named).toContain('on a web page about Vinings Overlook');
+    expect(named).toContain('as the file "park-place-smyrna.png"');
+    expect(named).toContain('"private" or "other"');
+    // A listing's photograph, and a file that is a number: asked as before.
+    for (const file of [undefined, null]) {
+      const plain = buildElsewherePrompt({ ...of, file });
+      expect(plain).toContain('came with a home for sale in Vinings Overlook');
+      expect(plain).not.toMatch(/"other"|file/);
+    }
   });
 });
