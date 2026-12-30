@@ -55,6 +55,7 @@
     "community:values": "tsx ../../scripts/admin/import-community-values.ts",
     "community:highway": "tsx ../../scripts/admin/import-community-highway.ts",
     "community:commute": "tsx ../../scripts/admin/import-community-commute.ts",
+    "card:photos": "tsx ../../scripts/admin/basic-card-photos.ts",
     "community:facts-ask": "tsx ../../scripts/admin/community-facts-ask.ts",
     "content:behind": "tsx ../../scripts/admin/content-behind.ts",
     "review:chinese": "tsx ../../scripts/admin/board-chinese.ts",

@@ -46,6 +46,7 @@ const NOT_WORDS: Record<string, string> = {
   'apps/web/app/api/mobile/agent/voice/route.ts': 'an agent’s voice',
   'apps/web/lib/bgm/lyria.ts': 'music',
   'scripts/admin/generate-bgm.ts': 'music',
+  'scripts/admin/basic-card-photos.ts': 'chooses a basic card’s photographs by looking at them',
   'scripts/admin/bgm-styles.ts': 'listens to a track for a voice or a jolt',
 };
 

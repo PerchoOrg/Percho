@@ -776,6 +776,89 @@ export type Database = {
         }
         Relationships: []
       }
+      basic_card_photos: {
+        Row: {
+          asked: number
+          city_id: string | null
+          community_id: string | null
+          credit: string | null
+          detail: Json
+          id: string
+          kind: string
+          made_at: string
+          metro_area_id: string | null
+          miles: number | null
+          name: string | null
+          poi_photo_id: string | null
+          position: number
+          source: string
+          storage_path: string | null
+        }
+        Insert: {
+          asked: number
+          city_id?: string | null
+          community_id?: string | null
+          credit?: string | null
+          detail?: Json
+          id?: string
+          kind: string
+          made_at?: string
+          metro_area_id?: string | null
+          miles?: number | null
+          name?: string | null
+          poi_photo_id?: string | null
+          position: number
+          source: string
+          storage_path?: string | null
+        }
+        Update: {
+          asked?: number
+          city_id?: string | null
+          community_id?: string | null
+          credit?: string | null
+          detail?: Json
+          id?: string
+          kind?: string
+          made_at?: string
+          metro_area_id?: string | null
+          miles?: number | null
+          name?: string | null
+          poi_photo_id?: string | null
+          position?: number
+          source?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "basic_card_photos_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "basic_card_photos_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "basic_card_photos_metro_area_id_fkey"
+            columns: ["metro_area_id"]
+            isOneToOne: false
+            referencedRelation: "metro_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "basic_card_photos_poi_photo_id_fkey"
+            columns: ["poi_photo_id"]
+            isOneToOne: false
+            referencedRelation: "poi_photos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       billing_customers: {
         Row: {
           agent_id: string
