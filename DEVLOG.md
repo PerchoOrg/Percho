@@ -75,7 +75,7 @@ rotation, not on the way in.
 
 **Actions**: `apps/web/public/demos/fact-sections-v1/index.html`. A picker of the twelve communities the trial ran on; the phone below is that community's Explore page in the settled drawing (seven sections, form A), built from what its page holds today — price range, value series, sold homes' sizes, dues, amenities, school ranks, drive times, the film's photographs inside and outside it — and its facts placed by the trial's answer: the Facts block keeps the first two of each side, the others go under their section, three a section at most, the rest behind "All". Under the phone, a table of every fact and where it went. No app code; nothing written to the database.
 - The monthly payment is without upkeep (his 「不算」): mortgage, tax, insurance, HOA. The tax rate is the page's own property-tax estimate over the area's typical value.
-- Crime is drawn only for the six communities whose city has a stored figure, and only what is stored: the violent rate beside Georgia's and the country's. No counts, no property crime — they are not in `city-crime.json`.
+- Crime is drawn only for the seven communities whose city has a stored figure, and only what is stored: the violent rate beside Georgia's and the country's. No counts, no property crime — they are not in `city-crime.json`.
 
 **Decisions**: real figures rather than Windward's with other facts pasted in, so what he judges is what a buyer would get. The photographs are read from the app's own photo addresses, not copied in.
 
