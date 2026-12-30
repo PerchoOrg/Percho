@@ -34,6 +34,7 @@ import { photoSizedUrl } from '@/lib/photos/sizes';
 import { clipLabel } from '@/lib/poi/tour-orchestrator/clip-label';
 import { initialVerdict, isNotOwnPlace, oneCopyPerPicture } from '@/lib/poi/tour-steps/shots';
 import { createServiceClient } from '@/lib/supabase/server';
+import { cityPhotoKinds, communityPhotoKinds } from '@percho/shared/photo-kinds';
 
 /** One photo on the wall. */
 export interface CommunityPhotoDTO {
@@ -50,6 +51,13 @@ export interface CommunityPhotoDTO {
   credit?: string;
   width?: number;
   height?: number;
+  /**
+   * What the picture shows, most of all first (`photo-kinds.ts`, phase1553):
+   * the side-by-side sets one place's pool beside another's by it. Only on
+   * the community's own photographs, and on a city's; absent when its tags
+   * name none of the kinds.
+   */
+  shows?: string[];
 }
 
 export interface GalleryPhotoRow {
@@ -127,6 +135,9 @@ function credit(row: GalleryPhotoRow): string | undefined {
  */
 const LISTING_MATERIAL = /\b(f?mls|listing|redfin|zillow)\b/i;
 
+/** How a label says that a place is the community's own. */
+const OWN = '0 mi';
+
 /** A photo outside the film that a person chose, and that the plan could use. */
 function isChosenExtra(row: GalleryPhotoRow, link: GalleryLink | undefined): boolean {
   if (!link || row.status === 'rejected' || row.source === 'agent_upload') return false;
@@ -153,6 +164,8 @@ export function galleryPhotos(input: {
    * it passes a rule that only minds a rejection that holds everywhere.
    */
   filmPhotoOk?: (row: GalleryPhotoRow) => boolean;
+  /** A city's film: what a photograph shows is said in a city's words. */
+  ofCity?: boolean;
 }): CommunityPhotoDTO[] {
   const filmPhotoOk = input.filmPhotoOk ?? ((r: GalleryPhotoRow) => r.status !== 'rejected');
   const rowById = new Map(input.rows.map((r) => [r.id, r]));
@@ -160,6 +173,13 @@ export function galleryPhotos(input: {
   const toDto = (row: GalleryPhotoRow, name: string, distance: string): CommunityPhotoDTO => {
     const by = credit(row);
     const path = row.storage_path as string;
+    const tags = row.ai_tags?.tags;
+    // A park a mile off is not the community's own.
+    const shows = input.ofCity
+      ? cityPhotoKinds(tags)
+      : distance === OWN
+        ? communityPhotoKinds(tags)
+        : [];
     return {
       id: row.id,
       // Our own sizes, not Supabase's paid transformations (phase895).
@@ -169,6 +189,7 @@ export function galleryPhotos(input: {
       ...(distance ? { distance } : {}),
       ...(by ? { credit: by } : {}),
       ...(row.width_px && row.height_px ? { width: row.width_px, height: row.height_px } : {}),
+      ...(shows.length > 0 ? { shows } : {}),
     };
   };
 
@@ -339,6 +360,7 @@ export async function fetchCityFilmPhotos(orderedClips: unknown): Promise<Commun
       orderedClips,
       links,
       rows,
+      ofCity: true,
       filmPhotoOk: (r) => !(r.status === 'rejected' && isLegalRejection(r.rejection_reason)),
     });
   } catch (err) {

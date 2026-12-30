@@ -1,6 +1,6 @@
 /**
- * What a city's schools sheet, the listing page and the side-by-side comparison
- * read of a city's answer. PURE.
+ * What a city's schools sheet and the listing page read of a city's answer.
+ * PURE.
  *
  * From phase333 this shaped the whole city page: tiles of one figure, a
  * timeline, drive times as bars, and the sheets behind the tiles (phase371,
@@ -124,16 +124,8 @@ export function schoolsByLevel(
 		.filter((g) => g.schools.length > 0);
 }
 
-/**
- * The crime row's figure: "Well below Georgia's rate". Words only — the page
- * carries no count (owner 2026-11-24: "只定性 … 不显示具体数量").
- */
-export function crimeFigure(d: Pick<City, "crime">): string | null {
-	return d.crime ? `${d.crime.violent} ${d.crime.against}'s rate` : null;
-}
-
 /** FEMA's "Relatively Low" → "Low"; "Very Low" → "Very low". The sheet keeps FEMA's words. */
-export function shortRating(rating: string): string {
+function shortRating(rating: string): string {
 	const short = rating.replace(/^Relatively /, "");
 	return short.charAt(0) + short.slice(1).toLowerCase();
 }
@@ -148,39 +140,4 @@ const HAZARD_SCALE = ["very low", "low", "moderate", "high", "very high"];
  */
 export function hazardLevel(rating: string): number {
 	return HAZARD_SCALE.indexOf(shortRating(rating).toLowerCase()) + 1;
-}
-
-/** How many drives the side-by-side compares. */
-export const TILE_DRIVES = 2;
-
-/**
- * The drives that have a time, off-peak to rush. A label is "Downtown Atlanta
- * · 30 mi"; the miles are kept apart from the name.
- */
-export function driveRows(d: City): {
-	place: string;
-	miles?: string;
-	time: string;
-	/** Off-peak to rush. */
-	minutes: { min: number; max: number };
-}[] {
-	return d.gettingAround.flatMap((r) =>
-		r.minutes
-			? [
-					{
-						...placeAndMiles(r.label),
-						minutes: r.minutes,
-						time:
-							r.minutes.min === r.minutes.max
-								? `${r.minutes.min} min`
-								: `${r.minutes.min}–${r.minutes.max} min`,
-					},
-				]
-			: [],
-	);
-}
-
-function placeAndMiles(label: string): { place: string; miles?: string } {
-	const m = /^(.+?) · (\d+(?:\.\d+)? mi)$/.exec(label.trim());
-	return m?.[1] && m[2] ? { place: m[1], miles: m[2] } : { place: label };
 }

@@ -43,6 +43,7 @@ import {
   type AreaPart,
 } from '@percho/shared/area';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
+import { readAreaCosts } from './area-costs';
 import {
   type AreaCardFigures,
   areaFigureCells,
@@ -433,6 +434,7 @@ export async function fetchAreaDetail(
   const [facts, reviews, { data: cities, error: citiesError }] = await reading;
   const detail = card ? areaFigureDetail(card) : undefined;
   const work = readAreaWork(area.page_data);
+  const costs = readAreaCosts(area.page_data);
   if (citiesError) console.warn('[area] cities unavailable', citiesError);
   const citySlugs = areaCitySlugs(area, card?.counties, cities ?? []);
   const links = areaLinks(
@@ -459,5 +461,6 @@ export async function fetchAreaDetail(
     ...(area.lat !== null && area.lng !== null ? { center: { lat: area.lat, lng: area.lng } } : {}),
     ...(links.length > 0 ? { links } : {}),
     ...(reviews ? { reviews } : {}),
+    ...(costs ? { costs } : {}),
   };
 }

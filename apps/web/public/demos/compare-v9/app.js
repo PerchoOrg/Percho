@@ -4,11 +4,11 @@ var D = window.D, BY = {};
 
 // ── what can be opened ───────────────────────────────────────────────────
 var LEVEL = {
-  community: { say: "小区", tabs: [["facts", "Facts"], ["tradeoff", "Trade-off"], ["community", "Community"], ["homes", "Homes"]], set: "3",
+  community: { say: "小区", tabs: [["facts", "Trade-off"], ["tradeoff", "Numbers"], ["community", "Community"], ["homes", "Homes"]], set: "3",
     sets: { 2: ["windward", "three-bridges"], 3: ["windward", "three-bridges", "hillbrooke"], 5: ["windward", "three-bridges", "hillbrooke", "avensong", "harlow-east"] }, setSay: { 2: "2 个", 3: "3 个", 5: "5 个" } },
-  city: { say: "城市", tabs: [["facts", "Facts"], ["tradeoff", "Trade-off"], ["life", "Life"], ["cost", "Cost"]], set: "3",
+  city: { say: "城市", tabs: [["facts", "Trade-off"], ["tradeoff", "Numbers"], ["life", "Life"], ["cost", "Cost"]], set: "3",
     sets: { 2: ["alpharetta-ga", "suwanee-ga"], 3: ["alpharetta-ga", "suwanee-ga", "atlanta-ga"], 5: ["alpharetta-ga", "suwanee-ga", "atlanta-ga", "duluth-ga", "senoia-ga"], x: ["alpharetta-ga", "bothell-wa"] }, setSay: { 2: "2 个", 3: "3 个", 5: "5 个", x: "跨州" } },
-  area: { say: "都会区", tabs: [["facts", "Facts"], ["tradeoff", "Trade-off"], ["counties", "Counties"], ["weather", "Weather"]], set: "2", sets: { 2: ["greater-atlanta-ga", "greater-seattle-wa"] }, setSay: { 2: "2 个" } }
+  area: { say: "都会区", tabs: [["facts", "Trade-off"], ["tradeoff", "Numbers"], ["counties", "Counties"], ["weather", "Weather"]], set: "2", sets: { 2: ["greater-atlanta-ga", "greater-seattle-wa"] }, setSay: { 2: "2 个" } }
 };
 var FACE = 3;
 var S = { level: "community", tab: "facts", set: "3", old: false, pics: true, work: null, topic: "homes", sheet: null, down: 20, rate: D.rate };
@@ -302,7 +302,7 @@ function render() {
   el.style.setProperty("--n", n);
   el.innerHTML = '<div class="head"><div class="top"><div class="back">‹</div><div class="title">Compare</div></div><div class="who">' + P.map(function (p) {
     return '<div><div class="ph" style="background-image:url(\'' + p.hero + '\')"></div><b>' + esc(p.name) + "</b><small>" + esc(S.level === "community" ? p.city : S.level === "city" ? p.county + " County" + (P.every(function (x) { return x.state === p.state; }) ? "" : ", " + p.state) : p.state) + "</small></div>";
-  }).join("") + '</div></div><div class="pin"><div class="tabs">' + L.tabs.map(function (t) { return button("data-t", t[0], t[1], t[0] === S.tab); }).join("") + "</div>" +
+  }).join("") + '</div></div><div class="pin"><div class="tabs">' + L.tabs.map(function (t) { return button("data-t", t[0], S.old && S.level === "community" ? { facts: "Facts", tradeoff: "Trade-off" }[t[0]] || t[1] : t[1], t[0] === S.tab); }).join("") + "</div>" +
     (S.tab === "facts" ? "" : grid("<div></div>", P.map(function (p) { return "<div>" + esc(p.name) + "</div>"; }).join(""), "names")) + '</div><div id="pane">' + PANE[S.level][S.tab](P) + "</div>";
   document.getElementById("sheet").innerHTML = S.sheet !== null && P[S.sheet] ? sheetOf(P[S.sheet]) : "";
   paintPay();

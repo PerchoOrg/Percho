@@ -179,16 +179,13 @@ export function FactsSheet({
 	);
 }
 
-/** "5 facts ›" — the way into a place's sheet. */
+/** "All 12 ›" — the way into a place's sheet. */
 export function FactsButton({
 	count,
 	onPress,
-	all,
 }: {
 	count: number;
 	onPress: () => void;
-	/** On the place's own page the block already says "Facts": the button reads "All 5 ›". */
-	all?: boolean;
 }) {
 	return (
 		<Pressable
@@ -197,25 +194,33 @@ export function FactsButton({
 			hitSlop={8}
 			accessibilityRole="button"
 		>
-			{all ? (
-				<Text style={styles.buttonText}>All {count} ›</Text>
-			) : (
-				<Text style={styles.buttonText}>{count} facts ›</Text>
-			)}
+			<Text style={styles.buttonText}>All {count} ›</Text>
 		</Pressable>
 	);
 }
 
-/** One place's facts as a card: the comparison's first tab. */
+/**
+ * One place's facts as a card: the comparison's first tab. A few lines a
+ * side, as on the place's own page, and the rest behind "All N ›": each has
+ * ten or more since the Facts were made again, and a card of all of them was
+ * a page long (phase1553).
+ */
 export function FactsCard({
 	name,
 	thumbUrl,
 	facts,
+	face,
+	limit,
 	onOpen,
 }: {
 	name: string;
 	thumbUrl?: string | undefined;
+	/** All of them: what the sheet holds, and the button counts. */
 	facts: PlaceFacts;
+	/** What the card prints of them. */
+	face: PlaceFacts;
+	/** How many lines a side; all of `face` when absent. */
+	limit?: number;
 	onOpen: () => void;
 }) {
 	const count = facts.good.length + facts.watch.length;
@@ -236,7 +241,7 @@ export function FactsCard({
 				</Text>
 				{count > 0 && <FactsButton count={count} onPress={onOpen} />}
 			</View>
-			<FactsHalves facts={facts} />
+			<FactsHalves facts={face} {...(limit ? { limit } : {})} />
 		</View>
 	);
 }
@@ -263,7 +268,6 @@ export function FactsBlock({
 			<View style={styles.cardHead}>
 				<Text style={styles.blockTitle}>{title}</Text>
 				<FactsButton
-					all
 					count={count}
 					onPress={() => {
 						trackUsage({ type: "facts_open", from: "place", place: slug });
@@ -306,7 +310,6 @@ export function FactsInCard({
 					</Pressable>
 				) : (
 					<FactsButton
-						all
 						count={facts.good.length + facts.watch.length}
 						onPress={() => {
 							onOpen();
