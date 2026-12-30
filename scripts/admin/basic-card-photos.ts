@@ -51,6 +51,7 @@ import {
   shortlist,
 } from '../../apps/web/lib/basic-cards/photos.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
+import { batchWait } from '../../apps/web/lib/mls/feed-allowance.js';
 import type { ResoProperty } from '../../apps/web/lib/mls/reso-types.js';
 import {
   type PlaceResult,
@@ -132,7 +133,19 @@ const sb = createClient<Database>(url, serviceKey, { auth: { persistSession: fal
 const feed = new BridgeClient();
 
 let nextFeed = 0;
+let restSaid = 0;
+/** Waits while the feed's hour, or the refresh's, belongs to the others. */
 async function feedTurn() {
+  for (let ms = 1; ms > 0; ) {
+    ms = batchWait(new Date(), feed.allowance);
+    if (ms > 0) {
+      if (Date.now() > restSaid) {
+        restSaid = Date.now() + ms;
+        console.log(`the feed is the others' for ${Math.ceil(ms / 60_000)} min`);
+      }
+      await new Promise((r) => setTimeout(r, ms + 1_000));
+    }
+  }
   const at = Math.max(Date.now(), nextFeed);
   nextFeed = at + FEED_GAP_MS;
   await new Promise((r) => setTimeout(r, at - Date.now()));

@@ -15,6 +15,7 @@
  * fallback if the header is missing, capped at 5 attempts total.
  */
 
+import { type FeedAllowance, allowanceIn } from './feed-allowance';
 import type { ODataFilter, ResoMedia, ResoProperty } from './reso-types';
 
 interface BridgeConfig {
@@ -84,6 +85,8 @@ function sleep(ms: number): Promise<void> {
 
 export class BridgeClient {
   private readonly config: BridgeConfig;
+  /** What the feed's last answer said is left of the hour; a batch waits by it. */
+  allowance: FeedAllowance | null = null;
 
   constructor(config?: Partial<BridgeConfig>) {
     const base = readConfig();
@@ -244,6 +247,7 @@ export class BridgeClient {
           signal: controller.signal,
         });
         clearTimeout(timer);
+        this.allowance = allowanceIn(res.headers) ?? this.allowance;
 
         if (res.status === 429 || (res.status >= 500 && res.status < 600)) {
           const retryAfterHdr = res.headers.get('retry-after');
