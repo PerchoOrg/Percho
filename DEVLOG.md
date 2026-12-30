@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:54 UTC — phase1540: a community's Explore page is seven sections, each said where it stands, with a payment calculator in Price
+
+**Objective**: the owner, after six drawings (`/demos/explore-content-v1` … `v6`) and the tags (`fact-tags-v1`): 「先不变facts这块 其他的开始做吧」. Build the settled page in the app: Facts as it is, then Price, Homes, Community, Schools, Convenience, Getting around and Crime, every one in the same form and nothing that needs a tap to be read; the monthly figure is what a buyer pays, mortgage in it, as a calculator they can set; no For sale now, no Market; upkeep is not counted; Sources and "Something wrong on this page?" on one line.
+
+**Actions**:
+- `apps/mobile/lib/community/sections.ts` (new, tested): what each section says, shaped from the profile, the page's photos and the tour's stops. A section with nothing to say is absent, never empty. `payment.ts` (new, tested): the month's cost from price, down payment and rate, with the community's own tax rate and dues; no upkeep.
+- `components/community/ExploreSections.tsx`, `PaymentCalculator.tsx`, `Slider.tsx`, `SectionGlyph.tsx` (new). `ExploreBody.tsx` is now Facts → the sections → You may also like → Tools; the six tiles and their bottom sheets are gone, and with them the `open` parameter of the page and of `CommunityBody`.
+- Removed with the tiles: every community sheet in `ExploreSheets.tsx` (it keeps `HoldingCost` and the parts the city and area pages use), the tile and finding code in `explore.ts`, and `home-facts.ts`.
+- `CreditsFoot` takes `beside`, and a community's page gives it "Something wrong on this page?": the two are one line.
+- `apps/web/lib/communities/detail.ts` sends `cityCrime`, the city's stored violent-crime rate with the state's and the country's, when the city has one.
+- 50 rows in `lang-words/places.ts`; the page reads in all five languages.
+
+**Decisions**:
+- **Crime is the city's rate, said as the city's.** A neighbourhood has no figure of its own; the card says "all of Alpharetta, 2025", shows the three rates as bars with their numbers and ends "Whole city, not Windward alone · source: FBI". No word judges it. Only the 11 Georgia cities in `city-crime.json` have one, so the section is absent elsewhere. Counts and property crime, which he asked for, are not stored: they need the FBI import run for each city (`scripts/admin/import-city-crime.ts`). **The city page's own crime tile is still held** (`VIOLENT_CRIME_FIGURE_ON_HOLD`), untouched here.
+- **The floods and the fire station are no longer a section.** They remain in Facts where a fact says them, and under Tools (FEMA flood map, crime map).
+- **The slider's pan is the gesture handler's, not the responder system's** as `search/RangeSlider.tsx` is. On a pushed page iOS takes a drag to the right for the way back and a responder loses the touch ten points in (seen in the simulator: left worked, right moved a tenth of the way). The pan is on the row, the thumb only drawn; a drag up or down from it is still the page's scroll. On a feed card's page the row says a finger is on it (`useRowTouch`) as the photo rows do.
+- **A gesture's callbacks do not share a variable.** `let from` written in `onStart` read 0 in `onUpdate`: each callback is given its own copy of what it closes over. It is a ref now. Worth knowing before the next gesture written with `runOnJS(true)`.
+- Without a sold range the calculator's slider runs from half to one and a half times the price said.
+- The city and area pages are as they were: their tiles, their sheets, their stacked foot. Rule 11.6: this form is the community's only; nothing here is a rule the other levels share.
+- Dictionary rows of the old tiles and sheets were left in place; other screens may read them and a row costs nothing.
+
+**Issues**: "$695K – $1.9M" stood over "$694K lowest sold": the amount rounds and the slider's end was floored. Both round now. A seven-figure price lost its last digit in its box, which does not grow by itself; its width follows the figure.
+
+**Resolution**: `pnpm check` green (mobile 164 files / 1,700 tests, web 348 / 3,599, none unreachable). On the iPhone 17e simulator, this branch's bundle against production, Windward: every section but Crime drawn (production did not send `cityCrime` before this merge), three sliders dragged both ways, a price typed, the page scrolled from a slider row, the foot on one line. **Not tried by hand**: a slider on a feed card's page, Android, a phone in another language, a community without a profile.
+
+**Next steps**: after the deploy, read `cityCrime` in the live answer and look at the Crime card. Phones get this with the app's next update: no OTA without his word. Still his to say: the tags after facts, and with them the `community_facts.section` migration and the 888-community batch.
+
 ## 2026-12-30 15:42 UTC — phase1539: which listing photographs a basic card could show, tried on 20 communities drawn at random (`/demos/basic-card-photos-v1`); nothing written to the database
 
 **Objective**: the owner's 「按照你的建议开始做」 and 「开始」 (2026-12-30): the photo trial for basic cards ([phase1537]), and Facts for the cities and metro areas without a film and 50 random communities (running; its result gets an entry of its own).

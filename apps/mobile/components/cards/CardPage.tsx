@@ -232,7 +232,6 @@ export function CardPage({
 										key={topic?.n ?? 0}
 										data={loaded.data}
 										width={width}
-										open={topic?.key}
 										pool={pool}
 									/>
 								)}

@@ -38,6 +38,8 @@
  */
 
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
+import { citySlug } from '@/lib/cities/add-city';
+import { cityViolentCrime } from '@/lib/cities/links';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
@@ -53,6 +55,7 @@ import {
 } from '@/lib/feed/vertical-videos';
 import { createUncachedAnonClient, createUncachedServiceClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
+import type { CityDetailDTO } from '@percho/shared/city';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
@@ -223,6 +226,14 @@ export interface CommunityDetailDTO {
    */
   profile?: CommunityProfile;
   /**
+   * The violent crime its city's police reported, for the page's Crime section
+   * (phase1540; owner, 2026-12-29: 「加上暴力犯罪 … 不要去主观评价安全性的高低，
+   * 给真实的数据」). The city's figure and said to be one — no community has a
+   * figure of its own. Absent where the city has none (`cityViolentCrime`) and
+   * for a community nobody has researched: its page has no sections.
+   */
+  cityCrime?: NonNullable<CityDetailDTO['violentCrime']>;
+  /**
    * The figures the feed card prints above this community (phase404.23) —
    * built by the same `communityGlance`, so the Saved tab's line and the card
    * say the same thing. Absent when the row has no city.
@@ -331,10 +342,15 @@ export async function fetchCommunityDetail(idOrSlug: string): Promise<CommunityD
     lng: row.lng,
     profile,
   });
+  // The city page's own figure is on hold (`VIOLENT_CRIME_FIGURE_ON_HOLD`,
+  // owner 2026-12-28); the community page's section was ordered after it.
+  const cityCrime =
+    profile && row.city && row.state ? cityViolentCrime(citySlug(row.city, row.state)) : undefined;
   return {
     ...detail,
     ...(reviews ? { reviews } : {}),
     ...(profile ? { profile } : {}),
+    ...(cityCrime ? { cityCrime } : {}),
     ...(glance ? { glance } : {}),
     ...(films.length > 0 ? { films } : {}),
     ...(videoBy ? { videoBy } : {}),

@@ -52,14 +52,11 @@ function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
 export function CommunityBody({
 	data,
 	width,
-	open,
 	pool,
 }: {
 	data: CommunityDetailDTO;
 	/** What the body is laid out in: the screen, or the feed's card. */
 	width: number;
-	/** A feed figure's topic: the page opens on that tile's sheet. */
-	open?: string | undefined;
 	/** The feed's own places, where the body stands on it: not read again. */
 	pool?: FeedPool | undefined;
 }) {
@@ -134,10 +131,10 @@ export function CommunityBody({
 			{profile && (
 				<ExploreBody
 					profile={profile}
-					place={{ name: data.name, slug: data.slug }}
+					place={{ name: data.name, slug: data.slug, city: data.city }}
+					photos={data.photos}
 					segments={data.tourSegments}
-					width={width}
-					open={open}
+					crime={data.cityCrime}
 					// Above Resources (owner, 2026-11-29: 「放在resources上面」).
 					beforeResources={
 						<AlsoLike
@@ -252,8 +249,12 @@ export function CommunityBody({
 						: "Resident-stated attributes and interests from Nextdoor neighbourhood profiles."
 				}
 				google={data.photoCredits ?? []}
+				// Beside it, not under (owner, 2026-12-29: 「sources something
+				// wrong 并排放」).
+				beside={
+					<WrongOnPage place={{ communityId: data.id, name: data.name }} />
+				}
 			/>
-			<WrongOnPage place={{ communityId: data.id, name: data.name }} />
 		</>
 	);
 }
