@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { commonsLicenceOk, commonsSearchUrl, parseCommonsPages } from './commons';
+import { commonsLicenceOk, commonsSearchUrl, isOfCity, parseCommonsPages } from './commons';
 
 describe('commonsLicenceOk', () => {
   it('accepts public domain, CC0 and CC BY', () => {
@@ -28,6 +28,34 @@ describe('commonsLicenceOk', () => {
   });
 });
 
+describe('isOfCity (phase1484)', () => {
+  const loganville = { state: 'Georgia', code: 'GA', lat: 33.839, lng: -83.9 };
+  const file = (title: string, about = '', at: { lat: number; lng: number } | null = null) => ({
+    title,
+    about,
+    at,
+  });
+
+  it('refuses the town of the same name in another state, by where it was taken', () => {
+    const wisconsin = file('File:Loganville.jpg', 'Georgia', { lat: 43.44, lng: -90.03 });
+    expect(isOfCity(wisconsin, loganville)).toBe(false);
+    const here = file('File:Loganville.jpg', '', { lat: 33.84, lng: -83.9 });
+    expect(isOfCity(here, loganville)).toBe(true);
+  });
+
+  it("without coordinates, takes a file its page puts in the city's state", () => {
+    const of = (title: string, about = '') => isOfCity(file(title, about), loganville);
+    expect(
+      of('File:Jonesboro High School.jpg', 'Public high schools in Georgia (U.S. state)'),
+    ).toBe(true);
+    expect(of('File:Suwanee Caboose, Suwanee GA.jpg')).toBe(true);
+    expect(of('File:Henry County Tennessee Courthouse 24nov05.jpg', 'CC-Zero')).toBe(false);
+    expect(of('File:Heritage High School Elevation.JPG', 'Leesburg, Virginia')).toBe(false);
+    expect(of("File:Sant'Angelo bridge, dusk, Rome, Italy.jpg", 'Tiber in Rome')).toBe(false);
+    expect(of('File:Main Street.jpg', 'Self-published work')).toBe(false);
+  });
+});
+
 describe('parseCommonsPages', () => {
   const page = (over: Record<string, unknown>) => ({
     title: 'File:Suwanee Caboose, Suwanee GA.jpg',
@@ -42,6 +70,10 @@ describe('parseCommonsPages', () => {
         extmetadata: {
           LicenseShortName: { value: 'CC BY 4.0' },
           Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:X">John &amp; Co</a>' },
+          Categories: { value: 'Suwanee, Georgia|CC-BY-4.0' },
+          ImageDescription: { value: '<p>The caboose</p>' },
+          GPSLatitude: { value: '34.0515' },
+          GPSLongitude: { value: '-84.0713' },
         },
       },
     ],
@@ -58,6 +90,8 @@ describe('parseCommonsPages', () => {
       height: 3024,
       licence: 'CC BY 4.0',
       author: 'John & Co',
+      about: 'Suwanee, Georgia|CC-BY-4.0 | The caboose',
+      at: { lat: 34.0515, lng: -84.0713 },
     });
   });
 

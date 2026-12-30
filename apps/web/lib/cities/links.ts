@@ -69,6 +69,9 @@ const CITY_PAGE_DISTRICTS: Readonly<Record<string, string>> = {
   'woodinville, wa': 'https://www.nsd.org/',
   // Calhoun City Schools (phase1022.14).
   calhoun: 'https://www.calhounschools.org/',
+  // Carrollton City Schools (phase1484); a "Carrollton" address outside the city
+  // is Carroll County's. Refuses a script (403), confirmed by search.
+  carrollton: 'https://www.carrolltoncityschools.net/',
   // City school systems of wave 3 (phase1022.12); both refuse a script (403),
   // confirmed by search.
   cartersville: 'https://www.cartersvilleschools.org/',

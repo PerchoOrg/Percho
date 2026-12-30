@@ -98,8 +98,13 @@ export function ordersToAvoid(orders: readonly string[]): string[] {
   const rarest = Math.min(...count.values());
   return [...count].flatMap(([order, n]) => (n > rarest ? [order] : []));
 }
-/** Fewer photos than this cannot make a film of five sections at all. */
-const MIN_POOL = 12;
+/**
+ * Fewer photos than this cannot make a film of five sections at all. Eight since
+ * phase1484, twelve before: Pendergrass has ten and Bethlehem eleven, one of
+ * nearly every place they have, and both are to be filmed (owner 2026-12-26 on
+ * the fourteen small towns: 「都做」; on Lithonia: 「不跳过 有啥拍啥」).
+ */
+const MIN_POOL = 8;
 /** The longest a photo may stay up. Roswell's first highlight script held them 6–8 s. */
 const MAX_SHOT_S = 5.5;
 /** Planned length: the assembly adds about 2.5 s, and a film ends under two minutes. */
@@ -214,7 +219,13 @@ const PER_SCENE = 1;
 
 /**
  * A place's photos as the writer is offered them: best first, at most
- * `PER_SCENE` of any one scene, so the choice is between different pictures. PURE.
+ * `PER_SCENE` of any one scene, so the choice is between different pictures.
+ *
+ * The best of a scene is the best of those GIVEN (phase1484). It was the scene's
+ * first alone, and where that one had been left out before this (a weak score, a
+ * pool under a home's price) the whole scene went with it: Hampton High School's
+ * one offered photo was second in its scene, so the school was listed with no
+ * photo, last of the places, and the writer took its input for cut off. PURE.
  */
 export function offeredPhotos(own: readonly PoolPhoto[], max: number): PoolPhoto[] {
   // The owner's own choosing rules come before the score (phase1403): outside
@@ -222,9 +233,15 @@ export function offeredPhotos(own: readonly PoolPhoto[], max: number): PoolPhoto
   // a place that is all rooms is still offered its rooms.
   const order = (a: PoolPhoto, b: PoolPhoto) =>
     faults(a.view) - faults(b.view) || b.score - a.score;
+  const ofScene = new Map<string, number>();
   return [...own]
-    .filter((p) => (p.sceneRank ?? 1) <= PER_SCENE)
     .sort((a, b) => (a.sceneRank ?? 1) - (b.sceneRank ?? 1) || order(a, b))
+    .filter((p) => {
+      const scene = p.scene ?? p.id;
+      const n = (ofScene.get(scene) ?? 0) + 1;
+      ofScene.set(scene, n);
+      return n <= PER_SCENE;
+    })
     .slice(0, max)
     .sort(order);
 }
