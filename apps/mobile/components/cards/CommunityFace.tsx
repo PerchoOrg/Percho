@@ -285,6 +285,11 @@ export const ACTIONS_BOTTOM = 31;
  */
 export const ACTIONS_WIDTH = 84;
 const ACTION_DISC = 46;
+/** What is on the deck's disc, by its word; two houses for a city's communities. */
+const DECK_GLYPH: Record<string, "home" | "cities"> = {
+	Homes: "home",
+	Cities: "cities",
+};
 const ACTION_LABEL_GAP = 5;
 const ACTION_LABEL_LINE = 14;
 /** One button with its word: what the tutorial lights for Explore. */
@@ -1202,7 +1207,7 @@ export function CommunityFace({
 									]}
 								>
 									<ActionGlyph
-										name={deck.label === "Homes" ? "home" : "homes"}
+										name={DECK_GLYPH[deck.label] ?? "homes"}
 										color={showAround ? "#FFFFFF" : "#181B18"}
 									/>
 								</View>

@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:01 UTC — phase1532: the "Cities" button has a drawing of its own, a tower with a mast between two lower buildings
+
+**Objective**: the owner's pick off `/demos/cities-icon-v1` (phase1531): 「b」. It had the two houses of a city's "Communities".
+
+**Actions**: `ActionGlyph` has "cities"; the card's round button takes its drawing by its word (`DECK_GLYPH`, `CommunityFace.tsx`). "Communities" and "Homes" keep theirs. The page after a film is not touched: a metro area has none.
+
+**Checks**: typecheck, lint, tests (1,690 and 3,594), unreachable files.
+
+**Next steps**: the OTA (its own entry).
+
 ## 2026-12-30 14:58 UTC — phase1531: four drawings for the "Cities" button, for the owner to choose (`/demos/cities-icon-v1`); nothing in the app is changed
 
 **Objective**: the owner: 「cities的图标换一个」. The button on a metro area's card has the two houses of a city's "Communities" (`ActionGlyph`, "homes").
