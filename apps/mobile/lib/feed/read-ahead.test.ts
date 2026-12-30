@@ -38,4 +38,12 @@ describe("readAheadUrls", () => {
 			1,
 		);
 	});
+
+	it("reads no after-film page for a city of photographs", () => {
+		const basic = {
+			kind: "area",
+			unit: { citySlug: "ellenwood-ga", stills: ["1.jpg"] },
+		} as unknown as FeedCardV3;
+		expect(readAheadUrls(undefined, basic)).toHaveLength(1);
+	});
 });

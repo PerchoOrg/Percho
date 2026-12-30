@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	HOLD_AREA,
 	clearOfTicks,
 	clusterAt,
 	clusterPlaces,
@@ -352,6 +353,14 @@ describe("regionHolding", () => {
 			expect(y).toBeLessThanOrEqual(map.h - edges.bottom + 0.5);
 		}
 	});
+	it("stays far out on a metro area found alone", () => {
+		const miami = [{ lat: 25.77, lng: -80.19 }];
+		expect(regionHolding(miami, map, edges)?.latitudeDelta).toBeCloseTo(0.05);
+		expect(
+			regionHolding(miami, map, edges, HOLD_AREA)?.latitudeDelta,
+		).toBeCloseTo(0.55);
+	});
+
 	it("asks for a shape the map has, so what it shows is what was asked", () => {
 		const r = regionHolding([{ lat: 34, lng: -84 }], map, edges);
 		if (!r) throw new Error("no region");

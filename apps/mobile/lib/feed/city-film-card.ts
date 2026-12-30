@@ -11,7 +11,10 @@
  * The card in the DECK stays `kind: "area"`: its id, its save and its swipe
  * signal are a city's. Only the face is shared.
  *
- * Null for a city without a film — that city has nothing for this face to
+ * A city or a metro area with no film whose photographs stand in for it
+ * (phase1554) wears it too.
+ *
+ * Null for a city with neither — that city has nothing for this face to
  * play, and `AreaFace` still draws it.
  */
 import type { AreaCardV3, CommunityCardV3, FeedCardV3 } from "./card-types";
@@ -19,7 +22,7 @@ import { isMetroArea } from "./metro-area";
 
 export function cityFilmCard(card: AreaCardV3): CommunityCardV3 | null {
 	const { unit } = card;
-	if (!unit.videoUrl) return null;
+	if (!unit.videoUrl && !unit.stills) return null;
 	return {
 		kind: "community",
 		id: card.id,
@@ -28,7 +31,8 @@ export function cityFilmCard(card: AreaCardV3): CommunityCardV3 | null {
 		city: unit.name,
 		state: unit.state,
 		heroUrl: unit.heroUrl ?? "",
-		videoUrl: unit.videoUrl,
+		...(unit.videoUrl ? { videoUrl: unit.videoUrl } : {}),
+		...(unit.stills ? { stills: unit.stills } : {}),
 		geoUnitId: unit.id,
 		lat: unit.centroid.lat,
 		lng: unit.centroid.lng,

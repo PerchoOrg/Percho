@@ -18,6 +18,7 @@ import type { SearchResult } from "./search-dto";
 
 const result = (over: Partial<SearchResult> = {}): SearchResult => ({
 	cities: [],
+	areas: [],
 	schools: [],
 	listings: [],
 	communities: [],

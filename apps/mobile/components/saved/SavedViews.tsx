@@ -22,6 +22,7 @@
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { KIND_WORD, figuresLine, tileLines } from "../../lib/place/lines";
+import { pickKindOf } from "../../lib/saved/pick";
 import type { SavedTile } from "../../lib/saved/shelves";
 import { PhotoTile, PlaceTag } from "../PlaceTile";
 
@@ -29,11 +30,12 @@ export interface SavedViewProps {
 	tiles: readonly SavedTile[];
 	selecting: boolean;
 	picked: readonly string[];
-	/** The kind the first pick locked the selection to. */
-	lockedKind: SavedTile["kind"] | null;
 	/** Tiles kept on the page with their heart off (`lib/saved/lifted.ts`). */
 	unsaved: ReadonlySet<string>;
-	/** Tiles that open no comparison: a city with no page of its own. */
+	/**
+	 * Tiles a tap cannot pick: a city with no page of its own, and what is not
+	 * of the kind picked first.
+	 */
 	unpickable: ReadonlySet<string>;
 	onPress: (tile: SavedTile) => void;
 	/** The tile's heart: off if it is saved, back on if it is not. */
@@ -47,18 +49,18 @@ const GRID_GAP = 10;
 function pickState(tile: SavedTile, p: SavedViewProps) {
 	return {
 		on: p.picked.includes(tile.id),
-		dim:
-			p.selecting &&
-			((p.lockedKind !== null && p.lockedKind !== tile.kind) ||
-				p.unsaved.has(tile.id) ||
-				p.unpickable.has(tile.id)),
+		dim: p.selecting && (p.unsaved.has(tile.id) || p.unpickable.has(tile.id)),
 	};
 }
+
+/** A metro area is saved as a city is, and says which it is, as its card does. */
+const kindWord = (tile: SavedTile) =>
+	pickKindOf(tile) === "metro" ? "Metro area" : KIND_WORD[tile.kind];
 
 /** Kind, name, where and figures — for a screen reader. */
 function spoken(tile: SavedTile): string {
 	return [
-		KIND_WORD[tile.kind],
+		kindWord(tile),
 		tile.lines.name,
 		tile.lines.where,
 		figuresLine(tile.lines),
@@ -76,7 +78,7 @@ export function SavedGrid(props: SavedViewProps) {
 			{props.tiles.map((t) => {
 				const { on, dim } = pickState(t, props);
 				const foot = fmlsNumberLabel(t.mlsNumber);
-				const corner = <PlaceTag word={KIND_WORD[t.kind]} />;
+				const corner = <PlaceTag word={kindWord(t)} />;
 				const pick = props.selecting
 					? { picked: on }
 					: {

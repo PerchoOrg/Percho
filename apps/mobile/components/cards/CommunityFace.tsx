@@ -175,9 +175,9 @@ import Animated, {
 import { useCommunityAround } from "../../hooks/use-community-around";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
-import { homesButtonWords } from "../../lib/feed/place-deck";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
+import { homesButtonWords } from "../../lib/feed/place-deck";
 import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
 import {
 	AGENT_TAP_TARGET,
@@ -188,6 +188,7 @@ import {
 	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
+import type { TourPlace } from "../../lib/place/tour-ask";
 import { useAroundStore } from "../../state/around";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -206,6 +207,8 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
+import { CardStills } from "./CardStills";
+import { TourButtons } from "./TourButtons";
 import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 /**
@@ -324,6 +327,14 @@ const NO_WORDS: readonly FilmSubtitle[] = [];
 const SUBTITLE_MIN_SCALE = 0.8;
 /** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
 const SUBTITLE_LIFT = 5;
+/**
+ * The two buttons of a place with no film (phase1554), across the card's foot
+ * over the progress bar (owner, 2026-12-30: 「放在卡里面」); what stood there is
+ * raised by the row and its air.
+ */
+const TOUR_INSET = 14;
+const TOUR_BOTTOM = 26;
+const TOUR_RAISE = 49;
 
 interface CommunityFaceProps {
 	card: CommunityCardV3;
@@ -394,6 +405,8 @@ interface CommunityFaceProps {
 	 * then the name was drawn there a second time.
 	 */
 	nameAbove?: boolean;
+	/** With `card.stills`: what its two buttons ask for (`TourButtons`). */
+	tour?: TourPlace | null;
 }
 
 export function CommunityFace({
@@ -411,6 +424,7 @@ export function CommunityFace({
 	onShare,
 	onWatched,
 	nameAbove = false,
+	tour,
 }: CommunityFaceProps) {
 	const saved = useSavedStore((s) => s.isSaved(card.id));
 	const toggleSaved = useSavedStore((s) => s.toggle);
@@ -425,6 +439,9 @@ export function CommunityFace({
 		height: `${progress.value * 100}%`,
 	}));
 	const segments = card.tourSegments ?? [];
+	/** A place with no film plays its photographs (phase1554). */
+	const stills = card.videoUrl ? undefined : card.stills;
+	const plays = !!card.videoUrl || !!stills;
 	/**
 	 * A city film is told in PARTS — five at most — and its card names them
 	 * down a rail on its right edge instead of cutting a bar into a dash per
@@ -538,11 +555,13 @@ export function CommunityFace({
 	const words = useSubtitles(
 		card.videoUrl,
 		card.subtitles ?? NO_WORDS,
-		wordRoom,
+		// A photograph's line is a whole one, and is not cut to the width.
+		stills ? 0 : wordRoom,
 	);
 	const subtitles = useMemo(
-		() => (nameAbove && subtitlesOn && !lines ? words : []),
-		[nameAbove, subtitlesOn, lines, words],
+		// Nor is it anybody's speech: it shows with subtitles off.
+		() => (nameAbove && (subtitlesOn || stills) && !lines ? words : []),
+		[nameAbove, subtitlesOn, stills, lines, words],
 	);
 	/**
 	 * The tag and the name are drawn on the film only where the block above
@@ -779,7 +798,7 @@ export function CommunityFace({
 				.onFinalize(finish);
 		}
 		let gesture = Gesture.Pan()
-			.enabled(isTop && !!card.videoUrl)
+			.enabled(isTop && plays)
 			// A scrub starts where the finger lands, so the bar jumps under it on
 			// touch-down rather than waiting for movement.
 			.minDistance(0)
@@ -820,6 +839,7 @@ export function CommunityFace({
 		partStarts,
 		isTop,
 		card.videoUrl,
+		plays,
 		deckGesture,
 		tapSlot,
 		barWidth,
@@ -947,6 +967,15 @@ export function CommunityFace({
 					 */
 					fit="cover"
 				/>
+			) : stills ? (
+				<CardStills
+					cardId={card.id}
+					stills={stills}
+					isTop={isTop}
+					suspended={suspended}
+					progress={progress}
+					scrubbing={scrubbing}
+				/>
 			) : (
 				/*
 				 * Same rule for the photo path. Only 1 of 8,679 communities has a
@@ -1017,7 +1046,9 @@ export function CommunityFace({
 								more: {
 									target: EXPLORE_TAP_TARGET,
 									label: `Explore ${card.name}`,
-									words: cityFilm ? "Explore this\ncity" : "Explore this\ncommunity",
+									words: cityFilm
+										? "Explore this\ncity"
+										: "Explore this\ncommunity",
 								},
 							}
 						: {})}
@@ -1111,6 +1142,7 @@ export function CommunityFace({
 				onLayout={onInfoLayout}
 				style={[
 					styles.info,
+					!!tour && styles.infoRaised,
 					showAround && styles.gone,
 					(!!onExplore || !!deck) && {
 						right:
@@ -1126,15 +1158,22 @@ export function CommunityFace({
 					// fit; one that runs over shrinks a little rather than wrap.
 					// Between two spoken lines the place is empty.
 					<View style={styles.subtitleBox} pointerEvents="none">
-						<NativeText
-							style={styles.subtitle}
-							numberOfLines={1}
-							adjustsFontSizeToFit
-							minimumFontScale={SUBTITLE_MIN_SCALE}
-							accessibilityLiveRegion="polite"
-						>
-							{subtitle?.text ?? ""}
-						</NativeText>
+						{stills ? (
+							// Written for the card, in full: up to two lines.
+							<Text style={styles.subtitle} numberOfLines={2}>
+								{subtitle?.text ?? ""}
+							</Text>
+						) : (
+							<NativeText
+								style={styles.subtitle}
+								numberOfLines={1}
+								adjustsFontSizeToFit
+								minimumFontScale={SUBTITLE_MIN_SCALE}
+								accessibilityLiveRegion="polite"
+							>
+								{subtitle?.text ?? ""}
+							</NativeText>
+						)}
 					</View>
 				) : nameOnFilm ? (
 					<View style={styles.tagRow}>
@@ -1202,7 +1241,7 @@ export function CommunityFace({
 			    with two. */}
 			{/* On the page after the film both are in its head (phase690, 692). */}
 			{(!!onExplore || !!deck) && !showAround && (
-				<View style={styles.actions}>
+				<View style={[styles.actions, !!tour && styles.actionsRaised]}>
 					{!!deck && (
 						<Pressable
 							onTouchStart={arm(DECK_TAP_TARGET)}
@@ -1341,10 +1380,18 @@ export function CommunityFace({
 					</GestureDetector>
 				</>
 			)}
-			{!!card.videoUrl && !showAround && (
-				<FrameCredit author={credit?.text} style={styles.frameCredit} />
+			{!!tour && (
+				<View style={styles.tour}>
+					<TourButtons place={tour} onCard arm={tapSlot ? arm : undefined} />
+				</View>
 			)}
-			{!!card.videoUrl && !byChapter && !showAround && (
+			{plays && !showAround && (
+				<FrameCredit
+					{...(stills ? { line: credit?.text } : { author: credit?.text })}
+					style={styles.frameCredit}
+				/>
+			)}
+			{plays && !byChapter && !showAround && (
 				<GestureDetector gesture={scrub}>
 					{/* The TOUCH target, not the art: a 3pt bar cannot be hit. The
 					    padding gives it a ~28pt band while the bar stays 3pt, which
@@ -1540,6 +1587,15 @@ const styles = StyleSheet.create({
 		right: 24,
 		bottom: 24,
 		zIndex: 2,
+	},
+	infoRaised: { bottom: 24 + TOUR_RAISE },
+	actionsRaised: { bottom: ACTIONS_BOTTOM + TOUR_RAISE },
+	tour: {
+		position: "absolute",
+		left: TOUR_INSET,
+		right: TOUR_INSET,
+		bottom: TOUR_BOTTOM,
+		zIndex: 4,
 	},
 	/**
 	 * The COMMUNITY tag, above the name (owner 2026-09-05). Plain capitals

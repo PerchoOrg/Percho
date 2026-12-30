@@ -76,8 +76,10 @@ import {
 	TradeoffFace,
 } from "../../components/cards/TradeoffFace";
 import {
+	ASK_TOUR_TAP_TARGET,
 	EXPLORE_TAP_TARGET,
 	FMLS_DMCA_TAP_TARGET,
+	MAKE_TOUR_TAP_TARGET,
 	SAVE_TAP_TARGET,
 } from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
@@ -98,6 +100,7 @@ import {
 	primePlacePool,
 	useFeedPool,
 } from "../../hooks/use-feed-pool";
+import { useIsAgent } from "../../hooks/use-is-agent";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
@@ -200,7 +203,9 @@ import {
 } from "../../lib/listings-in-app";
 import { prefetchJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
+import { basicCityOf, openBasicCommunities } from "../../lib/place/basic-deck";
 import { openPlace as openPlaceCard } from "../../lib/place/open-card";
+import { askForTour, cardTour, makeTour } from "../../lib/place/tour-ask";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
@@ -222,6 +227,7 @@ import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
+import { useTourCardsStore } from "../../state/tour-cards";
 import { useTutorialStore } from "../../state/tutorial";
 import {
 	BAND_FOOT,
@@ -741,6 +747,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const testHomes = useTestHomes();
 	const testHomesRef = useRef(testHomes);
 	testHomesRef.current = testHomes;
+	const isAgent = useIsAgent();
+	const isAgentRef = useRef(isAgent);
+	isAgentRef.current = isAgent;
+	/** The tab a deck opened from this one stays on. */
+	const deckTab = focus?.kind === "list" ? placeList(focus.id).tab : "feed";
 
 	/**
 	 * DEV-ONLY recompose trigger, and 0 whenever the sampler is off.
@@ -1562,6 +1573,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	const deckOf = useCallback(
 		(card: FeedCardV3) => {
+			const basicCity = basicCityOf(card);
+			if (basicCity) {
+				return {
+					deck: {
+						label: "Communities",
+						accessibilityLabel: "Communities",
+						onPress: () => void openBasicCommunities(basicCity, pool, deckTab),
+					},
+				};
+			}
 			const around = poolAround(pool, card, testHomes);
 			const place = placeWithin(card, around);
 			if (place === null) return {};
@@ -1692,6 +1713,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								{...(toCity ? { onExplore: toCity } : {})}
 								{...deckOf(card)}
 								{...share}
+								tour={cardTour(card)}
 								onWatched={() => noteInterest(card, "watched")}
 							/>
 						);
@@ -1764,6 +1786,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							deckGesture={args.deckGesture}
 							{...deckOf(card)}
 							{...share}
+							tour={cardTour(card)}
 							onWatched={() => noteInterest(card, "watched")}
 							/*
 							 * "Why people love it →" now has a destination (owner,
@@ -1851,6 +1874,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		(target: string) => {
 			if (target === CARD_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
+				// A place with no film goes on to its next photograph (phase1554).
+				if (top && cardTour(top)) {
+					useTourCardsStore.getState().goOn(top.id);
+					return;
+				}
 				// Only a card with a film has anything to pause; a photo card
 				// showing a play glyph would promise a video it does not have.
 				const hasVideo =
@@ -1868,6 +1896,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// A word in a city card's band: the card has already sought the
 				// film; a paused film has to play or the jump looks like nothing.
 				setPaused(false);
+				return;
+			}
+			if (target === ASK_TOUR_TAP_TARGET || target === MAKE_TOUR_TAP_TARGET) {
+				const tour = cardTour(deckRef.current[activeIndex]);
+				if (tour) {
+					if (target === ASK_TOUR_TAP_TARGET) void askForTour(tour);
+					else makeTour(tour, isAgentRef.current);
+				}
 				return;
 			}
 			// The page after a community film (phase663): its controls change
@@ -2101,6 +2137,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === DECK_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (!top) return;
+				const basicCity = basicCityOf(top);
+				if (basicCity) {
+					noteInterest(top, "deck");
+					void openBasicCommunities(basicCity, poolRef.current, deckTab);
+					return;
+				}
 				const around = poolAround(poolRef.current, top, testHomesRef.current);
 				const place = placeWithin(top, around);
 				if (place) {
