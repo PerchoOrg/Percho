@@ -191,7 +191,7 @@ export interface CityDetailDTO extends CityFundamentals {
     credit?: string;
     width?: number;
     height?: number;
-    /** What it shows, most of all first: `CityPhotoKind` (phase1550). */
+    /** What it shows, most of all first: `CityPhotoKind` (phase1553). */
     shows?: string[];
   }>;
   credits: CityFilmCredits;

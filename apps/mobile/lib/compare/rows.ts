@@ -1,6 +1,6 @@
 /**
  * What a side-by-side is made of, whatever stands side by side — communities,
- * cities, metro areas (phase1550). PURE: `lib/community/compare-rows.ts`,
+ * cities, metro areas (phase1553). PURE: `lib/community/compare-rows.ts`,
  * `lib/city/compare-rows.ts` and `lib/area/compare-rows.ts` fill these rows
  * and `components/compare/CompareTabs.tsx` draws them.
  *
@@ -118,7 +118,7 @@ export function bars(input: BarsInput): CompareRow | null {
 		const you = input.you?.(i);
 		return {
 			value: show(v),
-			share: input.share ? input.share(v) : top > 0 ? v / top : 0,
+			share: input.share ? input.share(v) : top > 0 ? Math.max(0, v) / top : 0,
 			best: stands === i,
 			...(notes && notes.length > 0 ? { notes } : {}),
 			...(you ? { you } : {}),

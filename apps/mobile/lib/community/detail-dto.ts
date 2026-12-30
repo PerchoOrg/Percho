@@ -63,7 +63,7 @@ export interface CommunityPhotoDTO {
 	credit?: string;
 	width?: number;
 	height?: number;
-	/** What it shows, most of all first: `CommunityPhotoKind` (phase1550). Absent on an older API. */
+	/** What it shows, most of all first: `CommunityPhotoKind` (phase1553). Absent on an older API. */
 	shows?: string[];
 }
 

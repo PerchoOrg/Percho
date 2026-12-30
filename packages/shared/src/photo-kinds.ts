@@ -1,7 +1,7 @@
 /**
  * What a place's photograph shows, in the words the side-by-side lays
  * photographs out by: a row "Pool" with each community's pool in its lane, a
- * row "Park" with each city's (phase1550; owner 2026-12-30, of
+ * row "Park" with each city's (phase1553; owner 2026-12-30, of
  * `/demos/compare-v9`: 「按照你建议的」).
  *
  * Read from the tags the photo reader gave the picture (`poi_photos.ai_tags`),

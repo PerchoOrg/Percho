@@ -1,6 +1,6 @@
 /**
  * The side-by-side, drawn (phase1210; for a community, a city and a metro
- * area alike since phase1550). What it says is `lib/compare/rows.ts`'s rows,
+ * area alike since phase1553). What it says is `lib/compare/rows.ts`'s rows,
  * filled a level at a time; this only draws them.
  *
  * One grid on every tab but the first: what is measured at the left, then a
@@ -33,6 +33,8 @@ export interface Fit {
 	value: number;
 	/** A word's own size: "Townhomes" has to stand in the lane whole. */
 	word: number;
+	/** The letters a lane holds at that size; a longer word is set smaller. */
+	letters: number;
 	/** 0: no room for the small line under a bar. */
 	note: number;
 	photo: number;
@@ -45,6 +47,7 @@ const FITS: Record<number, Fit> = {
 		gap: 12,
 		value: 17,
 		word: 15.5,
+		letters: 12,
 		note: 12,
 		photo: 146,
 		shape: 1.18,
@@ -54,12 +57,31 @@ const FITS: Record<number, Fit> = {
 		gap: 10,
 		value: 15,
 		word: 12.5,
+		letters: 10,
 		note: 11,
 		photo: 116,
 		shape: 1,
 	},
-	4: { lab: 74, gap: 7, value: 13, word: 10, note: 10, photo: 92, shape: 1 },
-	5: { lab: 66, gap: 5, value: 12, word: 8.8, note: 0, photo: 78, shape: 1 },
+	4: {
+		lab: 74,
+		gap: 7,
+		value: 13,
+		word: 10,
+		letters: 9,
+		note: 10,
+		photo: 92,
+		shape: 1,
+	},
+	5: {
+		lab: 66,
+		gap: 5,
+		value: 12,
+		word: 8.8,
+		letters: 9,
+		note: 0,
+		photo: 78,
+		shape: 1,
+	},
 };
 export function fitFor(count: number): Fit {
 	return FITS[Math.min(5, Math.max(2, count))] as Fit;
@@ -228,23 +250,35 @@ function ExtraFee({ fit }: { fit: Fit }) {
 	);
 }
 
+/**
+ * The size a name is set at so that no word of it is cut in two:
+ * "Southeastern Freight Lines" stands on three lines, a little smaller.
+ */
+const wholeWords = (text: string, size: number, fit: Fit) => {
+	const longest = Math.max(...text.split(" ").map((w) => w.length));
+	return Math.min(size, (fit.word * fit.letters) / longest);
+};
+
 function Word({ cell, fit }: { cell: WordCell; fit: Fit }) {
 	const value = { fontSize: fit.value, lineHeight: fit.value + 3 };
 	if (cell === null) return <Text style={[styles.blank, value]}>—</Text>;
 	if (cell === true) return <Text style={[styles.yes, value]}>✓</Text>;
 	if (cell === false) return <Text style={[styles.no, value]}>–</Text>;
-	const word = { fontSize: fit.word, lineHeight: fit.word + 3.5 };
+	const sized = (text: string) => {
+		const fontSize = wholeWords(text, fit.word, fit);
+		return { fontSize, lineHeight: fontSize + 3.5 };
+	};
 	if (typeof cell === "string")
 		// "Townhomes, Houses": a kind a line, each looked up as its own word.
 		return cell.split(", ").map((w) => (
-			<Text key={w} style={[styles.words, word]}>
+			<Text key={w} style={[styles.words, sized(w)]}>
 				{w}
 			</Text>
 		));
 	if ("extra" in cell) return <ExtraFee fit={fit} />;
 	return (
 		<>
-			<Text style={[styles.words, word]}>{cell.name}</Text>
+			<Text style={[styles.words, sized(cell.name)]}>{cell.name}</Text>
 			<Text style={[styles.note, { fontSize: fit.note || 9.5 }]}>
 				{cell.sub}
 			</Text>
@@ -288,7 +322,13 @@ function Pictured({ cell, fit }: { cell: PhotoCell | null; fit: Fit }) {
 			</View>
 			{!!cell.name && (
 				<Text
-					style={[styles.caption, fit.note === 0 && styles.captionSm]}
+					style={[
+						styles.caption,
+						fit.note === 0 && styles.captionSm,
+						{
+							fontSize: wholeWords(cell.name, fit.note === 0 ? 9.5 : 11.5, fit),
+						},
+					]}
 					numberOfLines={2}
 				>
 					{cell.name}

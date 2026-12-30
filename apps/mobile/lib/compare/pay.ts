@@ -1,6 +1,6 @@
 /**
  * The month of owning the typical home in each place, side by side
- * (phase1550). PURE. The sum is the calculator's of the place's own page
+ * (phase1553). PURE. The sum is the calculator's of the place's own page
  * (`lib/community/payment.ts`) and what goes into it is that page's too, so
  * the lane and the page say one figure — the loan in it: the screen had "a
  * month to hold, before the mortgage", the figure the owner took off the page

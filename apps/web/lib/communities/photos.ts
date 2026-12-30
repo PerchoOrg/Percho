@@ -52,7 +52,7 @@ export interface CommunityPhotoDTO {
   width?: number;
   height?: number;
   /**
-   * What the picture shows, most of all first (`photo-kinds.ts`, phase1550):
+   * What the picture shows, most of all first (`photo-kinds.ts`, phase1553):
    * the side-by-side sets one place's pool beside another's by it. Only on
    * the community's own photographs, and on a city's; absent when its tags
    * name none of the kinds.

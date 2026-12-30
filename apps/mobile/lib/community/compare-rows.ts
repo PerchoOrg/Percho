@@ -1,6 +1,6 @@
 /**
  * What the community side-by-side says, tab by tab (phase1210; gone over
- * against the community's own page in phase1550). PURE: detail DTOs in, rows
+ * against the community's own page in phase1553). PURE: detail DTOs in, rows
  * out; `components/compare/CompareTabs.tsx` draws them.
  *
  * The screen the owner settled over nine drawings (`/demos/compare-v1` …
@@ -382,7 +382,7 @@ const EXTRA_WORD: Partial<Record<HomeAmenity, RegExp>> = {
  * A club's and not the association's: research names it among what costs
  * extra, and not among what the fee covers. Windward's pool is the Racket
  * Social Club's, and the screen had it down as shared by the association
- * until phase1550.
+ * until phase1553.
  */
 export function costsExtra(
 	profile: CommunityProfile | undefined,

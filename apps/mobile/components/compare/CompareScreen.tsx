@@ -1,6 +1,6 @@
 /**
  * The side-by-side's screen, whatever stands on it — communities, cities,
- * metro areas (phase1550): the places' photographs with their names under
+ * metro areas (phase1553): the places' photographs with their names under
  * them, then tabs that stay pinned with the names, then the tab's cards.
  *
  * A route gives it the places it has loaded (`useCompared`), its tabs, and

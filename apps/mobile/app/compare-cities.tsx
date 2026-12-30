@@ -1,181 +1,141 @@
 /**
- * `/compare-cities?slugs=suwanee-ga,duluth-ga` — 2–3 saved cities side by side
- * (phase402, owner: 「city compare还是之前的版本 改成community compare的版本」).
- *
- * The community comparison's screen, fed by the cities' own pages: their
- * films' first frames as the header, one colour a city, "In short", then a
- * card per Explore direction — `lib/city/compare-visuals.ts` fills them. It
- * replaces the county table (`/compare-areas`) for any set of saved places
- * that all have a city page; that table compared counties, so two cities in
- * one county could not be compared at all.
+ * `/compare-cities?slugs=suwanee-ga,duluth-ga` — 2–5 saved cities side by
+ * side, on the communities' screen (phase1553). Pushed from the Saved tab.
+ * What each tab says, and on what basis, is `lib/city/compare-rows.ts`; the
+ * drawing is `/demos/compare-v9`.
  */
 import type { CityDetailDTO } from "@percho/shared/city";
-import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
+import { useTradeOff } from "../components/community/Facts";
 import {
-	ActivityIndicator,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Text } from "../components/Text";
+	CompareScreen,
+	FactsTab,
+	useCompared,
+} from "../components/compare/CompareScreen";
 import {
-	CompareCards,
-	CompareHero,
-	CompareKey,
-	type ComparePlace,
-	InShort,
-	placeColor,
-} from "../components/compare/CompareVisuals";
-import { PageBar, PageTitle } from "../components/page-bar/PageBar";
-import { apiBase } from "../lib/api/base";
+	Foot,
+	RowsCard,
+	SectionsCard,
+	type TabPlace,
+} from "../components/compare/CompareTabs";
+import { PayCard } from "../components/compare/PayCard";
+import { cityDetailUrl } from "../lib/api/base";
 import {
 	CITY_COMPARE_MAX,
 	CITY_COMPARE_MIN,
-	buildCityCompareVisuals,
-	buildCityInShort,
-} from "../lib/city/compare-visuals";
+	cityLifeSection,
+	cityNumberSections,
+	cityPayPlaces,
+	priceBasis,
+} from "../lib/city/compare-rows";
 import { openPlace } from "../lib/place/open-card";
-import { colors, radii } from "../theme/tokens";
-import { textStyles } from "../theme/typography";
+import { useFinderStore } from "../state/finder";
 
-type State =
-	| { status: "loading" }
-	| { status: "ready"; cities: CityDetailDTO[] }
-	| { status: "error" };
+type TabKey = "facts" | "numbers" | "life" | "cost";
 
 export default function CompareCitiesScreen() {
-	const insets = useSafeAreaInsets();
 	const { slugs } = useLocalSearchParams<{ slugs?: string }>();
-	const key = (slugs ?? "")
-		.split(",")
-		.map((s) => s.trim())
-		.filter(Boolean)
-		.slice(0, CITY_COMPARE_MAX)
-		.join(",");
-	const [state, setState] = useState<State>({ status: "loading" });
-	const [nonce, setNonce] = useState(0);
+	const { state, retry } = useCompared<CityDetailDTO>(slugs, {
+		kind: "city",
+		min: CITY_COMPARE_MIN,
+		max: CITY_COMPARE_MAX,
+		url: cityDetailUrl,
+	});
+	// What the buyer set in Search. Never asked here.
+	const work = useFinderStore((s) => s.filters.commute?.to ?? null);
+	const [tab, setTab] = useState<TabKey>("facts");
+	/** The drive's place, once the buyer has tapped another. */
+	const [to, setTo] = useState<string | null>(null);
+	const tradeOff = useTradeOff("tab");
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `nonce` is the retry trigger
-	useEffect(() => {
-		let live = true;
-		setState({ status: "loading" });
-		(async () => {
-			try {
-				const rows = await Promise.all(
-					key.split(",").map(async (slug) => {
-						const res = await fetch(
-							`${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`,
-						);
-						if (!res.ok) return null;
-						return (await res.json()) as CityDetailDTO;
-					}),
-				);
-				if (!live) return;
-				const ok = rows.filter((c): c is CityDetailDTO => c !== null);
-				// One column is not a comparison — the community screen's rule.
-				setState(
-					ok.length >= CITY_COMPARE_MIN
-						? { status: "ready", cities: ok }
-						: { status: "error" },
-				);
-			} catch {
-				if (live) setState({ status: "error" });
-			}
-		})();
-		return () => {
-			live = false;
-		};
-	}, [key, nonce]);
-
-	const cities = state.status === "ready" ? state.cities : null;
-	const visuals = useMemo(
-		() => (cities ? buildCityCompareVisuals(cities) : null),
-		[cities],
+	const cities = state.status === "ready" ? state.places : null;
+	const view = useMemo(
+		() =>
+			cities
+				? {
+						numbers: cityNumberSections(cities, { to, work }),
+						life: cityLifeSection(cities),
+						pay: cityPayPlaces(cities),
+						sold: priceBasis(cities).sold,
+						facts: cities.map((c) => c.facts ?? { good: [], watch: [] }),
+					}
+				: null,
+		[cities, to, work],
 	);
-	const short = useMemo(
-		() => (visuals && cities ? buildCityInShort(visuals, cities) : []),
-		[visuals, cities],
-	);
-	const places: ComparePlace[] = (cities ?? []).map((c, i) => ({
+	const oneState = new Set((cities ?? []).map((c) => c.state)).size === 1;
+	const places: TabPlace[] = (cities ?? []).map((c) => ({
 		id: c.slug,
+		slug: c.slug,
 		name: c.name,
-		place: c.county ? `${c.county} County, ${c.state}` : c.state,
+		under: [c.county ? `${c.county} County` : null, oneState ? null : c.state]
+			.filter(Boolean)
+			.join(", "),
 		...(c.posterUrl ? { thumbUrl: c.posterUrl } : {}),
-		color: placeColor(i),
 	}));
+	const count = places.length;
 
 	return (
-		<View style={styles.screen}>
-			<PageBar onBack={() => router.back()} />
-			<View style={styles.page}>
-				<View style={styles.header}>
-					<PageTitle flush>Compare</PageTitle>
-				</View>
-
-				{state.status === "loading" && (
-					<View style={styles.center}>
-						<ActivityIndicator color={colors.ink2} />
-					</View>
-				)}
-				{state.status === "error" && (
-					<View style={styles.center}>
-						<Text style={styles.body}>Couldn’t load these cities.</Text>
-						<Pressable
-							style={styles.btn}
-							onPress={() => setNonce((n) => n + 1)}
-							accessibilityRole="button"
-						>
-							<Text style={styles.btnTxt}>Try again</Text>
-						</Pressable>
-					</View>
-				)}
-
-				{visuals && (
-					<ScrollView
-						contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-						// The colour key (the second child) stays under the header.
-						stickyHeaderIndices={[1]}
-						showsVerticalScrollIndicator={false}
-					>
-						<CompareHero
-							places={places}
-							onOpen={(slug) =>
-								openPlace(
-									places.map((p) => `/city/${p.id}`),
-									`/city/${slug}`,
-									"saved",
-								)
-							}
-						/>
-						<CompareKey places={places} />
-						{short.length > 0 && <InShort lines={short} places={places} />}
-						<CompareCards visuals={visuals} places={places} />
-						<Text style={styles.foot}>
-							Each figure is the one on the city’s own page, with its source
-							there. Nothing here is ranked; crime is stated, never compared.
-						</Text>
-					</ScrollView>
-				)}
-			</View>
-		</View>
+		<CompareScreen
+			status={state.status}
+			failed="Couldn’t load these cities."
+			onRetry={retry}
+			places={places}
+			onOpen={(slug) =>
+				void openPlace(
+					places.map((p) => `/city/${p.slug}`),
+					`/city/${slug}`,
+					"saved",
+				)
+			}
+			tabs={[
+				{ key: "facts", label: tradeOff },
+				{ key: "numbers", label: "Numbers" },
+				...(view?.life ? [{ key: "life" as const, label: "Life" }] : []),
+				{ key: "cost", label: "Cost" },
+			]}
+			tab={tab}
+			onTab={setTab}
+		>
+			{view && tab === "facts" && (
+				<FactsTab places={places} facts={view.facts} />
+			)}
+			{view && tab === "numbers" && (
+				<>
+					<SectionsCard sections={view.numbers} count={count} onDrive={setTo} />
+					<Foot>
+						A longer bar is a larger figure; green is the one worth having, and
+						a row with no green has no better end. Drives are the middle of a
+						weekday, with quiet to rush under it. Crime is what each city’s
+						police reported to the FBI.
+					</Foot>
+				</>
+			)}
+			{view?.life && tab === "life" && (
+				<>
+					<RowsCard
+						title="Life in the city"
+						rows={view.life.rows}
+						count={count}
+					/>
+					<Foot>Places each city’s video tour shows.</Foot>
+					{view.life.credits.length > 0 && (
+						<Foot>{`Photos: ${view.life.credits.join(", ")}`}</Foot>
+					)}
+				</>
+			)}
+			{view && tab === "cost" && (
+				<>
+					<PayCard
+						places={view.pay}
+						basis={view.sold ? "on the median price" : "on the median value"}
+					/>
+					<Foot>
+						30-year loan. Tax and insurance are filled in for each city. A
+						community’s HOA fee is on its own page.
+					</Foot>
+				</>
+			)}
+		</CompareScreen>
 	);
 }
-
-const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg },
-	page: { flex: 1, paddingHorizontal: 16 },
-	header: { marginBottom: 12 },
-	center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
-	body: { ...textStyles.body, color: colors.ink2 },
-	btn: {
-		backgroundColor: colors.cta,
-		borderRadius: radii.btn,
-		paddingHorizontal: 20,
-		paddingVertical: 12,
-	},
-	btnTxt: { ...textStyles.headline, color: colors.surface },
-	foot: { ...textStyles.note, color: colors.ink3, marginTop: 18 },
-});

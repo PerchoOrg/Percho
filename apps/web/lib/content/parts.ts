@@ -435,6 +435,8 @@ export const PARTS: readonly Part[] = [
       // An area's film is cut off air; it is put on show by hand (phase1461:
       // `pnpm area:figures <slug>`, then `pnpm film:review live <slug> --area`)
       // — the render does not ask for it (`mac-report.ts`).
+      // `pnpm area:costs` (phase1553) keeps the taxes and the insurance the
+      // side-by-side of two areas reads; an area is on show without them.
       area: { steps: [], start: 'hand' },
     },
   },

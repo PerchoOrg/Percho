@@ -45,6 +45,7 @@
     "city:profile": "tsx ../../scripts/admin/upsert-city-profile.ts",
     "city:add": "tsx ../../scripts/admin/add-city.ts",
     "area:add": "tsx ../../scripts/admin/add-area.ts",
+    "area:costs": "tsx ../../scripts/admin/area-costs.ts",
     "area:figures": "tsx ../../scripts/admin/area-figures.ts",
     "area:work": "tsx ../../scripts/admin/area-work.ts",
     "city:work": "tsx ../../scripts/admin/city-work.ts",

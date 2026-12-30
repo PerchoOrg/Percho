@@ -29,11 +29,12 @@ export interface SavedViewProps {
 	tiles: readonly SavedTile[];
 	selecting: boolean;
 	picked: readonly string[];
-	/** The kind the first pick locked the selection to. */
-	lockedKind: SavedTile["kind"] | null;
 	/** Tiles kept on the page with their heart off (`lib/saved/lifted.ts`). */
 	unsaved: ReadonlySet<string>;
-	/** Tiles that open no comparison: a city with no page of its own. */
+	/**
+	 * Tiles a tap cannot pick: a city with no page of its own, and what is not
+	 * of the kind picked first.
+	 */
 	unpickable: ReadonlySet<string>;
 	onPress: (tile: SavedTile) => void;
 	/** The tile's heart: off if it is saved, back on if it is not. */
@@ -47,11 +48,7 @@ const GRID_GAP = 10;
 function pickState(tile: SavedTile, p: SavedViewProps) {
 	return {
 		on: p.picked.includes(tile.id),
-		dim:
-			p.selecting &&
-			((p.lockedKind !== null && p.lockedKind !== tile.kind) ||
-				p.unsaved.has(tile.id) ||
-				p.unpickable.has(tile.id)),
+		dim: p.selecting && (p.unsaved.has(tile.id) || p.unpickable.has(tile.id)),
 	};
 }
 

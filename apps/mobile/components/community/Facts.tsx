@@ -203,7 +203,7 @@ export function FactsButton({
  * One place's facts as a card: the comparison's first tab. A few lines a
  * side, as on the place's own page, and the rest behind "All N ›": each has
  * ten or more since the Facts were made again, and a card of all of them was
- * a page long (phase1550).
+ * a page long (phase1553).
  */
 export function FactsCard({
 	name,

@@ -1,6 +1,6 @@
 /**
  * The month of owning the typical home in each place, a lane a place
- * (phase1550): the calculator of the place's own page
+ * (phase1553): the calculator of the place's own page
  * (`components/community/PaymentCalculator.tsx`), laid in the comparison's
  * grid. A column stacks the loan, tax and insurance, and the association's
  * fee; under the columns the month in figures, then its parts, then what is

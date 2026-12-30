@@ -48,7 +48,7 @@ export interface LinkOpenEvent extends UsageBase {
 
 /**
  * A side-by-side came up with its places loaded (phase1210; of cities and
- * metro areas since phase1550). The screen's path is a `screen_view` already;
+ * metro areas since phase1553). The screen's path is a `screen_view` already;
  * this says how many were compared.
  */
 export interface CompareOpenEvent extends UsageBase {
@@ -59,7 +59,7 @@ export interface CompareOpenEvent extends UsageBase {
 
 /**
  * A tab of the side-by-side was opened: which, among how many places. The bars
- * are "numbers" since phase1550; they were "tradeoff" until then.
+ * are "numbers" since phase1553; they were "tradeoff" until then.
  */
 export interface CompareTabEvent extends UsageBase {
 	type: "compare_tab";
