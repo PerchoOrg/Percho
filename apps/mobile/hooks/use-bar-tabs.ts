@@ -28,6 +28,7 @@ import { useAuthStore } from "../state/auth";
 import { useBuyerPicksStore } from "../state/buyer-picks";
 import { useMarks } from "../state/inbox-marks";
 import { useMessagesStore } from "../state/messages";
+import { useIsAgent } from "./use-is-agent";
 
 const NONE: Readonly<Record<string, number>> = {};
 const NO_PICKS: readonly BuyerPick[] = [];
@@ -37,13 +38,11 @@ export function useBarTabs(): {
 	badges: Readonly<Record<string, number>>;
 } {
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
-	const agentFor = useAgentStore((s) => s.userId);
-	const agent = useAgentStore((s) => s.agent);
 	const marks = useMarks(userId);
 	const sent = useBuyerPicksStore((s) =>
 		s.userId === userId ? s.picks : NO_PICKS,
 	);
-	const isAgent = agent !== null && userId !== null && agentFor === userId;
+	const isAgent = useIsAgent();
 	const waiting = useAgentStore((s) =>
 		clientsWaiting(s.clients, s.picks, marks),
 	);

@@ -121,7 +121,7 @@ import {
 import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
 import { isMetroArea } from "../../lib/feed/metro-area";
-import { isAskedOf } from "../../lib/feed/opening";
+import { isAskedOf, withoutBuyerQuestions } from "../../lib/feed/opening";
 import {
 	blockNamesCard,
 	deckNamed,
@@ -1127,9 +1127,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	/*
 	 * An account found to be an agent — sign-in's "I'm a real estate agent",
-	 * or an agent's account loaded — is asked nothing (phase821): the
-	 * questions still to come leave the deck, the one in front included, and
-	 * the tail is dealt again without them (`agentNow`).
+	 * or an agent's account loaded — is asked nothing of a buyer's
+	 * (phase821): the questions still to come leave the deck, the one in front
+	 * included, and the tail is dealt again without them (`agentNow`).
 	 */
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const hasCard = useAgentStore((s) => s.agent !== null && s.userId === userId);
@@ -1139,7 +1139,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	useEffect(() => {
 		if (!isAgent) return;
 		const at = activeIndexRef.current;
-		setDeck((d) => d.filter((c, i) => i < at || c.kind !== "tradeoff"));
+		setDeck((d) => withoutBuyerQuestions(d, at));
 		redealTail(useFeedSession.getState().signals);
 	}, [isAgent]);
 	// The homes that answer arrives with are dealt into the tail as they land.

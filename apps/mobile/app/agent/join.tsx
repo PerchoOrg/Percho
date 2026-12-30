@@ -41,9 +41,11 @@ export default function JoinScreen() {
 	const first = useLocalSearchParams<{ first?: string }>().first === "1";
 
 	const saved = (before: AgentCard | null) => {
-		// An edit goes back to where it came from. A first sign-up lands on
-		// the Agent tab (phase890; the You tab until then), where "New picks"
-		// and "New spotlight" are — making one is the agent's own tap, not
+		// An edit goes back to where it came from. Signing up on the first open
+		// lands where an agent's app opens from then on: Search, the map up
+		// (phase1500). From the Account page it lands on the Agent tab (phase890;
+		// the You tab until then), where "New picks" and "New spotlight" are —
+		// making one is the agent's own tap, not
 		// something sign-up opens (owner 2026-12-02: 「这个是单独的步骤和按钮，
 		// 不要直接打开」; phase426–562 went on to `/agent/new`).
 		if (before) {
@@ -51,7 +53,7 @@ export default function JoinScreen() {
 			return;
 		}
 		if (router.canDismiss()) router.dismissAll();
-		router.navigate("/(tabs)/agent");
+		router.navigate(first ? "/(tabs)/search" : "/(tabs)/agent");
 	};
 
 	return (
