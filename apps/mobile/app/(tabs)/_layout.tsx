@@ -28,11 +28,8 @@ import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
 import { useMessagesStore } from "../../state/messages";
-import { useTutorialStore } from "../../state/tutorial";
 
 export default function TabsLayout() {
-	// The feed's tutorial dims the bar and lights the tab it is about.
-	const spot = useTutorialStore((s) => s.barSpot);
 	const { tabs, badges } = useBarTabs();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const authKnown = useAuthStore((s) => s.hydrated);
@@ -82,7 +79,6 @@ export default function TabsLayout() {
 					badges={badges}
 					activeKey={state.routeNames[state.index] ?? "feed"}
 					onSelect={(key) => navigation.navigate(key)}
-					spot={spot}
 				/>
 			)}
 		>

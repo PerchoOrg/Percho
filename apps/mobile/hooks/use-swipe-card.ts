@@ -38,6 +38,7 @@ import {
 	runOnUI,
 	useSharedValue,
 	withDelay,
+	withSequence,
 	withSpring,
 	withTiming,
 } from "react-native-reanimated";
@@ -87,6 +88,10 @@ const FAIL_OFFSET_Y = 20;
  */
 const DISMISS_MS = 1040;
 const CLOSE_DELAY_MS = 720;
+/** How far the card gives way as a hint comes up (phase1526), and its four moves. */
+const NUDGE = 38;
+const NUDGE_AGAIN = 22;
+const NUDGE_MS = [260, 300, 220, 280] as const;
 
 interface UseSwipeCardArgs {
 	cardWidth: number;
@@ -186,6 +191,11 @@ interface UseSwipeCardResult {
 	 * under way.
 	 */
 	dismiss: () => void;
+	/**
+	 * Give way twice towards a page turn and come to rest, showing the edge of
+	 * the card it would bring. Nothing turns; a finger or a turn takes over.
+	 */
+	nudge: (step: PageStep) => void;
 	/** 0 → 1 over a dismissed card's exit. Only that card reads it. */
 	gone: SharedValue<number>;
 	/**
@@ -331,6 +341,23 @@ export function useSwipeCard({
 			});
 		},
 		[pitch, tx, hole, committed, handoff],
+	);
+
+	const nudge = useCallback(
+		(step: PageStep) => {
+			runOnUI(() => {
+				"worklet";
+				// A finger, a turn or a dismissal has the cards.
+				if (committed.value || tx.value !== 0) return;
+				tx.value = withSequence(
+					withTiming(-step * NUDGE, { duration: NUDGE_MS[0] }),
+					withTiming(0, { duration: NUDGE_MS[1] }),
+					withTiming(-step * NUDGE_AGAIN, { duration: NUDGE_MS[2] }),
+					withTiming(0, { duration: NUDGE_MS[3] }),
+				);
+			})();
+		},
+		[tx, committed],
 	);
 
 	const settleDismiss = useCallback((done: boolean) => {
@@ -554,6 +581,7 @@ export function useSwipeCard({
 		tapStatus,
 		page,
 		dismiss,
+		nudge,
 		gone,
 		hole,
 	};
