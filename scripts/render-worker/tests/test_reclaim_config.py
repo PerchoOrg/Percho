@@ -80,7 +80,8 @@ def test_an_enhancement_is_taken_back_too():
     assert '"enhanced_status": "processing", "enhanced_at": _now_iso()' in claim
     reclaim = src[src.index("def reclaim_stale_jobs"): src.index("CPU_ONLY =")]
     assert "for table in ENHANCE_TABLES" in reclaim
-    assert '"enhanced_at": f"lt.{cutoff}"' in reclaim
+    # Five claimed by older code had no clock at all, and were never taken back.
+    assert 'enhanced_at.is.null,enhanced_at.lt."{cutoff}"' in reclaim
 
 
 def test_generated_videos_is_excluded():

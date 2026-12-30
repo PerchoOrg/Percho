@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:01 UTC — phase1505: a dead worker's claim no longer keeps the workers from the photographs; a city's early page check has its tests
+
+**Objective**: phase1502 has a render worker take a photograph first while fewer than three are in hand. Four minutes after all nine workers had started on it, one photograph had been enlarged and all six general workers were cutting films.
+**Actions**: `scripts/render-worker/worker.py`: `photos_short_of_hands` counts only the claims of the last five minutes (`PHOTO_HAND_SEC`); `reclaim_stale_jobs` takes back a claim that has no clock as well as an old one. Tests in `test_photos_while_films_wait.py` (five claims without a clock and three half an hour old: three photographs and three films are still taken) and `test_reclaim_config.py`. `apps/web/lib/poi/tour-steps/city-profile.test.ts` (new): the step stops before the census is asked when the page would hold the film, for its links or for the city's limits, and goes on once both are there. `lib/communities/osrm.ts` names itself `drive-times/1.0` to the drive service.
+**Issues**: five `poi_photos` rows had been `processing` since 2026-12-29 13:15 UTC, taken by code older than phase1474, which wrote no `enhanced_at`. The reclaim asked for `enhanced_at < cutoff`, which no row without a clock answers, so they were never taken back; the new count read them as five photographs in hand. All five are refused photos. Put back in the queue by hand at 06:57:16.
+**Resolution**: since then the lane runs: 58 photographs in the slot that began 06:55, against 38 in the fifteen minutes from 06:34. Python 308 passed; typecheck, lint and unreachable 0; mobile 1,697 passed; web 3,544 of 3,545: `rank.test.ts` allows 400 ms for a page out of 10,000 homes and took 515 with eight films being cut beside it. By itself it passes, three times of three.
+**Learnings**: a count of rows "in progress" counts the dead ones too. Any limit read off a queue needs the claim's age beside its state.
+
 ## 2026-12-30 06:55 UTC — phase1504: the first open, fourth drawing: the question on one line, four rows alike, nothing else (`/demos/first-open-v4`); nothing in the app is changed
 
 **Objective**: the owner on `/demos/first-open-v3` (phase1501): no "Welcome to Percho" (「这个没啥意思」); "What brings you here?" on one line; 「So we show you the right places 是对 buyer 来讲的，对 agent 来讲这。不适用」; 「这个对 agent 的选项，不要用绿色的阴影，再给我重新设计一下」.
