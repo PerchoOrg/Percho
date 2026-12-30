@@ -285,6 +285,11 @@ export const TRACKS = {
             en: 'A museum or a landmark that is itself a house is shown by pictures of the house, where they are read as that house by name; they had been left out as one home for sale.',
             zh: '博物馆或历史地标本身就是一栋房子的，读图时认出是它的照片可以用；以前当成「单独一栋住宅」去掉了。',
           },
+          {
+            since: '2026-12-30T08:45',
+            en: 'A Google place that only shares the community’s name is not the community’s own: a rental complex or a business called alike, another subdivision, a name that lacks a word of it and is no pool, club or office of it. Their pictures had played as its own pool and gym.',
+            zh: '谷歌上只是名字像的地方不算小区自己的：同名的出租公寓或商家、别的小区、名字缺了一个词又看不出是泳池、会所、物业的。以前它们的照片会当成小区自己的泳池、健身房。',
+          },
         ],
       },
     ],
@@ -666,6 +671,11 @@ export const TRACKS = {
             since: '2026-12-30T06:01',
             en: 'A figure’s card is never on the photograph of another place its line names, and a line’s cards come in the order they are said. A line with two figures near its end had shown each school under the other’s.',
             zh: '数字卡不会再出现在同一句里另一个地点的照片上；一句里有几张卡，按说到的先后出。以前句尾连着说两个数字时，两所学校的卡会贴反。',
+          },
+          {
+            since: '2026-12-30T08:45',
+            en: 'A picture on the city’s own site is a place’s only where the page is about that place: a tile that leads to another page, a banner that also stands on the front page or on another place’s, and anything on a page that never names the place stay out. A Wikimedia title names a place called by common words only with those words together. Pictures a site hands out by number are told apart; a page had given one of each shape.',
+            zh: '城市官网上的图，那一页讲的就是这个地方才算它的：点进去是别的页面的小图、首页或别的地方页面上也有的横幅、整页没提到这个地方的图，都不用。地名全是常用词的，Wikimedia 的标题里要连在一起出现才算。网站按编号给图的，现在分得清是不同的图；以前同样形状的只留一张。',
           },
         ],
       },

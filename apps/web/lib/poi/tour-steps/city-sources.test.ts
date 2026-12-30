@@ -1,7 +1,7 @@
 import { runsOnMac } from '@/lib/worker-hub/mac-steps';
 import { describe, expect, it } from 'vitest';
-import { namesPlace } from './city-commons';
-import { officialPage, pageNaming, siteOf } from './city-sites';
+import { isPageOf, namesPlace } from './city-commons';
+import { officialPage, pageNaming, placesOwn, siteOf } from './city-sites';
 
 describe('officialPage', () => {
   const official = new Set(['roswellgov.com', 'visitroswellga.com']);
@@ -30,6 +30,84 @@ describe('namesPlace', () => {
     );
     expect(namesPlace('File:Town Square, Marietta.jpg', 'Town Square', 'Roswell')).toBe(false);
     expect(namesPlace('File:Roswell City Hall.jpg', 'Roswell City Hall', 'Roswell')).toBe(true);
+  });
+  it('wants those common words together, not anywhere in the title (phase1518)', () => {
+    const wrong: Array<[string, string, string]> = [
+      ['File:New Georgia Public Library, Dallas.jpg', 'Dallas Public Library', 'Dallas'],
+      ['File:Bay Creek Park field, Grayson.jpg', 'Grayson Park', 'Grayson'],
+      [
+        'File:Catalogue of Monroe Female College and high school, Area 1876.jpg',
+        'Monroe Area High School',
+        'Monroe',
+      ],
+    ];
+    for (const [title, place, city] of wrong) expect(namesPlace(title, place, city)).toBe(false);
+    expect(namesPlace('File:Grayson Park pavilion.jpg', 'Grayson Park', 'Grayson')).toBe(true);
+    expect(
+      namesPlace('File:Woodstock Library, Georgia.jpg', 'Woodstock Public Library', 'Woodstock'),
+    ).toBe(true);
+  });
+});
+
+describe('isPageOf', () => {
+  it("takes the site's own name for a place, and an ordinal either way", () => {
+    expect(isPageOf('/depot-park Depot Park', 'Depot Park History Center', 'Acworth')).toBe(true);
+    expect(
+      isPageOf('/directory/third-street-park/ Third Street Park', '3rd street park', 'Macon'),
+    ).toBe(true);
+  });
+  it('is not a page about another place, nor the front page', () => {
+    expect(isPageOf('/ R3 Master Plan | Union City, GA', 'Ronald Bridges Park', 'Union City')).toBe(
+      false,
+    );
+    expect(isPageOf('/ Lilburn, GA - Official Website', 'Lilburn City Park', 'Lilburn')).toBe(
+      false,
+    );
+    expect(isPageOf('/577/Parks-and-Facilities', 'Greenville Street Park', 'Newnan')).toBe(false);
+  });
+});
+
+describe('placesOwn (phase1518)', () => {
+  const picture = (name: string) => ({ url: `https://city.gov/uploads/${name}` });
+  const page = (path: string, place: string, heading: string, ...names: string[]) => ({
+    page: `https://city.gov${path}`,
+    place,
+    heading,
+    images: names.map(picture),
+  });
+  const own = (its: ReturnType<typeof page>, ...others: Array<ReturnType<typeof page>>) =>
+    placesOwn(its, [its, ...others], 'Macon').map((i) => i.url.split('/').pop());
+
+  const hay = page('/hay-house', 'Hay House', 'Hay House', 'IMG_1.jpg', 'banner.jpg');
+
+  it("leaves out what also stands on another place's page or on the front page", () => {
+    const park = page('/amerson', 'Amerson River Park', 'Amerson River Park', 'banner-800x600.jpg');
+    const front = page('', 'Macon', 'Visit Macon', 'banner.jpg');
+    expect(own(hay, park)).toEqual(['IMG_1.jpg']);
+    expect(own(hay, front)).toEqual(['IMG_1.jpg']);
+  });
+
+  it('keeps what stands on another page of its own, and a picture named after it', () => {
+    const again = page('/visit/hay-house', 'Hay House', 'Hay House', 'IMG_1.jpg');
+    const depot = page('/depot', 'Train Depot', 'Train Depot', 'Hay%20House-2.jpg');
+    const named = page('/hay-house', 'Hay House', 'Hay House', 'Hay%20House-2.jpg');
+    expect(own(hay, again)).toEqual(['IMG_1.jpg', 'banner.jpg']);
+    expect(own(named, depot)).toEqual(['Hay%20House-2.jpg']);
+  });
+
+  it('takes from a page that never names the place only the pictures that do', () => {
+    const front = page('/', 'Ronald Bridges Park', 'R3 Master Plan', 'Gateway-Park-11.jpg');
+    expect(own(front)).toEqual([]);
+    const both = page('/', 'Gateway Park', 'R3 Master Plan', 'Gateway-Park-11.jpg', 'IMG_9.jpg');
+    expect(own(both)).toEqual(['Gateway-Park-11.jpg']);
+    const joined = page('/', 'Gateway Park', 'R3 Master Plan', 'GatewayPark.Chairs.002.jpg');
+    expect(own(joined)).toEqual(['GatewayPark.Chairs.002.jpg']);
+  });
+
+  it("does not hold a place's own front page against it", () => {
+    const its = page('/', 'Hay House', 'Hay House', 'IMG_1.jpg');
+    const front = { ...page('', 'Macon', '', 'IMG_1.jpg'), page: 'https://www.city.gov' };
+    expect(own(its, front)).toEqual(['IMG_1.jpg']);
   });
 });
 

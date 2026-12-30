@@ -9,7 +9,7 @@ import { TOUR_XFADE_S } from '@/lib/feed/tour-segments';
 import { showsAChain } from '@/lib/poi/chains';
 import { showsElsewhere } from '@/lib/poi/elsewhere';
 import { SAME_PICTURE_BITS, fingerprintDistance } from '@/lib/poi/fingerprint-distance';
-import { borrowsTheName } from '@/lib/poi/own-places';
+import { onlyBorrowsTheName } from '@/lib/poi/own-places';
 import { isStrongPicture, judgedAsPicture } from '@/lib/poi/picture-rule';
 import {
   RELIGIOUS_PHOTO_DROP_REASON,
@@ -1301,7 +1301,13 @@ export async function computeFinalShots(
       // A place linked as the community's own before `isOwnPlace` turned its
       // kind away (phase1263): MARTA's North Springs station opened the North
       // Springs film on a bus timetable board.
-      if (!ownerPick && borrowsTheName(poiType.get(p.poi_id))) {
+      if (
+        !ownerPick &&
+        onlyBorrowsTheName(ownName, {
+          name: poiName.get(p.poi_id),
+          primaryType: poiType.get(p.poi_id),
+        })
+      ) {
         dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: BORROWED_NAME_DROP_REASON });
         continue;
       }

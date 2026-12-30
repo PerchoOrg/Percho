@@ -35,6 +35,26 @@ export function filenameWidth(pathname: string): { width: number; key: string } 
   return { width, key: `${dir}${stem}${ext}` };
 }
 
+/** A query parameter that says WHICH picture: "documentID", "url", "file". */
+const NAMES_A_PICTURE = /(id|url|src|file|filename|path)$/i;
+
+/**
+ * Which picture an address without a file name asks for: "?documentid=4503",
+ * or nothing where the path itself ends in one.
+ *
+ * Many a town's site keeps all its pictures behind one address,
+ * `/ImageRepository/Document?documentID=4503`. Read without its query every one
+ * was a copy of the first, and a page gave one picture of each shape
+ * (phase1518). Only a parameter that names a picture counts: a signature or a
+ * width beside it differs between two sizes of one.
+ */
+export function askedFor(url: string): string {
+  const [path = '', query = ''] = url.split('?');
+  if (/\.(jpe?g|png|webp|gif|avif)$/i.test(path)) return '';
+  const which = [...new URLSearchParams(query)].filter(([k]) => NAMES_A_PICTURE.test(k));
+  return which.length > 0 ? `?${which.map(([k, v]) => `${k.toLowerCase()}=${v}`).join('&')}` : '';
+}
+
 /**
  * One picture's address with every size marker taken off its file name —
  * `twinlakesgeorgia.com/wp-content/uploads/2020/09/twinlakes-001` for
@@ -62,7 +82,7 @@ export function variantKey(url: string): string {
   name = name.replace(/-\d{2,5}x\d{2,5}$/, '');
   name = name.replace(/-(scaled|sm|small|md|medium|lg|large|thumb|thumbnail)$/, '');
   const named = filenameWidth(`/${name}.x`);
-  return dir + (named ? named.key.slice(1, -2) : name);
+  return dir + (named ? named.key.slice(1, -2) : name) + askedFor(url);
 }
 
 /** Same folder, same name without size markers, and the same shape within 3%. */
