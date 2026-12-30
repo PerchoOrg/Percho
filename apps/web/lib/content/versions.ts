@@ -166,6 +166,11 @@ export const TRACKS = {
             en: 'A school is found on the state’s list however either writes its name, and the list holds Washington’s schools besides Georgia’s. The ask did not change.',
             zh: '学校名字写法不同也能在州名单上对上；名单除了佐治亚，也有了华盛顿州的学校。问法没有变。',
           },
+          {
+            since: '2026-12-30T15:15',
+            en: 'A city’s places are asked for with what its own research and film said of each; of a park or a thing to do they say nothing of, with what its photographs show. Until then most were asked for with nothing known, and left without a sentence. The ask did not change.',
+            zh: '写城市里的地方时，把城市调研和影片里关于它的话一起给它；调研没提到的公园和去处，给它看照片里拍到了什么。之前多数地方什么资料都没给，所以空着。问法没有变。',
+          },
         ],
       },
     ],

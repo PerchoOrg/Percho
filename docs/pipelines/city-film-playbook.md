@@ -389,7 +389,11 @@ design he picked from is `/demos/suwanee-city-ending-v1` and
 - Everyday stores stay — a buyer asks whether there is a Home Depot — listed
   after the rest of their kind.
 - Every place carries one sentence (`pois.note`), written once and kept on the
-  place.
+  place: from what the city's own research and film said of it
+  (`lib/cities/said.ts`), or, for a park or a thing to do they say nothing of,
+  from what its photographs show. Where neither says anything it is empty, and
+  that is fine. `pnpm city:around <slug> --again` asks again for the empty ones
+  on the page (phase1538).
 
 **Map**
 - A switch at the map's top right: **City | Region**, City first.
