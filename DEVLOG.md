@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:31 UTC — phase1525: the Explore drawing with a Convenience section, "Price" for a name, and the Facts tried under the sections (`/demos/explore-content-v6`)
+
+**Objective**: the owner on v5: 「Price 就好 / 加一个convenience 部分」, and while it was being drawn 「facts如果太长有咩有可能每个部分下面放几个？」.
+
+**Actions**: `apps/web/public/demos/explore-content-v6/` — `index.html` made from v5's, and five 360 px photographs (`park`, `halcyon`, `coffee`, `avalon`, `wholefoods`) copied from the app's own photo API (the community film's photographs of those places). No app code.
+- Section 1 is named **Price**; its content is v5's.
+- **Convenience** (new, between Schools and Getting around; "miles from Windward"): the places outside the community a household uses. A: the film's photographs of five of them, the distance in the corner, name and kind under each, and one line for the grocery and the hospital that have no photograph. B, for a community without photographs: five rows — park, shops and dining, groceries, coffee, hospital — the nearest of each with its distance. No word of judgement ("convenient") anywhere.
+- **Facts under the sections**: a switch over the phone. On (as the page opens): the Facts block on top keeps its four, and each section carries, under a hairline, up to three of the others that are about it, with the block's own + and − marks. Windward's ten others fall as Price 2, Homes 1, Community 7 (three shown, four stay behind "All"), and none for Schools, Convenience, Getting around or Crime.
+- Seven sections (all form A): 1,850 pt with the Facts on top only, 2,050 with them spread.
+
+**Decisions**: Convenience is read as daily places nearby — he took the two nearest-place chips out of Getting around one message earlier, and this gives them a section of their own; the page says that is my reading. Three facts a section at most is my number. The sorting of Windward's facts into sections was done by hand for the drawing.
+
+**Issues**: `community_facts` has a side and a place in the list and no topic, so spreading the Facts for real needs a new step that says which section each fact belongs to — a text job (Codex plan, CLAUDE.md §11.5), to be tried on a few places first (§11.4). Facts are mostly about amenities and fees, so they gather under Community and Price and leave the other sections bare; said on the page. Distances are miles as stored, not minutes by car. `pnpm check` not run (no `node_modules` in this worktree; static files only); the unreachable-file scan passes.
+
+**Resolution**: checked in headless Chrome at 390 pt, locally and on the live page: seven titles, fourteen drawings, none overflowing, no broken image, the calculator's typed and dragged results as in v5, the Facts switch moves six lines in and out, no errors. Not checked on a phone.
+
+**Next steps**: his seven letters; his word on the Facts under the sections (then the topic step, tried on a few places); For sale now / Market still unanswered. Nothing is built in the app before that.
+
 ## 2026-12-30 14:26 UTC — phase1524: a metro area's page is put into the other languages, and a line with a curly quote is found
 
 **Objective**: the owner, told that the two metro areas' pages had no translation: 「好 并且看看管线是不是漏了 修」. Translate them, look through everything the app draws for what else comes out in English, and mend the steps.
