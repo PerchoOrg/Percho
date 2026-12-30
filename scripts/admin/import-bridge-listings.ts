@@ -114,7 +114,9 @@ async function importOne(listingId: string) {
     : `FMLS test listing — status ${row.StandardStatus ?? 'unknown'}, not for sale.`;
 
   const photos = (row.Media ?? [])
-    .filter((m) => m.MediaCategory === 'Photo')
+    .flatMap((m) =>
+      m.MediaCategory === 'Photo' && m.MediaURL ? [{ ...m, MediaURL: m.MediaURL }] : [],
+    )
     .sort((a, b) => (a.Order ?? 0) - (b.Order ?? 0));
 
   const fields = {
