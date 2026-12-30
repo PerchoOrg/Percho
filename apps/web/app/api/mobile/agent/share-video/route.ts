@@ -3,7 +3,11 @@
  * Instagram, Rednote (phase592).
  *
  *   POST /api/mobile/agent/share-video   body { kind, slug }
- *     → 200 { url, percent } | 400 | 401 | 404 { error: 'no_film' } | 503 { error: 'try_later' }
+ *     → 200 { url, percent } | 400 | 401 | 403 { error: 'not_offered' }
+ *       | 404 { error: 'no_film' } | 503 { error: 'try_later' }
+ *
+ * Refused to everyone while `VIDEO_DOWNLOADS` is off (phase1536). What
+ * follows is how it answers when it is on.
  *
  * `url` is the MP4 once it is made, null while it is being made (`percent`
  * says how far) — the app asks again. The file is the film's share cut
@@ -15,7 +19,7 @@
  * A home has no such file: an FMLS listing's film stays on percho.co.
  */
 import { requireAgent, shareCardEnabled, shareCut, sharedFilm } from '@/lib/agent-films/server';
-import { agentSharer } from '@/lib/share/share-cut';
+import { VIDEO_DOWNLOADS, agentSharer } from '@/lib/share/share-cut';
 import { timed } from '@/lib/site-health/timed';
 import { ShareVideo } from '@/lib/zod/agent-films';
 import { NextResponse } from 'next/server';
@@ -28,6 +32,7 @@ export const POST = timed(
   async function POST(req: Request) {
     const auth = await requireAgent(req);
     if ('response' in auth) return auth.response;
+    if (!VIDEO_DOWNLOADS) return NextResponse.json({ error: 'not_offered' }, { status: 403 });
 
     let body: unknown;
     try {

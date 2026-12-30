@@ -70,6 +70,7 @@ import {
   BODY_VERSION,
   type CutDetails,
   type Frame,
+  VIDEO_DOWNLOADS,
   bodyArgs,
   cutKey,
   cutPath,
@@ -312,9 +313,11 @@ function newest(rows: Assembly[]): Map<string, Assembly> {
 /**
  * Ask for the cut everyone shares of every film now playing — a community's
  * newest finished film of Percho's own, a city's newest — where there is no
- * row in the current design. Returns how many were asked for.
+ * row in the current design. Returns how many were asked for: none while no
+ * film may be had as a file (phase1536).
  */
 async function fill(): Promise<number> {
+  if (!VIDEO_DOWNLOADS) return 0;
   const wanted: { uid: string; details: CutDetails }[] = [];
 
   const communities = await all<{ id: string; name: string; city: string | null; state: string }>(

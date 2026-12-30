@@ -34,6 +34,13 @@
 
 import { VISION } from '../copy/site';
 
+/**
+ * Whether a film may be had as a file at all. Off since phase1536 (owner,
+ * 2026-12-30: 「不允许下载视频了」): the app offers an agent the link alone, the
+ * route refuses, and no file is made ahead for a new film.
+ */
+export const VIDEO_DOWNLOADS: boolean = false;
+
 /** The closing card's length — long enough to read a name and point a second phone at the code. */
 export const END_CARD_S = 5;
 

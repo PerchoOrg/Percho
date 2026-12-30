@@ -20,6 +20,7 @@ import {
   shareCardEnabled,
   unauthorized,
 } from '@/lib/agent-films/server';
+import { VIDEO_DOWNLOADS } from '@/lib/share/share-cut';
 import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { nextCandidate, slugify } from '@/lib/utils/slug';
@@ -30,14 +31,15 @@ export const dynamic = 'force-dynamic';
 
 /**
  * The agent's card. `canShareVideo` is what the app's share sheet reads to
- * offer the film as a file (phase592) — every agent's since phase624.
+ * offer the film as a file (phase592) — no agent's since phase1536; without
+ * it the share button opens the link sheet at once, in every version.
  * `shareCard` is the paid part: their card on the film's closing page and
  * on the shared page, where otherwise one line names them (phase637); the
  * app words its share panel by it.
  */
 const ownCard = async (agent: AgentRow) => ({
   ...agentCard(agent),
-  canShareVideo: true,
+  canShareVideo: VIDEO_DOWNLOADS,
   shareCard: await shareCardEnabled(agent.id),
   /** The photo review and the film re-cut are the owner's (phase611). */
   canReviewPhotos: agent.super_admin === true,

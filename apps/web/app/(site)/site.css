@@ -1928,45 +1928,19 @@ html:has(.site) {
   }
 }
 
-/* share: the link and the file, side by side */
-.site .ways {
-  margin-top: 34px;
-  display: grid;
-  gap: 20px;
-}
+/* share: the link, and what it opens */
 .site .way {
+  margin-top: 34px;
   min-width: 0;
   background: #fff;
   border-radius: 26px;
   padding: 24px 20px 24px;
-}
-.site .chip {
-  display: inline-block;
-  margin-bottom: 20px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: #e6efe9;
-  color: var(--green);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .site .stage {
   position: relative;
   height: 420px;
   display: flex;
   justify-content: center;
-}
-.site .stage .frame {
-  height: 100%;
-  width: auto;
-  max-width: none;
-  margin: 0;
-  border-radius: 22px;
-}
-.site .stage .frame .tag {
-  display: none;
 }
 .site .stage .phone {
   height: 100%;
@@ -2024,21 +1998,6 @@ html:has(.site) {
 }
 .site .way p {
   margin-top: 6px;
-  color: var(--ink2);
-}
-.site .where {
-  list-style: none;
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.site .where li {
-  padding: 4px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
   color: var(--ink2);
 }
 
@@ -2298,12 +2257,12 @@ html:has(.site) {
   color: rgba(255, 255, 255, 0.7);
 }
 @media (min-width: 900px) {
-  .site .ways {
-    grid-template-columns: 1fr 1fr;
-    gap: 28px;
-  }
   .site .way {
-    padding: 34px 34px 30px;
+    padding: 34px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 28px;
   }
   .site .stage {
     height: 470px;
