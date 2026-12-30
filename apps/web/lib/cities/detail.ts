@@ -332,6 +332,41 @@ export async function fetchCityDetail(
     stats: withPeopleStat(named.stats, cityPeople(city.slug)),
   };
 
+  // None of these reads needs another's answer but `peers`, which waits for
+  // the prices alone: they start before the film's and run beside it
+  // (phase1552). One after another they were most of the page's time.
+  const service = createUncachedServiceClient();
+  const pricing = cityPriceById(service);
+  const reading = Promise.all([
+    pricing,
+    // Every city's price, for where this one stands among its area's (phase1551).
+    fetchCityPeers(service, city, pricing).catch((err) => {
+      console.warn('[city] peers unavailable', err);
+      return undefined;
+    }),
+    fetchCityCommunities(service, city).catch((err) => {
+      console.warn('[city] communities unavailable', err);
+      return undefined;
+    }),
+    // Read with the anon client on purpose: RLS hands it approved rows only.
+    fetchCityReviews(anon, city.id).catch((err) => {
+      console.warn('[city] reviews unavailable', err);
+      return null;
+    }),
+    cityHolding(anon, city.name).catch((err) => {
+      console.warn('[city] holding cost unavailable', err);
+      return undefined;
+    }),
+    fetchCityFacts(service, city.id).catch((err) => {
+      console.warn('[city] facts unavailable', err);
+      return undefined;
+    }),
+    readFoundLinks(service, city).catch((err) => {
+      console.warn('[city] found links unavailable', err);
+      return {};
+    }),
+  ]);
+
   let video: { videoUrl: string; posterUrl: string } | undefined;
   let bodyCut: Pick<CityDetailDTO, 'bodyVideoUrl' | 'bodyTourSegments'> = {};
   let segments: CityDetailDTO['tourSegments'] = [];
@@ -340,7 +375,6 @@ export async function fetchCityDetail(
   let credits: CityFilmCredits = { google: [], commons: [] };
   let stills: CityDetailDTO['photos'] = [];
   try {
-    const service = createUncachedServiceClient();
     const { data: assembly } = await service
       .from('city_tour_assemblies')
       .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues')
@@ -388,15 +422,8 @@ export async function fetchCityDetail(
     console.warn('[city] film unavailable', err);
   }
 
-  // Read with the anon client on purpose: RLS hands it approved rows only.
-  const reviews = await fetchCityReviews(anon, city.id).catch((err) => {
-    console.warn('[city] reviews unavailable', err);
-    return null;
-  });
-  const holding = await cityHolding(anon, city.name).catch((err) => {
-    console.warn('[city] holding cost unavailable', err);
-    return undefined;
-  });
+  const [prices, peers, communities, reviews, holding, facts, found] = await reading;
+  const price = prices.get(city.id);
   const forecast = cityForecast(city.county);
   const hazards = cityHazards(city.slug, city.page_data);
   const crime = cityCrime(city.slug);
@@ -404,28 +431,6 @@ export async function fetchCityDetail(
   const work = readCityWork(city.page_data);
   const allSchools = citySchools(city.slug, city.page_data);
   const everyday = cityEveryday(city.slug, city.page_data);
-  // Every city's, for where this one stands among its area's (phase1551).
-  const service = createUncachedServiceClient();
-  const prices = await cityPriceById(service);
-  const price = prices.get(city.id);
-  const [peers, communities] = await Promise.all([
-    fetchCityPeers(service, city, prices).catch((err) => {
-      console.warn('[city] peers unavailable', err);
-      return undefined;
-    }),
-    fetchCityCommunities(service, city).catch((err) => {
-      console.warn('[city] communities unavailable', err);
-      return undefined;
-    }),
-  ]);
-  const facts = await fetchCityFacts(createUncachedServiceClient(), city.id).catch((err) => {
-    console.warn('[city] facts unavailable', err);
-    return undefined;
-  });
-  const found = await readFoundLinks(createUncachedServiceClient(), city).catch((err) => {
-    console.warn('[city] found links unavailable', err);
-    return {};
-  });
   return {
     id: city.id,
     ...(price ? { price } : {}),

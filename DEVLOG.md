@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:32 UTC — The city and metro area answers read side by side (phase1552)
+
+**Objective**: phase1551 made `/api/mobile/city/<slug>` about 0.2 s slower
+(median to first byte, Alpharetta 0.56 → 0.82 s, Atlanta 0.49 → 0.71 s,
+Bothell 0.46 → 0.56 s). The owner's rule is that latency does not regress.
+**Actions**: `lib/cities/detail.ts`, `lib/cities/area-detail.ts`,
+`lib/cities/peers.ts`. Reviews, the cost of holding, prices, peers,
+communities, facts and the found links were each awaited after the film and
+after one another; they now start together before the film's reads and are
+gathered after them. `fetchCityPeers` takes the prices as a promise, so its own
+two reads do not wait. The area's facts, reviews and cities do the same.
+**Decisions**: the same reads, no cache and nothing left out, so nothing can be
+stale. The database sees the same number of queries, closer together.
+**Resolution**: the five answers (three cities, two areas) from the branch are
+the same as the live ones, field by field. `pnpm check` passes. The live times
+after the deploy are to be measured.
+**Learnings**: a new read added to these two answers belongs in `reading`, not
+in an `await` of its own.
+**Next steps**: time it live.
+
 ## 2026-12-30 18:27 UTC — phase1551: a city's and a metro area's Explore page in sections, with Work
 
 **Objective**: the pages drawn on `/demos/explore-city-area-v2` built in the app. Owner's answers 2026-12-30: Crime on the city page 「放吧」; Work's sources 「可以」; Work beside the Facts 「可以」; What's next and one natural-hazard rating kept, 「放在后面」; every school and the state ranks behind a link at Schools' top right; then, of the metro area, 「不要 crime 了，都会区的 crime 不好定义，地方太大了，就只专只放这个工作的」.
