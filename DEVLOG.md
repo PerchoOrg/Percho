@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 09:44 UTC — phase1519.1: the batch from Vivian's list is on show: 21 cities and 132 communities; what it leaves for the owner's word
+
+**Objective**: every community and city KW North Atlanta sold in, July to December (owner, 2026-12-29: 「百分之百的覆盖」). Ordered so far: the 21 cities, then the 149 communities of market size. The 296 small ones are not ordered.
+
+**Resolution**: all 21 cities on show (Austell, Berkeley Lake, Bethlehem, Carrollton, Cedartown, Clarkston, Cleveland, Dunwoody, Forsyth, Hampton, Hiram, Holly Springs, Jonesboro, Macon, Newnan, Oakwood, Pendergrass, Riverdale, Senoia, Union City, Warner Robins) and 132 communities. First on show 05:17, last 09:26 UTC. Each was opened on production: the film streams, the page answers, the film is on the page. Of the list, communities went from 134 to 266 of 583 (23.0% to 45.6%; 50.4% of the sales) and cities from 49 to 70 of 70. Films on show in all: 975.
+- **17 held, with no usable photograph of their own in FMLS** (nothing rendered): Waverly at Buice Lake, Grandview at Lanier, Chastain Heights, River Pointe (Monroe), Salem Woods, Nottingham Gate, Park Ridge, Harmony Manor, Preserve at Mountain Creek, Oak Grove Glen, Hillbrooke Preserve, Creekview, Grandview Terrace, Sherwood Square, Windsor Downs, Salem Hills, Hickory Bluff.
+- **Reviewing** (「你单独开一个agent做审核 如果没问题直接渲染上线」): agents judged 153 first boards, passed 72 at first sight and sent 81 back; 201 pictures marked, 93 of them `Not this place`. Passed at version 1: 62, 2: 52, 3: 24, 4 to 9: 15. No act is written as a person's. The owner reviews online afterwards.
+- **Spend** since 2026-12-29 20:00 UTC: Gemini $25.41, Google Maps $126.34 at list price before its free calls, 1,087 voice calls (a few dollars); all writing on the Codex plan. The price told before the batch was about $440.
+
+**Actions on data, by hand** (old rows beside the batch's notes, `review/*-old.json`): photographs of other towns, rental complexes, banners and house sights refused or given back, each looked at; ten communities' cities put right by the city limits; eleven city script lines; fourteen films of the batch cut again after they were on show (a mark on a film on show leaves it playing until its new cut replaces it).
+
+**Older films: found while this batch was checked, not touched.** One list, `older-films-wrong-pictures.json` in the notes: 315 pictures in 191 films (179 communities, 12 cities), each looked at or proved by its own page or file.
+- 287 pictures in 181 films are of something else: another place (a high school in Maryland or Calgary as Roswell's, one Roswell banner as four parks, Nashville's skyline as Avignon), a rental complex's or a public park's pool and courts as the community's own, one home's pool or rooms as its clubhouse, nine made by a machine or a rendering, five with Homes.com's mark.
+- 28 in 22 films are right under their line and wrong in their label.
+- Twelve lines follow a wrong picture and are not true, among them a pool at Avondale Park, a "neighborhood pool" in Ridgewood Heights (two back yards), pickleball at Mt. Tabor Ridge (the park's), a clubhouse at Barrett Chase (a school from the air), a yoga studio at Governors Preserve (a model home's basement elsewhere).
+- Seven number cards stand on the wrong school in Johns Creek, Norcross, Tucker and Milton (phase1498's fault, mended for new films).
+- A first question put to 134 of the rest found a dozen more, so the list is not whole: 4,793 more pictures that older films show as the community's own have not been asked whose they are by the question used now.
+- 60 older community pages lack the Redfin, Trulia, Homes.com and Realtor.com links (phase1499).
+
+**Learnings**:
+- A refused photograph stays in every film already showing it, and nothing lists them; the read is by the films' own `photo_ids`.
+- A swap takes another picture of the same place. When the place itself holds only wrong ones, the board comes back with the next wrong one until its library is put right.
+- Lines written over wrong pictures state what the picture shows. The only cheap test is the share of the community's own sales that name the thing (`community_home_facts.amenity_share`): under 15%, and the picture was wrong 99 times of 178.
+- The witnesses, in the order they paid: the page's own address, the file's own name, the site's words for the picture, then a model.
+
+**Next steps**, each on the owner's word: cut the 195 older films again (no photograph or voice bought, about a cent for a new line); ask the question of the other 4,793 pictures (about $8); the 60 pages' links; choose pictures before enlarging them (a quarter of what is enlarged is ever shown, and enlarging bounds a batch); the 296 small communities; four names of the list no source knows (Plymouth, Milstone Parc, States, Ashely Glen).
+
 ## 2026-12-30 09:37 UTC — phase1519: a file's own name is read: another community's picture, a machine's drawing, a stock photograph
 
 **Objective**: the last check of the batch from Vivian's list. Vinings Overlook's second picture, on show, was a row of brick townhomes that `tag.elsewhere` had called the community's own. The file is `park-place-smyrna.png`, off an agency's home page: another community. Sent back; the next take from the same page was `Cambridge-Morgan-Falls-.png`, a third one. Owner's standing order: 「是管线里缺少的步骤吗 如果是记得在管线里改好」.
