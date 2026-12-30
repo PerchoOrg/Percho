@@ -32,7 +32,7 @@ export async function readStills(
   const { data, error } = await sb
     .from('basic_card_photos')
     .select(
-      'id, community_id, city_id, metro_area_id, source, kind, name, miles, credit, storage_path, appeal:detail->appeal, poi_photos(source, attribution, storage_path, enhanced_path, enhanced_at)',
+      'id, community_id, city_id, metro_area_id, source, kind, name, miles, credit, storage_path, cover_at, appeal:detail->appeal, poi_photos(source, attribution, storage_path, enhanced_path, enhanced_at)',
     )
     .in(OWNER[level], [...ids])
     .is('out_at', null)

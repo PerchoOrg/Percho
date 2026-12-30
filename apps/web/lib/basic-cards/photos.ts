@@ -279,19 +279,23 @@ const GOOD_COVER = 7;
 
 /**
  * A place's photographs with its card's cover first, the rest as they stood.
- * The card shows one (owner 2026-12-30: 「不要视频 就一张最好的照片当封面就行」): the
+ * The cover is the one a reviewer chose (`cover_at`, the last chosen where
+ * there are more; phase1567). Where none was, the card shows one (owner 2026-12-30: 「不要视频 就一张最好的照片当封面就行」): the
  * most appealing of the kinds few communities have, else the most appealing of
  * the common ones. By appeal alone it was a pool, or a gym, more often than
  * not. A landmark only where the community has none of its own; landmarks, and
  * photographs that are even, keep the order they were stored in.
  */
-export function coverFirst<T extends { kind: string; appeal: unknown }>(photos: readonly T[]): T[] {
+export function coverFirst<T extends { kind: string; appeal: unknown; cover_at: string | null }>(
+  photos: readonly T[],
+): T[] {
+  const chosen = (p: T) => (p.cover_at ? Date.parse(p.cover_at) : 0);
   const worth = ({ kind, appeal }: T) => {
     if (!isKind(kind)) return 0;
     const a = Number(appeal) || 0;
     return (UNUSUAL.includes(kind) && a >= GOOD_COVER ? 200 : 100) + a;
   };
-  const [cover] = [...photos].sort((a, b) => worth(b) - worth(a));
+  const [cover] = [...photos].sort((a, b) => chosen(b) - chosen(a) || worth(b) - worth(a));
   return cover ? [cover, ...photos.filter((p) => p !== cover)] : [];
 }
 
