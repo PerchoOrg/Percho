@@ -62,6 +62,7 @@ import {
   filmedAsCity,
 } from '../../apps/web/lib/poi/tour-steps/scope';
 import { openBoard } from '../../apps/web/lib/review/boards';
+import { translateLines } from './translate-new';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -856,6 +857,9 @@ async function live(slugs: string[]) {
         console.log(`${slug}: ${l}`);
       gaps = await cityPageAfterFilm(slug);
     }
+    // The places' sentences in the other languages: the page is read only once
+    // the city is on show, so the film's own translation went without them.
+    translateLines([slug], 'city');
     for (const n of gaps.notes) console.log(`${slug}: note — ${n}`);
     if (gaps.blocking.length) {
       console.log(`${slug}: page after the film NOT whole — ${gaps.blocking.join('; ')}`);
