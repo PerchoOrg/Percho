@@ -221,20 +221,33 @@ export function mapPlacesUrl(): string {
 	return `${apiBase()}/api/mobile/map/places`;
 }
 
-/** `/api/mobile/map?minLat=…` — communities + homes in the viewport
- *  (phase281, the zoom-band map). */
-export function mapUrl(b: {
+/** The box a map read asks about. */
+export interface MapBounds {
 	minLat: number;
 	maxLat: number;
 	minLng: number;
 	maxLng: number;
-}): string {
-	const q = new URLSearchParams({
+}
+
+const boundsQuery = (b: MapBounds) =>
+	new URLSearchParams({
 		minLat: String(b.minLat),
 		maxLat: String(b.maxLat),
 		minLng: String(b.minLng),
 		maxLng: String(b.maxLng),
 	});
+
+/** `/api/mobile/map/basic` — the places with no film (phase1566): a box's
+ *  communities, or with no box every city and metro area. */
+export function mapBasicUrl(b?: MapBounds): string {
+	const url = `${apiBase()}/api/mobile/map/basic`;
+	return b ? `${url}?${boundsQuery(b).toString()}` : url;
+}
+
+/** `/api/mobile/map?minLat=…` — communities + homes in the viewport
+ *  (phase281, the zoom-band map). */
+export function mapUrl(b: MapBounds): string {
+	const q = boundsQuery(b);
 	if (!LISTINGS_IN_APP) q.set("listings", "0");
 	return `${apiBase()}/api/mobile/map?${q.toString()}`;
 }

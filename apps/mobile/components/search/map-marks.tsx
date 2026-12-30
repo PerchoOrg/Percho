@@ -64,6 +64,13 @@ const COMMUNITY_LABEL_GAP = -1;
 const COMMUNITY_COL_H = COMMUNITY_PAD + COMMUNITY_LABEL_GAP + COMMUNITY_LABEL_H;
 const COMMUNITY_ANCHOR = { x: 0.5, y: COMMUNITY_PAD / 2 / COMMUNITY_COL_H };
 const NAME_ANCHOR = { x: 0.5, y: 0.5 };
+/** A place with a basic card: its point, the box round it, and its name under. */
+const BASIC_PAD = 24;
+const BASIC_LABEL_GAP = -6;
+const BASIC_ANCHOR = {
+	x: 0.5,
+	y: BASIC_PAD / 2 / (BASIC_PAD + BASIC_LABEL_GAP + COMMUNITY_LABEL_H),
+};
 
 /** A community is its own FACE — the cover photo in a green ring (owner,
  *  2026-09-13: "Use hero pic for communities, same circle size or little
@@ -200,6 +207,67 @@ export function PointMark({
 					<Text style={markStyles.communityName} numberOfLines={2}>
 						{name}
 					</Text>
+				</View>
+			</View>
+		</Marker>
+	);
+}
+
+/**
+ * A place with a basic card (phase1566; owner, 2026-12-30: A of
+ * `/demos/map-basic-v1`): a small green point, with no photograph, under
+ * every place that has a film. A tap brings its card up. A city's or a metro
+ * area's says its name always, in the type a city's name has on this map.
+ */
+export function BasicMark({
+	coordinate,
+	name,
+	labelled,
+	place = false,
+	active,
+	onPress,
+}: {
+	coordinate: LatLng;
+	name: string;
+	labelled: boolean;
+	/** A city or a metro area, not a community. */
+	place?: boolean;
+	/** Its card is the one up on the rail. */
+	active: boolean;
+	onPress: () => void;
+}) {
+	return (
+		<Marker
+			// Not tracked, so a change of drawing is a new mark.
+			key={`${active}-${labelled}`}
+			coordinate={coordinate}
+			anchor={BASIC_ANCHOR}
+			zIndex={active ? 3 : 0}
+			tracksViewChanges={false}
+			onPress={onPress}
+		>
+			<View
+				collapsable={false}
+				style={markStyles.basicBox}
+				accessibilityLabel={name}
+			>
+				<View style={markStyles.basicPad}>
+					<View
+						style={[markStyles.basicDot, active && markStyles.basicDotOn]}
+					/>
+				</View>
+				<View style={[markStyles.basicLabel, markStyles.basicLabelBox]}>
+					{labelled || active ? (
+						<Text
+							style={[
+								place ? markStyles.basicPlaceName : markStyles.basicName,
+								active && markStyles.basicNameOn,
+							]}
+							numberOfLines={2}
+						>
+							{name}
+						</Text>
+					) : null}
 				</View>
 			</View>
 		</Marker>
@@ -362,6 +430,69 @@ export const markStyles = StyleSheet.create({
 		borderColor: colors.surface,
 		backgroundColor: colors.cta,
 	},
+	// On an iPhone the box is the point's alone and the name hangs below, as a
+	// community's does (`communityBox`).
+	basicBox:
+		Platform.OS === "ios"
+			? { width: BASIC_PAD, height: BASIC_PAD }
+			: { alignItems: "center" },
+	basicPad: {
+		width: BASIC_PAD,
+		height: BASIC_PAD,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	basicDot: {
+		width: 12,
+		height: 12,
+		borderRadius: 6,
+		borderWidth: 1.5,
+		borderColor: colors.surface,
+		backgroundColor: withAlpha(colors.pos, 0.55),
+	},
+	basicDotOn: {
+		width: 16,
+		height: 16,
+		borderRadius: 8,
+		borderWidth: 3,
+		borderColor: colors.ink,
+	},
+	basicLabel: {
+		width: COMMUNITY_LABEL_W,
+		height: COMMUNITY_LABEL_H,
+		alignItems: "center",
+		marginTop: BASIC_LABEL_GAP,
+	},
+	basicLabelBox:
+		Platform.OS === "ios"
+			? {
+					position: "absolute",
+					top: BASIC_PAD,
+					left: (BASIC_PAD - COMMUNITY_LABEL_W) / 2,
+				}
+			: {},
+	// Small letters where a filmed community's name is in capitals.
+	basicName: {
+		...textStyles.caption,
+		fontSize: 12,
+		lineHeight: 14,
+		letterSpacing: 0,
+		textTransform: "none",
+		textAlign: "center",
+		color: colors.ink2,
+		textShadowColor: colors.surface,
+		textShadowRadius: 3,
+	},
+	basicPlaceName: {
+		...textStyles.caption,
+		lineHeight: 14,
+		fontWeight: "700",
+		textAlign: "center",
+		color: withAlpha(colors.ink, 0.78),
+		textShadowColor: colors.surface,
+		textShadowRadius: 3,
+	},
+	basicNameOn: { color: colors.ink, fontWeight: "700" },
 	communityTick: {
 		...textStyles.caption,
 		fontSize: 13,
