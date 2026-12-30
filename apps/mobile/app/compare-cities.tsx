@@ -7,7 +7,6 @@
 import type { CityDetailDTO } from "@percho/shared/city";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { useTradeOff } from "../components/community/Facts";
 import {
 	CompareScreen,
 	FactsTab,
@@ -47,7 +46,6 @@ export default function CompareCitiesScreen() {
 	const [tab, setTab] = useState<TabKey>("facts");
 	/** The drive's place, once the buyer has tapped another. */
 	const [to, setTo] = useState<string | null>(null);
-	const tradeOff = useTradeOff();
 
 	const cities = state.status === "ready" ? state.places : null;
 	const view = useMemo(
@@ -89,7 +87,7 @@ export default function CompareCitiesScreen() {
 				)
 			}
 			tabs={[
-				{ key: "facts", label: tradeOff },
+				{ key: "facts", label: "Facts" },
 				{ key: "numbers", label: "Numbers" },
 				...(view?.life ? [{ key: "life" as const, label: "Life" }] : []),
 				{ key: "cost", label: "Cost" },
