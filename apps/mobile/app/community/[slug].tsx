@@ -44,7 +44,7 @@
  *
  * `communities.profile` is a researched document, and a community that has one
  * gets `ExploreBody` in place of everything between the headline and the
- * reviews: six verdict lines and a screen of tiles, each opening its chart.
+ * reviews: its Facts and its sections (`ExploreSections.tsx`, phase1540).
  * The sections above are what every other community still draws.
  */
 import { router, useLocalSearchParams } from "expo-router";
@@ -121,12 +121,7 @@ function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
 }
 
 export default function CommunityWhyScreen() {
-	// `open` is set when the page is reached from a figure under the feed
-	// card: the tile whose sheet to open (phase378).
-	const { slug, open } = useLocalSearchParams<{
-		slug: string;
-		open?: string;
-	}>();
+	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
 	const homesOn = useHomesOn();
 	const { width, height: screenH } = useWindowDimensions();
@@ -308,6 +303,10 @@ export default function CommunityWhyScreen() {
 				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
+				// The payment calculator's figures are typed (phase1540).
+				automaticallyAdjustKeyboardInsets
+				keyboardDismissMode="on-drag"
+				keyboardShouldPersistTaps="handled"
 			>
 				{/*
 				 * The film with its places as a strip — the listing hero's pattern.
@@ -382,7 +381,6 @@ export default function CommunityWhyScreen() {
 					}
 				/>
 
-
 				<View style={styles.body}>
 					{/* Headline under the media, where the listing page puts its own:
 					    the name, then the city with the way into the neighbourhood's
@@ -419,9 +417,10 @@ export default function CommunityWhyScreen() {
 					{profile && (
 						<ExploreBody
 							profile={profile}
-							place={{ name: data.name, slug: data.slug }}
+							place={{ name: data.name, slug: data.slug, city: data.city }}
+							photos={data.photos}
 							segments={data.tourSegments}
-							open={open}
+							crime={data.cityCrime}
 							// Above Resources (owner, 2026-11-29: 「放在resources上面」).
 							beforeResources={
 								<AlsoLike hereId={data.id} herePoint={data.center} />
@@ -524,8 +523,10 @@ export default function CommunityWhyScreen() {
 								: "Resident-stated attributes and interests from Nextdoor neighbourhood profiles."
 						}
 						google={data.photoCredits ?? []}
+						beside={
+							<WrongOnPage place={{ communityId: data.id, name: data.name }} />
+						}
 					/>
-					<WrongOnPage place={{ communityId: data.id, name: data.name }} />
 				</View>
 			</ScrollView>
 			{viewing !== null && (
