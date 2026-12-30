@@ -29,6 +29,49 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 19:51 UTC — The older films' wrong pictures: every change on a page for the owner (phase1555)
+
+**Objective**: the wrong pictures, names, lines and number cards in films
+already on show, laid before the owner one by one before any of it is touched
+(owner, 2026-12-30: 「给我网页 review」).
+
+**Actions**:
+- `/demos/older-films-review-v1`: 255 films, 646 cards in ten parts. The old
+  picture and the one to take its place side by side, the reason in a line, the
+  words spoken over it; two or three buttons a card, and one line to copy back.
+  First the part that needs his word: a film that tells of another place, the
+  25 lines that change with their pictures, 4 number cards on the wrong school,
+  13 replacements I am least sure of.
+- 406 pictures to replace, 127 to take out, 153 names to put right. Every
+  replacement was looked at beside the one it replaces; 85 of them are listing
+  pictures the library does not hold yet, 254 are held already.
+- No film, no run, no photograph was changed, and no money spent.
+
+**Decisions**:
+- A picture of a public place goes under that place's own name where the line
+  is about it; it is replaced by the community's own where it is not. A label
+  is the smallest change there is, so it was tried first (153 of 686).
+- No film loses its other lines: they stay word for word, and only a sentence
+  whose picture was its only ground is changed or goes.
+
+**Issues found on the way**:
+- **The listing agent's own caption** (`Media.ShortDescription`, on about half
+  the pictures) names the place, and nothing reads it. Laid against 22,843
+  pictures of 975 films on show it found 43 more films with a wrong name.
+- **Overlook (Marietta)**: its own five facts, and three lines of its film, are
+  of another Overlook ten miles west. The research took the namesake.
+- **Echols Farm (Hiram)**: a line said what only its picture showed (a public
+  garden elsewhere); no fact stands behind it.
+
+**Next steps**:
+- His answer comes back as one line of card numbers. The numbers, every
+  decision and the 85 listing pictures are kept in
+  `~/.config/percho/session-notes/kw-north-atlanta-list-2026-12-29/older-films-review/`
+  (`items.json`: number to film and shot).
+- Then the three gaps in the pipeline: store the agent's caption with the
+  picture and let the place check (phase1518) read it; hold a community's own
+  facts against the streets its homes stand on; hold a told line to its facts.
+
 ## 2026-12-30 19:24 UTC — A place with no film has a card in the app, a page and an answer in Search (phase1554)
 
 **Objective**: the basic card of `/demos/basic-cards-v3` in the app (owner,
