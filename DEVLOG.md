@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:47 UTC — phase1489: the agent's first screen, second demo — a map that moves, search answered on it, no search left empty (`/demos/agent-first-screen-v2`); nothing in the app is changed
+
+**Objective**: the owner's answers to phase1484's page (`/demos/agent-first-screen-v1`): 「a」 (the map with its cards along the foot); the search box's words: 「city第一个字母大写 去掉address，去掉省略号」; 「搜索如果没有完全对应的有没有别的设计别让他落空？并且给出new request和new spotlight的选项」; 「搜索出结果能不能结合c的方案 上面依然显示地图 下面是那种横屏的卡片样子」; 「给我demo」; and, of where the map opens, 「展示用整个都会区」: no question at sign-up.
+**Actions**: `apps/web/public/demos/agent-first-screen-v2/` — `index.html`, and Leaflet 1.9.4 beside it (`leaflet.js`, `leaflet.css`; BSD-2). Six phones on one engine, each a real map (OpenStreetMap's tiles, asked for as the page is used), the box a real field:
+- **Open**: the whole metro area, numbers where the films are; a tap on a number goes in to the photographs and the rail of cards. The box reads "City, community, home, school".
+- **Found** ("Milton"): the map stays, drawn with what was found alone and moved to hold it; the first card is the city, then its filmed communities. Two ways to lay the cards: (a) the same rail, swiped sideways (advised); (b) one under another, the map 250 px.
+- **Not met**, three cases, each with a card carrying "New request" and "New Spotlight": a community we know with no film ("Windsor Downs": the map goes to its point, a dashed ring, then the nearest filmed ones with their miles); a misspelling ("windwrd": the closest names, the two buttons on the last card); a name nobody has ("Zzyx Farms": the two buttons first, then the filmed ones near where the map is).
+**Decisions**:
+- "去掉address" is read as the word alone, so "home" stays: "City, community, home, school". Said on the page as the new wording, for him to correct.
+- 「横屏的卡片」 can mean the rail swiped sideways or the wide card stacked; both are drawn and the page asks.
+- The found state on the map takes back his 2026-12-07 word for one white page of answers (phase748). The page says so, and says what he disliked then (a sheet over the map with a handle and three heights) is not what is drawn: nothing is laid over the map, only its marks and its cards change.
+- A community without a film is still never answered with a like-named one (phase1284): it is answered with itself, marked "No film yet", and what is NEAR it by distance. Only a name that matches nothing we know is answered by closest spelling.
+- The known-but-unfilmed communities in the demo are the 444 of the KW North Atlanta list not on show (`places.json` in that session's notes: name, city, point).
+- The frame it opens on is centred a little north of today's `METRO_REGION` so that Cumming is in it; the bands (numbers past a 0.30° span, names under 0.06°) are the app's.
+**Correction to phase1484's entry**: "127 cities" was the pool's geo units; 62 of them carry a film.
+**Not built**: anything in `apps/mobile`; schools and homes in the demo's search; past searches.
+**Next steps**: his letter (a or b) and 「做」. Then the app, in this order: the box's words and the not-met cards (OTA); Search answering on its map for everyone or for agents alone (to ask when building: he spoke of agents, the Search tab is one screen); an agent landing on Search with the bar reordered (store build, since a new phone's first open runs the build's own code). The page's generator is in `~/.config/percho/session-notes/agent-first-screen-2026-12-30/` (`template2.html`, `gen2.py`).
+
 ## 2026-12-30 05:44 UTC — phase1488: the Agents-page demo — Community Picks as the client's page in a phone, three counted figures (`/demos/agents-landing-v1`)
 
 **Owner**, on phase1486's demo: "5 languages" and "No app" 「这两个有点weak」; and 「Community Picks 给的demo不够直观 三个并排 不如那种一个页面上下 真实的网页分享感觉」.
