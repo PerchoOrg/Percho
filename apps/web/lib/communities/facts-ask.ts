@@ -35,6 +35,7 @@ import type { TrackKey } from '../content/versions';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import { readByIds } from '../supabase/paginate';
 import { keepSections, sortFacts } from './fact-sections';
+import { keepTiers, tierFacts } from './fact-tiers';
 import { buildFactsCheckPrompt, checkedFacts, factsToCheck } from './facts-check';
 import {
   type AnyFactRow,
@@ -181,13 +182,24 @@ export async function askFactsOf(
       console.warn(`[facts] ${place.name}: sections not asked:`, (err as Error).message);
     }
   }
+  // And at every level the head of the three it is drawn under (`fact-tiers.ts`,
+  // phase1561), a small run of its own and kept apart from the facts as the
+  // sections are: `facts:tiers --missing` asks again where it failed.
+  let headed = false;
+  if (rows.length > 0) {
+    try {
+      headed = (await tierFacts(level, place, rows)).unanswered === 0;
+    } catch (err) {
+      console.warn(`[facts] ${place.name}: heads not asked:`, (err as Error).message);
+    }
+  }
   if (keep) {
     // The sections are written after the facts, by themselves (phase1530.2):
     // a section that cannot be written never costs a place its facts.
     await keepFactsOf(
       sb,
       level,
-      rows.map(({ section: _later, ...row }) => row),
+      rows.map(({ section: _later, tier: _head, tier_rank: _place, ...row }) => row),
     );
     // A community has its newest answer and no other (owner 2026-12-27: 「之前的
     // 不留」): what earlier asks found of it is deleted as this one is kept. A
@@ -202,9 +214,18 @@ export async function askFactsOf(
         console.warn(`[facts] ${place.name}: sections not kept:`, (err as Error).message);
       }
     }
+    if (headed) {
+      try {
+        await keepTiers(sb, level, place.id, rows);
+      } catch (err) {
+        headed = false;
+        console.warn(`[facts] ${place.name}: heads not kept:`, (err as Error).message);
+      }
+    }
     await stamp(sb, { level, placeId: place.id, model: RESEARCH_CODEX_MODEL }, [
       FACTS_TRACK[level],
       ...(sorted ? (['facts.section'] as const) : []),
+      ...(headed ? (['facts.tier'] as const) : []),
     ]);
   }
   return { rows, seconds, tokens, ...(checked ? { checked } : {}) };

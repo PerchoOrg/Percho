@@ -102,9 +102,44 @@ export interface CommunityFact {
   line: string;
   why: string;
   source: string;
+  /** Which of the three heads it is drawn under (phase1561); none until it is sorted. */
+  tier?: FactTier;
+  /** Its place under that head, 0 the one that matters most to a reader. */
+  rank?: number;
 }
 /** `CommunityProfile.facts`, for the pages that carry it alone. */
 export type CommunityFacts = NonNullable<CommunityProfile['facts']>;
+
+/**
+ * The three heads a place's facts are drawn under, at every level (phase1561).
+ * Owner 2026-12-30, of the two there were: 「good to know and tradeoff 听着有点
+ * 吓人 比如什么路要在2027年关闭 这是一个信息 但是不会过于影响生活」 — "perk" is
+ * Perks, "know" is Good to know, "heads_up" is Heads up.
+ */
+export const FACT_TIERS = ['perk', 'know', 'heads_up'] as const;
+export type FactTier = (typeof FACT_TIERS)[number];
+
+/**
+ * A place's facts by head, each head's most telling first. They still come as
+ * the two lists they were found in, which the films and the apps before
+ * phase1561 read; a fact not sorted yet is a perk from "good" and plain from
+ * "watch", never a heads up nobody judged it to be. PURE.
+ */
+export function factTiers<F extends CommunityFact>(facts: {
+  good: readonly F[];
+  watch: readonly F[];
+}): Record<FactTier, F[]> {
+  const all = [
+    ...facts.good.map((f) => ({ f, tier: f.tier ?? 'perk' })),
+    ...facts.watch.map((f) => ({ f, tier: f.tier ?? 'know' })),
+  ];
+  const of = (tier: FactTier) =>
+    all
+      .filter((x) => x.tier === tier)
+      .sort((a, b) => (a.f.rank ?? all.length) - (b.f.rank ?? all.length))
+      .map((x) => x.f);
+  return { perk: of('perk'), know: of('know'), heads_up: of('heads_up') };
+}
 /** The host a fact's page is on: "windwardhomesga.com"; null for Percho's own research. */
 export function factHost(source: string): string | null {
   if (!/^https?:\/\//.test(source)) return null;
@@ -348,8 +383,8 @@ export const PRICE_LABEL = 'median price';
 export function communityPrice(
   profile: Pick<CommunityProfile, 'priceRange' | 'cityPrice'>,
 ): { mid: number; label: string } | null {
-  if (profile.priceRange?.basis === 'sold') return { mid: profile.priceRange.mid, label: PRICE_LABEL };
+  if (profile.priceRange?.basis === 'sold')
+    return { mid: profile.priceRange.mid, label: PRICE_LABEL };
   if (profile.cityPrice) return { mid: profile.cityPrice.mid, label: PRICE_LABEL };
   return null;
 }
-

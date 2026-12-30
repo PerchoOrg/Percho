@@ -144,6 +144,24 @@ export const TRACKS = {
       },
     ],
   },
+  // Which of the three heads each fact is drawn under, at every level
+  // (phase1561). Owner 2026-12-30: 「我们可以分成三个档位 明显好的 不好不坏的
+  // 需要注意的」, and of the thirteen places tried 「做」. A part of its own: no
+  // fact is asked for, checked or worded otherwise by it.
+  'facts.tier': {
+    kind: 'prompt',
+    en: 'Facts: Perks, Good to know or Heads up',
+    zh: 'Facts：放在 Perks、Good to know 还是 Heads up',
+    versions: [
+      {
+        v: 1,
+        key: 'a56a09d',
+        since: '2026-12-30T22:40',
+        en: 'The first. Each fact a page prints goes under one of three heads, in the order that matters to a reader. Perks: a reader is glad of it. Heads up: it lasts (still so in two years; building work that ends does not) and it weighs on a household living there (could change the choice, about $1,000 or more, stops an ordinary use of the home, or is there every day with no way round). Good to know: everything else, whatever could go either way, and every school score. Heads up may be empty. One run a place, nothing searched and no fact reworded.',
+        zh: '第一版。页面上的每条 Fact 归到三档之一，每档里最要紧的排最前。Perks：看了会高兴的。Heads up 要同时满足两条：两年后还在（会结束的施工不算），而且对住在这里的人分量够重（会影响选不选这里、要花约 $1,000 以上、限制房子的正常用法，或者每天都绕不开）。其余都归 Good to know，拿不准的和学校分数也放这里。Heads up 可以是空的。每个地方问一次，不上网查，也不改写任何一条。',
+      },
+    ],
+  },
   // The employers, the count of jobs and the job centres a page's Work section
   // draws (phase1551). Owner 2026-12-30, of the employers being a sentence in a city's
   // Facts today and one Codex step to keep it as figures: 「可以」. A part of its

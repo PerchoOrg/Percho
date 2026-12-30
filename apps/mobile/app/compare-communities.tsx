@@ -5,7 +5,7 @@
  * (phase1469). The tabs, and why they are these, are in
  * `lib/community/compare-rows.ts`; the drawing is `/demos/compare-v9`.
  *
- *   Trade-off  a card a place: good to know, and the trade-off
+ *   Trade-off  a card a place: its perks, what is good to know, a heads up
  *   Numbers    every measure once, a bar a place
  *   Community  what the association shares, by its photographs
  *   Homes      what the homes are, and the month of owning one
@@ -63,7 +63,7 @@ export default function CompareCommunitiesScreen() {
 	const [tab, setTab] = useState<TabKey>("facts");
 	/** The drive's place of work, once the buyer has tapped another. */
 	const [pickedWork, setPickedWork] = useState<WorkPlace | null>(null);
-	const tradeOff = useTradeOff("tab");
+	const tradeOff = useTradeOff();
 
 	const communities = state.status === "ready" ? state.places : null;
 	const view = useMemo(() => {

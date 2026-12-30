@@ -1,4 +1,5 @@
 import type { TourOwnLine } from '@/lib/ai/community-tour-prompt';
+import { FACT_TIERS } from '@percho/shared/community-profile';
 
 /**
  * What a community has that its neighbours do not, and what an owner lives
@@ -367,7 +368,9 @@ function lineOf(
   if (DRIVE_TIME.test(line) || notSaid(line) || notSaid(why)) return null;
   if (CLAIMS_A_ZONE.test(line) || CLAIMS_A_ZONE.test(why)) return null;
   if (list === 'good' && !inPlainWords && !wider && USUAL.test(line)) return null;
-  return { line, why, source };
+  const tier = FACT_TIERS.find((t) => t === r.tier);
+  const rank = typeof r.rank === 'number' ? { rank: r.rank } : {};
+  return { line, why, source, ...(tier ? { tier, ...rank } : {}) };
 }
 
 /**

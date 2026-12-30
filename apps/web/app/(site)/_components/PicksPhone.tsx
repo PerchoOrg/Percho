@@ -8,8 +8,8 @@ const MEDIA = '/site/agents';
 
 /**
  * The three places on the example list, each with its card's own figures and
- * the first two of its facts either way (production, 2026-12-24; all three in
- * the list's $750K – $1.5M). The homes counts and the answers are made up, as
+ * the first two of its facts under each head (production, 2026-12-24, the facts
+ * 2026-12-30; all three in the list's $750K – $1.5M). The homes counts and the answers are made up, as
  * Emily's clients are.
  */
 const PICKED = [
@@ -25,8 +25,9 @@ const PICKED = [
       ['$80/mo', 'HOA fee'],
       ['Top-rated', 'schools'],
     ],
-    good: ['Private 200-acre lake', 'Gated boat launch'],
-    watch: ['Pool, tennis and marina cost extra', 'Some homes have two HOA bills'],
+    perks: ['Paddle and fish without a lakefront home', 'Some homes get lawn care and painting'],
+    know: ['Golf, the club pool and tennis cost extra', 'No gas motors or boats over 24 feet'],
+    headsUp: ['Some homes come with a second HOA bill', 'New buyers pay the HOA $2,472 in 2027'],
     homes: 4,
   },
   {
@@ -41,8 +42,15 @@ const PICKED = [
       ['$125/mo', 'HOA fee'],
       ['Top-rated', 'schools'],
     ],
-    good: ['250-acre Tom Fazio golf course', 'Gated section by Glenover Pond'],
-    watch: ['Country club dues are extra', 'Club can veto changes in the North'],
+    perks: ['One section shares a private lake', 'One section has two ways in and out'],
+    know: [
+      'Golf and the pool take a club membership',
+      'One section asks you to park off the street',
+    ],
+    headsUp: [
+      'One section owns a dam that needs upgrades',
+      'One section has no gate and just one exit',
+    ],
     homes: 2,
   },
   {
@@ -57,8 +65,9 @@ const PICKED = [
       ['$125/mo', 'HOA fee'],
       ['Excellent', 'schools'],
     ],
-    good: ['Walk or golf-cart to the village', 'Weekly markets on the green'],
-    watch: ['Homes sit close together', 'HOA dues vary by section'],
+    perks: ['Walk to dinner and the local brewpub', 'Explore 75 acres of parks and green space'],
+    know: ['The HOA has a dam to look after', 'Only residents can rent HOA event spaces'],
+    headsUp: ['Post Road is set to widen to four lanes'],
     homes: 3,
   },
 ] as const;
@@ -252,14 +261,20 @@ export function PicksPhone({ films }: { films: Record<string, string> }) {
                   </div>
                   <div className="pick-facts">
                     <div>
-                      <b>Good to know</b>
-                      {c.good.map((line) => (
+                      <b>Perks</b>
+                      {c.perks.map((line) => (
                         <span key={line}>{line}</span>
                       ))}
                     </div>
-                    <div className="off">
-                      <b>Trade-off</b>
-                      {c.watch.map((line) => (
+                    <div className="know">
+                      <b>Good to know</b>
+                      {c.know.map((line) => (
+                        <span key={line}>{line}</span>
+                      ))}
+                    </div>
+                    <div className="up">
+                      <b>Heads up</b>
+                      {c.headsUp.map((line) => (
                         <span key={line}>{line}</span>
                       ))}
                     </div>

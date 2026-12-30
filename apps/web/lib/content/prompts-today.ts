@@ -11,6 +11,7 @@ import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { buildCityStoryPrompt } from '@/lib/cities/story';
 import { workFiguresPrompt } from '@/lib/cities/work';
 import { sectionPrompt as factSectionPrompt } from '@/lib/communities/fact-sections';
+import { tierPrompt } from '@/lib/communities/fact-tiers';
 import { buildFactsCheckPrompt } from '@/lib/communities/facts-check';
 import { cityPagesPrompt, countyPagesPrompt } from '@/lib/communities/find-links';
 import { buildFactsPrompt } from '@/lib/communities/own-lines';
@@ -282,6 +283,13 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
   'facts.section': () => [
     factSectionPrompt(lake, [{ id: 'g0', side: 'good', line: fact.line, why: fact.why }]),
   ],
+  // One ask a level: they differ in who reads and what the place is.
+  'facts.tier': () =>
+    all(
+      ...(['community', 'city', 'area'] as const).map((level) =>
+        tierPrompt(level, lake, [{ id: 'f1', line: fact.line, why: fact.why }]),
+      ),
+    ),
   // A city's ask and an area's: the two differ in what "centres" asks for.
   'work.figures': () =>
     all(

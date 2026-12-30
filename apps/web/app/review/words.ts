@@ -229,8 +229,9 @@ const EN = {
   noName: 'No name',
   aiMotion: 'AI motion',
 
-  factsGood: 'Good to know',
-  factsWatch: 'Trade-off',
+  factsPerk: 'Perks',
+  factsKnow: 'Good to know',
+  factsHeadsUp: 'Heads up',
   factsOnPage: 'Facts · on the community’s page now',
   factsToCome:
     'Facts as research found them · in plain words on the community’s page once this film passes',
@@ -594,8 +595,9 @@ const ZH: ReviewWords = {
   noName: '没有名字',
   aiMotion: 'AI 动效',
 
-  factsGood: '值得知道',
-  factsWatch: '要权衡的',
+  factsPerk: '加分项',
+  factsKnow: '值得知道',
+  factsHeadsUp: '要留意',
   factsOnPage: 'Facts · 现在就在社区页面上',
   factsToCome: 'Facts（research 原话）· 通过后改成白话，放上社区页面',
   factsKept: 'Facts · 已存下，还没有放到任何页面',

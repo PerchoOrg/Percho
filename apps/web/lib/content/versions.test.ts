@@ -39,6 +39,7 @@ const SENT = /\b(runCodex|askWords|askJson|askLong|geminiGenerate)\(/;
 const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/cities/work.ts': ['work.figures'],
   'lib/communities/fact-sections.ts': ['facts.section'],
+  'lib/communities/fact-tiers.ts': ['facts.tier'],
   'lib/communities/facts-ask.ts': ['facts', 'city.facts', 'area.facts'],
   'lib/communities/find-links.ts': ['place.links'],
   'lib/poi/film-recut.ts': ['lines.without'],

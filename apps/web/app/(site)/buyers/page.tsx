@@ -103,8 +103,8 @@ export default async function BuyersPage() {
               <span className="n">1</span>
               <h3>Watch the tour, read the facts</h3>
               <p>
-                Two things good to know and two trade-offs, then the schools, the nearest hospital,
-                the flood zone and what homes sell for.
+                The perks, what is good to know and what to look out for, then the schools, the
+                nearest hospital, the flood zone and what homes sell for.
               </p>
             </div>
             <div className="phone">
