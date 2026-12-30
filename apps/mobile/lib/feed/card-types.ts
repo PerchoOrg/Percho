@@ -241,8 +241,8 @@ export interface CommunityCardV3 {
 	heroUrl: string;
 	videoUrl?: string;
 	/**
-	 * The photographs of a place with no film (phase1554), played where its film
-	 * would be: the segments, subtitles and credits are then timed on them.
+	 * A place with no film (phase1554): its card's one photograph, `heroUrl`
+	 * too. The segment, the line and the credit are then that photograph's.
 	 */
 	stills?: readonly string[];
 	/**

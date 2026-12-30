@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * Basic cards on /review (phase1546): each place with the photographs its card
- * plays, in order. A tap takes one off the card, a second puts it back.
+ * Basic cards on /review (phase1546): each place with its photographs, the
+ * card's cover first. A tap takes one off, a second puts it back.
  */
 import type { BasicPhoto, BasicPlace } from '@/lib/review/basic-cards';
 import { useState } from 'react';

@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 21:56 UTC — A basic card is one photograph, the best the place has (phase1557)
+
+**Objective**: owner, having seen the basic card on his phone: 「基本卡 不要视频 就一张最好的照片当封面就行」. It takes back the card that plays its photographs like a film (his 「和视频完全一样的感觉」 on `/demos/basic-cards-v1`; phase1534, 1554).
+
+**Actions**:
+- `coverFirst` (`lib/basic-cards/photos.ts`, tested): which photograph is the cover. `readStills` puts it first, so the card, Search's row and map mark, the Explore page and a shared link open on the same one; `/review`'s Basic list shows it first and its hint says so.
+- `coverCard` (`card.ts`) in place of `timedStills`: the card is sent one photograph, one label, one line, one credit. `stills` stays a list, because the phones out there read one.
+- App: `CardStills`, `lib/feed/stills.ts` and "a tap goes on to the next" are deleted; the card draws its photograph as any photo card does, without the progress bar.
+
+**Decisions**:
+- The best = the highest `appeal` among the kinds few communities have (entrance, from the air, clubhouse, water, golf) that reach 7; else the highest among the common kinds; a landmark only where the community has none of its own. By `appeal` alone it was a pool, a gym or half a sign in too many of 24 communities looked at in the card's own crop; as stored (entrance always first), a sign cut in half came before a lake. The floor of 7 was tried on 14 of the 123 communities it changes: treetops gave way to courts, a green, a street. Read when asked for, not written: no row changed, no model call, and what the running batch adds follows it.
+- 1,287 of the 8,078 communities with photographs of their own open on another one than before. Cities and metro areas keep their first, which was their highest already.
+- The other photographs stay on the Explore page, where they are swiped by hand. The batch still looks for three to five for that reason.
+- One line, the first the card had: what homes sold for; a city's first good fact; a metro area's size. The other lines are on the Explore page.
+
+**Issues**: `biome check --write` run from the repo's root took the root's config and rewrote the web files in tabs; put back. Run it inside `apps/web`.
+
+**Resolution**: typecheck, lint, tests and the unreachable-file scan pass. Four cards (two communities, a city, a metro area) looked at in the simulator on this branch's code and server, writes kept back: a still photograph, no bar, unchanged after ten seconds. Phones get the one photograph from the server at once; until an OTA they draw an empty progress line under it. **Not seen**: a real phone, `/review` signed in.
+
+**Next steps**: the OTA, on the owner's word.
+
 ## 2026-12-30 21:45 UTC — phase1556: the photograph batch leaves the FMLS feed to the others
 
 **Objective**: stop the basic cards' photograph batch from using up the feed's hour, which one token serves for everything (5,000 requests).

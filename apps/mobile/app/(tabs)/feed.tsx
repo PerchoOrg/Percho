@@ -232,7 +232,6 @@ import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
-import { useTourCardsStore } from "../../state/tour-cards";
 import { useTutorialStore } from "../../state/tutorial";
 import {
 	BAND_FOOT,
@@ -1978,11 +1977,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					return;
 				}
 				const top = deckRef.current[activeIndex];
-				// A place with no film goes on to its next photograph (phase1554).
-				if (top && cardTour(top)) {
-					useTourCardsStore.getState().goOn(top.id);
-					return;
-				}
 				// Only a card with a film has anything to pause; a photo card
 				// showing a play glyph would promise a video it does not have.
 				const hasVideo =

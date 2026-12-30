@@ -11,7 +11,7 @@ import { creditOf } from '@/lib/feed/photo-credits';
 import { photoSizedUrl } from '@/lib/photos/sizes';
 import type { TypedClient } from '@/lib/supabase/server';
 import { KIND_LABEL, SOLD_COLUMNS, type SoldRow, type Still } from './card';
-import { KINDS } from './photos';
+import { KINDS, coverFirst } from './photos';
 
 export type BasicLevel = 'community' | 'city' | 'area';
 
@@ -21,7 +21,7 @@ const OWNER = {
   area: 'metro_area_id',
 } as const satisfies Record<BasicLevel, string>;
 
-/** The photographs of these places' cards, in their order; one a reviewer took off is left out. */
+/** The photographs of these places, the card's cover first; one a reviewer took off is left out. */
 export async function readStills(
   sb: TypedClient,
   level: BasicLevel,
@@ -32,34 +32,43 @@ export async function readStills(
   const { data, error } = await sb
     .from('basic_card_photos')
     .select(
-      'id, community_id, city_id, metro_area_id, source, kind, name, miles, credit, storage_path, poi_photos(source, attribution, storage_path, enhanced_path, enhanced_at)',
+      'id, community_id, city_id, metro_area_id, source, kind, name, miles, credit, storage_path, appeal:detail->appeal, poi_photos(source, attribution, storage_path, enhanced_path, enhanced_at)',
     )
     .in(OWNER[level], [...ids])
     .is('out_at', null)
     .order('position');
   if (error) throw new Error(`basic card photos: ${error.message}`);
-  for (const r of data ?? []) {
+  const rows = new Map<string, typeof data>();
+  for (const r of data) {
     const place = r[OWNER[level]];
+    if (place) rows.set(place, [...(rows.get(place) ?? []), r]);
+  }
+  const stillOf = (r: (typeof data)[number]): Still[] => {
     const path = r.storage_path ?? r.poi_photos?.enhanced_path ?? r.poi_photos?.storage_path;
-    if (!place || !path) continue;
+    if (!path) return [];
     const at = r.poi_photos?.enhanced_path ? r.poi_photos.enhanced_at : null;
     const kind = KINDS.find((k) => k === r.kind);
     const by = r.credit ?? (r.poi_photos ? creditOf(r.poi_photos) : null);
-    const still: Still = {
-      id: r.id,
-      url: photoSizedUrl(path, 'full', at),
-      thumbUrl: photoSizedUrl(path, 'square', at),
-      label: r.name ?? (kind ? KIND_LABEL[kind] : ''),
-      // How far a landmark is says something of a community; a city's and an
-      // area's are its own.
-      ...(level === 'community' && r.miles !== null
-        ? { distance: `${r.miles.toFixed(1)} mi` }
-        : {}),
-      ...(by
-        ? { credit: { of: r.source === 'fmls' ? 'Listing photo' : 'Google Photo', name: by } }
-        : {}),
-    };
-    out.set(place, [...(out.get(place) ?? []), still]);
+    return [
+      {
+        id: r.id,
+        url: photoSizedUrl(path, 'full', at),
+        thumbUrl: photoSizedUrl(path, 'square', at),
+        label: r.name ?? (kind ? KIND_LABEL[kind] : ''),
+        // How far a landmark is says something of a community; a city's and an
+        // area's are its own.
+        ...(level === 'community' && r.miles !== null
+          ? { distance: `${r.miles.toFixed(1)} mi` }
+          : {}),
+        ...(by
+          ? { credit: { of: r.source === 'fmls' ? 'Listing photo' : 'Google Photo', name: by } }
+          : {}),
+      },
+    ];
+  };
+  for (const [place, its] of rows) {
+    const stills = coverFirst(its).flatMap(stillOf);
+    if (stills.length > 0) out.set(place, stills);
   }
   return out;
 }

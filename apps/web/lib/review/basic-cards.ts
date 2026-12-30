@@ -1,9 +1,10 @@
 /**
  * The basic cards as /review lists them (phase1546; owner 2026-12-30: 「上线的分成
  * 基本和视频两种 好管理」): the places with no film on show, each with the
- * photographs its card plays, and a photograph taken off or put back.
- * Chosen by `scripts/admin/basic-card-photos.ts`.
+ * photographs, its card's cover first as the app has it, and a photograph
+ * taken off or put back. Found by `scripts/admin/basic-card-photos.ts`.
  */
+import { coverFirst } from '@/lib/basic-cards/photos';
 import { photoSizedUrl } from '@/lib/photos/sizes';
 import type { Database } from '@/lib/supabase/database.types';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -87,7 +88,7 @@ export async function readBasic(
   const rows = got.data ?? [];
   const total = got.count ?? 0;
 
-  const photos = new Map<string, BasicPhoto[]>();
+  const photos = new Map<string, (BasicPhoto & { appeal: unknown })[]>();
   await Promise.all(
     LEVELS.map(async (level) => {
       const ids = rows.flatMap((r) => (r.level === level && r.place_id ? [r.place_id] : []));
@@ -95,7 +96,7 @@ export async function readBasic(
       const { data, error } = await sb
         .from('basic_card_photos')
         .select(
-          'id, community_id, city_id, metro_area_id, kind, name, miles, storage_path, out_at, poi_photos(storage_path, enhanced_path, enhanced_at)',
+          'id, community_id, city_id, metro_area_id, kind, name, miles, storage_path, out_at, appeal:detail->appeal, poi_photos(storage_path, enhanced_path, enhanced_at)',
         )
         .in(OWNER[level], ids)
         .order('position');
@@ -113,11 +114,18 @@ export async function readBasic(
           name: r.name,
           miles: r.miles,
           out: r.out_at !== null,
+          appeal: r.appeal,
         });
         photos.set(place, list);
       }
     }),
   );
+  const inOrder = (id: string): BasicPhoto[] => {
+    const all = photos.get(id) ?? [];
+    return [...coverFirst(all.filter((x) => !x.out)), ...all.filter((x) => x.out)].map(
+      ({ appeal: _appeal, ...photo }) => photo,
+    );
+  };
   return {
     total,
     page,
@@ -132,7 +140,7 @@ export async function readBasic(
           name: r.name,
           where: [r.city, r.state].filter(Boolean).join(', '),
           at: r.made_at,
-          photos: photos.get(r.place_id) ?? [],
+          photos: inOrder(r.place_id),
         },
       ];
     }),
