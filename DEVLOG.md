@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 18:50 UTC — phase1551.1: OTA of a city's and a metro area's Explore page in sections, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「Ota」, to the question whether the two pages should go to phones now.
+
+**Actions**: phase1551's app half laid on the newest update of each runtime (phase1540.1's), never from main. One patch, 25 files, serves both bases. What was mended to the bases' own lines:
+- The bases had no `CityBody.tsx` (it came with the card page, which is held). It is in them now, as main has it; `app/city/[slug].tsx` is main's without the Android status backing, which the bases lack.
+- `ExploreSections.tsx` is main's without `lib/gesture/row-touch`. `CardPage.tsx` is not in the patch.
+- `violentCrime` is on a city in these updates: the hold on a city's crime figure was lifted by the owner on 2026-12-30 (「放吧」). The script now refuses an update WITHOUT it, and one with crime on a metro area.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `3b20ea85-0351-4f77-a8c0-d68ba35b4c72` | `90a40b68-a90c-418b-8966-90045391e29e` |
+| 36 | 1.2.0 (`18e8bc6a`) | `d5a02836-88eb-4cec-a770-282546719f5c` | `93f00db0-d783-469f-b626-93cc17e57f33` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/city-area-explore-2026-12-30/ota/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept, two of them pointed at the files the code moved to).
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,648 and 1,641), fingerprints as before, production's server only, the newest update live was the base expected, what production lists after is what was sent, both tags on the remote. The 1.3.0 bundle was looked at in the iPhone 17e simulator against production before publishing: Alpharetta, Greater Atlanta, and Windward, whose page shares the parts that changed. **Not seen**: the 1.2.0 bundle on a screen, a real phone, another language on screen.
+
+**Next steps**: none owed. Still his to say: `city:crime` for the cities without a figure (free, about three hours).
+
 ## 2026-12-30 18:32 UTC — The city and metro area answers read side by side (phase1552)
 
 **Objective**: phase1551 made `/api/mobile/city/<slug>` about 0.2 s slower
