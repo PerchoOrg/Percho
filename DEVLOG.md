@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 07:33 UTC — phase1506.1: OTA — search answered on the map, an answer for every search; 1.3.0 (44) and 1.2.0 (36), narrow
+
+**Owner**: asked whether to send the search part of phase1500 and phase1506 to the two store versions, 「ota」.
+
+**Sent**: one patch of 21 files on phase1473's tags. 44 → `3a64d33f-a388-47a9-92ad-1b2bedf227c4`, 36 → `57fa83d9-24b4-4431-a1a0-c6f5959d027d`. `search.tsx` is main's without the Android lines the bases do not have.
+
+**Next bases: 44 `ota/3a64d33f-a388-47a9-92ad-1b2bedf227c4`, 36 `ota/57fa83d9-24b4-4431-a1a0-c6f5959d027d`.** An OTA on an older tag takes this off phones. Script and patch: `~/.config/percho/session-notes/agent-first-screen-2026-12-30/ota/` (`run.sh`, `patch.diff`); the simulator's stand-in server is beside it, in `sim/`.
+
+**Not in it**: an agent's landing on Search and the bar's new order (`app/index.tsx`, `TabBar`, `use-bar-tabs`, `RoleGate`, `join`): what he was asked about was search, and the landing on a first open needs a store build. An agent's Search tab does open on the map: that is the Search page's own.
+
+**Checks**: rehearsed on both first. Before each: the patch seen applied, the landing and Android's part not in it, every earlier update not lost, no drawer, the fingerprint, tsc, tests (1639, 1632), the newest update live being its base, the bundle holding production's server only; after, what production lists for each runtime is the update sent. 36's patched code was driven in a simulator against a stand-in server before publishing: the feed first and the bar as it was, the Search map with Greater Atlanta, a community with no tour, a school. 44's was not. **Not seen on his phone.**
+
+**Correction** to phase1500's entry: the box's × leaves the map, full size, over what was found; it does not go back to where it was before the search.
+
 ## 2026-12-30 07:32 UTC — phase1509: the Explore page, each section one thing in the form of Facts (`/demos/explore-content-v2`); nothing in the app is changed
 
 **Objective**: the owner on `/demos/explore-content-v1` (phase1503): the six are right (「这六格可以」), their form is not. Facts reads as a small card, chosen with care, with the choice to see all of it (「给人一种有 control 的感觉，并且是精心挑选过的」); the rest should come in that form or a simpler one. A buyer will not tap every figure, so nothing that matters is hidden (「不要把重要的信息 … 隐藏起来」); shown vividly, not overwhelming, what matters on the first screen; no left-right grid (「左右左右的这个形式不好，还是每一个 section 讲一件事情」). And: 「卡片和页面的数据来源要统一」.
