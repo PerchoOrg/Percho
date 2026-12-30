@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: about a hundred well-known places on city maps and pages now have a sentence saying what you can do there, in all five languages: Pike Place Market, Kerry Park, Marymoor Park, Bellevue Botanical Garden, Groveland Park. Close the app and open it again.
 - App, in Chinese, Korean, Spanish and Vietnamese: the translated text comes in a few seconds when the app opens. It had slowed to ten seconds and more as the number of places grew.
 - App: the short hints now look the same everywhere and are easier to see: a solid white pill with a moving arrow over a video or photo, a green one on a white page. "Swipe for the next place" now comes with a small nudge of the card. New: on the tour after that, "Swipe right to go back" shows once for a few seconds; people who already use the app see it once too. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again.
 - App, for agents: the dark three-step guide on the Agent tab is gone. A new agent sees "Start here" beside the + button, and the page can be used straight away. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again.

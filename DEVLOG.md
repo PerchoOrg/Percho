@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 15:22 UTC — phase1538: a city's places are asked for with what its own work said of them; 98 empty sentences written
+
+**Objective**: the owner, of the 313 places on the 89 city pages with no sentence, to my advice to fill only the well-known ones: 「补吧」. Supermarkets, shopping centres, apartments and stations stay empty.
+
+**Actions**:
+- The cause: `city-around.ts` handed the sentence step only the lines of a `known` list it had just looked up, and `film:review live` runs it with `--notes`, which skips that look-up. Every place was asked for with "(nothing)" known, and the ask says to answer nothing then. Pike Place Market, Gas Works Park and Marymoor Park were in the research and in the films all along.
+- `lib/cities/said.ts` (new, tested): what the city's last five runs said of each place: the research's three lists and the film's sentence that names it. `city-around.ts` always reads it now, so a new city gets it too.
+- A park or a thing to do that nothing is said of is written from what its photographs show (the tagger's descriptions, already stored): Kerry Park's skyline, Groveland Park's pier.
+- `pnpm city:around <slug> --again [--try]`: sentences only, asked again for the page's empty ones that something is now known of. Run on the 73 cities with any. On the Codex plan, nothing paid, translated by the same run.
+
+**Decisions**:
+- The ask is untouched: he turned down a looser one on 2026-12-28 (「没有很强的说服力」). A `same` row on `around.notes`.
+- A name counts for the place called exactly that, or, where one begins with the other, for the place `resolve` put it at. Names alone gave Lake Hills Greenbelt what was said of the Lake Hills homes; `resolve` alone gave a café the farmers market beside it.
+- A web look-up of each place (the `place.facts` ask) was tried and taken out: minutes a city, and Kerry Park came out as somewhere to read about a gift of 1927.
+- Eleven of the sentences were put back to empty after reading all of them: places a buyer cannot use (a film studio, two residents' pools) and lines that say nothing ("Catch a bus" of a courthouse, "a blue armchair" of a library). Marina Park, one of the eleven, was asked for again and came out good.
+
+**Other levels**: a community's step already reads its research (`tour-steps/around.ts`), but not the photographs. A metro area's page has no such sentences.
+
+**Checks**: typecheck, lint, unreachable files, tests (web 3,599, mobile 1,690). Live, all 89 city pages: 313 places without a sentence before, 216 after (outdoors 48 → 1, things to do 56 → 20); every sentence there is found in zh, ko, es and vi, looked up as the phone does.
+
+**Issues**: Carrollton Greenbelt (18 miles of path) is still empty: each time the writer said "bike" and the second reader took it out as said by nobody. Restaurants the research does not name are left empty, as advised.
+
+**Next steps**: none owed.
+
 ## 2026-12-30 15:20 UTC — phase1537: the basic card as the owner settled it (`/demos/basic-cards-v3`), and what Facts for every such place would take of the Codex week; nothing in the app is changed
 
 **Objective**: the owner's answer to `/demos/basic-cards-v2` (phase1534): 「放在卡里面 / 去掉那些小字 / button可以说 ask us to make a video tour / make it yourself 之类的 / 可以用google但是只找地标照片 / 暂时不进feed / 跑全部的facts需要用多少codex」. Draw the card as settled, and answer the last line from what was measured.
