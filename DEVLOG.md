@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 08:08 UTC — phase1513.1: OTA of an agent's app opening on Search, to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「A 这一打开 App 就落在 Search 这个页界面上，也要 OT，也要 OTA。」
+
+**Actions**: a narrow patch of 8 files on the newest update of each runtime, never from main: phase1500's landing and bar (`app/index.tsx`, `app/agent/join.tsx`, `RoleGate.tsx`, `TabBar.tsx`, `use-bar-tabs.ts`) and phase1513's two mends (`recommend.ts`, `opening.ts`, `feed.tsx`).
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `3a64d33f-a388-47a9-92ad-1b2bedf227c4` | `8096ac22-cb1c-45bd-bf27-db54ccb033ea` |
+| 36 | 1.2.0 (`18e8bc6a`) | `57fa83d9-24b4-4431-a1a0-c6f5959d027d` | `29a193c2-729e-48b6-ba55-a5e5835a41d2` |
+
+**The two on the right are the bases for the next OTA.**
+
+**Resolution**: typecheck and tests on each base (1,639 and 1,632), fingerprints as before, the bundles speak to the production server only, both tags pushed. Both bases' code walked on the simulator: an agent lands on Search with Search · Feed · Saved · Agent · You, and their Feed opens on their question; a buyer lands on Feed with their bar as it was.
+
+**Issues**: not seen on a real phone. An OTA shows from the second cold start (`fallbackToCacheTimeout` 0), so the very first open of a new install still runs the store build's own code: no landing on Search, and the slow first deal. Only a new store build changes that.
+
+**Next steps**: none owed. Phase1511's design (a new phone opens on a film) touches the same `RoleGate`, if it is built.
+
 ## 2026-12-30 08:00 UTC — phase1513: a first feed is dealt in a moment; an agent's own question stays in their deck
 
 **Objective**: the owner: 「A 这一打开 App 就落在 Search 这个页界面上，也要 OT，也要 OTA。」 — the part of phase1500 left out of phase1506.1's OTA. Trying it on the simulator before sending it showed two faults to mend first.
