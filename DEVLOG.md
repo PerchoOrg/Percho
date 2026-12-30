@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:55 UTC — phase1504: the first open, fourth drawing: the question on one line, four rows alike, nothing else (`/demos/first-open-v4`); nothing in the app is changed
+
+**Objective**: the owner on `/demos/first-open-v3` (phase1501): no "Welcome to Percho" (「这个没啥意思」); "What brings you here?" on one line; 「So we show you the right places 是对 buyer 来讲的，对 agent 来讲这。不适用」; 「这个对 agent 的选项，不要用绿色的阴影，再给我重新设计一下」.
+**Actions**: `apps/web/public/demos/first-open-v4/index.html`, from v3's drawing code, no files beside it. One drawing, **K**, beside v3's J: nothing above the question; the question on one line at 31, just over the card; the card's line gone; four white rows of one height, the three answers with their circle, the agent's with an arrow; "Skip for now" as it was.
+**Decisions**: the line under the question is taken out, not reworded: each answer already carries its own line, and one sentence true of a buyer and an agent says nothing. The agent's own line is "Branded community video tours for your clients", from the welcome card's first point: what they get, not what they do (his word of 2026-12-10, phase884). The green he saw on the agent's row in v3 was my mark for "new on this drawing", not a colour of the design; v4 marks nothing on the phones and says what changed in the words above them.
+**Learnings**: a mark drawn ON the phone to show what is new is read as part of the design. Say what changed beside the drawing; draw the phone as the phone would be.
+**Issues**: `pnpm check` not run, as in phase1481 (the session's own worktree, the pool full, no `node_modules`; a static page and this entry).
+**Next steps**: his 「可以」 on K, then the app phase: `lib/agent/role-ask.ts` (a new phone no longer owes `/welcome`), the agent's row on the opening question and what it opens, the opening question's header and hint gone (`QuestionHeader`, the card), the new line's row in `packages/shared/src/lang-words/`, tests; and the sign-in page and the You tab as he chooses from `/demos/first-open-v1` (C or D, E), not yet answered. It rides the next store build.
+
 ## 2026-12-30 06:53 UTC — phase1503: the Explore page's content, drawn again (`/demos/explore-content-v1`); nothing in the app is changed
 
 **Objective**: the owner, 2026-12-29, after `/demos/swipe-up-explore-v9`: keep the round Explore button; the swipe is NOT built for now (「滑动的交互暂时不做，需要去推广之后拿到更多的用户反馈，再决定这个形态的最终版本」); but before the launch the page's content is to be put right. Safety: 「没必要放，或者说把自然灾害的部分减轻，但是加上暴力犯罪以及别的这种真正人们关心的部分。不要去主观评价安全性的高低，给真实的数据，比如说 crime 的数量」. The other tiles reviewed the same way, to go with the figures on the feed card, each one worth a tap. Facts and its format stay; You may also like, Tools and Reviews stay; Sources and Something wrong side by side.
