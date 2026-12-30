@@ -1,10 +1,9 @@
 /**
  * What a basic card says — the card of a place with no film (phase1554; owner
- * 2026-12-30: 「卡要占满 和视频完全一样的感觉」, on `/demos/basic-cards-v3`). It
- * plays its photographs as a film plays, so it is sent as a film is: a stretch
- * of the whole for each photograph, with the place's label, one line and who
- * took it, in the shapes the phone already reads for a film. PURE; the reads
- * are `read.ts`.
+ * 2026-12-30: 「不要视频 就一张最好的照片当封面就行」, after the photographs had
+ * played as a film does for a day). One photograph fills it, with its label,
+ * one line and who took it, in the shapes the phone already reads for a film.
+ * PURE; the reads are `read.ts`.
  */
 import { type SoldFacts, soldHomeFacts } from '@/lib/communities/profile-build';
 import type { StoredCommunityProfile } from '@/lib/zod/community-profile';
@@ -14,7 +13,7 @@ import { usdShort } from '@percho/shared/money';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import type { Kind } from './photos';
 
-/** One photograph of a card, in the order it is shown. */
+/** One photograph of a place with no film: the first is its card's cover, all are its Explore page's. */
 export interface Still {
   id: string;
   url: string;
@@ -41,30 +40,30 @@ export const KIND_LABEL: Record<Kind, string> = {
   pool: 'Pool',
 };
 
-export interface TimedStills {
+export interface Cover {
+  /** The cover alone. A list, because the phones out there read one. */
   stills: string[];
   tourSegments: Array<{ name: string; endFraction: number; distance?: string }>;
   subtitles: FilmSubtitle[];
   frameCredits: FilmSubtitle[];
 }
 
-const part = (i: number, n: number) => Math.round((i / n) * 10000) / 10000;
-
-/** The photographs as a film's stretches, one line over each while there are lines. */
-export function timedStills(stills: readonly Still[], lines: readonly string[]): TimedStills {
-  const n = stills.length;
-  const at = (i: number) => ({ from: part(i, n), to: part(i + 1, n) });
+/** The cover where a film would be: its label, its line and its credit are there from end to end. */
+export function coverCard(cover: Still, line: string | undefined): Cover {
+  const whole = { from: 0, to: 1 };
   return {
-    stills: stills.map((s) => s.url),
-    tourSegments: stills.map((s, i) => ({
-      name: s.label,
-      endFraction: part(i + 1, n),
-      ...(s.distance ? { distance: s.distance } : {}),
-    })),
-    subtitles: lines.slice(0, n).map((text, i) => ({ ...at(i), text })),
-    frameCredits: stills.flatMap((s, i) =>
-      s.credit ? [{ ...at(i), text: `${s.credit.of}: ${s.credit.name}` }] : [],
-    ),
+    stills: [cover.url],
+    tourSegments: [
+      {
+        name: cover.label,
+        endFraction: 1,
+        ...(cover.distance ? { distance: cover.distance } : {}),
+      },
+    ],
+    subtitles: line ? [{ ...whole, text: line }] : [],
+    frameCredits: cover.credit
+      ? [{ ...whole, text: `${cover.credit.of}: ${cover.credit.name}` }]
+      : [],
   };
 }
 
@@ -93,7 +92,8 @@ const upTo = (lo: string, hi: string) => (lo === hi ? lo : `${lo} to ${hi}`);
 /**
  * A community's lines: what its homes sold for, what it shares, how large the
  * homes are and when they were built. All of it counted from its own sales
- * (`community_home_facts`); a figure it does not have leaves its line out.
+ * (`community_home_facts`); a figure it does not have leaves its line out. The
+ * card says the first.
  */
 export function communityLines(
   sold: Pick<StoredCommunityProfile, 'homeFacts' | 'priceRange'>,

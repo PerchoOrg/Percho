@@ -18,7 +18,7 @@
 /** The wording of the two asks below, kept on each row. The next number when a card would come out otherwise. */
 export const ASKED = 2;
 
-/** In the order a card shows them. */
+/** In the order they are stored; which one the card shows is `coverFirst`. */
 export const KINDS = [
   'entrance',
   'overview',
@@ -272,6 +272,27 @@ export function ownPhotos(
     })
     .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || b.appeal - a.appeal)
     .slice(0, AT_MOST);
+}
+
+/** An unusual kind goes before a common one only when it is a good picture itself. */
+const GOOD_COVER = 7;
+
+/**
+ * A place's photographs with its card's cover first, the rest as they stood.
+ * The card shows one (owner 2026-12-30: 「不要视频 就一张最好的照片当封面就行」): the
+ * most appealing of the kinds few communities have, else the most appealing of
+ * the common ones. By appeal alone it was a pool, or a gym, more often than
+ * not. A landmark only where the community has none of its own; landmarks, and
+ * photographs that are even, keep the order they were stored in.
+ */
+export function coverFirst<T extends { kind: string; appeal: unknown }>(photos: readonly T[]): T[] {
+  const worth = ({ kind, appeal }: T) => {
+    if (!isKind(kind)) return 0;
+    const a = Number(appeal) || 0;
+    return (UNUSUAL.includes(kind) && a >= GOOD_COVER ? 200 : 100) + a;
+  };
+  const [cover] = [...photos].sort((a, b) => worth(b) - worth(a));
+  return cover ? [cover, ...photos.filter((p) => p !== cover)] : [];
 }
 
 // ── landmarks ───────────────────────────────────────────────────────────────

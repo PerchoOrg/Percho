@@ -4,7 +4,7 @@ import {
   type Still,
   areaSizeLine,
   communityLines,
-  timedStills,
+  coverCard,
   withSold,
 } from './card';
 
@@ -17,27 +17,25 @@ const still = (id: string, credit?: Still['credit']): Still => ({
 });
 
 describe('a basic card as a film is sent', () => {
-  it('gives each photograph an equal stretch, its label, one line and who took it', () => {
-    const t = timedStills(
-      [still('Pool', { of: 'Listing photo', name: 'Acme Realty' }), still('Entrance')],
-      ['Sold for $350K to $513K', 'Built 2006 to 2025', 'More lines than photographs'],
-    );
-    expect(t.stills).toHaveLength(2);
-    expect(t.tourSegments).toEqual([
-      { name: 'Pool', endFraction: 0.5 },
-      { name: 'Entrance', endFraction: 1 },
-    ]);
-    expect(t.subtitles.map((s) => s.text)).toEqual([
-      'Sold for $350K to $513K',
-      'Built 2006 to 2025',
-    ]);
-    expect(t.frameCredits).toEqual([{ from: 0, to: 0.5, text: 'Listing photo: Acme Realty' }]);
+  it('is its cover from end to end, with its label, one line and who took it', () => {
+    const whole = { from: 0, to: 1 };
+    expect(
+      coverCard(
+        still('Pool', { of: 'Listing photo', name: 'Acme Realty' }),
+        'Sold for $350K to $513K',
+      ),
+    ).toEqual({
+      stills: ['https://x/Pool.jpg'],
+      tourSegments: [{ name: 'Pool', endFraction: 1 }],
+      subtitles: [{ ...whole, text: 'Sold for $350K to $513K' }],
+      frameCredits: [{ ...whole, text: 'Listing photo: Acme Realty' }],
+    });
   });
 
-  it('a photograph with nothing left to say has no line', () => {
-    expect(timedStills([still('a'), still('b')], ['One']).subtitles).toEqual([
-      { from: 0, to: 0.5, text: 'One' },
-    ]);
+  it('says nothing where nothing is known', () => {
+    const card = coverCard(still('a'), undefined);
+    expect(card.subtitles).toEqual([]);
+    expect(card.frameCredits).toEqual([]);
   });
 });
 

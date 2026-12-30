@@ -3,6 +3,7 @@ import {
   type Found,
   type Gallery,
   type Landmark,
+  coverFirst,
   enough,
   forSheet,
   landmarkPhotoOk,
@@ -168,5 +169,30 @@ describe('landmarks', () => {
     expect(landmarkPhotoOk(but({ view: { light: 'night' } }))).toBe(false);
     expect(landmarkPhotoOk(but({ description: 'A park sign by the road.' }))).toBe(false);
     expect(landmarkPhotoOk({ ...good, ai_tags: null })).toBe(false);
+  });
+});
+
+describe('the cover of a card', () => {
+  const of = (...photos: [string, number | null][]) =>
+    coverFirst(photos.map(([kind, appeal]) => ({ kind, appeal }))).map((p) => p.kind);
+
+  it('is the most appealing of the unusual kinds, before a pool that scored higher', () => {
+    expect(of(['entrance', 8], ['water', 9], ['pool', 10])).toEqual(['water', 'entrance', 'pool']);
+    expect(of(['entrance', 8], ['overview', 8], ['pool', 9])[0]).toBe('entrance');
+  });
+
+  it('is a common kind where the unusual ones are dull', () => {
+    expect(of(['overview', 6], ['courts', 6], ['green', 8])[0]).toBe('green');
+  });
+
+  it('is a landmark only where the community has none of its own, and then the first', () => {
+    expect(of(['landmark', 10], ['street', 5])[0]).toBe('street');
+    expect(
+      coverFirst([
+        { kind: 'landmark', appeal: null, n: 1 },
+        { kind: 'landmark', appeal: 9, n: 2 },
+      ])[0]?.n,
+    ).toBe(1);
+    expect(coverFirst([])).toEqual([]);
   });
 });

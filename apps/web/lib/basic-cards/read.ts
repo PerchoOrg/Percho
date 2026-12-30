@@ -1,9 +1,9 @@
 /**
  * The basic cards as the app asks for them (phase1554): a place with no film
- * on show, in the pool shape a film's card comes in, and the photographs its
- * Explore page opens on. Which places have one is `basic_card_places`; what a
- * card says is `card.ts`; the photographs are chosen by
- * `scripts/admin/basic-card-photos.ts`.
+ * on show, in the pool shape a film's card comes in, with one photograph where
+ * the film would be. Which places have one is `basic_card_places`; what a
+ * card says is `card.ts`; the photographs are found by
+ * `scripts/admin/basic-card-photos.ts`, and which is the cover is `coverFirst`.
  *
  * Never part of the feed's own pool: owner 2026-12-30, 「暂时不进feed」. A card
  * is reached from Search, a link or another place's card.
@@ -24,11 +24,11 @@ import { cityGlance, communityGlance } from '@/lib/feed/glance';
 import { cityUnitId } from '@/lib/feed/pool-focus';
 import type { TypedClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
-import { NO_FUNDAMENTALS, areaSizeLine, communityLines, timedStills, withSold } from './card';
+import { NO_FUNDAMENTALS, areaSizeLine, communityLines, coverCard, withSold } from './card';
 import { oneACommunity } from './found';
 import { type BasicLevel, basicPlace, readSold, readStills } from './stills';
 
-/** A card of photographs: a film's card with `stills` where its film would be. */
+/** A card with no film: a film's card with its cover in `stills` where the film would be. */
 export type BasicCommunity = PoolCommunityDTO & { stills: string[] };
 export type BasicUnit = GeoUnitDTO & {
   stills: string[];
@@ -56,9 +56,8 @@ async function communityCards(sb: TypedClient, ids: readonly string[]): Promise<
   const byId = new Map(rows.data.map((r) => [r.id, r]));
   return ids.flatMap((id) => {
     const r = byId.get(id);
-    const shown = stills.get(id) ?? [];
-    const [first] = shown;
-    if (!r || !first) return [];
+    const cover = stills.get(id)?.[0];
+    if (!r || !cover) return [];
     const profile = withSold(parseCommunityProfile(r.profile), sold.get(id) ?? null);
     // A row whose city was never filled in still says where it is.
     const city = r.city ?? (r.county ? `${r.county} County` : '');
@@ -75,13 +74,13 @@ async function communityCards(sb: TypedClient, ids: readonly string[]): Promise<
         state,
         ...(r.county ? { county: r.county } : {}),
         ...(r.lat !== null && r.lng !== null ? { lat: r.lat, lng: r.lng } : {}),
-        heroUrl: first.url,
+        heroUrl: cover.url,
         ...(unit ? { geoUnitId: unit } : {}),
         ...(glance ? { glance } : {}),
         ...(profile?.homeFacts ? { homeFacts: profile.homeFacts } : {}),
         ...(profile?.priceRange ? { priceRange: profile.priceRange } : {}),
         ...(forSale ? { homesForSale: forSale } : {}),
-        ...timedStills(shown, communityLines(profile ?? {})),
+        ...coverCard(cover, communityLines(profile ?? {})[0]),
       },
     ];
   });
@@ -123,9 +122,8 @@ async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
   ]);
   if (row.error) throw new Error(`basic city: ${row.error.message}`);
   const c = row.data;
-  const shown = stills.get(id) ?? [];
-  const [first] = shown;
-  if (!first || c.lat === null || c.lng === null) return null;
+  const cover = stills.get(id)?.[0];
+  if (!cover || c.lat === null || c.lng === null) return null;
   const within = await communitiesOf(sb, c);
   const glance = cityGlance({
     ...c,
@@ -139,17 +137,14 @@ async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
     name: c.name,
     state: c.state,
     centroid: { lat: c.lat, lng: c.lng },
-    heroUrl: first.url,
+    heroUrl: cover.url,
     citySlug: c.slug,
     ...(glance ? { glance } : {}),
     communityCount: within.length,
     sampleCommunityNames: [],
     stats: {},
     ...(within.length > 0 ? { basicCommunities: within.length } : {}),
-    ...timedStills(
-      shown,
-      (facts?.good ?? []).map((f) => f.line),
-    ),
+    ...coverCard(cover, facts?.good[0]?.line),
   };
 }
 
@@ -165,9 +160,8 @@ async function areaCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
   ]);
   if (row.error) throw new Error(`basic area: ${row.error.message}`);
   const a = row.data;
-  const shown = stills.get(id) ?? [];
-  const [first] = shown;
-  if (!first || a.lat === null || a.lng === null) return null;
+  const cover = stills.get(id)?.[0];
+  if (!cover || a.lat === null || a.lng === null) return null;
   const card = readAreaCard(a.page_data);
   return {
     id: areaUnitId(a.slug),
@@ -175,7 +169,7 @@ async function areaCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
     name: a.name,
     state: a.state,
     centroid: { lat: a.lat, lng: a.lng },
-    heroUrl: first.url,
+    heroUrl: cover.url,
     areaSlug: a.slug,
     glance: {
       place: { lead: a.name, rest: '' },
@@ -184,11 +178,12 @@ async function areaCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
     communityCount: 0,
     sampleCommunityNames: [],
     stats: {},
-    ...timedStills(shown, [
-      ...(a.population ? [areaSizeLine(peopleShort(a.population), a.population_rank)] : []),
-      // One from each group first: the photographs are few.
-      ...facts.flatMap((g) => g.good.slice(0, 1).map((f) => f.line)),
-    ]),
+    ...coverCard(
+      cover,
+      a.population
+        ? areaSizeLine(peopleShort(a.population), a.population_rank)
+        : facts.flatMap((g) => g.good)[0]?.line,
+    ),
   };
 }
 
