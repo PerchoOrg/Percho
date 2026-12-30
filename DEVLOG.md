@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 05:14 UTC — phase1483: the swipe up taken up again — one screen of answers over the card, not the Explore page; a plan and its demo (`/demos/swipe-up-explore-v8`)
+
+**Objective**: owner 2026-12-29, after an afternoon with a friend: the Explore page has very much text, and getting to it is friction; 「重新 pick up 关于上滑交互的这个设计 … review 最新的 code base 和 app 的状况，给我一份新的方案 … 减少 friction，减少文字和数字等不必要的 overhead，同时保留对 buyer 有用的、有意义的信息」. The hold of phase1329 is lifted for the design; nothing in the app changes here.
+
+**Where the app stands** (main `ca66ad11f`): the drawer of phase1326 is in the code and off (`PAGE_IN_CARD = false`, phase1467); a swipe up does nothing; every way into a place opens its card (phase1471) and the page is pushed from the round Explore button and the figures. Seen in the simulator with today's bundle: a community's page is three screens — photo hero, green name band, Facts (4 of Windward's 14, three lines each in two columns), eight tiles, You may also like, Tools, Reviews.
+
+**Measured**:
+- A community's page: about 180 words and 10 figures, 30 links in Tools (its largest block of text); 160–380 more words behind "All". Three of the eight tiles say again what stands over the card (price, HOA, year built).
+- `mobile_events` since 2026-12-03, our phones out, read only: 43 phones, 23 watched a film, 12 ever tapped Explore; 130 timed visits to a place's page — median 14 s, 58 under 10 s; "All" facts opened 3 times; a figure over the card tapped 7 times. Small, and some may be simulators.
+- 752 communities have Facts; 749 of them drive times, all highway minutes, 711 a monthly cost. Fact lines: median 37 characters, 90% under 42 — a line each at the card's width.
+
+**The plan**: people give the page one look, so the swipe up brings that look and nothing else — one screen, as tall as what it says (about 62% of a phone), no scrolling: three facts a side in a line each (a tap unfolds its sentence and source in place), which schools, minutes to Perimeter / Buckhead / Downtown, then Homes for sale · Map · Photos, and "More about <name>" for the page as it is today. About 75 words. The film stops under it and goes on; no sideways turn while it is up (v7's ruling). Ways in, all to the same sheet: swipe up, the bar under the film (his pick of v6), the Explore button, a figure over the card.
+- Left out as said twice: price, HOA, year built, the schools' word. Behind More: monthly cost, hospital and flood zone, events, Tools, also-like, reviews, sources.
+- Only the page layer (§11): no film, fact or figure is made again. Cities and metro areas take the same skeleton.
+- Each opening is to be logged with how it was made, and each "More": phase1329's first question — is a swipe up the right form — gets figures.
+
+**Put to him**: 1 (facts + schools and drive, recommended) or 2 (facts alone); the round Explore button kept for now, opening the same sheet, its end decided by two weeks of figures; the page left as it is behind More, slimmed after.
+
+**Actions**: `apps/web/public/demos/swipe-up-explore-v8/` — `glance.js` (on v7's `FullDemo`), `glance.css`, `glance-data.js` (three communities as of today), `today.jpg` (the app's page, from the simulator), `index.html`. It loads v1, v3, v4, v6 and v7's files by full path: the folders stay together.
+
+**Checks**: by touch in headless Chrome at 390 × 740 (both); 1 with real touches in the iOS simulator's Safari — a fact's unfolding in Chrome only.
+
+**Next steps**: his three answers; then the app, JS only, on the drawer's gesture code (kept) with a new sheet in place of `CardPage`.
+
 ## 2026-12-30 05:13 UTC — phase1482: a demo of percho.co opening on the Agents page (`/demos/agents-landing-v1`); nothing on the site is changed
 
 **Owner**: he and Vivian talked through promotion. percho.co should open on the Agents page, the three tabs in the order they have, and the page should do more to bring an agent in. Vivian's notes: no proof (numbers, a quote), the app button is not the first button, no way to leave an address (an Android agent above all), coverage is said only in a FAQ answer, links per channel. To the plan: 「就说1000+」, 「我觉得不要局限在 Metro Atlanta」, "the local MLS" over naming FMLS (「听你的」), 「放数字也挺好的」, and 「给我demo先」.
