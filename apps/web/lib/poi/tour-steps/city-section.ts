@@ -259,11 +259,14 @@ export async function runCitySection(
   if (written.length === 0) return { error: 'section_failed', message: 'the writer gave no lines' };
 
   // The code-side rules on the new lines only — the kept lines are not touched.
-  const placeOfShort = (photo: string) =>
-    places.find((p) => !p.general && p.photos.some((ph) => short(ph.id) === photo))?.poiId;
+  const shownBy = (photo: string) =>
+    places.find((p) => !p.general && p.photos.some((ph) => short(ph.id) === photo));
   let lines = orderBySaying(
     fillStills(
-      unhurried(threeAPlace(written, placeOfShort), 1),
+      unhurried(
+        threeAPlace(written, (photo) => shownBy(photo)?.poiId),
+        1,
+      ),
       places,
       short,
       aerials.filter((ph) => !usedPhotos.has(short(ph.id))),
@@ -288,7 +291,8 @@ export async function runCitySection(
       shots: (first && i === 0) || (last && i === settled.length - 1) ? l.shots : lines[i]?.shots,
     }));
   }
-  lines = paceCards(dropShownCards(timeCallouts(lines), rest));
+  const timed = timeCallouts(lines, (photo) => shownBy(photo)?.name, city.name);
+  lines = paceCards(dropShownCards(timed, rest));
 
   const next = filmScriptSchema.safeParse({
     ...script.film,

@@ -9,7 +9,6 @@ import {
   areaPageFacts,
   areaScriptPlaces,
   areaScriptPrompt,
-  cardsInOrder,
   keptPhotographs,
   openOnAView,
   overKeptPhotographs,
@@ -17,7 +16,7 @@ import {
   settleAreaLines,
   showsDwellings,
 } from './area-script';
-import { strongOf, unhurried } from './city-script';
+import { strongOf, timeCallouts, unhurried } from './city-script';
 
 const photo = (n: number, poi: string, over: Partial<PoolPhoto> = {}): PoolPhoto => ({
   id: `${String(n).padStart(8, '0')}-0000-0000-0000-000000000000`,
@@ -387,6 +386,9 @@ describe("an area film's pace and cards", () => {
     ...(said ? { callout: { type: 'stat', big: said, label: 'x', said } } : {}),
   });
 
+  const timed = (lines: Parameters<typeof timeCallouts>[0]) =>
+    timeCallouts(lines, () => null, 'Greater Atlanta');
+
   it('shows no more pictures than a line gives time to look at, and keeps their cards', () => {
     const [line] = unhurried([
       {
@@ -400,7 +402,7 @@ describe("an area film's pace and cards", () => {
   });
 
   it('prints cards in the order the line says them', () => {
-    const [line] = cardsInOrder([
+    const [line] = timed([
       {
         chapter: 'budget',
         say: 'Marietta’s typical home costs around $460,000. Farther north, Roswell reaches $640,000 and Alpharetta $700,000.',
@@ -412,7 +414,7 @@ describe("an area film's pace and cards", () => {
   });
 
   it('leaves out a card whose words the line does not say', () => {
-    const [line] = cardsInOrder([
+    const [line] = timed([
       { chapter: 'costs', say: 'No tax on wages.', shots: [shot(1, '4.99'), shot(2)] },
     ]);
     expect(line?.shots?.some((s) => s.callout)).toBe(false);

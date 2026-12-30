@@ -632,6 +632,11 @@ export const TRACKS = {
             en: 'A museum or a landmark that is itself a house is shown by pictures of the house, where they are read as that house by name; they had been left out as one home for sale.',
             zh: '博物馆或历史地标本身就是一栋房子的，读图时认出是它的照片可以用；以前当成「单独一栋住宅」去掉了。',
           },
+          {
+            since: '2026-12-30T06:01',
+            en: 'A figure’s card is never on the photograph of another place its line names, and a line’s cards come in the order they are said. A line with two figures near its end had shown each school under the other’s.',
+            zh: '数字卡不会再出现在同一句里另一个地点的照片上；一句里有几张卡，按说到的先后出。以前句尾连着说两个数字时，两所学校的卡会贴反。',
+          },
         ],
       },
     ],
@@ -814,6 +819,11 @@ export const TRACKS = {
             since: '2026-12-30T05:40',
             en: 'A museum or a landmark that is itself a house is shown by pictures of the house, where they are read as that house by name; they had been left out as one home for sale.',
             zh: '博物馆或历史地标本身就是一栋房子的，读图时认出是它的照片可以用；以前当成「单独一栋住宅」去掉了。',
+          },
+          {
+            since: '2026-12-30T06:01',
+            en: 'A figure’s card is never on the photograph of another place its line names. The order was already the one they are said in; the rule is now one with the cities’.',
+            zh: '数字卡不会再出现在同一句里另一个地点的照片上。先后顺序本来就按说到的来；现在和城市片共用同一条规则。',
           },
         ],
       },

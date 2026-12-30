@@ -1270,9 +1270,28 @@ describe('orderBySaying (phase909)', () => {
     );
     expect(line?.shots?.map((s) => s.photo)).toEqual(['libr0001', 'hosp0001', 'view0001']);
   });
+  it("knows a school whose name is the city's and nothing else (phase1492)", () => {
+    const [line] = orderBySaying(
+      [
+        {
+          say: 'Bethlehem Elementary School feeds into Haymon-Morris Middle School, ranked around a hundred eighty-fifth in Georgia.',
+          shots: [{ photo: 'haym0001' }, { photo: 'beth0001' }],
+        },
+      ],
+      [
+        place('Haymon-Morris Middle School', ['haym0001']),
+        place('Bethlehem Elementary School', ['beth0001']),
+      ],
+      (id) => id.slice(0, 8),
+      'Bethlehem',
+    );
+    expect(line?.shots?.map((s) => s.photo)).toEqual(['beth0001', 'haym0001']);
+  });
 });
 
 describe('timeCallouts (phase917)', () => {
+  const timed = (lines: Parameters<typeof timeCallouts>[0]) =>
+    timeCallouts(lines, () => null, 'Johns Creek');
   const card = (said: string) => ({
     type: 'stat',
     big: '82,453',
@@ -1281,7 +1300,7 @@ describe('timeCallouts (phase917)', () => {
     said,
   });
   it('puts a card on the shot on screen as its words are said, and drops one never said', () => {
-    const [line] = timeCallouts([
+    const [line] = timed([
       {
         say: 'Incorporated in 2006 near Shakerag Park, Johns Creek is a city of about eighty-two thousand people.',
         shots: [
@@ -1293,7 +1312,7 @@ describe('timeCallouts (phase917)', () => {
     ]);
     expect(line?.shots?.map((s) => s.callout?.big ?? null)).toEqual([null, null, '82,453']);
     expect(line?.shots?.[2]?.callout).not.toHaveProperty('said');
-    const [unsaid] = timeCallouts([
+    const [unsaid] = timed([
       {
         say: 'The Boardwalk opened in 2026.',
         shots: [{ photo: 'a', callout: card('twenty acres') }],
@@ -1301,6 +1320,91 @@ describe('timeCallouts (phase917)', () => {
     ]);
     expect(unsaid?.shots?.[0]?.callout).toBeUndefined();
   });
+
+  // The four lines a school stood in under another school's figure (phase1492).
+  const rank = (big: string, said: string) => ({
+    type: 'stat',
+    big,
+    label: 'x',
+    said,
+  });
+  it.each([
+    [
+      'Warner Robins',
+      'Among Georgia public schools, Quail Run Elementary ranks around three hundredth and Feagin Mill Middle around ninetieth.',
+      [
+        ['Quail Run Elementary School', rank('#305', 'around three hundredth')],
+        ['Feagin Mill Middle School', rank('#91', 'around ninetieth')],
+      ],
+      ['#305', '#91'],
+    ],
+    [
+      'Milton',
+      'Birmingham Falls Elementary ranks in Georgia’s top one percent for proficiency, and Northwestern Middle School in the top four percent.',
+      [
+        ['Birmingham Falls Elementary', rank('Top 1%', 'top one percent')],
+        ['Northwestern Middle School', rank('Top 4%', 'top four percent')],
+        ['Northwestern Middle School', undefined],
+      ],
+      ['Top 1%', null, 'Top 4%'],
+    ],
+    [
+      'Tucker',
+      'Smoke Rise Elementary teaches coding and has room for nine hundred students. Tucker Middle is nearly full.',
+      [
+        ['Smoke Rise Elementary School', rank('99%', 'nearly full')],
+        ['Tucker Middle School', rank('900', 'nine hundred students')],
+      ],
+      ['900', '99%'],
+    ],
+    [
+      'Bethlehem',
+      'Bethlehem Elementary School feeds into Haymon-Morris Middle School, ranked around a hundred eighty-fifth in Georgia.',
+      [
+        ['Haymon-Morris Middle School', undefined],
+        ['Bethlehem Elementary School', rank('#185', 'around a hundred eighty-fifth')],
+      ],
+      ['#185', null],
+    ],
+    [
+      'Shoreline',
+      'At Shorecrest, nearly sixty percent of seniors had taken an AP exam, versus about half at Shorewood.',
+      [
+        ['Shorecrest High School', rank('59%', 'nearly sixty percent')],
+        ['Shorewood High School', rank('52%', 'about half')],
+      ],
+      ['59%', '52%'],
+    ],
+    // More said of one place than it has pictures: a card is left out, never lent to the other place.
+    [
+      'Milltown',
+      'Mill High has two thousand students and a ninety percent graduation rate; Oak Middle opened in 2020.',
+      [
+        ['Mill High School', rank('2,000', 'two thousand students')],
+        ['Oak Middle School', rank('90%', 'ninety percent')],
+      ],
+      ['2,000', null],
+    ],
+  ] as const)(
+    'never puts a figure on the photograph of another place: %s',
+    (city, say, shots, cards) => {
+      const names = new Map(shots.map(([name], i) => [String(i), name as string]));
+      const [line] = timeCallouts(
+        [
+          {
+            say,
+            shots: shots.map(([, callout], i) => ({
+              photo: String(i),
+              ...(callout ? { callout } : {}),
+            })),
+          },
+        ],
+        (photo) => names.get(photo),
+        city,
+      );
+      expect(line?.shots?.map((s) => s.callout?.big ?? null)).toEqual(cards);
+    },
+  );
 });
 
 describe('addCallouts (phase936)', () => {
@@ -1320,7 +1424,11 @@ describe('addCallouts (phase936)', () => {
     said,
   });
   it('keeps the cards a line has and puts new ones on free shots as their words are said', () => {
-    const [out] = addCallouts([line], [card('54 acres', 'fifty-four-acre'), card('1939', '1939')]);
+    const [out] = addCallouts(
+      [line],
+      [card('54 acres', 'fifty-four-acre'), card('1939', '1939')],
+      'Roswell',
+    );
     expect(out?.shots.map((s) => s.callout?.big)).toEqual(['#12', '54 acres', '1939']);
     expect(out?.shots[1]?.callout).not.toHaveProperty('said');
   });
@@ -1332,6 +1440,7 @@ describe('addCallouts (phase936)', () => {
         card('2,000', 'two thousand'),
         card('54 acres', 'fifty-four-acre', 2),
       ],
+      'Roswell',
     );
     expect(out?.shots.map((s) => s.callout?.big)).toEqual(['#12', undefined, undefined]);
   });
