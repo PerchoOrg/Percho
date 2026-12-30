@@ -255,7 +255,7 @@ async function loadSource(s: QueueSource) {
   };
 }
 
-/** Boards the Mac makes at once: `BOARD_PARALLEL` in `scripts/admin/mac-report.ts`. */
+/** Films the Mac makes at once: `AT_ONCE` in `lib/review/mac.ts`. */
 const FILMS_AT_ONCE = 8;
 
 /**

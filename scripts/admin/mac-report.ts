@@ -89,17 +89,9 @@ const KEEP_SAMPLES_MS = 8 * 86_400_000;
 /** A restart nobody ran within this long was asked of a Mac that was away. */
 const COMMAND_TTL_MS = 10 * 60_000;
 /**
- * Storyboard work at once (phase1032): renders contend for the render workers,
- * as `tour:batch` runs three. The rest wait their turn — not expired. Five
- * since phase1265 (owner 2026-12-25: 「能再快点吗？我看cpu还有空间」 — three
- * left a third of the fourteen cores idle with 65 boards waiting). Eight since
- * phase1474: the 590 films told again on 2026-12-28 were cut eight at a time,
- * 71-82 an hour. The page says the number too (`FILMS_AT_ONCE`).
- */
-const BOARD_PARALLEL = 8;
-/**
  * No board's work runs longer (a render two hours, then its film put on show).
- * One begun before this is a process that died, and holds no place.
+ * One begun before this is a process that died, and holds no place. How many run
+ * at once: `boardsToStart` in `lib/review/mac.ts`.
  */
 const BOARD_LONGEST_MS = 3 * 60 * 60_000;
 
@@ -423,60 +415,19 @@ async function once(dry: boolean): Promise<void> {
     if (swept > 0) say(`${swept} board(s) held a refused photo: planned again`);
   }
 
-  const asked = () =>
-    sb
-      .from('host_commands')
-      .select('id, action, target, requested_at')
-      .eq('host', HOST_NAME)
-      .is('done_at', null)
-      // A film step that has begun is its own process's to finish.
-      .is('started_at', null)
-      .order('id', { ascending: true })
-      .limit(10);
-  // The films' line is long and read by the ten; on its own, or a restart
-  // asked for behind ten waiting films is not seen until they are made. A board
-  // sent back goes before the films to cut (phase1274; owner 2026-12-25: 「做」):
-  // behind 130 of them its new plan was five hours away, and he is waiting on it.
-  const [others, sentBack, films] = await Promise.all([
-    asked().neq('action', 'board'),
-    asked().eq('action', 'board').neq('target', 'render'),
-    asked().eq('action', 'board').eq('target', 'render'),
-  ]);
-  const { count: boardsRunning } = await sb
-    .from('host_commands')
-    .select('id', { count: 'exact', head: true })
-    .eq('host', HOST_NAME)
-    .eq('action', 'board')
-    .is('done_at', null)
-    .gt('started_at', new Date(now - BOARD_LONGEST_MS).toISOString());
-  let boardSlots = BOARD_PARALLEL - (boardsRunning ?? 0);
-  for (const cmd of [...(others.data ?? []), ...(sentBack.data ?? []), ...(films.data ?? [])]) {
-    if (cmd.action === 'board') {
-      if (boardSlots <= 0) continue;
-      boardSlots -= 1;
-    }
+  const { data: others } = await waitingCommands(sb).neq('action', 'board');
+  for (const cmd of others ?? []) {
     const done = (ok: boolean, message: string) =>
       sb
         .from('host_commands')
         .update({ done_at: new Date().toISOString(), ok, message })
         .eq('id', cmd.id);
-    if (cmd.action !== 'board' && now - new Date(cmd.requested_at).getTime() > COMMAND_TTL_MS) {
+    if (now - new Date(cmd.requested_at).getTime() > COMMAND_TTL_MS) {
       await done(false, 'expired: the Mac was not reporting when this was asked');
       continue;
     }
-    if (cmd.action === 'tour-step' || cmd.action === 'board') {
-      // Minutes of work: handed to a process of its own, which outlives this
-      // report and writes the row's ending itself.
-      await sb
-        .from('host_commands')
-        .update({ started_at: new Date().toISOString() })
-        .eq('id', cmd.id);
-      const log = openSync(join(homedir(), 'Library', 'Logs', 'percho-tour-steps.log'), 'a');
-      spawn('pnpm', ['--silent', 'mac-report', '--command', String(cmd.id)], {
-        detached: true,
-        stdio: ['ignore', log, log],
-      }).unref();
-      say(`film step ${cmd.target} started (command ${cmd.id})`);
+    if (cmd.action === 'tour-step') {
+      await startCommand(sb, cmd);
       continue;
     }
     const action = SERVICE_ACTIONS.find((a) => a === cmd.action);
@@ -495,11 +446,77 @@ async function once(dry: boolean): Promise<void> {
       await done(false, e instanceof Error ? e.message.slice(0, 300) : `${action} failed`);
     }
   }
+  await takeBoards(sb);
+}
+
+/** What was asked of this Mac and nothing has begun, in the order asked. */
+const waitingCommands = (sb: SupabaseClient) =>
+  sb
+    .from('host_commands')
+    .select('id, action, target, requested_at')
+    .eq('host', HOST_NAME)
+    .is('done_at', null)
+    // A film step that has begun is its own process's to finish.
+    .is('started_at', null)
+    .order('id', { ascending: true })
+    .limit(10);
+
+/**
+ * Minutes of work: handed to a process of its own, which outlives this one and
+ * writes the row's ending itself. Only the one that marks the row starts it:
+ * two processes may be looking for work at the same moment (`takeBoards`).
+ */
+async function startCommand(
+  sb: SupabaseClient,
+  cmd: { id: number; target: string },
+): Promise<void> {
+  const { data: mine } = await sb
+    .from('host_commands')
+    .update({ started_at: new Date().toISOString() })
+    .eq('id', cmd.id)
+    .is('started_at', null)
+    .select('id');
+  if (!mine?.length) return;
+  const log = openSync(join(homedir(), 'Library', 'Logs', 'percho-tour-steps.log'), 'a');
+  spawn('pnpm', ['--silent', 'mac-report', '--command', String(cmd.id)], {
+    detached: true,
+    stdio: ['ignore', log, log],
+  }).unref();
+  say(`film step ${cmd.target} started (command ${cmd.id})`);
+}
+
+/**
+ * Starts the boards' work there is room for. Asked with every report, and by
+ * each piece of work as it ends, so its place is not empty until the next
+ * report. The films' line is long and read by the ten; on its own, or a board
+ * sent back behind ten waiting films is not seen until they are made.
+ */
+async function takeBoards(sb: SupabaseClient): Promise<void> {
+  const boards = () => waitingCommands(sb).eq('action', 'board');
+  const [sentBack, films, running] = await Promise.all([
+    boards().neq('target', 'render'),
+    boards().eq('target', 'render'),
+    sb
+      .from('host_commands')
+      .select('target')
+      .eq('host', HOST_NAME)
+      .eq('action', 'board')
+      .is('done_at', null)
+      .gt('started_at', new Date(Date.now() - BOARD_LONGEST_MS).toISOString()),
+  ]);
+  if (running.error) throw new Error(`host_commands read failed: ${running.error.message}`);
+  const { boardsToStart } = await import('../../apps/web/lib/review/mac.js');
+  for (const cmd of boardsToStart(
+    [...(sentBack.data ?? []), ...(films.data ?? [])],
+    running.data ?? [],
+  )) {
+    await startCommand(sb, cmd);
+  }
 }
 
 /**
  * Closes a command's row, and tries again when the write does not go through:
- * a row left open keeps its place among the BOARD_PARALLEL. 2026-12-22: three
+ * a row left open keeps its place in its lane (`boardsToStart`). 2026-12-22: three
  * boards failed, none of their rows was closed, and twenty-one passed boards
  * behind them never started.
  */
@@ -540,6 +557,7 @@ async function runCommand(id: number): Promise<void> {
   if (!cmd || cmd.done_at) return;
   if (cmd.action === 'board') {
     await runBoardCommand(sb, cmd);
+    await takeBoards(sb);
     return;
   }
   if (cmd.action !== 'tour-step') return;

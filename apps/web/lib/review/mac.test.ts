@@ -1,7 +1,7 @@
 import { OFF_AIR_AT } from '@/lib/poi/tour-steps/assemble';
 import { describe, expect, it } from 'vitest';
 import { newestOffAirCut, planIsTheBoards } from './boards';
-import { boardTourArgs, failedStep, whyStopped } from './mac';
+import { boardTourArgs, boardsToStart, failedStep, whyStopped } from './mac';
 
 describe('failedStep', () => {
   it('finds a failure printed behind the progress notes (Hoschton, 2026-12-21)', () => {
@@ -41,6 +41,26 @@ function db(rows: Row[]) {
     });
   return { from: () => chain(rows) } as unknown as Parameters<typeof newestOffAirCut>[0];
 }
+
+describe('boardsToStart (phase1497)', () => {
+  const films = (n: number) => Array.from({ length: n }, (_, id) => ({ id, target: 'render' }));
+
+  it('puts a board sent back right while the films have all their places taken', () => {
+    const back = { id: 99, target: 'replan' };
+    expect(boardsToStart([back, ...films(3)], films(8))).toEqual([back]);
+  });
+
+  it('cuts eight films at once and no more, whatever boards are being put right', () => {
+    const busy = [...films(6), { target: 'replan' }, { target: 'retell' }];
+    expect(boardsToStart(films(5), busy)).toHaveLength(2);
+    expect(boardsToStart(films(12), [])).toHaveLength(8);
+  });
+
+  it('puts six boards right at once', () => {
+    const back = Array.from({ length: 9 }, (_, id) => ({ id, target: 'retell' }));
+    expect(boardsToStart(back, films(8)).map((c) => c.id)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+});
 
 describe('newestOffAirCut', () => {
   const city = 'hoschton';

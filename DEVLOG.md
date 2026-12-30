@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 06:27 UTC — Films and boards each have their own places on the Mac, and a place is filled the moment it is free (phase1497)
+
+**Objective**: the second half of the owner's 「要多路并发 一个做board 一个做review 一个做渲染 不要线性处理」. With the photo queue in order (phase1495) and three reviewers at work, boards arrived and were judged within a minute, and the Mac became the line everyone stood in.
+
+**Found**: a board sent back for other pictures and a film to cut shared eight places, boards first. Of the eight, four were boards being put right, so four films were being cut and 25 pieces of work were waiting. A piece of work was also taken only with the 30-second report (about 40 s apart), so a place that came free stood empty until then.
+
+**Actions**:
+- `boardsToStart` (`lib/review/mac.ts`, PURE, tested): eight films and, beside them, six boards.
+- `mac-report.ts`: `takeBoards` starts what there is room for, with every report and also when a piece of work ends (`runCommand`), so its place is filled at once. `startCommand` marks a row only if nothing has begun it: two processes may look at the same moment.
+
+**Decisions**: the two lanes do not compete. A film waits on the render workers; a board's new plan is a minute spent waiting on the models. No restart was needed: each report and each piece of work is a process of its own and reads the code as it stands.
+
+**Also**: while a board's film is cut, the photo queue still moves (Ken Burns clips are the processor's, enlarging is the GPU's), so nothing was changed in the order the render workers take their work.
+
 ## 2026-12-30 06:17 UTC — phase1496: percho.co opens on the Agents page, rebuilt to bring agents in
 
 **Owner**: 「把 Agent 作为一个默认的页面」, after his talk with Vivian about promotion; then, on five rounds of the demo (phases 1482–1491), 「做」. The rulings on the way are in those entries.
