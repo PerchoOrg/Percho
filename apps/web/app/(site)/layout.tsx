@@ -5,7 +5,7 @@ import { Header } from './_components/Header';
 
 /**
  * The public site (phase811): the pages a visitor who is not in the iOS app
- * reads — Buyers (`/`), Agents, Builders, About, and the legal pages — under
+ * reads — Agents (`/`), Buyers, Builders, About, and the legal pages — under
  * one top bar, one footer and one stylesheet (`site.css`, scoped to `.site`).
  */
 export default function SiteLayout({ children }: { children: ReactNode }) {

@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 export type PlayableTour = { name: string; place: string; videoUrl: string; posterUrl: string };
 
 /** Told to every frame on the page when one turns its sound on, so only one is ever heard. */
-const SOUND_EVENT = 'percho:tour-sound';
+export const SOUND_EVENT = 'percho:tour-sound';
 
 /**
  * A tour, playing in the page where it stands (owner, 2026-12-08: 「视频要在网页

@@ -351,6 +351,33 @@ export type Database = {
           },
         ]
       }
+      agent_signups: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          place: string | null
+          source: string | null
+          wants: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          place?: string | null
+          source?: string | null
+          wants: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          place?: string | null
+          source?: string | null
+          wants?: string
+        }
+        Relationships: []
+      }
       agent_threads: {
         Row: {
           agent_blocked_at: string | null

@@ -18,6 +18,12 @@ days at 90°F and wet days a year. Its page has the tour, its photos, the facts
 worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
+### 2026-12-30
+- Website: percho.co now opens on the page for agents. Buyers have the same page as before, one tap away under Buyers. The agents' page puts the app first, says how many tours, neighborhood facts and homes for sale there are today, and carries a word from an agent who uses it
+- Website: agents can see what a client gets when they send Community Picks: the text, then the page itself in a phone, scrolling by itself, with the real tours playing in it
+- Website: an agent who is not ready for the app, or has an Android phone, can leave an email address, and name a neighborhood they would like a tour of. The list is in Admin, under Buyers & agents, Sign-ups, and can be downloaded
+- Website: a link made for one channel (percho.co/?s=kw-office) now counts the visits, the taps on "Get the app" and the addresses left under that name
+
 ### 2026-12-29
 - Homes for sale are updating four times a day again: prices, photos, new homes and the ones no longer for sale. They had stood still since early this morning.
 - App: on the Search map, a metro area's name shows while the map is zoomed out. Tapping it brings up the area's card at the bottom, and tapping that opens its tour. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again.

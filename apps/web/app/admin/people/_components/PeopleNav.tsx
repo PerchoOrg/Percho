@@ -14,6 +14,7 @@ const TABS = [
   { href: '/admin/people', words: 'Buyers', owns: /^\/admin\/people($|\/buyer)/ },
   { href: '/admin/people/agents', words: 'Agents', owns: /^\/admin\/people\/agent/ },
   { href: '/admin/people/pages', words: 'Client pages', owns: /^\/admin\/people\/pages/ },
+  { href: '/admin/people/signups', words: 'Sign-ups', owns: /^\/admin\/people\/signups/ },
 ];
 
 export function PeopleNav({ directory }: { directory: Named[] }) {

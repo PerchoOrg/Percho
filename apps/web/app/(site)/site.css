@@ -1361,22 +1361,275 @@ html:has(.site) {
   }
 }
 
-/* Community Picks: the client's page, drawn — the letter's head over three place cards side
-   by side (a row that scrolls sideways on a phone) — then the four steps. It follows the white
-   hero, so a hairline marks where it starts. */
+/* what an agent asks before trying it: how much there is, and who uses it */
+.site .proof {
+  border-top: 1px solid var(--line);
+}
+.site .proof-figs {
+  margin-top: 30px;
+}
+.site .proof-figs div {
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.site .proof-figs b {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--green);
+}
+.site .proof-figs span {
+  max-width: 19em;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--ink2);
+}
+.site .quote {
+  margin-top: 22px;
+  padding: 26px 24px;
+  border-radius: 24px;
+  background: #fff;
+}
+.site .quote blockquote {
+  max-width: 34em;
+  font-size: clamp(20px, 2.6vw, 26px);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.site .quote figcaption {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--ink2);
+}
+.site .quote i {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+}
+.site .quote figcaption b {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+}
+.site .missing {
+  margin-top: 22px;
+  font-size: 15px;
+  color: var(--ink2);
+}
+.site .missing a {
+  font-weight: 600;
+  color: var(--green);
+}
+@media (min-width: 820px) {
+  .site .proof-figs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .site .proof-figs div {
+    display: block;
+    padding: 18px 0;
+  }
+  .site .proof-figs b {
+    font-size: 48px;
+  }
+  .site .proof-figs span {
+    display: block;
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .site .quote {
+    padding: 36px 40px;
+  }
+}
+/* an agent's address: in the hero on an Android phone, at the foot for everyone */
+.site .signup {
+  position: relative;
+  margin-top: 28px;
+  max-width: 520px;
+  text-align: left;
+}
+.site .signup label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.site .signup label + label {
+  margin-top: 14px;
+}
+.site .signup input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid #cfcfca;
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 400;
+}
+.site .signup input:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.site .signup .trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.site .signup .btn {
+  width: 100%;
+  margin-top: 14px;
+}
+.site .signup .btn:disabled {
+  opacity: 0.5;
+}
+.site .signup .note,
+.site .signup .alert {
+  margin-top: 10px;
+}
+.site .signup .alert {
+  font-size: 15px;
+  color: #b3261e;
+}
+.site .signup-done {
+  display: block;
+  margin-top: 28px;
+  max-width: 520px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #e6efe9;
+  color: var(--green);
+  font-weight: 600;
+  text-align: left;
+}
+.site .later {
+  margin-top: 44px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.site .later .signup,
+.site .later .signup-done {
+  margin-left: auto;
+  margin-right: auto;
+}
+/* Community Picks: the agent's text and the client's page in a phone, drawn, with the four
+   steps beside it. The messages band follows it white on white, so a hairline marks its start. */
 .site .picks-band {
   border-top: 1px solid var(--line);
 }
-.site .pick-page {
+.site .pick-split {
   margin-top: 36px;
-  padding: 20px 0 22px;
-  border-radius: 28px;
-  background: var(--well);
-  overflow: hidden;
-  font-size: 13px;
+  display: grid;
+  gap: 36px;
+}
+.site .pick-demo {
+  width: 100%;
+  max-width: 372px;
+  margin: 0 auto;
+  font-size: 13.5px;
   line-height: 1.35;
 }
-.site .pick-page i {
+.site .pick-demo figcaption {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink2);
+}
+/* the agent's text, with the link's card */
+.site .pick-text {
+  margin: 0 6px 14px;
+  font-size: 14px;
+}
+.site .pick-from {
+  display: block;
+  margin: 0 0 4px 12px;
+  font-size: 12px;
+  color: var(--ink2);
+}
+.site .pick-bubble {
+  width: fit-content;
+  max-width: 86%;
+  padding: 9px 13px;
+  border-radius: 18px 18px 18px 5px;
+  background: #e9e9eb;
+}
+.site .pick-link {
+  margin-top: 5px;
+  max-width: 78%;
+  border-radius: 16px;
+  background: #e9e9eb;
+  overflow: hidden;
+}
+.site .pick-link img {
+  width: 100%;
+  aspect-ratio: 1.91;
+  object-fit: cover;
+}
+.site .pick-link div {
+  padding: 8px 12px 10px;
+}
+.site .pick-link b {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+.site .pick-link span {
+  font-size: 12px;
+  color: var(--ink2);
+}
+/* the phone, and the page that scrolls in it */
+.site .pick-phone {
+  padding: 11px;
+  border-radius: 46px;
+  background: #141414;
+  box-shadow: 0 34px 60px -28px rgba(0, 0, 0, 0.45);
+}
+.site .pick-url {
+  padding: 12px 16px 9px;
+  border-radius: 35px 35px 0 0;
+  background: #f4f4f1;
+  text-align: center;
+}
+.site .pick-url span {
+  display: inline-block;
+  min-width: 60%;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #e6e6e2;
+  font-size: 12.5px;
+  color: #333;
+}
+.site .pick-screen {
+  height: 600px;
+  overflow-y: auto;
+  border-radius: 0 0 35px 35px;
+  background: #fff;
+  scrollbar-width: none;
+}
+.site .pick-screen::-webkit-scrollbar {
+  display: none;
+}
+.site .pick-screen i {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -1386,15 +1639,17 @@ html:has(.site) {
   font-style: normal;
   font-weight: 700;
 }
-.site .pick-head {
-  max-width: 560px;
-  padding: 0 18px;
-}
 .site .pick-agent {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 14px;
+  gap: 7px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+  background: #fff;
 }
 .site .pick-agent i {
   width: 36px;
@@ -1403,6 +1658,7 @@ html:has(.site) {
 }
 .site .pick-agent div {
   min-width: 0;
+  flex: 1;
 }
 .site .pick-agent b,
 .site .pick-agent span {
@@ -1413,7 +1669,7 @@ html:has(.site) {
   color: var(--ink2);
 }
 .site .pick-agent em {
-  padding: 3px 9px;
+  padding: 3px 7px;
   border: 1.5px solid var(--green);
   border-radius: 999px;
   color: var(--green);
@@ -1421,43 +1677,35 @@ html:has(.site) {
   font-style: normal;
   font-weight: 600;
 }
-.site .pick-agent em:first-of-type {
-  margin-left: 6px;
+.site .pick-head {
+  padding: 14px 16px 0;
 }
 .site .pick-title {
   display: block;
-  font-size: 21px;
+  font-size: 22px;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
+.site .pick-note {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
 .site .pick-crit {
-  margin-top: 6px;
+  margin-top: 10px;
   font-size: 12px;
   color: var(--ink2);
 }
-.site .pick-cards {
-  margin-top: 16px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 80%;
-  gap: 12px;
-  padding: 0 18px 4px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 18px;
-  scrollbar-width: none;
-}
 .site .pick-card {
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
+  margin: 16px 16px 0;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: #fff;
   overflow: hidden;
 }
 .site .pick-cover {
+  display: block;
   position: relative;
+  width: 100%;
 }
 .site .pick-cover img {
   width: 100%;
@@ -1475,17 +1723,22 @@ html:has(.site) {
   font-size: 11.5px;
   font-weight: 600;
 }
+.site .pick-card video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1080 / 1576;
+  background: #111;
+  object-fit: cover;
+}
 .site .pick-in {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 10px 11px 12px;
+  padding: 12px 13px 14px;
 }
 .site .pick-in > b {
-  font-size: 16px;
+  display: block;
+  font-size: 19px;
 }
 .site .pick-place {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--ink2);
 }
 .site .pick-why {
@@ -1503,35 +1756,34 @@ html:has(.site) {
   font-size: 8px;
 }
 .site .pick-figs {
-  margin: 8px 0 auto;
+  margin-top: 8px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px;
 }
 .site .pick-figs span {
-  flex: 1;
-  padding: 5px 7px;
+  padding: 6px 9px;
   border-radius: 8px;
   background: #f2f2f2;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--ink2);
 }
 .site .pick-figs b {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--ink);
 }
 /* a place's Facts on the client's page (phase1214): two good to know, two trade-offs */
 .site .pick-facts {
-  margin: 10px -11px 0;
+  margin: 12px -13px 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
 }
 .site .pick-facts div {
-  padding: 8px 9px 9px 11px;
+  padding: 9px 10px 10px 13px;
 }
 .site .pick-facts .off {
   background: #fbf6ec;
@@ -1539,7 +1791,7 @@ html:has(.site) {
 .site .pick-facts b {
   display: block;
   margin-bottom: 3px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--green);
 }
 .site .pick-facts .off b {
@@ -1551,10 +1803,11 @@ html:has(.site) {
 }
 .site .pick-homes {
   margin-top: 10px;
-  padding: 9px 0;
+  padding: 12px 0;
   border: 1.5px solid var(--green);
   border-radius: 10px;
   text-align: center;
+  font-size: 14px;
   font-weight: 600;
   color: var(--green);
 }
@@ -1563,13 +1816,13 @@ html:has(.site) {
   display: flex;
   gap: 5px;
 }
-.site .pick-say span {
+.site .pick-say > * {
   flex: 1;
-  padding: 9px 0;
+  padding: 13px 0;
   border: 1.5px solid var(--line);
   border-radius: 12px;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 .site .pick-say .like {
@@ -1582,8 +1835,18 @@ html:has(.site) {
   background: var(--ink);
   color: #fff;
 }
-.site .pick-how {
+.site .pick-fine {
+  padding: 14px 16px 22px;
+  font-size: 11px;
+  color: #737373;
+}
+.site .pick-get {
   margin-top: 30px;
+}
+.site .pick-get .note {
+  margin-top: 12px;
+}
+.site .pick-how {
   display: grid;
   counter-reset: p;
 }
@@ -1653,34 +1916,15 @@ html:has(.site) {
   color: var(--ink2);
 }
 @media (min-width: 900px) {
-  .site .pick-page {
-    padding: 30px 0 30px;
-  }
-  .site .pick-head {
-    padding: 0 30px;
-  }
-  .site .pick-cards {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    padding: 0 30px;
-    overflow: visible;
+  .site .pick-split {
+    grid-template-columns: 372px 1fr;
+    gap: 72px;
+    align-items: center;
   }
   .site .convo {
     padding: 34px 56px;
     grid-template-columns: 280px 1fr;
     gap: 64px;
-  }
-  .site .pick-how {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 28px;
-  }
-  .site .pick-how li {
-    padding: 56px 0 0;
-    border-top: 2px solid var(--green);
-  }
-  .site .pick-how li::before {
-    top: 14px;
   }
 }
 

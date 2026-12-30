@@ -13,8 +13,8 @@ export const SITE_DESCRIPTION =
 /**
  * The tours the site shows, named by slug and chosen by eye. They are samples
  * (owner, 2026-12-08: 「就是打个样 然后让人下载app去看 这样每次有新的内容也不用
- * 一直更新这个页面」): the site does not list what Percho covers or count it —
- * the app does. A sample whose tour is withdrawn is replaced by another
+ * 一直更新这个页面」): the site does not list what Percho covers — the app
+ * does. The Agents page counts it (owner, 2026-12-29), by reading (`figures.ts`). A sample whose tour is withdrawn is replaced by another
  * (`pickTours`), never left blank.
  */
 export const HERO_TOUR = 'windward';
