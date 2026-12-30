@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-30 14:19 UTC — phase1522: the Explore drawing with price and payment as one section, a Community section, no nearby chips (`/demos/explore-content-v5`)
+
+**Objective**: the owner on v4: 「不要trader joe那两个 / price和monthly 可以合并吗？/ 加一个Community 部分 放amenities？/ 还有别的吗？」. A fifth drawing that does the three and answers the fourth.
+
+**Actions**: `apps/web/public/demos/explore-content-v5/index.html`, made from v4's file (its five photographs are read from `/demos/explore-content-v4/`). No app code.
+- **Price & payment** (Prices + Monthly payment, one card). A: sold range, "asking now about $1M", the value strip, then the payment and its three inputs, each a slider and a number box; the price slider runs over the community's own sold range and says so at its ends. B: range with its marks, the payment, three number boxes, no sliders. Same arithmetic as v4 (`buildCost`'s).
+- **Homes** is the homes alone: size, bedrooms, lot, and chips for kind, years built, basement, main-level bedroom. The amenity photographs left it.
+- **Community** (new), "HOA $80 a month" in its header. A: the film's photographs of the lake, playground, pool, courts and trails, each marked HOA or Club from the researched dues (`profile.dues.included` / `separate`), and one line saying which is which. B, for a community without photographs: the same as two rows of chips.
+- **Getting around** without the two nearest-place chips (Trader Joe's, Union Hill Park).
+- Schools and Crime as in v4.
+- The page answers 「还有别的吗」 in a table: add **For sale now** (the listings exist); **Market** (how fast homes sell, sale against asking) is possible but is a new per-community computation; nearby stores, who lives here and natural hazards are not proposed.
+
+**Decisions**: the two sections merge because the price slider IS the price section — its ends are the lowest and highest sale. What the HOA covers came back to the page here: it was lost when the sections' "All" went in v3, and "pool" on a page whose pool is a separate club is the kind of thing a buyer finds out late.
+
+**Issues**: the merged card is tall — 576 pt in form A, 480 in B; six sections (all A) are 1,610 pt against v4's 1,560. `pnpm check` not run (this worktree has no `node_modules`; the change is one static file); the unreachable-file scan passes.
+
+**Resolution**: checked in headless Chrome at 390 pt, locally and on the live page: six titles, twelve drawings, none overflowing, no number box cut, "Trader" in no card, typed and dragged inputs give the same payments as v4 (10% down → ≈ $7,360 with the PMI note; $250,000 down → 27.8%, ≈ $6,270; $1.2M at 6.5% → ≈ $8,520), no errors. Not checked on a phone.
+
+**Next steps**: his letters for the six sections and his word on For sale now / Market. Nothing is built in the app before that.
+
 ## 2026-12-30 14:16 UTC — phase1521: one hint for the whole app — the feed's made easier to see, a hint for going back, the Agent tab's dark walk-through replaced (`/demos/hints-v1`); nothing in the app is changed
 
 **Objective**: the owner, on the feed after phase1514: 「你去掉了feed页面之前那种heavy模式 只有滑动提示 稍微再醒目一点 并且要有往回滑的提示 agent页面还有别的页面还有些保留之前的风格 统一也改 给demo先」.
