@@ -53,6 +53,8 @@ export interface GeoUnit {
 	 * for a city.
 	 */
 	areaSlug?: string;
+	/** With `areaSlug`: the slugs of its cities' pages, nearest its centre first (phase1523). */
+	citySlugs?: readonly string[];
 	/**
 	 * One entry per place in the city's film, for the card's place label and
 	 * dashed progress bar — the community card's `tourSegments`, same shape.
