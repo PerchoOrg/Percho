@@ -22,7 +22,7 @@
  */
 
 import { NO_FUNDAMENTALS } from '@/lib/basic-cards/card';
-import { basicPlace, readStills, stillPhotos } from '@/lib/basic-cards/stills';
+import { basicPlace, coverPhoto, readStills } from '@/lib/basic-cards/stills';
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
@@ -439,9 +439,9 @@ export async function fetchCityDetail(
       }
       stills = await fetchCityFilmPhotos(row.ordered_clips);
     } else {
-      // No film: the photographs of its basic card.
+      // No film: the cover of its basic card.
       const card = (await readStills(service, 'city', [city.id])).get(city.id) ?? [];
-      stills = stillPhotos(card);
+      stills = coverPhoto(card);
       if (card[0]) poster = card[0].url;
     }
   } catch (err) {

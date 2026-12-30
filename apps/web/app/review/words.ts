@@ -82,7 +82,7 @@ const EN = {
 
   shownKinds: { video: 'Video', basic: 'Basic' },
   basicHint:
-    'Places with no film, and their photos. The first is the cover of the card, the rest are on its Explore page. Tap a photo to take it off, tap again to put it back.',
+    'Places with no film, and their photos. The first is the cover of the card and of its Explore page; the rest stand by and are not shown. Tap a photo to take it off, tap again to put it back.',
   basicOut: 'Off the card',
   /** What a community's own photo is of. */
   basicKind: (k: string) => k.charAt(0).toUpperCase() + k.slice(1),
@@ -463,7 +463,7 @@ const ZH: ReviewWords = {
 
   shownKinds: { video: '视频', basic: '基本' },
   basicHint:
-    '还没有视频的地方，和它们的照片。第一张是卡片的封面，其余的在 Explore 页里。点一下照片就拿下来，再点一下放回去。',
+    '还没有视频的地方，和它们的照片。第一张是卡片和 Explore 页的封面，其余的备用，不会显示。点一下照片就拿下来，再点一下放回去。',
   basicOut: '已拿下',
   basicKind: (k) => BASIC_KINDS_ZH[k] ?? k,
 

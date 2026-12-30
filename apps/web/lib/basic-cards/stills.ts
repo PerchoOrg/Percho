@@ -73,9 +73,13 @@ export async function readStills(
   return out;
 }
 
-/** A card's photographs as an Explore page's. */
-export const stillPhotos = (stills: readonly Still[]): CommunityPhotoDTO[] =>
-  stills.map((s) => ({
+/**
+ * What the Explore page shows of them: the cover alone (owner 2026-12-30, of
+ * the others: 「可以留在存储里 但是不要留在explore里」). They stand by for when a
+ * reviewer takes the cover off.
+ */
+export const coverPhoto = (stills: readonly Still[]): CommunityPhotoDTO[] =>
+  stills.slice(0, 1).map((s) => ({
     id: s.id,
     url: s.url,
     thumbUrl: s.thumbUrl,

@@ -20,7 +20,7 @@
  * and the parts' names. The `metro_areas` row is public while active and is
  * read as anon.
  */
-import { basicPlace, readStills, stillPhotos } from '@/lib/basic-cards/stills';
+import { basicPlace, coverPhoto, readStills } from '@/lib/basic-cards/stills';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
@@ -409,7 +409,7 @@ export async function fetchAreaDetail(
   try {
     if (basic) {
       const card = (await readStills(service, 'area', [basic])).get(basic) ?? [];
-      photos = stillPhotos(card);
+      photos = coverPhoto(card);
       poster = card[0]?.url;
     }
     // A film the owner has not put on show is no part of a basic card's page.
