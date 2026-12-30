@@ -1,0 +1,22 @@
+/* v8: one screen of answers over the card. As tall as what it says; it does not scroll. */
+.fullsheet.gl .gbody{padding:26px 18px 16px}
+.gl h5{font-size:11px;letter-spacing:.6px;font-weight:700;margin:0 0 7px;color:#0E4534}
+.gl h5.w{color:#9A5B12;margin-top:13px}
+.gl .f{display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:15.5px;line-height:21px;color:#111}
+.gl .f::before{content:"+";flex:none;width:19px;height:19px;margin-top:1px;border-radius:10px;background:#E7F0EB;color:#0E4534;font-weight:700;font-size:13px;line-height:19px;text-align:center}
+.gl .f.w::before{content:"−";background:#F8E6CF;color:#9A5B12}
+.gl .f span{flex:1;min-width:0}
+.gl .f small{display:none;font-size:13.5px;line-height:19px;color:#5E5E5E;margin-top:3px}
+.gl .f small i{font-style:normal;color:#8A8A8A}
+.gl .f.on small{display:block}
+.gl .all{display:block;text-align:right;font-size:13px;font-weight:600;color:#0E4534;margin-top:4px}
+.gl .rows{border-top:1px solid #E6E6E6;margin-top:11px}
+.gl .row{position:relative;padding:8px 18px 9px 0;border-bottom:1px solid #E6E6E6;font-size:14.5px;line-height:20px;color:#111}
+.gl .row u{display:block;text-decoration:none;font-size:12px;line-height:16px;color:#5E5E5E}
+.gl .row b{font-weight:600}
+.gl .row i{font-style:normal;white-space:nowrap}
+.gl .row::after{content:"›";position:absolute;right:0;top:50%;margin-top:-11px;color:#8A8A8A;font-size:18px;line-height:22px}
+.gl .go{display:flex;gap:8px;margin-top:14px}
+.gl .go div{flex:1;height:46px;border-radius:14px;border:1px solid #D4D4D4;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:600;color:#0E4534;white-space:nowrap}
+.gl .go div:first-child{flex:1.5;background:#0E4534;border-color:#0E4534;color:#fff}
+.gl .more{display:block;text-align:center;font-size:14px;font-weight:600;color:#5E5E5E;padding:14px 0 2px}
