@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:31 UTC — phase1600: the conditions on the Search map, a page of their own for the school districts, Saved without Where and with an order
+
+**Objective**: his four lines: 「搜索页面 / 地图视角没有filtering / filtering的学区太多了 不可能全放这里 / 收藏里的filtering去掉在哪里的选项 太多了 同时能不能增加一个排序的功能？」
+**Actions**:
+- `components/search/FinderSlots.tsx` (new): the row Where · Price · Home type · More · Clear with its sheet, taken out of `Finder.tsx`, so the list and the map draw the same one in the same place.
+- `app/(tabs)/search.tsx`: with a condition set, the map's counts and marks are the communities that pass; the marks of cities and metro areas are not drawn then, for a condition is not asked of them. The map moves when a place was just chosen under Where, or when nothing that passes is in view; otherwise it stays where the buyer left it. Nothing passes: a pill says so under the row. The old note "N of M places match / Change" is gone, the row says it.
+- `SearchSheet.tsx`: School district is one row in More ("Any", "Forsyth County Schools +1") that opens a page: those with a place left under the other conditions, most places first, and a field that searches all of them. The page lies over the sheet, so the sheet keeps its scroll. The agent's one-sheet Filters has the same row.
+- `app/(tabs)/saved.tsx`: Filter is Everything / Homes / Communities / Cities. Sort: Recently saved, Price low to high, Price high to low, City A to Z (`lib/saved/sort.ts`). By price it reads the figure printed on the tile: the low end of a range going up, the high end coming down, no price last.
+- `state/saved.ts`: a saved city was put at the foot of the list at every launch; it now stays where it was saved, or "Recently saved" would not be true.
+- `packages/shared/src/finder.ts`: "City Schools of Decatur" printed as "City Schools of Decatur Schools".
+**Decisions**:
+- Of 35 districts the first six hold about 77% of the 889 filmed communities, so the page leads with the count and the rest are a few letters away.
+- Saved's Sort button always reads "Sort", green when an order is chosen: with the order's name on it, both buttons were cut at 375 pt and in Spanish. The order lasts while the app is open, as the filter does.
+**Issues**: written as phase1599, which another session merged first; renumbered before any push.
+**Checks**: typecheck, lint, tests (mobile 1,833, web 3,798), unreachable files, all on the final code. Simulator with production's data, iPhone 17e and SE: price and place over the map, list to map, the district page and back, Clear, nothing matching, Saved's two menus and both price orders. NOT seen: City A to Z on a screen, the agent's one-sheet Filters, Android, a real phone, Chinese, Korean, Vietnamese.
+**Next steps**: his word on an OTA (the app only; bases: the tags in phase1597.3's entry).
+
 ## 2026-12-31 13:27 UTC — phase1597.3: OTA of the small pictures and the one read of the feed, to 1.3.0 and 1.2.0
 
 **Actions**: phase1597's app part with phase1597.2's marks (31 files, one patch for both) laid on the newest update of each runtime, on the owner's 「做」.
