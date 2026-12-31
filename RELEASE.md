@@ -20,8 +20,8 @@ county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
 - The violent crime figure is now there for 55 cities instead of 11, so nearly twice as many neighborhoods' pages show one. All of them are the FBI's published figures for 2025; a few cities moved by a point or two, Atlanta from 737 to 732. A police force that did not report the whole year has no figure
-- App: neighborhoods outside any city's limits show the figure of the county force that serves them, about 410 of them. Coming with the next app update
-- App: a metro area's page has a Crime section: a dot for every city on one line, with the state and the country marked. Coming with the next app update
+- App: neighborhoods outside any city's limits show the figure of the county force that serves them, about 410 of them. On phones now
+- App: a metro area's page has a Crime section: a dot for every city on one line, with the state and the country marked. On phones now
 - Admin, Review: under Basic, the photo people see on a place's card now has a green frame and the word Cover, and you can choose another: tap it. All the photos stay on the page. "Take off", under a photo, is for one that should never be used
 - App: the Search map now also shows the places that have no video tour yet, as small green points under the tours' round photos. Zoomed in they are neighborhoods, further out cities with their name, and further out still metro areas. Tap one and its card comes up at the bottom; the tours keep their marks, their counts and their place in the row of cards. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: the card of about fifty cities without a tour opened from Search on an old general picture instead of the photo chosen for it. It now opens on its own. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again

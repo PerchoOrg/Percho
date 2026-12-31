@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 00:22 UTC — phase1568.2: OTA of crime by the police that serve a community and of a metro area's Crime section, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「ota」, to the question whether the county figures and the metro-area section should go to phones now.
+
+**Actions**: the app halves of phase1563 and phase1568 (with 1568.1, a county's name whole in its column), 12 files, one patch for both bases, laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `f9d25ac4-5a3e-4532-bb1d-fafac4547cb1` | `6bb137ba-5e98-4cf3-8202-1678e050e85d` |
+| 36 | 1.2.0 (`18e8bc6a`) | `4c00ddbb-dc95-49b9-81ae-b1d095145659` | `f426b762-b42f-44ba-a004-ceb0b6268e90` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/crime-ota-2026-12-30/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept, phase1566's among them).
+
+**Issues**: on these bases a community's page is still drawn in `app/community/[slug].tsx` (main has `CommunityBody.tsx`), and `cityCrime`'s type is written out in `detail-dto.ts`: both mended by hand in the patch. The rehearsal stopped once because phase1566.1 had gone out in between; the patch was laid on that.
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,721 and 1,714), fingerprints as before, production's server only, the newest update live was the base expected, both tags made. The 1.3.0 code looked at in a simulator against production: both metro areas, Bridle Ridge (Forsyth County, 55), Windward, Holly Springs (0). **Not seen**: the 1.2.0 bundle on a screen, a real phone, the other four languages.
+
 ## 2026-12-31 00:06 UTC — phase1569: the lilac cast goes to the owner before any film is cut again for it
 
 **Objective**: outdoor pictures enlarged before phase1565 carry a slight lilac cast. I had begun to cut the films on show again for it; the owner stopped that.
