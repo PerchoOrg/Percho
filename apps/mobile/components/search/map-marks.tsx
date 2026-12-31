@@ -7,13 +7,7 @@
  * so the two are the same drawing at the same zoom.
  */
 import { useState } from "react";
-import {
-	Image,
-	Platform,
-	StyleSheet,
-	View,
-	type ViewStyle,
-} from "react-native";
+import { Platform, StyleSheet, View, type ViewStyle } from "react-native";
 import { type LatLng, Marker } from "react-native-maps";
 import { coverMarkUrl, coverWideUrl } from "../../lib/api/base";
 import {
@@ -31,6 +25,7 @@ import type { PlaceCluster } from "../../lib/search/map-places";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
+import { TimedImage } from "../TimedImage";
 
 /** How close (screen points) a tap must land to a mark to count as
  *  a tap on it. Generous on purpose: it has to cover the whole 26pt photo dot
@@ -202,7 +197,7 @@ const round = (r: number): ViewStyle => ({
 function MarkImage({ heroUrl }: { heroUrl: string }) {
 	const [none, setNone] = useState(false);
 	return (
-		<Image
+		<TimedImage
 			source={{ uri: none ? coverWideUrl(heroUrl) : coverMarkUrl(heroUrl) }}
 			onError={() => setNone(true)}
 			style={markStyles.photo}

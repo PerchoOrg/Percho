@@ -16,7 +16,7 @@ import type { CommunityProfile } from "@percho/shared/community-profile";
 import type { PriceTrend as PriceTrendData } from "@percho/shared/price-trend";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 import { type ReactNode, useMemo } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import {
@@ -43,6 +43,7 @@ import {
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
+import { TimedImage } from "../TimedImage";
 import { Ring } from "../charts/Marks";
 import { parts } from "./ExploreParts";
 import { PaymentCalculator } from "./PaymentCalculator";
@@ -214,7 +215,7 @@ function CommunitySection({ view }: { view: CommunityView }) {
 				<Strip>
 					{view.photos.map((p) => (
 						<View key={p.label} style={styles.photo}>
-							<Image source={{ uri: p.url }} style={styles.photoImage} />
+							<TimedImage source={{ uri: p.url }} style={styles.photoImage} />
 							<Text style={styles.photoName} numberOfLines={1}>
 								{p.label}
 							</Text>
@@ -265,7 +266,7 @@ function ConvenienceSection({ view }: { view: ConvenienceView }) {
 				<Strip>
 					{view.places.map((p) => (
 						<View key={p.name} style={styles.photo}>
-							<Image source={{ uri: p.url }} style={styles.photoImage} />
+							<TimedImage source={{ uri: p.url }} style={styles.photoImage} />
 							<View style={styles.miles}>
 								<Text style={styles.milesText}>{p.miles} mi</Text>
 							</View>

@@ -8,16 +8,19 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { listThreads } from "../lib/messages/api";
-import { oneAsk } from "../lib/one-ask";
+import { LISTS_FRESH_MS, oneAsk, readsAreOld } from "../lib/one-ask";
 
 interface MessagesState {
 	/** Whose answer `threads` is. */
 	userId: string | null;
 	threads: BuyerThread[];
-	/** Read them. Asked again before it has answered, it is the same read. */
+	/**
+	 * Read them. Asked again before it has answered, it is the same read; asked
+	 * again within half a minute of an answer, nothing is read (`oneAsk`).
+	 */
 	load: (userId: string) => Promise<void>;
-	/** Read them anew: after one was sent. */
-	reload: (userId: string) => Promise<void>;
+	/** Read them anew: after one was sent. True when the server answered. */
+	reload: (userId: string) => Promise<boolean>;
 	/** This conversation is open: nothing in it is unread. */
 	read: (threadId: string) => void;
 	clear: () => void;
@@ -28,13 +31,14 @@ export const useMessagesStore = create<MessagesState>()(
 		(set, get) => ({
 			userId: null,
 			threads: [],
-			load: oneAsk((userId) => get().reload(userId)),
+			load: oneAsk((userId) => get().reload(userId), LISTS_FRESH_MS),
 			reload: async (userId) => {
 				// Another account's messages are never shown, even for a moment.
 				if (get().userId !== userId) set({ userId, threads: [] });
 				const r = await listThreads();
 				// Offline or a server error keeps what was known.
 				if (r.ok && get().userId === userId) set({ threads: r.data.threads });
+				return r.ok;
 			},
 			read: (threadId) =>
 				set((s) => ({
@@ -42,7 +46,11 @@ export const useMessagesStore = create<MessagesState>()(
 						t.id === threadId ? { ...t, unread: false } : t,
 					),
 				})),
-			clear: () => set({ userId: null, threads: [] }),
+			clear: () => {
+				// Signed in again within the half minute, they are read anew.
+				readsAreOld();
+				set({ userId: null, threads: [] });
+			},
 		}),
 		{
 			name: "percho-v3:messages:v1",

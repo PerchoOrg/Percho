@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("../api/base", () => ({ apiBase: () => "https://www.percho.co" }));
 vi.mock("./track", () => ({ trackUsage: vi.fn() }));
 
-import { timedRoute } from "./timing";
+import { markPicture, pictureKind, timedRoute } from "./timing";
+import { trackUsage } from "./track";
 
 const base = "https://www.percho.co";
 
@@ -66,5 +67,48 @@ describe("markFeedReady", () => {
 		app.noteScreen("/feed");
 		app.markFeedReady();
 		expect(app.trackUsage).not.toHaveBeenCalled();
+	});
+});
+
+describe("a picture's wait", () => {
+	const cover = (n: number) => `${base}/api/photo/cover/atlanta/${n}.jpg`;
+	const filed = () =>
+		vi
+			.mocked(trackUsage)
+			.mock.calls.flatMap(([e]) =>
+				e.type === "timing" && e.what === "picture" ? [e] : [],
+			);
+
+	it("is filed under what its address says the picture is", () => {
+		expect(pictureKind(cover(1))).toBe("photo/cover");
+		expect(pictureKind(`${base}/api/photo/full/a/b.jpg?v=3`)).toBe(
+			"photo/full",
+		);
+		expect(
+			pictureKind(
+				"https://x.supabase.co/storage/v1/object/public/community-covers/marks/a.jpg",
+			),
+		).toBe("mark");
+		expect(
+			pictureKind(
+				"https://x.supabase.co/storage/v1/object/public/community-covers/a.jpg",
+			),
+		).toBe("original");
+	});
+
+	it("is filed for one in four of a kind, once an address, twenty a launch at most", () => {
+		vi.mocked(trackUsage).mockClear();
+		for (let n = 0; n < 8; n++) markPicture(cover(n), 100 + n);
+		// Drawn again: from the phone's own memory.
+		markPicture(cover(0), 3);
+		expect(filed()).toEqual([
+			{ type: "timing", what: "picture", route: "photo/cover", ms: 100 },
+			{ type: "timing", what: "picture", route: "photo/cover", ms: 104 },
+		]);
+		// Another kind is counted by itself.
+		markPicture(`${base}/api/photo/full/a.jpg`, 400);
+		expect(filed()).toHaveLength(3);
+		for (let n = 8; n < 200; n++) markPicture(cover(n), 100);
+		expect(filed().filter((e) => e.route === "photo/cover")).toHaveLength(20);
 	});
 });

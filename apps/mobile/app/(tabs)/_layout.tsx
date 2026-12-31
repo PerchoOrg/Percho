@@ -24,6 +24,7 @@ import { AppState } from "react-native";
 import { ScreenLanguage } from "../../components/ScreenLanguage";
 import { TabBar } from "../../components/TabBar";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
+import { readsAreOld } from "../../lib/one-ask";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
@@ -56,6 +57,8 @@ export default function TabsLayout() {
 		// 2026-12-20: 「全部按照推荐的做」 on `/demos/app-subtraction-v1`).
 		const sub = AppState.addEventListener("change", (state) => {
 			if (state !== "active") return;
+			// However lately they were read: the app has been elsewhere.
+			readsAreOld();
 			void loadAgent(userId);
 			void loadMessages(userId);
 		});
