@@ -71,6 +71,7 @@ import { loadJson, peekJson } from "../../lib/net/json-cache";
 import { placeTour } from "../../lib/place/tour-ask";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
+import { useLangStore } from "../../state/lang";
 import { useSavedStore } from "../../state/saved";
 import { toggleLike } from "../../state/verdict";
 import { colors } from "../../theme/tokens";
@@ -79,6 +80,8 @@ import { textStyles } from "../../theme/typography";
 export default function CityScreen() {
 	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
+	// The page's lines come in it: a buyer who changes it is sent them again.
+	const lang = useLangStore((s) => s.lang);
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there (phase778).
 	const [data, setData] = useState<CityDetailDTO | null>(() =>
@@ -118,7 +121,7 @@ export default function CityScreen() {
 		return () => {
 			alive = false;
 		};
-	}, [slug]);
+	}, [slug, lang]);
 
 	if (error) {
 		return (
@@ -172,6 +175,7 @@ export default function CityScreen() {
 		: (data.tourSegments ?? []);
 	// The film's words (phase990), the same on either cut.
 	const subtitles = parseSubtitles(data.subtitles);
+	const said = parseSubtitles(data.inLang?.subtitles);
 	const frameCredits = parseSubtitles(data.frameCredits);
 
 	return (
@@ -194,6 +198,7 @@ export default function CityScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					subtitles={subtitles}
+					said={said}
 					frameCredits={frameCredits}
 					showPlace
 					figures

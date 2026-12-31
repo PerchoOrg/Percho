@@ -1,5 +1,6 @@
 import type { CitySource } from "@percho/shared/city";
 import type { CommunityProfile } from "@percho/shared/community-profile";
+import type { InLang } from "@percho/shared/lang-served";
 import type { ReviewDimension } from "@percho/shared/review-dimensions";
 import type { FilmSubtitle } from "@percho/shared/subtitles";
 import type { TourSegment } from "@percho/shared/tour-buckets";
@@ -104,6 +105,8 @@ export interface CommunityDetailDTO {
 	subtitles?: FilmSubtitle[];
 	/** Who took each Google photo, credited on the frame (phase1067). */
 	frameCredits?: FilmSubtitle[];
+	/** The page's lines and its film's subtitles in the buyer's language (phase1593). */
+	inLang?: InLang;
 	/**
 	 * The film without its end card, and its segments — what the feed card
 	 * plays where it draws its own last page. The page plays it too, so both

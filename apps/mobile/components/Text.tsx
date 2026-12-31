@@ -29,6 +29,7 @@ import {
 	type TextInputProps,
 	type TextProps,
 } from "react-native";
+import { servedIn } from "../lib/lang/served";
 import { useLangStore } from "../state/lang";
 
 /** A language of its own for part of the app, whatever the buyer's; null follows theirs. */
@@ -53,9 +54,8 @@ export function InLanguage({
 export function useTx(): (line: string) => string {
 	const own = useContext(LangContext);
 	const theirs = useLangStore((s) => s.lang);
-	const served = useLangStore((s) => s.served);
 	const lang = own ?? theirs;
-	return (line) => tx(line, lang, lang === theirs ? served : null);
+	return (line) => tx(line, lang, servedIn(lang));
 }
 
 function said(children: ReactNode, say: (line: string) => string): ReactNode {

@@ -17,8 +17,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { PlaceFacts } from "../../lib/community/compare-rows";
+import { keepWords } from "../../lib/lang/served";
 import type { CompareOpenEvent } from "../../lib/usage/events";
 import { trackUsage } from "../../lib/usage/track";
+import { useLangStore } from "../../state/lang";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
@@ -61,8 +63,9 @@ export function useCompared<T>(
 		.join(",");
 	const [state, setState] = useState<Compared<T>>({ status: "loading" });
 	const [nonce, setNonce] = useState(0);
+	const lang = useLangStore((s) => s.lang);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `nonce` is the retry trigger; what a route passes beside the ids never changes
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `nonce` is the retry trigger, `lang` is in the address; what a route passes beside the ids never changes
 	useEffect(() => {
 		let live = true;
 		setState({ status: "loading" });
@@ -71,7 +74,10 @@ export function useCompared<T>(
 				const rows = await Promise.all(
 					key.split(",").map(async (id) => {
 						const res = await fetch(url(id));
-						return res.ok ? ((await res.json()) as T) : null;
+						if (!res.ok) return null;
+						const place: unknown = await res.json();
+						keepWords(place);
+						return place as T;
 					}),
 				);
 				if (!live) return;
@@ -89,7 +95,7 @@ export function useCompared<T>(
 		return () => {
 			live = false;
 		};
-	}, [key, nonce]);
+	}, [key, nonce, lang]);
 
 	return { state, retry: () => setNonce((n) => n + 1) };
 }

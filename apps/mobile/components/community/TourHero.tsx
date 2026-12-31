@@ -169,6 +169,8 @@ export interface TourHeroProps {
 	 * none are shown.
 	 */
 	subtitles?: readonly FilmSubtitle[];
+	/** The same in the buyer's language, where the film has them in it (phase1593). */
+	said?: readonly FilmSubtitle[];
 	/**
 	 * Who took each Google photo the film shows (phase1067), credited at the
 	 * frame's lower right while it is on screen. Always shown, not a setting.
@@ -403,6 +405,7 @@ export function TourHero(props: TourHeroProps) {
 		onToggleExpand,
 		title,
 		subtitles,
+		said,
 		frameCredits,
 	} = props;
 	const insets = useSafeAreaInsets();
@@ -444,7 +447,7 @@ export function TourHero(props: TourHeroProps) {
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
 	/** How wide the line is beside the switch on this phone, once laid out. */
 	const [wordRoom, setWordRoom] = useState(0);
-	const words = useSubtitles(videoUrl, subtitles ?? NO_WORDS, wordRoom);
+	const words = useSubtitles(subtitles ?? NO_WORDS, said, wordRoom);
 	const spoken =
 		videoUrl && subtitlesOn && !showingPhotos && words.length > 0
 			? { text: subtitleAt(words, ratio)?.text ?? "" }

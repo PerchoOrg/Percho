@@ -44,6 +44,7 @@ import { loadJson, peekJson } from "../../lib/net/json-cache";
 import { placeTour } from "../../lib/place/tour-ask";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
+import { useLangStore } from "../../state/lang";
 import { useSavedStore } from "../../state/saved";
 import { toggleLike } from "../../state/verdict";
 import { colors } from "../../theme/tokens";
@@ -52,6 +53,8 @@ import { textStyles } from "../../theme/typography";
 export default function AreaScreen() {
 	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
+	// The page's lines come in it: a buyer who changes it is sent them again.
+	const lang = useLangStore((s) => s.lang);
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there, as a city's page is.
 	const [data, setData] = useState<AreaDetailDTO | null>(() =>
@@ -91,7 +94,7 @@ export default function AreaScreen() {
 		return () => {
 			alive = false;
 		};
-	}, [slug]);
+	}, [slug, lang]);
 
 	if (error) {
 		return (
@@ -150,6 +153,7 @@ export default function AreaScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={data.tourSegments ?? []}
 					subtitles={parseSubtitles(data.subtitles)}
+					said={parseSubtitles(data.inLang?.subtitles)}
 					frameCredits={parseSubtitles(data.frameCredits)}
 					showPlace
 					photos={photos}

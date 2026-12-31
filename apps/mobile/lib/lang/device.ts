@@ -13,7 +13,7 @@
 import { isLang, langOf } from "@percho/shared/lang";
 import { Settings } from "react-native";
 import { useLangStore } from "../../state/lang";
-import { loadServed } from "./served";
+import { dropKeptLanguages } from "./served";
 
 const KEY = "percho.lang";
 
@@ -28,9 +28,8 @@ const chosen = isLang(kept) ? kept : null;
 const lang = chosen ?? phone;
 
 useLangStore.setState({ chosen, lang });
-void loadServed(lang);
+dropKeptLanguages();
 
 useLangStore.subscribe((s, prev) => {
 	if (s.chosen !== prev.chosen) Settings.set({ [KEY]: s.chosen ?? "" });
-	if (s.lang !== prev.lang) void loadServed(s.lang);
 });
