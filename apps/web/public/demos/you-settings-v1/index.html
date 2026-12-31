@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>You 页和 Settings 页，各放什么</title>
+<style>
+@font-face{font-family:TabO;src:url("/demos/you-settings-v1/TabBarIcons.ttf")}
+@font-face{font-family:TabF;src:url("/demos/you-settings-v1/TabBarIconsFill.ttf")}
+@font-face{font-family:PIcons;src:url("/demos/you-settings-v1/PerchoIcons.ttf")}
+:root{
+  --green:#0E4534; --pos:#1B7A4D; --ink:#111; --ink2:#5E5E5E; --ink3:#737373; --border:#E2E2E2; --s2:#F2F2F2; --page:#EDEDEA;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
+  --z:1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:1900px;margin:0 auto;padding:26px 14px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 12px}
+h2.sec{font-size:20px;margin:46px 0 6px}
+.lead{font-size:16px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 8px}
+.lead ol,.lead ul{margin:4px 0 10px;padding-left:22px}
+.lead li{margin:4px 0}
+.row{display:flex;gap:24px;overflow-x:auto;padding:20px 2px 22px;align-items:flex-start}
+.col{flex:0 0 auto;width:calc(452px * var(--z))}
+@media (max-width:940px){.row{flex-direction:column;overflow:visible;gap:36px}.col{width:auto}}
+.lbl{font-size:18px;font-weight:700;margin:0 2px 10px}
+.rec{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--green);border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+.cap{font-size:15px;color:#444;margin:12px 2px 0;line-height:1.7;max-width:452px}
+.cap b{color:var(--ink)}
+.ask{margin-top:34px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:19px;margin:0 0 8px}
+.ask p,.ask li{font-size:16px;line-height:1.75;color:#333;margin:6px 0}
+.ask ul{margin:4px 0 10px;padding-left:22px}
+
+/* The phone: 428 x 926 pt, the owner's own size. Everything in it is in the app's points. */
+.phone{zoom:var(--z);width:452px;border-radius:64px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2)}
+.scr{position:relative;width:428px;height:926px;border-radius:52px;background:#fff;overflow:hidden}
+.notch{position:absolute;left:133px;top:0;width:162px;height:33px;border-radius:0 0 20px 20px;background:#0B0B0B;z-index:60}
+.status{position:absolute;left:0;right:0;top:0;height:47px;z-index:59;font-size:16px;font-weight:600}
+.status .t{position:absolute;left:44px;top:15px}
+.status .bat{position:absolute;right:34px;top:18px;width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.status .bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.ind{position:absolute;left:143px;bottom:8px;width:142px;height:5px;border-radius:3px;background:#111;z-index:61}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:96px;padding-bottom:34px;background:#fff;border-top:.5px solid rgba(0,0,0,.13);display:flex;z-index:25}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:500;color:#8C8C8C}
+.tabs div.on{color:var(--green);font-weight:700}
+.tabs u{position:relative;display:block;width:27px;height:33px;text-decoration:none;font:27px/33px TabO}
+.tabs .on u::before{content:attr(data-g);position:absolute;left:0;top:0;font-family:TabF;opacity:.22}
+
+/* the You page */
+.pg{position:absolute;left:0;right:0;top:47px;bottom:96px;padding:12px 20px 32px;overflow:hidden}
+.pg.end{display:flex;flex-direction:column;justify-content:flex-end}
+.pg.end>*{flex:0 0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;min-height:38px}
+.top h3,.pt{font-family:var(--serif);font-size:32px;line-height:38px;font-weight:700;margin:0}
+.me{width:38px;height:38px;border-radius:19px;background:linear-gradient(135deg,#C9B8A4,#8C7A66)}
+.hd{font-size:19px;line-height:23px;font-weight:700;letter-spacing:-.2px;margin:22px 0 10px}
+.strip{display:flex;gap:10px;margin-right:-20px;overflow:hidden}
+.tile{flex:0 0 140px;font-size:15px;line-height:18px;font-weight:600}
+.tile i{display:block;position:relative;width:140px;height:104px;border-radius:14px;background:var(--s2) center/cover;margin-bottom:6px}
+.tile i b{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);color:#fff;font:20px/36px PIcons;text-align:center;font-style:normal}
+.tile i b.lit{color:#FF3B4E}
+.card{border:1px solid var(--border);border-radius:14px;padding:6px 14px}
+.card.last{margin-top:22px}
+.r{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:10px 0;font-size:17px;line-height:20px;border-top:.5px solid var(--border)}
+.r:first-child{border-top:0}
+.r .v{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink2)}
+.ch{font-size:26px;line-height:28px;color:var(--ink3);font-weight:400}
+.cv{display:inline-block;width:8px;height:8px;border-right:1.8px solid var(--ink3);border-bottom:1.8px solid var(--ink3);transform:rotate(45deg);margin:-4px 6px 0 5px}
+.cv.up{transform:rotate(-135deg);margin-top:4px}
+.open{border-top:.5px solid var(--border);padding:4px 0 6px}
+.w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;height:60px}
+.w b{display:block;font-size:17px;line-height:20px;font-weight:600}
+.w small{display:block;font-size:14px;line-height:17px;color:var(--green);margin-top:1px}
+.w span.d{display:flex}
+.w .d i{width:20px;height:20px;margin:0 6px;border-radius:10px;border:1.5px solid #BDBDBD}
+.w .d i.on{background:var(--green);border-color:var(--green)}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--pos);position:relative;flex:0 0 auto}
+.sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.sw.off{background:#E4E4E6}
+.sw.off::after{right:auto;left:2px}
+.links{display:flex;justify-content:center;gap:14px;margin-top:22px;font-size:15px;line-height:18px;color:var(--ink2)}
+.links.two{gap:28px}
+.fine{font-size:12px;line-height:16px;color:var(--ink3);text-align:center;margin-top:14px}
+.fine b{display:block;font-weight:400;margin-bottom:4px}
+.si{border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px}
+.si b{display:block;font-size:19px;line-height:23px;font-weight:700;letter-spacing:-.2px}
+.si p{margin:4px 0 14px;font-size:15px;line-height:18px;color:var(--ink2)}
+.si .btn{height:48px;border-radius:24px;background:var(--green);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.ag{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border:1px solid var(--border);border-radius:14px;margin-top:12px}
+.ag em{width:40px;height:40px;border-radius:12px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ag>span:not(.ch){flex:1}
+.ag b{display:block;font-size:17px;line-height:20px;font-weight:600}
+.ag small{display:block;font-size:15px;line-height:18px;color:var(--ink2);margin-top:2px}
+
+/* A: three small boxes side by side */
+.q{display:flex;gap:10px}
+.q>div{flex:1;min-width:0;border:1px solid var(--border);border-radius:14px;padding:11px 12px 12px}
+.q b{display:block;font-size:15px;line-height:18px;font-weight:600;white-space:nowrap}
+.q .c{height:31px;margin-top:9px;display:flex;align-items:center;justify-content:space-between;font-size:17px;color:var(--ink)}
+
+/* the Settings page */
+.bar{position:absolute;left:0;top:51px;height:44px;padding:0 16px;display:flex;align-items:center}
+.bar i{width:32px;height:32px;border-radius:16px;background:var(--s2);display:flex;align-items:center;justify-content:center}
+.bar i::before{content:"";width:10px;height:10px;border-left:2px solid #111;border-bottom:2px solid #111;transform:rotate(45deg);margin-left:3px}
+.pg2{position:absolute;left:0;right:0;top:95px;bottom:0;padding:4px 20px 0;overflow:hidden}
+.pg2 .hd{margin-top:26px}
+.pg2 .pt+.hd{margin-top:18px}
+.vo{font-weight:600;color:var(--green)}
+.vo em{font-style:normal;color:var(--pos)}
+.out{height:50px;border-radius:25px;background:var(--s2);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:36px}
+.mail{text-align:center;font-size:15px;color:var(--ink3);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>第一页放看片时常改的，第二页放很少碰的</h1>
+<div class="lead">
+<p>第一页是底栏的 You，第二页是从它进去的 Settings。改两件事：</p>
+<ol>
+<li><b>声音、字幕、语言放到第一页最上面</b>，打开 You 就看得到，不用往下滑，也不用进第二页。</li>
+<li><b>第二页只留很少碰的</b>：重置偏好、隐私、条款、来源、账号。</li>
+</ol>
+</div>
+
+<h2 class="sec">现在</h2>
+<div class="row" id="now"></div>
+
+<h2 class="sec">第一页：三样常用的放最上面，两种摆法</h2>
+<div class="row" id="one"></div>
+
+<h2 class="sec">同一种摆法 A，换成中文和没登录的样子</h2>
+<div class="row" id="more"></div>
+
+<h2 class="sec">第二页：剩下的</h2>
+<div class="row" id="two"></div>
+
+<div class="ask">
+  <h2>你回什么</h2>
+  <p><b>「A 做」或者「B 做」。</b>我推荐 A：三样都在最上面，下面五行圆点还能一屏看完。</p>
+  <p>有一处如果不想动，加一句<b>「底下五个词不动」</b>：Privacy、Terms、Credits 搬去第二页，第一页最底下只剩 Feedback 和 Contact。你 12 月 23 日定的是五个词一行。我想搬，是因为声音、字幕、语言拿走以后，没登录的人进第二页只剩一行 Reset preferences。</p>
+  <p><b>和以前不一样的地方：</b>12 月 23 日把这三样合进了 Settings，这次把它们拿回第一页。Settings 还是只有一个。</p>
+  <p><b>没有动的：</b>Recent、五行圆点、Your choices、重置偏好的那一页、改密码和删除账号放在一起、片子上的声音按钮、FMLS 要求的那行小字。</p>
+</div>
+</div>
+
+<script>
+const P = "/demos/you-settings-v1/";
+const TAB = { feed: "\ue3d2", search: "\ue30c", saved: "\ue2a8", messages: "\ue15c", agent: "\ue0ee", you: "\ue434" };
+const T = {
+  en: { feed: "Feed", search: "Search", saved: "Saved", messages: "Messages", agent: "Agent", you: "You", sound: "Sound", subs: "Subtitles", lang: "Language", name: "English", recent: "Recent", pref: "Preferences", matters: "What matters to you", high: "Safety, Schools", choices: "Your choices", lot: "A lot", little: "A little", w: ["Safety", "Schools", "Convenience", "Potential", "Cost"] },
+  zh: { feed: "首页", search: "搜索", saved: "收藏", messages: "消息", you: "我的", sound: "声音", subs: "字幕", lang: "语言", name: "中文", recent: "最近看过", pref: "偏好", matters: "你看重什么", high: "安全, 学校", choices: "你的选择", lot: "很看重", little: "有一点", w: ["安全", "学校", "便利", "潜力", "开销"] },
+};
+const tabs = (t, fourth) => `<div class="tabs">${["feed", "search", "saved", fourth, "you"].map((k) => `<div class="${k === "you" ? "on" : ""}"><u data-g="${TAB[k]}">${TAB[k]}</u>${t[k]}</div>`).join("")}</div>`;
+const phone = (inner) => `<div class="phone"><div class="scr"><div class="notch"></div><div class="status"><span class="t">7:48</span><span class="bat"><i></i></span></div>${inner}<div class="ind"></div></div></div>`;
+const go = `<span class="ch">›</span>`;
+const row = (label, right = go) => `<div class="r"><span>${label}</span>${right}</div>`;
+const sw = (on = true) => `<span class="sw${on ? "" : " off"}"></span>`;
+const head = (t, me = true) => `<div class="top"><h3>${t.you}</h3>${me ? '<div class="me"></div>' : ""}</div>`;
+const place = (n, f, lit) => `<div class="tile"><i style="background-image:url('${P}${f}.jpg')"><b class="${lit ? "lit" : ""}">\ue2a8</b></i>${n}</div>`;
+const recent = (t) => `<div class="hd">${t.recent}</div><div class="strip">${place("Vickery", "vickery", true)}${place("Seven Oaks", "seven-oaks", false)}${place("Windward", "windward", true)}</div>`;
+const pref = (t, said = 13) => `<div class="hd">${t.pref}</div><div class="card"><div class="r"><span>${t.matters}</span><span class="v">${t.high}<span class="cv up"></span></span></div><div class="open">${t.w.map((n, i) => `<div class="w"><span><b>${n}</b><small>${i < 2 ? t.lot : t.little}</small></span><span class="d">${[0, 1, 2, 3].map((k) => `<i class="${k <= (i < 2 ? 2 : 1) ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div><div class="r"><span>${t.choices}</span><span class="v">${said}<span class="cv"></span></span></div></div>`;
+const settingsRow = `<div class="card last">${row("Settings")}</div>`;
+const words = (l, two) => `<div class="links${two ? " two" : ""}">${l.map((w) => `<span>${w}</span>`).join("")}</div>`;
+const fine = `<div class="fine"><b>Percho 1.3.0 (build 44)</b>Technical entity: Percho, Inc. provides and supports this website and app, including the FMLS listing content shown. Contact: hello@percho.co</div>`;
+const boxes = (t, subs = true) => `<div class="q"><div><b>${t.sound}</b><div class="c">${sw()}</div></div><div><b>${t.subs}</b><div class="c">${sw(subs)}</div></div><div><b>${t.lang}</b><div class="c"><span>${t.name}</span>${go}</div></div></div>`;
+const list = (t) => `<div class="card">${row(t.sound, sw())}${row(t.subs, sw())}${row(t.lang, `<span class="v">${t.name}${go}</span>`)}</div>`;
+const CASE = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.500" width="17" height="12" rx="2.500"/><path d="M9 7.500V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v1.500M3.500 12.500h17"/></svg>`;
+const signIn = `<div class="si"><b>Sign in to Percho</b><p>Save the places you like and message agents.</p><div class="btn">Sign in or create account</div></div><div class="ag"><em>${CASE}</em><span><b>I’m a real estate agent</b><small>Branded community video tours for your clients</small></span>${go}</div>`;
+const page = (body, t = T.en, fourth = "agent", end = "") => phone(`<div class="pg${end}">${body}</div>${tabs(t, fourth)}`);
+const settings = (body) => phone(`<div class="bar"><i></i></div><div class="pg2"><h3 class="pt">Settings</h3>${body}</div>`);
+const voice = row("Personal Voice", `<span class="vo"><em>Ready · </em>Re-record ›</span>`);
+const account = `<div class="hd">Account</div><div class="card">${voice}${row("Change password")}${row("Delete account")}</div><div class="out">Sign out</div><div class="mail">you@example.com</div>`;
+const general = `<div class="hd">General</div><div class="card">${row("Reset preferences")}${row("Privacy")}${row("Terms")}${row("Credits")}</div>`;
+
+const e = T.en;
+const FRAMES = {
+  now: [
+    { l: "第一页，刚打开", h: page(head(e) + recent(e) + pref(e) + settingsRow),
+      c: "<b>三样都不在这里。</b>入口是最底下的 Settings 那一行，贴着底栏，下边还被挡掉一点；小一号的手机上要往下滑才看得到。点进去才是第二页。" },
+    { l: "第二页", h: settings(`<div class="hd">General</div><div class="card">${row("Sound", sw())}${row("Subtitles", sw())}${row("Language", `<span class="v">English${go}</span>`)}${row("Reset preferences")}</div>${account}`),
+      c: "<b>常用的和很少碰的排在一起：</b>换语言，和重置偏好、删除账号，在同一页。" },
+  ],
+  one: [
+    { l: 'A　三个小格，横着一排<span class="rec">推荐</span>', h: page(head(e) + boxes(e) + recent(e) + pref(e) + settingsRow),
+      c: "<b>声音、字幕点一下就开关，语言点开是现在那张五种语言的单子。</b>只占一排的高度，下面五行圆点还在第一屏里。Settings 往下滑一点才看到，因为里面都是很少碰的。" },
+    { l: "B　三行，和现在第二页里一样", h: page(head(e) + list(e) + recent(e) + pref(e) + settingsRow),
+      c: "<b>字大，一行一样，最好认。</b>但是高出一倍，五行圆点的最后一行 Cost 和 Your choices 被挤到第一屏外面。" },
+  ],
+  more: [
+    { l: "中文，字幕关着", h: page(head(T.zh, false) + boxes(T.zh, false) + recent(T.zh) + pref(T.zh, 6), T.zh, "messages"),
+      c: "<b>第三格永远在这个位置，写着现在是哪种语言。</b>选错了语言看不懂，也能从这一格换回来。" },
+    { l: "没登录的人", h: page(head(e, false) + boxes(e) + signIn + recent(e) + pref(e, 2), e, "messages"),
+      c: "<b>没登录也一样在最上面，</b>登录那张卡往下挪一排。登录前后，这三格的位置不变。" },
+  ],
+  two: [
+    { l: "第一页，滑到底", h: page(recent(e) + pref(e) + settingsRow + words(["Feedback", "Contact"], true) + fine, e, "agent", " end"),
+      c: "<b>第二页的入口还是这一行。</b>底下只剩写给我们的两个词：Feedback 和 Contact。" },
+    { l: "第二页，登录的 agent", h: settings(general + account),
+      c: "<b>声音、字幕、语言不在这里了，</b>换进来 Privacy、Terms、Credits。Account 这一组和现在一样。" },
+    { l: "第二页，没登录的人", h: settings(general), c: "<b>四行，没有 Account 这一组。</b>" },
+  ],
+};
+for (const [id, l] of Object.entries(FRAMES)) document.getElementById(id).innerHTML = l.map((f) => `<div class="col"><div class="lbl">${f.l}</div>${f.h}<div class="cap">${f.c}</div></div>`).join("");
+const zoom = () => document.documentElement.style.setProperty("--z", Math.max(0.5, Math.min(1, (document.documentElement.clientWidth - 28) / 452)).toFixed(3));
+zoom();
+new ResizeObserver(zoom).observe(document.documentElement);
+</script>
+</body>
+</html>

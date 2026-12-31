@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 17:50 UTC — phase1607: Sound, Subtitles and Language on the You tab's first screen, what is seldom touched on Settings (a demo page, `/demos/you-settings-v1`)
+
+**Objective**: owner: 「现在 setting 里边有几个功能还是很常用的，放到子页面这不太好找到。比如说语言切换，比如说字幕显示。还有声音，你能重新设计一下这第一个页面和第二个页面应该放什么，怎么放？」 Drawn, nothing in the app is changed.
+**Found**: the three are two taps away, and the way in is the last row of the You tab: with "What matters to you" open (phase1188) the Settings row starts at 778 pt of the 830 above the tab bar on a 428 × 926 phone, its foot cut; on a 390 × 844 phone it is under the bar. Reckoned from the styles, not measured on a phone.
+**Actions**: `apps/web/public/demos/you-settings-v1/`, nine phones at 428 × 926 in the app's own sizes, colours and tab icons.
+- First page, the three right under the title, two ways: **A** (recommended) three small boxes in a row, a switch in two and the language's name in the third (it opens today's sheet), 83 pt high; **B** a card of three rows, as Settings has them now, 166 pt, which pushes the last row of dots off the first screen. The same place signed in or out, above the sign-in card.
+- Second page: "General" is Reset preferences, Privacy, Terms, Credits; "Account" as it is.
+- The first page's foot is Feedback and Contact; the version and FMLS's line stay.
+**Decisions**: the three go above Recent, not in a card under Preferences, where they would again be below the first screen. Privacy, Terms and Credits move because without the three a signed-out person's Settings is one row.
+**Reversals named on the page**: 2026-12-23 one Settings page for Sound, Subtitles and Language (「好」 on `you-tab-v5`; Settings stays one page), and the foot's 「一行5个词」, which he can keep by saying so.
+**For the build**: `app/(tabs)/you.tsx`, `app/settings.tsx`; every word already has its row in `lang-words/account.ts`. To look at: the third box at 375 pt wide in Vietnamese (inside width about 81 pt), and phase1123's rule that the word "Language" is also written in English when the app is in another language: in A the language's own name in a fixed place stands for it.
+**Next steps**: his 「A 做」 or 「B 做」.
+
 ## 2026-12-31 17:11 UTC — phase1606: the simulators are not counted as people; the Dashboard leaves the demo accounts out as /admin/people does
 
 **Objective**: owner, on a screenshot of the Dashboard (75 new installs, 19 active today): 「把simulator做的测试不要算进去」.
