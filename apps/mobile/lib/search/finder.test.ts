@@ -4,6 +4,7 @@ import {
 	type FinderFilters,
 	type FinderPlace,
 	NO_FILTERS,
+	districtsWords,
 	filtersCount,
 	filtersLine,
 	findPlaces,
@@ -164,6 +165,14 @@ describe("words", () => {
 		expect(toggled(["a", "b"], "a")).toEqual(["b"]);
 		expect(toggled(["a"], "b")).toEqual(["a", "b"]);
 	});
+	it("says the school districts on the row that opens them (phase1600)", () => {
+		expect(districtsWords([])).toBe("Any");
+		expect(districtsWords(["Forsyth County"])).toBe("Forsyth County Schools");
+		expect(districtsWords(["City Schools of Decatur", "Cobb County"])).toBe(
+			"City Schools of Decatur +1",
+		);
+	});
+
 	it("counts and says what one Filters button holds (phase1127)", () => {
 		expect(filtersCount(NO_FILTERS)).toBe(0);
 		expect(filtersLine(NO_FILTERS)).toBe("");
