@@ -9,6 +9,7 @@ import {
   isNotOwnPlace,
   isSignOfPlace,
   namesAnotherSchool,
+  pinsLeftOn,
   wordsLeftOn,
 } from './shots';
 
@@ -113,6 +114,18 @@ describe('wordsLeftOn (phase1031)', () => {
     );
     expect(wordsLeftOn({ width: 3200 })).toBe(false);
     expect(wordsLeftOn(null)).toBe(false);
+  });
+});
+
+describe('pinsLeftOn (phase1576)', () => {
+  it('drops a photo whose map pin would not come out', () => {
+    expect(pinsLeftOn({ pins_removed: 1, pins_left: 1 })).toBe(true);
+    expect(pinsLeftOn({ pins_removed: 0, pins_left: 1, pins_error: 'no LaMa' })).toBe(true);
+  });
+  it('keeps one cleaned, and one never carrying a pin', () => {
+    expect(pinsLeftOn({ pins_removed: 2 })).toBe(false);
+    expect(pinsLeftOn({ width: 3200 })).toBe(false);
+    expect(pinsLeftOn(null)).toBe(false);
   });
 });
 

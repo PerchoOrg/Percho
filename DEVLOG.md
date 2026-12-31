@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 02:10 UTC — phase1576: a map pin taken out of a photograph is really gone, and one that is not is not shown
+
+**Objective**: the older films put right (his 「你来审核就行」). Looking at the re-cut city films, pins were still to be seen on aerials the enhance job had written `pins_removed: 1` on.
+
+**Found**: 87 pictures on show had a pin taken out. In 17 of them the pin, its point, its arrow or the ring under it was still there; none was known, because `unpin.py` counted what it had painted, not what was left.
+
+**Cause**: it took the largest smooth patch inside the model's box for the pin. The box is only near the pin: a point hangs out below it, an arrow runs out at the side, a ring lies under it; and the smooth patch was sometimes a roof.
+
+**Actions**:
+- `scripts/render-worker/unpin.py`: the pin is found by its colour, one its box has and the photograph around it does not, and followed out of the box. White is held close (a house and a drive are white too). The mask reaches a third of the pin's size past it, 35 px at most, for a shadow or a see-through ring; a pin up to 64 px goes with its whole box. Afterwards what is left is measured; if there is some, the whole box is painted once more, and the pin counts as gone only if it is.
+- `worker.py`: `pins_left` in the photo's `enhanced_meta` when one is still there. `pinsLeftOn` (`tour-steps/shots.ts`): the plan leaves such a photo out, and `enlargeShown` calls it unfit, as with words that would not come out. A person's own approval keeps it. Community, city and area films alike.
+
+**Tried first**: the 87 with nothing written, five versions side by side with what is on show; then 24 of them enlarged as the worker does it. Every pin is gone to the eye. The old way's 17 are told from the rest by the new measure. One in 87 is called "still there" and is not (a 33 px yellow pin on yellow grass): that photograph would be left out of a new film.
+
+**Learnings**:
+- Painting the whole box is worse than painting the pin: it blurs the houses around it. So is a wide margin on a large pin.
+- A step that takes something out has to look at the result. The words' step (`untext.py`) still does not.
+- A label's words can go and its line stay: Monroe's `9d53864c` has a white line from the top of the frame to a roof. One of 41; put right by hand, the prompt not changed.
+
+**Next steps**: the 18 pictures enlarged again and the films that show a pin cut again (about 16, no money).
+
 ## 2026-12-31 02:00 UTC — phase1578: a part of a larger community says whose sales its figures are
 
 **Objective**: owner, 「好」 to 「有自己的成交就用自己的，没有就标明是大社区的数据」. Where no sale is filed under a community's own name, rule 3 of `lib/fmls-stats/facts.ts` reads the larger place its name starts with ("Windward" for "Windward - New Port Bay"). Its card and page printed that place's figures as its own.

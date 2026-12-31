@@ -22,7 +22,7 @@
 import { playedSize } from '../enlarged-size';
 import { isTooLowRes } from '../tour-orchestrator/scheduler';
 import { type TourDb, mustWrite } from './shared';
-import { wordsLeftOn } from './shots';
+import { pinsLeftOn, wordsLeftOn } from './shots';
 
 const STILL_MS = 60 * 60_000;
 
@@ -106,8 +106,8 @@ export async function askEnlarged(
 /**
  * The photographs a film shows, enlarged: asked for, waited for, and looked at
  * as they came out. `unfit` are those it cannot show after all — too small, once
- * enlarging them had failed or their words were cut away, or with words that
- * would not come out: `plan` leaves them out when it is run again.
+ * enlarging them had failed or their words were cut away, or with words or a map
+ * pin that would not come out: `plan` leaves them out when it is run again.
  */
 export async function enlargeShown(
   sb: TourDb,
@@ -135,10 +135,11 @@ export async function enlargeShown(
   if (error) throw new Error(`the film's photographs could not be read: ${error.message}`);
   const unfit = (data ?? []).filter((p) => {
     const { width, height } = playedSize(p);
-    // As the plan judges them (`computeFinalShots`): a person's own approval keeps the words.
+    // As the plan judges them (`computeFinalShots`): a person's own approval keeps the words
+    // and the pin.
     const kept = Boolean(p.reviewed_by) && p.status === 'approved';
     return (
-      (!kept && wordsLeftOn(p.enhanced_meta)) ||
+      (!kept && (wordsLeftOn(p.enhanced_meta) || pinsLeftOn(p.enhanced_meta))) ||
       (width > 0 && height > 0 && isTooLowRes(width, height))
     );
   });

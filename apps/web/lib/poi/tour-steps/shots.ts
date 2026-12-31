@@ -815,6 +815,16 @@ export function wordsLeftOn(meta: unknown): boolean {
   return typeof removed?.skipped === 'string' && removed.skipped.length > 0;
 }
 export const WORDS_LEFT_DROP_REASON = 'words on the photo too large to take out';
+
+/**
+ * A map pin the enhance job could not paint out: `unpin.py` looks at what is
+ * left and the job writes `pins_left` (phase1576). PURE.
+ */
+export function pinsLeftOn(meta: unknown): boolean {
+  const left = (meta as { pins_left?: unknown } | null)?.pins_left;
+  return typeof left === 'number' && left > 0;
+}
+export const PINS_LEFT_DROP_REASON = 'a map pin on the photo would not come out';
 /** Found by `hasStampMark` (`lib/poi/stamp-mark.ts`) in `runPlan`, phase1052. */
 export const STAMP_DROP_REASON = "a stock photo's mark stamped in the corner";
 
@@ -1272,6 +1282,10 @@ export async function computeFinalShots(
     }
     if (!(p.reviewed_by && p.status === 'approved') && wordsLeftOn(p.enhanced_meta)) {
       dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: WORDS_LEFT_DROP_REASON });
+      continue;
+    }
+    if (!(p.reviewed_by && p.status === 'approved') && pinsLeftOn(p.enhanced_meta)) {
+      dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: PINS_LEFT_DROP_REASON });
       continue;
     }
     // Measure the file the render will actually read (approved_enhanced_path in
