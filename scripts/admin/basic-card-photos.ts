@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import sharp from 'sharp';
 import { geminiGenerate } from '../../apps/web/lib/ai/gemini.js';
+import { FRAME_READ, frameOf } from '../../apps/web/lib/basic-cards/frame.js';
 import {
   ASKED,
   AT_LEAST,
@@ -331,6 +332,24 @@ async function own(p: Place, feedNames: readonly string[]) {
   };
 }
 
+/** The photograph without the plain bands its gallery padded it out with. */
+async function unframed(bytes: Buffer): Promise<Buffer> {
+  const grey = await sharp(bytes)
+    .resize(FRAME_READ, FRAME_READ, { fit: 'fill' })
+    .greyscale()
+    .raw()
+    .toBuffer();
+  const cut = frameOf(grey);
+  const { width, height } = await sharp(bytes).metadata();
+  if (!cut || !width || !height) return bytes;
+  const left = Math.round(cut.x * width);
+  const top = Math.round(cut.y * height);
+  return sharp(bytes)
+    .extract({ left, top, width: width - 2 * left, height: height - 2 * top })
+    .jpeg({ quality: 92 })
+    .toBuffer();
+}
+
 async function store(path: string, bytes: Buffer): Promise<string> {
   const { error } = await sb.storage
     .from(BUCKET)
@@ -407,7 +426,7 @@ async function ownDrafts(p: Place, feedNames: readonly string[]) {
       return {
         source: 'fmls',
         kind: k.kind,
-        storage_path: DRY ? path : await store(path, b),
+        storage_path: DRY ? path : await store(path, await unframed(b)),
         credit: k.office,
         detail: {
           listing: k.listing,
@@ -436,7 +455,8 @@ async function community(
   sales: number,
   landmarks: readonly Landmark[],
 ) {
-  const key = `${[...feedNames].sort().join('|')} ${sales}`;
+  // A place with no name in the feed is like no other: its own name is what it is looked up by.
+  const key = feedNames.length > 0 ? `${[...feedNames].sort().join('|')} ${sales}` : p.id;
   const before = looked.get(key);
   const looking = before ?? ownDrafts(p, feedNames);
   looked.set(key, looking);
@@ -673,7 +693,8 @@ async function wanted(level: 'community' | 'city' | 'area') {
           .range(from, to),
       )
     )
-      .filter((c) => sales.has(c.id))
+      // One asked for by name is made though nothing sold there: landmarks near by.
+      .filter((c) => sales.has(c.id) || SLUGS.includes(c.slug))
       .sort((a, b) => (sales.get(b.id) ?? 0) - (sales.get(a.id) ?? 0));
   } else if (level === 'city') {
     rows = (

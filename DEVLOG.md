@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 05:32 UTC — phase1589: the basic cards' batches are done, and the last names of the KW list
+
+**Objective**: what was owed at the end of the batches: the photographs finished, the 27 names of the KW list with no row and the 3 with no sales; coverage counted.
+
+**The batches, final**:
+- Photographs: 6,870 communities made on 2026-12-30 from 15:30 PST on, none left over; about half with photographs of their own, half with landmarks near by. $9.00 on Gemini.
+- Research: 1,274 of 1,274 communities asked, 6,445 facts, 17 places with none, none failed; the Codex week at 71%, other sessions' use included. 1,325 pages built.
+- By sales of two years: a card for 76.5% of all FMLS sales (85.6% of those that name a community), facts for 36.4%. The KW list: a card for 576 of 583 (98.8%), a film for 262, research on 569 and the last 6 being asked.
+
+**The 30 names**: 8 are communities Percho has under another spelling (Boxwood Manor is Boxtree Manor, Chestire is Cheshire Estates, …). 12 got a row, made as `card:rows` makes one (`~/.config/percho/session-notes/basic-cards-facts-2026-12-30/kw-last-rows.mts`). 3 had a row and no sales; Kings Ridge Estate has 3, filed one letter off. 7 are found nowhere, or stand beside a like name that may be the same place: Plymouth, Milstone Parc, States, Ashely Glen, Northridge Common, Primrose Park, Gates Hamilton. Vivian is to be asked.
+
+**Actions**:
+- `community-fmls-names.json`: the feed's names for Kings Ridge Estate, Boxtree Manor and Viewpoint West.
+- `card:photos`: a place asked for by name is made though nothing sold there; a place with no name in the feed is no longer taken for another such place (six had been given one community's photographs for some minutes; made again).
+- `lib/basic-cards/frame.ts`: the plain white or black bands an older gallery pads a photograph with are cut before it is stored.
+
+**Issues**: 51 of the 11,474 stored first photographs have such bands. They are not cut yet: more than twenty go to the owner first.
+**Learnings**: a photograph is served for a year from its address; one that is changed needs a new path, not the same file written over.
+
 ## 2026-12-31 04:53 UTC — phase1588: a community's cover follows its film, and a drawing is no photograph; and the last look at the older films
 
 **Objective**: the end of the older films, on the owner's 「你来审核就行」; and 「是管线里缺少的步骤吗 如果是记得在管线里改好」 for what the look brought up.
