@@ -606,7 +606,11 @@ export default function SavedTab() {
 		label: string,
 	) => (
 		<Pressable
-			style={[styles.iconBtn, styles.popBtn, on && styles.iconBtnOn]}
+			style={[
+				styles.iconBtn,
+				opens === "filter" && styles.filterBtn,
+				on && styles.iconBtnOn,
+			]}
 			onPress={() => setPop(pop === opens ? null : opens)}
 			accessibilityRole="button"
 			accessibilityLabel={label}
@@ -836,27 +840,28 @@ const styles = StyleSheet.create({
 		marginBottom: 10,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
-	titleByBtns: { flexShrink: 1 },
+	/** The title gives way first, then Filter: a button's word is read whole. */
+	titleByBtns: { flexShrink: 100, minWidth: 70 },
 	/** The gap the Filter's own row left over the grid. */
 	hdrOverGrid: { marginBottom: 14 },
 	hdrBtns: {
 		flexDirection: "row",
-		gap: 8,
+		gap: 6,
 		paddingBottom: 3,
-		marginLeft: 12,
+		marginLeft: 8,
 		flexShrink: 1,
 	},
 	iconBtn: {
 		minHeight: 34,
 		justifyContent: "center",
-		paddingHorizontal: 12,
+		paddingHorizontal: 9,
 		borderRadius: 11,
 		borderWidth: 1,
 		borderColor: colors.border,
 		backgroundColor: colors.surface,
 	},
-	/** "Communities" is long: Filter and Sort give way, not Compare. */
-	popBtn: { flexShrink: 1 },
+	/** "Communities" is long: it gives way, not Sort and Compare. */
+	filterBtn: { flexShrink: 1 },
 	iconBtnOn: { backgroundColor: colors.cta, borderColor: colors.cta },
 	iconTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
 	iconTxtOn: { color: colors.surface },
