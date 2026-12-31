@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:17 UTC — phase1624.2: "download videos" is out of 1.4.0's store description; what is left is one last build, not only an update
+
+**Owner**: change the sentence now, the removal of Download video is certain. And mind the builds: in the last months small fixes each took a new one, until the credit ran out.
+
+**Actions**: the 1.4.0 draft now says "Send branded neighborhood tours directly to clients with a single link." (`~/.asc-tools/desc-140.mjs`; the text before is beside it). 1.3.0's description, live, still has the old sentence and changes with 1.4.0.
+
+**Correction to phase1624.1**: an update alone is not enough. Build 45 holds the code from before Saved's large pictures and the removal, and a first launch shows what is in the build (`docs/ios-release.md`), to a reviewer too. So 1.4.0 needs one more build, once, when all of it is on main.
+
+**Expo this period** (from 2026-12-29): 1 build, $2 of the $45; 10 of 3,000 update users.
+
+**Next steps**: the removal on main; one build of 1.4.0 (tried on this Mac first, free; Expo's machines are $2), attached in place of 45; one OTA for the versions already on phones; the submission on 「提交」. No build before that.
+
 ## 2026-12-31 23:15 UTC — phase1624.1: the ten store screenshots are on the 1.4.0 draft; the update to phones waits for another session's work
 
 **Owner**, on `/demos/store-screenshots-v11`: the pictures are right and can be used. The update waits: another session is taking Download video out, and both go to phones together.
