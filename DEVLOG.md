@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 04:16 UTC — phase1586: no place can be turned down, and an answer on Picks is kept
+
+**Objective**: owner, 2026-12-30, on the thumbs-down: 「对于所有的卡片，不存在强制不喜欢的这个选项，也就不存在把它们从任何地方抹去的可能性，以前做过这个功能的，全部作废。以前做过这个功能产生的任何影响，也作废」; and of an agent's Picks, 「有 like and pass。但是不能被保留，那这也是个问题」. The plan was put to him and he said 「好」.
+
+**Actions**, the thumbs-down:
+- The control is gone from the one place that had it, a tile of You → Recent (`you.tsx`, `CardCorner.tsx`, its glyph). The heart stays.
+- `signals.ts`, `state/feed-session.ts`: a place can be liked and the like taken back (`applyLike` / `revertLike`, `recordLike` / `setLiked`); `applySwipe` is for questions alone. No list of hidden or passed places is kept, on the phone, in the account's `buyer_tastes`, or in the request to `/api/mobile/feed/ranked`; `lib/feed/hidden.ts` is deleted.
+- Nothing is left out for one any more: the feed, a place's own deck, "You may also like", the pictures on a question's doors, Search and Recent.
+- **What it did before is void** (`lib/feed/void-downs.ts`): read from a phone or from an account, the hidden and passed places are dropped, a city's tally against it goes back to nothing, and a thumbed-down row of Recent is a place only seen. Done once and marked (`downsVoid`).
+
+**Actions**, Picks:
+- `state/pick-verdict.ts`: a Like is the app's heart, and changing it takes back that heart; a Pass or a Maybe is an answer to the agent and touches nothing in the app. The phone remembers the answer it took last on each place, and takes only one that differs: until now every opening of a list gave its old answers to the app again, over whatever had been done since.
+- A city is saved under its card's id. It was kept under the list's own, a row with no name in Saved; that row is moved when the list is next opened.
+- An answer, a reason or a note that does not reach the server is tried again after 1 and 3 seconds (`answerSender`, `packages/shared/src/picks.ts`, for the app and for `/p/<code>`), the newest answer alone counting. If it still fails, the card goes back to what the server has and says "That didn't go through. Please try again."; a note stays in its box. Until now a heart that had not been saved stayed lit.
+
+**Learnings**:
+- The widest effect was not in the nine reported: **until phase414 (2026-11-27) every swipe to the left was a "no"**. Each left its place dealt last for good, and fifteen in a row on cities took EVERY city's card out of the feed (`dryStreak`) until one was hearted, with nothing on any screen to show or undo it.
+- A build from before this reads `passedCommunityIds`, `dryStreak` and `skippedLayers` without asking whether they are there, and a store update starts on the bundle it came with, on the state this one wrote. So they are still written, empty (`EMPTY_OLD_LISTS`).
+- Run `biome check --write` with paths, from the app's own folder: with an empty list it takes the whole repository, by default rules. Mine rewrote some 1,460 files of ws6 before it was stopped; all were put back from git before anything was committed, and ws6's `.next` was thrown away.
+
+**Checks**: `pnpm typecheck`, `lint`, `test` (app 1,785, site 3,743) and `unreachable`, all clean. In a simulator, on state seeded as an old build left it (Windward and Suwanee hidden, a run of 20 cities): cities and Windward are dealt, Recent has hearts only, and the state on the phone is clean. With a stand-in server, in the simulator and in a browser: a Like failed three times goes back and says so; "Not for us" and "Too far" after it are sent once each. **Not seen**: a signed-in phone taking an answer into Saved (tests only), a real phone.
+
+**Remaining**: the first time an old list is opened after this, its Likes are applied once more, the phone having no memory of them yet. A card left within two seconds still counts a little against its city (`applySkip`): it moves the order, and removes nothing. `SwipeStack`'s exit for a disliked card and `lib/gesture/dismiss-exit.ts` have had no caller since phase1084, and were left.
+
 ## 2026-12-31 03:58 UTC — phase1587: on the Search map, a tap on the ringed mark opens it
 
 **Objective**: owner, of a search's results: 「在地图上点击却不能打开，只能点击下方的方框内的信息才能打开对应的卡片，这样不太方便。在地图上应该也有方式可以直接打开」.
