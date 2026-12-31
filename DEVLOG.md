@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:22 UTC — phase1597.1, phase1597.2: the map's marks are files of their own, and what is kept is kept under our own name
+
+**Objective**: phase1597's OTA was looked at in a simulator before it went out, and the map was SLOWER in it: 14 of some 70 marks blank 1.5 s after a zoom, where the build on phones had them all. It was held until this was mended.
+
+**Found**:
+- An iPhone asks for four pictures at a time (React Native's loader). Seventy marks are seventy answers one behind another: how long each takes counts there, not how large it is. `/api/photo` straight after a deploy, with the CDN empty, was 0.1–0.5 s each; the original on Storage's CDN, 1.1 MB, 0.08 s on this line.
+- What `unstable_cache` keeps does outlive a deploy (phase1598's emptied the CDN; the kept cuts came in 0.11 s). But Next puts the compiled text of the function in the key: phase1597.1 changed two lines of `small.ts` and every kept cut was lost.
+- 3 of 2,778 covers asked for in a row came back "no such photo". They were there: Storage had answered badly once, and anything not ok was a 404.
+
+**Actions**:
+- `lib/communities/cover-mark.ts`: a cover's mark, 120 px square and 4 KB, is a file beside it (`community-covers/marks/<path>`), on Storage's CDN, which our deploys do not empty. `coverFromPhoto` makes it with the cover; `pnpm community:marks --apply` made the 926 of the covers on show (56 s). The app draws it, and `/api/photo`'s copy where there is none.
+- `lib/photos/small.ts`: the key has our name for the function, not its text; Storage is asked a second time when it answers badly, and only "not there" is a 404; the library that cuts is loaded only to cut.
+
+**Checks**: the same walk in the simulator, freshly installed each time: 1.5 s after the zoom every mark is there in the new bundle and in the old one. The first time a mark is asked for in a region it takes about 0.4 s, once. Typecheck (scripts too), lint, tests, unreachable files.
+
+**Learnings**: filling the cache with some 3,000 requests in ten minutes from one address made Vercel take the script for a robot (403, `x-vercel-mitigated: challenge`). The site and the app, on the same line, were not touched. Fill Storage, not the CDN; no bursts at percho.co.
+
+**Remaining**: the kept cuts of `/api/photo` were lost with the key and come back one by one as they are looked at (0.4–0.5 s the first time, as every one was after each deploy until today). Android's marks still ask `/api/photo`.
+
 ## 2026-12-31 13:07 UTC — phase1598: upkeep is out of a home's month; a page that sets a pie beside the bars for a metro area's jobs
 
 **Objective**: his three lines after the Price card: 「保险费率需要包括吗？ / 去掉维护费保持一致 / 都会区的就业行业用饼状图好一点吗」. The middle one is an order, the other two are questions.
