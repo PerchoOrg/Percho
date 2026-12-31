@@ -222,7 +222,7 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
-import { SubtitlesDisc } from "./SubtitlesDisc";
+import { SubtitlesDisc, useSubtitlesNote } from "./SubtitlesDisc";
 import { TourButtons } from "./TourButtons";
 import {
 	EXPLORE_TAP_TARGET,
@@ -332,8 +332,6 @@ const NAME_MIN_SCALE = 0.6;
 const NO_WORDS: readonly FilmSubtitle[] = [];
 /** A subtitle line that runs past the width shrinks this far, then is cut. */
 const SUBTITLE_MIN_SCALE = 0.8;
-/** How long the button's own words stay where the subtitle is. */
-const SUBTITLE_NOTE_MS = 1300;
 /** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
 const SUBTITLE_LIFT = 5;
 /**
@@ -565,17 +563,7 @@ export function CommunityFace({
 		[captioned, subtitlesOn, words],
 	);
 	const toggleSubtitles = useSubtitlesStore((s) => s.toggle);
-	/**
-	 * The button's answer, where the words are and for a moment (phase1607):
-	 * pressed between two spoken lines, nothing else there would change.
-	 */
-	const presses = useSubtitlesStore((s) => s.presses);
-	const [answered, setAnswered] = useState(presses);
-	useEffect(() => {
-		if (presses === answered) return;
-		const done = setTimeout(() => setAnswered(presses), SUBTITLE_NOTE_MS);
-		return () => clearTimeout(done);
-	}, [presses, answered]);
+	const subtitlesNote = useSubtitlesNote();
 	/**
 	 * The tag and the name are drawn on the film only where the block above
 	 * the card does not say them (phase1083): with subtitles off, or a film
@@ -1145,9 +1133,9 @@ export function CommunityFace({
 								/>
 							</View>
 							<View style={styles.subtitleBox} pointerEvents="none">
-								{!subtitle && presses !== answered ? (
+								{!subtitle && subtitlesNote ? (
 									<Text style={styles.subtitle} numberOfLines={1}>
-										{subtitlesOn ? "Subtitles on" : "Subtitles off"}
+										{subtitlesNote}
 									</Text>
 								) : (
 									<NativeText

@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:51 UTC — phase1607.5: the subtitles' button on the film of a place's page too
+
+**Objective**: Owner, on phase1607.4: 「小区详情页顶部那个片子也也可以加同样的这个 CC。嗯，你说的这个没登录的这个组，它的上面应该 OK，但是这一部分内容应该放到，就是这个 setting 应该放到，呃，它浏览记录，还有它的 preference 这些之后。」
+**Actions**:
+- `components/community/TourHero.tsx` (a community's, a city's and a metro area's page): the feed card's `SubtitlesDisc`, 32 points as its neighbour, left of the full-screen button; in the page and at the whole screen, only while the film plays and has words. The words' place is kept while they are off, so the name at the whole screen does not move when they go, and it answers "Subtitles off" / "Subtitles on" as the card does (`useSubtitlesNote`, now in `SubtitlesDisc.tsx` and used by both).
+- The Settings row on You: nothing changed. It already stands after Recent and Preferences, signed in or out (seen signed out).
+**Decisions**: Over the words first, as on the card, and taken back: this frame is shorter, and the button stood on "in Georgia · Best Places to Live" on Alpharetta's film; at the whole screen it pushed the name 44 points up, out of the dark. The printed figures end at 76% of the width (`figureFrame`) and both buttons start right of that: by reckoning on a 375 screen too, seen on 440.
+**Checked**: simulator (iPhone 17 Pro Max, production data, muted): Seven Oaks, Alpharetta, Greater Atlanta; off and on in the page and at the whole screen, the film playing on; no button over the photos. typecheck, lint, tests (mobile 1,873, web 3,810), unreachable files.
+**Next steps**: On main, not on phones: goes with phase1607.4 on his 「ota」.
+
 ## 2026-12-31 18:48 UTC — phase1612: every page leads up a level, by a row with the place's photograph
 
 **Objective**: owner: 「现在从 city 可以找到 community，community 可以找到 homes，反过来从 homes 能找到 community，community 能找到 city 吗？同样的道理，从 city 能找到 metro area 吗？」 Only a home led to its community. Off `/demos/places-lead-up-v3` he chose B: 「换成整行的卡片」.
