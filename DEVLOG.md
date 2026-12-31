@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:02 UTC — phase1594: a picture with a photographer's name or another firm's mark on it is not used, and the 23 on show are replaced
+
+**Objective**: the owner on the three things phase1583 left with him, 2026-12-31: 「发紫我没看出来不用管 / 换掉这些署名的照片 / 好」. The lilac cast is left as it is and its page needs no answer; the names go, and none is used from now on; the two homes move to Vickery Lake.
+
+**Films**: 23 photographs in 33 films (21 communities, 12 cities; 34 shots) replaced by others of the same place, each looked at in the finished cut. Every line, its voice and every other picture are as they were.
+
+**Pipeline**:
+- `tag` asks one thing more of a photograph: whose the words on it are (`SIGNED_RULES`). A photographer's name, a ©, an account, a web address, another firm's logo: refused for every film and page (`ai_tags.signed`), and never handed to the job that paints words out. An upload is its uploader's to show.
+- A phone's own stamp ("Galaxy S24") and the place's own name are no signature. That is decided in code: named as exceptions in the prompt, the model reported them more often (3 of 18, twice, against none).
+- Two films passed in the same minute with the same new photograph no longer stop on the clip's row being there already (Sibley Forest did).
+
+**Tried first**, nothing written: 33 of 33 signed pictures found and none of 18 others, twice. The tagger's other answers moved no more than between two runs of the old prompt (160 pictures); on the owner's 513 marked photographs 88% agree, 86% before.
+
+**Library**: its 1,112 pictures with words on them were asked the same. 205 are refused; the rest are noted as asked, so the pipeline asks none again. Fourteen the model called marks are none on a look (a school district on its own school, a city on its own office). 25 small places are without a photograph until theirs are fetched again. One of the 205 stood on 38 basic cards, first on four of them: the film's new picture of the same place is there now. The Mac's own text reader went over the 11,700 pictures on show, free: no other name a buyer sees.
+
+**Vickery**: phase1583 said the two homes had been filed there by hand. They had not: every FMLS name that begins with "Vickery" was counted as part of Vickery. `community-fmls-names.json` now has `neighbours`, names another community goes by. The figures follow at the next daily run.
+
+**Issues**: Austell's one clip was claimed at 11:31:43 and the claim's answer was lost in the database's stall of that minute; the worker's own sweep put it back after thirty minutes. The page had said free of charge: it came to about $2.50, $1 of it Google's pictures.
+
+**Left as they are**: agents' own films (The View at Shiloh Ridge plays one signed "© 2021 Spiff Carner"). A photograph refused after a basic card was made stays on the card, since the card's read does not look at that; none does today.
+
 ## 2026-12-31 11:53 UTC — phase1591.1: a price history a finger can be drawn along (`/demos/price-section-v2`), and what each source can give; nothing in the app is changed
 
 **Objective**: the owner, of the small line in Explore's Price: 「价格走势截图不好看也不好用 能不能做成可以拖拽的看历史的动态的价格走势？ 数据源能实时提供这个吗？」
