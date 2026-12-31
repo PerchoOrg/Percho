@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:25 UTC — phase1620: the App Store screenshots, second round: four tours in the Community Picks picture, Messages in, the month and Send a tour out (`/demos/store-screenshots-v8`); nothing uploaded
+
+**Owner**, on v7: the light ground is the better one; The month does not show what the neighborhood is worth, out; Send a tour out, because Download video is not decided and will probably not be open to all (「这个功能我们先保留」: the feature stays as it is); Spotlight OK; Compare and Search fine; the conversation is missing and matters; the Community Picks picture shows one video, can it show four, one after another or one on another, so it is felt that the page holds several communities.
+
+**Actions**: nine pictures: the tour, Facts, around it; for agents Community Picks, the answers, Messages, Spotlight; Compare, Search. The client's page is 5,765 points long and a community fills about 1,200 of them, so no single screen holds two. Drawn two ways from the page's own photographs, names and labels: A, the four cards tucked one under another below the page's own agent bar (which does stay there as it scrolls); B, the letter in a phone and the four cards beside it, whole. A tilted wall of the whole page was tried and dropped: too small to read.
+- `~/.local/share/percho-store-shots/v7-140/`: `picks.py` (A, B), `build8.py` (the set), `../compose/long_page.mjs` (the whole page at a phone's width).
+
+**Decisions**: A is advised: it reads as one page and keeps the size of the other pictures.
+
+**Not real yet**: 7 is still the example of percho.co. The last two Spotlights (Dove Lake, Canterbury Reserve, 2026-12-15) cost $0.01 to $0.03 on Gemini and about 20 Google place searches each, and took about eight minutes.
+
+**Next steps**: his letter for Community Picks, his word on a real Spotlight; then both sizes, and the upload on his OK.
+
 ## 2026-12-31 22:24 UTC — phase1618.2: the coverage map's layout A in light colors, its heading on one line; the hero's Spotlight with the agent's face (`/demos/agents-coverage-v3`); nothing on the site is changed
 
 **Owner**, on phase1618.1's demo: layout A in light colors, and "Find the neighborhoods you sell." on one line. Then, on the hero of the demo: the play mark stands over the film the whole time and it cannot be paused; a Spotlight should have the agent's face at the upper right all through; and under it "Emily Carter's Spotlight" in place of "An example Neighborhood Spotlight. It ends on the agent's card."
