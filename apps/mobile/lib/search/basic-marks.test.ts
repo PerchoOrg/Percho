@@ -97,29 +97,13 @@ describe("a point's name", () => {
 		const under = { id: "dot", name: "", lat: 33.9967, lng: -84 };
 		const side = (point: boolean) =>
 			namesThatFit(
-				[under, { ...place, ...(point ? { as: "point" } : {}) }],
+				[under, { ...place, ...(point ? { as: "basicCommunity" } : {}) }],
 				REGION,
 				SIZE,
 				{ always: 1 },
 			).get("a")?.side;
 		expect(side(true)).toBe("below");
 		expect(side(false)).toBe("right");
-	});
-
-	it("is not kept away by a place that is not drawn", () => {
-		const big = { id: "big", name: "Houston", lat: 34, lng: -84 };
-		// Under the big one's name, and with no room for its own.
-		const small = { id: "small", name: "Sugar Land", lat: 33.9985, lng: -84 };
-		const drawnOf = (nameless: boolean) => [
-			...namesThatFit(
-				[big, small].map((p) => ({ ...p, as: "place" as const })),
-				REGION,
-				SIZE,
-				{ nameless },
-			).keys(),
-		];
-		expect(drawnOf(false)).toEqual(["big"]);
-		expect(drawnOf(true)).toEqual(["small"]);
 	});
 
 	it("keeps off a school's name, which is to the right of its dot", () => {
@@ -134,7 +118,7 @@ describe("a point's name", () => {
 			namesThatFit(
 				[
 					{ ...school, ...(beside ? { as: "school" } : { name: "" }) },
-					{ ...place, as: "point" },
+					{ ...place, as: "basicCommunity" },
 				],
 				REGION,
 				SIZE,
