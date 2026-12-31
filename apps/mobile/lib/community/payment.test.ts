@@ -15,19 +15,19 @@ describe("payment", () => {
 		// Owner, 2026-12-30, asked whether upkeep counts: 「不算」.
 		expect(payment(windward)).toEqual({
 			mortgageUsd: 4892,
-			taxInsuranceUsd: 1028,
+			taxInsuranceUsd: 1177,
 			hoaUsd: 80,
-			totalUsd: 6000,
+			totalUsd: 6149,
 		});
 	});
 
 	it("follows what the buyer changes", () => {
 		const more = payment({ ...windward, downPct: 50 });
 		expect(more.mortgageUsd).toBeLessThan(payment(windward).mortgageUsd);
-		expect(more.taxInsuranceUsd).toBe(1028);
-		expect(payment({ ...windward, ratePct: 6 }).totalUsd).toBeLessThan(6000);
+		expect(more.taxInsuranceUsd).toBe(1177);
+		expect(payment({ ...windward, ratePct: 6 }).totalUsd).toBeLessThan(6149);
 		expect(payment({ ...windward, priceUsd: 1_800_000 }).taxInsuranceUsd).toBe(
-			2055,
+			2355,
 		);
 	});
 

@@ -281,6 +281,22 @@ export const feedHeader = {
 } as const;
 
 /**
+ * The slices of a metro area's jobs by field, in their order (phase1599): six
+ * fields and what is left over. The only many-coloured chart in the app; the
+ * six were checked against each other for colour-blind readers in THIS order,
+ * so a slice is not to be given another's place. `ink` is its percentage's.
+ */
+export const jobSlice = [
+	{ fill: "#257DE0", ink: "#FFFFFF" },
+	{ fill: "#F47230", ink: "#111111" },
+	{ fill: "#00B894", ink: "#111111" },
+	{ fill: "#F2A600", ink: "#111111" },
+	{ fill: "#EE7FAC", ink: "#111111" },
+	{ fill: "#008A17", ink: "#FFFFFF" },
+	{ fill: "#BDBDBD", ink: "#111111" },
+] as const;
+
+/**
  * Redline radii the redline names that the app's five-step `radii` scale has no
  * slot for. Kept separate so `radii` stays the chrome's scale rather than growing
  * a step per card.

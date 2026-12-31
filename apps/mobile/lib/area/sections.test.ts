@@ -146,8 +146,8 @@ describe("a metro area's sections", () => {
 		expect(areaPrice({ ...area, figures: [] })).toBeNull();
 	});
 
-	it("Work: jobs, their year, who is out of work, the fields on one scale", () => {
-		expect(areaWork(area)).toEqual({
+	it("Work: jobs, their year, who is out of work, the fields as a pie of all the jobs", () => {
+		expect(areaWork(area)).toMatchObject({
 			corner: "November 2026",
 			figures: [
 				{ figure: "3.14M", label: "payroll jobs" },
@@ -155,13 +155,34 @@ describe("a metro area's sections", () => {
 				{ figure: "3.6%", label: "unemployment" },
 			],
 			fields: [
-				{ who: "Trade, transport & utilities", display: "640K", share: 1 },
-				{ who: "Professional & business", display: "560K", share: 0.875 },
+				{ who: "Trade, transport & utilities", percent: "20%", jobs: "640K" },
+				{ who: "Professional & business", percent: "18%", jobs: "560K" },
+				{ who: "Everything else", percent: "62%", jobs: "1.94M" },
 			],
 			centres: ["Cumberland", "Perimeter Center"],
 			source: "U.S. Bureau of Labor Statistics",
 		});
 		expect(areaWork({ ...area, work: undefined })).toBeNull();
+	});
+
+	it("Work: the pie starts at twelve o'clock and each slice begins where the last one ended", () => {
+		const work = {
+			jobs: 4000,
+			month: "November 2026",
+			fields: [
+				{ name: "Government", jobs: 2000 },
+				{ name: "Finance", jobs: 1000 },
+			],
+			source: "",
+		};
+		const [half, quarter, rest] = areaWork({ ...area, work })?.fields ?? [];
+		expect(half?.d).toMatch(/^M56,0A56,56 0 0 1 56,112L/);
+		expect(quarter?.d).toMatch(/^M56,112A56,56 0 0 1 0,56L/);
+		expect(rest?.d).toMatch(/^M0,56A56,56 0 0 1 56,0L/);
+		expect([half?.x, half?.y]).toEqual([96, 56]);
+		// Fields that hold every job leave nothing over.
+		const full = { ...work, jobs: 3000 };
+		expect(areaWork({ ...area, work: full })?.fields).toHaveLength(2);
 	});
 
 	it("says a count of jobs short, and reads a short price back", () => {
