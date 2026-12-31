@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 03:41 UTC — phase1584.1: OTA of the place tapped by name, to 1.3.0 and 1.2.0; and no more work on the thumbs-down
+
+**Objective**: the owner's 「ota 再查下有没有别的关于踩的问题一起修复」, then, while that was being done: 「我们的逻辑里已经不需要踩这个功能 经纪人发的picks例外 我觉得可以先不做特殊处理」.
+
+**Actions**: the app half of phase1584, 3 files, one patch for both bases, laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `8da59961-da3b-415d-85d9-4cf1df2a0fca` | `3e2d9e4e-1f6d-4359-8d65-815cecd409a1` |
+| 36 | 1.2.0 (`18e8bc6a`) | `b61ace17-b833-4ca7-b076-48c07f9d1a28` | `ab80c7ac-e813-420b-8289-8163d867d12d` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/tapped-place-ota-2026-12-30/` (`run.sh`, `patch.diff`; every "not lost" check kept, phase1579's added).
+
+**Decisions**: the look for other faults of the thumbs-down found nine, and they were fixed and tested on a branch. On his second message none of it was merged or sent: the feature is not wanted, so its edges are not worth code. phase1584 went out alone, being the fault he reported.
+- What they were, should the thumbs-down come back: a hidden place given a heart is hidden and saved at once (a feed card, a home's page); a Recent tile shows its thumb unlit once the place's row has dropped off the thirty; brought back then, the place still ranks as passed; a hidden place opened by a shared link leaves on the way back from Explore; a photographed city's Communities deals hidden ones; an un-hide is lost when two phones' tastes are merged.
+- Of an agent's Picks, left as they are on his word: a list opened again gives the app its old answers again, over a change made since; a Pass or a like on a city is kept under the list's id for it, so the city is not hidden and Saved has a row with no name.
+- The fixes: commit `48f990e58`, local branch `phase1585/thumbs-down-holds`, not pushed.
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,785 and 1,778), fingerprints as before, production's server only, the newest update live was the base expected, both tags made. **Not seen**: these two bundles on a screen, a real phone; phase1584 was walked in a simulator from main's code.
+
+**Remaining**: the thumb on a tile of You → Recent is the one left in the app, and a place hidden with it is still not dealt in the feed. Taking both out waits for his word.
+
 ## 2026-12-31 03:34 UTC — phase1585: nothing is written over the buttons of a basic card
 
 **Objective**: owner, 「基础卡底部的按钮上方不要写任何文字 包括价格 人口等等」.
