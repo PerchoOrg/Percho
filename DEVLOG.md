@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 11:53 UTC — phase1591.1: a price history a finger can be drawn along (`/demos/price-section-v2`), and what each source can give; nothing in the app is changed
+
+**Objective**: the owner, of the small line in Explore's Price: 「价格走势截图不好看也不好用 能不能做成可以拖拽的看历史的动态的价格走势？ 数据源能实时提供这个吗？」
+
+**Found**:
+- The line on phones is 11 points, one a year, and the CITY's for all but two communities. Its file (`scripts/admin/data/zhvi-ga.json`) ends at September 2026, was last made on 2026-11-15 and is made by hand: no job renews it. Georgia only.
+- Zillow's public files (ZHVI, free, to be named on the page) have every month since 2000 for ZIP codes, cities and metro areas, renewed in the middle of the month for the month before (the present ones: 16 December, to November). By ZIP or city there is a line for 19,335 of the 19,363 communities with a card, 245 of 254 cities, 105 of 107 metro areas.
+- FMLS has closed sales from 2012. Windward's 2,333 were read in four seconds. The middle price of the twelve months before each month is a steady line and ends at $899K, where its card says $900K; by the quarter it jumps (2025 Q4: $1.27M). 829 of 884 filmed communities and about 3,075 basic ones have ten sales in two years, which I take as the least to draw one from.
+- Nothing is live as a share price is: a figure is new when a home closes. A day is the soonest.
+
+**Actions**: `apps/web/public/demos/price-section-v2/index.html`, static, the five places of v1, real months. Three ways: ① ten years, no buttons; ② 1Y / 5Y / 10Y / All, with the metro area (or the U.S.) in a dashed line from the same start; ③ the same and "Sold here" beside the ZIP code where the community has the sales. The month below is v1's A.
+
+**Decisions**:
+- A line of another source than the figure above it (Zillow under Realtor.com's or FMLS's median) says only how much it rose until a finger is on it: two prices for today, $476K and $435K at Phoenix, read as a mistake. "Sold here" is of the figure's own source and says its price.
+- A community's own line is drawn smoothed, its ends as they are; what is read under the finger is the figure itself. The page says so.
+- The dots of a city's and a metro area's peers give way to the line, so that every level has the same card.
+- Sales are shown as medians only, no home's own price or address.
+
+**Checks**: a finger dragged along each of the three at 393 wide, let go, the ranges, the two sources, the five places; no script error, nothing past the edge. Heights at Windward: ① 401, ② 485, ③ 523, on phones today 648.
+
+**Next steps**: his number, and v1's letter. The build then needs: a table of monthly values by ZIP, city and metro area with a monthly job; the community's own line from the weekly `community:facts` job, or a daily one; the sales from 2012 read once (about 1.2 million rows, some hours at the feed's hourly limit); the drag made as the page's slider is (`components/community/Slider.tsx`), so that it keeps neither the page's scroll nor the way back.
+
 ## 2026-12-31 11:39 UTC — phase1592: the basic cards of a view of the map are found by where they are, not by reading all of them
 
 **Objective**: the owner: 「地图上拉近看不到基础卡那些地方了」. Zoomed in on the Search map, the small green dots of the places with a basic card were gone.
