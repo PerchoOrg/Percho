@@ -2,16 +2,23 @@ import { groupsOn } from "@percho/shared/finder";
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { hasLink } from "@percho/shared/lookup";
 /**
- * Search tab (spec-v3 `04-search.md`) — the finder's list, with the map
+ * Search tab (spec-v3 `04-search.md`) — the map, with the finder's list
  * behind a switch.
  *
- * ── It opens on a list, found by conditions (phase742) ──────────────────────
+ * ── It opens on the map, for everyone (phase1604) ───────────────────────────
+ * Owner, 2026-12-31: 「买家点进 Search 时默认显示地图,和经纪人现在一样」. The
+ * whole metro area, a search's cards one under another below it, and the list
+ * one tap away (`ViewSwitch`). What a tap chose holds until the app is closed.
+ * It takes back the next section's "opens on a list"; the rest of that stands.
+ * The app itself still opens on the feed for a buyer (`app/index.tsx`).
+ *
+ * ── A list, found by conditions (phase742) ──────────────────────────────────
  * Owner, 2026-12-06: 「主feed现在需要一个一个滑动看community 太多了用户滑几个不
  * 感兴趣就走了 我们需要加一些filtering」; of four ways drawn, 2026-12-07: 「用
  * 版本四」 — the feed untouched, this tab the place to find — and 「可以」 to
  * "Search 一进来是格子、地图退到右上角", told it overturns three rules below.
  *
- *   · the tab's first face is `components/search/Finder.tsx`: Where · Budget ·
+ *   · the list is `components/search/Finder.tsx`: Where · Budget ·
  *     Home · More, and the filmed communities that pass, two across. A tile
  *     opens the film in a deck of that result (`/place`, kind `list`).
  *   · List ↔ Map is one button floating at the foot (phase745,
@@ -47,8 +54,8 @@ import { hasLink } from "@percho/shared/lookup";
  * 「搜索出结果能不能…上面依然显示地图」, 「b - 竖着来」, 「搜索如果没有完全对应的有没有
  * 别的设计别让他落空？」; 「做」 on `/demos/agent-first-screen-v3`.
  *
- *   · an agent's app opens here with the map up (`app/index.tsx`); a buyer's
- *     tab still opens on the list. The map opens on the whole metro area.
+ *   · an agent's app opens here (`app/index.tsx`), with the map up, as
+ *     everyone's tab is since phase1604. It opens on the whole metro area.
  *   · typed words keep the map on top, drawing what they found and moved to
  *     hold it, and the cards stand one under another below it
  *     (`SearchPile`). A mark brings its card up; the card opens the place, and
@@ -287,7 +294,6 @@ import { useAreas } from "../../hooks/use-areas";
 import { useBasicNames } from "../../hooks/use-basic-names";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useFinderAnswer } from "../../hooks/use-finder-answer";
-import { useIsAgent } from "../../hooks/use-is-agent";
 import { useLookupPreview } from "../../hooks/use-lookup-preview";
 import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
@@ -541,11 +547,9 @@ export default function SearchTab() {
 	});
 
 	// ── The finder (phase742) ─────────────────────────────────────────────────
-	// The tab opens on a list of the filmed communities, found by conditions;
-	// the map is behind the switch in the search box. See the header.
-	const isAgent = useIsAgent();
-	/** Until a tap says which: an agent's opens on the map, a buyer's on the list. */
-	const view = useFinderStore((s) => s.view) ?? (isAgent ? "map" : "list");
+	// A list of the filmed communities, found by conditions, laid over the map
+	// when the switch asks for it. See the header.
+	const view = useFinderStore((s) => s.view);
 	const setView = useFinderStore((s) => s.setView);
 	const finderFilters = useFinderStore((s) => s.filters);
 	const finderKind = useFinderStore((s) => s.kind);
