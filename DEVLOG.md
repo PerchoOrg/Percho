@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 11:34 UTC — phase1591: four ways to draw Explore's Price, one card for every level (`/demos/price-section-v1`); nothing in the app is changed
+
+**Objective**: the owner, with Redfin's payment calculator beside it: 「你查查所有卡片 包括基础和视频 explore里关于price的部分 我看有些只有一个数字 有些是数字和每月支出和计算机 我想统一这一个部分 计算部分感觉有点太长了 你参考redfin做的更小巧一点」, then 「给我几个demo方案」.
+
+**Found** (read-only: the app's own `priceSection`, `cityPrice` and `areaPrice` over every place with a card):
+- Communities: 884 with a film and 18,479 basic, all but two with the calculator. Cities: 88 and 166, the calculator on all but seven that have no price. Metro areas: 2 and 105, none with a calculator, 63 of them one figure and nothing else. The form follows the level, not film or basic.
+- Those 63 say "by county" at the head's right with no county under it (`FigureSection` in `AreaSections.tsx` always says so).
+- About 2,900 basic communities show one figure, most of them from one sale, under "What homes here sold for".
+- The price slider's ends say "lowest sold" and "highest"; from five sales up they are the 10th and the 90th sale in a hundred (`span` in `lib/fmls-stats/facts.ts`), so neither is.
+- A home's own page (`buildCost`) counts 1% a year of upkeep in its month; a community's does not (his 「不算」, phase1540).
+- Insurance is 0.35% of the price everywhere: about $1,410 a year at Greater Atlanta's median, where the area's stored average premium is $2,961. Not checked whether the two are of the same home.
+
+**Actions**: `apps/web/public/demos/price-section-v1/index.html`, static, live figures of five places (Windward, Cavender Creek with its one sale, Alpharetta, Greater Atlanta, Greater Phoenix) and a calculator that works. Today's card, then A three boxes in a row, B Redfin's rows and two by two with a 15-year loan, C a sentence whose figures can be changed, D three boxes with one slider between them.
+
+**Decisions**:
+- The four share an upper half: the figure, then one row (the value line, or a dot a city or county). They differ in the calculator alone, so that he chooses one thing.
+- A metro area has a month in all four, at its own tax rate (Phoenix 0.40%, Census, against the flat 0.85%). It had none because the drawing he passed in phase1551 had none; his word now is one form.
+- A down payment over 100 is read as dollars, so one box takes both.
+
+**Checks**: driven in a headless Chrome at 393 and 1,240 wide: a price, a down payment in dollars, a rate, the 15-year loan, D's first and second tap and its slider. No script error, nothing past the edge at 393. Heights at Windward: today 648, A 327, B 428, C 271, D 363.
+
+**Next steps**: his letter. Then the build: one Price card for the three levels, `pnpm area:costs` for the 105 areas without a tax rate (free), the wrong words above put right, and whether a home's page follows.
+
 ## 2026-12-31 11:08 UTC — phase1587.1: OTA of the ringed mark that opens on the Search map, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「ota」, to the question whether phase1587 should go to phones now.
