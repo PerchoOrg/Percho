@@ -35,9 +35,9 @@ rotation, not on the way in.
 
 **Actions**: `facts:tiers --missing --level=community` over 931 communities, none failed; then `community:profile <678 slugs> --apply` from a checkout level with main.
 
-**Resolution**: all 1,277 community pages that hold facts carry a head on every fact. 599 of them were sorted by the pipeline as it wrote the pages, without this run. Facts of communities now: 4,425 Perks, 3,671 Good to know, 973 Heads up. Two pages read back from production's API with their heads. 106 metro areas and 251 cities were done before.
+**Resolution**: all 1,277 community pages that hold facts carry a head on every fact. 1,095 were sorted by the two passes of this run; the other 182 by the pipeline alone, as it wrote their pages. Facts of communities now: 4,425 Perks, 3,671 Good to know, 973 Heads up. Two pages read back from production's API with their heads. 106 metro areas and 251 cities were done before.
 
-**Issues**: the job that was to write the pages again was stopped at its two hours, in a second pass over facts another session's batch (started before phase1564 was on main) was still finding. That pass was not needed: those facts are sorted when their pages are written. The pages were written by hand of the same command.
+**Issues**: the job that was to write the pages again was stopped at its two hours, in a second pass over facts another session's batch (started before phase1564 was on main) was still finding. That pass was not needed: those facts are sorted when their pages are written. The pages were then written with the same command, run by hand.
 
 **Remaining**: 327 communities of that batch have facts with no head and no facts on a page yet; the step that writes their pages sorts them, and the weekly job looks again.
 
