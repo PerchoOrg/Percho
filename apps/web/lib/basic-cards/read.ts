@@ -58,7 +58,7 @@ async function communityCards(sb: TypedClient, ids: readonly string[]): Promise<
     const r = byId.get(id);
     const cover = stills.get(id)?.[0];
     if (!r || !cover) return [];
-    const profile = withSold(parseCommunityProfile(r.profile), sold.get(id) ?? null);
+    const profile = withSold(parseCommunityProfile(r.profile), sold.get(id) ?? null, r.name);
     // A row whose city was never filled in still says where it is.
     const city = r.city ?? (r.county ? `${r.county} County` : '');
     const state = r.state ?? 'GA';

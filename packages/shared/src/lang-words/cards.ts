@@ -27,6 +27,11 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'gated entry': ['门禁', '게이트 출입', 'acceso controlado', 'cổng ra vào'],
   'Sold for {n}': ['成交价 {n}', '거래가 {n}', 'Vendidas por {n}', 'Đã bán giá {n}'],
   'Sold for {n1} to {n2}': ['成交价 {n1} 到 {n2}', '거래가 {n1}~{n2}', 'Vendidas entre {n1} y {n2}', 'Đã bán từ {n1} đến {n2}'],
+  // … where the sales are a larger place's (phase1578)
+  'Sold for {n} across {x}': ['{x}整体成交价 {n}', '{x} 전체 거래가 {n}', 'Vendidas por {n} en todo {x}', 'Đã bán giá {n} trên toàn {x}'],
+  'Sold for {n1} to {n2} across {x}': ['{x}整体成交价 {n1} 到 {n2}', '{x} 전체 거래가 {n1}~{n2}', 'Vendidas entre {n1} y {n2} en todo {x}', 'Đã bán từ {n1} đến {n2} trên toàn {x}'],
+  'Asking {n} across {x}': ['{x}整体标价 {n}', '{x} 전체 호가 {n}', 'En venta por {n} en todo {x}', 'Giá rao {n} trên toàn {x}'],
+  'Asking {n1} to {n2} across {x}': ['{x}整体标价 {n1} 到 {n2}', '{x} 전체 호가 {n1}~{n2}', 'En venta entre {n1} y {n2} en todo {x}', 'Giá rao từ {n1} đến {n2} trên toàn {x}'],
   'Asking {n}': ['标价 {n}', '호가 {n}', 'En venta por {n}', 'Giá rao {n}'],
   'Asking {n1} to {n2}': ['标价 {n1} 到 {n2}', '호가 {n1}~{n2}', 'En venta entre {n1} y {n2}', 'Giá rao từ {n1} đến {n2}'],
   '{n} bedrooms': ['{n} 间卧室', '침실 {n}개', '{n} habitaciones', '{n} phòng ngủ'],

@@ -59,6 +59,8 @@ export interface PerchoCommunity {
   id: string;
   name: string;
   county: string | null;
+  /** Its city, whose name on a listing is no community's (`facts.ts`, rule 3). */
+  city?: string | null;
   lat: number | null;
   lng: number | null;
 }

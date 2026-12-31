@@ -6,6 +6,7 @@
  * PURE; the reads are `read.ts`.
  */
 import { type SoldFacts, soldHomeFacts } from '@/lib/communities/profile-build';
+import { wholeOf } from '@/lib/fmls-stats/facts';
 import type { StoredCommunityProfile } from '@/lib/zod/community-profile';
 import type { CityFundamentals } from '@percho/shared/city';
 import type { HomeAmenity } from '@percho/shared/community-profile';
@@ -96,13 +97,14 @@ const upTo = (lo: string, hi: string) => (lo === hi ? lo : `${lo} to ${hi}`);
  * card says the first.
  */
 export function communityLines(
-  sold: Pick<StoredCommunityProfile, 'homeFacts' | 'priceRange'>,
+  sold: Pick<StoredCommunityProfile, 'homeFacts' | 'priceRange' | 'salesOf'>,
 ): string[] {
   const { homeFacts: homes, priceRange: price } = sold;
   const lines: string[] = [];
   if (price) {
     const range = upTo(usdShort(price.lo), usdShort(price.hi));
-    lines.push(price.basis === 'sold' ? `Sold for ${range}` : `Asking ${range}`);
+    const across = sold.salesOf ? ` across ${sold.salesOf}` : '';
+    lines.push(`${price.basis === 'sold' ? 'Sold for' : 'Asking'} ${range}${across}`);
   }
   const shared = (homes?.amenities ?? []).slice(0, 4).map((a) => AMENITY_WORD[a]);
   if (shared.length > 0) lines.push(listed(shared));
@@ -122,6 +124,8 @@ export function communityLines(
 
 /** A row of `community_home_facts`, as much of it as a card and a page read. */
 export interface SoldRow {
+  /** The feed's names the sales were found under, normalised. */
+  fmls_names: string[];
   sales: number;
   window_from: string;
   computed_at: string;
@@ -136,16 +140,18 @@ export interface SoldRow {
   price: unknown;
 }
 export const SOLD_COLUMNS =
-  'sales, window_from, computed_at, kind_share, built, sqft, lot_acres, dues_monthly, amenity_share, beds, feature_share, price';
+  'fmls_names, sales, window_from, computed_at, kind_share, built, sqft, lot_acres, dues_monthly, amenity_share, beds, feature_share, price';
 
 /**
  * A community's profile with what its homes sold for put in. The profiles of
  * places with no film were built before their sales were counted, and a row
- * made since has none: its sales alone are then its profile.
+ * made since has none: its sales alone are then its profile. `name` is the
+ * community's: figures that are a larger place's say whose they are.
  */
 export function withSold(
   profile: StoredCommunityProfile | null,
   row: SoldRow | null,
+  name: string,
 ): StoredCommunityProfile | null {
   if (!row) return profile;
   // Written by `build-community-facts.ts` in these shapes, as `upsert-community-profile.ts` reads them.
@@ -163,6 +169,7 @@ export function withSold(
     price: row.price,
   } as SoldFacts;
   const homes = soldHomeFacts(facts);
+  const whole = wholeOf(name, row.fmls_names);
   return {
     ...(profile ?? {
       asOf: row.computed_at.slice(0, 10),
@@ -171,6 +178,7 @@ export function withSold(
     }),
     ...(homes ? { homeFacts: homes } : {}),
     ...(facts.price ? { priceRange: facts.price } : {}),
+    ...(whole ? { salesOf: whole } : {}),
   };
 }
 

@@ -7,6 +7,7 @@ import {
   rowsByCommunity,
   schoolKey,
   schoolsNamed,
+  wholeOf,
 } from './facts';
 
 const AT = { lat: 34.05, lng: -84.2 };
@@ -174,6 +175,15 @@ describe('buildHomeFacts', () => {
     };
     const [facts] = buildHomeFacts({ closed, active: [], communities: [palisades] });
     expect(facts?.fmlsNames).toEqual(['palisades']);
+  });
+
+  it("never takes the sales an agent filed under the city's own name", () => {
+    const closed = [sale({ SubdivisionName: 'Dunwoody' })];
+    const commons = { id: 'd', name: 'Dunwoody Commons', county: 'Fulton', ...AT };
+    expect(buildHomeFacts({ closed, active: [], communities: [commons] })).toHaveLength(1);
+    expect(
+      buildHomeFacts({ closed, active: [], communities: [{ ...commons, city: 'Dunwoody' }] }),
+    ).toEqual([]);
   });
 
   it('takes the names written for it by hand', () => {
@@ -380,5 +390,34 @@ describe('schoolsNamed', () => {
     expect(schoolKey('High Point Elementary School')).toBe('high point');
     expect(schoolKey('Cobb - Other')).toBe('');
     expect(schoolsNamed(named('Woodland - Fulton', 5))?.elementary?.[0]?.name).toBe('Woodland');
+  });
+});
+
+describe('wholeOf (phase1578)', () => {
+  it("is null where the sales are the community's own, or its sections'", () => {
+    expect(wholeOf('Windward', ['windward', 'windward lake shore'])).toBeNull();
+    expect(wholeOf('Windward', ['windward lake shore'])).toBeNull();
+    // Another name written down for it by hand.
+    expect(wholeOf('Del Webb at Chateau Elan', ['del webb chateau elan'])).toBeNull();
+  });
+  it("names the larger place, as the community's own name writes it", () => {
+    expect(wholeOf('Windward - New Port Bay', ['windward'])).toBe('Windward');
+    expect(wholeOf("Shore's Edge at the Lakes of Stonebridge", ['shores edge'])).toBe(
+      "Shore's Edge",
+    );
+    // The longest name is the nearest place.
+    expect(wholeOf('Oak Grove Valley East', ['oak grove', 'oak grove valley'])).toBe(
+      'Oak Grove Valley',
+    );
+  });
+  it('a plat number or a stray "the" is the same place', () => {
+    for (const [name, feed] of [
+      ['Falls of Autry Mill, the', 'falls of autry mill'],
+      ['Brook Glen U-5b', 'brook glen'],
+      ['Hopewell Reserve West Ph1', 'hopewell reserve west'],
+      ['Embry Hills #3 P', 'embry hills'],
+      ['Lake Ivanhoe # 3 Revis', 'lake ivanhoe'],
+    ] as const)
+      expect(wholeOf(name, [feed])).toBeNull();
   });
 });

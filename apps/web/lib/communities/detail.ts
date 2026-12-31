@@ -319,7 +319,7 @@ export async function fetchCommunityDetail(
   // the card says of the homes sold there (phase1554).
   const stills = uid ? [] : basic.stills;
   const [firstStill] = stills;
-  const profile = firstStill ? withSold(stored, basic.sold) : stored;
+  const profile = firstStill ? withSold(stored, basic.sold, row.name) : stored;
   const listed = all.length > 1 ? all : [];
   const videoUrl = uid ? streamManifestUrl(uid) : null;
   const ownSpotlight = uid ? videos.agentFilmByCommunity.get(row.id) : undefined;

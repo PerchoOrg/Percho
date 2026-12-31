@@ -34,7 +34,10 @@
  *   3. only when 1 and 2 found nothing: a group whose name the community's
  *      starts with ("Palisades" for "Palisades at Sawnee Village"), centred
  *      within `NEAR_KM`. Never otherwise — a section must not take the whole
- *      master community's sales.
+ *      master community's sales. Such figures are the whole's and are said to
+ *      be (`wholeOf`, phase1578). Nor from a group named as its city is: the
+ *      ten sales an agent filed under "Dunwoody" are not what "Dunwoody
+ *      Commons" is part of, and the city's own price stands in instead.
  *
  * Then sale by sale: one that carries a point further than `REACH_KM` from
  * the community is another place of the same name and is left out.
@@ -52,6 +55,7 @@
  * instead, not one of the 235 filmed communities had it named on half its
  * listings, or on a third (2026-12-21). It needs another source.
  */
+import { titleCaseName } from '../communities/naming';
 import { type PerchoCommunity, countyName, normalizeSubdivision } from './build';
 
 /** The fields asked of the feed — nothing that names a person or an address. */
@@ -334,8 +338,9 @@ function rowsOf(
       if (name.startsWith(`${own} `)) for (const g of list) if (near(g)) found.add(g);
     }
     if (found.size === 0) {
+      const city = normalizeSubdivision(community.city ?? null);
       for (const [name, list] of byName) {
-        if (name.length >= MIN_PREFIX && own.startsWith(`${name} `)) {
+        if (name.length >= MIN_PREFIX && name !== city && own.startsWith(`${name} `)) {
           for (const g of list) if (near(g)) found.add(g);
         }
       }
@@ -353,6 +358,34 @@ function rowsOf(
     ),
   );
   return { rows, names: [...new Set([...found].map((g) => g.name))].sort() };
+}
+
+/** What a plat or an agent adds to a name, no part of a place: "the", "U-5", "Ph1", "Rev", "#3". */
+const SAME_PLACE =
+  /^(the|no|nos|u|unit|ph|phase|pt|part|pb|pd|poa|rev|revis|revised|ext|extension|community|property|subdivision|subdivison|\d)\d*( |$)/;
+
+/**
+ * The larger place whose sales a community's figures are, where it has none
+ * under its own name (rule 3 above): "Windward" for "Windward - New Port Bay",
+ * written as the community's own name has it. Null where they are its own.
+ */
+export function wholeOf(name: string, fmlsNames: readonly string[]): string | null {
+  const own = normalizeSubdivision(name);
+  if (fmlsNames.some((n) => n === own || n.startsWith(`${own} `))) return null;
+  const whole = fmlsNames
+    .filter((n) => own.startsWith(`${n} `))
+    .reduce<string>((longest, n) => (n.length > longest.length ? n : longest), '');
+  if (!whole || SAME_PLACE.test(own.slice(whole.length + 1))) return null;
+  const words = name.trim().split(/\s+/);
+  const written = words
+    .map((_, i) =>
+      words
+        .slice(0, i + 1)
+        .join(' ')
+        .replace(/[^\p{L}\p{N}.)]+$/u, ''),
+    )
+    .find((said) => normalizeSubdivision(said) === whole);
+  return written ?? titleCaseName(whole);
 }
 
 function index(groups: Map<string, Group>): Map<string, Group[]> {

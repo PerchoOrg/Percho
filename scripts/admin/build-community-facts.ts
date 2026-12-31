@@ -227,7 +227,11 @@ async function main() {
   );
   const filmed = new Set(films.flatMap((f) => (f.community_id ? [f.community_id] : [])));
   const communities = await readAllPages<PerchoCommunity & { slug: string }>((from, to) =>
-    sb.from('communities').select('id, slug, name, county, lat, lng').order('id').range(from, to),
+    sb
+      .from('communities')
+      .select('id, slug, name, county, city, lat, lng')
+      .order('id')
+      .range(from, to),
   );
 
   const names = JSON.parse(readFileSync(join(here, 'data/community-fmls-names.json'), 'utf8')) as {

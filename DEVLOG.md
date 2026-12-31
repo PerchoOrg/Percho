@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 02:00 UTC — phase1578: a part of a larger community says whose sales its figures are
+
+**Objective**: owner, 「好」 to 「有自己的成交就用自己的，没有就标明是大社区的数据」. Where no sale is filed under a community's own name, rule 3 of `lib/fmls-stats/facts.ts` reads the larger place its name starts with ("Windward" for "Windward - New Port Bay"). Its card and page printed that place's figures as its own.
+**Actions**:
+- `wholeOf(name, fmlsNames)` in `facts.ts`: the larger place, spelled as the community's own name spells it; null where the sales are its own, its sections', a name written down by hand, or where only a plat number or a stray "the" is left over ("Brook Glen U-5b").
+- `withSold` (`lib/basic-cards/card.ts`) puts it on the profile as `salesOf` (new optional field, shared type and zod). The card's line reads "Sold for $350K to $513K across Windward".
+- App: "What homes across Windward sold for" over the price, "across Windward" at the head of Homes. Five patterns in four languages. In the app with its next update.
+- Rule 3 no longer takes a group named as the community's own city: ten sales an agent filed under "Dunwoody" are not what "Dunwoody Commons" is part of. 49 communities (42 with a card), 1 to 33 sales each; they show the city's own median price once their row is gone and their profile built.
+**Decisions**: the line under the figures says it, not the label of each figure, which has a quarter of the card's width and has said "median price" on every card since phase1110.5. No community changes from borrowed to its own: rule 3 is only reached when nothing is filed under its own name.
+**Issues**: read off the rows of 2026-12-30: 1,134 communities have no sale under their own name; 165 are the same place in another spelling, 969 are labelled, 903 of those with a card, less the 42 above.
+**Remaining**: `salesOf` is put on as a basic card is read, not stored. A film made later for such a place reads the stored profile and would not say it; the profile builder needs the feed's names for that.
+**Learnings**: `biome check --write` from `apps/web` over `packages/shared` rewrites that package in another width. Format it by hand.
+
 ## 2026-12-31 01:56 UTC — phase1577.1: OTA of the Search map's one mark for every level and of names where there is room, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「ota」, to the question whether the map drawn as one (phase1577) and A1 (phase1573) should go to phones now.
