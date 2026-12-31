@@ -197,12 +197,18 @@ const present = (cells: Array<GlanceCell | null>): GlanceCell[] =>
 const cityState = (city: string, state: string | null | undefined) =>
   state ? `${city}, ${state}` : city;
 
+/** What a community's figures are read from, of its whole profile. */
+export type GlanceProfile = Pick<
+  CommunityProfile,
+  'priceRange' | 'cityPrice' | 'estimate' | 'homeValue' | 'homeFacts' | 'feature' | 'age' | 'ranks'
+>;
+
 export function communityGlance(
   c: Point & {
     city: string;
     state?: string | null;
     county?: string | null;
-    profile: CommunityProfile | null;
+    profile: GlanceProfile | null;
   },
 ): PlaceGlance | undefined {
   if (!c.city) return undefined;

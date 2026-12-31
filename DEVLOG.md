@@ -29,6 +29,34 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 11:36 UTC — phase1590: the phone's feed asks at once for what it asked for in turn
+
+**Objective**: the owner's 「查feed变慢的原因」, then 「做」 to the first of two steps: the server alone, no update of the app, the same cards. And 「你说的是左上角的地点链接吗？我感觉没人会用 … 我们可以干掉它」.
+
+**What made it slow** (`site_checks.feed_ms`: 0.8 s on 12-17 with 146 films, 1.4 s on 12-26 with 590, 2.2 s on 12-31 with 884; the phone's own request 3.4–4.1 s to its first byte):
+- Every ready cut was read to find the newest of each community, 3,187 for 889 films, in four pages one after another; and all 392 cuts of 88 cities with their shot lists. A batch of retellings made the feed slower though no film was added.
+- Five reads stood in a row: the cuts, their shot lists, each place's point on the map, the communities, their homes.
+- Two requests named all 884 communities in one address and were refused (400), and nobody saw it: a place's category, and the counts of places. Neither has reached a card since the 600th film or so.
+- Of each community's profile the whole document was read, 8.9 MB, for eleven parts of it.
+
+**Actions**:
+- `20261231123000_cuts_in_use.sql` (pushed before this): views `community_cuts_in_use` and `city_cuts_in_use`, for the service role alone.
+- `fetchFilmCuts` is a step of its own: it names the filmed communities, so the route reads their rows, homes and Spotlights' agents beside the shot lists.
+- `CARD_COLUMNS` reads the card's parts of a profile (`cardProfileSchema`; a test holds the two together).
+- The points and categories of places are gone from the feed: `fillSegmentPoints` is deleted, the category is joined for a page only.
+- `/api/health` asks for what a phone asks for. It asked for stage 0, which has no communities. **`feed_ms` before and after this are two different measures.**
+- `fetchVerticalVideoCommunityIds` no longer reads every shot list for a list of ids.
+
+**Checks**: the old route and the new one run on the same data in seven ways of asking (the phone's, stage 0, a city, a community, a page without `videosOnly`, the dev sampler, a place there is not): the same cards in the same order with the same contents, but for `poiId`, `bucket`, `lat` and `lng` of a film's places. On the Mac 2.6–2.8 s → 1.1–1.2 s, 75 requests → 38, 29.7 MB from the database → 21.2, the answer 8.0 MB → 7.0. Not run: a request with listings, which needs a session outside the server; the app sends `listings=0`. Typecheck, lint, tests, unreachable files.
+
+**Decisions**:
+- The label at the top left keeps the place's name. On a city's card a tap opened the map on the place; it opens it on the city now, as a community's has since phase812. The way to tap it goes with the app's next update.
+- The counts of places are not brought back: the app draws neither of the two things they were for.
+
+**Issues**: right after the views were pushed, the site did not answer from 11:25 to 11:26 UTC. The database itself stood still: at 11:32, with nothing of this going on, it could not start its own two jobs for ten seconds ("job startup timeout"). Both times eight film boards were being worked at once on the Mac, and each reads the 600 MB of `community_tour_runs`. Most likely that, not proven.
+
+**Remaining**: the answer is 7.0 MB and the CDN keeps none over 10 MB: about 400 more films. Subtitles, places and credits are 5 MB of it and only the card about to play needs them; that is the second step and needs an update of the app.
+
 ## 2026-12-31 11:34 UTC — phase1591: four ways to draw Explore's Price, one card for every level (`/demos/price-section-v1`); nothing in the app is changed
 
 **Objective**: the owner, with Redfin's payment calculator beside it: 「你查查所有卡片 包括基础和视频 explore里关于price的部分 我看有些只有一个数字 有些是数字和每月支出和计算机 我想统一这一个部分 计算部分感觉有点太长了 你参考redfin做的更小巧一点」, then 「给我几个demo方案」.

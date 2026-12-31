@@ -18,6 +18,10 @@ days at 90°F and wet days a year. Its page has the tour, its photos, the facts
 worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
+### 2026-12-31
+- App: the feed opens faster. It had been getting slower as video tours were added; the cards and their order are the same. There now without an update
+- App: the name of a place at the top left of a city's video no longer jumps to that place on the map; a tap opens the map on the city. The name stays
+
 ### 2026-12-30
 - App: 46 neighborhoods' cards showed their photo with white or black bands. The bands are gone, there now without an update
 - App: about 18,200 communities now have a card in Search, with a video tour or a photo, and a page of their own. 1,274 more of them now have researched facts on that page. Of the neighborhoods Keller Williams North Atlanta sells in, 576 of 583 are there

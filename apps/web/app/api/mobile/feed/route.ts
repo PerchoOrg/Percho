@@ -32,7 +32,7 @@
  * injected here. Mobile client owns ask interleaving").
  */
 
-import { spotlightCredits } from '@/lib/agent-films/server';
+import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { bgmPublicUrl } from '@/lib/bgm/storage';
 import { fetchAreaUnits } from '@/lib/cities/area-detail';
 import { type CityFilm, fetchCityFilms } from '@/lib/cities/detail';
@@ -70,8 +70,10 @@ import {
   resolvePoolFocus,
 } from '@/lib/feed/pool-focus';
 import {
+  fetchFilmCuts,
   fetchVerticalVideoListingIds,
   fetchVerticalVideos,
+  filmedCommunityIds,
   streamFirstFrameUrl,
   streamManifestUrl,
 } from '@/lib/feed/vertical-videos';
@@ -331,7 +333,45 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
   const needsCommunityPage = needsCommunities && (!videosOnly || needsListingRows);
   const filmsClient = createUncachedServiceClient();
 
-  const [pageRows, cityUnits, communities, verticalVideos, cityFilms, areas] = await Promise.all([
+  /**
+   * Which cut each community plays, first and alone: it names the filmed
+   * communities, so their rows, their homes and their Spotlights' agents are
+   * read beside the shot lists. One after another until phase1590, the four
+   * were most of the phone's wait.
+   */
+  const focused = focus ? filmedInFocus(filmsClient, focus) : null;
+  const filmCuts = focused
+    ? focused.then((communityIds) => fetchFilmCuts(filmsClient, communityIds))
+    : fetchFilmCuts(filmsClient);
+  /**
+   * `videoFirst` and `videosOnly` both have to FETCH the video-bearing
+   * communities — reordering the page is not enough.
+   *
+   * Owner on device (2026-08-02): 「ios上测试dev sampler里一条带视频的community都
+   * 没有看到」. The community pool is ordered by `name` and read as
+   * `offset=0, limit=12`, and the only community with a ready video today is
+   * Ashley Crossing — **~280th alphabetically**. Sorting had nothing to hoist
+   * because the row was never in the page.
+   *
+   * `videosOnly` had the same hole in the other direction: the flag that
+   * promises "only cards with video" still shipped 12 photo-only community
+   * cards (owner 2026-08-21: "only show cards with videos, either community
+   * or listing").
+   */
+  const needsFilmed = needsCommunities && (videosOnly || videoFirst);
+  const filmedIds = needsFilmed ? filmCuts.then(filmedCommunityIds) : Promise.resolve([]);
+
+  const [
+    pageRows,
+    cityUnits,
+    communities,
+    verticalVideos,
+    cityFilms,
+    areas,
+    filmedCommunities,
+    filmedHomes,
+    credits,
+  ] = await Promise.all([
     needsListingRows
       ? videosOnly
         ? fetchBrowseCardsVideosOnly(offset, limit, listingPlace)
@@ -351,21 +391,29 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     // Needed for both listings and communities. Uncached, so a new or
     // re-cut film reaches the phone (phase312). A place's own pool reads that
     // place's films, and no other's (phase1129).
-    focus
-      ? filmedInFocus(filmsClient, focus).then((communityIds) =>
-          fetchVerticalVideos(filmsClient, { communityIds, listings: needsListingRows }),
+    focused
+      ? focused.then((communityIds) =>
+          fetchVerticalVideos(filmsClient, { communityIds, listings: needsListingRows }, filmCuts),
         )
-      : fetchVerticalVideos(filmsClient),
+      : fetchVerticalVideos(filmsClient, undefined, filmCuts),
     focus && !focus.unitId
       ? Promise.resolve(new Map<string, CityFilm>())
       : fetchCityFilms(filmsClient, focus?.unitId),
     // Uncached like the films, and a function of the URL alone like the rest.
     focus === null && offset === 0 ? fetchAreaUnits(filmsClient) : Promise.resolve([]),
+    filmedIds.then(fetchCommunityPoolByIds),
+    // The homes each community's own deck holds (phase783). Counted whatever
+    // `listings` says: a number is not a listing, and the card's "Homes"
+    // button is drawn from it.
+    filmedIds.then(fetchHomesForSale),
+    // A community whose film is an agent's Spotlight credits the agent on its
+    // card (phase442).
+    needsCommunities
+      ? filmCuts.then((cuts) =>
+          spotlightCredits((cuts?.rows ?? []).flatMap((r) => r.agent_film_id ?? [])),
+        )
+      : Promise.resolve(new Map<string, SpotlightBy>()),
   ]);
-  // Which communities have a film, for `videosOnly` (the phone) and
-  // `videoFirst` (the dev sampler). Read from the films above: it used to be a
-  // second read of every ready cut, in parallel with the first (phase1050).
-  const videoCommunityIds = [...verticalVideos.byCommunity.keys()];
 
   /**
    * `videoFirst` has to FETCH the video-bearing listings, not just sort the page.
@@ -427,22 +475,20 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
   const gated = gateListings(ordered, stage, limit, likedRefs);
 
   /**
-   * The three tails, in parallel.
+   * The listing tails, in parallel.
    *
-   * They share no data — the two listing reads are both keyed off `gated`, and
-   * the community read is keyed off the batch above — but until phase256 they
-   * ran end to end, four round trips deep. Measured against production that was
-   * most of the endpoint's ~2s: the geo + video batch alone answers in 0.22s,
-   * the listing tail added ~0.9s and the community tail another ~0.9s, and the
-   * phone shows a skeleton for the whole of it (owner, 2026-09-08: 「这个页面卡
-   * 几秒然后才渲染card」).
+   * They share no data — all are keyed off `gated` — but until phase256 they
+   * ran end to end with the communities' read, four round trips deep. Measured
+   * against production that was most of the endpoint's ~2s, and the phone shows
+   * a skeleton for the whole of it (owner, 2026-09-08: 「这个页面卡几秒然后才渲染
+   * card」).
    *
-   * Both listing tails degrade instead of throwing: scores and trade-off doors
+   * All of them degrade instead of throwing: scores and trade-off doors
    * are decoration on a card whose price, photo and address are the real
    * payload, so a failed POI or photo read must never turn a cosmetic panel
    * into a blank feed.
    */
-  const [scoresByListing, doorPhotos, communityRows, musicByListing] = await Promise.all([
+  const [scoresByListing, doorPhotos, musicByListing] = await Promise.all([
     (async (): Promise<Map<string, NeighborhoodScores>> => {
       if (!needsListingRows || gated.length === 0) return new Map();
       try {
@@ -527,30 +573,6 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
       }
     })(),
     /**
-     * `videoFirst` and `videosOnly` both have to FETCH the video-bearing
-     * communities — reordering the page is not enough.
-     *
-     * Owner on device (2026-08-02): 「ios上测试dev sampler里一条带视频的community都
-     * 没有看到」. The community pool is ordered by `name` and read as
-     * `offset=0, limit=12`, and the only community with a ready video today is
-     * Ashley Crossing — **~280th alphabetically**. Sorting had nothing to hoist
-     * because the row was never in the page.
-     *
-     * `videosOnly` had the same hole in the other direction: the flag that
-     * promises "only cards with video" still shipped 12 photo-only community
-     * cards (owner 2026-08-21: "only show cards with videos, either community
-     * or listing").
-     */
-    (async (): Promise<PoolCommunityDTO[]> => {
-      if (!needsCommunities || !(videosOnly || videoFirst)) return communities;
-      const withVideo =
-        videoCommunityIds.length > 0 ? await fetchCommunityPoolByIds(videoCommunityIds) : [];
-      // `videosOnly` keeps ONLY those; `videoFirst` keeps the rest behind them.
-      if (videosOnly) return withVideo;
-      const seen = new Set(withVideo.map((c) => c.id));
-      return [...withVideo, ...communities.filter((c) => !seen.has(c.id))];
-    })(),
-    /**
      * The home card's music (phase537): the track each home's tour was cut
      * to. The card shows photos now, not the film, but the film's choice of
      * music (`chooseListingBgm`: price and year built) still fits the home.
@@ -584,6 +606,18 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     return { ...l, ...(s ? { scores: s } : {}), ...(musicUrl ? { musicUrl } : {}) };
   });
 
+  // `videosOnly` keeps ONLY the filmed ones; `videoFirst` keeps the rest behind them.
+  const filmed = new Set(filmedCommunities.map((c) => c.id));
+  const communityRows =
+    needsFilmed && videosOnly
+      ? filmedCommunities
+      : [...filmedCommunities, ...communities.filter((c) => !filmed.has(c.id))];
+  // Without `videosOnly` a page holds communities that have no film too (the
+  // dev sampler and an app from before the flag).
+  const homesForSale = videosOnly
+    ? filmedHomes
+    : await fetchHomesForSale(communityRows.map((c) => c.id));
+
   // The community's city unit, derived exactly as a listing's is above. The
   // DTO has always declared `geoUnitId` and never carried it, so the phone had
   // no map target for a community card and the header drew no Map button
@@ -595,20 +629,6 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
   });
   // Attach vertical video to communities too. `CommunityFace` already renders
   // `CardVideo` when `videoUrl` is set; the DTO just never carried the field.
-  // A community whose film is an agent's Spotlight credits the agent on its
-  // card (phase442) — one read for the page's communities.
-  const [credits, homesForSale] = await Promise.all([
-    spotlightCredits(
-      communityRowsWithGeo.flatMap((c) => {
-        const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
-        return filmId ? [filmId] : [];
-      }),
-    ),
-    // The homes each community's own deck holds (phase783). Counted whatever
-    // `listings` says: a number is not a listing, and the card's "Homes"
-    // button is drawn from it.
-    fetchHomesForSale(communityRowsWithGeo.map((c) => c.id)),
-  ]);
   const communitiesWithVideo = communityRowsWithGeo.map((row) => {
     const homes = homesForSale.get(row.id);
     const c = homes ? { ...row, homesForSale: homes } : row;
@@ -628,7 +648,17 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
         ...c,
         videoUrl: streamManifestUrl(uid),
         posterUrl: streamFirstFrameUrl(uid),
-        ...(segments ? { tourSegments: segments } : {}),
+        // What the card draws of a place, and no more: it is every film's. What
+        // the place is and where on the map stopped being sent in phase1590.
+        ...(segments
+          ? {
+              tourSegments: segments.map(({ name, endFraction, distance }) => ({
+                name,
+                endFraction,
+                ...(distance ? { distance } : {}),
+              })),
+            }
+          : {}),
         ...(subtitles ? { subtitles } : {}),
         ...(frameCredits ? { frameCredits } : {}),
         ...(spotlightBy ? { spotlightBy } : {}),

@@ -27,7 +27,6 @@ import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits'
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import { photoCredits } from '@/lib/feed/photo-credits';
-import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import {
@@ -207,28 +206,21 @@ export async function fetchCityFilms(
     .select('id, slug, geo_unit_id, name, state, county, lat, lng, profile, page_data')
     .eq('status', 'active')
     .not('geo_unit_id', 'is', null);
-  const ready = supabase
-    .from('city_tour_assemblies')
-    .select(
-      'city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues, cities!inner(geo_unit_id)',
-    )
-    .eq('status', 'ready')
-    .not('cf_stream_uid', 'is', null);
+  // Each city's newest ready cut and no other (phase1590): every ready one was
+  // read with its shot list, 392 on 2026-12-31 for 88 cities.
+  const cuts = supabase
+    .from('city_cuts_in_use')
+    .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues');
   const [cities, assemblies, prices] = await Promise.all([
     unitId ? active.eq('geo_unit_id', unitId) : active,
-    (unitId ? ready.eq('cities.geo_unit_id', unitId) : ready).order('created_at', {
-      ascending: false,
-    }),
+    unitId ? cuts.eq('geo_unit_id', unitId) : cuts,
     cityPriceById(supabase),
   ]);
   if (cities.error || assemblies.error) {
     console.warn('[city] films unavailable', cities.error ?? assemblies.error);
     return films;
   }
-  const newest = new Map<string, AssemblyRow>();
-  for (const row of (assemblies.data ?? []) as AssemblyRow[]) {
-    if (row.cf_stream_uid && !newest.has(row.city_id)) newest.set(row.city_id, row);
-  }
+  const newest = new Map(((assemblies.data ?? []) as AssemblyRow[]).map((r) => [r.city_id, r]));
   for (const city of cities.data ?? []) {
     const film = newest.get(city.id);
     if (!film?.cf_stream_uid || !city.geo_unit_id) continue;
@@ -242,12 +234,7 @@ export async function fetchCityFilms(
       posterUrl: streamPosterUrl(film.cf_stream_uid),
       // The community card's place label reads these; a city's shots are
       // named for the place they show (`lib/cities/film.ts`).
-      // `lat` / `lng` are filled below, once for every film (phase596).
-      segments: cut.map(({ name, endFraction, poiId }) => ({
-        name,
-        endFraction,
-        ...(poiId ? { poiId } : {}),
-      })),
+      segments: cut.map(({ name, endFraction }) => ({ name, endFraction })),
       subtitles: filmSubtitles(film.cues, film.ordered_clips, body !== null),
       frameCredits: photoCredits(film.ordered_clips, body !== null),
       place: {
@@ -263,10 +250,6 @@ export async function fetchCityFilms(
       },
     });
   }
-  await fillSegmentPoints(
-    supabase,
-    [...films.values()].flatMap((f) => f.segments),
-  );
   return films;
 }
 

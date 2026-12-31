@@ -41,7 +41,6 @@
 
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import { photoCredits } from '@/lib/feed/photo-credits';
-import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, filmSeconds, tourSegments } from '@/lib/feed/tour-segments';
 import { mobileVideoUid } from '@/lib/feed/video-uid';
 import { readAllPages } from '@/lib/supabase/paginate';
@@ -160,11 +159,67 @@ export type CommunityFilm = {
   portrait: boolean;
 };
 
+/** The cuts that play somewhere, newest first, without their shot lists (`fetchFilmCuts`). */
+export interface FilmCuts {
+  rows: AssemblyRow[];
+  /** Spotlight id → since when it is live. */
+  liveAt: Map<string, string | null>;
+}
+
+/**
+ * Which cut every community plays, and each Spotlight's.
+ *
+ * From `community_cuts_in_use` (phase1590), which holds Percho's newest cut of
+ * each community and no other: read off `tour_assemblies`, this took every
+ * ready cut there is, a page after another — 3,187 rows on 2026-12-31 for 889
+ * films, 600 more after each batch of retellings. A step of its own so that
+ * the feed can ask for the communities beside the shot lists, not after them.
+ *
+ * Null when the cuts cannot be read: a film is an enhancement, not the card.
+ */
+export async function fetchFilmCuts(
+  supabase: TypedClient,
+  communityIds?: readonly string[],
+): Promise<FilmCuts | null> {
+  const readCuts = (from: number, to: number) => {
+    const cuts = supabase
+      .from('community_cuts_in_use')
+      .select(
+        'id, community_id, cf_stream_uid, body_stream_uid, created_at, agent_film_id, portrait',
+      );
+    return (communityIds ? cuts.in('community_id', communityIds) : cuts)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to);
+  };
+  const [cuts, spotlights] = await Promise.all([
+    readAllPages(readCuts).catch((err: unknown) => {
+      console.warn('[films] cuts unavailable:', err instanceof Error ? err.message : err);
+      return null;
+    }),
+    // Every Spotlight's switch and the cut it points at: one switched off plays
+    // nowhere (phase451), and one that is on plays only its pointed cut — it
+    // keeps a cut in each voice and switches between them (phase471).
+    supabase
+      .from('agent_films')
+      .select('id, active, status, assembly_id, live_at'),
+  ]);
+  if (!cuts) return null;
+  const playing = playingCuts(spotlights.data ?? []);
+  return {
+    rows: (cuts as Omit<AssemblyRow, 'ordered_clips'>[])
+      .map((r) => ({ ...r, ordered_clips: null }))
+      .filter((r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id),
+    liveAt: new Map((spotlights.data ?? []).map((f) => [f.id, f.live_at] as const)),
+  };
+}
+
+/** The communities those cuts give a film, in the order `byCommunity` holds them. PURE. */
+export const filmedCommunityIds = (cuts: FilmCuts | null): string[] =>
+  cuts ? [...pickCommunityAssemblies(cuts.rows).keys()] : [];
+
 /**
  * Hero video per listing and per community, from the two correct sources.
- *
- * Unfiltered by id: both tables are small. Revisit when either reaches a few
- * hundred rows.
  */
 export async function fetchVerticalVideos(
   /**
@@ -182,25 +237,10 @@ export async function fetchVerticalVideos(
    * is the same code. Homes' own films are read only when `listings` asks.
    */
   only?: { communityIds: readonly string[]; listings?: boolean },
+  /** The cuts, where the caller has asked for them already (the feed). */
+  asked: Promise<FilmCuts | null> = fetchFilmCuts(supabase, only?.communityIds),
 ): Promise<HeroVideoIndex> {
-  // Shot lists and subtitles are read below for the cuts that play only
-  // (phase1050): this read took every ready cut's — 531 rows on 2026-12-16,
-  // superseded cuts and all, 0.8 s a feed request on average and up to 4.8 s.
-  // In pages: 972 ready cuts on 2026-12-22, and past 1000 one read would have
-  // left the oldest films out without a word (phase1129).
-  const readCuts = (from: number, to: number) => {
-    const ready = supabase
-      .from('tour_assemblies')
-      .select(
-        'id, community_id, cf_stream_uid, body_stream_uid, created_at, agent_film_id, portrait',
-      )
-      .eq('status', 'ready');
-    return (only ? ready.in('community_id', only.communityIds) : ready)
-      .order('created_at', { ascending: false })
-      .order('id')
-      .range(from, to);
-  };
-  const [listingRes, assemblyRes, spotlightRes] = await Promise.all([
+  const [listingRes, cuts] = await Promise.all([
     only && !only.listings
       ? Promise.resolve({ data: [] as ListingVideoRow[], error: null })
       : supabase
@@ -215,16 +255,7 @@ export async function fetchVerticalVideos(
     // Owner 2026-08-17: the assembled community tour (ffmpeg concat of the
     // Selected Photos clips) IS the community's video. Owner 2026-12-02: a
     // ready one is the only video a community plays.
-    readAllPages(readCuts).then(
-      (data) => ({ data, error: null }),
-      (error: unknown) => ({ data: null, error }),
-    ),
-    // Every Spotlight's switch and the cut it points at: one switched off plays
-    // nowhere (phase451), and one that is on plays only its pointed cut — it
-    // keeps a cut in each voice and switches between them (phase471).
-    supabase
-      .from('agent_films')
-      .select('id, active, status, assembly_id, live_at'),
+    asked,
   ]);
 
   const byListing = new Map<string, string>();
@@ -258,20 +289,10 @@ export async function fetchVerticalVideos(
   let agentFilmByCommunity = new Map<string, string>();
   const portraitCommunities = new Set<string>();
   const filmsByCommunity = new Map<string, CommunityFilm[]>();
-  if (!assemblyRes.error) {
-    const playing = playingCuts(spotlightRes.data ?? []);
-    const liveAt = new Map((spotlightRes.data ?? []).map((f) => [f.id, f.live_at] as const));
-    const light = ((assemblyRes.data ?? []) as Omit<AssemblyRow, 'ordered_clips'>[])
-      .map((r) => ({ ...r, ordered_clips: null }))
-      .filter((r) => !r.agent_film_id || playing.get(r.agent_film_id) === r.id);
-    // Every cut that plays anywhere is one `listCommunityFilms` lists, and the
-    // cut `pickCommunityAssemblies` picks is among them: on these rows both
-    // give the answer they gave on all of them.
-    const shown = new Set([...listCommunityFilms(light, liveAt).values()].flat().map((r) => r.id));
-    const playable = await withShotLists(
-      supabase,
-      light.filter((r) => shown.has(r.id)),
-    );
+  if (cuts) {
+    const { liveAt } = cuts;
+    // Shot lists and subtitles are read for the cuts that play only (phase1050).
+    const playable = await withShotLists(supabase, cuts.rows);
     const won = pickCommunityAssemblies(playable);
     for (const [communityId, row] of won) {
       // Percho's film is its cut without the card wherever it has one (phase812):
@@ -302,11 +323,10 @@ export async function fetchVerticalVideos(
     agentFilmByCommunity = new Map(
       [...won].flatMap(([id, row]) => (row.agentFilmId ? [[id, row.agentFilmId] as const] : [])),
     );
-    await Promise.all([
-      fillSegmentBuckets(supabase, segmentsByCommunity),
-      // The card's place label opens the map on the place (phase596).
-      fillSegmentPoints(supabase, [...segmentsByCommunity.values()].flat()),
-    ]);
+    // For a page. Every film's at once was one request naming every filmed
+    // community, refused since there are over 600 of them; a feed's card draws
+    // no category (phase1590).
+    if (only) await fillSegmentBuckets(supabase, segmentsByCommunity);
 
     for (const [communityId, rows] of listCommunityFilms(playable, liveAt)) {
       filmsByCommunity.set(
@@ -330,7 +350,7 @@ export async function fetchVerticalVideos(
         .filter(([, films]) => films.length > 1)
         .map(([id, films]) => [id, films.flatMap((f) => f.segments)] as const),
     );
-    await fillSegmentBuckets(supabase, several);
+    if (only) await fillSegmentBuckets(supabase, several);
   }
 
   return {
@@ -480,7 +500,7 @@ async function withShotLists(
  * Measured 2026-09-05, the join resolves 9/9 and 12/12 of the two live tours'
  * places, so a clip's own `bucket` is only the fallback.
  *
- * One query for every tour community at once (15 assemblies exist in total).
+ * One query for the communities asked for: a page's one, or a city's.
  * Mutates in place: a failed read leaves the segments as they were, and the
  * strip falls back to the un-grouped film — never an empty strip.
  */
@@ -528,7 +548,8 @@ export async function fetchVerticalVideoListingIds(): Promise<string[]> {
  * `offset=0, limit=12`. Reordering that page hoists nothing. The route uses
  * these ids to fetch the rows directly — see `fetchCommunityPoolByIds`.
  */
-export async function fetchVerticalVideoCommunityIds(supabase?: TypedClient): Promise<string[]> {
-  const { byCommunity } = await fetchVerticalVideos(supabase);
-  return [...byCommunity.keys()];
+export async function fetchVerticalVideoCommunityIds(
+  supabase: TypedClient = createServiceClient(),
+): Promise<string[]> {
+  return filmedCommunityIds(await fetchFilmCuts(supabase));
 }
