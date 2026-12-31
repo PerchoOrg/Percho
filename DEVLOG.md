@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 14:10 UTC — phase1601.1: OTA of the agent's lists read once a while and the pictures' timing, to 1.3.0 and 1.2.0; the server half seen live
+
+**Actions**: phase1601's app part (16 files, one patch for both) laid on the newest update of each runtime, on the owner's 「好」 to 「…并把第 2 项用一次 OTA 发到 1.3.0 和 1.2.0吗」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/d30b42ff-d6ed-48d1-9c33-4e97124eb094`, on `5ff68100`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/b60875d4-ce5c-4def-865b-1a1350ca70dd`, on `e9ba2cdf`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/agent-reads-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both; `files.txt` is the 16 files. Every earlier "not lost" check is kept, phase1600's among them. phase1604 (a buyer's Search opens on the map) is on main and not in it.
+
+**Mended to the bases**: five files did not take main's patch as it was — Android's `resizeMethod` lines and `MarkPhoto` are not in the bases, and the push handler there is the older one. `PlaceTile`, `AlsoLike`, `PhotoViewer`, `map-marks` and `lib/push/device.ts` were changed by hand to the same end; biome on the 16 files alone.
+
+**Seen before it went**: both rehearsals (fingerprint, `tsc`, 1,809 and 1,802 tests, the bundle names the production server only). In a simulator (iPhone 17 Pro Max, iOS 26.5), freshly installed, the patched 1.3.0 bundle beside the one on phones on the same walk — Search, the map, two taps in, 1.5 s and 4 s after: the same marks, all drawn, in both. Then a place's card (its film plays) and its Explore page to the foot: the photo strips and "You may also like" draw. The walk's own `picture` events arrived in `mobile_events`: marks 103–310 ms (8 filed), Search's cards 0–323 ms (14), originals 20–168 ms.
+**Not seen**: a real phone; the 1.2.0 bundle in a simulator; a signed-in agent (the half minute is covered by `one-ask.test.ts`, not by a walk); a photo opened large.
+
+**The server half, live** (main `44f478e4c`, deployed 14:00 UTC; single asks from the Mac at addresses the CDN did not have):
+- a `full` photo cut for the first time 0.87–1.03 s (the function 632–1,020 ms); the same photo kept 0.19–0.27 s (the function 47–83 ms); a CDN hit 0.10–0.12 s. One photo was cut twice: asked again in the same second, the first cut was not yet kept.
+- these four are 198–569 KB, larger than the 116–190 KB measured before: in base64 a cut is up to ~760 KB, under the cache's 2 MB an entry; the cost estimate doubles to a few dollars for the first writes and a few dollars a month of reads at most.
+- `/api/photo/full` and `/api/photo/coverThird` rows are in `request_timings`.
+
+**Learnings**:
+- A picture filed at 0–1 ms was on the phone already (`Image.prefetch`, or the disk): the dashboard's middle value mixes those with real waits. Read the slow end.
+- On a walk that opened a card right after the zoom, the map's marks behind it took 23–2,977 ms (20 filed, middle 1.4 s): eighty asked for at once, four at a time, with a film starting. Nobody is looking at them then; noted, not chased.
+- Another simulator on main's own build filed `photo/square` 87–856 ms and `photo/coverThird` 381–1,224 ms in the same minutes: the covers under "You may also like" are the slow kind so far.
+
+**Next steps**: read the owner's phone (install `9e02…`) once it has the update: reads of the four lists a change of tab, and his pictures' waits. Kept `full` cuts after the next deploy (this merge is one).
+
 ## 2026-12-31 14:06 UTC — phase1604: a buyer's Search opens on the map, as an agent's does
 
 **Objective**: owner: 「买家点进 Search 时默认显示地图,和经纪人现在一样(整个都会区,结果卡片竖着排在地图下面)。买家打开 app 的第一屏仍然是 feed,不要动。用户仍可以切回原来的列表视图。」 It takes back 2026-12-07's "Search 一进来是格子、地图退到右上角".
