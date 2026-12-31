@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: subtitles can be turned off and on right on the video. A small CC button sits over the words: one tap and they are gone, another and they are back, for every video, and the app remembers it. In Settings, the sound, subtitles and language rows now come after your account. With the next app update
 - Shared neighborhood, city and metro area videos show the Percho logo once at the top of the page; it was there twice. There now without an update
 - A shared home now opens on its photos, all of them, with the price and the button to the app under them. It opened on a black screen before, and its link in a chat had no picture. The FMLS notice is at the end of the page. There now without an update
 - Admin: the Dashboard no longer counts our own tests as people. The app opened in a simulator, and phones signed in with our demo accounts, are left out along with the team's: over the last 30 days that is 33 new installs, not 75. The switch at the top still shows them all

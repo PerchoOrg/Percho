@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:39 UTC — phase1607.4: the subtitles' button on the film, Settings with its switches lower, and the phone's own language on Android too
+
+**Objective**: Owner, on `/demos/subtitle-switch-v2`: 「就你推荐的这个方案，嗯，有没有办法识别用户的系统语言，然后用默认的语言变成系统语言？」 (so: G), then 「要是能找到系统语言，跟随系统语言的话，那设置里边这几个 button 不用放那么靠上，就放到靠下的位置」.
+**Actions**:
+- `components/cards/SubtitlesDisc.tsx`, new: a CC disc of the corner's size over the subtitle on a community's, a city's or a metro area's film. Filled when on, struck through when off. In `CommunityFace.tsx` it stands wherever the film has words to show, on or off; its tap goes through `tapSlot` (`SUBTITLES_TAP_TARGET`) like the speaker's. The words' place answers "Subtitles off" / "Subtitles on" for 1.3 s when nothing is being spoken (`presses` in `state/subtitles.ts`, not stored: Settings' switch and the store being read at launch are not presses).
+- `app/settings.tsx`: Account first, then General (Sound, Subtitles, Language, Reset preferences), then Sign out. Signed out there is only General, as before.
+- `lib/lang/device.ts`: an iPhone already opened in its own language (phase1123, `AppleLanguages`). Android did not: React Native's `Settings` answers nothing there, so it was always English and forgot a language chosen on Settings. It now reads `I18nManager`'s locale at once and keeps the choice in AsyncStorage.
+- "Subtitles on" / "Subtitles off" in the four languages (`lang-words/cards.ts`), written by me, not reviewed.
+**Checked**: in a simulator (iPhone 17 Pro Max, production data, muted): the phone set to Chinese and to Spanish opens in it on a first launch, one in French opens in English; the button turned off and on at Seven Oaks and Greater Atlanta, the film going on playing, off kept on the next card, on Settings and after a relaunch; clear of the figures on Alpharetta's film. Settings signed in seen in a throwaway build with a made-up session. typecheck, lint, tests (mobile 1,873, web 3,810), unreachable files.
+**Issues**: Android is tested by `device.test.ts` only: no emulator build was at hand, and Android is not released. See it there before it is.
+**Decisions**: The community page's own film (`TourHero`) follows the same setting and has no button: he asked for the feed.
+**Next steps**: On main, not on phones. JavaScript only, so an OTA carries it, on his 「ota」.
+
 ## 2026-12-31 18:36 UTC — phase1611: the way up drawn as a button, three ways (a demo page)
 
 **Objective**: owner on `/demos/places-lead-up-v2`: 「这几个 button 你的呃设计不太明显，不像是一个可以点击可以看的地方，你再重新设计一下。」
