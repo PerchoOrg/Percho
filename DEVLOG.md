@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:06 UTC — phase1619: the App Store screenshots planned again: whole screens on a pale green ground, content first, agents second (`/demos/store-screenshots-v7`); nothing uploaded
+
+**Owner**, on v6: 「这十张截图好像不完全是截图，应该拼凑的一些模块」; the user aimed at is the agent, 「把内容排第一。把 agent 的使用排第二，然后剩下一些边边角角放在后边」; 「背景纯墨绿色有一点太深了」; look at how well-made apps do it and bring him a plan.
+
+**Looked at**: about 25 apps' store pictures. Taken: one light ground and one whole screen a picture, running off the foot (Airbnb); a pale green for a green brand (AllTrails); a bold line and a plain line, some phones hung from the top (Compass); a label over the headline for agents (Realtor.com PRO). Not taken: cards lifted out of the phone (Zillow), which is what read as pieced together.
+
+**Actions**: ten pictures from build 45 in a simulator, each one untouched capture in a plain frame: 1 the tour, 2 Facts, 3 the month, 4 around it; for agents 5 Community Picks as the client opens it, 6 the client's answers, 7 sending a tour, 8 a Spotlight; 9 Compare, 10 Search. The page also has the first three on two other grounds (near white, mid green) and what an App Store search shows (the first three only), in this order and with Community Picks third.
+- The composer is `~/.local/share/percho-store-shots/compose/make_phone.py`, the set `v7-140/build.py` beside it, the captures in `v7-140/caps/`.
+- The demo client (Jamie Rivera) answered the demo list `xtd33zuqty` through the page's own routes: three liked, one passed, two notes, all four watched. It had nothing on it but one tour watched. An answer notifies nobody. The reviewer's account shows them too.
+
+**Decisions**: where a page is scrolled, its text passes under the clock, so 3 is hung from the top and 4 begins at a gap between cards. City cards are left out: their pictures carry a Google photographer's name.
+
+**Not real yet**: 8 is the example Spotlight of percho.co laid in the app's screen; the demo agent has never had one made. Seen on the way: on a Spotlight's own page the title touches the film under it.
+
+**Next steps**: his word on the ground, the third picture and a real Spotlight for 8; then both sizes, then the upload.
+
 ## 2026-12-31 22:00 UTC — phase1618.1: the Agents page's coverage on a map of Greater Atlanta, its six figures put in order, two ways (`/demos/agents-coverage-v2`); nothing on the site is changed
 
 **Owner**, on phase1618's demo: he likes the map, but the country's shows how little is covered; the same map of Greater Atlanta, map and figures both; the figures are good ones but 「看上去有一点多，有点乱」, to be organized again.
