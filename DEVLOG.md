@@ -29,6 +29,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 02:46 UTC — phase1579.1: OTA of a metro area's cities as rows of photographs, to 1.3.0 and 1.2.0; and half the site's database answers hang since 02:24 UTC
+
+**Objective**: the owner's 「ota」, to the question whether the rows of phase1579 should go to phones now.
+
+**Actions**: the app half of phase1579, 5 files, one patch for both bases, laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `4a32b0ac-01ba-472f-a57f-1c5a28676732` | `8da59961-da3b-415d-85d9-4cf1df2a0fca` |
+| 36 | 1.2.0 (`18e8bc6a`) | `0ec4cddc-5eba-495d-b560-01971e117db6` | `b61ace17-b833-4ca7-b076-48c07f9d1a28` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/area-cities-row-ota-2026-12-30/` (`run.sh`, `patch.diff`; every "not lost" check kept, phase1578's added).
+
+**Decisions**: the bases have no `useRowTouch` (held with the card page), so it was taken out of the patch.
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,782 and 1,775), fingerprints as before, production's server only, the newest update live was the base expected, both tags made. The five files looked at in a simulator on the 1.3.0 base before phase1578.1, with production's answers: the rows, a card from a photograph, a swipe to the next city, back to the same place. **Not seen**: the 1.2.0 bundle on a screen, a real phone.
+
+**Issues — production, still going on when this was written (02:46 UTC)**: requests that read the database hang until the 20 s limit and answer 504. `site_checks` has none in the 30 hours before, then 02:24, 02:26, 02:30 and more since; by 02:45 7 of 9 asks of `/api/health` and 2 of 6 of the feed.
+- Not a change of ours: the deployment made before this evening's merges fails the same way now (4 of 6 asks). Going back to an older one would not help.
+- Not the database: no lock, at most one active query, 32 connections; 40 of 40 reads of Supabase from this Mac in about 0.07 s.
+- Pages, and a function that asks the database nothing: 12 of 12 each. A route fails more often the more reads it makes. So single requests from Vercel (pdx1) to Supabase are never answered. Both companies' status pages show nothing.
+- `noStoreFetch` in `lib/supabase/server.ts` has no time limit and no second try, so one lost request costs the whole answer.
+
+**Next steps**: a time limit and one retry for reads in that one function, on the owner's word: it is under every route.
+
 ## 2026-12-31 02:42 UTC — phase1580: a picture refused for the name it was filed under is still offered under its own
 
 **Objective**: his standing order on the older films (「是管线里缺少的步骤吗 如果是记得在管线里改好」). Tidying the library after them, Milton High's own pictures turned out to be offered to no community.
