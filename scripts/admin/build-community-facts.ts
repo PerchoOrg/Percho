@@ -64,6 +64,7 @@ import {
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
 import type { GeoJsonPolygonLike } from '../../apps/web/lib/geo/point-in-polygon.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
+import { batchWait } from '../../apps/web/lib/mls/feed-allowance.js';
 import { readAllPages, readByIds } from '../../apps/web/lib/supabase/paginate.js';
 
 const APPLY = process.argv.includes('--apply');
@@ -190,6 +191,14 @@ async function main() {
       `[community-facts] the feed shows ${liveActive} active listings — not the live dataset. Nothing built.`,
     );
     process.exit(1);
+  }
+
+  // About 900 requests of an hour's 5,000, which the refresh of the homes for
+  // sale all but uses up. Six runs by hand on 2026-12-31 took the hour before one.
+  const rest = batchWait(now, bridge.allowance);
+  if (rest > 0) {
+    console.error(`[community-facts] the feed is others' for ${Math.ceil(rest / 60_000)} minutes yet`);
+    await new Promise((resolve) => setTimeout(resolve, rest));
   }
 
   const windows = closedWindows(now);
