@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:17 UTC — phase1607.2: the subtitles' own button on the film, to be tapped on a real film (a demo page, `/demos/subtitle-switch-v1`)
+
+**Objective**: Owner, on v2: 「我们应该把常用的，尤其是字幕，放到 feed 里边。不要去改底下的五个词，还有那些离过的东西都不用动。但是你给我的这个 demo，我嗯不太能想象的来，怎么去让 user 知道这个字幕可以点击以及。点击之后有什么效果？」 So: the You tab, Settings and the five words stay as they are (v2's C and D are out, and so is holding the subtitle), and the control is one a buyer can see.
+**Actions**: `apps/web/public/demos/subtitle-switch-v1/`. Two phones that work: the film on show at Seven Oaks (first 29.5 s of `f43f23f5…`, with its sound), its subtitles as served in all five languages, the app's own words from `lang-words`. No app code touched.
+- **E (recommended)**: a small button over the words, "CC English ⌄". A tap opens a list: Off, then the five languages, the one in use ticked. Off leaves the button where it was, reading "Off".
+- **F**: a CC disc under the share button. One tap off, one tap on; the words' own place says "Subtitles off" for a second. Language stays in Settings.
+**Decisions**: E because it says in words what is on, so nobody has to know what CC means, and because it answers language as well as subtitles. A language picked there is the app's one language, as in Settings: the block, the tabs and the discs change with the words, and the page says so. F is on a second row because a fourth disc in the first cuts the place's name short, which he has turned down before. Nothing stands where the words were when they are off (`nameOnFilm`, phase1083): v2 drew the community's name there, which was wrong for the feed.
+**Checked**: E's button stands clear of the figures printed on a city's film (they end at about 77% of the card's height, the button begins at 87%; read off the Johns Creek and Suwanee films). Every tap driven in a phone-sized Chrome at 428 and 390: five languages, Off, closing by a tap outside, pause, sound on one phone at a time.
+**Learnings**: `feed-subtitles-v1` was already a page of 2026-12-20 (sizes); look before naming a demo.
+**Next steps**: Waits for his 「E 做」 or 「F 做」. To build E: the button and list in `CommunityFace.tsx` over `useSubtitlesStore` and `useLangStore`, its taps through `tap-slot` as the corner discs' are, only on a film that has subtitles; new words "Subtitles & language" and "Off" need their rows in `lang-words` (the page's translations of those two are mine, not reviewed).
+
 ## 2026-12-31 18:14 UTC — phase1609: the way up built on a branch, and all of it in real captures (a demo page)
 
 **Objective**: owner on `/demos/places-lead-up-v1`: 「都会区换调县名。你给我出真实的截图 demo，让我看看所有的变动，尤其是第一个，我们需要把 home address 顶端再写小区吗？本身返回就已经是在小区了。」 So A for a city's page is settled; the community on a home's bar is in question.
