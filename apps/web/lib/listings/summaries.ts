@@ -1,7 +1,10 @@
 /**
  * Batch listing summaries for the mobile explore page (phase119).
  *
- * One endpoint serves two consumers with the SAME payload:
+ * The app's Saved tab reads its homes here since phase1595, and nothing else
+ * does: the two consumers this was built for are gone.
+ *
+ * One endpoint served two consumers with the SAME payload:
  *   - the CompareRail ("Next to what you've saved") needs price + thumb + city
  *     for each saved listing;
  *   - the FitCard's local derivation needs the saved homes' attributes
@@ -17,7 +20,7 @@
 
 import { remotePhotoRows } from '@/lib/listings/remote-photos';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
-import { photoPublicUrl } from '@/lib/supabase/storage';
+import { photoPublicUrl, preferredPhotoPath } from '@/lib/supabase/storage';
 
 /** Hard cap on ids per request. The rail shows ~10; 24 is headroom, not a page. */
 export const SUMMARY_IDS_LIMIT = 24;
@@ -50,7 +53,13 @@ type SummaryRow = {
   remote_cover?: unknown;
 };
 
-type ThumbRow = { listing_id: string; storage_path: string; sort_order: number | null };
+type ThumbRow = {
+  listing_id: string;
+  storage_path: string;
+  sort_order: number | null;
+  enhanced_path?: string | null;
+  enhanced_status?: string | null;
+};
 
 /**
  * Rows → DTOs, in the CALLER's id order — the rail renders saves
@@ -83,7 +92,7 @@ export function projectSummaries(
       ...(r.beds != null ? { beds: r.beds } : {}),
       ...(r.baths != null ? { baths: r.baths } : {}),
       ...(r.sqft != null && r.sqft > 0 ? { sqft: r.sqft } : {}),
-      ...(thumb ? { thumbUrl: photoPublicUrl(thumb.storage_path) } : {}),
+      ...(thumb ? { thumbUrl: photoPublicUrl(preferredPhotoPath(thumb)) } : {}),
       ...(r.mls_number?.trim() ? { mlsNumber: r.mls_number.trim() } : {}),
     });
   }
@@ -117,7 +126,7 @@ export async function fetchListingSummaries(ids: readonly string[]): Promise<Lis
       .eq('status', 'active'),
     supabase
       .from('listing_photos')
-      .select('listing_id, storage_path, sort_order')
+      .select('listing_id, storage_path, sort_order, enhanced_path, enhanced_status')
       .in('listing_id', [...ids])
       .eq('status', 'ready'),
   ]);

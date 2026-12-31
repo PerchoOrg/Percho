@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:28 UTC — phase1595: Saved asks for all its places at once, and a city's and a metro area's page are kept by the CDN
+
+**Objective**: the owner's 「好」 to the two that phase1593.1 found and left.
+
+**Shown first**: the bursts of `/api/mobile/community/<id>` are Saved. In `request_timings` each is 11 of them with 2 `/listing/<id>`, in the second of a launch (`areas`, `picks`, `agent` and the feed beside them), and the one person with 11 communities and 2 homes saved is the owner. `state/saved-rows.ts` read each save's whole page to write its name, place, price and photograph.
+
+**Actions**:
+- `GET /api/mobile/communities?ids=` (24 at most, `lib/communities/summaries.ts`): what Saved writes of a community and no more. An id not answered has no page any more; a read that fails is a 500, so that nothing is taken for gone by mistake.
+- Homes are read from `/api/mobile/listings?ids=`, which was there since phase119 and had no caller left. Its photograph is now the enhanced one where there is one, as on the home's page.
+- `state/saved-rows.ts` asks once a kind. "Retry" on one row tries every row that failed: they now fail together.
+- `/api/mobile/city/<slug>` and `/api/mobile/area/<slug>` send the header a community's page has had since phase465 (kept 60 s, given out for 120 more while it is asked again).
+
+**Checks**: 126 communities (all 27 that anybody has saved, 30 filmed, 30 basic, 20 not `active`, 20 others) and 14 homes, the new answers against each one's page: none different, 2 gone in both. 24 communities in 0.10–0.17 s on the Mac. Typecheck, lint, tests, unreachable files.
+
+**Decisions**: the same minute for all three levels, not longer. Of the last week's 477 requests for a metro area's page 86% came within three minutes of the one before; ten minutes would make it 92%, and a page put right would be seen late for longer.
+
+**Remaining**: the app's part goes by OTA once this is live.
+
 ## 2026-12-31 12:21 UTC — phase1593.1: OTA of the light feed and the pages' own translations, to 1.3.0 and 1.2.0; what it measures live
 
 **Actions**: phase1593's app part laid on the newest update of each runtime; one patch for both, 41 files. What the bases lack was mended by hand: no card page (`CardPage.tsx`, the drawer's tap target), and a city's card still has its chapters.
