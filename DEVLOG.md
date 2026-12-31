@@ -29,6 +29,36 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:11 UTC — phase1593: a film's words and a page's translation are asked for one at a time
+
+**Objective**: the owner's 「做」 to the two that phase1590 left: the feed without what is drawn over its films, and a language without every line of every page; and in the same update of the app, the place label is no longer a link.
+
+**What was sent for nothing**:
+- The feed carried the subtitles, places and photograph credits of all 889 films, 5 of its 7 MB, for the dozen a buyer plays.
+- A phone in another language was sent that whole language at each launch: 8.4 MB in Chinese, 9.3 in Spanish, 10.1 in Vietnamese (over the CDN's 10 MB, so never kept there). 7.98 s at the median over the last day.
+
+**Actions**:
+- `words=0` on the feed, which the app now sends: no card has `subtitles`, `tourSegments` or `frameCredits`. `GET /api/mobile/film/<Stream id>[?lang=]` has them for one film; `useFilmWords` asks as the card is mounted, one card before it is in front, and holds them for the launch. By the film's id and not the place's: a cut again is another film.
+- `?lang=` on a community's, a city's and a metro area's page and on both "around" answers: the answer carries `inLang`, its own lines and its film's subtitles. The phone keeps those of the pages it has opened, and drops the dictionary it had stored.
+- `GET /api/mobile/lang/<lang>` and the feed without `words` stay as they were, for the apps already out.
+- `filmTags` on a card. The score reads a neighbourhood's golf course, lake or trail off the places in its film, and would have lost it for 205 of 889. The view `community_own_places` (`20261231160000`, for the service role alone) has the names without the shot lists they are in.
+- The place label on a film is a label: `placeTapTarget`, the feed's answer to it and Search's pin for a place are deleted.
+- `/api/health` asks for the feed as the app now does. **`feed_ms` is a third measure from here.**
+
+**Checks**, on the same data:
+- The feed as an older app asks for it: the same answer, compared whole, from main and from this. Five more ways of asking, the same.
+- 71 films by the new address against the feed's fields: 71 the same, and their Chinese subtitles.
+- 90 answers in Chinese (26 communities and 18 cities with what is around each, two metro areas), every line in them, against the old dictionary: 29,524 the same, none different. (Seven were, at first: a kind of place and "in Washington" are now the app's own words, and the regions' names come with the city's answer.)
+- What the score reads of each community, 889 of 889 the same from the light feed.
+- In-process on the Mac: 7.0 MB → 1.8, 11.8 MB from the database → 4.3, about 0.9 s → 0.55. A film's words are 7 KB. A page's lines are 3–12 KB.
+- Typecheck, lint, tests, unreachable files.
+
+**Decisions**:
+- A card can be in front before its words are: it plays with a plain bar until they come (from the CDN, or for the first to ask from the server). Read with the feed they would be there at once, and every launch pays for all of them.
+- A page whose translations cannot be read is sent in English rather than not at all.
+
+**Remaining**: the update of the app itself, after this is live. The two old addresses can go when no app from before this asks for them; `request_timings` says when.
+
 ## 2026-12-31 12:02 UTC — phase1594: a picture with a photographer's name or another firm's mark on it is not used, and the 23 on show are replaced
 
 **Objective**: the owner on the three things phase1583 left with him, 2026-12-31: 「发紫我没看出来不用管 / 换掉这些署名的照片 / 好」. The lilac cast is left as it is and its page needs no answer; the names go, and none is used from now on; the two homes move to Vickery Lake.
