@@ -110,7 +110,6 @@ import { useSavedStore } from "../../state/saved";
 import {
 	type SavedRow,
 	keepArea,
-	loadSavedRow,
 	refreshSavedRows,
 	useSavedRowsStore,
 } from "../../state/saved-rows";
@@ -699,10 +698,7 @@ export default function SavedTab() {
 							<LooseRow
 								key={e.id}
 								row={rows[e.id] ?? { status: "loading" }}
-								onRetry={() => {
-									const item = items.find((i) => i.id === e.id);
-									if (item) void loadSavedRow(item);
-								}}
+								onRetry={refreshSavedRows}
 								onRemove={() => toggle(e.id, e.kind)}
 							/>
 						))}

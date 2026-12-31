@@ -38,7 +38,11 @@ export const GET = timed(
     try {
       const detail = await fetchCityDetail(parsed.data, { basic: true });
       if (!detail) return NextResponse.json({ error: 'city not found' }, { status: 404 });
-      return NextResponse.json(await withInLang(req, detail, cityLines));
+      // Held by the CDN as a community's page is (phase1595): a change shows
+      // within the minute, and for three the first to ask may see the one before.
+      return NextResponse.json(await withInLang(req, detail, cityLines), {
+        headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'unknown error';
       return NextResponse.json({ error: message }, { status: 500 });
