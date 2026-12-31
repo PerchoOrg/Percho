@@ -51,6 +51,8 @@ rotation, not on the way in.
 
 **Decisions**: the casts alone were tried first and gained nothing: the condition went down, but every photo row was still walked.
 
+**Live** (migration applied 11:40 UTC, no app update): `request_timings` for the route, median and worst: 22.6 s and 38.9 s in the fault, 0.39 s and 2.4 s in the quiet minutes after it, 0.38 s and 0.50 s after the fix. Then sixteen new views at a phone's pace, 0.6 s apart: all answered, median 0.31 s, worst 0.51 s, as measured on this Mac. What is left of it is the photographs' read and the way there and back. Not repeated under a load like that of 11:25.
+
 **Remaining**: a view of the whole metro area still sorts the 13,700 communities in it to bring back 150. A typed search reads the same view by its letters and is as it was.
 
 ## 2026-12-31 11:36 UTC — phase1590: the phone's feed asks at once for what it asked for in turn
