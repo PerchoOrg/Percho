@@ -32,7 +32,6 @@
  * behind them; asked for what no listing names, this one sent away a pond in
  * the woods and a basketball court.
  */
-import { MIN_SALES } from '@/lib/fmls-stats/facts';
 import { extractJsonObject } from '@/lib/utils/extract-json';
 
 /** What the community's own homes sold with: how many, and the share of their listings that name each thing as shared. */
@@ -54,6 +53,8 @@ const THINGS: Readonly<Record<string, string>> = {
   trails: 'walking trails',
   dogpark: 'a dog park',
 };
+/** Fewer homes sold than this, and what no listing names says nothing. */
+const MIN_SALES = 5;
 /** Those whose absence says something; few communities have the rest. */
 const COMMON = ['pool', 'clubhouse', 'tennis', 'playground', 'golf', 'lake', 'trails'];
 

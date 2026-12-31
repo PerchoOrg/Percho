@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 01:12 UTC — phase1574: one sale is enough for a community's own figures
+
+**Objective**: owner, shown that Crabapple Parc's card had Roswell's $660K as its "median price" because it had four sales in two years and five were asked for: 「只要有交易 就用真实的数据 4、5个也是真实的」.
+
+**Actions**: `lib/fmls-stats/facts.ts`: price, year built, size, lot, bedrooms, dues and what is shared are read from one closed sale on, for a community; a city's price likewise. `MIN_SALES` and `MIN_DUES` are gone. With nothing sold it is today's list prices, as before, then the city's price.
+
+**Decisions**:
+- Two things still ask for five, because they are no figure from a sale: which schools the listings name (an agent types them), and "$0/mo" for the HOA fee, which is read from listings that leave the fee out (`glance.ts`).
+- `elsewhere.ts` keeps five in a film's prompt: a film does not change for this.
+
+**Counted before**: of 16,508 communities with a basic card 8,946 had under five sales, 853 of them one; of the KW list's 270, 128. 15 films' communities too.
+
+**Issues**: 889 basic communities carry another's sales, a part the whole's (`windward-place`: Windward's 159), by the third name rule in `facts.ts`; six on the KW list, all the same place under another spelling. Not touched; put to the owner.
+
+**Next steps**: `community:facts --apply` after the merge.
+
 ## 2026-12-31 01:08 UTC — phase1573: a name on the map is written where there is room for it (A1 of `/demos/map-names-v1`), on Search and on Send picks
 
 **Objective**: owner, on phase1571's page: 「a1」. A: under its photograph, else right of it, left, above, else not until the buyer goes in. 1: small letters of 13 pt.

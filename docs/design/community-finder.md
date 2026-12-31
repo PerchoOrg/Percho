@@ -249,7 +249,7 @@ not the join: polygons overlap and some places exist twice.
 
 Rules: a kind counts at a fifth of the sales; an amenity at half the listings
 (agents type these unevenly — 49 of 440 shares fall between 35% and 65%); a
-range is the 10th to the 90th percentile; fewer than five sales is no row.
+range is the 10th to the 90th percentile; one sale is enough for a row (phase1574; five until then).
 
 Run weekly from launchd, beside the listing refresh.
 

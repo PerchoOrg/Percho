@@ -129,6 +129,10 @@ describe('communityGlance', () => {
       value: '$0/mo',
       label: 'HOA fee',
     });
+    // Fewer than five sales that name no fee are not a place without one (phase1574).
+    const few = { ...windward, homeFacts: { ...facts, sales: 4 } } as CommunityProfile;
+    const labels = communityGlance({ city: 'Alpharetta', ...at, profile: few })?.cells;
+    expect(labels?.map((cell) => cell.label)).not.toContain('HOA fee');
     // Not a price to a phone that reads the first "$" figure as one.
     expect(dollarsOf('$125/mo')).toBeNull();
   });

@@ -66,10 +66,19 @@ describe('buildHomeFacts', () => {
     expect(facts?.amenityShare.golf).toBe(0);
   });
 
-  it('counts the sales and says nothing of the homes below five; none, no entry (phase1547)', () => {
-    const closed = [sale(), sale(), sale(), sale()];
-    const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
-    expect(facts).toMatchObject({ sales: 4, fmlsNames: ['windward'], price: null, built: null });
+  it("reads a community's own figures from one sale on; none, no entry (phase1574)", () => {
+    const one = sale({ ClosePrice: 640_000, YearBuilt: 1988, BedroomsTotal: 4 });
+    const [facts] = buildHomeFacts({ closed: [one], active: [], communities: [windward] });
+    expect(facts).toMatchObject({
+      sales: 1,
+      fmlsNames: ['windward'],
+      price: { lo: 640_000, mid: 640_000, hi: 640_000, basis: 'sold', count: 1 },
+      built: { lo: 1988, mid: 1988, hi: 1988 },
+      beds: { mid: 4 },
+      kindShare: { house: 1 },
+      duesMonthly: { mid: 80, sales: 1 },
+      schools: null,
+    });
     expect(buildHomeFacts({ closed: [], active: [], communities: [windward] })).toEqual([]);
   });
 
@@ -91,10 +100,9 @@ describe('buildHomeFacts', () => {
     });
   });
 
-  it('ranges by what is for sale when there are too few sales, and keeps only that', () => {
-    const closed = [sale({ ClosePrice: 500_000 })];
+  it('ranges by what is for sale when nothing sold, and keeps only that', () => {
     const active = [600, 650, 700].map((k) => sale({ ListPrice: k * 1000 }));
-    const [facts] = buildHomeFacts({ closed, active, communities: [windward] });
+    const [facts] = buildHomeFacts({ closed: [], active, communities: [windward] });
     expect(facts?.price).toEqual({
       lo: 600_000,
       mid: 650_000,
@@ -102,8 +110,15 @@ describe('buildHomeFacts', () => {
       basis: 'asking',
       count: 3,
     });
-    expect(facts?.sales).toBe(1);
+    expect(facts?.sales).toBe(0);
     expect(facts?.built).toBeNull();
+    // One sale, and the price is what it sold for.
+    const [sold] = buildHomeFacts({
+      closed: [sale({ ClosePrice: 500_000 })],
+      active,
+      communities: [windward],
+    });
+    expect(sold?.price).toMatchObject({ mid: 500_000, basis: 'sold', count: 1 });
   });
 
   it('names what the homes for sale are listed under, with nothing sold', () => {
@@ -185,14 +200,15 @@ describe('buildHomeFacts', () => {
     expect(facts?.sales).toBe(5);
   });
 
-  it('keeps dues to itself when too few sales carry them', () => {
+  it('says how many sales the dues are read from', () => {
     const closed = [
       sale(),
       sale(),
       ...Array.from({ length: 4 }, () => sale({ AssociationFee: null })),
     ];
     const [facts] = buildHomeFacts({ closed, active: [], communities: [windward] });
-    expect(facts?.duesMonthly).toBeNull();
+    // Two of six: the page builder takes them for nobody's dues (`paysDues`).
+    expect(facts?.duesMonthly).toEqual({ lo: 80, mid: 80, hi: 80, sales: 2 });
   });
 
   it('files a mixed community under each kind it sells', () => {
@@ -254,9 +270,9 @@ describe('buildHomeFacts — bedrooms and what a home has', () => {
     expect(f?.amenityShare).toMatchObject({ fitness: 0.6, trails: 0.6, dogpark: 0.6 });
   });
 
-  it('carries neither for a community with too few sales', () => {
+  it('carries neither for a community with nothing sold', () => {
     const f = buildHomeFacts({
-      closed: [sale({ BedroomsTotal: 4 })],
+      closed: [],
       active: [sale({ ListPrice: 700_000 })],
       communities: [windward],
     })[0];
@@ -282,6 +298,7 @@ describe('cityPrices (phase1101)', () => {
     ];
     expect(cityPrices(rows, cities)).toEqual([
       { cityId: 'suwanee', sales: 6, price: { lo: 400_000, mid: 650_000, hi: 900_000 } },
+      { cityId: 'buford', sales: 4, price: { lo: 450_000, mid: 450_000, hi: 450_000 } },
     ]);
   });
 
