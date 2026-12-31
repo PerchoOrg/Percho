@@ -19,6 +19,9 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- A neighborhood's page: its large photos are now kept ready like the small ones, instead of being made again every time the site is updated (ten or twenty times a day). The first person to open a page after an update waits about half as long for them. There now without an update
+- App, for agents: moving between tabs no longer reads your clients, Spotlights and messages again each time. They are read again at once when something has changed (you sent or changed something, a notification came, you came back to the app), and otherwise after half a minute. In the next app update
+- Behind the scenes: every request the app makes now gives up in time when the database is slow to answer, where some could hang for five minutes; and the dashboard's Site health now shows how long photos take, on the server and on the phone
 - App: Search can be narrowed down on the map too. Where, Price, Home type and More sit at the top of the map as they do over the list, and the map then shows only the neighborhoods that match. Choose a city and the map goes there. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: school districts have a page of their own under More, instead of all of them laid out at once: the ones with the most neighborhoods first, and a field to find one by name. On phones with the same update
 - App: Saved can be sorted: recently saved, price low to high or high to low, or by city. Its filter no longer lists every city, only homes, communities and cities. On phones with the same update

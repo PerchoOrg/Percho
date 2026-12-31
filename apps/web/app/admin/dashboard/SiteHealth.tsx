@@ -22,6 +22,17 @@ const QUARTER = 15;
 /** A quarter hour whose slowest feed builds pass this is drawn as slow. */
 const SLOW_FEED_MS = 3000;
 
+/** What the phone files a picture's wait under (`pictureKind` in the app), in words. */
+const PICTURES: Record<string, string> = {
+  mark: 'a mark on the map',
+  'photo/cover': 'a card in Search',
+  'photo/coverWide': 'a small cover',
+  'photo/coverThird': 'one under "You may also like"',
+  'photo/square': "a page's small photo",
+  'photo/full': "a page's large photo",
+  original: 'a file as it was stored',
+};
+
 const clock = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York',
   month: 'short',
@@ -56,6 +67,10 @@ export async function SiteHealth() {
   const waits = phone.data ?? [];
   const wait = (what: string) => waits.find((w) => w.what === what);
   const phoneRequests = waits.filter((w) => w.what === 'request');
+  // A picture's wait is filed under what its address says it is (phase1601).
+  const pictures = waits
+    .filter((w) => w.what === 'picture')
+    .map((w) => [`Picture asked → drawn: ${PICTURES[w.route] ?? w.route}`, w] as const);
 
   return (
     <section className="min-w-0 rounded-2xl border border-line bg-surface p-4">
@@ -263,6 +278,7 @@ export async function SiteHealth() {
               [
                 ['App opened → first card', wait('feed_ready')],
                 ['Card in front → film moving', wait('film_start')],
+                ...pictures,
               ] as const
             ).map(([label, w]) => (
               <div key={label} className="contents">

@@ -10,20 +10,24 @@
  * (`lib/photos/small.ts`, phase1597), so the resize runs once per photo and
  * size.
  *
+ * Timed a size (phase1601) — `/api/photo/full`, `/api/photo/cover` — so the
+ * dashboard's Site health shows what a photo the CDN did not have costs.
+ *
  *   → 200 image/jpeg | 400 (size or path not ours) | 404 (no such photo)
  */
-import { isPhotoPath, isPhotoSize } from '@/lib/photos/sizes';
+import { PHOTO_SIZES, type PhotoSize, isPhotoPath, isPhotoSize } from '@/lib/photos/sizes';
 import { NoSmallPhoto, smallPhoto } from '@/lib/photos/small';
+import { timed } from '@/lib/site-health/timed';
 
 export const runtime = 'nodejs';
+export const maxDuration = 20;
 
 const YEAR = 'public, max-age=31536000, s-maxage=31536000, immutable';
 const SHORT = 'public, max-age=60, s-maxage=60';
 
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ size: string; path: string[] }> },
-) {
+type Asked = { params: Promise<{ size: string; path: string[] }> };
+
+async function photo(_req: Request, { params }: Asked): Promise<Response> {
   const { size, path: parts } = await params;
   const path = parts.map((p) => decodeURIComponent(p)).join('/');
   if (!isPhotoSize(size) || !isPhotoPath(path)) {
@@ -55,4 +59,13 @@ export async function GET(
           headers: { 'Cache-Control': 'no-store' },
         });
   }
+}
+
+const bySize = Object.fromEntries(
+  Object.keys(PHOTO_SIZES).map((size) => [size, timed(`/api/photo/${size}`, 'GET', photo)]),
+) as Record<PhotoSize, typeof photo>;
+
+export async function GET(req: Request, asked: Asked): Promise<Response> {
+  const { size } = await asked.params;
+  return isPhotoSize(size) ? bySize[size](req, asked) : photo(req, asked);
 }

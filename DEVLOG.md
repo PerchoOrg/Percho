@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:58 UTC — phase1601: large photos are kept, an agent's lists are read once a while, every phone route has its limit, pictures are timed
+
+**Objective**: the owner's 「好」 to three of the five things found after phase1597 (「如何测试和评估 还有别的性能问题吗」) and to two timings: (1) a community page's large photos are cut again after every deploy, (2) an agent's phone reads four lists again on every change of tab, (3) routes with no `maxDuration` hung for 300 s on 2026-12-31 02:56–03:12 UTC, and `/api/photo` and the pictures on the phone are in no statistic. Not ordered, and not done: the feed's 1 s on a CDN miss, the finder's 1.8 s, a city's "around" at 1.1 s (「等有了计时数据再定」); the large photos as files of their own in Storage.
+
+**Actions**:
+- `lib/photos/small.ts`: `full` is kept in the data cache like the other sizes (it was the one size cut on every ask). A page carries 32 `full` and 32 `square`. Measured from the Mac before: a `full` first asked for after a deploy 0.39–0.64 s, a kept `square` after a deploy 0.15–0.25 s.
+- `app/api/photo/[size]/[...path]/route.ts`: wrapped in `timed`, one name a size (`/api/photo/full`, `/api/photo/cover`…), so `request_timings` and the dashboard's Site health show what a photo the CDN did not have costs; `maxDuration = 20`.
+- `maxDuration` on the 39 `/api/mobile` routes that had none: 20 s for a file with `GET` alone (8), 60 s for one with a write (31). `lib/site-health/route-limits.test.ts` names any route under `api/mobile` or `api/photo` without one. Their slowest good answers on record are all under 8.4 s.
+- `lib/agent-films/server.ts` `listFilms`: the cuts' posters are read in one query (`filmPosters`) beside the media and the communities, where it asked `tour_assemblies` once a film after them; and no photo is signed for a film whose poster is shown instead.
+- App, `lib/one-ask.ts`: `oneAsk(ask, freshMs)` does not read again within `freshMs` of a read the server answered. `readsAreOld()` makes every earlier read old at once, and is called where the lists may have changed: after any write through `apiCall` (answered or not), when a push arrives with the app open (`lib/push/device.ts`), when the app comes back to the front (`app/(tabs)/_layout.tsx`), and when a store is cleared (signing out). A read asked before such a change is neither waited for nor taken as fresh. `state/agent.ts` and `state/messages.ts` use it with `LISTS_FRESH_MS` = 30 s; their `reload` now says whether the server answered (403 "not an agent" is an answer; a failed films or clients read is not).
+- App, picture timing: `components/TimedImage.tsx` (an `Image` that files its wait, asked → drawn) on five kinds of picture: the map's marks (iOS), Search's cards (`PlaceTile`), "You may also like", a page's photo strips (`ExploreSections`) and the photo opened large (`PhotoViewer`). `markPicture` in `lib/usage/timing.ts` files one in four of a kind, each address once a launch, twenty of a kind a launch at most, as `timing` events with `what: "picture"` and the kind in `route` (`photo/full`, `photo/cover`, `mark`, `original`…). No migration: the events' schema passes it through and `phone_timings` already groups by `what` and `route`. `SiteHealth.tsx` lists a line a kind under "What people waited for".
+
+**Decisions**:
+- 30 s, from the phones' own record: of 563 reads of `/api/mobile/agent` in seven days on six phones, 229 came within 3 s of the one before, 301 within 10 s, 350 within 30 s, 380 within 60 s. With the push, the write and the return to the front all making the lists old, half a minute costs nothing a person would see.
+- One place for "a write happened" (`apiCall`) instead of a `reload` after each of the thirty calls that change something: a call added later cannot forget it. A `POST` that changes nothing (a preview of picks) costs one extra read.
+- The Vercel data cache takes entries up to 2 MB and bills by 8 KB units, a write about ten times a read (their docs, read 2026-12-31). A `full` cut is ~200 KB in base64: about 28,000 page photos written once is a few dollars, the reads cents a month.
+- Keeping `full` halves the wait after a deploy, it does not remove it: a kept cut is still read through our function (0.2 s) where a file in Storage answers in 0.08 s. The files-in-Storage way is the durable one and was put to the owner as more work; not ordered.
+- `/api/photo` imports `timed` as the other routes do. It brings the database client into a function that had not needed it (15–30 ms to load on the Mac, once a function start); to be looked at in the live numbers.
+- A read is cut at 20 s and a write at 60 s: the app's own requests give up at 20 s (phase1129) or at the phone's 60 s, so nothing a person still waits for is cut.
+
+**Not seen yet**: anything live. The server half is checked after the deploy; the app half goes out as an OTA to 1.3.0 and 1.2.0 after a walk in the simulator, logged as phase1601.1.
+
+**Checks**: `tsc` for web, its scripts and the app; `pnpm lint`; 3,801 web tests and 1,840 app tests; `pnpm unreachable`.
+
 ## 2026-12-31 13:53 UTC — phase1603: directions to a community and to a home, drawn over the app's own pages (a demo page)
 
 **Objective**: owner: 「对于一个小区 我们需不需要提供一个 到这里去 的功能？地址和导航」, then 「先demo」.

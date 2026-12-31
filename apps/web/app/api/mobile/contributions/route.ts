@@ -36,6 +36,9 @@ import { ContributionCreate } from '@/lib/zod/contributions';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+// A write is cut off at a minute (phase1601): with no limit, one waited 300 s
+// on a database that did not answer.
+export const maxDuration = 60;
 
 const DAILY_CAP = 10;
 
