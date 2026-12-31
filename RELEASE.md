@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- Website: the Buyers page is new. The tour plays inside the app's own screen, with its subtitles and the name of each place, and under it is what the app does for a buyer, in today's screens: the facts, what is around a neighborhood, search, saved places and compare. Four newer tours to watch. There now without an update
 - App: Saved can show large pictures, one wide photograph a row, with the button beside Compare. It is the same choice as in Search: large in one is large in the other. With the next update of the app
 - Website, for agents: the Agents page now shows what Percho covers. A map of Greater Atlanta has a dot for every neighborhood, orange where there is a narrated video tour, with the counts beside it; both are brought up to date every night. The example Spotlight carries its agent's photo, as a real one does, and the steps to sign up match the app. There now without an update
 - Website: the words on the Buyers, Agents, Builders and About pages are one set of sizes, larger and darker where they were small and pale. There now without an update

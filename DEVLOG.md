@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:25 UTC — phase1626: the Buyers page is the App Store's buyer pictures, with the tour playing in the first of them
+
+**Objective**: owner on `/demos/buyers-v1`: 「发布正式 merge」.
+**Actions**:
+- `buyers/page.tsx`: the line and Windward's tour inside the app's screen; five panels with the store's words and captures (`public/site/app/`); three other tours and Suwanee's (`SAMPLE_TOURS`); the questions; the app. Out: the numbered steps, the three lines on homes, agents and languages, and the table of sources (`FACT_SOURCES`), with their styles and the four old captures.
+- `_components/AppScreen.tsx`: a capture in a phone, sized by its own width (`cqw`). `_components/InApp.tsx`: what the app draws over a tour. `TourFrame` takes `app` and is otherwise the player it was, for all pages.
+- `lib/site/data.ts`: the subtitles and places of that one tour (`SiteTour.app`), and its still at the second it starts on.
+**Decisions**:
+- Subtitles are carried for the one tour alone: 900 tours' words would pass the 2 MB an `unstable_cache` entry may hold.
+- The screen is a picture of Windward's, so it plays Windward's tour or none: without the data, the capture stands there whole.
+- "The app has more than 900." is read from `site_coverage`, not written.
+- The answer on where the numbers come from now names all of them: the state, FEMA, the FBI, OpenStreetMap, the MLS, and Google for the places nearby and the usual traffic (`communities/commute.ts`). The demo had put the places nearby under OpenStreetMap, which is not so.
+**Issues**: the progress line was first called `.bar`, the header's class, and did not show.
+**Checked**: `pnpm check` parts; on a local server: play, pause, sound, mute, the end of the film, tiles one at a time, 320 to 1440 px, the page without its tours, and the films on Agents and Builders as they were.
+**Remaining**: `HERO_FROM` (6.8 s) is Windward's second scene as cut on 12-28: look again when it is cut again. The Saved picture has the large-pictures button, which phones get with the update phase1624 waits for. When the store's captures are taken again, copy them to `public/site/app/`.
+
 ## 2026-12-31 23:17 UTC — phase1625: the Buyers page demo, made from the App Store pictures a buyer sees (`/demos/buyers-v1`); nothing on the site is changed
 
 **Owner**: the Buyers page still looks old; go over it again, the look and whether the video is the new one; the buyers' part of the store screenshots can be used for it.

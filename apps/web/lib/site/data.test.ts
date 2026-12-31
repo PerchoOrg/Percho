@@ -1,5 +1,6 @@
 import type { CityFilm } from '@/lib/cities/detail';
 import type { PoolCommunityDTO } from '@/lib/feed/community-pool';
+import type { TourSegment } from '@/lib/feed/tour-segments';
 import { describe, expect, it } from 'vitest';
 import { pickTours, projectSite, tourFigures } from './data';
 
@@ -19,6 +20,12 @@ const films = (
   byCommunity: new Map(Object.entries(ids)),
   bodyByCommunity: new Map(Object.entries(bodies).map(([id, uid]) => [id, { uid, segments: [] }])),
   secondsByCommunity: new Map(Object.entries(seconds)),
+  segmentsByCommunity: new Map(
+    Object.keys(ids).map((id) => [id, [{ name: 'The lake', endFraction: 1 } as TourSegment]]),
+  ),
+  subtitlesByCommunity: new Map(
+    Object.keys(ids).map((id) => [id, [{ from: 0, to: 0.1, text: 'You can paddle' }]]),
+  ),
 });
 
 describe('tourFigures', () => {
@@ -84,6 +91,15 @@ describe('projectSite', () => {
   it('plays the cut without its closing card where there is one', () => {
     expect(site.tours.find((t) => t.slug === 'vickery')?.videoUrl).toContain('body-a');
     expect(site.tours.find((t) => t.slug === 'windward')?.videoUrl).toContain('uid-b');
+  });
+
+  it("carries the words and places of the Buyers page's own tour, and of no other", () => {
+    const hero = site.tours.find((t) => t.slug === 'windward');
+    expect(hero?.app?.subtitles).toEqual([{ from: 0, to: 0.1, text: 'You can paddle' }]);
+    expect(hero?.app?.places).toEqual([{ name: 'The lake', until: 1 }]);
+    // Its still is the frame the silent tour starts on.
+    expect(hero?.posterUrl).toContain(`time=${hero?.app?.from}s`);
+    expect(site.tours.filter((t) => t.app)).toHaveLength(1);
   });
 
   it('says how long a tour runs where its shot list told', () => {
