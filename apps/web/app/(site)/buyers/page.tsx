@@ -1,7 +1,9 @@
-import { FACT_SOURCES, HERO_TOUR, SAMPLE_CITY_TOUR, SAMPLE_TOURS, VISION } from '@/lib/copy/site';
+import { HERO_TOUR, SAMPLE_CITY_TOUR, SAMPLE_TOURS, VISION } from '@/lib/copy/site';
 import { fetchSiteData, pickTours } from '@/lib/site/data';
+import { atLeast, fetchSiteFigures } from '@/lib/site/figures';
 import { AppLink, AppNote } from '../_components/AppLink';
 import { AppQr } from '../_components/AppQr';
+import { AppScreen } from '../_components/AppScreen';
 import { Faq } from '../_components/Faq';
 import { SampleTour } from '../_components/Tour';
 import { TourFrame } from '../_components/TourFrame';
@@ -18,18 +20,53 @@ export const dynamic = 'force-dynamic';
 export const generateMetadata = () =>
   siteMetadata({ title: `Percho — ${VISION.replace(/\.$/, '')}`, path: '/buyers' });
 
+/** What the app does for a buyer: the App Store's own words and pictures (phase1626). */
+const SCREENS = [
+  {
+    name: 'facts',
+    title: ['The facts a listing', 'leaves out'],
+    line: 'Perks, good to know, and heads up',
+    alt: "A neighborhood's page in the app: its perks, what is good to know and what to look out for",
+  },
+  {
+    name: 'around',
+    title: ['Schools, shops', 'and the drive'],
+    line: 'Everything around it, on one page',
+    alt: 'The schools, shops and drives around a neighborhood, in the app',
+  },
+  {
+    name: 'search',
+    title: ['Search the map', 'your way'],
+    line: 'By city, price, home type or commute',
+    alt: 'Search in the app: neighborhoods on a map, and the list of them',
+  },
+  {
+    name: 'saved',
+    title: ['Save the places', 'you like'],
+    line: 'All in one tab, ready to compare',
+    alt: 'Saved neighborhoods in the app, a wide photograph each',
+  },
+  {
+    name: 'compare',
+    title: ['Compare them', 'side by side'],
+    line: 'Price, HOA, schools and the drive',
+    alt: 'Three neighborhoods side by side in the app',
+  },
+] as const;
+
 /**
- * `/buyers` — the Buyers tab (phase811; at `/` until 2026-12-29). The line, a
- * tour playing, a few more to play in place, how the app works on its own
- * screens, where the facts come from, the questions, and the app again.
+ * `/buyers` — the Buyers tab (phase811; at `/` until 2026-12-29). The line and a
+ * tour playing in the app's own screen, the app's other screens for a buyer, a
+ * few more tours to play in place, the questions, and the app again.
  *
  * It is a sample, not a catalogue (owner, 2026-12-08: 「不需要把现在的内容全部搬
- * 到这个landing page上 就是打个样 然后让人下载app去看」): no count of tours, no
- * list of neighborhoods — nothing that has to change when Percho adds a place.
+ * 到这个landing page上 就是打个样 然后让人下载app去看」): no list of
+ * neighborhoods, and the count of tours is read (`figures.ts`), not written.
  */
 export default async function BuyersPage() {
-  const site = await fetchSiteData();
-  const [hero] = pickTours(site.tours, [HERO_TOUR], 1);
+  const [site, figures] = await Promise.all([fetchSiteData(), fetchSiteFigures()]);
+  // This one or none: the screen it plays in is a picture of this neighborhood's.
+  const hero = site.tours.find((t) => t.slug === HERO_TOUR);
   const samples = pickTours(
     site.tours.filter((t) => t !== hero),
     SAMPLE_TOURS,
@@ -44,21 +81,38 @@ export default async function BuyersPage() {
           <div>
             <h1>{VISION}</h1>
             <p className="lede">
-              A one-minute video tour of a neighborhood, then everything a visit would tell you: the
-              schools, the drive, the prices and what is around it.
+              Narrated tours of real neighborhoods, and everything a visit would tell you.
             </p>
             <div className="cta">
               <AppLink source="landing-hero" className="btn">
                 Get the iPhone app
               </AppLink>
               <a className="btn line" href="#tours">
-                Watch a tour
+                More tours
               </a>
             </div>
             <AppNote />
             <AppQr />
           </div>
-          {hero ? <TourFrame tour={hero} live /> : null}
+          <AppScreen name="tour" alt="A neighborhood's tour playing in the Percho app" first>
+            {hero ? <TourFrame tour={hero} live /> : null}
+          </AppScreen>
+        </div>
+      </section>
+
+      <section className="band shots-band" id="how">
+        <div className="wrap shots">
+          {SCREENS.map((screen) => (
+            <article key={screen.name} className={`shot ${screen.name}`}>
+              <h2>
+                {screen.title[0]}
+                <br />
+                {screen.title[1]}
+              </h2>
+              <p>{screen.line}</p>
+              <AppScreen name={screen.name} alt={screen.alt} />
+            </article>
+          ))}
         </div>
       </section>
 
@@ -66,8 +120,12 @@ export default async function BuyersPage() {
         <section className="band grey" id="tours">
           <div className="wrap">
             <div className="head2">
-              <h2>Watch a tour.</h2>
-              <p className="sub">A few to start with. The app has every neighborhood and city.</p>
+              <h2>Watch another tour.</h2>
+              <p className="sub">
+                {figures
+                  ? `The app has more than ${atLeast(figures.tours).replace('+', '')}.`
+                  : 'The app has many more.'}
+              </p>
             </div>
             <div className="samples">
               {samples.map((tour) => (
@@ -84,102 +142,6 @@ export default async function BuyersPage() {
           </div>
         </section>
       ) : null}
-
-      <section className="band" id="how">
-        <div className="wrap">
-          <p className="eyebrow">How it works</p>
-          <h2>After the tour, what a visit would tell you.</h2>
-          <p className="sub">
-            Moving from another city, or just another side of town. See how a place lives before you
-            spend a weekend driving it.
-          </p>
-          <div className="phones">
-            <div className="phone">
-              <img
-                loading="lazy"
-                src="/site/app-place.jpg"
-                alt="A neighborhood's page in the Percho app"
-              />
-              <span className="n">1</span>
-              <h3>Watch the tour, read the facts</h3>
-              <p>
-                The perks, what is good to know and what to look out for, then the schools, the
-                nearest hospital, the flood zone and what homes sell for.
-              </p>
-            </div>
-            <div className="phone">
-              <img
-                loading="lazy"
-                src="/site/app-nearby.jpg"
-                alt="The places around a neighborhood in the Percho app"
-              />
-              <span className="n">2</span>
-              <h3>See what is around it</h3>
-              <p>
-                Groceries, parks, restaurants and schools near the neighborhood, each with a photo
-                and the distance.
-              </p>
-            </div>
-            <div className="phone">
-              <img loading="lazy" src="/site/app-search.jpg" alt="Search in the Percho app" />
-              <span className="n">3</span>
-              <h3>Search the way you would ask</h3>
-              <p>
-                By price, school rating, a lake or a golf course. Or say where work is and how long
-                a rush-hour drive you will take.
-              </p>
-            </div>
-            <div className="phone">
-              <img
-                loading="lazy"
-                src="/site/app-compare.jpg"
-                alt="Three neighborhoods compared in the Percho app"
-              />
-              <span className="n">4</span>
-              <h3>Keep the ones that fit</h3>
-              <p>
-                Save the places you like and compare up to five side by side: price, home size, HOA
-                fee, the drive, the schools.
-              </p>
-            </div>
-          </div>
-          <div className="made">
-            <div>
-              <b>Homes for sale</b>
-              <span>
-                Each neighborhood shows the homes on the market there, from the local MLS.
-              </span>
-            </div>
-            <div>
-              <b>Ask an agent</b>
-              <span>Write to an agent who knows the neighborhood, without leaving the app.</span>
-            </div>
-            <div>
-              <b>In your language</b>
-              <span>
-                English, Chinese, Korean, Spanish or Vietnamese, the tours&apos; subtitles included.
-              </span>
-            </div>
-          </div>
-          <div className="act">
-            <AppLink source="landing-buyers" className="btn">
-              Get the iPhone app
-            </AppLink>
-            <AppNote />
-          </div>
-          <div className="facts">
-            <h3>Where the facts come from</h3>
-            <dl>
-              {FACT_SOURCES.map((s) => (
-                <div key={s.fact}>
-                  <dt>{s.fact}</dt>
-                  <dd>{s.source}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </section>
 
       <section className="band" id="questions">
         <div className="wrap qa">
@@ -204,7 +166,7 @@ export default async function BuyersPage() {
               },
               {
                 q: 'Where do the numbers come from?',
-                a: "Public sources: the state's school results, FEMA's flood maps, OpenStreetMap, and recent home sales from the local MLS. Each is named above.",
+                a: "Public sources: the state's school results, FEMA's flood maps, the FBI's crime figures and OpenStreetMap, with recent home sales from the local MLS. The places nearby and the usual traffic come from Google.",
               },
               {
                 q: 'Is Percho a real estate broker?',

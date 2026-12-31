@@ -9,15 +9,27 @@
  * card's figures, and a re-cut tour plays as soon as it is live.
  */
 import { type CityFilm, fetchCityFilms } from '@/lib/cities/detail';
+import { HERO_FROM, HERO_TOUR } from '@/lib/copy/site';
 import { type PoolCommunityDTO, fetchCommunityPoolByIds } from '@/lib/feed/community-pool';
 import {
   type HeroVideoIndex,
   fetchVerticalVideos,
+  streamFrameUrl,
   streamManifestUrl,
   streamPosterUrl,
 } from '@/lib/feed/vertical-videos';
 import { type PlaceGlance, isPriceCell } from '@percho/shared/glance';
+import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { unstable_cache } from 'next/cache';
+
+/** What the app draws over a tour, for the one the Buyers page plays inside the app's screen. */
+export type TourInApp = {
+  subtitles: readonly FilmSubtitle[];
+  /** Each place the film shows, in order, and the fraction of the film at which it leaves. */
+  places: readonly { name: string; until: number }[];
+  /** Where it starts while it is silent, in seconds. With sound it starts at the beginning. */
+  from: number;
+};
 
 export type SiteTour = {
   slug: string;
@@ -33,6 +45,8 @@ export type SiteTour = {
   price: string | null;
   /** The card's other figures: "A+ schools", "3 min to GA-400". */
   facts: string[];
+  /** The Buyers page's own tour alone: every tour's words would not fit what the cache holds. */
+  app?: TourInApp;
 };
 
 export type SiteCityTour = { slug: string; name: string; videoUrl: string; posterUrl: string };
@@ -55,7 +69,14 @@ export function tourFigures(glance: PlaceGlance | undefined): {
   return { price, facts };
 }
 
-type Films = Pick<HeroVideoIndex, 'byCommunity' | 'bodyByCommunity' | 'secondsByCommunity'>;
+type Films = Pick<
+  HeroVideoIndex,
+  | 'byCommunity'
+  | 'bodyByCommunity'
+  | 'secondsByCommunity'
+  | 'segmentsByCommunity'
+  | 'subtitlesByCommunity'
+>;
 
 export function projectSite(
   rows: readonly PoolCommunityDTO[],
@@ -68,15 +89,28 @@ export function projectSite(
     const body = films.bodyByCommunity.get(row.id);
     const uid = body?.uid ?? films.byCommunity.get(row.id);
     if (!uid) continue;
+    const inApp = row.slug === HERO_TOUR;
     tours.push({
       slug: row.slug,
       name: row.name,
       place: `${row.city}, ${row.state}`,
       cover: row.heroUrl,
       videoUrl: streamManifestUrl(uid),
-      posterUrl: streamPosterUrl(uid),
+      posterUrl: inApp ? streamFrameUrl(uid, HERO_FROM) : streamPosterUrl(uid),
       seconds: films.secondsByCommunity.get(row.id) ?? null,
       ...tourFigures(row.glance),
+      ...(inApp
+        ? {
+            app: {
+              subtitles: films.subtitlesByCommunity.get(row.id) ?? [],
+              places: (films.segmentsByCommunity.get(row.id) ?? []).map((s) => ({
+                name: s.name,
+                until: s.endFraction,
+              })),
+              from: HERO_FROM,
+            },
+          }
+        : {}),
     });
   }
   tours.sort((a, b) => a.name.localeCompare(b.name));
@@ -119,7 +153,7 @@ const readSiteData = unstable_cache(
     if (site.tours.length === 0) throw new Error('no tours were read');
     return site;
   },
-  ['site-data:v2'],
+  ['site-data:v3'],
   { revalidate: 600 },
 );
 

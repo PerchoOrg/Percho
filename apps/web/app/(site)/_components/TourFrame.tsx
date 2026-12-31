@@ -1,7 +1,9 @@
 'use client';
 
 import { attachHls } from '@/app/_components/attach-hls';
+import type { TourInApp } from '@/lib/site/data';
 import { useEffect, useId, useRef, useState } from 'react';
+import { InApp } from './InApp';
 
 export type PlayableTour = {
   name: string;
@@ -13,6 +15,8 @@ export type PlayableTour = {
    * gone from the second their own card comes on.
    */
   face?: { url: string; name: string; until: number };
+  /** Drawn as the app draws a tour, inside its screen (`AppScreen`). */
+  app?: TourInApp;
 };
 
 /** Told to every frame on the page when one turns its sound on, so only one is ever heard. */
@@ -41,6 +45,7 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [at, setAt] = useState<number | null>(null);
 
   // The stream is attached when the frame first plays: at once for a live
   // frame, on the tap for a still one — a page of stills fetches no video.
@@ -49,11 +54,18 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
     if (!started || !video) return;
     // A file kept with the site (the Agents page's) plays as it is; a stream goes through hls.js.
     let detach = () => {};
+    const from = tour.app?.from;
+    if (from) {
+      const skip = () => {
+        if (video.muted) video.currentTime = from;
+      };
+      video.addEventListener('loadedmetadata', skip, { once: true });
+    }
     if (tour.videoUrl.endsWith('.mp4')) video.src = tour.videoUrl;
     else detach = attachHls(video, tour.videoUrl);
     video.play().catch(() => {});
     return detach;
-  }, [started, tour.videoUrl]);
+  }, [started, tour.videoUrl, tour.app?.from]);
 
   // Another frame's sound came on: this one goes quiet.
   useEffect(() => {
@@ -119,7 +131,9 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => {
-          if (tour.face) setClosing(e.currentTarget.currentTime >= tour.face.until);
+          const { currentTime, duration } = e.currentTarget;
+          if (tour.face) setClosing(currentTime >= tour.face.until);
+          if (tour.app && duration > 0) setAt(currentTime / duration);
         }}
       />
       {tour.face ? (
@@ -139,6 +153,7 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
           </span>
         </span>
       </button>
+      {tour.app ? <InApp app={tour.app} at={at} /> : null}
       {live ? (
         <button type="button" className="snd" onClick={toggleSound}>
           {sound ? 'Mute' : 'Play with sound'}

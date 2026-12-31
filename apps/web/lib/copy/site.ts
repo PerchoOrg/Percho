@@ -1,7 +1,6 @@
 /**
  * The public site's fixed words and choices (phase812) — what a brand decision
- * changes in one place: the line, the tours the pages open on, the sources the
- * facts are credited to.
+ * changes in one place: the line and the tours the pages open on.
  */
 
 /** Owner, 2026-12-08: 「live there before move there」. */
@@ -18,29 +17,15 @@ export const SITE_DESCRIPTION =
  * (`pickTours`), never left blank.
  */
 export const HERO_TOUR = 'windward';
-export const SAMPLE_TOURS = ['vickery', 'harvest-park', 'sugarloaf-country-club'] as const;
+/**
+ * Where that tour starts while it is silent, in seconds: its second scene, the
+ * one of the store's first picture and of the app screen it plays in (phase1626).
+ * Look again when Windward's tour is cut again.
+ */
+export const HERO_FROM = 6.8;
+export const SAMPLE_TOURS = ['harbour-point', 'inman-park', 'vickery'] as const;
 export const SAMPLE_CITY_TOUR = 'suwanee-ga';
 /** Owner 2026-12-09: 「Builder demo用waterside」 — a builder's own community (The Providence Group). */
 export const BUILDER_HERO_TOUR = 'waterside-norcross';
-
-/**
- * Where the app's figures come from. Each line was checked against the
- * importer that reads it (`scripts/admin/import-ga-schools.ts`,
- * `import-community-safety.ts`, `import-community-highway.ts`); change a
- * source there and this says something untrue.
- */
-export const FACT_SOURCES = [
-  {
-    fact: 'Schools',
-    source:
-      "Georgia Milestones results, published by the Governor's Office of Student Achievement.",
-  },
-  { fact: 'Flood zone', source: "FEMA's National Flood Hazard Layer, read at the neighborhood." },
-  {
-    fact: 'Hospital, fire station, the drive',
-    source: 'OpenStreetMap: the nearest of each, and the drive to the highway.',
-  },
-  { fact: 'Home prices', source: 'Recent sales and asking prices from the local MLS.' },
-] as const;
 
 export const HELLO_EMAIL = 'hello@percho.co';

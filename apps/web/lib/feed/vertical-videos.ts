@@ -63,6 +63,10 @@ export function streamPosterUrl(uid: string): string {
 export const streamPosterSmallUrl = (uid: string): string =>
   `${streamPosterUrl(uid)}&width=240&height=180&fit=crop`;
 
+/** The frame a film shows `seconds` in. */
+export const streamFrameUrl = (uid: string, seconds: number): string =>
+  `${CF_STREAM_BASE}/${uid}/thumbnails/thumbnail.jpg?time=${seconds}s`;
+
 /**
  * The film's opening frame — what a feed card shows while its film loads, so
  * the picture does not change when the film starts (owner, 2026-12-16, on
