@@ -18,7 +18,7 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
-import { communityDetailUrl } from "../../../lib/api/base";
+import { communityDetailUrl, coverCardUrl } from "../../../lib/api/base";
 import type { CommunityDetailDTO } from "../../../lib/community/detail-dto";
 import type {
 	HistoryRow,
@@ -260,7 +260,7 @@ export function LivingInCard({
 			<View style={styles.community}>
 				{!!community.heroUrl && (
 					<Image
-						source={{ uri: community.heroUrl }}
+						source={{ uri: coverCardUrl(community.heroUrl) }}
 						style={styles.communityThumb}
 						resizeMode="cover"
 					/>

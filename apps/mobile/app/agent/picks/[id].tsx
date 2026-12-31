@@ -54,6 +54,7 @@ import {
 	sendText,
 } from "../../../lib/agent/picks";
 import { shareOut } from "../../../lib/agent/share-out";
+import { coverWideUrl } from "../../../lib/api/base";
 import { useAgentStore } from "../../../state/agent";
 import { colors, explore, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -285,7 +286,10 @@ export default function PickScreen() {
 						<View key={p.id} style={styles.card}>
 							{fresh ? <NewBadge inset={10} /> : null}
 							<View style={styles.cardRow}>
-								<Image source={{ uri: p.cover }} style={styles.cover} />
+								<Image
+									source={{ uri: coverWideUrl(p.cover) }}
+									style={styles.cover}
+								/>
 								<View style={styles.cardText}>
 									<Text
 										style={[styles.cardName, fresh && styles.cardNameNew]}

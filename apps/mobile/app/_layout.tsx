@@ -26,7 +26,7 @@ import { createEventsTransport } from "../lib/events-transport";
 import { registerPushIfAllowed, routeNotifications } from "../lib/push/device";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
 import { startUsageLifecycle } from "../lib/usage/lifecycle";
-import { installRequestTiming } from "../lib/usage/timing";
+import { installRequestTiming, noteScreen } from "../lib/usage/timing";
 import { trackUsage } from "../lib/usage/track";
 import { initAuth, useAuthStore } from "../state/auth";
 // The buyer's language, known before the first screen is drawn (phase1123).
@@ -137,7 +137,9 @@ export default function RootLayout() {
 
 	// Every page the buyer lands on (phase586).
 	useEffect(() => {
-		if (ready) trackUsage({ type: "screen_view", path: pathname });
+		if (!ready) return;
+		noteScreen(pathname);
+		trackUsage({ type: "screen_view", path: pathname });
 	}, [ready, pathname]);
 
 	// Font load failure must NOT white-screen the app — fall through and let

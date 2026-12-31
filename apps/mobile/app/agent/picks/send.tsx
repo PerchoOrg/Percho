@@ -61,6 +61,7 @@ import {
 	newHomesSummary,
 	sendText,
 } from "../../../lib/agent/picks";
+import { coverWideUrl } from "../../../lib/api/base";
 import { openPlace } from "../../../lib/place/open-card";
 import { makeUuid } from "../../../lib/uuid";
 import { useAgentStore } from "../../../state/agent";
@@ -242,7 +243,10 @@ export default function SendHomesScreen() {
 								accessibilityRole="button"
 								accessibilityLabel={place.name}
 							>
-								<Image source={{ uri: place.cover }} style={styles.cover} />
+								<Image
+									source={{ uri: coverWideUrl(place.cover) }}
+									style={styles.cover}
+								/>
 								<View style={styles.placeText}>
 									<Text style={styles.placeName} numberOfLines={1}>
 										{place.name}

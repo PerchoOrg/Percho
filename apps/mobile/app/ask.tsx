@@ -46,6 +46,7 @@ import { Composer } from "../components/messages/Composer";
 import { Bubble } from "../components/messages/Conversation";
 import { Reach } from "../components/messages/Reach";
 import { accountName } from "../lib/account-name";
+import { coverWideUrl } from "../lib/api/base";
 import {
 	type AuthResult,
 	appleSignInAvailable,
@@ -152,7 +153,7 @@ function AskSheet({
 		setStage("sent");
 		void canAskForPush().then(setMayNotify);
 		const userId = useAuthStore.getState().session?.user.id;
-		if (userId) void useMessagesStore.getState().load(userId);
+		if (userId) void useMessagesStore.getState().reload(userId);
 	};
 
 	/** On from Send, or from being signed in: whatever is still missing. */
@@ -431,7 +432,10 @@ function About({ place }: { place: AskPlace }) {
 	return (
 		<View style={styles.place}>
 			{place.cover ? (
-				<Image source={{ uri: place.cover }} style={styles.placeCover} />
+				<Image
+					source={{ uri: coverWideUrl(place.cover) }}
+					style={styles.placeCover}
+				/>
 			) : (
 				<View style={styles.placeCover} />
 			)}

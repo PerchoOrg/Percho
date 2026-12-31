@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../api/base", () => ({ apiBase: () => "https://www.percho.co" }));
 vi.mock("./track", () => ({ trackUsage: vi.fn() }));
@@ -37,5 +37,34 @@ describe("timedRoute", () => {
 		).toBeNull();
 		expect(timedRoute(`${base}/api/mobile/events`, base, null)).toBeNull();
 		expect(timedRoute(`${base}/demos/x`, base, null)).toBeNull();
+	});
+});
+
+describe("markFeedReady", () => {
+	const launch = async () => {
+		vi.resetModules();
+		const { trackUsage } = await import("./track");
+		vi.mocked(trackUsage).mockClear();
+		return { ...(await import("./timing")), trackUsage };
+	};
+	let app: Awaited<ReturnType<typeof launch>>;
+	beforeEach(async () => {
+		app = await launch();
+	});
+
+	it("is filed once for a launch that opens on the feed", () => {
+		app.noteScreen("/");
+		app.noteScreen("/feed");
+		app.markFeedReady();
+		app.markFeedReady();
+		expect(app.trackUsage).toHaveBeenCalledTimes(1);
+	});
+
+	it("is not filed when the launch opened elsewhere, however late the feed is seen", () => {
+		app.noteScreen("/");
+		app.noteScreen("/search");
+		app.noteScreen("/feed");
+		app.markFeedReady();
+		expect(app.trackUsage).not.toHaveBeenCalled();
 	});
 });

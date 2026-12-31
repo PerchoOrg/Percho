@@ -47,6 +47,7 @@ import {
 	updateSavedPicks,
 } from "../../../../lib/agent/api";
 import { figuresLine } from "../../../../lib/agent/picks";
+import { coverWideUrl } from "../../../../lib/api/base";
 import { useAuthStore } from "../../../../state/auth";
 import { fromSaved, usePicksDraft } from "../../../../state/picks-draft";
 import { colors, radii } from "../../../../theme/tokens";
@@ -213,7 +214,10 @@ export default function SavedPicksScreen() {
 						const on = kept.includes(p.id);
 						return (
 							<View key={p.id} style={[styles.card, !on && styles.off]}>
-								<Image source={{ uri: p.cover }} style={styles.cover} />
+								<Image
+									source={{ uri: coverWideUrl(p.cover) }}
+									style={styles.cover}
+								/>
 								<View style={styles.cardBody}>
 									<View style={styles.cardHead}>
 										<Text

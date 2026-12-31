@@ -18,6 +18,7 @@ import {
 	View,
 	type ViewStyle,
 } from "react-native";
+import { coverWideUrl } from "../lib/api/base";
 import { type PlaceLines, figuresLine } from "../lib/place/lines";
 import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
@@ -77,7 +78,10 @@ export function PlaceRow({
 		>
 			<View style={[styles.thumb, !!corner && styles.thumbWide]}>
 				{!!imageUrl && (
-					<Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
+					<Image
+						source={{ uri: coverWideUrl(imageUrl) }}
+						style={StyleSheet.absoluteFill}
+					/>
 				)}
 				{!!corner && <View style={styles.corner}>{corner}</View>}
 			</View>
