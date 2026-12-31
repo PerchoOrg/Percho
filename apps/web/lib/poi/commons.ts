@@ -71,12 +71,70 @@ export function commonsLicenceOk(licence: string | null | undefined): boolean {
   return /^cc by( \d(\.\d)?)?( [a-z]{2,})?$/.test(l.replace(/-/g, ' '));
 }
 
-/** Farther from the city than this, and it is another town of the same name. */
-const NEAR_MILES = 60;
+/**
+ * Farther from the city than this, and it is not the city. Of 437 general views
+ * with coordinates, none taken farther off was of the town it was filed under;
+ * at 60, Monroe held the courthouse of Monroe County, 54 miles away (phase1572).
+ */
+const NEAR_MILES = 10;
+/** Taken within this of a place, and it is the place. */
+const AT_PLACE_MILES = 1;
+/** A trail or a river is photographed all along it. */
+const LONG_PLACE = /\b(trail|greenway|beltline|river|creek|lake|road|highway)\b/i;
+
+/** The city a file is looked for: `state` in full ("Georgia"), `code` as a title may have it ("GA"). */
+export interface CommonsCity {
+  name: string;
+  state: string;
+  code: string;
+  lat: number | null;
+  lng: number | null;
+}
+
+/** A place a file may be filed under, as the map has it. */
+export interface CommonsPlace {
+  name: string;
+  /** "11595 King Rd, Roswell, GA 30075, USA" */
+  address: string | null;
+  at: LatLng | null;
+}
+
+const lettersOf = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/** What may stand before a state and is no town: "Pickens County, Georgia", "Lake Lanier, GA", "… GA HABS GA,61-ROSW,1-". */
+const NO_TOWN = /\b(county|lake|river|state|university|airport|from|habs|haer)\b/;
+/** Words before a town's name that are not of it. */
+const BESIDE = new Set('the downtown historic old north south east west near'.split(' '));
 
 /**
- * Whether a file is of the city, by its own page: taken near it, or, where the
- * page has no coordinates, filed or described under the city's state.
+ * Whether a title puts its picture in another town: what stands right before
+ * the state — "Woodland High School (Cartersville, Georgia)", "Dahlonega
+ * Highway, Cumming GA" — is not of the city, nor in `known`, the place's name
+ * and its address. PURE.
+ */
+export function namesOtherTown(title: string, city: CommonsCity, known = ''): boolean {
+  const before = new RegExp(`^(.*)\\b(?:${city.state}|${city.code})\\b`, 'i').exec(
+    title.replace(/^File:/, ''),
+  )?.[1];
+  const last = before
+    ?.replace(/[\s,(]+$/, '')
+    .split(/[,()–-]| (?:in|at|near|of) /i)
+    .at(-1);
+  const town = lettersOf(last ?? '').filter((w) => !BESIDE.has(w));
+  if (town.length === 0 || NO_TOWN.test(town.join(' '))) return false;
+  if (` ${town.join(' ')} `.includes(` ${lettersOf(city.name).join(' ')} `)) return false;
+  const words = new Set(lettersOf(known));
+  return !town.every((w) => words.has(w));
+}
+
+/**
+ * Whether a file is of the city, by its own page: its title names no other
+ * town, and it was taken near the city or, where the page has no coordinates,
+ * is filed or described under the city's state.
  *
  * A search for "Loganville, Georgia" answers with "Loganville, Wisconsin.jpg", and
  * a file was taken when its title held the name: that village opened Loganville's
@@ -86,9 +144,10 @@ const NEAR_MILES = 60;
  */
 export function isOfCity(
   file: Pick<CommonsFile, 'title' | 'about' | 'at'>,
-  /** `state` in full ("Georgia"), `code` as a title may have it ("GA"). */
-  city: { state: string; code: string; lat: number | null; lng: number | null },
+  city: CommonsCity,
+  known = '',
 ): boolean {
+  if (namesOtherTown(file.title, city, known)) return false;
   if (file.at && city.lat !== null && city.lng !== null) {
     return haversineMiles(file.at, { lat: city.lat, lng: city.lng }) <= NEAR_MILES;
   }
@@ -96,6 +155,26 @@ export function isOfCity(
     new RegExp(`\\b${city.state}\\b`).test(`${file.title} | ${file.about}`) ||
     new RegExp(`\\b${city.code}\\b`).test(file.title)
   );
+}
+
+/**
+ * Whether a file whose title names a place (`namesPlace`) is of that place and
+ * not of another of its name: taken there, where both have coordinates — or
+ * somewhere along it, for a trail or a river — and else of the city (`isOfCity`).
+ *
+ * Stockbridge's Woodland High School was shown by Cartersville's, 55 miles
+ * off, and Marietta's square by a street in Powder Springs (phase1572). PURE.
+ */
+export function isOfPlace(
+  file: Pick<CommonsFile, 'title' | 'about' | 'at'>,
+  place: CommonsPlace,
+  city: CommonsCity,
+): boolean {
+  if (file.at && place.at) {
+    const off = haversineMiles(file.at, place.at);
+    return off <= AT_PLACE_MILES || (off <= NEAR_MILES && LONG_PLACE.test(place.name));
+  }
+  return isOfCity(file, city, `${place.name} ${place.address ?? ''}`);
 }
 
 const stripTags = (html: string) =>

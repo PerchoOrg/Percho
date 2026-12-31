@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { commonsLicenceOk, commonsSearchUrl, isOfCity, parseCommonsPages } from './commons';
+import {
+  commonsLicenceOk,
+  commonsSearchUrl,
+  isOfCity,
+  isOfPlace,
+  namesOtherTown,
+  parseCommonsPages,
+} from './commons';
 
 describe('commonsLicenceOk', () => {
   it('accepts public domain, CC0 and CC BY', () => {
@@ -29,7 +36,7 @@ describe('commonsLicenceOk', () => {
 });
 
 describe('isOfCity (phase1485)', () => {
-  const loganville = { state: 'Georgia', code: 'GA', lat: 33.839, lng: -83.9 };
+  const loganville = { name: 'Loganville', state: 'Georgia', code: 'GA', lat: 33.839, lng: -83.9 };
   const file = (title: string, about = '', at: { lat: number; lng: number } | null = null) => ({
     title,
     about,
@@ -48,11 +55,85 @@ describe('isOfCity (phase1485)', () => {
     expect(
       of('File:Jonesboro High School.jpg', 'Public high schools in Georgia (U.S. state)'),
     ).toBe(true);
-    expect(of('File:Suwanee Caboose, Suwanee GA.jpg')).toBe(true);
+    expect(of('File:Main Street, Loganville GA.jpg')).toBe(true);
     expect(of('File:Henry County Tennessee Courthouse 24nov05.jpg', 'CC-Zero')).toBe(false);
     expect(of('File:Heritage High School Elevation.JPG', 'Leesburg, Virginia')).toBe(false);
     expect(of("File:Sant'Angelo bridge, dusk, Rome, Italy.jpg", 'Tiber in Rome')).toBe(false);
     expect(of('File:Main Street.jpg', 'Self-published work')).toBe(false);
+  });
+});
+
+describe('a file of another place (phase1572)', () => {
+  const georgia = { state: 'Georgia', code: 'GA' };
+  const stockbridge = { ...georgia, name: 'Stockbridge', lat: 33.5443, lng: -84.2338 };
+  const marietta = { ...georgia, name: 'Marietta', lat: 33.9526, lng: -84.5499 };
+  const file = (title: string, at: { lat: number; lng: number } | null = null) => ({
+    title,
+    about: 'High schools in Georgia (U.S. state)',
+    at,
+  });
+
+  it('reads the town a title puts its picture in', () => {
+    const other = (title: string, name: string, known = '') =>
+      namesOtherTown(title, { ...georgia, name, lat: null, lng: null }, known);
+    expect(other('File:Dahlonega Highway, Cumming GA.jpg', 'Dahlonega')).toBe(true);
+    expect(other('File:Marietta Street, Powder Springs, Georgia.JPG', 'Marietta')).toBe(true);
+    expect(other('File:Dahlonega Mine Train - Six Flags Over Georgia.jpg', 'Dahlonega')).toBe(true);
+    // Its own town, a county, a lake, a drawing's shelf mark, no state at all.
+    for (const [title, name] of [
+      ['File:Canton Theatre, Georgia.JPG', 'Canton'],
+      ['File:Western Gwinnett Bikeway along Georgia State Route 141, Duluth, GA.jpg', 'Duluth'],
+      ['File:Construction in Milton, GA March 2017.jpg', 'Milton'],
+      ['File:Cochran Log House, Hoschton, Jackson County, GA HABS GA,7- ,1-.png', 'Hoschton'],
+      ['File:Buford Dam, Lake Lanier, GA.jpg', 'Buford'],
+      ['File:Jackson Street Bridge, Atlanta.jpg', 'Sugar Hill'],
+    ] as const) {
+      expect(other(title, name), title).toBe(false);
+    }
+    // The town its own address has.
+    expect(other('File:Paul Duke STEM High School, Norcross GA.jpg', 'Peachtree Corners')).toBe(
+      true,
+    );
+    expect(
+      other(
+        'File:Paul Duke STEM High School, Norcross GA.jpg',
+        'Peachtree Corners',
+        'Paul Duke STEM High School 5850 Peachtree Industrial Blvd, Norcross, GA 30071, USA',
+      ),
+    ).toBe(false);
+  });
+
+  it("refuses the other town's place of the same name, by its title or by where it was taken", () => {
+    const woodland = {
+      name: 'Woodland High School',
+      address: '800 Moseley Dr, Stockbridge, GA 30281, USA',
+      at: { lat: 33.5606, lng: -84.1953 },
+    };
+    const cartersville = { lat: 34.17, lng: -84.73 };
+    const named = file('File:Woodland High School (Cartersville, Georgia) front entrance.jpg');
+    expect(isOfPlace(named, woodland, stockbridge)).toBe(false);
+    const unnamed = 'File:Woodland High School - panoramio.jpg';
+    expect(isOfPlace(file(unnamed, cartersville), woodland, stockbridge)).toBe(false);
+    expect(isOfPlace(file(unnamed, woodland.at), woodland, stockbridge)).toBe(true);
+    expect(isOfPlace(file(unnamed), woodland, stockbridge)).toBe(true);
+  });
+
+  it('takes a trail anywhere along it, a building only where it stands', () => {
+    const at = { lat: 33.9526, lng: -84.5499 };
+    const off = { lat: 33.99, lng: -84.57 };
+    const trail = { name: 'Mountain to River Trail', address: null, at };
+    const museum = { name: 'Marietta History Center', address: null, at };
+    expect(isOfPlace(file('File:Mountain to River Trail.jpg', off), trail, marietta)).toBe(true);
+    expect(isOfPlace(file('File:History Center.jpg', off), museum, marietta)).toBe(false);
+  });
+
+  it("does not take a county of the city's name for the city", () => {
+    const monroe = { ...georgia, name: 'Monroe', lat: 33.7948, lng: -83.7132 };
+    const courthouse = file('File:Monroe County Georgia Courthosue.jpg', {
+      lat: 33.03,
+      lng: -83.94,
+    });
+    expect(isOfCity(courthouse, monroe)).toBe(false);
   });
 });
 

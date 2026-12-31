@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 01:02 UTC — phase1572: a Wikimedia picture is filed under a place only where it is of that place
+
+**Objective**: older films named other schools' buildings for a community's own school: "Centennial High School (Roswell, Georgia)" stood as Roswell High School in six films, Cartersville's Woodland High as Stockbridge's, the Walker School and Lassiter's concert hall as Marietta High. Owner 2026-12-30: 「是管线里缺少的步骤吗 如果是记得在管线里改好」.
+
+**Actions**: two ways in, both closed for a city's film, whose pictures a community's and a metro area's films take too:
+- The `shots` step searches Commons for the picture a line wants and kept every file whose title named the CITY, filed under the line's first place. So Rome's city hall was "Broadview", Powder Springs' library "Seven Springs Museum", a house in Mobile, Alabama the genealogical society of McDonough. `storeFinds` (`tour-steps/city-shots.ts`) files on the line's place what names it, and the rest on the city's general views, under the city's name.
+- `namesPlace` (`tour-steps/city-commons.ts`) took a name made of common words ("Roswell High School") wherever those words stood together beside the city's name. Another name before them is now another place; a school's name must stand together; a title that names another kind of building (a courthouse for the county museum, an exhibit in a museum for a park) is not the place. "HS" reads as High School; county, community, history and greenway are common words.
+- `isOfPlace` (`lib/poi/commons.ts`): where the file and the place both have coordinates, taken within a mile, or within ten along a trail, a river, a lake or a road. Without them, the town a title puts right before the state must be the city's or the address's (`namesOtherTown`). The city's own views: within 10 miles, it was 60 (Monroe held the courthouse of Monroe County, 54 miles off).
+
+Tried on all 1,648 Commons pictures in the library, nothing written. Of 754 filed under a named place, 391 are of it, 249 would now stand among the city's views and 114 nowhere. 47 that passed under yesterday's rules no longer do, one of them wrongly ("Lupton Hall, Oglethorpe University, Atlanta, Ga.": its address says Brookhaven).
+
+`same` entry for `city.film.rules` v5: no part comes out otherwise but for the misnamed picture. A community's own step does not read Commons.
+
+**Next steps**: the pictures already filed wrongly are refused or moved once no film shows them (the older films' corrections, under way).
+
 ## 2026-12-31 00:32 UTC — phase1571: names that run into each other on the Search map, four ways to place them and five faces drawn (`/demos/map-names-v1`); nothing in the app changed
 
 **Objective**: owner, of the filmed communities' names lying over each other downtown (said in phase1566.1): 「有什么解决方案吗？地图上的名字、字体大小、风格，还有没有别的选项？看看别的 app 是怎么做的，给我 demo 一下」.

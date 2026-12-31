@@ -26,13 +26,14 @@ import {
 import { readCityPhotoPool } from '@/lib/cities/photo-pool';
 import { insideLimits } from '@/lib/cities/region';
 import { haversineMeters } from '@/lib/geo/distance';
+import type { CommonsFile } from '../commons';
 import { ADMINISTRATIVE_TYPES } from '../community-tour';
 import { CITY_SCOPE } from '../entity-scope';
 import { searchText } from '../google-places';
 import { fetchPhotosForPoi } from '../poi-actions-core';
 import { isReligiousPlace } from '../religious-content';
 import { matchStoredPlace, storedPlacesNear } from '../stored-places';
-import { searchCommons, storeCommonsFiles } from './city-commons';
+import { commonsPlaceOf, namesPlace, searchCommons, storeCommonsFiles } from './city-commons';
 import { cityOfRun, cityViewsPlaceId, ensureCityPlace, poiIdOf } from './city-places';
 import { schoolLevel } from './city-script';
 import { type RunRow, type TourDb, asJson, mustWrite, saveStep } from './shared';
@@ -187,7 +188,7 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     return { error: 'not_found', message: 'No such city.' };
   const state = (await stateName(city.state).catch(() => null)) ?? city.state;
   const centre = { lat: Number(city.lat), lng: Number(city.lng) };
-  const where = { ...centre, state, code: city.state };
+  const where = { name: city.name, ...centre, state, code: city.state };
   // Places the library already holds here: a wanted picture's place that is
   // one of them, whole, is not searched for again (phase1022.15 — a Text
   // Search is a paid call; 2,342 were made on 2026-12-13 in eleven hours).
@@ -207,19 +208,15 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     commons?: string;
   }>;
 
-  // Where a beat's highlights are filed: a Commons find goes on its first one.
+  // Where a beat's highlights are filed: its first one's place, if it has one.
   // A direction names them by its ids, research's beats by name.
-  const beatHome = async (b: Beat) => {
+  const beatHome = async (b: Beat): Promise<string | null> => {
     for (const id of b.highlights) {
       const h = highlights.find((x) => x.story_id === id || x.name === id);
       const poiId = h?.place_id ? await poiIdOf(sb, h.place_id) : null;
       if (poiId) return poiId;
     }
-    return ensureCityPlace(sb, city, {
-      placeId: cityViewsPlaceId(city.id),
-      name: city.name,
-      type: 'city_view',
-    });
+    return null;
   };
 
   // What earlier runs found for the same wanted picture (phase862): a search
@@ -337,6 +334,34 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
   const beatPlaces: Record<string, string[]> = {};
   const found: Array<Record<string, unknown>> = [];
   const taken = new Set<string>();
+
+  /**
+   * What a Commons search found for a beat, filed: on the beat's own place the
+   * files whose title names it, the rest on the city's general views. Until
+   * phase1572 all of them went on the beat's place, and the film named them
+   * for it: Rome's city hall was "Broadview", Grayson's "Grayson Commons".
+   */
+  const storeFinds = async (beat: Beat, files: CommonsFile[], add: (poiId: string) => void) => {
+    const home = await beatHome(beat);
+    let stored = 0;
+    if (home) {
+      const place = await commonsPlaceOf(sb, home);
+      const its = files.filter((f) => namesPlace(f.title, place.name, city.name, state));
+      stored = await storeCommonsFiles(sb, home, its, COMMONS_PER_SHOT, taken, where, place);
+      if (stored > 0) add(home);
+    }
+    const rest = files.filter((f) => !taken.has(f.title));
+    if (rest.length === 0 || stored >= COMMONS_PER_SHOT) return stored;
+    const views = await ensureCityPlace(sb, city, {
+      placeId: cityViewsPlaceId(city.id),
+      name: city.name,
+      type: 'city_view',
+    });
+    const n = await storeCommonsFiles(sb, views, rest, COMMONS_PER_SHOT - stored, taken, where);
+    if (n > 0) add(views);
+    return stored + n;
+  };
+
   const tried = new Map<string, string | null>();
   for (const s of searches) {
     const bi = (s.beat ?? 0) - 1;
@@ -391,20 +416,15 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
     for (const id of kept) add(id);
     if (kept.length > 0) row.kept = kept.length;
 
-    // Commons, filed under the beat's own place.
+    // Commons, filed under the beat's own place where it is of that place.
     const c = s.commons?.trim();
     if (c) {
       const words = city.name.toLowerCase().split(/\s+/);
       const files = (await searchCommons(c)).filter((f) =>
         words.every((w) => f.title.toLowerCase().includes(w)),
       );
-      const home = await beatHome(beat);
-      const n = files.length
-        ? await storeCommonsFiles(sb, home, files, COMMONS_PER_SHOT, taken, where)
-        : 0;
       row.commons = c;
-      row.commons_added = n;
-      if (n > 0) add(home);
+      row.commons_added = await storeFinds(beat, files, add);
     }
     // A street's picture is searched as downtown too, once a run.
     if (isStreetPicture(shot) && !tried.has(DOWNTOWN)) {
@@ -414,13 +434,8 @@ export async function runCityShots(sb: TourDb, run: RunRow) {
       const files = (await searchCommons(query)).filter((f) =>
         words.every((w) => f.title.toLowerCase().includes(w)),
       );
-      const home = await beatHome(beat);
-      const n = files.length
-        ? await storeCommonsFiles(sb, home, files, COMMONS_PER_SHOT, taken, where)
-        : 0;
       row.downtown = query;
-      row.downtown_added = n;
-      if (n > 0) add(home);
+      row.downtown_added = await storeFinds(beat, files, add);
     }
     found.push(row);
   }
