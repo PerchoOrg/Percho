@@ -55,7 +55,7 @@ rotation, not on the way in.
 
 **Issues**: right after the views were pushed, the site did not answer from 11:25 to 11:26 UTC. The database itself stood still: at 11:32, with nothing of this going on, it could not start its own two jobs for ten seconds ("job startup timeout"). Both times eight film boards were being worked at once on the Mac, and each reads the 600 MB of `community_tour_runs`. Most likely that, not proven.
 
-**Remaining**: the answer is 7.0 MB and the CDN keeps none over 10 MB: about 380 more films. Subtitles, places and credits are 5 MB of it and only the card about to play needs them; that is the second step and needs an update of the app.
+**Remaining**: the answer is 7.0 MB and the CDN keeps none over 10 MB: about 400 more films. Subtitles, places and credits are 5 MB of it and only the card about to play needs them; that is the second step and needs an update of the app.
 
 ## 2026-12-31 11:34 UTC — phase1591: four ways to draw Explore's Price, one card for every level (`/demos/price-section-v1`); nothing in the app is changed
 
