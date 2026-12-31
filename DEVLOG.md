@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:14 UTC — phase1609: the way up built on a branch, and all of it in real captures (a demo page)
+
+**Objective**: owner on `/demos/places-lead-up-v1`: 「都会区换调县名。你给我出真实的截图 demo，让我看看所有的变动，尤其是第一个，我们需要把 home address 顶端再写小区吗？本身返回就已经是在小区了。」 So A for a city's page is settled; the community on a home's bar is in question.
+**Actions**: `/demos/places-lead-up-v2`: whole screens of the finished build in a simulator, today beside changed. The build is on `phase1609/places-lead-up-app` (pushed, NOT merged):
+- A community's answer carries `citySlug` where its city has a page (`lib/cities/city-page.ts`), a city's carries `area` where its county is in a metro area on show. The area comes out of the read `fetchCityPeers` already made; finding the city's page is two small reads more for a community's.
+- `NameBand` takes `onPlace`: white with "›" where it opens, the band's grey where it does not. A city's line is its metro area, or its county where it is in none.
+- A home's bar is back, save and "more". Its community is a green line under the address.
+**Decisions**: back is the community only for a home opened from the community's own Homes. From Search, Saved, a message, Picks, RECENT and a shared link it is not, and then nothing above "Living in ..." would say where the home is. So my advice is the line under the address (A); B is no name there at all. This takes back phase543's title, which he had asked for then.
+**Checked**: walked by touch from a home to Greater Atlanta and back a step, against a local server on production's data. South Fulton, with no film, leads to Greater Atlanta; Macon and Fripp Island stay text.
+**Issues**: `biome check --write` run from the repo root uses the root's settings and reformatted 167 files; undone before any commit. Run it inside the package.
+**Next steps**: his letter for a home's page. Then the branch is merged (server first), `pnpm check`, and an app update on his word.
+
 ## 2026-12-31 17:58 UTC — phase1607.1: the You tab and Settings drawn again as other apps lay them out; the three boxes are out (a demo page, `/demos/you-settings-v2`)
 
 **Objective**: owner, on `/demos/you-settings-v1`: 「你这几个三个八的在头上并排放的设计，从来没见人用过。嗯，你再参考参考类似的别的 app 是怎么设计的。」 A is out. Drawn, nothing in the app is changed.

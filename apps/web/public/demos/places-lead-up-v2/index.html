@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>往上走 · 从房子到小区、城市、都会区</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1330px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:21px;line-height:1.35;margin:44px 0 4px;color:#0E4534}
+h3{font-size:17px;line-height:1.4;margin:0}
+p{margin:0}
+.lead{color:#4F5B55;max-width:760px}
+.row{display:flex;flex-wrap:wrap;gap:34px 28px;margin-top:18px;align-items:flex-start}
+.opt{width:402px;max-width:100%}
+.opt>p{margin:3px 0 12px;color:#4F5B55;font-size:14.5px;line-height:1.55}
+@media(min-width:900px){.opt>p{min-height:46px}}
+ul{padding-left:20px;margin:8px 0;max-width:760px;color:#4F5B55}li{margin:4px 0}li b{color:#111}
+.walk{max-width:402px;margin-top:18px}
+.say{min-height:54px;margin-bottom:12px;font-size:15px;line-height:1.55}
+.say b{color:#0E4534}
+.ph{position:relative;width:100%;aspect-ratio:402/874;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #CDD4D0,0 8px 26px rgba(0,0,0,.10)}
+.ph img{display:block;width:100%;height:auto}
+.ph button{position:absolute;border:0;padding:0;background:none;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:rgba(14,69,52,.18)}
+.ph button:focus-visible{outline:2px solid #1E7A5C}
+.again{margin-top:14px;border:1px solid #B9C6BF;background:#fff;color:#0E4534;font:inherit;font-weight:600;border-radius:999px;padding:8px 18px;cursor:pointer}
+</style>
+</head>
+<body><main>
+<h1>往上走：所有变动的真截图</h1>
+<p class="lead">这次是按正式的样子做好以后，在模拟器里截的整屏。还没有放到手机上。只有第一页要你选。</p>
+
+<h2>1 · 房子页：顶上不写小区了</h2>
+<p class="lead">你说得对：从小区的 Homes 点进来，返回就是小区，顶上再写一遍是重复。但从 Search、Saved、消息、Picks 和分享链接进来，返回不是小区，这时页面上要有一处说明它在哪个小区。所以有两种：</p>
+<div class="row">
+	<div class="opt"><h3>今天</h3><p>顶上写着 Windward，点不了。</p><div class="ph"><img src="/demos/places-lead-up-v2/now-home.jpg" alt="今天的房子页，顶上写着小区名"></div></div>
+	<div class="opt"><h3>A · 小区放到地址下面（推荐）</h3><p>顶上只剩返回、收藏和 •••。“Windward ›” 跟着地址，点了打开小区。</p><div class="ph"><img src="/demos/places-lead-up-v2/home-1.jpg" alt="A，顶上没有字，地址下面一行绿色的 Windward"></div></div>
+	<div class="opt"><h3>B · 上面完全不写</h3><p>最干净。要往下翻到 “Living in Windward” 才知道是哪个小区，和今天那张卡片一样。</p><div class="ph"><img src="/demos/places-lead-up-v2/home-2.jpg" alt="B，顶上没有字，地址下面也没有小区名"></div></div>
+</div>
+
+<h2>2 · 小区页：城市可以点</h2>
+<p class="lead">“Alpharetta, GA ›” 变成白色，点了打开城市的卡片。别的都没动。</p>
+<div class="row">
+	<div class="opt"><h3>今天</h3><p>灰色的字，点了没反应。</p><div class="ph"><img src="/demos/places-lead-up-v2/now-community.jpg" alt="今天的小区页"></div></div>
+	<div class="opt"><h3>改后</h3><p>整行字都能点。</p><div class="ph"><img src="/demos/places-lead-up-v2/community.jpg" alt="改后的小区页，城市名后面有箭头"></div></div>
+</div>
+
+<h2>3 · 城市页：都会区换掉县名</h2>
+<p class="lead">你定的 A。“Greater Atlanta ›” 点了打开都会区的卡片。县名在城市的卡片上还有。</p>
+<div class="row">
+	<div class="opt"><h3>今天</h3><p>写的是县名。</p><div class="ph"><img src="/demos/places-lead-up-v2/now-city.jpg" alt="今天的城市页，写着县名"></div></div>
+	<div class="opt"><h3>改后</h3><p>同一个位置，高度没变。</p><div class="ph"><img src="/demos/places-lead-up-v2/city.jpg" alt="改后的城市页，写着 Greater Atlanta"></div></div>
+</div>
+
+<h2>4 · 上面没有页面的，和今天一样</h2>
+<p class="lead">没有地方可去，就还是灰色的字，不放 ›。</p>
+<div class="row">
+	<div class="opt"><h3>Macon</h3><p>不在 Greater Atlanta 或 Greater Seattle 里，还是写县名。</p><div class="ph"><img src="/demos/places-lead-up-v2/no-area.jpg" alt="Macon 的页面，写着 Bibb County"></div></div>
+	<div class="opt"><h3>Fripp Island</h3><p>它的城市还没有页面。今天有片子的小区里，这样的只有它和 Big Canoe。</p><div class="ph"><img src="/demos/places-lead-up-v2/no-city.jpg" alt="Fripp Island 的页面，城市名不能点"></div></div>
+</div>
+
+<h2>5 · 连起来走一遍</h2>
+<p class="lead">这台手机可以点，从房子一路走到 Greater Atlanta。房子页用的是 A。</p>
+<div class="walk">
+	<p class="say" id="say" aria-live="polite"></p>
+	<div class="ph" id="phone"></div>
+	<button class="again" id="again">从头再走</button>
+</div>
+</main>
+<script>
+/* each screen: its picture, what to do, and where a finger can go (x, y, w, h on a 402 x 874 screen) */
+const BACK_CARD = [14, 66, 44, 44], BACK_PAGE = [18, 70, 44, 44], EXPLORE = [312, 656, 76, 76];
+const screens = {
+	home: { pic: "home-1", say: "一套在卖的房子。<b>点地址下面的 “Windward ›”。</b>", taps: [[[8, 566, 160, 30], "community-card", "Windward"]] },
+	"community-card": { pic: "card-community", say: "到了小区的卡片。<b>点右下角的 Explore。</b>", back: ["home", BACK_CARD], taps: [[EXPLORE, "community", "Explore"]] },
+	community: { pic: "community", say: "小区的页面。<b>点名字下面的 “Alpharetta, GA ›”。</b>", back: ["community-card", BACK_PAGE], taps: [[[10, 460, 145, 38], "city-card", "Alpharetta, GA"]] },
+	"city-card": { pic: "card-city", say: "到了城市的卡片。<b>点右下角的 Explore。</b>", back: ["community", BACK_CARD], taps: [[EXPLORE, "city", "Explore"]] },
+	city: { pic: "city", say: "城市的页面。<b>点 “Greater Atlanta ›”。</b>", back: ["city-card", BACK_PAGE], taps: [[[10, 460, 145, 38], "area-card", "Greater Atlanta"]] },
+	"area-card": { pic: "card-area", say: "到了都会区的卡片，走完了。左上角可以一步一步退回去。", back: ["city", BACK_CARD], taps: [] },
+};
+const phone = document.getElementById("phone"), say = document.getElementById("say");
+const show = (id) => {
+	const s = screens[id];
+	say.innerHTML = s.say;
+	phone.innerHTML = `<img src="/demos/places-lead-up-v2/${s.pic}.jpg" alt="">`;
+	for (const [[x, y, w, h], to, name] of [...s.taps, ...(s.back ? [[s.back[1], s.back[0], "返回"]] : [])]) {
+		const b = document.createElement("button");
+		b.ariaLabel = name;
+		b.style.cssText = `left:${x / 4.02}%;top:${y / 8.74}%;width:${w / 4.02}%;height:${h / 8.74}%`;
+		b.onclick = () => show(to);
+		phone.append(b);
+	}
+};
+for (const s of Object.values(screens)) new Image().src = `/demos/places-lead-up-v2/${s.pic}.jpg`;
+document.getElementById("again").onclick = () => show("home");
+show("home");
+</script>
+</body></html>
