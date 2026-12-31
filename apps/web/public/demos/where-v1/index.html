@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Where 重新设计 · 全国都能选，亚特兰大最细</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:19px;line-height:1.35;margin:30px 0 6px}
+main>p,main>ul{margin:0 0 8px;color:#3F4A45;max-width:760px}main>ul{padding-left:20px}
+nav{display:flex;gap:8px;margin:14px 0 14px;flex-wrap:wrap}
+nav button{font:600 14px/1 inherit;font-family:inherit;padding:11px 14px;border-radius:18px;border:1px solid #CDD4D0;background:#fff;color:#111}
+nav button[aria-pressed=true]{background:#0E4534;border-color:#0E4534;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:34px;align-items:flex-start}
+.col h3{margin:0 0 8px;font-size:15px}
+.old img{width:300px;border-radius:26px;border:1px solid #D5DBD8;display:block}
+
+/* the phone */
+.phone{position:relative;width:390px;max-width:calc(100vw - 32px);height:780px;border-radius:34px;overflow:hidden;border:1px solid #D5DBD8;background:#fff;line-height:1.25;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.phone button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.home{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:20px}
+.box{margin:0 16px;height:46px;border-radius:23px;box-shadow:0 2px 8px rgba(0,0,0,.1);display:flex;align-items:center;padding:0 16px;color:#737373;font-size:17px;flex:none}
+.slots{display:flex;gap:6px;padding:12px 16px;overflow-x:auto;flex:none;scrollbar-width:none}
+.slots::-webkit-scrollbar,.scroll::-webkit-scrollbar{display:none}
+.slots button{flex:none;height:36px;padding:0 11px;border:1px solid #E2E2E2;border-radius:18px;font-size:15px;font-weight:500}
+.slots .on{background:#0E4534;border-color:#0E4534;color:#fff;font-weight:600}
+.slots .off{color:#A5A5A5}.slots .clear{border:0;color:#0E4534;font-weight:600;padding:0 4px}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 24px}
+.tile{position:relative;isolation:isolate;height:232px;border-radius:14px;overflow:hidden;background:#DDE2DF}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile::after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.tile i{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.93);border-radius:6px;font-style:normal;font-weight:600;font-size:12px;line-height:1;padding:5px 7px}
+.tile p{position:absolute;left:10px;right:10px;bottom:9px;z-index:1;margin:0;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile p b{display:block;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.none{grid-column:1/-1;font-size:15px;color:#5E5E5E;line-height:1.4;padding:6px 0}
+.none button{display:block;margin-top:12px;height:44px;padding:0 16px;border-radius:22px;border:1px solid #0E4534;color:#0E4534;font-weight:600}
+
+.dim{position:absolute;z-index:2;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;top:60px;background:#fff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .26s ease}
+.open .dim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:#C9C9C9;margin:8px auto 12px;flex:none}
+.head{display:flex;justify-content:space-between;align-items:center;padding:0 20px 10px;flex:none}
+.head .t{font-size:19px;font-weight:700}.head .r{font-size:15px;font-weight:600;color:#0E4534}
+.body{padding:0 20px 20px}
+.field{width:100%;height:46px;border:0;border-radius:12px;background:#F2F2F2;padding:0 12px;font:17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color:#111;outline:none;margin-bottom:8px}
+.field::placeholder{color:#737373}
+.g{font-size:19px;font-weight:700;padding:20px 0 8px}
+.q{font-size:14px;color:#5E5E5E;padding:8px 0 6px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cells.one{grid-template-columns:1fr}
+.cell{height:44px;border:1px solid #E2E2E2!important;border-radius:10px;text-align:center!important;font-size:15px!important;padding:0 6px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cell.s{font-size:14px!important}
+.cell.on{background:#0E4534;border-color:#0E4534!important;color:#fff;font-weight:600}
+.cell.off{color:#CFCFCF}
+.ln{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border-top:1px solid #EDEDED!important}
+.ln:first-child,.first{border-top:0!important}
+.ln .ph{width:44px;height:44px;border-radius:22px;object-fit:cover;flex:none;background:#DDE2DF}
+.ln span{flex:1;min-width:0}.ln b{display:block;font-size:16px;font-weight:600}
+.ln small{display:block;font-size:14px;color:#5E5E5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ln small.set{color:#0E4534;font-weight:600}
+.ln u{text-decoration:none;font-size:22px;color:#737373;flex:none;transition:transform .15s}.ln.o u{transform:rotate(90deg)}
+.ln em{flex:none;width:24px;height:24px;border-radius:12px;border:1.5px solid #CFCFCF;display:grid;place-items:center;font:700 14px/1 inherit;color:#fff}
+.ln em.on{background:#0E4534;border-color:#0E4534}
+.part{padding-bottom:14px;display:grid;gap:10px}
+.picked{padding:4px 0 10px}
+.big{position:relative;isolation:isolate;display:block;width:100%;height:138px;border-radius:14px;overflow:hidden;background:#DDE2DF;margin-bottom:10px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .big{height:96px;margin:0}
+.big img{width:100%;height:100%;object-fit:cover;display:block}.big::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(0,0,0,.68))}
+.big span{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big b{display:block;font-size:20px;font-weight:700}.duo .big b{font-size:15.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.big em{position:absolute;z-index:1;right:9px;top:9px;width:24px;height:24px;border-radius:12px;background:#0E4534;color:#fff;font:700 14px/24px inherit;text-align:center}
+.foot{padding:10px 20px 22px;border-top:1px solid #EDEDED;flex:none}
+.foot button{width:100%;height:52px;border-radius:26px;background:#0E4534;color:#fff;font-size:17px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Where 重新设计：全国都能选，亚特兰大最细</h1>
+<p>现在这一页从头到尾只有亚特兰大：七个片区、四个上班地点，打字也几乎只搜得到佐治亚的城市。可 app 里已经有 <b>107 个都会区</b>的卡片，西雅图还有 13 个城市的视频，这里一个都选不到。</p>
+<p>新的分两层：<b>先选都会区，再往里选</b>。亚特兰大排第一，点进去才是片区、城市和上班地点；西雅图点进去是它的城市；别的都会区直接选。</p>
+
+<nav id="ab"><button data-v="A" aria-pressed="true">A · 一行一个（我建议）</button><button data-v="B" aria-pressed="false">B · 照片格子</button></nav>
+<div class="row">
+<div class="col"><h3>新的，可以点</h3><div class="phone" id="ph"></div></div>
+<div class="col old"><h3>现在</h3><img src="/demos/where-v1/now.jpg" alt="现在的 Where 页"></div>
+</div>
+
+<h2>可以这样试</h2>
+<p>只有 Where 能点；Price、Home type、More 在这里是灰的，不用管。</p>
+<ul>
+<li>点 <b>Greater Atlanta</b>：片区、城市、上班地点都在里面，和现在一样细。</li>
+<li>点 <b>Greater Seattle</b>，选几个城市，再点下面的 Show。</li>
+<li>打字：<b>Miami</b>、<b>Texas</b>、<b>Dallas</b>（会分清得州的都会区和佐治亚的 Dallas）、<b>Suwanee</b>。</li>
+<li>点 <b>All metro areas</b>：107 个按州排，单独一页。</li>
+</ul>
+
+<h2>选完以后看到什么</h2>
+<p>一条规则，哪里都一样：<b>先是您选的地方自己的卡片，后面是它里面的小区；还没有小区的，就是它里面的城市。</b></p>
+<ul>
+<li>选 Suwanee：Suwanee 的卡片，后面是它的小区。</li>
+<li>选 Greater Seattle：西雅图都会区的卡片，后面是 13 个城市。</li>
+<li>选 Dallas–Fort Worth：只有都会区这一张，下面写明小区还没有，可以请我们做。</li>
+</ul>
+<p>地图也一样：选了哪里，地图就移到哪里。价格对城市和都会区按中位价算；房型、泳池这类条件，没有小区的地方答不了，会是灰的。</p>
+
+<h2>请您定</h2>
+<ul>
+<li><b>A 还是 B？</b>我建议 A：选地方时认的是名字，A 一屏能看到的更多，也和别的筛选页一个样子。B 更好看，亚特兰大也更突出，但要多等照片。</li>
+<li><b>上面那条规则可以吗？</b>现在选 Suwanee 只出小区，不出 Suwanee 自己的卡片。</li>
+</ul>
+</main>
+<script src="/demos/where-v1/data.js"></script>
+<script>
+const {comms,cities,areas}=window.D, ATL="greater-atlanta-ga", SEA="greater-seattle-wa";
+const PART={north:"North Atlanta",intown:"Intown Atlanta",northwest:"Northwest Atlanta",northeast:"Northeast Atlanta",south:"South of Atlanta",west:"West of Atlanta",east:"East of Atlanta"};
+const ST={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DC:"Washington, D.C.",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WI:"Wisconsin",WY:"Wyoming"};
+/* the main cities of an area whose name does not say them */
+const ALSO={"Chicagoland":"Chicago","South Florida":"Miami, Fort Lauderdale, West Palm Beach","Inland Empire":"Riverside, San Bernardino","San Francisco Bay Area":"San Francisco, Oakland, Berkeley","Twin Cities":"Minneapolis, St. Paul","Tampa Bay":"Tampa, St. Petersburg, Clearwater","Hampton Roads":"Virginia Beach, Norfolk","Rio Grande Valley":"McAllen","Lehigh Valley":"Allentown, Bethlehem","Ventura County":"Oxnard, Thousand Oaks","Hudson Valley":"Poughkeepsie, Newburgh","Space Coast":"Melbourne, Palm Bay","Greater Los Angeles":"Los Angeles, Long Beach, Anaheim","Greater Phoenix":"Phoenix, Mesa, Scottsdale","Greater Raleigh":"Raleigh, Cary","Greater New York":"New York, Newark, Jersey City"};
+const short=(n)=>n.replace(/^Greater /,"");
+const S={v:"A",where:[],page:null,part:null,typed:"",open:false,work:null,rush:null};
+const area=(k)=>areas.find((a)=>a.k===k), has=(k)=>S.where.includes(k);
+const esc=(s)=>s.replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const label=(k)=>k.startsWith("area:")?area(k.slice(5)).n:k.startsWith("part:")?PART[k.slice(5)]:k.slice(5).split("|")[0];
+const count=(l,f)=>{const m=new Map();for(const x of l){const k=f(x);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([k])=>k)};
+const parts=count(comms,(c)=>c.r), inPart=(p)=>count(comms.filter((c)=>c.r===p),(c)=>c.c);
+const seaCities=cities.filter((c)=>c.a===SEA);
+const cover=(u)=>{const m=u.match(/community-covers\/(.+)$/);return m&&!u.startsWith("/")?"/api/photo/cover/"+m[1]:u};
+
+function result(){
+ if(!S.where.length) return {list:comms.map((c)=>({t:"Community",...c})),only:null};
+ const out=[],seen=new Set(),add=(x,k)=>{if(!seen.has(k)){seen.add(k);out.push(x)}};
+ const own=S.where.map((k)=>{
+  if(k.startsWith("area:")){const a=area(k.slice(5));add({t:"Metro area",...a},k)}
+  if(k.startsWith("city:")){const [n,s]=k.slice(5).split("|");const c=cities.find((x)=>x.n===n&&x.s===s);if(c)add({t:"City",...c},k)}
+ });
+ let within=0;
+ for(const k of S.where){
+  let l=[];
+  if(k==="area:"+ATL)l=comms.filter((c)=>c.r);
+  else if(k==="area:"+SEA){for(const c of seaCities){within++;add({t:"City",...c},"city:"+c.n+"|"+c.s)}}
+  else if(k.startsWith("part:"))l=comms.filter((c)=>c.r===k.slice(5));
+  else if(k.startsWith("city:")){const [n,s]=k.slice(5).split("|");l=comms.filter((c)=>c.c===n&&c.s===s)}
+  for(const c of l){within++;add({t:"Community",...c},"c:"+c.n+c.c)}
+ }
+ return {list:out,only:within?null:S.where.map(label).join(", ")};
+}
+const cell=(k,l,s)=>`<button class="cell ${s?"s":""} ${has(k)?"on":""}" data-k="${esc(k)}">${esc(l)}</button>`;
+const areaRow=(a,sub,first)=>{
+ const mine=S.where.filter((k)=>k==="area:"+a.k||(a.k===ATL&&(k.startsWith("part:")||k.endsWith("|GA")))||(a.k===SEA&&k.endsWith("|WA")));
+ const set=mine.length?(has("area:"+a.k)?"All of it":mine.map(label).join(", ")):"";
+ return `<button class="ln ${first?"first":""}" data-go="${a.k}"><img class="ph" src="${a.m}" alt=""><span><b>${a.n}</b><small class="${set?"set":""}">${esc(set||sub)}</small></span><u>›</u></button>`};
+const pickRow=(k,n,sub,img)=>`<button class="ln" data-k="${esc(k)}">${img?`<img class="ph" loading="lazy" src="${img}" alt="">`:""}<span><b>${esc(n)}</b><small>${esc(sub)}</small></span><em class="${has(k)?"on":""}">${has(k)?"✓":""}</em></button>`;
+function found(q){
+ const t=q.toLowerCase(),rank=(s)=>s.toLowerCase().startsWith(t)?0:s.toLowerCase().split(/[ ,–-]+/).some((w)=>w.startsWith(t))?1:9,rows=[];
+ areas.forEach((a)=>{const r=Math.min(rank(short(a.n)),rank(a.n),...(ALSO[a.n]||"").split(", ").filter(Boolean).map(rank),rank(ST[a.s]||"")+.5,a.s.toLowerCase()===t?.5:9);if(r<9)rows.push([r,0,pickRow("area:"+a.k,a.n,"Metro area"+(ALSO[a.n]?" · "+ALSO[a.n]:" · "+ST[a.s]),a.m)])});
+ parts.forEach((p)=>{const r=rank(PART[p]);if(r<9)rows.push([r,1,pickRow("part:"+p,PART[p],"Part of Greater Atlanta","")])});
+ cities.forEach((c)=>{const r=rank(c.n);if(r<9)rows.push([r,2,pickRow("city:"+c.n+"|"+c.s,c.n,"City · "+ST[c.s],c.i)])});
+ rows.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ return rows.slice(0,30).map((r)=>r[2]).join("")||`<div class="none" style="padding-top:12px">Nothing by that name yet.<button>Ask us to add it</button></div>`;
+}
+const field=()=>`<input class="field" id="f" placeholder="City, metro area or state" value="${esc(S.typed)}" autocomplete="off" autocorrect="off" spellcheck="false">`;
+const picked=(l)=>l.length?`<div class="cells picked">${l.map((k)=>cell(k,label(k))).join("")}</div>`:"";
+function root(){
+ const loose=S.where.filter((k)=>k.startsWith("area:")&&![ATL,SEA].includes(k.slice(5))),more=areas.slice(2,10);
+ const hidden=loose.filter((k)=>!more.some((a)=>"area:"+a.k===k)).concat(S.where.filter((k)=>k.startsWith("city:")&&!/\|(GA|WA)$/.test(k)));
+ const all=`<button class="ln" data-go="all" style="margin-top:12px"><span><b>All metro areas</b><small>Every part of the country, by state</small></span><u>›</u></button>`;
+ const a=area(ATL),s=area(SEA);
+ if(S.v==="A") return picked(hidden)+areaRow(a,"Alpharetta, Suwanee, Roswell, Marietta, Decatur",1)+areaRow(s,"Seattle, Bellevue, Kirkland, Redmond, Bothell")
+  +`<div class="g">More metro areas</div><div class="cells">${more.map((m)=>cell("area:"+m.k,short(m.n)==="Washington, D.C. Area"?"Washington, D.C.":short(m.n))).join("")}</div>`+all;
+ const tile=(m,go)=>`<button class="big" ${go?`data-go="${m.k}"`:`data-k="area:${m.k}"`}><img src="${go===2?m.i.replace("width=360&height=480","width=720&height=300"):m.m.replace("width=160&height=160","width=360&height=220")}" alt=""><span><b>${m.n}</b>${go===2?"Alpharetta, Suwanee, Roswell, Marietta, Decatur":""}</span>${(has("area:"+m.k)||(m.k===ATL&&S.where.some((k)=>k.startsWith("part:")||k.endsWith("|GA")))||(m.k===SEA&&S.where.some((k)=>k.endsWith("|WA"))))?"<em>✓</em>":""}</button>`;
+ return picked(hidden)+tile(a,2)+`<div class="duo">${tile(s,1)}${more.slice(0,7).map((m)=>tile(m,0)).join("")}</div>`+all;
+}
+function inside(){
+ if(S.page==="all"){const by=count(areas,(a)=>a.s).sort((a,b)=>ST[a].localeCompare(ST[b]));
+  return by.map((s)=>`<div class="q">${ST[s]}</div><div class="cells">${areas.filter((a)=>a.s===s).map((a)=>cell("area:"+a.k,short(a.n),short(a.n).length>19)).join("")}</div>`).join("")}
+ if(S.page===SEA) return `<div class="cells one">${cell("area:"+SEA,"All of Greater Seattle")}</div><div class="cells" style="margin-top:10px">${seaCities.map((c)=>cell("city:"+c.n+"|WA",c.n)).join("")}</div>`;
+ const named=S.where.filter((k)=>k.endsWith("|GA"));
+ return `<div class="cells one" style="margin-bottom:8px">${cell("area:"+ATL,"All of Greater Atlanta")}</div>`+parts.map((p)=>{const o=S.part===p,l=inPart(p),on=l.filter((c)=>has("city:"+c+"|GA"));
+  return `<button class="ln ${o?"o":""}" data-p="${p}"><span><b>${PART[p]}</b><small class="${has("part:"+p)||on.length?"set":""}">${has("part:"+p)?"All of it":(on.length?on:l).join(", ")}</small></span><u>›</u></button>`+(o?`<div class="part"><div class="cells one">${cell("part:"+p,"All of "+PART[p])}</div><div class="cells">${l.map((c)=>cell("city:"+c+"|GA",c)).join("")}</div></div>`:"")}).join("")
+  +`<div class="g">Close to work</div><div class="q">Where is work?</div><div class="cells">${["Downtown Atlanta","Buckhead","Perimeter","Airport"].map((w)=>`<button class="cell ${S.work===w?"on":""}" data-w="${w}">${w}</button>`).join("")}</div>`;
+}
+function draw(keep){
+ const ph=document.getElementById("ph"),r=result(),n=r.list.length,old=ph.querySelector(".sheet .scroll"),top=keep&&old?old.scrollTop:0;
+ const t=S.page==="all"?"Metro areas":S.page?area(S.page).n:"Where";
+ const slot=S.where.length?label(S.where[0])+(S.where.length>1?" +"+(S.where.length-1):""):"Where";
+ ph.className="phone"+(S.open?" open":"");
+ const home=`<div class="box">City, community, home, school</div><div class="slots"><button class="${S.where.length?"on":""}" id="w">${esc(slot)} ·</button><button class="off">Price ·</button><button class="off">Home type ·</button><button class="off">More ·</button>${S.where.length?'<button class="clear" id="c">Clear</button>':""}</div>
+ <div class="scroll"><div class="grid">${r.list.slice(0,24).map((x)=>`<div class="tile"><img loading="lazy" src="${cover(x.i)}" alt=""><i>${x.t}</i><p><b>${esc(x.n)}</b><span ${x.t==="Metro area"&&!x.p?`data-price="${x.k}"`:""}>${x.p||""}</span>${x.t==="Community"?" · "+x.c:x.t==="City"?(x.p?" · ":"")+ST[x.s]:""}</p></div>`).join("")}${r.only?`<div class="none">No neighborhoods in ${esc(r.only)} yet.<button>Ask us to make a video tour</button></div>`:""}</div></div>`;
+ const sheet=`<div class="grab"></div><div class="head"><button class="t" id="b">${S.page?"‹ ":""}${t}</button><button class="r" id="rs">Reset</button></div>
+ <div class="scroll"><div class="body">${S.page&&S.page!=="all"?"":field()}<div id="in">${S.typed.trim()&&(!S.page||S.page==="all")?found(S.typed.trim()):S.page?inside():root()}</div></div></div>
+ <div class="foot"><button id="ok">${S.page?"Done":`Show ${n} ${n===1?"place":"places"}`}</button></div>`;
+ if(!ph.firstChild) ph.innerHTML=`<div class="home"></div><div class="dim"></div><div class="sheet"></div>`;
+ ph.children[0].innerHTML=home;ph.children[2].innerHTML=sheet;ph.querySelector(".sheet .scroll").scrollTop=top;
+ ph.querySelectorAll("[data-price]").forEach(async(e)=>{const a=area(e.dataset.price);try{const j=await(await fetch("/api/mobile/basic?kind=area&slug="+a.k)).json();a.p=j.pool.areas[0].glance.cells[0].value;e.textContent=a.p}catch{}});
+}
+const PH=document.getElementById("ph");
+PH.addEventListener("click",(e)=>{const b=e.target.closest("button,.dim");if(!b)return;
+ if(b.classList.contains("dim")||b.id==="w"){S.open=!S.open;S.page=null;S.typed="";PH.className="phone"+(S.open?" open":"");return draw()}
+ if(b.id==="c"){S.where=[];return draw()}
+ if(b.id==="rs"){S.where=[];S.work=null;return draw(1)}
+ if(b.id==="b"){if(S.page){S.page=null;S.typed="";draw()}return}
+ if(b.id==="ok"){if(S.page)S.page=null;else S.open=false;S.typed="";return draw()}
+ if(b.dataset.go){S.page=b.dataset.go;S.part=null;S.typed="";return draw()}
+ if(b.dataset.p){S.part=S.part===b.dataset.p?null:b.dataset.p;return draw(1)}
+ if(b.dataset.w){S.work=S.work===b.dataset.w?null:b.dataset.w;return draw(1)}
+ if(b.dataset.k){const k=b.dataset.k;S.where=has(k)?S.where.filter((x)=>x!==k):[...S.where,k];return draw(1)}
+});
+PH.addEventListener("input",(e)=>{if(e.target.id!=="f")return;S.typed=e.target.value;const q=S.typed.trim();document.getElementById("in").innerHTML=q?found(q):S.page?inside():root()});
+document.getElementById("ab").addEventListener("click",(e)=>{const b=e.target.closest("button");if(!b)return;S.v=b.dataset.v;document.querySelectorAll("#ab button").forEach((x)=>x.setAttribute("aria-pressed",x===b));S.page=null;S.typed="";S.open=true;draw()});
+S.open=true;draw();
+</script>
+</body>
+</html>

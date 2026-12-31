@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:48 UTC — phase1602: Where drawn again, open to the whole country with Atlanta first (a demo page)
+
+**Objective**: 「在哪里filtering 全是亚特兰大 这不对 / 要侧重亚特兰大 但是整体要open to all 重新设计」.
+**Shown first**: Where offers seven parts of Atlanta and four places of work, all Atlanta's, and its field finds only cities with a filmed community: 85 in Georgia and Fripp Island. Meanwhile the app has a card for 107 metro areas (2 with a film, 105 basic) and films of 13 cities around Seattle; none of them can be chosen. The finder's list holds communities only, so a place without one has nothing to answer with: the choice and the result have to change together.
+**Actions**: `/demos/where-v1`, a phone that can be tapped, with production's places, prices and covers. Metro area first, then inside it: Greater Atlanta opens to today's parts, cities and "Close to work"; Greater Seattle to its cities; eight of the largest are cells, and all 107 are on a page of their own by state. The field finds a metro area, its main cities (Miami → South Florida), a state, a part or a city, and says which Dallas is which. A draws the two first as rows, B as photographs.
+**Decisions**: one rule for what a choice brings, put to him: the chosen place's own card first, then the neighborhoods in it, or its cities where there are none yet; with neither, the card alone and a way to ask for a video tour. Price reads a city's or a metro area's median; home type and amenities are gray where no community answers.
+**Next steps**: his word on A or B and on the rule; then the app (`SearchSheet`'s `Where`, `packages/shared/src/finder.ts`, `/api/mobile/finder` with it). To mind in the build: older apps keep sending today's keys; the agent's Picks share the sheet and hold communities only; a metro area's main cities need a stored source, here they are typed by hand.
+
 ## 2026-12-31 13:40 UTC — phase1600.1: OTA of the conditions on the Search map, the districts' page and Saved's order, to 1.3.0 and 1.2.0
 
 **Actions**: phase1600's app part (12 files, one patch for both) laid on the newest update of each runtime, on the owner's 「ota」.
