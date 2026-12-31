@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:17 UTC — phase1625: the Buyers page demo, made from the App Store pictures a buyer sees (`/demos/buyers-v1`); nothing on the site is changed
+
+**Owner**: the Buyers page still looks old; go over it again, the look and whether the video is the new one; the buyers' part of the store screenshots can be used for it.
+
+**Found**:
+- The films are the new ones. The page plays what the app plays, by the same reads: Windward and Sugarloaf cut 2026-12-28, Harvest Park 12-30, Vickery and Suwanee 12-31, all with the newest lines. All four neighborhoods were cut by the picture rules before the last (version 1 of `plan.rules`), as 582 films on show were.
+- What is old: the four app screens (12-24 and 12-30, "nearby" and "Search" of a layout the app no longer has), and three of the four off the edge of a phone. "One-minute" is not so either: the film runs 89 seconds. The film and the first screen both open on one winter photograph of the clubhouse, which reads as an old video.
+
+**Actions**: `apps/web/public/demos/buyers-v1/`. The film plays inside the app's own screen, with its subtitles and place names; then five panels with the store's words and screens (Facts, around it, Search, Saved, Compare); four tours to play (Harbour Point, Inman Park, Vickery, Suwanee), the questions, the app. Out: the numbered steps, "Homes for sale / Ask an agent / In your language", and the table of sources, which is now the answer to "Where do the numbers come from?".
+
+**Decisions**: silent, the film starts at its second scene, the store picture's own; with sound it starts at the beginning. Tile covers are photographs that play in their films with no photographer's name.
+
+**Checked** on a local server: film play, pause, sound, mute; tiles one at a time, each quieting the film; 320 to 1440 px, nothing wider than the screen.
+
+**Not run**: `pnpm check` (one static page and this entry).
+
+**Next steps**: his word, then the real page. The Saved picture shows the large-pictures button, which reaches phones with the update phase1624 waits for. Builder: `~/.config/percho/session-notes/buyers-page-demo-2026-12-31/`.
+
 ## 2026-12-31 23:17 UTC — phase1624.2: "download videos" is out of 1.4.0's store description; what is left is one last build, not only an update
 
 **Owner**: change the sentence now, the removal of Download video is certain. And mind the builds: in the last months small fixes each took a new one, until the credit ran out.
