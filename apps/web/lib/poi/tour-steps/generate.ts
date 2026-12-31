@@ -367,7 +367,7 @@ export async function queueShots(
   if (toCreate.length > 0) {
     await mustWrite(
       `enqueue ${toCreate.length} clip(s)`,
-      sb.from('photo_clips').insert(
+      sb.from('photo_clips').upsert(
         toCreate.map((s) => ({
           photo_id: s.photo_id,
           engine: s.engine,
@@ -381,6 +381,10 @@ export async function queueShots(
           status: 'pending',
           render_key: wanted.get(`${s.photo_id}:${s.engine}`) ?? null,
         })),
+        // Another film that shows the same photo may have made the row since it
+        // was looked for: Sibley Forest stopped here on 2026-12-31, passed in
+        // the same minute as Ashborough Village.
+        { onConflict: 'photo_id,engine', ignoreDuplicates: true },
       ),
     );
   }

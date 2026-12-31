@@ -16,16 +16,21 @@ import { queueShots, renderKey } from './generate';
 type Row = Record<string, unknown>;
 
 /** The three tables `queueShots` touches, as far as it touches them. */
-function fakeDb(tables: { photo_clips: Row[]; photo_clip_files: Row[]; poi_photos: Row[] }) {
+function fakeDb(
+  tables: { photo_clips: Row[]; photo_clip_files: Row[]; poi_photos: Row[] },
+  /** A clip row another film makes after this one has looked for it. */
+  since?: Row,
+) {
   const from = (table: keyof typeof tables) => {
-    let write: { op: 'insert' | 'update'; values: Row | Row[] } | null = null;
+    let write: { op: 'upsert' | 'update'; values: Row | Row[] } | null = null;
     const where: Array<[string, unknown]> = [];
     const matches = (r: Row) =>
       where.every(([col, v]) => (Array.isArray(v) ? v.includes(r[col]) : r[col] === v));
     const q = {
       select: () => q,
-      insert: (values: Row[]) => {
-        write = { op: 'insert', values };
+      upsert: (values: Row[], on: { onConflict: string; ignoreDuplicates: boolean }) => {
+        expect(on).toEqual({ onConflict: 'photo_id,engine', ignoreDuplicates: true });
+        write = { op: 'upsert', values };
         return q;
       },
       update: (values: Row) => {
@@ -44,8 +49,15 @@ function fakeDb(tables: { photo_clips: Row[]; photo_clip_files: Row[]; poi_photo
       range: () => q,
       // biome-ignore lint/suspicious/noThenProperty: stands in for supabase-js's awaitable query
       then: (done: (answer: { data: Row[] | null; error: null }) => unknown) => {
-        if (write?.op === 'insert') tables[table].push(...(write.values as Row[]));
-        else if (write?.op === 'update')
+        if (write?.op === 'upsert') {
+          if (since) tables[table].push(since);
+          for (const v of write.values as Row[]) {
+            const there = tables[table].some(
+              (r) => r.photo_id === v.photo_id && r.engine === v.engine,
+            );
+            if (!there) tables[table].push(v);
+          }
+        } else if (write?.op === 'update')
           for (const r of tables[table].filter(matches)) Object.assign(r, write.values);
         return Promise.resolve(
           done({ data: write ? null : tables[table].filter(matches), error: null }),
@@ -160,5 +172,12 @@ describe('queueShots', () => {
     const out = await queueShots(fakeDb(t), [mine]);
     expect(out).toMatchObject({ created: 1, requeued: 0, kept: 0 });
     expect(t.photo_clips[0]).toMatchObject({ status: 'pending', render_key: mineKey });
+  });
+
+  it('leaves the row another film made in between, and goes on', async () => {
+    const t = tables(null);
+    const theirs = theirRow({ status: 'processing', render_key: mineKey });
+    await queueShots(fakeDb(t, theirs), [mine]);
+    expect(t.photo_clips).toEqual([theirs]);
   });
 });
