@@ -63,8 +63,9 @@ rotation, not on the way in.
 - The sources line is folded under "Sources", as in the app.
 **Decisions**:
 - The rows are worked out on the web, not by moving `apps/mobile/lib/community/sections.ts` into the shared package: that file draws rings, routes and strips, and other sessions are in it.
-- **Crime is not on the page.** The app has it; the site never had, and this page is public and is what an agent sends. His word first.
+- **Crime is not on the page.** The app has it; the site never had, and this page is public. His word first.
 - A fact's own source is not printed here (the app and the picks page print it): he asked today that the site not say where content comes from until he goes over it.
+**Correction, same day**: the reason he was given was wrong. A link shared from the app is `/watch/c/<slug>`, the film and a button; it never opened `/c/<slug>`. Those pages are for a search engine (`sitemap.ts`), an Android phone's "See the full page", and the tiles on a city's page. `site_views` has none of `/c` or `/city` from 14 to 30 December.
 **Checked**: `pnpm` typecheck, lint, test, unreachable; Windward, Harbour Point (six Heads up), Inman Park, one place with no facts, one with no profile, Alpharetta, a home's page; 320 to 1440 px, nothing runs over.
 
 ## 2026-12-31 23:32 UTC — phase1626.1: the Buyers page no longer says where the numbers come from

@@ -19,7 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
-- Website: a neighborhood's page, the one a shared link opens, now says what the app says: Perks, Good to know and Heads up, then price, homes, community, schools, what is close by and the drives with their rush hour. It used to show an older, shorter list. City pages have the facts too. There now without an update
+- Website: a neighborhood's own page now says what the app says: Perks, Good to know and Heads up, then price, homes, community, schools, what is close by and the drives with their rush hour. It used to show an older, shorter list. City pages have the facts too. A link shared from the app is another page, the tour alone, and has not changed. There now without an update
 - App, for agents: tours are shared by link only. "Download video" is gone, and the share button opens the link right away. To send several neighborhoods at once, use Community Picks. No update needed: close the app and open it again. The website's page for agents and the terms say the same
 - Community Picks page: the Percho logo over a tour is at the upper left, not in the middle, and the subtitles sit lower, just over the progress bar. There now without an update
 - Website: the Buyers page is new. The tour plays inside the app's own screen, with its subtitles and the name of each place, and under it is what the app does for a buyer, in today's screens: the facts, what is around a neighborhood, search, saved places and compare. Four newer tours to watch. There now without an update

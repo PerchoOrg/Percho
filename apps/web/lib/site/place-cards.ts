@@ -5,8 +5,8 @@
  * (`apps/mobile/lib/community/sections.ts`), as rows. A card with nothing
  * behind it is not there.
  *
- * Crime, the app's seventh, is not here: this page is public and is what an
- * agent's shared link opens, and nobody has asked for it on the site. Nor is
+ * Crime, the app's seventh, is not here: this page is public, and nobody has
+ * asked for it on the site. Nor is
  * any figure about the people who live there.
  */
 import type {
