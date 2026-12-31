@@ -5853,6 +5853,29 @@ export type Database = {
         }
         Relationships: []
       }
+      city_cuts_in_use: {
+        Row: {
+          body_stream_uid: string | null
+          cf_stream_uid: string | null
+          city_id: string | null
+          cues: Json | null
+          geo_unit_id: string | null
+          ordered_clips: Json | null
+        }
+        Relationships: []
+      }
+      community_cuts_in_use: {
+        Row: {
+          agent_film_id: string | null
+          body_stream_uid: string | null
+          cf_stream_uid: string | null
+          community_id: string | null
+          created_at: string | null
+          id: string | null
+          portrait: boolean | null
+        }
+        Relationships: []
+      }
       community_like_counts: {
         Row: {
           community_id: string | null
