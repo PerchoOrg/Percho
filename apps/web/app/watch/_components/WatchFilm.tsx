@@ -24,6 +24,11 @@
  * phase700: in WeChat on an iPhone (`cta.wechat`) the button cannot reach the
  * app — WeChat keeps every link in its own browser — so it points at WeChat's
  * ··· menu instead: Open in Safari, and the link opens the app on this place.
+ *
+ * phase1610: a home has photographs and no film (phase537), and its page came
+ * out black. Its photographs are the page: whole, one under another, as on
+ * the app's home card, with the price and the button held at the foot of the
+ * screen and the small print after the last photograph.
  */
 import { FilmMark } from '@/app/_components/FilmMark';
 import { attachHls } from '@/app/_components/attach-hls';
@@ -41,6 +46,10 @@ export type WatchFilmProps = {
   film: { url: string; poster: string | null } | null;
   /** With no film: the first photograph of the place's card in the app (phase1554). */
   photo?: string | null;
+  /** With no film: a home's photographs, all of them, whole (phase1610). */
+  photos?: readonly { id: string; url: string; width?: number; height?: number }[];
+  /** With the price: a home's FMLS logo, number and date (VOW rule 12.3(i)). */
+  tag?: ReactNode;
   /**
    * Figures are burned into the film (a city's): it fills the screen without
    * trimming one at the side (`figureFrame`), ending just short of the foot,
@@ -49,8 +58,8 @@ export type WatchFilmProps = {
   figures?: boolean;
   cta: WatchCta;
   /**
-   * Small print under the button — a shared HOME's listing brokerage, FMLS
-   * number and the FMLS disclosures (`/watch/home/[id]`). Neighbourhood and
+   * Small print under the button — a shared HOME's listing brokerage and the
+   * FMLS disclosures (`/watch/home/[id]`). Neighbourhood and
    * city films have none.
    */
   footnote?: ReactNode;
@@ -83,12 +92,16 @@ export function WatchFilm({
   where,
   film,
   photo,
+  photos = [],
+  tag,
   figures = false,
   cta,
   footnote,
   agent,
 }: WatchFilmProps) {
   const ref = useRef<HTMLVideoElement | null>(null);
+  /** A home's page: it scrolls, where a film's is one screen. */
+  const strip = !film && photos.length > 0;
   const [muted, setMuted] = useState(true);
   /**
    * The browser refused to start the film (phase336.1, owner: "链接视频没有自动
@@ -205,7 +218,9 @@ export function WatchFilm({
 
   return (
     <div
-      className="relative h-[100dvh] w-full overflow-hidden bg-black text-white"
+      className={`relative w-full bg-black text-white ${
+        strip ? 'min-h-[100dvh]' : 'h-[100dvh] overflow-hidden'
+      }`}
       style={figures ? (FIGURES.box as CSSProperties) : undefined}
     >
       {film ? (
@@ -236,6 +251,20 @@ export function WatchFilm({
           }
           style={figures ? FIGURES.film : undefined}
         />
+      ) : strip ? (
+        <div className="flex flex-col gap-[3px]">
+          {photos.map((p, i) => (
+            <img
+              key={p.id}
+              src={p.url}
+              alt={`${i + 1} of ${photos.length}`}
+              width={p.width}
+              height={p.height}
+              loading={i < 2 ? 'eager' : 'lazy'}
+              className="h-auto max-h-[70svh] w-full object-contain"
+            />
+          ))}
+        </div>
       ) : photo ? (
         <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
       ) : null}
@@ -296,7 +325,14 @@ export function WatchFilm({
         </button>
       ) : null}
 
-      <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-12">
+      <div
+        className={`z-20 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${
+          strip
+            ? 'sticky bottom-0 bg-black pt-3'
+            : 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-12'
+        }`}
+      >
+        {tag ? <div className="mb-2 text-[11px] text-white/80 leading-[1.5]">{tag}</div> : null}
         <h1 className="font-semibold text-3xl tracking-tight">{name}</h1>
         {line ? <p className="mt-1 text-sm text-white/85 leading-snug">{line}</p> : null}
         {agent && !agent.carded ? (
@@ -344,8 +380,11 @@ export function WatchFilm({
         >
           {cta.label}
         </a>
-        {footnote ? <div className="mt-3">{footnote}</div> : null}
+        {footnote && !strip ? <div className="mt-3">{footnote}</div> : null}
       </div>
+      {footnote && strip ? (
+        <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{footnote}</div>
+      ) : null}
 
       {ended ? (
         // The end card is the shared video's closing page (phase852/855, owner
@@ -450,7 +489,7 @@ export function WatchFilm({
           type="button"
           onClick={() => setGuide(false)}
           aria-label="Close"
-          className="absolute inset-0 z-40 flex flex-col items-end bg-black/85 px-6 pt-2 text-right"
+          className="fixed inset-0 z-40 flex flex-col items-end bg-black/85 px-6 pt-2 text-right"
         >
           <span aria-hidden="true" className="mr-1 text-5xl leading-none">
             ↗

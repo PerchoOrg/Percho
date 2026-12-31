@@ -1,7 +1,7 @@
 /**
- * /watch/home/[id] — a shared home: its film, then the app (phase404.12). The
- * same page a shared neighbourhood or city opens (`WatchFilm`, phase336), for
- * the home card's share button.
+ * /watch/home/[id] — a shared home: its photographs (phase1610; its film until
+ * then), then the app (phase404.12). The same page a shared neighbourhood or
+ * city opens (`WatchFilm`, phase336), for the home card's share button.
  *
  * Owner, 2026-11-27: 「加房子分享」. The only homes there are to share are the
  * FMLS test listings a development build of the app shows, so this page is
@@ -18,7 +18,6 @@ import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
 import { FmlsListingTag } from '@/app/_components/FmlsListingTag';
 import { fetchListingDetail } from '@/lib/listings/detail';
 import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
-import { fmlsNumberLabel } from '@percho/shared/fmls';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -55,7 +54,7 @@ export async function generateMetadata({
       title: [usd(home.price), `${home.city}, ${home.state}`].filter(Boolean).join(' · '),
       description: specs(home) || home.address,
       path: `/watch/home/${home.id}`,
-      image: home.video?.posterUrl ?? null,
+      image: home.photos[0]?.url ?? home.video?.posterUrl ?? null,
       origin: siteOrigin(),
     }),
     robots: { index: false, follow: false },
@@ -76,7 +75,25 @@ export default async function WatchHomePage({ params }: { params: Promise<PagePa
       line={[specs(home), home.price !== undefined ? home.address : null]
         .filter(Boolean)
         .join(' · ')}
-      film={home.video ? { url: home.video.url, poster: home.video.posterUrl } : null}
+      // Its photographs even where an old film exists, as its card in the app (phase537).
+      film={
+        home.video && home.photos.length === 0
+          ? { url: home.video.url, poster: home.video.posterUrl }
+          : null
+      }
+      photos={home.photos}
+      // FMLS asks for its logo twice: with the listing, and in the disclosure
+      // (VOW rule 12.3(i)). One is with the price, the other at the page's end,
+      // not one above the other (owner, 2026-12-31: 「底下的fmls logo有两个重复」).
+      tag={
+        home.mlsNumber ? (
+          <FmlsListingTag
+            mlsNumber={home.mlsNumber}
+            updatedAt={home.fmlsUpdatedAt}
+            status={home.fmlsStatus}
+          />
+        ) : null
+      }
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
         fullPath: home.shareUrl ? new URL(home.shareUrl).pathname : undefined,
@@ -84,16 +101,7 @@ export default async function WatchHomePage({ params }: { params: Promise<PagePa
       footnote={
         <div className="space-y-1.5 text-[11px] text-white/70 leading-[1.5]">
           {notice ? <p className="font-medium text-white/90">{notice}</p> : null}
-          <p className="flex flex-wrap items-center gap-x-1.5">
-            <FmlsListingTag
-              mlsNumber={home.mlsNumber}
-              updatedAt={home.fmlsUpdatedAt}
-              status={home.fmlsStatus}
-            />
-            {courtesy ? (
-              <span>{`${fmlsNumberLabel(home.mlsNumber) ? '· ' : ''}Listing courtesy of ${courtesy}`}</span>
-            ) : null}
-          </p>
+          {courtesy ? <p>Listing courtesy of {courtesy}</p> : null}
           {home.mlsNumber ? (
             <FmlsDisclosure variant="detail" className="!text-white/60 !leading-[1.45]" />
           ) : null}

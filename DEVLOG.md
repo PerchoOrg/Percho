@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:27 UTC — phase1610: a shared home's page shows its photographs, and FMLS's logo once on a screen
+
+**Objective**: owner, on a home shared to WeChat (1189 High Falls Lane, FMLS #7874631): 「房子分享的链接打开没东西 而且底下的fmls logo有两个重复」.
+**Cause**: `/watch/home/<id>` (phase404.12) draws a home's film. Homes have been photographs since phase537 and come in from the feed with no film since phase783; 12 of about 4,800 have one. The rest opened black, and their link card in a chat had no picture.
+**Actions**:
+- `WatchFilm` takes `photos`: with no film, the page is the home's photographs, whole, one under another, and it scrolls. The price and the button are held at the foot of the screen; the small print follows the last photograph.
+- `/watch/home/[id]`: photographs even where an old film exists, as on the card in the app. The link card's picture is the first photograph.
+- The FMLS tag (logo, number, date, status) moved from the small print to over the price (`tag`).
+- WeChat's "Tap ···" pointer is fixed to the screen, or it would open out of sight on a scrolled page.
+**Decisions**: both logos are kept. FMLS's rule 12.3(i) asks for one with each listing and one in the disclosure, so the second was moved, not removed. A first try kept the small print on the screen under a scrolling strip: the photographs had 310 of 760 px, 137 on a small phone.
+**Checked**: five homes (2, 20, 21, 57 and 140 photographs; a portrait first; one under contract) at 390×760, 375×603 and 1280×800 in Chrome with WeChat's user agent, top and end of the page, and the pointer from a scrolled page. `pnpm typecheck`, `lint`, `test`, `unreachable` pass. Not seen in WeChat itself.
+**Open**: a home with no photograph and no film (1 of 400 looked at) is still black over its price. WeChat may show an old card for a link it has already read.
+
 ## 2026-12-31 18:17 UTC — phase1607.2: the subtitles' own button on the film, to be tapped on a real film (a demo page, `/demos/subtitle-switch-v1`)
 
 **Objective**: Owner, on v2: 「我们应该把常用的，尤其是字幕，放到 feed 里边。不要去改底下的五个词，还有那些离过的东西都不用动。但是你给我的这个 demo，我嗯不太能想象的来，怎么去让 user 知道这个字幕可以点击以及。点击之后有什么效果？」 So: the You tab, Settings and the five words stay as they are (v2's C and D are out, and so is holding the subtitle), and the control is one a buyer can see.
