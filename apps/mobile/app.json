@@ -3,7 +3,7 @@
     "name": "Percho",
     "slug": "percho",
     "scheme": "percho",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "runtimeVersion": {
       "policy": "fingerprint"

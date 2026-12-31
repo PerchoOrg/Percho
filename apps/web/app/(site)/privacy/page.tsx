@@ -65,8 +65,9 @@ export default function PrivacyPage() {
           <strong>Usage information</strong> — which tours and pages you open, how long you watch,
           and what you save, skip or share. In the app this is keyed to a random identifier
           generated on your phone and kept in its keychain, so it stays the same if you delete and
-          reinstall the app; if you are signed in it is also linked to your account. We use it to
-          order the feed and to see which features work.
+          reinstall the app; if you are signed in it is also linked to your account. If something in
+          the app fails, it also sends us the error and the page it happened on. We use all of it to
+          order the feed, to see which features work and to fix what does not.
         </li>
         <li>
           <strong>Reviews</strong> — if you review a neighborhood, we store the rating and text with
