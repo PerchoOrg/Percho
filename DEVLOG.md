@@ -33,6 +33,20 @@ rotation, not on the way in.
 
 **Owner**: 「你先不要说这个内容从哪里来 … 先把这个删掉」; he will go over this content himself later.
 **Actions**: the question "Where do the numbers come from?" is out of `buyers/page.tsx`. Do not put sources back on the site before he says how.
+## 2026-12-31 23:32 UTC — phase1627: a tour is shared by its link alone; on a Community Picks page the logo is at the upper left and the subtitles are lower
+
+**Owner**, after a tester saw "Download video" on her phone: the legal risk is large and the use weak, 「我们暂时把它先撤下来」; one tour goes out as its link, several as Community Picks; go through all of it so that nobody can download a video. Then, on a client's page: the logo is in the middle, all logos belong at the upper left; and the subtitles stand too high, lower but not over the progress bar. (phase1536 was this, built and held on 2026-12-30.)
+
+**Actions**:
+- `VIDEO_DOWNLOADS = false` (`lib/share/share-cut.ts`): `canShareVideo` is false for every agent, so the share button opens the link sheet at once in every installed version, no OTA; `POST /api/mobile/agent/share-video` answers 403; `run-share-cuts.ts` makes no file ahead. The app's own download code stays, unreached.
+- **The hole behind the button**: to make those files, `run-share-cuts.ts` had Cloudflare make an MP4 of each film and left it there. 1,414 were public at `videodelivery.net/<uid>/downloads/default.mp4`, with no Percho mark, and every shared page names the uid. Deleted for the 1,404 that are films (the films play on; one is made again in about 8 s). Left alone: 8 uploads and test videos, 2 stray renders. `deleteDownload` now runs as soon as the job has the file, should this be turned on again.
+- `/agents`: "One tap sends the tour", the link alone; "On the link you send". Terms §6: a tour may not be downloaded or copied as a video.
+- `FilmMark`: upper left, 42 px down, because Safari's full-screen button takes that corner when the film is tapped. `/go` has its logo at the upper left too. `/watch` had it there already.
+- `/p` subtitles: 44 px over the foot, was 76. An iPhone's bar is about 31 high. Chrome's controls are 72 high, so there the line goes up to 76 while the pointer moves or the film is paused.
+
+**Checked**: `pnpm check` parts; the picks page in Safari on an iPhone simulator, controls up and away; Chrome's own menu has no download item (its button is `display: none`, desktop and Android).
+**Learnings**: Cloudflare answers "ok" to a delete at once, but its edge serves the file for some time after: 2 of 1,404 were gone after 2 minutes, 49 after 5. Count the public addresses, not the API's answers.
+**Still open**: 1,497 finished files with Percho's mark in Storage, `ai-videos/share-cuts/`, public to whoever knows the address (the app never showed it): his word to delete. The stream itself can be recorded or ripped by someone who means to; only signed URLs would stop that. An iPhone's own full screen, on a picks page, shows the film without the logo.
 
 ## 2026-12-31 23:25 UTC — phase1626: the Buyers page is the App Store's buyer pictures, with the tour playing in the first of them
 

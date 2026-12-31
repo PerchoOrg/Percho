@@ -155,6 +155,22 @@ export async function requestDownload(
 }
 
 /**
+ * Take the MP4 away again (phase1627). The video itself stays and plays on.
+ * The file `requestDownload` has made is public, to anyone who knows the
+ * video's id, and every page that plays the film names it: left there, it is
+ * the film without Percho's mark. A 404 is a video that has none.
+ */
+export async function deleteDownload(videoId: string): Promise<void> {
+  const res = await fetch(`${CF_API_BASE}/accounts/${accountId()}/stream/${videoId}/downloads`, {
+    method: 'DELETE',
+    headers: authHeaders(),
+  });
+  if (!res.ok && res.status !== 404) {
+    throw new Error(`Cloudflare Stream download not deleted: ${res.status} ${await res.text()}`);
+  }
+}
+
+/**
  * Verify a Cloudflare Stream webhook signature.
  *
  * Header format:  `time=1234567890,sig1=hexhmac`

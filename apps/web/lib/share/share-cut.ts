@@ -34,6 +34,14 @@
 
 import { VISION } from '../copy/site';
 
+/**
+ * Whether a film may be had as a file at all. Off since phase1627 (owner,
+ * 2026-12-31: 「legal 风险还是很大的 … 我们暂时把它先撤下来」): the app offers an
+ * agent the link alone, the route refuses, and no file is made ahead for a new
+ * film. One tour goes out as its link, several as Community Picks.
+ */
+export const VIDEO_DOWNLOADS: boolean = false;
+
 /** The closing card's length — long enough to read a name and point a second phone at the code. */
 export const END_CARD_S = 5;
 
