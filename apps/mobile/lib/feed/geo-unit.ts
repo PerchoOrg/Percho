@@ -63,14 +63,12 @@ export interface GeoUnit {
 	/** With `areaSlug`: the slugs of its cities' pages, nearest its centre first (phase1523). */
 	citySlugs?: readonly string[];
 	/**
-	 * One entry per place in the city's film, for the card's place label and
-	 * dashed progress bar — the community card's `tourSegments`, same shape.
+	 * The label of a card of photographs — the community card's
+	 * `tourSegments`, same shape. A film's come with its subtitles (phase1593).
 	 */
 	tourSegments?: readonly {
 		name: string;
 		endFraction: number;
-		lat?: number;
-		lng?: number;
 	}[];
 	/**
 	 * The film's chapters, in film order — `name` is the chapter's label
@@ -78,9 +76,7 @@ export interface GeoUnit {
 	 * place, so a viewer can jump to the part they came for (phase345).
 	 */
 	tourChapters?: readonly { name: string; endFraction: number }[];
-	/** The film's subtitles (phase990); absent when it has none. */
-	subtitles?: readonly FilmSubtitle[];
-	/** Who took each Google photo, credited on the frame's lower right (phase1067). */
+	/** Whose the photograph is, on the frame's lower right (phase1067). */
 	frameCredits?: readonly FilmSubtitle[];
 	/** The place line and figures above a filmed city's card (phase378). */
 	glance?: PlaceGlance;

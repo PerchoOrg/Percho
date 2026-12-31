@@ -231,6 +231,18 @@ export function corridorOf(road: string): string {
 /** Dims that describe who lives somewhere, or a school — never a taste to infer. */
 const NOT_A_TAG = new Set(["family", "schools"]);
 
+/** What a film shows of the neighbourhood's own: a golf course, a lake or a trail. */
+export function filmTags(
+	name: string,
+	places: readonly string[],
+): ("club" | "trails")[] {
+	const own = places.filter((n) => n.startsWith(name));
+	return [
+		...(own.some((n) => /golf/i.test(n)) ? (["club"] as const) : []),
+		...(own.some((n) => /lake|trail/i.test(n)) ? (["trails"] as const) : []),
+	];
+}
+
 /**
  * What a neighbourhood is like, in the words the place questions use — on top
  * of its own dims:
@@ -246,22 +258,22 @@ const NOT_A_TAG = new Set(["family", "schools"]);
 export function placeTags(place: {
 	name: string;
 	dims?: readonly string[];
+	/** What the film was found to have, where its places are not sent (phase1593). */
+	filmTags?: readonly string[];
 	segmentNames?: readonly string[];
 	chips?: readonly string[];
 	newBuild: boolean;
 }): string[] {
 	const dims = place.dims ?? [];
-	const own = (place.segmentNames ?? []).filter((n) =>
-		n.startsWith(place.name),
-	);
+	const film = place.filmTags ?? filmTags(place.name, place.segmentNames ?? []);
 	const tags = new Set<string>(dims.filter((d) => !NOT_A_TAG.has(d)));
 	if (place.newBuild) tags.add("new_build");
-	if (/country club/i.test(place.name) || own.some((n) => /golf/i.test(n)))
+	if (/country club/i.test(place.name) || film.includes("club"))
 		tags.add("club");
 	if (
 		dims.includes("outdoors") ||
 		dims.includes("trails") ||
-		own.some((n) => /lake|trail/i.test(n))
+		film.includes("trails")
 	) {
 		tags.add("trails");
 	}
@@ -291,6 +303,8 @@ export interface PlaceRow {
   dims?: readonly string[] | undefined;
   glance?: { cells: readonly Pick<GlanceCell, 'value' | 'label' | 'topic'>[] } | undefined;
   tourSegments?: readonly { name: string }[] | undefined;
+  /** `filmTags` of its film, sent in place of the film's places (phase1593). */
+  filmTags?: readonly string[] | undefined;
   signals?: readonly { label: string }[] | undefined;
   homeFacts?: CommunityHomeFacts | undefined;
   commute?: CommunityCommute | undefined;
@@ -360,6 +374,7 @@ export function communityItem(row: PlaceRow): ItemFeatures {
     tags: placeTags({
       name: row.name,
       ...(row.dims ? { dims: row.dims } : {}),
+      ...(row.filmTags ? { filmTags: row.filmTags } : {}),
       segmentNames: (row.tourSegments ?? []).map((s) => s.name),
       chips: (row.signals ?? []).map((s) => s.label),
       newBuild,

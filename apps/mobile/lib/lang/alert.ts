@@ -6,11 +6,12 @@ import {
 	Alert as NativeAlert,
 } from "react-native";
 import { useLangStore } from "../../state/lang";
+import { servedIn } from "./served";
 
 /** A line in the buyer's language, outside a component. */
 export function say(line: string): string {
-	const { lang, served } = useLangStore.getState();
-	return tx(line, lang, served);
+	const { lang } = useLangStore.getState();
+	return tx(line, lang, servedIn(lang));
 }
 
 export const Alert = {

@@ -29,10 +29,6 @@ describe("cityFilmCard", () => {
 				videoUrl: "https://videodelivery.net/abc/manifest/video.m3u8",
 				heroUrl: "https://videodelivery.net/abc/thumbnails/thumbnail.jpg",
 				citySlug: "suwanee-ga",
-				tourSegments: [
-					{ name: "Town Center Park", endFraction: 0.1 },
-					{ name: "Old Town", endFraction: 1 },
-				],
 			}),
 		);
 		expect(card).toMatchObject({
@@ -42,10 +38,6 @@ describe("cityFilmCard", () => {
 			videoUrl: "https://videodelivery.net/abc/manifest/video.m3u8",
 			heroUrl: "https://videodelivery.net/abc/thumbnails/thumbnail.jpg",
 		});
-		expect(card?.tourSegments?.map((s) => s.name)).toEqual([
-			"Town Center Park",
-			"Old Town",
-		]);
 	});
 
 	it("hands the film's chapters to the card's bar", () => {
@@ -67,6 +59,20 @@ describe("cityFilmCard", () => {
 	it("draws a plain bar when the film's structure did not come down with it", () => {
 		const card = cityFilmCard(area({ videoUrl: "https://v/x.m3u8" }));
 		expect(card && "tourSegments" in card).toBe(false);
+	});
+
+	it("carries a photograph's label and whose it is (phase1554)", () => {
+		const card = cityFilmCard(
+			area({
+				stills: ["https://x.test/cover.jpg"],
+				tourSegments: [{ name: "Town Green", endFraction: 1 }],
+				frameCredits: [{ from: 0, to: 1, text: "Photo: Ann" }],
+			}),
+		);
+		expect(card?.tourSegments).toEqual([
+			{ name: "Town Green", endFraction: 1 },
+		]);
+		expect(card?.frameCredits?.[0]?.text).toBe("Photo: Ann");
 	});
 });
 

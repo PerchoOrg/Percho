@@ -11,6 +11,7 @@ import {
 	type Ranked,
 	SCORE_WEIGHTS,
 	explainScore,
+	filmTags,
 	interleave,
 	placeMatches,
 	scoreItem,
@@ -646,6 +647,18 @@ describe("place questions (phase427)", () => {
 				signals: [{ label: "39 restaurants nearby" }],
 			}).tags,
 		).toContain("dining");
+	});
+
+	it("reads the same off what the server says its film shows (phase1593)", () => {
+		const golf = { ...windermere, filmTags: ["club"] };
+		expect(communityFeatures(golf).tags).toContain("club");
+		expect(communityFeatures(golf).tags).not.toContain("trails");
+		expect(
+			filmTags("Windermere", ["Windermere Golf Course", "Lake Lanier"]),
+		).toEqual(["club"]);
+		expect(filmTags("Windermere", ["Windermere Lake Trail"])).toEqual([
+			"trails",
+		]);
 	});
 
 	it("matches each kind of side against a place's own figures", () => {

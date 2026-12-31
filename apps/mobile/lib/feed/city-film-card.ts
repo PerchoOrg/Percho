@@ -42,9 +42,6 @@ export function cityFilmCard(card: AreaCardV3): CommunityCardV3 | null {
 		...(unit.tourChapters && unit.tourChapters.length > 0
 			? { tourChapters: unit.tourChapters }
 			: {}),
-		...(unit.subtitles && unit.subtitles.length > 0
-			? { subtitles: unit.subtitles }
-			: {}),
 		...(unit.frameCredits && unit.frameCredits.length > 0
 			? { frameCredits: unit.frameCredits }
 			: {}),

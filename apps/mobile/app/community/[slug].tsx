@@ -92,6 +92,7 @@ import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { useAuthStore } from "../../state/auth";
+import { useLangStore } from "../../state/lang";
 import { useSavedStore } from "../../state/saved";
 import { toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
@@ -125,6 +126,8 @@ function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
 export default function CommunityWhyScreen() {
 	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
+	// The page's lines come in it: a buyer who changes it is sent them again.
+	const lang = useLangStore((s) => s.lang);
 	const homesOn = useHomesOn();
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there (phase778).
@@ -189,7 +192,7 @@ export default function CommunityWhyScreen() {
 		return () => {
 			alive = false;
 		};
-	}, [slug]);
+	}, [slug, lang]);
 
 	/**
 	 * The interest chips, de-duplicated.
@@ -265,6 +268,7 @@ export default function CommunityWhyScreen() {
 			: (data.tourSegments ?? []);
 	// Percho's own film's words (phase990); a Spotlight picked here has none.
 	const subtitles = ownFilm ? parseSubtitles(data.subtitles) : [];
+	const said = ownFilm ? parseSubtitles(data.inLang?.subtitles) : [];
 	const frameCredits = ownFilm ? parseSubtitles(data.frameCredits) : [];
 	// With one film the page's own fields say whose it is (phase858).
 	const filmBy = film ? film.by : data.videoBy;
@@ -329,6 +333,7 @@ export default function CommunityWhyScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					subtitles={subtitles}
+					said={said}
 					frameCredits={frameCredits}
 					showPlace
 					photos={photos}

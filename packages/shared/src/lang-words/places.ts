@@ -198,6 +198,7 @@ export const PLACES: Readonly<Record<string, Said>> = {
   'Georgia state average': ['Georgia 州平均', 'Georgia 주 평균', 'Promedio estatal de Georgia', 'Trung bình tiểu bang Georgia'],
   'Georgia statewide average': ['Georgia 州平均', 'Georgia 주 평균', 'Promedio estatal de Georgia', 'Trung bình tiểu bang Georgia'],
   'in Georgia': ['在 Georgia', 'Georgia 내', 'en Georgia', 'ở Georgia'],
+  'in Washington': ['在 Washington 州', 'Washington주에서', 'en Washington', 'ở tiểu bang Washington'],
   'in the U.S.': ['在全美', '미국 내', 'en EE. UU.', 'ở Hoa Kỳ'],
   'in America': ['在全美', '미국 내', 'en EE. UU.', 'ở Hoa Kỳ'],
   nationally: ['全国', '전국', 'a nivel nacional', 'toàn quốc'],
@@ -211,6 +212,7 @@ export const PLACES: Readonly<Record<string, Said>> = {
   // Convenience
   Everyday: ['日常', '일상', 'Día a día', 'Hằng ngày'],
   Errands: ['日常采买', '볼일', 'Recados', 'Việc vặt'],
+  Food: ['美食', '음식', 'Comida', 'Ẩm thực'],
   'Food & drink': ['餐饮', '식음료', 'Comida y bebida', 'Ăn uống'],
   Outdoors: ['户外', '야외', 'Aire libre', 'Ngoài trời'],
   More: ['更多', '더 보기', 'Más', 'Thêm'],
