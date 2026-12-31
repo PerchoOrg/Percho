@@ -5,7 +5,8 @@
  * from here. Three waits, each a `timing` usage event:
  *
  *   request     every call to the API, from asked to fully received
- *   feed_ready  a cold start, from the app's code starting to the first card
+ *   feed_ready  a cold start on the feed, from the app's code starting to the
+ *               first card
  *   film_start  a card coming to the front, to its film's first frame
  */
 import { apiBase } from "../api/base";
@@ -74,12 +75,24 @@ export function installRequestTiming(): void {
 	};
 }
 
+let firstScreen: string | null = null;
+
+/** The screen a launch opens on: the first that is not "/", which only sends on. */
+export function noteScreen(path: string): void {
+	if (path !== "/") firstScreen ??= path;
+}
+
 let feedReady = false;
 
-/** The feed has its first card on screen; filed once a launch. */
+/**
+ * The feed has its first card on screen; filed once a launch. Not for a launch
+ * that opened elsewhere (an agent's opens on Search): the time to its first
+ * card is then mostly the time until somebody went to the feed (phase1597).
+ */
 export function markFeedReady(): void {
 	if (feedReady) return;
 	feedReady = true;
+	if (firstScreen !== null && firstScreen !== "/feed") return;
 	trackUsage({
 		type: "timing",
 		what: "feed_ready",

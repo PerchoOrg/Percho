@@ -34,6 +34,9 @@
  * score reads a golf course or a lake off a film's places, so `filmTags` says
  * those.
  *
+ * **Places (phase1597).** `places=0`: the listings alone, and nothing read for
+ * the rest. The app asks for the filmed homes beside the feed.
+ *
  * Ask / tradeoff / challenge pools stay client-side static — they have no data
  * dependency, matching this route's original comment ("Ask-cards are NOT
  * injected here. Mobile client owns ask interleaving").
@@ -303,6 +306,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     videosOnly,
     videoFirst,
     words,
+    places,
     likedCommunityIds,
     cities,
     city,
@@ -330,7 +334,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
   // can reach the response.
   const needsListingRows = stage > 0 && parseMobileListingsFlag(url);
   // Communities are Stage 3's main card type; earlier stages don't show them.
-  const needsCommunities = stage >= 3;
+  const needsCommunities = stage >= 3 && places;
   /**
    * The page of communities in the buyer's cities. Under `videosOnly` the
    * response is every filmed community instead and `done` does not look at
@@ -349,9 +353,11 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
    * were most of the phone's wait.
    */
   const focused = focus ? filmedInFocus(filmsClient, focus) : null;
-  const filmCuts = focused
-    ? focused.then((communityIds) => fetchFilmCuts(filmsClient, communityIds))
-    : fetchFilmCuts(filmsClient);
+  const filmCuts = !places
+    ? Promise.resolve(null)
+    : focused
+      ? focused.then((communityIds) => fetchFilmCuts(filmsClient, communityIds))
+      : fetchFilmCuts(filmsClient);
   /**
    * `videoFirst` and `videosOnly` both have to FETCH the video-bearing
    * communities — reordering the page is not enough.
@@ -386,7 +392,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
         ? fetchBrowseCardsVideosOnly(offset, limit, listingPlace)
         : fetchBrowseCards(offset, limit, listingPlace)
       : Promise.resolve([] as BrowseCard[]),
-    fetchCityGeoUnits(),
+    places ? fetchCityGeoUnits() : Promise.resolve([]),
     needsCommunityPage
       ? focus?.kind === 'community'
         ? fetchCommunityPoolByIds([focus.communityId])
@@ -410,11 +416,13 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
           ),
         )
       : fetchVerticalVideos(filmsClient, undefined, filmCuts, words),
-    focus && !focus.unitId
+    !places || (focus && !focus.unitId)
       ? Promise.resolve(new Map<string, CityFilm>())
       : fetchCityFilms(filmsClient, focus?.unitId, words),
     // Uncached like the films, and a function of the URL alone like the rest.
-    focus === null && offset === 0 ? fetchAreaUnits(filmsClient, words) : Promise.resolve([]),
+    places && focus === null && offset === 0
+      ? fetchAreaUnits(filmsClient, words)
+      : Promise.resolve([]),
     filmedIds.then(fetchCommunityPoolByIds),
     // The homes each community's own deck holds (phase783). Counted whatever
     // `listings` says: a number is not a listing, and the card's "Homes"

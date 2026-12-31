@@ -21,6 +21,7 @@
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { coverCardUrl } from "../../lib/api/base";
 import { KIND_WORD, figuresLine, tileLines } from "../../lib/place/lines";
 import { pickKindOf } from "../../lib/saved/pick";
 import type { SavedTile } from "../../lib/saved/shelves";
@@ -92,7 +93,7 @@ export function SavedGrid(props: SavedViewProps) {
 					<PhotoTile
 						key={t.id}
 						style={{ width: tileW }}
-						{...(t.thumbUrl ? { imageUrl: t.thumbUrl } : {})}
+						{...(t.thumbUrl ? { imageUrl: coverCardUrl(t.thumbUrl) } : {})}
 						name={t.lines.name}
 						{...(t.lines.price ? { price: t.lines.price } : {})}
 						// A home: its beds and baths. A place: "Suwanee, GA" → "Suwanee";

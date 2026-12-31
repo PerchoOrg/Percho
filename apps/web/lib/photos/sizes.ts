@@ -32,13 +32,19 @@ export const PHOTO_SIZES = {
   /** A community's "around" tiles (`lib/communities/around.ts`), and a photo under review. */
   around: { width: 480, height: 360, fit: 'cover', quality: 75 },
   /**
-   * A community cover as a small portrait card — the phone's empty Saved tab
-   * fans three at ~136×182pt (phase1000). Read from `community-covers`, whose
-   * originals run to 2.6 MB.
+   * A community cover as a small portrait card: half a row of the phone, on
+   * Saved and on Search's finder (~194×259pt, so 600 covers a 3x screen; 420
+   * until phase1597, and soft beside the original). Read from
+   * `community-covers`, whose originals run to 2.6 MB.
    */
-  cover: { width: 420, height: 560, fit: 'cover', quality: 72, bucket: 'community-covers' },
-  /** A community in the row under a place on the map (phase1338), 126×94pt. */
+  cover: { width: 600, height: 800, fit: 'cover', quality: 72, bucket: 'community-covers' },
+  /**
+   * A community in the row under a place on the map (phase1338), 126×94pt, and
+   * every small square of one: a list's row, a mark on the map (phase1597).
+   */
   coverWide: { width: 420, height: 315, fit: 'cover', quality: 72, bucket: 'community-covers' },
+  /** One of the three across under "You may also like" (phase1597), ~119×137pt. */
+  coverThird: { width: 360, height: 414, fit: 'cover', quality: 72, bucket: 'community-covers' },
 } as const;
 
 export type PhotoSize = keyof typeof PHOTO_SIZES;

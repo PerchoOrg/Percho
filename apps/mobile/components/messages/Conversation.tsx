@@ -25,6 +25,7 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
+import { coverWideUrl } from "../../lib/api/base";
 import {
 	type ThreadRow,
 	threadRows,
@@ -261,7 +262,7 @@ function Place({ place, mine }: { place: MessagePlace; mine: boolean }) {
 			{place.cover ? (
 				<Image
 					resizeMethod="resize"
-					source={{ uri: place.cover }}
+					source={{ uri: coverWideUrl(place.cover) }}
 					style={styles.placeCover}
 				/>
 			) : (

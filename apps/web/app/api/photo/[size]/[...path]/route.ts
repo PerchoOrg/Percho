@@ -5,18 +5,18 @@
  * instead of by Supabase's paid transformations.
  *
  * Reads the original as anyone could (the bucket is public) and writes
- * nothing. The answer is cached a year by the browser and Vercel's CDN: a
- * photo at a path never changes (a replaced photo gets a new path), so the
- * resize runs about once per photo, size and CDN region.
+ * nothing to it. The answer is cached a year by the browser and by Vercel's
+ * CDN until the next deploy; the cut itself outlives deploys
+ * (`lib/photos/small.ts`, phase1597), so the resize runs once per photo and
+ * size.
  *
  *   → 200 image/jpeg | 400 (size or path not ours) | 404 (no such photo)
  */
-import { PHOTO_SIZES, isPhotoPath, isPhotoSize } from '@/lib/photos/sizes';
-import sharp from 'sharp';
+import { isPhotoPath, isPhotoSize } from '@/lib/photos/sizes';
+import { NoSmallPhoto, smallPhoto } from '@/lib/photos/small';
 
 export const runtime = 'nodejs';
 
-const BUCKET = 'listing-photos';
 const YEAR = 'public, max-age=31536000, s-maxage=31536000, immutable';
 const SHORT = 'public, max-age=60, s-maxage=60';
 
@@ -32,40 +32,27 @@ export async function GET(
       headers: { 'Cache-Control': SHORT },
     });
   }
-  const spec = PHOTO_SIZES[size];
-  const bucket = 'bucket' in spec ? spec.bucket : BUCKET;
-  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
-  const source = `${base}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
-  let original: ArrayBuffer;
   try {
-    const res = await fetch(source, { cache: 'no-store' });
-    if (!res.ok) {
-      return new Response('No such photo', { status: 404, headers: { 'Cache-Control': SHORT } });
-    }
-    original = await res.arrayBuffer();
-  } catch (err) {
-    console.error('[photo] original unreachable', err instanceof Error ? err.message : err);
-    return new Response('Photo unavailable', {
-      status: 502,
-      headers: { 'Cache-Control': 'no-store' },
-    });
-  }
-  try {
-    const out = await sharp(Buffer.from(original))
-      .rotate()
-      .resize({
-        width: spec.width,
-        ...(spec.height ? { height: spec.height } : {}),
-        fit: spec.fit,
-        withoutEnlargement: spec.fit === 'inside',
-      })
-      .jpeg({ quality: spec.quality, mozjpeg: true })
-      .toBuffer();
-    return new Response(new Uint8Array(out), {
+    return new Response(new Uint8Array(await smallPhoto(size, path)), {
       headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': YEAR },
     });
   } catch (err) {
-    console.error('[photo] resize failed', path, err instanceof Error ? err.message : err);
-    return new Response('Not an image', { status: 415, headers: { 'Cache-Control': SHORT } });
+    const status = err instanceof NoSmallPhoto ? err.status : 502;
+    if (status === 404) {
+      return new Response('No such photo', {
+        status,
+        headers: { 'Cache-Control': SHORT },
+      });
+    }
+    console.error('[photo]', status, path, err instanceof Error ? err.message : err);
+    return status === 415
+      ? new Response('Not an image', {
+          status,
+          headers: { 'Cache-Control': SHORT },
+        })
+      : new Response('Photo unavailable', {
+          status,
+          headers: { 'Cache-Control': 'no-store' },
+        });
   }
 }

@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:54 UTC — phase1597: small places draw small pictures, the whole feed is asked for once, an agent's lists are read once
+
+**Objective**: the owner's 「还有别的性能问题吗」, then 「做」 to the four found.
+
+**Shown first**:
+- A cover's original is 1.1 MB in the middle of 24 filmed communities (0.5–2.3). It was drawn in the three tiles of "You may also like" (and fetched ahead for every community card swiped to: some 3.4 MB a card), Saved, Search's rows and the map's marks on iOS, Recent, the agent's clients and picks, messages.
+- Of ~142 launches on the feed, 132 asked for the whole feed twice in the same moment. The second was `use-test-homes.ts`: 240 KB as sent, for 4 homes of 11 KB. An Explore page asked for it again as it opened (community 1.45 requests a page, its own small one among them; city 1.0).
+- `/api/mobile/agent` was asked two or three times in half of an agent's opens: the role gate, the tabs and the screen each for itself. Films, clients and messages with it.
+- `feed_ready` of an agent's phone (opens on Search since phase1500) said 5–225 s: the time until somebody went to the feed.
+
+**Actions**:
+- App: a cover is asked for at the size of its place — `coverWideUrl` for squares and rows, `coverCardUrl` for half a row, `coverThirdUrl` for "You may also like". A picture not in `community-covers` (a home's, a film's first frame) is as before.
+- `/api/photo`: `cover` is 600×800 (was 420×560, soft beside the original on a 3x screen); `coverThird` is new. Each keeps the framing the original had in its place. `lib/photos/small.ts` keeps each cut in Next's data cache, under the original's `ETag` and the size: the CDN is emptied by every deploy, and a cover asked for after one took 0.4–0.9 s. `full` is not kept there.
+- `/api/mobile/feed?places=0`: the homes alone. `lib/feed/whole-ask.ts`: the whole feed is one request for all who read it, and its answer is good for five minutes.
+- `state/agent.ts`, `state/messages.ts`: `load` joins the read under way (`lib/one-ask.ts`); `reload`, after something was changed, never does.
+- `feed_ready` is filed only for a launch that opens on the feed.
+
+**Decisions**: five minutes, not each page: a place put on show is in "You may also like" up to five minutes late; the feed itself was never read again in a launch. The large tiles and a page's own head keep the original.
+
+**Checks**: with production's data on the Mac, the homes alone are the four of the whole answer, and the answer an older app gets is the live one in every part. Small pictures: cut 0.2–0.6 s, kept 0.05–0.09 s, still there after the server was started again. Typecheck, lint, tests (mobile 1,823, web 3,794), unreachable files.
+
+**Remaining**: whether the kept cuts outlive a deploy on Vercel is seen after this one; the app's part goes by OTA then.
+
 ## 2026-12-31 12:44 UTC — phase1596: one Price card on a community's, a city's and a metro area's page, with a price history a finger is drawn along and a calculator of three boxes
 
 **Objective**: the app's half of the owner's 「3a」. His first words: 「有些只有一个数字 有些是数字和每月支出和计算机 我想统一这一个部分 计算部分感觉有点太长了 你参考redfin做的更小巧一点」, then 「价格走势截图不好看也不好用 能不能做成可以拖拽的看历史的动态的价格走势？」

@@ -47,6 +47,15 @@ const feedPoolQuerySchema = z.object({
     .catch('1')
     .transform((v) => v === '1'),
   /**
+   * `places=0`: the homes alone, no community, city or metro area (phase1597).
+   * The app reads the filmed homes beside the feed, and got every filmed place
+   * a second time with them.
+   */
+  places: z
+    .enum(['0', '1'])
+    .catch('1')
+    .transform((v) => v === '1'),
+  /**
    * Stage 3 returns listing previews tied to communities the buyer already
    * liked (§0.2). Those ids live on the device, so the client sends them.
    * Capped at 50 to bound the filter.
@@ -115,6 +124,7 @@ export function parseFeedPoolQuery(url: URL): FeedPoolQuery {
     videosOnly: url.searchParams.get('videosOnly') ?? '0',
     videoFirst: url.searchParams.get('videoFirst') ?? '0',
     words: url.searchParams.get('words') ?? '1',
+    places: url.searchParams.get('places') ?? '1',
     likedCommunityIds: url.searchParams.get('likedCommunityIds') ?? undefined,
     cities: url.searchParams.get('cities') ?? undefined,
     city: url.searchParams.get('city') ?? undefined,

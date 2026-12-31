@@ -1,0 +1,87 @@
+/**
+ * A photo cut to one of our sizes, and kept (phase1597).
+ *
+ * The CDN keeps `/api/photo`'s answers only until the next deploy, and there
+ * are ten or twenty of those a day: a cover asked for after one was read whole
+ * from Storage and cut again, 0.4–0.9 s of the phone waiting. The cut is kept
+ * in Next's data cache, which a deploy does not empty.
+ *
+ * Kept under the ORIGINAL's own mark (`ETag`), asked for each time: a file
+ * written again at its path (`photoSizedUrl`) is a new photo here at once. And
+ * under the size as it is, so a size that changes is cut anew.
+ */
+import { PHOTO_SIZES, type PhotoSize } from '@/lib/photos/sizes';
+import { unstable_cache } from 'next/cache';
+import sharp from 'sharp';
+
+const BUCKET = 'listing-photos';
+const YEAR_S = 31_536_000;
+
+/** Why there is no small photo: no such file, not an image, Storage did not answer. */
+export class NoSmallPhoto extends Error {
+  constructor(
+    readonly status: 404 | 415 | 502,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function sourceOf(size: PhotoSize, path: string): string {
+  const spec = PHOTO_SIZES[size];
+  const bucket = 'bucket' in spec ? spec.bucket : BUCKET;
+  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
+  return `${base}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+/** Storage's answer for the original; the bucket is public, so anyone could ask. */
+async function ask(source: string, method: 'GET' | 'HEAD'): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(source, { method, cache: 'no-store' });
+  } catch (err) {
+    throw new NoSmallPhoto(502, err instanceof Error ? err.message : String(err));
+  }
+  if (!res.ok) throw new NoSmallPhoto(404, `original answered ${res.status}`);
+  return res;
+}
+
+/** The cut itself, in base64: the data cache keeps JSON. */
+export async function cutPhoto(size: PhotoSize, path: string): Promise<string> {
+  const spec = PHOTO_SIZES[size];
+  const original = await (await ask(sourceOf(size, path), 'GET')).arrayBuffer();
+  try {
+    const out = await sharp(Buffer.from(original))
+      .rotate()
+      .resize({
+        width: spec.width,
+        ...(spec.height ? { height: spec.height } : {}),
+        fit: spec.fit,
+        withoutEnlargement: spec.fit === 'inside',
+      })
+      .jpeg({ quality: spec.quality, mozjpeg: true })
+      .toBuffer();
+    return out.toString('base64');
+  } catch (err) {
+    throw new NoSmallPhoto(415, err instanceof Error ? err.message : String(err));
+  }
+}
+
+const keptCut = unstable_cache(
+  // The last two are only part of the key.
+  async (size: PhotoSize, path: string, _original: string, _spec: string) => cutPhoto(size, path),
+  ['small-photo'],
+  { revalidate: YEAR_S },
+);
+
+/**
+ * The photo at a size. Throws `NoSmallPhoto`; a failure is not kept. Nor is
+ * `full`: ten times the bytes of the rest, for a photo somebody opened.
+ */
+export async function smallPhoto(size: PhotoSize, path: string): Promise<Buffer> {
+  if (size === 'full') return Buffer.from(await cutPhoto(size, path), 'base64');
+  const { headers } = await ask(sourceOf(size, path), 'HEAD');
+  const original = headers.get('etag') ?? headers.get('last-modified') ?? '';
+  const cut = await keptCut(size, path, original, JSON.stringify(PHOTO_SIZES[size]));
+  return Buffer.from(cut, 'base64');
+}
