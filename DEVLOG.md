@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:27 UTC — phase1597.3: OTA of the small pictures and the one read of the feed, to 1.3.0 and 1.2.0
+
+**Actions**: phase1597's app part with phase1597.2's marks (31 files, one patch for both) laid on the newest update of each runtime, on the owner's 「做」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/a8d0b217-6c4a-4da9-9421-9edf7873c408`, on `fdd346cc`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/b2e6747f-6124-43f1-923e-e7562c4dabc1`, on `b7046e93`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/small-pictures-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both.
+
+**Mended to the bases**: Android's `resizeMethod` lines and its `MarkPhoto` are not there, so the pictures are the plain ones with a small address; `AlsoLike.tsx` is the older one.
+
+**Checked**: a rehearsal on each first; typecheck, tests (1,793 and 1,786), fingerprint, the update expected live was live, production's address alone in the bundle; the update server gives both new ones out. The 1.3.0 bundle was walked in a simulator against production: feed, Search's grid, the map, a community's page to "You may also like", You. At a launch the feed is asked for once whole (270 KB) and once for its homes alone (12 KB, was 270). Not seen: a real phone, the 1.2.0 bundle, Saved with somebody signed in, an agent's screens.
+
+**To look at in a day**: `mobile_events`: requests of `/api/mobile/feed` a launch (two, one of them small) and a community's page (none of its own but the narrowed one), `/api/mobile/agent` once an open.
+
 ## 2026-12-31 13:24 UTC — phase1599: a metro area's jobs are a pie with percent and number; insurance is 0.55% of the price
 
 **Objective**: his answer to phase1598's three points: 「0.55 / 不要 / 饼图with percent and number」. Read as: the insurance rate is 0.55%; no upkeep (already out); the jobs by field are a pie, each with its share and its count.
