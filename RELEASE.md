@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- Website, for agents: the Agents page now shows what Percho covers. A map of Greater Atlanta has a dot for every neighborhood, orange where there is a narrated video tour, with the counts beside it; both are brought up to date every night. The example Spotlight carries its agent's photo, as a real one does, and the steps to sign up match the app. There now without an update
+- Website: the words on the Buyers, Agents, Builders and About pages are one set of sizes, larger and darker where they were small and pale. There now without an update
 - App: under You, a city or metro area in Recent opens its page again; it opened an error page before. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: swiping up on a card no longer opens its page inside the card. It was tried and is gone; Explore opens the page, as on phones today. With the next version of the app
 - App: asking for a tour of a home no longer needs an account, and the request goes to the agent you are already with: the one who sent you a list or who you are talking to. With the next version of the app

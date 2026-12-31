@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:57 UTC — phase1623: the Agents page has the map and its counts, Vivian's words by themselves, and the site one type scale; what Percho covers is counted every night (`site_coverage`)
+
+**Objective**: owner's 「go!」 on `/demos/agents-coverage-v5`: that version on the real page, its heading on two lines on phones, and Buyers, Builders and About given the same sizes and grays.
+**Actions**:
+- `site_coverage` (migration `20261231210000`, applied): one row with neighborhoods, tours, facts, cities, metro areas and the map as an SVG. Anyone may read it; nobody but the service role may write it (tried with the anon key: PATCH changed nothing, POST refused).
+- `pnpm --filter @percho/web site:coverage` (`scripts/admin/build-site-coverage.ts`, `lib/site/coverage-map.ts`): counts, draws, and with `--apply` writes. It will not write a count under 90% of the one kept unless `--force`. Nightly at 5:12 by `com.percho.site-coverage.plist`.
+- `lib/site/figures.ts` reads the row with the anon key, for an hour; `/api/site/coverage-map` serves the map.
+- `AgentsPage.tsx`: the map section, the quote in its own band after Community Picks, "Emily Carter's Spotlight" with her photo on the film (`TourFrame` `face`, gone before the closing card), the sign-up step as the app has it now (You, then "I'm a real estate agent"), Vickery at $1.1M and 2011.
+- `site.css`: `--t-head`, `--t-sub`, `--t-point`, `--t-text`, `--t-fine`, `--ink2`, `--fine`, used by all four pages and the neighborhood and city pages.
+**Decisions**:
+- Counts come from a nightly job and not from the page: the view that holds the cards is closed to the anon key, and the page may not use the service role (CLAUDE.md §3).
+- "900+ neighborhoods and cities have a narrated video tour", not "900+ neighborhoods" as the demo had it: 973 tours are 884 neighborhoods and 89 cities.
+**Issues**: at 320 px the Agents page was 349 wide (from before this work). Letting the example phone shrink put "Text" over Emily's name; under 340 px her initials go and the row fits. Biome from the repo root reformats `apps/web` files with the wrong settings: run it from `apps/web`.
+**Checked**: `pnpm check` parts; on a local server, all pages at 320 to 1440 px with nothing wider than the screen; film play, pause, sound, face; the page when the counts cannot be read (heading and "Tell us where" stay, no map, no numbers).
+**Learnings**: first counts: 18,253 neighborhoods, 973 tours, 12,731 facts, 255 cities, 107 metro areas.
+**Next steps**: the Buyers page still answers "Mostly the suburbs north of Atlanta, and more all the time" to where Percho covers; that is out of date and is the owner's wording to change.
+
 ## 2026-12-31 22:51 UTC — phase1622: the App Store screenshots, fourth round: Community Picks with its phone in the middle and two small ones on it, and Saved (`/demos/store-screenshots-v10`); nothing uploaded
 
 **Owner**, on v9: the others are right. In Community Picks the whole one is not to be at the left but in the middle, large, as in the other pictures; on it two more, one over the other on a slant, each covering about half of the next, only the tour, the name and the figures; they may hide part of the main one, not all. And Saved in the last part, with the look of wide photographs.
