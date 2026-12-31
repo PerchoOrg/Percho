@@ -45,6 +45,18 @@ export function listingDetailUrl(idOrSlug: string): string {
 }
 
 /**
+ * What Saved writes of these places (phase1595): `/api/mobile/communities?ids=`
+ * and `/api/mobile/listings?ids=`, 24 ids at most.
+ */
+export function savedPlacesUrl(
+	kind: "community" | "listing",
+	ids: readonly string[],
+): string {
+	const path = kind === "listing" ? "listings" : "communities";
+	return `${apiBase()}/api/mobile/${path}?ids=${ids.join(",")}`;
+}
+
+/**
  * `/api/mobile/finder?<conditions>` — which communities pass the Search
  * finder's conditions (phase780). `query` is `finderQuery`'s, with the stage.
  */

@@ -1,5 +1,3 @@
-import type { CommunityProfile } from "@percho/shared/community-profile";
-import type { PlaceGlance } from "@percho/shared/glance";
 /**
  * What each saved id resolved to — the Saved tab's cards, kept (phase465).
  *
@@ -13,6 +11,10 @@ import type { PlaceGlance } from "@percho/shared/glance";
  *   · they are fetched when the saved list is known (launch, sign-in, a new
  *     save), not when the tab opens — in the background, so nothing waits.
  *
+ * All the communities in one request and all the homes in another (phase1595).
+ * Each was asked for alone until then, by its whole page: at every launch 13
+ * requests for 13 saves, in the same second as the feed's own.
+ *
  * A kept row is a picture of the past, so it is fetched again once per launch
  * and whenever the tab opens on one older than `FRESH_MS`; the kept one stays
  * on screen until the new one lands, and through a failed fetch.
@@ -20,14 +22,16 @@ import type { PlaceGlance } from "@percho/shared/glance";
  * Saved AREAS resolve from the feed pool, not a detail endpoint; the tab hands
  * what it worked out to `keepArea` so those open at once as well.
  */
+import type { CommunityProfile } from "@percho/shared/community-profile";
+import type { PlaceGlance } from "@percho/shared/glance";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { communityDetailUrl, listingDetailUrl } from "../lib/api/base";
+import { savedPlacesUrl } from "../lib/api/base";
 import { type PlaceLines, communityLines, homeLines } from "../lib/place/lines";
 import { formatPrice, specsLine } from "../lib/saved/rows";
 import type { ShelfEntry } from "../lib/saved/shelves";
-import { type SavedItem, useSavedStore } from "./saved";
+import { type SavedItem, type SavedKind, useSavedStore } from "./saved";
 
 /** What one saved id resolved to. */
 export type SavedRow =
@@ -72,77 +76,92 @@ function placeOf(city: string | undefined): string {
 	return city?.trim() || "Elsewhere";
 }
 
-/** Resolve one saved listing/community id to a row via its detail endpoint. */
-async function fetchRow(item: SavedItem): Promise<SavedRow> {
-	const url =
-		item.kind === "listing"
-			? listingDetailUrl(item.id)
-			: communityDetailUrl(item.id);
+interface HomeAnswer {
+	id: string;
+	address: string;
+	city: string;
+	state: string;
+	price?: number;
+	beds?: number;
+	baths?: number;
+	sqft?: number;
+	thumbUrl?: string;
+	mlsNumber?: string;
+}
+
+interface CommunityAnswer {
+	id: string;
+	slug: string;
+	name: string;
+	city: string;
+	state: string;
+	heroUrl?: string;
+	center?: { lat: number; lng: number };
+	glance?: PlaceGlance;
+	priceRange?: CommunityProfile["priceRange"];
+}
+
+function homeRow(d: HomeAnswer): SavedRow {
+	const price = formatPrice(d.price);
+	const specs = specsLine(d.beds, d.baths, d.sqft);
+	return {
+		status: "ready",
+		title: price ?? d.address,
+		// The card is already under its town, so the sub-line spends its
+		// width on what distinguishes this home from the one beside it.
+		sub: specs ?? d.address,
+		place: placeOf(d.city),
+		...(d.thumbUrl ? { thumbUrl: d.thumbUrl } : {}),
+		href: `/listing/${d.id}`,
+		...(d.mlsNumber ? { mlsNumber: d.mlsNumber } : {}),
+		lines: homeLines(d),
+	};
+}
+
+function communityRow(d: CommunityAnswer): SavedRow {
+	const place = d.glance?.place;
+	return {
+		status: "ready",
+		title: d.name,
+		// The line above its feed card, "Suwanee, GA · Forsyth County".
+		sub: place
+			? [place.lead, place.rest].filter(Boolean).join(" · ")
+			: [d.city, d.state].filter(Boolean).join(", "),
+		place: placeOf(d.city),
+		...(d.heroUrl ? { thumbUrl: d.heroUrl } : {}),
+		href: `/community/${d.slug}`,
+		lines: communityLines(d),
+		...(d.center ? { center: d.center } : {}),
+	};
+}
+
+/** The most ids one request may carry (`SUMMARY_IDS_LIMIT` on the server). */
+const A_REQUEST = 24;
+
+type AskedKind = Exclude<SavedKind, "area">;
+
+/** The rows of these saves, all of one kind; one that is not answered is gone. */
+async function fetchRows(
+	kind: AskedKind,
+	ids: readonly string[],
+): Promise<Map<string, SavedRow>> {
 	try {
-		const res = await fetch(url);
-		if (res.status === 404) return { status: "gone" };
-		if (!res.ok) return { status: "error" };
-		if (item.kind === "listing") {
-			const d = (await res.json()) as {
-				id: string;
-				address: string;
-				city: string;
-				state: string;
-				price?: number;
-				beds?: number;
-				baths?: number;
-				sqft?: number;
-				photos: { url: string }[];
-				mlsNumber?: string;
-			};
-			const price = formatPrice(d.price);
-			const specs = specsLine(d.beds, d.baths, d.sqft);
-			return {
-				status: "ready",
-				title: price ?? d.address,
-				// The card is already under its town, so the sub-line spends its
-				// width on what distinguishes this home from the one beside it.
-				sub: specs ?? d.address,
-				place: placeOf(d.city),
-				thumbUrl: d.photos[0]?.url,
-				href: `/listing/${d.id}`,
-				...(d.mlsNumber ? { mlsNumber: d.mlsNumber } : {}),
-				lines: homeLines(d),
-			};
-		}
-		const d = (await res.json()) as {
-			slug: string;
-			name: string;
-			city: string;
-			state: string;
-			heroUrl: string;
-			center?: { lat: number; lng: number };
-			glance?: PlaceGlance;
-			profile?: Pick<CommunityProfile, "priceRange">;
+		const res = await fetch(savedPlacesUrl(kind, ids));
+		if (!res.ok) throw new Error(String(res.status));
+		const body = (await res.json()) as {
+			communities?: CommunityAnswer[];
+			listings?: HomeAnswer[];
 		};
-		const place = d.glance?.place;
-		const range = d.profile?.priceRange;
-		return {
-			status: "ready",
-			title: d.name,
-			// The line above its feed card, "Suwanee, GA · Forsyth County".
-			sub: place
-				? [place.lead, place.rest].filter(Boolean).join(" · ")
-				: [d.city, d.state].filter(Boolean).join(", "),
-			place: placeOf(d.city),
-			thumbUrl: d.heroUrl,
-			href: `/community/${d.slug}`,
-			lines: communityLines({
-				name: d.name,
-				city: d.city,
-				state: d.state,
-				...(range ? { priceRange: range } : {}),
-				...(d.glance ? { glance: d.glance } : {}),
-			}),
-			...(d.center ? { center: d.center } : {}),
-		};
+		const rows =
+			kind === "listing"
+				? body.listings?.map((d) => [d.id, homeRow(d)] as const)
+				: body.communities?.map((d) => [d.id, communityRow(d)] as const);
+		// Not an answer: nothing may be taken for gone by it.
+		if (!rows) throw new Error("no places in the answer");
+		const found = new Map<string, SavedRow>(rows);
+		return new Map(ids.map((id) => [id, found.get(id) ?? { status: "gone" }]));
 	} catch {
-		return { status: "error" };
+		return new Map(ids.map((id) => [id, { status: "error" }]));
 	}
 }
 
@@ -169,39 +188,44 @@ function isSaved(id: string): boolean {
 }
 
 /**
- * Fetch one row and keep it. A row already on screen stays there until the
- * answer lands, and through a failed fetch — last known beats "couldn't load".
+ * Fetch these rows and keep them. A row already on screen stays there until
+ * the answer lands, and through a failed fetch — last known beats "couldn't
+ * load".
  */
-export async function loadSavedRow(item: SavedItem): Promise<void> {
-	if (item.kind === "area" || inFlight.has(item.id)) return;
-	inFlight.add(item.id);
-	const put = (row: SavedRow) =>
+async function loadRows(kind: AskedKind, ids: readonly string[]) {
+	const put = (rows: Iterable<readonly [string, SavedRow]>) =>
 		useSavedRowsStore.setState((s) => ({
-			rows: { ...s.rows, [item.id]: row },
+			rows: { ...s.rows, ...Object.fromEntries(rows) },
 		}));
-	// A retry of a failed row shows that it is trying.
-	if (useSavedRowsStore.getState().rows[item.id]?.status === "error") {
-		put({ status: "loading" });
-	}
-	const row = await fetchRow(item);
-	inFlight.delete(item.id);
-	// Removed while its fetch was out: it must not come back.
-	if (!isSaved(item.id)) return;
-	if (row.status === "error") {
-		if (useSavedRowsStore.getState().rows[item.id]?.status !== "ready") {
-			put(row);
+	const had = useSavedRowsStore.getState().rows;
+	// A failed row that is asked for again shows that it is trying.
+	const failed = ids.filter((id) => had[id]?.status === "error");
+	if (failed.length > 0) put(failed.map((id) => [id, { status: "loading" }]));
+	for (const id of ids) inFlight.add(id);
+	const answer = await fetchRows(kind, ids);
+	for (const id of ids) inFlight.delete(id);
+	const { rows } = useSavedRowsStore.getState();
+	const now = Date.now();
+	const landed: [string, SavedRow][] = [];
+	for (const [id, row] of answer) {
+		// Removed while its fetch was out: it must not come back.
+		if (!isSaved(id)) continue;
+		if (row.status === "error") {
+			if (rows[id]?.status !== "ready") landed.push([id, row]);
+			continue;
 		}
-		return;
+		fetchedAt.set(id, now);
+		landed.push([id, row]);
 	}
-	fetchedAt.set(item.id, Date.now());
-	put(row);
+	if (landed.length > 0) put(landed);
 }
 
 /**
  * Bring the kept rows in line with the saved list: drop what is no longer
  * saved (a removal, a sign-out — the next person must not see them), fetch
- * what is missing or older than `FRESH_MS`. Runs whenever the list changes
- * and when the Saved tab opens; cheap when there is nothing to do.
+ * what is missing, failed or older than `FRESH_MS`. Runs whenever the list
+ * changes, when the Saved tab opens and on its "Retry"; cheap when
+ * there is nothing to do.
  */
 export function refreshSavedRows(): void {
 	if (!useSavedRowsStore.persist.hasHydrated()) return;
@@ -223,13 +247,16 @@ export function refreshSavedRows(): void {
 	}
 
 	const now = Date.now();
-	for (const item of items) {
-		// Homes are fetched too: the tab draws them for every account since
-		// phase562 (`useHomesOn`), and a home skipped here sat under a spinner
-		// that never resolved (owner: 「saved 里homes一直loading不出来」).
-		const at = fetchedAt.get(item.id);
-		if (at !== undefined && now - at < FRESH_MS) continue;
-		void loadSavedRow(item);
+	const due = (item: SavedItem) =>
+		!inFlight.has(item.id) &&
+		now - (fetchedAt.get(item.id) ?? Number.NEGATIVE_INFINITY) >= FRESH_MS;
+	// Homes are fetched too: the tab draws them for every account since
+	// phase562 (`useHomesOn`), and a home skipped here sat under a spinner
+	// that never resolved (owner: 「saved 里homes一直loading不出来」).
+	for (const kind of ["community", "listing"] as const) {
+		const ids = items.filter((i) => i.kind === kind && due(i)).map((i) => i.id);
+		for (let at = 0; at < ids.length; at += A_REQUEST)
+			void loadRows(kind, ids.slice(at, at + A_REQUEST));
 	}
 }
 
