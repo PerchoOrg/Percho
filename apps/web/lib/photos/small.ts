@@ -33,15 +33,23 @@ function sourceOf(size: PhotoSize, path: string): string {
   return `${base}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
-/** Storage's answer for the original; the bucket is public, so anyone could ask. */
+/**
+ * Storage's answer for the original; the bucket is public, so anyone could ask.
+ * Asked a second time when it is not a good one: two of 2,800 asked for in a
+ * row came back as if there were no such file, and there was (2026-12-31).
+ */
 async function ask(source: string, method: 'GET' | 'HEAD'): Promise<Response> {
-  let res: Response;
-  try {
-    res = await fetch(source, { method, cache: 'no-store' });
-  } catch (err) {
-    throw new NoSmallPhoto(502, err instanceof Error ? err.message : String(err));
+  const once = () => fetch(source, { method, cache: 'no-store' }).catch((err: unknown) => err);
+  let res = await once();
+  if (!(res instanceof Response && res.ok)) res = await once();
+  if (!(res instanceof Response)) {
+    throw new NoSmallPhoto(502, res instanceof Error ? res.message : String(res));
   }
-  if (!res.ok) throw new NoSmallPhoto(404, `original answered ${res.status}`);
+  // Storage says 400 for a file that is not there.
+  if (!res.ok) {
+    const gone = res.status === 400 || res.status === 404;
+    throw new NoSmallPhoto(gone ? 404 : 502, `original answered ${res.status}`);
+  }
   return res;
 }
 

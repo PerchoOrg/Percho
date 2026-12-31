@@ -18,10 +18,13 @@ import { NoSmallPhoto, smallPhoto } from './small';
 let etag: string;
 let original: Buffer;
 let asked: string[];
+/** Storage's answers to come that are not good ones, by status; 0 is none at all. */
+let bad: number[];
 
 beforeEach(async () => {
   kept.clear();
   asked = [];
+  bad = [];
   etag = '"one"';
   original = await sharp({
     create: { width: 1200, height: 800, channels: 3, background: '#357' },
@@ -31,6 +34,9 @@ beforeEach(async () => {
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://x.supabase.co');
   vi.stubGlobal('fetch', async (url: string, init: { method: string }) => {
     asked.push(`${init.method} ${url}`);
+    const status = bad.shift();
+    if (status === 0) throw new Error('no answer');
+    if (status) return new Response(null, { status });
     if (url.endsWith('/gone.jpg')) return new Response(null, { status: 400 });
     return new Response(init.method === 'HEAD' ? null : new Uint8Array(original), {
       headers: { etag },
@@ -76,5 +82,12 @@ describe('smallPhoto', () => {
     expect(err).toBeInstanceOf(NoSmallPhoto);
     expect(err).toMatchObject({ status: 415 });
     expect(kept.size).toBe(0);
+  });
+
+  it('asks a second time when Storage does not answer well', async () => {
+    bad = [400];
+    expect((await smallPhoto('cover', 'a.jpg')).length).toBeGreaterThan(0);
+    bad = [0, 503];
+    await expect(smallPhoto('cover', 'a.jpg')).rejects.toMatchObject({ status: 502 });
   });
 });
