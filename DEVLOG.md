@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 03:09 UTC — phase1582: a read of the database that gets no answer is asked a second time
+
+**Objective**: the owner's 「好」, to the question whether reads of the database should get a time limit and one more try now, during the outage of phase1579.1's entry (requests from Vercel to Supabase left unanswered since 02:24 UTC, half the feed's answers a 504).
+
+**Actions**: `lib/supabase/ask-again.ts` (new, tested), used by every client `lib/supabase/server.ts` makes, on Vercel only. A read (GET or HEAD under `/rest/v1/`) with no answer after 3 s is asked again, and the first answer of the two is taken. Each time writes one warning, `[supabase] no answer in 3000 ms, asked again: /rest/v1/<table>`: the table and never the filter, which can hold an email.
+
+**Decisions**:
+- The first request is not cut off, as the question to him had it: a read that is truly slow still comes back when it always did.
+- Writes, `rpc` calls (POST), sign-in and files are left as they were. A write with no answer may have been made.
+- Scripts on the Mac import the same clients and are left out: some read for longer than 3 s, many at once, and the database would be asked twice for each.
+- The second request carries a header of its own, or Next hands back the one already waiting (React's dedupe, the data cache's lock).
+
+**Checked during the outage**, the same minutes, a preview with the change against production without it: 33 of 34 feed, health and area answers against 26 of 34. Asked one at a time the feed took 2.1 to 2.8 s with it, its usual time; with 16 asks at once both were slow (5 to 17 s), which is the asking and not the change.
+
+**Remaining**: when both requests are lost the answer still ends at 20 s. Why they are lost is not known, and is not in our code: the warnings name `tour_assemblies` and `pois` most, the feed's own largest reads.
+
+**Next steps**: count the warnings once a day; none for a week means the outage is over. The rule stays: it costs nothing while reads are answered.
+
 ## 2026-12-31 02:52 UTC — phase1581: a place's name stands on a city's film whole
 
 **Objective**: his standing order on the older films (「是管线里缺少的步骤吗 如果是记得在管线里改好」). City films on show name places "Emory University Orthopaedics & Spine Ho" and "Harrison poultry production facility tru".
