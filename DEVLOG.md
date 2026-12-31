@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:31 UTC — phase1618.4: the Agents page demo with the face lower on the film and Vivian's name at the right (`/demos/agents-coverage-v4`); nothing on the site is changed
+
+**Owner**, on `/demos/agents-coverage-v3`: the face is too near the top, lower it a little and think it over; the map, the figures and Vivian's words may stay, her name at the right in place of the left.
+
+**Actions**: the light layout alone (the switch for dark is gone). The face stands 10% down the film, 24% of its width; a switch at the foot shows it at the app's own place too, 17%. Vivian's name is at the right: beside the last line of her words on a computer, under them on a phone.
+
+**Decisions**: 10% is advised. A real Spotlight has the face at 17% to clear the app's row of buttons; the site's frame has no such row, and at 17% it lies on the clubhouse.
+
+**Not run**: `pnpm check` (no `node_modules` in this worktree; one static page and this entry).
+**Next steps**: his yes, then the build as in phases 1618.1 and 1618.2.
+
 ## 2026-12-31 22:25 UTC — phase1620: the App Store screenshots, second round: four tours in the Community Picks picture, Messages in, the month and Send a tour out (`/demos/store-screenshots-v8`); nothing uploaded
 
 **Owner**, on v7: the light ground is the better one; The month does not show what the neighborhood is worth, out; Send a tour out, because Download video is not decided and will probably not be open to all (「这个功能我们先保留」: the feature stays as it is); Spotlight OK; Compare and Search fine; the conversation is missing and matters; the Community Picks picture shows one video, can it show four, one after another or one on another, so it is felt that the page holds several communities.
