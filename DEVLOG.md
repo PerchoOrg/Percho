@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 16:05 UTC — phase1602.1: OTA of Where for the whole country, and of Search on the map (phase1604), to 1.3.0 and 1.2.0
+
+**Actions**: phase1602's app part and phase1604 (22 files, one patch for both) laid on phase1605.2's updates, on the owner's 「ota」 to 「要我用一次 OTA 把「在哪里」、「搜索先看到地图」和「导航」按钮这三项一起发到 1.3.0 和 1.2.0 吗」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/f5827933-ff40-446e-8204-0db88b501809`, on `8774914f`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/70c46176-b7b0-436c-84ab-9c4258c4524f`, on `223b24a9`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/where-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both; `files.txt` is the 22 files. Every earlier "not lost" check is kept. A new one asks the live server for the new Where key before anything is sent.
+**Decisions**: he said 「ota」 to three sessions within minutes, each for its own part. Directions went first by its own session; the session of phase1604 held, and its patch went in this one unchanged, so a phone takes two updates and not three.
+**Mended to the bases**: Android's lines are left out (`androidLift`, `androidMap`, `STATIC_MARK_TRACKS`, the cells' `cellWidth` in `sheet-options.tsx`). The rest is main's.
+**Checks**: both rehearsals (fingerprint, `tsc`, 1,836 and 1,829 tests, the bundle names the production server only). In a simulator, a new install of the 1.3.0 base with Directions and this patch: the app opens on the feed, Search on the map; Where, Dallas on the map with $412K, Greater Seattle's list, More. After it went out Expo's server answers both runtimes with these groups.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen; a signed-in agent.
+
 ## 2026-12-31 16:02 UTC — phase1605.2: OTA of Directions, to 1.3.0 and 1.2.0
 
 **Actions**: phase1605's app part (9 files, one patch for both) laid on the newest update of each runtime, on the owner's 「ota」 to 「要我现在把它更新到手机上（1.3.0 和 1.2.0 两个版本，只带导航这一项）吗？」.
@@ -67,7 +78,7 @@ rotation, not on the way in.
 **Issues**: in the simulator against today's server, "All of Greater Atlanta" said 887 places and drew one. The live `/api/mobile/finder` does not know the new key yet and answered none. The branch's own `findCommunities` over production's pool answers 886 of 889, and the metro area's card makes 887. It has a test now. **The server has to be live before any OTA of this**; a phone with the new app and the old server would show an empty Atlanta.
 **Checks**: `pnpm check` part by part after merging main (1,867 app tests, 3,807 web tests, types, lint, unreachable). Walked in a simulator, in English and Chinese: Dallas, Greater Seattle, both together, Greater Atlanta, a state typed, a name with nothing, the page by state, a card opened from the list, the map after each. Not seen: Android, an agent's sign-in.
 **Seen after the deploy** (main `3b0101204`, 14:24 UTC): `/api/mobile/finder` answers the new key; Greater Atlanta draws its card, then its communities, in the list and on the map; Dallas has its median ($412K) and its home types are gray; "Miami" finds South Florida.
-**Next steps**: an OTA on his 「ota」. The newest updates to lay it on are phase1601.1's; `search.tsx` here stands on phase1604 (the map first for buyers), so whether that goes out with it is to be settled first.
+**Next steps**: none; on phones the same day (phase1602.1).
 
 ## 2026-12-31 14:10 UTC — phase1605: Directions on a community's page and on a home's
 
