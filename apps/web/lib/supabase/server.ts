@@ -10,6 +10,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { createClient as createPlainClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { askAgain } from './ask-again';
 import type { Database } from './database.types';
 
 /**
@@ -25,6 +26,17 @@ import type { Database } from './database.types';
  */
 export type TypedClient = ReturnType<typeof createPlainClient<Database>>;
 
+/**
+ * On Vercel a read that gets no answer is asked again (`ask-again.ts`), by
+ * every client made here. Scripts on the Mac import these too and are left as
+ * they are: some read for longer than that, many at once.
+ */
+const forServer = (ask: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>) =>
+  process.env.VERCEL ? askAgain(ask) : ask;
+
+/** The `fetch` of the moment, which Next replaces after this file is read. */
+const plainFetch = forServer((input, init) => fetch(input, init));
+
 export async function createClient(): Promise<TypedClient> {
   const cookieStore = await cookies();
 
@@ -32,6 +44,7 @@ export async function createClient(): Promise<TypedClient> {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      global: { fetch: plainFetch },
       cookies: {
         getAll() {
           return cookieStore.getAll();
@@ -66,7 +79,7 @@ export function createServiceClient() {
   return createPlainClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
+    { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: plainFetch } },
   );
 }
 
@@ -83,7 +96,7 @@ export function createAnonClient() {
   return createPlainClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } },
+    { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: plainFetch } },
   );
 }
 
@@ -99,8 +112,7 @@ export function createAnonClient() {
  * restart. `export const dynamic = 'force-dynamic'` does NOT cover this; it
  * governs route rendering, not the inner fetch cache.
  */
-const noStoreFetch = (input: RequestInfo | URL, init?: RequestInit) =>
-  fetch(input, { ...init, cache: 'no-store' });
+const noStoreFetch = forServer((input, init) => fetch(input, { ...init, cache: 'no-store' }));
 
 /** Anon client that never reads Next's fetch cache — see `noStoreFetch`. */
 export function createUncachedAnonClient() {
