@@ -43,7 +43,8 @@ rotation, not on the way in.
 - The agent's Picks keep the old Where: a set of picks holds communities only.
 **Issues**: in the simulator against today's server, "All of Greater Atlanta" said 887 places and drew one. The live `/api/mobile/finder` does not know the new key yet and answered none. The branch's own `findCommunities` over production's pool answers 886 of 889, and the metro area's card makes 887. It has a test now. **The server has to be live before any OTA of this**; a phone with the new app and the old server would show an empty Atlanta.
 **Checks**: `pnpm check` part by part after merging main (1,867 app tests, 3,807 web tests, types, lint, unreachable). Walked in a simulator, in English and Chinese: Dallas, Greater Seattle, both together, Greater Atlanta, a state typed, a name with nothing, the page by state, a card opened from the list, the map after each. Not seen: Android, an agent's sign-in.
-**Next steps**: after the deploy, Greater Atlanta and a price on Dallas again in the simulator; then an OTA on his 「ota」.
+**Seen after the deploy** (main `3b0101204`, 14:24 UTC): `/api/mobile/finder` answers the new key; Greater Atlanta draws its card, then its communities, in the list and on the map; Dallas has its median ($412K) and its home types are gray; "Miami" finds South Florida.
+**Next steps**: an OTA on his 「ota」. The newest updates to lay it on are phase1601.1's; `search.tsx` here stands on phase1604 (the map first for buyers), so whether that goes out with it is to be settled first.
 
 ## 2026-12-31 14:10 UTC — phase1605: Directions on a community's page and on a home's
 
