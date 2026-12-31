@@ -29,6 +29,57 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 14:10 UTC — phase1605: Directions on a community's page and on a home's
+
+**Objective**: owner on `/demos/directions-v1` (phase1603): 「aa」, the icon on the name's band and the same icon after a home's address.
+**Actions**:
+- `lib/directions.ts` (app, new): the links and the choice. An iPhone is asked, Apple Maps or Google Maps, in the system's own menu; Android goes to Google Maps. `components/DirectionsDisc.tsx` is the mark; `NameBand` takes `go`, a disc just before "homes for sale", alone at the right where there is none. On a home's page the whole address line is the button.
+- `lib/communities/visit.ts` (new): where a community is driven to, the home nearest the middle of all sold there in two years or for sale today, to about ten metres. Kept in `community_page_data`, kind `visit` (migration `20261231180000`), written by the weekly `community:facts`; `--apply --only-visits` writes it alone. The page's answer carries it as `visit`; without one there is no button.
+- A home's answer carries `visit`, its own point, when it was built in the last two years.
+**Decisions**:
+- Not `communities.lat/lng` (phase1603: Windward's is an office car park), and not the bare middle of the homes either: that can be a lake. A home that stands there is on a street.
+- A community whose figures are a larger place's (`wholeOf`) gets no point, so no button.
+- A community's opens on a pin with its name and one more tap, Directions; a bare point is called by its town in Apple Maps.
+**Issues**: Apple Maps took "47 Rustin Ridge, Dahlonega" (built 2026) to 47 Rustic Trail and said nothing: it guesses at a street it does not have. Two other new homes were found. So a new home goes by its point, with its address for a name; the server decides which, so the line can move without an app update.
+**Checked**: `pnpm check` whole; both pages, the menu and Apple Maps in a simulator from this branch's bundle, with a stand-in for Windward's point. Not seen: Google Maps' app, an Android phone, the other four languages.
+**Next steps**: the migration, the first writing of the points and a look at them; then an app update on his word.
+
+## 2026-12-31 14:10 UTC — phase1601.1: OTA of the agent's lists read once a while and the pictures' timing, to 1.3.0 and 1.2.0; the server half seen live
+
+**Actions**: phase1601's app part (16 files, one patch for both) laid on the newest update of each runtime, on the owner's 「好」 to 「…并把第 2 项用一次 OTA 发到 1.3.0 和 1.2.0吗」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/d30b42ff-d6ed-48d1-9c33-4e97124eb094`, on `5ff68100`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/b60875d4-ce5c-4def-865b-1a1350ca70dd`, on `e9ba2cdf`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/agent-reads-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both; `files.txt` is the 16 files. Every earlier "not lost" check is kept, phase1600's among them. phase1604 (a buyer's Search opens on the map) is on main and not in it.
+
+**Mended to the bases**: five files did not take main's patch as it was — Android's `resizeMethod` lines and `MarkPhoto` are not in the bases, and the push handler there is the older one. `PlaceTile`, `AlsoLike`, `PhotoViewer`, `map-marks` and `lib/push/device.ts` were changed by hand to the same end; biome on the 16 files alone.
+
+**Seen before it went**: both rehearsals (fingerprint, `tsc`, 1,809 and 1,802 tests, the bundle names the production server only). In a simulator (iPhone 17 Pro Max, iOS 26.5), freshly installed, the patched 1.3.0 bundle beside the one on phones on the same walk — Search, the map, two taps in, 1.5 s and 4 s after: the same marks, all drawn, in both. Then a place's card (its film plays) and its Explore page to the foot: the photo strips and "You may also like" draw. The walk's own `picture` events arrived in `mobile_events`: marks 103–310 ms (8 filed), Search's cards 0–323 ms (14), originals 20–168 ms.
+**Not seen**: a real phone; the 1.2.0 bundle in a simulator; a signed-in agent (the half minute is covered by `one-ask.test.ts`, not by a walk); a photo opened large.
+
+**The server half, live** (main `44f478e4c`, deployed 14:00 UTC; single asks from the Mac at addresses the CDN did not have):
+- a `full` photo cut for the first time 0.87–1.03 s (the function 632–1,020 ms); the same photo kept 0.19–0.27 s (the function 47–83 ms); a CDN hit 0.10–0.12 s. One photo was cut twice: asked again in the same second, the first cut was not yet kept.
+- these four are 198–569 KB, larger than the 116–190 KB measured before: in base64 a cut is up to ~760 KB, under the cache's 2 MB an entry; the cost estimate doubles to a few dollars for the first writes and a few dollars a month of reads at most.
+- `/api/photo/full` and `/api/photo/coverThird` rows are in `request_timings`.
+
+**Learnings**:
+- A picture filed at 0–1 ms was on the phone already (`Image.prefetch`, or the disk): the dashboard's middle value mixes those with real waits. Read the slow end.
+- On a walk that opened a card right after the zoom, the map's marks behind it took 23–2,977 ms (20 filed, middle 1.4 s): eighty asked for at once, four at a time, with a film starting. Nobody is looking at them then; noted, not chased.
+- Another simulator on main's own build filed `photo/square` 87–856 ms and `photo/coverThird` 381–1,224 ms in the same minutes: the covers under "You may also like" are the slow kind so far.
+
+**Next steps**: read the owner's phone (install `9e02…`) once it has the update: reads of the four lists a change of tab, and his pictures' waits. Kept `full` cuts after the next deploy (this merge is one).
+
+## 2026-12-31 14:06 UTC — phase1604: a buyer's Search opens on the map, as an agent's does
+
+**Objective**: owner: 「买家点进 Search 时默认显示地图,和经纪人现在一样(整个都会区,结果卡片竖着排在地图下面)。买家打开 app 的第一屏仍然是 feed,不要动。用户仍可以切回原来的列表视图。」 It takes back 2026-12-07's "Search 一进来是格子、地图退到右上角".
+**Actions**: `state/finder.ts`: the view starts as `"map"`, where it was null; `app/(tabs)/search.tsx` no longer asks whether an agent holds the phone. A test. `app/index.tsx`, the first screen, is as it was. A line in `docs/design/community-finder.md`.
+**Decisions**: List, once chosen, holds until the app is closed, and the next launch is on the map again: that is how an agent's has worked since phase1500, and he asked for the same.
+**Checks**: in a simulator (iPhone Air, against production), the patch on what 1.3.0 runs now, then main's own code:
+- a new install, its very first open: the feed, then Search on the whole metro area, the map drawn within a second or so; List and back; List still there after a visit to the feed; "Suwanee" with the map on top and its cards one under another.
+- signed out, a second launch: the same.
+- signed out with a history (places watched, a search kept, a price of up to $675K set, the app closed while on the list): the feed, then the map of what passes, the condition and Recent as they were left.
+Typecheck, lint, tests (mobile, web, shared), unreachable files. NOT seen: a buyer who is signed in (an account is needed; nothing in the choice reads it any more), a real phone, Android, the 1.2.0 bundle on a screen.
+**Next steps**: an OTA to 1.3.0 and 1.2.0 on his word, after the screenshots. Rehearsed on both, nothing sent: `~/.config/percho/session-notes/search-map-first-ota-2026-12-31/go.sh dry|live` (`W44=`, `W36=` a worktree each, run at the same time), bases `ota/5ff68100`, `ota/e9ba2cdf`. A new install's very first open runs the store build's own code, so the list is there until its second cold start; only a store build changes that.
+
 ## 2026-12-31 13:58 UTC — phase1601: large photos are kept, an agent's lists are read once a while, every phone route has its limit, pictures are timed
 
 **Objective**: the owner's 「好」 to three of the five things found after phase1597 (「如何测试和评估 还有别的性能问题吗」) and to two timings: (1) a community page's large photos are cut again after every deploy, (2) an agent's phone reads four lists again on every change of tab, (3) routes with no `maxDuration` hung for 300 s on 2026-12-31 02:56–03:12 UTC, and `/api/photo` and the pictures on the phone are in no statistic. Not ordered, and not done: the feed's 1 s on a CDN miss, the finder's 1.8 s, a city's "around" at 1.1 s (「等有了计时数据再定」); the large photos as files of their own in Storage.

@@ -19,17 +19,27 @@
  * own size. Until that is known it is drawn as before, its own size on up to
  * two lines. The button (`deck`) sits at the right of the place's line, and
  * drops a line, still at the right, when the two do not fit beside each other.
+ *
+ * A community's Directions (`go`, phase1605) is a disc just before the button,
+ * and drops with it; it stands there alone where there is no deck.
  */
 import { type ReactNode, useState } from "react";
 import {
 	type LayoutChangeEvent,
+	Pressable,
 	StyleSheet,
 	View,
 	useWindowDimensions,
 } from "react-native";
+import {
+	type Destination,
+	directionsLabel,
+	openDirections,
+} from "../../lib/directions";
 import { bandNameFit } from "../../lib/place/band-name";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { DirectionsDisc } from "../DirectionsDisc";
 import { Text } from "../Text";
 
 /** The band's own padding at the sides; the line is the screen less both. */
@@ -40,6 +50,7 @@ export function NameBand({
 	place,
 	mark,
 	deck,
+	go,
 	onLayout,
 }: {
 	name: string;
@@ -49,6 +60,8 @@ export function NameBand({
 	mark?: ReactNode;
 	/** The way into the place's deck (`PlaceDeckLink`), when it has one. */
 	deck?: ReactNode;
+	/** Where Directions takes a buyer, when the place has somewhere to be driven to. */
+	go?: Destination;
 	/** Where the band ends, for the page's status bar on Android (`useStatusBacking`). */
 	onLayout?: (e: LayoutChangeEvent) => void;
 }) {
@@ -94,7 +107,7 @@ export function NameBand({
 			>
 				{name}
 			</Text>
-			{(!!place || !!deck) && (
+			{(!!place || !!deck || !!go) && (
 				<View style={styles.line}>
 					{!!place && (
 						<View style={styles.placed}>
@@ -102,7 +115,22 @@ export function NameBand({
 							{mark}
 						</View>
 					)}
-					{deck}
+					{go ? (
+						<View style={styles.right}>
+							<Pressable
+								onPress={() => openDirections(go)}
+								hitSlop={{ top: 10, bottom: 10, left: 12, right: 4 }}
+								style={({ pressed }) => pressed && styles.pressed}
+								accessibilityRole="button"
+								accessibilityLabel={directionsLabel(go)}
+							>
+								<DirectionsDisc on="band" />
+							</Pressable>
+							{deck}
+						</View>
+					) : (
+						deck
+					)}
 				</View>
 			)}
 		</View>
@@ -137,6 +165,14 @@ const styles = StyleSheet.create({
 		rowGap: 8,
 		marginTop: 8,
 	},
+	/** Directions and the button, at the line's right together. */
+	right: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginLeft: "auto",
+	},
+	pressed: { opacity: 0.7 },
 	/** The place and its mark; what is left of the line lies between them and the button. */
 	placed: {
 		flexDirection: "row",

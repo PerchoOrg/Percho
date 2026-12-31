@@ -33,6 +33,18 @@ describe('projectDetail — absent means the key is omitted', () => {
     expect(d.city).toBe('Duluth');
   });
 
+  it('says where a new home stands, whose street the maps may not know, and no other', () => {
+    const at = { ...baseListing, lat: 34.52, lng: -83.97 };
+    const year = new Date().getUTCFullYear();
+    expect(projectDetail({ ...at, year_built: year }, [], []).visit).toEqual({
+      lat: 34.52,
+      lng: -83.97,
+    });
+    expect('visit' in projectDetail(at, [], [])).toBe(false);
+    expect('visit' in projectDetail({ ...at, year_built: null }, [], [])).toBe(false);
+    expect('visit' in projectDetail({ ...baseListing, year_built: year }, [], [])).toBe(false);
+  });
+
   it('has NO daysOnMarket field at all — the schema has no listing date', () => {
     const d = projectDetail(baseListing, [], []);
     expect('daysOnMarket' in d).toBe(false);
