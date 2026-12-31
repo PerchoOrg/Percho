@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- About 310 video tours of Georgia neighborhoods and cities have photos changed. Some showed another park, school or clubhouse than the one named, or had a map pin or words drawn over the picture. They now show the right place; what is said is the same but for a few lines
 - App and site: from about 6:24 to 7:06 pm Pacific many pages and the feed kept loading and then failed, because some requests to our database were getting no answer. That has passed, and the server now asks again when an answer does not come
 - App: on a metro area's page, the cities under each part of Where to live are now a row of photos with the name and the median price. Tap one and its card opens; swipe there for the next city of the same part. Every city with a video tour is in a row: for Greater Atlanta that is 61, where the page used to name 24 of them. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: some neighborhoods are part of a larger one and have no home sales under their own name, so their card shows the larger one's. The card now says so: "Sold for $350K to $513K across Windward". About 860 cards. The neighborhood's page says it too, over the price and beside Homes, in every language. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again. Neighborhoods that only had sales filed under their city's name now show the city's median price
