@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 21:48 UTC — phase1618: the Agents page's coverage by level and by kind of card, drawn three ways (`/demos/agents-coverage-v1`); nothing on the site is changed
+
+**Owner**: asked whether the Agents page's figures need bringing up to date after the last two days, then: whether to say how many metro areas and cities there are, and how many places have a photo card beside those with a video, 「你先 propose 一些这个 demo。然后我们再决定」.
+
+**Counted** (production, the app's own public reads, 21:45 UTC):
+- Metro areas 107 (2 with a tour), in 46 states and D.C. Cities 255 (89 with a tour: 76 in Georgia, 13 in Washington; the 166 photo cards are all in Georgia). Communities with a tour 889; with either card about 18,200 (phase1589's count, not counted again).
+- Facts: 12,731 on 2,187 communities. The page says 6,100+, because `lib/site/figures.ts` counts only communities with a tour and phase1561 gave about 1,300 more their facts.
+- Homes for sale 4,662, as the page says.
+
+**Out of date on the page, written by hand**: Vickery in the drawn Picks phone ($1M and 2009; its card says $1.1M and 2011 since Vickery Lake's homes left it), and step two of "Start in a minute" (Settings' "Claim agent profile" is there only once signed in; a new agent's way is "I'm a real estate agent" on You).
+
+**Actions**: one static page, the live page's own HTML and styles, with a switch at the foot: as it is, 1 the two cards side by side with a count on each, 2 the three levels as figures over the present three, 3 a map. The two items above are put right in 1 to 3. The cards are real captures (Windward, Crabapple Parc).
+
+**Decisions**:
+- The split by level is not printed: "2 of 107 metro areas have a tour" says the opposite of what the page is for. Tours are one count, photo cards another.
+- 1 is advised: it says what an agent gets for a place without a tour, and what to do about it.
+- The map is honest about depth, and so shows it: one dot a metro area across the country, the tours in Georgia and around Seattle.
+- Crabapple Parc's picture is a listing photograph (Keller Williams North Atlanta, credited on the card). For the site itself it needs that office's yes, or a photograph of our own.
+
+**Not run**: `pnpm check` (no `node_modules` in this worktree; one static page and this entry).
+**Next steps**: his number. In the build every count is read, the basic cards' on the server (`basic_card_places` is closed to the public key), and the two items above go with it. Generator: `~/.config/percho/session-notes/agents-coverage-demo-2026-12-31/build.py`.
+
 ## 2026-12-31 21:34 UTC — phase1617: version 1.4.0 made ready for the App Store; the China question; ten new screenshots for him to see
 
 **Objective**: the owner: 「做完后准备下一个版本的上线 下一个版本需要支持中国区 有难度吗 ？ 审核能过吗」. Everything up to submission; the submission is his word, and so is any screenshot that goes up.
