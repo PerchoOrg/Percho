@@ -29,6 +29,11 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:32 UTC — phase1626.1: the Buyers page no longer says where the numbers come from
+
+**Owner**: 「你先不要说这个内容从哪里来 … 先把这个删掉」; he will go over this content himself later.
+**Actions**: the question "Where do the numbers come from?" is out of `buyers/page.tsx`. Do not put sources back on the site before he says how.
+
 ## 2026-12-31 23:25 UTC — phase1626: the Buyers page is the App Store's buyer pictures, with the tour playing in the first of them
 
 **Objective**: owner on `/demos/buyers-v1`: 「发布正式 merge」.

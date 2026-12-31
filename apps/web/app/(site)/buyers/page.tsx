@@ -165,10 +165,6 @@ export default async function BuyersPage() {
                 a: 'All of Greater Atlanta, with cities and metro areas across the country. The app has every neighborhood and city. If yours is missing, search for it there and tap Request.',
               },
               {
-                q: 'Where do the numbers come from?',
-                a: "Public sources: the state's school results, FEMA's flood maps, the FBI's crime figures and OpenStreetMap, with recent home sales from the local MLS. The places nearby and the usual traffic come from Google.",
-              },
-              {
                 q: 'Is Percho a real estate broker?',
                 a: 'No. Percho is a home-discovery platform. Homes for sale come from the local MLS and each one names its listing broker.',
               },
