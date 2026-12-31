@@ -5,6 +5,7 @@ import {
   cityPrices,
   monthlyDues,
   rowsByCommunity,
+  salesByCommunity,
   schoolKey,
   schoolsNamed,
   wholeOf,
@@ -221,6 +222,20 @@ describe('buildHomeFacts', () => {
       neighbours: new Map([['v', ['Vickery Lake']]]),
     });
     expect(homes.get('v')?.map((r) => r.SubdivisionName)).toEqual(['Vickery', 'Vickery Village']);
+    const sold = salesByCommunity({
+      closed,
+      communities,
+      neighbours: new Map([['v', ['Vickery Lake']]]),
+    });
+    expect([sold.get('v')?.length, sold.get('l')?.length]).toEqual([2, 2]);
+  });
+
+  it('has no sales for a section whose figures are the larger place’s', () => {
+    const whole = { id: 'w', name: 'Windward', county: 'Fulton', ...AT };
+    const section = { id: 's', name: 'Windward - New Port Bay', county: 'Fulton', ...AT };
+    const closed = [sale({ SubdivisionName: 'Windward' }), sale({ SubdivisionName: 'Windward' })];
+    const sold = salesByCommunity({ closed, communities: [whole, section] });
+    expect([sold.get('w')?.length, sold.has('s')]).toEqual([2, false]);
   });
 
   it('leaves out a namesake across the county', () => {

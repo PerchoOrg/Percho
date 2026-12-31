@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.percho.home-prices</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
+    <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/build-home-prices.ts</string>
+    <string>--apply</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <!-- Once a week, Saturday morning local time, clear of com.percho.fmls-refresh's runs and the
+       night's com.percho.fmls-stats (they share the feed's hourly allowance): it asks the feed
+       600 times in three minutes. Zillow's new month, out in the middle of the next, is on the
+       page within the week. A run missed while the Mac slept fires on wake. -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Weekday</key><integer>6</integer><key>Hour</key><integer>5</integer><key>Minute</key><integer>38</integer></dict>
+  <key>StandardOutPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-home-prices.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-home-prices.log</string>
+</dict>
+</plist>

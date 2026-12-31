@@ -20,6 +20,7 @@
     "research:loop": "tsx ../../scripts/admin/research-loop.ts",
     "board:loop": "tsx ../../scripts/admin/board-loop.ts",
     "community:facts": "tsx ../../scripts/admin/build-community-facts.ts",
+    "home:prices": "tsx ../../scripts/admin/build-home-prices.ts",
     "city:population": "tsx ../../scripts/admin/build-city-population.ts",
     "buyer:brief": "tsx ../../scripts/admin/buyer-brief.ts",
     "ota:status": "tsx ../../scripts/admin/ota-status.ts",

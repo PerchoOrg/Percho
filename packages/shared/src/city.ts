@@ -30,6 +30,7 @@
  */
 
 import type { CommunityFacts } from './community-profile';
+import type { PriceTrend } from './price-trend';
 import type { ReviewDimension } from './review-dimensions';
 import type { InLang } from './lang-served';
 import type { FilmSubtitle } from './subtitles';
@@ -310,6 +311,8 @@ export interface CityDetailDTO extends CityFundamentals {
    * fewer than five, or where the city has no figure of its own.
    */
   peers?: { area: string; cities: Array<{ name: string; mid: number }> };
+  /** What homes in the city have cost month by month, its metro area's beside it (phase1596). */
+  priceTrend?: PriceTrend;
   /**
    * The city's communities that have a film (phase1551): how many, and the
    * ones the page's Communities section shows — cover, name, the card's price.

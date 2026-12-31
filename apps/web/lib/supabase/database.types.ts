@@ -3068,6 +3068,54 @@ export type Database = {
           },
         ]
       }
+      home_prices: {
+        Row: {
+          base: string | null
+          computed_at: string
+          first_month: string
+          name: string
+          place: string
+          prices: number[]
+          sales: number[] | null
+          source: string
+        }
+        Insert: {
+          base?: string | null
+          computed_at?: string
+          first_month: string
+          name: string
+          place: string
+          prices: number[]
+          sales?: number[] | null
+          source: string
+        }
+        Update: {
+          base?: string | null
+          computed_at?: string
+          first_month?: string
+          name?: string
+          place?: string
+          prices?: number[]
+          sales?: number[] | null
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_prices_base_fkey"
+            columns: ["base"]
+            isOneToOne: false
+            referencedRelation: "home_price_lines"
+            referencedColumns: ["place"]
+          },
+          {
+            foreignKeyName: "home_prices_base_fkey"
+            columns: ["base"]
+            isOneToOne: false
+            referencedRelation: "home_prices"
+            referencedColumns: ["place"]
+          },
+        ]
+      }
       k12_attendance_zones: {
         Row: {
           county: string | null
@@ -5955,6 +6003,20 @@ export type Database = {
           f_table_schema?: unknown
           srid?: number | null
           type?: string | null
+        }
+        Relationships: []
+      }
+      home_price_lines: {
+        Row: {
+          base_first_month: string | null
+          base_name: string | null
+          base_prices: number[] | null
+          first_month: string | null
+          name: string | null
+          place: string | null
+          prices: number[] | null
+          sales: number[] | null
+          source: string | null
         }
         Relationships: []
       }

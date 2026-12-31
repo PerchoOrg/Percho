@@ -227,7 +227,7 @@ const REACH_KM = 3;
 /** Names shorter than this match too much by their first letters. */
 const MIN_PREFIX = 6;
 /** Under this a price is a lot, a parking space or a typo — as in `build.ts`. */
-const MIN_PRICE = 20_000;
+export const MIN_PRICE = 20_000;
 
 const KIND: Record<string, HomeKind> = {
   'Single Family Residence': 'house',
@@ -282,16 +282,22 @@ function features(row: FactsRow): string[] {
   return Array.isArray(f) ? f : f ? [f] : [];
 }
 
-interface Group {
+/** As much of a row as says whose it is. */
+export type PlacedRow = Pick<
+  FactsRow,
+  'SubdivisionName' | 'CountyOrParish' | 'Latitude' | 'Longitude'
+>;
+
+interface Group<R extends PlacedRow = FactsRow> {
   name: string;
-  rows: FactsRow[];
+  rows: R[];
   lat: number | null;
   lng: number | null;
 }
 
 /** Rows filed by normalised name and county, each group with its middle point. */
-function groupRows(rows: readonly FactsRow[]): Map<string, Group> {
-  const groups = new Map<string, Group>();
+function groupRows<R extends PlacedRow>(rows: readonly R[]): Map<string, Group<R>> {
+  const groups = new Map<string, Group<R>>();
   for (const row of rows) {
     const name = normalizeSubdivision(row.SubdivisionName);
     if (!name) continue;
@@ -314,22 +320,22 @@ function groupRows(rows: readonly FactsRow[]): Map<string, Group> {
 }
 
 /** A community's rows out of `groups`, by the three rules in the header. */
-function rowsOf(
+function rowsOf<R extends PlacedRow>(
   community: PerchoCommunity,
-  groups: Map<string, Group>,
-  byName: Map<string, Group[]>,
+  groups: Map<string, Group<R>>,
+  byName: Map<string, Group<R>[]>,
   aliases: readonly string[],
   neighbours: readonly string[],
-): { rows: FactsRow[]; names: string[] } {
+): { rows: R[]; names: string[] } {
   const own = normalizeSubdivision(community.name);
   const county = (community.county ?? '').trim();
   const { lat, lng } = community;
-  const near = (g: Group) =>
+  const near = (g: Group<R>) =>
     lat !== null && lng !== null && g.lat !== null && g.lng !== null
       ? km(g.lat, g.lng, lat, lng) < NEAR_KM
       : false;
 
-  const found = new Set<Group>();
+  const found = new Set<Group<R>>();
   for (const name of [own, ...aliases]) {
     const exact = name ? groups.get(`${name}|${county}`) : undefined;
     if (exact) found.add(exact);
@@ -393,8 +399,8 @@ export function wholeOf(name: string, fmlsNames: readonly string[]): string | nu
   return written ?? titleCaseName(whole);
 }
 
-function index(groups: Map<string, Group>): Map<string, Group[]> {
-  const byName = new Map<string, Group[]>();
+function index<R extends PlacedRow>(groups: Map<string, Group<R>>): Map<string, Group<R>[]> {
+  const byName = new Map<string, Group<R>[]>();
   for (const g of groups.values()) byName.set(g.name, [...(byName.get(g.name) ?? []), g]);
   return byName;
 }
@@ -443,6 +449,27 @@ export function rowsByCommunity(
   const out = new Map<string, FactsRow[]>();
   for (const { community, row } of owner.values()) {
     out.set(community.id, [...(out.get(community.id) ?? []), row]);
+  }
+  return out;
+}
+
+/**
+ * The sales each community's own figures are read from — what `buildHomeFacts`
+ * counts for it, so a section of a larger place is in the larger one's too. A
+ * community whose figures are the larger place's (`wholeOf`) has none here:
+ * they are not what sold in it.
+ */
+export function salesByCommunity<R extends PlacedRow>(
+  input: Pick<FactsInput, 'communities' | 'aliases' | 'neighbours'> & { closed: readonly R[] },
+): Map<string, R[]> {
+  const groups = groupRows(input.closed);
+  const byName = index(groups);
+  const out = new Map<string, R[]>();
+  for (const community of input.communities) {
+    const aliases = (input.aliases?.get(community.id) ?? []).map(normalizeSubdivision);
+    const neighbours = (input.neighbours?.get(community.id) ?? []).map(normalizeSubdivision);
+    const { rows, names } = rowsOf(community, groups, byName, aliases, neighbours);
+    if (rows.length > 0 && wholeOf(community.name, names) === null) out.set(community.id, rows);
   }
   return out;
 }

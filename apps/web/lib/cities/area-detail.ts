@@ -59,6 +59,8 @@ import { areaLinks } from './area-links';
 import { type AreaPart as ResearchedPart, parseAreaResearch } from './area-research';
 import { type PlacedCity, cityNamed, partRows } from './area-rows';
 import { cityPriceById } from './detail';
+import { fetchPriceTrend } from './home-prices';
+import { areaPlace } from './home-values';
 import { areaViolentCrime } from './links';
 import { readAreaWork } from './work';
 
@@ -491,6 +493,7 @@ export async function fetchAreaDetail(
       return null;
     }),
     activeCities,
+    fetchPriceTrend(service, [areaPlace(area.slug)]),
   ]);
   const card = readAreaCard(area.page_data);
 
@@ -551,7 +554,7 @@ export async function fetchAreaDetail(
     console.warn('[area] film unavailable', err);
   }
 
-  const [facts, reviews, { data: cities, error: citiesError }] = await reading;
+  const [facts, reviews, { data: cities, error: citiesError }, priceTrend] = await reading;
   const detail = card ? areaFigureDetail(card) : undefined;
   const work = readAreaWork(area.page_data);
   const costs = readAreaCosts(area.page_data);
@@ -588,5 +591,6 @@ export async function fetchAreaDetail(
     ...(links.length > 0 ? { links } : {}),
     ...(reviews ? { reviews } : {}),
     ...(costs ? { costs } : {}),
+    ...(priceTrend ? { priceTrend } : {}),
   };
 }
