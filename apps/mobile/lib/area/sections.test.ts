@@ -18,6 +18,14 @@ const counties = (n: number) =>
 		value: 200000 + i * 50000,
 	}));
 
+const ALPHARETTA = {
+	slug: "alpharetta-ga",
+	name: "Alpharetta",
+	photo: "a.jpg",
+	price: "$725K",
+};
+const SUWANEE = { slug: "suwanee-ga", name: "Suwanee", photo: "s.jpg" };
+
 const area: AreaDetailDTO = {
 	slug: "greater-atlanta-ga",
 	name: "Greater Atlanta",
@@ -39,18 +47,21 @@ const area: AreaDetailDTO = {
 		{
 			name: "Northside",
 			knownFor: "Schools and new homes.",
-			photo: "n.jpg",
 			cities: [
 				{ name: "Alpharetta", slug: "alpharetta-ga", mid: 725000 },
 				{ name: "Milton" },
+				{ name: "Birmingham" },
 			],
+			cards: [ALPHARETTA, SUWANEE],
 		},
 		{
 			name: "Intown",
 			knownFor: "Old streets.",
-			cities: [{ name: "Decatur", slug: "decatur-ga" }],
+			cities: [{ name: "Decatur" }],
+			cards: [],
 		},
 	],
+	citySlugs: ["alpharetta-ga", "suwanee-ga"],
 	detail: {
 		priceByCounty: { rows: counties(7), source: "Realtor.com, November 2026" },
 		commuteByCounty: {
@@ -85,23 +96,21 @@ const area: AreaDetailDTO = {
 };
 
 describe("a metro area's sections", () => {
-	it("Where to live: the parts, their cities, and the price of the ones on Percho", () => {
+	it("Where to live: a part's cities with a card in a row, the names of the others under it", () => {
 		expect(areaWhere(area)).toEqual({
 			corner: "2 cities with a video tour",
 			parts: [
 				{
 					name: "Northside",
 					knownFor: "Schools and new homes.",
-					photo: "n.jpg",
-					cities: [
-						{ name: "Alpharetta", slug: "alpharetta-ga", price: "$725K" },
-						{ name: "Milton" },
-					],
+					cards: [ALPHARETTA, SUWANEE],
+					rest: "Also here: Milton, Birmingham",
 				},
 				{
 					name: "Intown",
 					knownFor: "Old streets.",
-					cities: [{ name: "Decatur", slug: "decatur-ga" }],
+					cards: [],
+					rest: "Decatur",
 				},
 			],
 		});
