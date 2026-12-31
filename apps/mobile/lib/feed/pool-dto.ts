@@ -344,6 +344,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const citySlug = str(raw.citySlug);
 	const areaSlug = str(raw.areaSlug);
 	const citySlugs = areaSlug ? strings(raw.citySlugs) : [];
+	const also = areaSlug ? str(raw.also) : undefined;
 	const segments = tourSegments(raw.tourSegments);
 	// Same shape, same checks: a chapter bar with a bad boundary is as wrong
 	// as a place bar with one.
@@ -366,6 +367,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(citySlug ? { citySlug } : {}),
 		...(areaSlug ? { areaSlug } : {}),
 		...(citySlugs.length > 0 ? { citySlugs } : {}),
+		...(also ? { also } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(chapters.length > 0 ? { tourChapters: chapters } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),

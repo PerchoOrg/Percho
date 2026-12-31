@@ -1,4 +1,3 @@
-import { WORK_PLACES, type WorkPlace } from "@percho/shared/community-profile";
 import {
 	BEDS_MIN_OPTIONS,
 	BUDGET_STEPS,
@@ -12,35 +11,25 @@ import {
 	KIND_OPTIONS,
 	LOT_MIN_OPTIONS,
 	NO_FILTERS,
-	RUSH_MAX_OPTIONS,
 	SEARCH_AMENITY_OPTIONS,
 	SEARCH_MORE_GROUPS,
 	SQFT_MIN_OPTIONS,
-	WORK_LABEL,
 	budgetWords,
-	cityInPartKey,
 	districtLabel,
 	districtsWords,
 	findPlaces,
 	leftWith,
-	partKey,
-	searchWhereWords,
 	toggled,
 } from "@percho/shared/finder";
 import { usdPrice } from "@percho/shared/money";
-import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
 /**
  * Search's four sheets (phase1095): Where, Price, Home type and More, each
  * opened from its own button over the result. Owner, 2026-12-21, over three
  * rounds of `/demos/search-saved-v1`…`v3`, ending 「where可以」 and 「price
  * type都要」.
  *
- *   · Where — a city typed by name; or a part of the metro, taken whole or
- *     opened to its cities (「有几百个city你怎么挑？」 — a list of every city
- *     does not scale, and the parts are his own word of 2026-12-07: 「你可以说
- *     大的范围 比如north atlanta之类的」); or the drive to work, for someone
- *     who knows no name at all (「我在意的是堵不堵车 上班时长」). A city two
- *     parts share is offered under each, for that side's places.
+ *   · Where — a city, a metro area, a part of Atlanta or the drive to work:
+ *     `WhereSheet`.
  *   · Price — a range dragged (「price不能用拖拽的bar吗更flexible」), no chart.
  *   · Home type — houses, townhomes, condos. "Home" alone did not say what
  *     it chose.
@@ -71,34 +60,60 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  * A page opened from a row lies over the one it was opened from, which is
  * still where it was when the page is put away.
  */
-import { Children, type ReactNode, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import type { WherePlaces } from "../../lib/search/where-places";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { BottomSheet } from "../BottomSheet";
-import { Text, TextInput } from "../Text";
+import { Text } from "../Text";
 import { RangeSlider } from "./RangeSlider";
+import {
+	Where,
+	WhereAll,
+	WhereInside,
+	WhereRow,
+	WhereStates,
+} from "./WhereSheet";
+import {
+	Bar,
+	Cell,
+	Cells,
+	Group,
+	type Option,
+	Question,
+	TypeField,
+	rowStyles,
+} from "./sheet-options";
 
 export type SearchSheetName = "where" | "price" | "kinds" | "more" | "all";
 
 interface Props {
 	sheet: SearchSheetName | null;
+	/** Every place the conditions choose among, the cities and metro areas of `where` with them. */
 	places: readonly FinderPlace[];
+	/**
+	 * The cities and metro areas Where offers, wherever they are (phase1602).
+	 * Without them it is of the places' own cities, which are Atlanta's: the
+	 * agent's Picks, a list of communities.
+	 */
+	where?: WherePlaces;
 	filters: FinderFilters;
 	onChange: (patch: Partial<FinderFilters>) => void;
 	onClose: () => void;
 }
 
-/** A page a row opens over the sheet it is in. */
-type Inner = "where" | "districts";
+/** A page a row opens over the sheet it is in; a metro area's, by its path. */
+type Inner = "where" | "districts" | "states" | { area: string };
 
-const TITLE: Record<SearchSheetName | Inner, string> = {
+const TITLE: Record<SearchSheetName | "districts" | "states", string> = {
 	where: "Where",
 	price: "Price",
 	kinds: "Home type",
 	more: "More",
 	all: "Filters",
 	districts: "School district",
+	states: "Metro areas",
 };
 
 const LAST = BUDGET_STEPS.length - 1;
@@ -131,13 +146,20 @@ export function SearchSheet(props: Props) {
 		setInner(null);
 		if (sheet !== "price") setDragged(undefined);
 	}, [sheet]);
-	const view = inner ?? sheet;
+	const inArea =
+		typeof inner === "object"
+			? props.where?.open.find((o) => o.area.path === inner?.area)
+			: undefined;
+	/** The pages of Where are one question: a metro area's, and the list of them. */
+	const view =
+		inner === null ? sheet : typeof inner === "object" ? "where" : inner;
 	const shown =
 		dragged === undefined ? filters : { ...filters, budget: dragged };
 	const left = findPlaces(places, shown, "all").length;
 
 	const reset = () => {
-		if (view === "where") onChange({ where: [], commute: null });
+		if (view === "where" || view === "states")
+			onChange({ where: [], commute: null });
 		else if (view === "districts") onChange({ districts: [] });
 		else if (view === "all") {
 			setDragged(undefined);
@@ -184,7 +206,9 @@ export function SearchSheet(props: Props) {
 								accessibilityRole="button"
 								accessibilityLabel="Back to all filters"
 							>
-								<Text style={styles.title}>‹ {TITLE[view]}</Text>
+								<Text style={styles.title}>
+									‹ {inArea ? inArea.area.name : TITLE[view]}
+								</Text>
 							</Pressable>
 						)}
 						<Pressable onPress={reset} hitSlop={10} accessibilityRole="button">
@@ -206,7 +230,17 @@ export function SearchSheet(props: Props) {
 								inner !== null ? "no-hide-descendants" : "auto"
 							}
 						>
-							{sheet === "where" && <Where {...props} />}
+							{sheet === "where" &&
+								(props.where && props.where.open.length > 0 ? (
+									<WhereAll
+										{...props}
+										where={props.where}
+										onArea={(area) => setInner({ area })}
+										onStates={() => setInner("states")}
+									/>
+								) : (
+									<Where {...props} />
+								))}
 							{sheet === "price" && (
 								<View style={styles.priceAlone}>{price}</View>
 							)}
@@ -229,7 +263,7 @@ export function SearchSheet(props: Props) {
 									<Group title={TITLE.price} />
 									{price}
 									<Group title={TITLE.kinds} />
-									<View style={styles.question}>
+									<View style={styles.alone}>
 										<Cells columns={3}>
 											{KIND_OPTIONS.map((o) =>
 												several(props, "kinds", o.value, o.label, true),
@@ -246,10 +280,14 @@ export function SearchSheet(props: Props) {
 								contentContainerStyle={styles.body}
 								keyboardShouldPersistTaps="handled"
 							>
-								{inner === "where" ? (
-									<Where {...props} />
-								) : (
+								{inArea ? (
+									<WhereInside {...props} open={inArea} />
+								) : inner === "states" && props.where ? (
+									<WhereStates {...props} where={props.where} />
+								) : inner === "districts" ? (
 									<Districts {...props} />
+								) : (
+									<Where {...props} />
 								)}
 							</ScrollView>
 						)}
@@ -276,116 +314,6 @@ export function SearchSheet(props: Props) {
 }
 
 // ─── Options ─────────────────────────────────────────────────────────────────
-
-interface Option {
-	key: string;
-	label: string;
-	on: boolean;
-	/** How many places it would leave; none, and it cannot be chosen. */
-	left: number;
-	onPress: () => void;
-}
-
-/** A question whose answers are one line, cut into parts. */
-function Bar({ options }: { options: Option[] }) {
-	return (
-		<View style={styles.bar}>
-			{options.map((o, i) => {
-				const none = o.left === 0 && !o.on;
-				return (
-					<Pressable
-						key={o.key}
-						style={[styles.part, i > 0 && styles.partLine, o.on && styles.on]}
-						onPress={o.onPress}
-						disabled={none}
-						accessibilityRole="button"
-						accessibilityState={{ selected: o.on, disabled: none }}
-						accessibilityLabel={o.label}
-					>
-						<Text
-							style={[
-								styles.optionTxt,
-								o.on && styles.onTxt,
-								none && styles.noneTxt,
-							]}
-							numberOfLines={1}
-						>
-							{o.label}
-						</Text>
-					</Pressable>
-				);
-			})}
-		</View>
-	);
-}
-
-/** Answers as cells, `columns` to a row, the last row from the left. */
-function Cells({
-	columns,
-	children,
-}: {
-	columns: 1 | 2 | 3 | 4;
-	children: ReactNode;
-}) {
-	const [width, setWidth] = useState(0);
-	const cell =
-		width > 0 ? (width - CELL_GAP * (columns - 1)) / columns : undefined;
-	return (
-		<View
-			style={styles.cellsRow}
-			onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-		>
-			{Children.map(children, (child) => (
-				<View
-					style={
-						cell === undefined
-							? { width: CELL_WIDTH[columns] }
-							: { width: cell }
-					}
-				>
-					{child}
-				</View>
-			))}
-		</View>
-	);
-}
-
-/** Before the row is measured: near enough, a frame at most. */
-const CELL_WIDTH: Record<1 | 2 | 3 | 4, `${number}%`> = {
-	1: "100%",
-	2: "48%",
-	3: "31%",
-	4: "23%",
-};
-const CELL_GAP = 8;
-
-function Cell({ o, small }: { o: Option; small?: boolean }) {
-	const none = o.left === 0 && !o.on;
-	return (
-		<Pressable
-			style={[styles.cell, o.on && styles.on]}
-			onPress={o.onPress}
-			disabled={none}
-			accessibilityRole="button"
-			accessibilityState={{ selected: o.on, disabled: none }}
-			accessibilityLabel={o.label}
-		>
-			<Text
-				style={[
-					styles.optionTxt,
-					small && styles.cellSmallTxt,
-					o.on && styles.onTxt,
-					none && styles.noneTxt,
-				]}
-				numberOfLines={1}
-				adjustsFontSizeToFit
-				minimumFontScale={0.85}
-			>
-				{o.label}
-			</Text>
-		</Pressable>
-	);
-}
 
 /** A cell for one value of a group that holds several. */
 function several<
@@ -434,251 +362,6 @@ function one<
 			onChange({
 				[group]: filters[group] === o.value ? null : o.value,
 			} as Partial<FinderFilters>),
-	}));
-}
-
-function Group({ title }: { title: string }) {
-	return <Text style={styles.group}>{title}</Text>;
-}
-
-function Question({ label, children }: { label: string; children: ReactNode }) {
-	return (
-		<View style={styles.question}>
-			<Text style={styles.questionTxt}>{label}</Text>
-			{children}
-		</View>
-	);
-}
-
-// ─── Where ───────────────────────────────────────────────────────────────────
-
-/** Where in the one sheet: what is chosen, and the way to its page. */
-function WhereRow({
-	filters,
-	onPress,
-}: { filters: FinderFilters; onPress: () => void }) {
-	const set = filters.where.length > 0 || filters.commute !== null;
-	return (
-		<Pressable
-			style={styles.partHead}
-			onPress={onPress}
-			accessibilityRole="button"
-		>
-			<View style={styles.partWords}>
-				<Text style={styles.title}>{TITLE.where}</Text>
-				<Text
-					style={[styles.partCities, set && styles.partSet]}
-					numberOfLines={1}
-				>
-					{set
-						? searchWhereWords(filters)
-						: "City, part of Atlanta, or drive to work"}
-				</Text>
-			</View>
-			<Text style={styles.chevron}>›</Text>
-		</Pressable>
-	);
-}
-
-interface Part {
-	part: Region;
-	/** Its cities, most places first, as Where keys ("Suwanee|north"). */
-	keys: string[];
-}
-
-function Where(props: Props) {
-	const { places, filters, onChange } = props;
-	const [typed, setTyped] = useState("");
-	const [open, setOpen] = useState<Region | null>(null);
-
-	const { parts, cities } = useMemo(() => {
-		const inPart = new Map<string, number>();
-		const byPart = new Map<Region, number>();
-		for (const p of places) {
-			const part = regionOf(p.features);
-			if (!part) continue;
-			const key = cityInPartKey(p.city, part);
-			inPart.set(key, (inPart.get(key) ?? 0) + 1);
-			byPart.set(part, (byPart.get(part) ?? 0) + 1);
-		}
-		const list: Part[] = [...byPart]
-			.sort((a, b) => b[1] - a[1])
-			.map(([part]) => ({
-				part,
-				keys: [...inPart]
-					.filter(([k]) => k.endsWith(`|${part}`))
-					.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-					.map(([k]) => k),
-			}));
-		const names = [...new Set(places.map((p) => p.city))].sort((a, b) =>
-			a.localeCompare(b),
-		);
-		return { parts: list, cities: names };
-	}, [places]);
-
-	const keyOption = (key: string, label: string): Option => ({
-		key,
-		label,
-		on: filters.where.includes(key),
-		left: leftWith(places, filters, "all", { where: [key] }),
-		onPress: () => {
-			onChange({ where: toggled(filters.where, key) });
-			setTyped("");
-		},
-	});
-	const cityOf = (key: string) => key.slice(0, key.indexOf("|"));
-
-	const q = typed.trim().toLowerCase();
-	const found = q
-		? [
-				...cities.filter((c) => c.toLowerCase().startsWith(q)),
-				...cities.filter(
-					(c) => !c.toLowerCase().startsWith(q) && c.toLowerCase().includes(q),
-				),
-			]
-		: [];
-	// Cities chosen by name stay in sight above the parts.
-	const named = filters.where.filter((k) => !k.includes("|"));
-
-	return (
-		<>
-			<View style={styles.field}>
-				<TextInput
-					value={typed}
-					onChangeText={setTyped}
-					placeholder="Type a city"
-					placeholderTextColor={colors.ink3}
-					style={styles.fieldTxt}
-					autoCorrect={false}
-					autoCapitalize="words"
-					returnKeyType="done"
-					clearButtonMode="while-editing"
-				/>
-			</View>
-			{q ? (
-				found.length > 0 ? (
-					<Cells columns={2}>
-						{found.map((c) => (
-							<Cell key={c} o={keyOption(c, c)} />
-						))}
-					</Cells>
-				) : (
-					<Text style={styles.none}>No city by that name has a film yet.</Text>
-				)
-			) : (
-				<>
-					{named.length > 0 && (
-						<View style={styles.named}>
-							<Cells columns={2}>
-								{named.map((c) => (
-									<Cell key={c} o={keyOption(c, c)} />
-								))}
-							</Cells>
-						</View>
-					)}
-					{parts.map(({ part, keys }) => {
-						const whole = filters.where.includes(partKey(part));
-						const picked = keys.filter((k) => filters.where.includes(k));
-						const isOpen = open === part;
-						return (
-							<View key={part} style={styles.partRow}>
-								<Pressable
-									style={styles.partHead}
-									onPress={() => setOpen(isOpen ? null : part)}
-									accessibilityRole="button"
-									accessibilityState={{ expanded: isOpen }}
-								>
-									<View style={styles.partWords}>
-										<Text style={styles.partName}>{REGION_LABEL[part]}</Text>
-										<Text
-											style={[
-												styles.partCities,
-												(whole || picked.length > 0) && styles.partSet,
-											]}
-											numberOfLines={1}
-										>
-											{whole
-												? "All of it"
-												: (picked.length > 0 ? picked : keys)
-														.map(cityOf)
-														.join(", ")}
-										</Text>
-									</View>
-									<Text style={[styles.chevron, isOpen && styles.chevronOpen]}>
-										›
-									</Text>
-								</Pressable>
-								{isOpen && (
-									<View style={styles.partBody}>
-										<Cells columns={1}>
-											<Cell
-												o={keyOption(
-													partKey(part),
-													`All of ${REGION_LABEL[part]}`,
-												)}
-											/>
-										</Cells>
-										<Cells columns={2}>
-											{keys.map((k) => (
-												<Cell key={k} o={keyOption(k, cityOf(k))} />
-											))}
-										</Cells>
-									</View>
-								)}
-							</View>
-						);
-					})}
-				</>
-			)}
-
-			<Group title="Close to work" />
-			<Question label="Where is work?">
-				<Cells columns={2}>
-					{WORK_PLACES.map((to) => (
-						<Cell
-							key={to}
-							o={{
-								key: to,
-								label: WORK_LABEL[to],
-								on: filters.commute?.to === to,
-								// A place of work narrows nothing until a most is chosen.
-								left: 1,
-								onPress: () =>
-									onChange({
-										commute:
-											filters.commute?.to === to
-												? null
-												: { to, max: filters.commute?.max ?? null },
-									}),
-							}}
-						/>
-					))}
-				</Cells>
-			</Question>
-			<Question label="Rush-hour drive, at most">
-				<Bar options={rushOptions(props, filters.commute?.to)} />
-			</Question>
-		</>
-	);
-}
-
-function rushOptions(props: Props, to: WorkPlace | undefined): Option[] {
-	const { places, filters, onChange } = props;
-	return RUSH_MAX_OPTIONS.map((o) => ({
-		key: `rush:${o.value}`,
-		label: o.label,
-		on: filters.commute?.max === o.value,
-		// No place of work yet: nothing to time the drive to.
-		left:
-			to === undefined
-				? 0
-				: leftWith(places, filters, "all", { commute: { to, max: o.value } }),
-		onPress: () => {
-			if (to === undefined) return;
-			onChange({
-				commute: { to, max: filters.commute?.max === o.value ? null : o.value },
-			});
-		},
 	}));
 }
 
@@ -789,12 +472,12 @@ function More(props: Props & { onDistricts: () => void }) {
 						accessibilityRole="button"
 					>
 						<Text
-							style={[styles.opensTxt, inDistricts && styles.partSet]}
+							style={[styles.opensTxt, inDistricts && rowStyles.set]}
 							numberOfLines={1}
 						>
 							{districtsWords(filters.districts)}
 						</Text>
-						<Text style={styles.chevron}>›</Text>
+						<Text style={rowStyles.chevron}>›</Text>
 					</Pressable>
 				</Question>
 			)}
@@ -840,19 +523,11 @@ function Districts({ places, filters, onChange }: Props) {
 	);
 	return (
 		<>
-			<View style={styles.field}>
-				<TextInput
-					value={typed}
-					onChangeText={setTyped}
-					placeholder="Type a school district"
-					placeholderTextColor={colors.ink3}
-					style={styles.fieldTxt}
-					autoCorrect={false}
-					autoCapitalize="words"
-					returnKeyType="done"
-					clearButtonMode="while-editing"
-				/>
-			</View>
+			<TypeField
+				value={typed}
+				onChange={setTyped}
+				placeholder="Type a school district"
+			/>
 			{shown.length > 0 ? (
 				<Cells columns={2}>
 					{shown.map((o) => (
@@ -860,7 +535,7 @@ function Districts({ places, filters, onChange }: Props) {
 					))}
 				</Cells>
 			) : (
-				<Text style={styles.none}>
+				<Text style={rowStyles.none}>
 					{q
 						? "No district by that name has a film yet."
 						: "Nothing matches all of it"}
@@ -899,43 +574,7 @@ const styles = StyleSheet.create({
 	},
 	doneTxt: { ...textStyles.headline, color: colors.surface },
 
-	group: {
-		...textStyles.sectionHead,
-		color: colors.ink,
-		paddingTop: 18,
-		paddingBottom: 2,
-	},
-	question: { paddingVertical: 6 },
-	questionTxt: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink2,
-		paddingBottom: 6,
-	},
-	bar: {
-		flexDirection: "row",
-		height: 42,
-		borderRadius: 10,
-		borderWidth: 1,
-		borderColor: colors.border,
-		overflow: "hidden",
-	},
-	part: { flex: 1, alignItems: "center", justifyContent: "center" },
-	partLine: { borderLeftWidth: 1, borderLeftColor: colors.border },
-	cellsRow: {
-		flexDirection: "row",
-		flexWrap: "wrap",
-		gap: CELL_GAP,
-	},
-	cell: {
-		height: 44,
-		borderRadius: 10,
-		borderWidth: 1,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-		paddingHorizontal: 6,
-	},
+	alone: { paddingVertical: 6 },
 	/** An answer chosen on a page of its own: a cell the row's width. */
 	opens: {
 		flexDirection: "row",
@@ -948,45 +587,6 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 	},
 	opensTxt: { ...textStyles.footnote, flex: 1, color: colors.ink },
-	on: { backgroundColor: colors.accent, borderColor: colors.accent },
-	optionTxt: { ...textStyles.footnote, color: colors.ink },
-	cellSmallTxt: { fontSize: 14 },
-	onTxt: { color: colors.surface, fontWeight: "600" },
-	noneTxt: { color: colors.border },
-
-	field: {
-		height: 46,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-		justifyContent: "center",
-		paddingHorizontal: 12,
-		marginBottom: 6,
-	},
-	fieldTxt: { ...textStyles.body, color: colors.ink },
-	none: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink2,
-		paddingVertical: 10,
-	},
-	named: { paddingTop: 6, paddingBottom: 4 },
-	partRow: {
-		borderTopWidth: StyleSheet.hairlineWidth,
-		borderTopColor: colors.border,
-	},
-	partHead: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		minHeight: 58,
-	},
-	partWords: { flex: 1, minWidth: 0 },
-	partName: { ...textStyles.headline, fontSize: 16, color: colors.ink },
-	partCities: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
-	partSet: { color: colors.accent, fontWeight: "600" },
-	chevron: { ...textStyles.title2, fontWeight: "400", color: colors.ink3 },
-	chevronOpen: { transform: [{ rotate: "90deg" }] },
-	partBody: { gap: 8, paddingBottom: 14 },
 
 	priceAlone: { paddingTop: 14 },
 	price: { paddingTop: 8 },

@@ -2,16 +2,23 @@ import { groupsOn } from "@percho/shared/finder";
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { hasLink } from "@percho/shared/lookup";
 /**
- * Search tab (spec-v3 `04-search.md`) — the finder's list, with the map
+ * Search tab (spec-v3 `04-search.md`) — the map, with the finder's list
  * behind a switch.
  *
- * ── It opens on a list, found by conditions (phase742) ──────────────────────
+ * ── It opens on the map, for everyone (phase1604) ───────────────────────────
+ * Owner, 2026-12-31: 「买家点进 Search 时默认显示地图,和经纪人现在一样」. The
+ * whole metro area, a search's cards one under another below it, and the list
+ * one tap away (`ViewSwitch`). What a tap chose holds until the app is closed.
+ * It takes back the next section's "opens on a list"; the rest of that stands.
+ * The app itself still opens on the feed for a buyer (`app/index.tsx`).
+ *
+ * ── A list, found by conditions (phase742) ──────────────────────────────────
  * Owner, 2026-12-06: 「主feed现在需要一个一个滑动看community 太多了用户滑几个不
  * 感兴趣就走了 我们需要加一些filtering」; of four ways drawn, 2026-12-07: 「用
  * 版本四」 — the feed untouched, this tab the place to find — and 「可以」 to
  * "Search 一进来是格子、地图退到右上角", told it overturns three rules below.
  *
- *   · the tab's first face is `components/search/Finder.tsx`: Where · Budget ·
+ *   · the list is `components/search/Finder.tsx`: Where · Budget ·
  *     Home · More, and the filmed communities that pass, two across. A tile
  *     opens the film in a deck of that result (`/place`, kind `list`).
  *   · List ↔ Map is one button floating at the foot (phase745,
@@ -47,8 +54,8 @@ import { hasLink } from "@percho/shared/lookup";
  * 「搜索出结果能不能…上面依然显示地图」, 「b - 竖着来」, 「搜索如果没有完全对应的有没有
  * 别的设计别让他落空？」; 「做」 on `/demos/agent-first-screen-v3`.
  *
- *   · an agent's app opens here with the map up (`app/index.tsx`); a buyer's
- *     tab still opens on the list. The map opens on the whole metro area.
+ *   · an agent's app opens here (`app/index.tsx`), with the map up, as
+ *     everyone's tab is since phase1604. It opens on the whole metro area.
  *   · typed words keep the map on top, drawing what they found and moved to
  *     hold it, and the cards stand one under another below it
  *     (`SearchPile`). A mark brings its card up; the card opens the place, and
@@ -254,7 +261,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
 import { Text, TextInput } from "../../components/Text";
-import { Finder, type FinderEntry } from "../../components/search/Finder";
+import {
+	Finder,
+	type FinderEntry,
+	type FoundEntry,
+} from "../../components/search/Finder";
 import { FinderSlots } from "../../components/search/FinderSlots";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import {
@@ -285,7 +296,6 @@ import { useAreas } from "../../hooks/use-areas";
 import { useBasicNames } from "../../hooks/use-basic-names";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useFinderAnswer } from "../../hooks/use-finder-answer";
-import { useIsAgent } from "../../hooks/use-is-agent";
 import { useLookupPreview } from "../../hooks/use-lookup-preview";
 import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
@@ -359,6 +369,7 @@ import {
 } from "../../lib/search/map-places";
 import type { SearchCommunity } from "../../lib/search/search-dto";
 import { beginsWord, matchPlaces } from "../../lib/search/typed";
+import { areaOfUnit, wherePlaces } from "../../lib/search/where-places";
 import { trackUsage } from "../../lib/usage/track";
 import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
@@ -539,11 +550,9 @@ export default function SearchTab() {
 	});
 
 	// ── The finder (phase742) ─────────────────────────────────────────────────
-	// The tab opens on a list of the filmed communities, found by conditions;
-	// the map is behind the switch in the search box. See the header.
-	const isAgent = useIsAgent();
-	/** Until a tap says which: an agent's opens on the map, a buyer's on the list. */
-	const view = useFinderStore((s) => s.view) ?? (isAgent ? "map" : "list");
+	// A list of the filmed communities, found by conditions, laid over the map
+	// when the switch asks for it. See the header.
+	const view = useFinderStore((s) => s.view);
 	const setView = useFinderStore((s) => s.setView);
 	const finderFilters = useFinderStore((s) => s.filters);
 	const finderKind = useFinderStore((s) => s.kind);
@@ -552,11 +561,15 @@ export default function SearchTab() {
 	const priorities = usePriorityStore((s) => s.weights);
 	const finder = useMemo(() => {
 		const ctx = scoreContext(signals, pool, priorities);
+		const areaOf = areaOfUnit(pool.areas);
 		const scored = pool.communities.map((card) => {
 			const features = communityFeatures(card);
+			const inArea = areaOf(card.geoUnitId);
 			const entry: FinderEntry = {
 				id: card.id,
 				city: card.city,
+				...(card.state ? { state: card.state } : {}),
+				...(inArea ? { area: inArea } : {}),
 				features,
 				...(card.priceRange ? { priceRange: card.priceRange } : {}),
 				card,
@@ -573,7 +586,20 @@ export default function SearchTab() {
 			).map((x) => x.entry),
 		};
 	}, [signals, pool, priorities]);
-	/** The communities the conditions leave — what the map draws too; null when nothing is set. */
+	/** The cities and metro areas Where offers, wherever they are (phase1602). */
+	const basicNames = useBasicNames();
+	const whereOffers = useMemo(
+		() => wherePlaces(pool, basicNames),
+		[pool, basicNames],
+	);
+	const everyPlace = useMemo(
+		(): FoundEntry[] => [
+			...whereOffers.areas,
+			...whereOffers.cities,
+			...finder.entries,
+		],
+		[whereOffers, finder.entries],
+	);
 	// Asked of the server at the stage the pool was (`use-feed-pool.ts`), so
 	// both speak of the same communities.
 	const answered = useFinderAnswer(
@@ -581,12 +607,13 @@ export default function SearchTab() {
 		finderKind,
 		samplerEnabled() ? 4 : stage,
 	);
+	/** What the conditions leave — what the map draws too; null when nothing is set. */
 	const found = useMemo(
 		() =>
 			groupsOn(finderFilters).length > 0 || finderKind !== "all"
-				? foundAmong(finder.entries, finderFilters, finderKind, answered)
+				? foundAmong(everyPlace, finderFilters, finderKind, answered)
 				: null,
-		[finder.entries, finderFilters, finderKind, answered],
+		[everyPlace, finderFilters, finderKind, answered],
 	);
 	const foundIds = useMemo(
 		() => found && new Set(found.map((e) => e.id)),
@@ -601,7 +628,16 @@ export default function SearchTab() {
 			kind: finderKind,
 		});
 	/** A tile of the list: the deck of what the list holds, from it. */
-	const openFound = (cards: readonly FinderEntry["card"][], index: number) => {
+	const openFound = (list: readonly FoundEntry[], index: number) => {
+		const cards = list.flatMap((e) => (e.level ? [] : [e.card]));
+		if (cards.length < list.length) {
+			const paths = list.map((e) =>
+				e.level ? e.path : `/community/${e.card.slug}`,
+			);
+			const path = paths[index];
+			if (path) openAmong(paths, path);
+			return;
+		}
 		noteOpen(cards.length, index);
 		openCards(cards, index, "search");
 	};
@@ -1265,6 +1301,8 @@ export default function SearchTab() {
 		if (found) {
 			return clusterPlaces(
 				found.flatMap((e) => {
+					// A city and a metro area have marks of their own (`openPlaces`).
+					if (e.level) return [];
 					const at = pointOf(e.card);
 					return at ? [{ name: e.card.name, ...at }] : [];
 				}),
@@ -1307,8 +1345,8 @@ export default function SearchTab() {
 	const lookAt = (level: Level, path: string) => lookOf(level, filmed(path));
 
 	/** The filmed cities, from the city band in, and the filmed metro areas while
-	 *  the map shows counts; over a search the cities and areas it found. None
-	 *  under the finder's conditions, which are of communities. */
+	 *  the map shows counts; over a search the cities and areas it found, and
+	 *  under the finder's conditions those Where names. */
 	const openPlaces = useMemo((): OpenPlace[] => {
 		if (searching) {
 			return foundPlaces.flatMap((f) =>
@@ -1325,7 +1363,25 @@ export default function SearchTab() {
 					: [],
 			);
 		}
-		if (found) return [];
+		if (found) {
+			return found.flatMap((e): OpenPlace[] => {
+				if (!e.level || !e.point) return [];
+				const thumbUrl = e.filmed ? e.imageUrl : e.thumbUrl;
+				return [
+					{
+						path: e.path,
+						name: e.name,
+						...e.point,
+						look: lookOf(e.level, e.filmed),
+						card: {
+							kind: e.level === "area" ? "metro" : "area",
+							lines: e.lines,
+							...(thumbUrl ? { thumbUrl } : {}),
+						},
+					},
+				];
+			});
+		}
 		if (!cityBand) {
 			return (pool.areas ?? []).flatMap((u) =>
 				u.areaSlug
@@ -1443,13 +1499,20 @@ export default function SearchTab() {
 		const where = [...finderFilters.where].sort().join();
 		const chosen = where !== "" && where !== heldWhere.current;
 		heldWhere.current = where;
-		const points = (found ?? []).flatMap((e) => pointOf(e.card) ?? []);
+		const points = (found ?? []).flatMap(
+			(e) => (e.level ? e.point : pointOf(e.card)) ?? [],
+		);
 		if (!chosen && placesInView(points, region).length > 0) return;
-		const target = regionHolding(heldTogether(points), pageSize, {
-			...FOUND_EDGES,
-			top: insets.top + BOX_CLEAR + SLOTS_H,
-			bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
-		});
+		const target = regionHolding(
+			heldTogether(points),
+			pageSize,
+			{
+				...FOUND_EDGES,
+				top: insets.top + BOX_CLEAR + SLOTS_H,
+				bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
+			},
+			found?.some((e) => e.level === "area") ? HOLD_AREA : undefined,
+		);
 		if (!target) return;
 		mapRef.current?.animateToRegion(target, 500);
 		// As `flyTo`: the completion event is not guaranteed.
@@ -1570,7 +1633,6 @@ export default function SearchTab() {
 	// under the finder's conditions, which are only known of the filmed.
 	const basicOn = showMap && !searching && !foundIds;
 	const basicHere = useMapContent(region, basicOn && homesBand, mapBasicUrl);
-	const basicNames = useBasicNames();
 	/** The one last tapped: its card is on the rail while its point is drawn. */
 	const [tappedBasic, setTappedBasic] = useState<string | null>(null);
 	/** Where the films' own marks stand: a point keeps clear of them, and a tap between is theirs. */
@@ -2495,7 +2557,8 @@ export default function SearchTab() {
 				    the map keeps where the buyer left it. */}
 				{!showMap && (
 					<Finder
-						entries={finder.entries}
+						entries={everyPlace}
+						where={whereOffers}
 						answered={answered}
 						topInset={insets.top + 62}
 						// The last row clears the Map button floating over it.
@@ -2560,7 +2623,12 @@ export default function SearchTab() {
 				{/* The conditions, where the list has them. */}
 				{showMap && !showResults && !searching && (
 					<View style={[styles.mapSlots, { top: insets.top + 62 }]}>
-						<FinderSlots places={finder.entries} onMap onDone={holdFound} />
+						<FinderSlots
+							places={everyPlace}
+							where={whereOffers}
+							onMap
+							onDone={holdFound}
+						/>
 						{found?.length === 0 && (
 							<View style={styles.foundNote}>
 								<Text style={styles.foundNoteTxt}>
