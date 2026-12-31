@@ -39,7 +39,7 @@ rotation, not on the way in.
 - The quote has a gray band of its own after Community Picks, which is what it speaks of (watch, Like, Not for us); it also puts gray between two white sections that had only a hairline. Ordinary weight, 20 / 24 px, no card, her name at the right.
 - The map is cut to where the neighborhoods are (a third larger on a phone, edge to edge), city names 14 px and up. "Tell us where" ends this section.
 - The heading on one line can be 24 px at most on a 390 px phone; a switch at the foot shows it on two lines at 32.
-**Issues**: hiding the outdated words with a class did not hold against the page's own rules, so step two showed both lines (v5 before it was published) and the Vickery card may have in v2 to v4; v5 replaces the words.
+**Issues**: taking the v0 switch out of the styles weakened the rule that hid the outdated words, so step two and the Vickery card showed old and new together; seen in the captures before publishing, and v5 replaces the words outright (v2 to v4 checked live: right).
 **Learnings**: `site.css` is shared, so on the real page the scale has to be put in it for Buyers, Builders and About too (their section headings are 30 and 26, their text 14 to 18), or the pages part ways.
 **Next steps**: his word on the version and on one or two lines; then the real page, as listed under phase1618.4.
 
