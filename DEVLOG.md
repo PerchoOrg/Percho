@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 02:52 UTC — phase1581: a place's name stands on a city's film whole
+
+**Objective**: his standing order on the older films (「是管线里缺少的步骤吗 如果是记得在管线里改好」). City films on show name places "Emory University Orthopaedics & Spine Ho" and "Harrison poultry production facility tru".
+
+**Found**: a city's written line kept forty letters of the place's name, and its schema took no more. A community's film has always carried the whole name: 1,132 shots on show have one of forty letters or more, up to 85. The phone makes a long name smaller (`PlaceBlock.tsx`, "never its end").
+
+**Actions**: `storedLine` keeps the name; the schema's limit is 200. Cities and metro areas share both. A test; a `same` entry under `city.film.rules` and `area.film.rules`.
+
+**Checked**: `pnpm check`.
+
+**On show**: 49 names on 87 shots of 38 films are cut. They can be put right in the cut's own data, without a render. More than twenty films for one cause go to the owner first: the list is put to him, nothing of it changed.
+
 ## 2026-12-31 02:46 UTC — phase1579.1: OTA of a metro area's cities as rows of photographs, to 1.3.0 and 1.2.0; and half the site's database answers hang since 02:24 UTC
 
 **Objective**: the owner's 「ota」, to the question whether the rows of phase1579 should go to phones now.

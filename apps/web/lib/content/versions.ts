@@ -787,6 +787,11 @@ export const TRACKS = {
             en: 'A Wikimedia picture is filed under a place only where its title names that place and no other: not another school, library or museum, nor one in another town. Where both have coordinates it was taken within a mile of it, or somewhere along it for a trail or a river. What was found for a line and is of another place goes with the city’s general views, under the city’s name; it had been named for the line’s place. The city’s own views are taken within 10 miles of it; it was 60.',
             zh: 'Wikimedia 的照片，标题写的就是这个地方才挂到它名下：写着别的学校、图书馆、博物馆，或者别的镇，都不算。两边都有坐标的，要在一英里以内拍的；步道和河流可以是沿线。给某一句找来的图，拍的是别处的，归到城市全景里、写城市的名字；以前会写成那一句说的地点。城市自己的全景要在 10 英里以内拍的，原来是 60。',
           },
+          {
+            since: '2026-12-31T02:52',
+            en: 'A place’s name stands on the film whole. It had been cut at 40 letters, often in the middle of a word.',
+            zh: '地名在片子上写完整；以前超过 40 个字母就截断，常常断在词中间。',
+          },
         ],
       },
     ],
@@ -984,6 +989,11 @@ export const TRACKS = {
             since: '2026-12-31T00:11',
             en: 'A competitor’s mark in the corner is looked for on every picture, whatever brought it, and on what is put in a refused one’s place too. A refused picture gives way to the best usable one of its place; it had been the first the place held, not looked at.',
             zh: '竞品的角标现在每张照片都查，不管从哪里来，换上来的那张也查。被拒的照片由同一地点最好的一张能用的顶上；以前是随手拿第一张，换完也不再查。',
+          },
+          {
+            since: '2026-12-31T02:52',
+            en: 'A place’s name stands on the film whole. It had been cut at 40 letters, often in the middle of a word.',
+            zh: '地名在片子上写完整；以前超过 40 个字母就截断，常常断在词中间。',
           },
         ],
       },

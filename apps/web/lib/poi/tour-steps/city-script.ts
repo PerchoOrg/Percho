@@ -2630,7 +2630,7 @@ export function storedLine(
       const card = shot.callout ? cityFilmCalloutSchema.safeParse(fitCallout(shot.callout)) : null;
       return {
         photo: shot.photo,
-        ...(place && place !== cityName ? { label: place.slice(0, 40) } : {}),
+        ...(place && place !== cityName ? { label: place } : {}),
         ...(typeof shot.weight === 'number' ? { weight: shot.weight } : {}),
         ...(shot.seedance === true ? { seedance: true } : {}),
         ...(card?.success ? { callout: card.data } : {}),
