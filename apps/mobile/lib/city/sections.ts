@@ -23,6 +23,7 @@ import {
 	type PriceView,
 	type SectionIcon,
 	crimeSection,
+	newest,
 } from "../community/sections";
 import { DEFAULT_TAX_RATE } from "../listing/cost";
 import { hazardLevel, otherRankings } from "./page";
@@ -33,8 +34,8 @@ type City = CityDetailDTO;
 
 /**
  * Where one figure stands among others of its kind: a line from the lowest to
- * the highest, a dot for each, the one the page is about named over it. A
- * city among its metro area's cities; a metro area among its counties.
+ * the highest, a dot for each, the one the page is about named over it: a
+ * metro area among its counties.
  */
 export interface Ruler {
 	/** The others, each 0–1 along the line. */
@@ -65,16 +66,6 @@ export function ruler(
 
 // ─── price ──────────────────────────────────────────────────────────────────
 
-export interface CityPriceView {
-	/** "$725K": the card's own figure. */
-	amount: string;
-	/** "median sale price · median rent $1,948 a month" */
-	line: string;
-	/** The city among its metro area's cities. */
-	peers?: { ruler: Ruler; note: string };
-	calc?: NonNullable<PriceView["calc"]>;
-}
-
 const homeValueRow = (d: City) =>
 	d.compare.rows.find((r) => /median home value/i.test(r.label));
 const stat = (d: City, label: string) =>
@@ -93,42 +84,28 @@ function taxRate(d: City): number {
 	return pct > 0 && pct < 10 ? pct / 100 : DEFAULT_TAX_RATE;
 }
 
-export function cityPrice(d: City): CityPriceView | null {
+/** The card's own figure, "median sale price · median rent $1,948 a month", its line and a payment. */
+export function cityPrice(d: City): PriceView | null {
 	const sold = d.price?.mid;
 	const census = homeValueRow(d)?.city.value;
-	const price = sold ?? census;
+	const price = sold ?? census ?? newest(d.priceTrend?.area);
 	if (!price) return null;
 	const rent = stat(d, "Median rent");
-	const among =
-		sold && d.peers
-			? ruler(
-					d.peers.cities.map((c) => ({ name: c.name, value: c.mid })),
-					{ name: d.name, value: sold },
-					usdShort,
-				)
-			: null;
-	const round = (n: number) => Math.round(n / 10_000) * 10_000;
 	return {
 		amount: usdShort(price),
 		line: [
-			sold ? "median sale price" : "median home value, Census",
+			sold
+				? "median sale price"
+				: census
+					? "median home value, Census"
+					: "typical home value",
 			rent ? `median rent ${figureOf(rent.value)} a month` : null,
 		]
 			.filter(Boolean)
 			.join(" · "),
-		...(among && d.peers
-			? {
-					peers: {
-						ruler: among,
-						note: `Median sale price in each of ${d.peers.cities.length} cities of ${d.peers.area}`,
-					},
-				}
-			: {}),
+		...(d.priceTrend ? { trend: d.priceTrend } : {}),
 		calc: {
 			priceUsd: Math.round(price / 1000) * 1000,
-			loUsd: round(price * 0.5),
-			hiUsd: round(price * 1.5),
-			sold: false,
 			taxRate: taxRate(d),
 			// A city has none; each community's is on its own page.
 			hoaMonthlyUsd: 0,

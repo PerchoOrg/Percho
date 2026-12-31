@@ -7,18 +7,20 @@
  * the drawing (`/demos/explore-city-area-v2`) that an area has a Work section
  * too, and no Crime: 「都会区的 crime 不好定义，地方太大了」. Crime came the
  * same day as a dot a city, with no figure for the whole (phase1568, drawn on
- * `/demos/area-crime-v1`: 「可以」). No calculator
- * either: a payment is worked out for a city's price, not for nineteen
- * counties'.
+ * `/demos/area-crime-v1`: 「可以」). Price is the form a city's and a
+ * community's have, its calculator too, since phase1596 (「我想统一这一个部分」):
+ * a line of its months in the place of a figure by county.
  *
  * The four figures are the card's own, told apart by their label as the
- * server writes them (`apps/web/lib/cities/area-figures.ts`); each section
+ * server writes them (`apps/web/lib/cities/area-figures.ts`); a section
  * shows its figure one step finer — by county, by month — where the page had
  * that behind a tile's sheet (phase1467). A section with nothing is null.
  */
 import type { AreaCityCard, AreaDetailDTO } from "@percho/shared/area";
 import { usdShort } from "@percho/shared/money";
 import { type Ruler, type WorkFigure, ruler } from "../city/sections";
+import { type PriceView, newest } from "../community/sections";
+import { DEFAULT_TAX_RATE } from "../listing/cost";
 
 type Area = AreaDetailDTO;
 
@@ -101,10 +103,10 @@ export function areaWhere(d: Area): AreaWhereView | null {
 	};
 }
 
-// ─── price ──────────────────────────────────────────────────────────────────
+// ─── a figure by county ─────────────────────────────────────────────────────
 
 export interface AreaFigureView {
-	/** The card's figure: "$403K", "32 min". Absent when it did not come. */
+	/** The card's figure: "32 min". Absent when it did not come. */
 	amount?: string;
 	line: string;
 	ruler?: Ruler;
@@ -112,28 +114,35 @@ export interface AreaFigureView {
 	note?: string;
 }
 
+// ─── price ──────────────────────────────────────────────────────────────────
+
 /** "$403K" → 403000, "$1.2M" → 1200000; anything else is no figure. */
 export function dollars(value: string): number | null {
 	const m = /^\$(\d+(?:\.\d+)?)([KM])$/.exec(value.trim());
 	return m ? Number(m[1]) * (m[2] === "M" ? 1_000_000 : 1000) : null;
 }
 
-export function areaPrice(d: Area): AreaFigureView | null {
+/** The card's figure and who says it; without one, the newest of the area's own line. */
+export function areaPrice(d: Area): PriceView | null {
 	const figure = cell(d, "median price");
-	const counties = d.detail?.priceByCounty;
-	if (!figure && !counties?.rows.length) return null;
-	const split = byCounty(
-		counties?.rows ?? [],
-		figure ? dollars(figure.value) : null,
-		usdShort,
-	);
+	const price =
+		(figure ? dollars(figure.value) : null) ?? newest(d.priceTrend?.area);
+	if (!price) return null;
+	const tax = d.costs?.propertyTax?.rate;
 	return {
-		...(figure ? { amount: figure.value } : {}),
-		line: ["median price", figure?.source ?? counties?.source]
-			.filter(Boolean)
-			.join(" · "),
-		...split,
-		...(split.ruler ? { note: "A dot is a county" } : {}),
+		...(figure
+			? {
+					amount: figure.value,
+					line: ["median price", figure.source].filter(Boolean).join(" · "),
+				}
+			: { amount: usdShort(price), line: "typical home value" }),
+		...(d.priceTrend ? { trend: d.priceTrend } : {}),
+		calc: {
+			priceUsd: Math.round(price / 1000) * 1000,
+			taxRate: tax ? tax / 100 : DEFAULT_TAX_RATE,
+			// An area has none; each community's is on its own page.
+			hoaMonthlyUsd: 0,
+		},
 	};
 }
 

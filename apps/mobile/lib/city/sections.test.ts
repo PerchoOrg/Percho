@@ -130,6 +130,10 @@ const city: CityDetailDTO = {
 		basis: "",
 		rows: [{ label: "Property tax", usd: 616, note: "est. 1.02%" }],
 	},
+	priceTrend: {
+		area: { name: "Alpharetta", from: "2026-10", k: [728, 731] },
+		base: { name: "Greater Atlanta", from: "2026-10", k: [390, 391] },
+	},
 	peers: {
 		area: "Greater Atlanta",
 		cities: [
@@ -243,24 +247,13 @@ describe("ruler", () => {
 });
 
 describe("a city's sections", () => {
-	it("Price: the card's figure, the city among its area's cities, and a payment without dues", () => {
+	it("Price: the card's figure, its line, and a payment without dues", () => {
 		const price = cityPrice(city);
 		expect(price?.amount).toBe("$725K");
 		expect(price?.line).toBe("median sale price · median rent $1,948 a month");
-		expect(price?.peers?.note).toBe(
-			"Median sale price in each of 5 cities of Greater Atlanta",
-		);
-		expect(price?.peers?.ruler.own).toEqual({
-			at: 0.5,
-			figure: "$725K",
-			name: "Alpharetta",
-		});
-		expect(price?.peers?.ruler.dots).toHaveLength(4);
+		expect(price?.trend).toEqual(city.priceTrend);
 		expect(price?.calc).toEqual({
 			priceUsd: 725000,
-			loUsd: 360000,
-			hiUsd: 1090000,
-			sold: false,
 			taxRate: 0.0102,
 			hoaMonthlyUsd: 0,
 		});
@@ -273,11 +266,15 @@ describe("a city's sections", () => {
 		expect(view?.line).toBe(
 			"median home value, Census · median rent $1,948 a month",
 		);
-		expect(view?.peers).toBeUndefined();
 		expect(view?.calc?.taxRate).toBe(0.0085);
-		expect(
-			cityPrice({ ...rest, compare: { ...city.compare, rows: [] } }),
-		).toBeNull();
+		// Neither: the newest month of its line, and nothing without one.
+		const bare = { ...rest, compare: { ...city.compare, rows: [] } };
+		expect(cityPrice(bare)).toMatchObject({
+			amount: "$731K",
+			line: "typical home value · median rent $1,948 a month",
+			calc: { priceUsd: 731000 },
+		});
+		expect(cityPrice({ ...bare, priceTrend: undefined })).toBeNull();
 	});
 
 	it("Communities: how many have a film, and the ones shown", () => {
