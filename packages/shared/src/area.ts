@@ -21,6 +21,7 @@ import type { CityDetailDTO } from './city';
 import type { CommunityFact } from './community-profile';
 import type { GlanceCell } from './glance';
 import type { InLang } from './lang-served';
+import type { PriceTrend } from './price-trend';
 import type { FilmSubtitle } from './subtitles';
 
 /** The groups of an area's Facts, in the page's order, with the heading each is printed under. */
@@ -223,6 +224,8 @@ export interface AreaDetailDTO {
    * a city and names neither the highest nor the lowest (owner 2026-12-30).
    */
   crime?: AreaCrime;
-  /** Taxes and insurance (phase1553): read by the side-by-side. */
+  /** Taxes and insurance (phase1553): read by the side-by-side, and the tax by the page's calculator. */
   costs?: AreaCosts;
+  /** What homes in the area have cost month by month, the country's beside it (phase1596). */
+  priceTrend?: PriceTrend;
 }

@@ -66,6 +66,13 @@ export function taxRateOf(homeValue: CommunityProfile["homeValue"]): number {
 	return (month * 12) / value;
 }
 
+/**
+ * What is put down, as a share of the price: the box holds a percent, and a
+ * figure no percent can be is the dollars themselves.
+ */
+export const putDown = (n: number, priceUsd: number): number =>
+	n <= 100 ? n : priceUsd > 0 ? clamp((n / priceUsd) * 100, 0, 100) : 0;
+
 /** A figure as it is typed: digits and one point. NaN-free: nothing is 0. */
 export function typed(text: string): number {
 	const n = Number(text.replace(/[^0-9.]/g, ""));

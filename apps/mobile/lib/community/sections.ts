@@ -25,6 +25,7 @@ import {
 	type WorkPlace,
 } from "@percho/shared/community-profile";
 import { usdShort } from "@percho/shared/money";
+import type { PriceLine, PriceTrend } from "@percho/shared/price-trend";
 import { rankShare } from "@percho/shared/rank-share";
 import { rankState } from "@percho/shared/school-grade";
 import type { TourSegment } from "@percho/shared/tour-buckets";
@@ -42,61 +43,43 @@ export type CityCrime = NonNullable<CommunityDetailDTO["cityCrime"]> &
 
 // ─── price ──────────────────────────────────────────────────────────────────
 
+/**
+ * The Price section of all three pages — a community's, a city's, a metro
+ * area's — in one form (phase1596; owner, 2026-12-31: 「有些只有一个数字 有些是
+ * 数字和每月支出和计算机 我想统一这一个部分」): a figure and what it is, how it has
+ * moved, and a month of owning a home at it.
+ */
 export interface PriceView {
 	/** "$694K – $1.9M", or one figure where there is no range. */
 	amount: string;
 	/** What the amount is: "What homes here sold for". */
 	line: string;
-	/** The area's home values over the years, where the profile has them. */
-	trend?: {
-		values: number[];
-		/** "+60%" */
-		change: string;
-		/** "since 2020" */
-		since: string;
-		/** "ZIP 30005 home values · Metro Atlanta +43%" */
-		basis: string;
-	};
+	/** What homes have cost month by month, where it is known. */
+	trend?: PriceTrend;
 	/** What the payment calculator starts from; absent where no price is a number. */
 	calc?: {
 		priceUsd: number;
-		/** The ends of the price slider. */
-		loUsd: number;
-		hiUsd: number;
-		/** The ends are the lowest and highest sale here, and say so. */
-		sold: boolean;
 		taxRate: number;
 		hoaMonthlyUsd: number;
 	};
 }
 
-const signed = (pct: number) => `${pct < 0 ? "−" : "+"}${Math.abs(pct)}%`;
+/** The newest price of a line, for a place with no other figure. */
+export const newest = (line: PriceLine | undefined): number | undefined => {
+	const k = line?.k[line.k.length - 1];
+	return k ? k * 1000 : undefined;
+};
 
-function trendOf(
-	homeValue: CommunityProfile["homeValue"],
-): PriceView["trend"] | undefined {
-	if (!homeValue || homeValue.series.length < 2) return undefined;
-	const [, change = "", since = homeValue.change] =
-		/^([+−-]?\d+%)\s+(.+)$/.exec(homeValue.change) ?? [];
-	// The baseline over the same years the place's own change is told for.
-	const year = Number(/\b(19|20)\d\d\b/.exec(homeValue.change)?.[0]);
-	const from = homeValue.series.find((p) => p.year === year);
-	const last = homeValue.series[homeValue.series.length - 1];
-	const beside =
-		from && last && from.baseline > 0 && homeValue.baseline
-			? `${homeValue.baseline} ${signed(Math.round((last.baseline / from.baseline - 1) * 100))}`
-			: null;
-	return {
-		values: homeValue.series.map((p) => p.value),
-		change,
-		since,
-		basis: [`${homeValue.area} home values`, beside]
-			.filter(Boolean)
-			.join(" · "),
-	};
-}
+/** Whose the lines are: a community's own are FMLS's sales, the rest Zillow's. */
+export const trendSource = (trend: PriceTrend): string =>
+	[trend.own ? "FMLS" : null, trend.area ? "Zillow" : null]
+		.filter(Boolean)
+		.join(", ");
 
-export function priceSection(profile: CommunityProfile): PriceView | null {
+export function priceSection(
+	profile: CommunityProfile,
+	trend?: PriceTrend,
+): PriceView | null {
 	const { priceRange, cityPrice, estimate, homeValue, homeFacts, salesOf } =
 		profile;
 	const where = salesOf ? `across ${salesOf}` : "here";
@@ -110,7 +93,10 @@ export function priceSection(profile: CommunityProfile): PriceView | null {
 				line:
 					priceRange.basis === "sold"
 						? [
-								`What homes ${where} sold for`,
+								// One sale is no "homes", and its price no range.
+								priceRange.count === 1
+									? `1 home sold ${where} in two years`
+									: `What homes ${where} sold for`,
 								estimate?.label.includes("asking")
 									? `asking now about ${estimate.display}`
 									: null,
@@ -131,9 +117,6 @@ export function priceSection(profile: CommunityProfile): PriceView | null {
 					: null;
 	if (!said) return null;
 	const priceUsd = priceRange?.mid ?? cityPrice?.mid ?? value;
-	const trend = trendOf(homeValue);
-	const round = (n: number) => Math.round(n / 10_000) * 10_000;
-	const ranged = priceRange && priceRange.hi > priceRange.lo;
 	return {
 		...said,
 		...(trend ? { trend } : {}),
@@ -141,13 +124,6 @@ export function priceSection(profile: CommunityProfile): PriceView | null {
 			? {
 					calc: {
 						priceUsd: Math.round(priceUsd / 1000) * 1000,
-						loUsd: ranged
-							? Math.round(priceRange.lo / 1000) * 1000
-							: round(priceUsd * 0.5),
-						hiUsd: ranged
-							? Math.round(priceRange.hi / 1000) * 1000
-							: round(priceUsd * 1.5),
-						sold: !!ranged && priceRange.basis === "sold",
 						taxRate: taxRateOf(homeValue),
 						hoaMonthlyUsd: homeFacts?.duesMonthly ?? 0,
 					},

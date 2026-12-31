@@ -13,6 +13,7 @@
  * this only draws it.
  */
 import type { CommunityProfile } from "@percho/shared/community-profile";
+import type { PriceTrend as PriceTrendData } from "@percho/shared/price-trend";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 import { type ReactNode, useMemo } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -37,6 +38,7 @@ import {
 	schoolsSection,
 	smoothPath,
 	sparkPoints,
+	trendSource,
 } from "../../lib/community/sections";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -44,6 +46,7 @@ import { Text } from "../Text";
 import { Ring } from "../charts/Marks";
 import { parts } from "./ExploreParts";
 import { PaymentCalculator } from "./PaymentCalculator";
+import { PriceTrend } from "./PriceTrend";
 import { SectionGlyph } from "./SectionGlyph";
 
 /** A card's own side padding; a photo strip runs out over it to the card's edge. */
@@ -108,7 +111,7 @@ export function Strip({ children }: { children: ReactNode }) {
 	);
 }
 
-// ─── price ──────────────────────────────────────────────────────────────────
+// ─── a small line ───────────────────────────────────────────────────────────
 
 const SPARK_W = 92;
 const SPARK_H = 34;
@@ -132,27 +135,22 @@ export function Spark({ values }: { values: readonly number[] }) {
 	);
 }
 
-function PriceSection({ view, place }: { view: PriceView; place: string }) {
+// ─── price ──────────────────────────────────────────────────────────────────
+
+/** Price, on a community's page, a city's and a metro area's alike (phase1596). */
+export function PriceSection({ view }: { view: PriceView }) {
 	const { trend, calc } = view;
 	return (
 		<Card icon="tag" title="Price">
 			<Text style={styles.amount}>{view.amount}</Text>
 			<Text style={styles.line}>{view.line}</Text>
-			{trend && (
-				<View style={styles.trend}>
-					<Spark values={trend.values} />
-					<View style={styles.trendWords}>
-						<View style={styles.trendTop}>
-							{!!trend.change && (
-								<Text style={styles.trendChange}>{trend.change}</Text>
-							)}
-							<Text style={styles.trendSince}>{trend.since}</Text>
-						</View>
-						<Text style={styles.trendBasis}>{trend.basis}</Text>
-					</View>
-				</View>
+			{trend && <PriceTrend trend={trend} />}
+			{calc && (
+				<PaymentCalculator
+					calc={calc}
+					source={trend ? trendSource(trend) : undefined}
+				/>
 			)}
-			{calc && <PaymentCalculator calc={calc} place={place} />}
 		</Card>
 	);
 }
@@ -359,6 +357,7 @@ export function ExploreSections({
 	photos,
 	segments,
 	crime,
+	priceTrend,
 }: {
 	profile: CommunityProfile;
 	place: { name: string; city: string };
@@ -367,9 +366,14 @@ export function ExploreSections({
 	segments: readonly TourSegment[] | undefined;
 	/** What the police who serve it reported, where they report one. */
 	crime: CityCrime | undefined;
+	/** What homes have cost month by month; absent on an older API. */
+	priceTrend: PriceTrendData | undefined;
 }) {
 	const { name, city } = place;
-	const price = useMemo(() => priceSection(profile), [profile]);
+	const price = useMemo(
+		() => priceSection(profile, priceTrend),
+		[profile, priceTrend],
+	);
 	const homes = useMemo(() => homesSection(profile.homeFacts), [profile]);
 	const community = useMemo(
 		() => communitySection(profile, photos, name),
@@ -387,7 +391,7 @@ export function ExploreSections({
 	);
 	return (
 		<View style={styles.sections}>
-			{price && <PriceSection view={price} place={name} />}
+			{price && <PriceSection view={price} />}
 			{homes && <HomesSection view={homes} salesOf={profile.salesOf} />}
 			{community && <CommunitySection view={community} />}
 			{schools && <SchoolsSection view={schools} />}
