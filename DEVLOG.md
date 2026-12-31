@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 02:11 UTC — phase1579: a metro area's cities are a row of photographs under each part, every filmed city among them
+
+**Objective**: owner, on `/demos/area-cities-row-v1` (phase1575) and its two questions: 「a 可以放」. A: 86 pt squares with name and price below, as Communities on a city's page. And the filmed cities no part names go in too: Atlanta's parts named 24 of its 61.
+
+**Actions**:
+- `lib/cities/area-rows.ts` (new, tested): which part a city goes in. A named one stays where the area's research put it. Any other filmed city goes to the part that holds its county, when all the county's named cities are in one part; otherwise to the part of the nearest city already placed.
+- `area-detail.ts`: a part carries `cards` (slug, name, photo, price). The photo is the film's first photograph, or a basic card's cover; the price is the city card's own (`cityCardPrice` in `glance.ts`).
+- App: `CityRow` in `AreaSections.tsx`, a list that draws five and fetches the rest as they come near. A tap opens the card in a deck of its row, so a swipe goes on to the next city of that part. Named cities without a card are one grey line, "Also here: …".
+
+**Decisions**:
+- By county before by distance: by distance alone Union City and Fairburn fell in "Intown and inside the Perimeter", and Sugar Hill, Ball Ground and Jasper in the wrong part.
+- `LIES_WITH` holds one city, Clarkston: I-285 runs between it and Avondale Estates, its nearest, which is inside.
+- The old fields (`photo`, `cities[].slug`, `cities[].mid`) are still sent: a phone without this version draws the page as before.
+
+**Result**: Atlanta 5 / 9 / 18 / 22 / 11, 65 cities (61 films, 4 basic cards); Seattle 2 / 2 / 8 / 1 / 0. Each has a photo and a price.
+
+**Checked**: `pnpm check`. On the iPhone 17 simulator with real answers for both areas: a photograph opens its card, a swipe goes to the next city, back returns to the same place on the page and in the row, a basic card opens (East Point), the last city of the longest row opens (Bethlehem).
+
+**Issues**: in an app that had been opened by link again and again, with several decks left one on another, a tap after a swipe and back did nothing for six seconds or more. From a fresh start the same steps worked, three times out of three. Not explained, and not looked for on other pages.
+
+**Not checked**: a real phone; Android.
+
+**Next steps**: the server's part is live with the merge and nothing reads it yet. The rows reach phones on his 「ota」.
+
 ## 2026-12-31 02:10 UTC — phase1576: a map pin taken out of a photograph is really gone, and one that is not is not shown
 
 **Objective**: the older films put right (his 「你来审核就行」). Looking at the re-cut city films, pins were still to be seen on aerials the enhance job had written `pins_removed: 1` on.

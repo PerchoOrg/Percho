@@ -248,6 +248,14 @@ function medianHomeCell(compare: CityFundamentals['compare']): GlanceCell | null
   return { value: `${usdShort(row.city.value)}${more}`, label: PRICE_LABEL, topic: 'cost' };
 }
 
+/** A city's median price as its card prints it, for a page that names the city (phase1579). */
+export function cityCardPrice(
+  price: { mid: number } | undefined,
+  compare: CityFundamentals['compare'] | null,
+): string | undefined {
+  return (cityPriceCell(price) ?? (compare ? medianHomeCell(compare) : null))?.value;
+}
+
 /** "Graduate in 4 years · class of 2025" → "graduate in 4 years". */
 function measureLabel(measure: string): string {
   const head = (measure.split('·')[0] ?? '').trim();

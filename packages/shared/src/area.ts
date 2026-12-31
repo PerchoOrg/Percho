@@ -54,8 +54,27 @@ export interface AreaPart {
    * city's middle sale, the figure on its card (phase1551).
    */
   cities: Array<{ name: string; slug?: string; mid?: number }>;
-  /** The cover of the first of its cities that has one (phase1551). */
+  /**
+   * The cover of the first of its cities that has one (phase1551). Read, with
+   * `slug` and `mid` above, by an app from before `cards`.
+   */
   photo?: string;
+  /**
+   * The cities whose card can be opened from here, in the row's order
+   * (phase1579): the named ones that have a film or a basic card, then every
+   * other filmed city of the area that lies in this part.
+   */
+  cards?: AreaCityCard[];
+}
+
+/** A city in the row under its part of the area: a photograph, a name, a price. */
+export interface AreaCityCard {
+  slug: string;
+  name: string;
+  /** Its film's first photograph, or its basic card's cover, square. */
+  photo?: string;
+  /** The median price as its card prints it: "$725K". */
+  price?: string;
 }
 
 /**
