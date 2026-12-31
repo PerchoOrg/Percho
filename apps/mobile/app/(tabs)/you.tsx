@@ -319,10 +319,7 @@ export default function YouTab() {
 
 	const strip = recent.slice(0, RECENT_SHOWN);
 	const hrefOf = (e: RecentEntry) =>
-		recentHref(
-			e,
-			(unit) => pool.geoUnits.find((u) => u.id === unit)?.citySlug,
-		);
+		recentHref(e, (unit) => unitHref(unitInPool(pool, unit)));
 
 	/**
 	 * The place questions answered, as the doors chosen read (phase427) — each
