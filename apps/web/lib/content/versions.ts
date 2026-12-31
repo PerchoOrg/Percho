@@ -363,6 +363,11 @@ export const TRACKS = {
             en: 'A competitor’s mark in the corner is looked for on every picture offered, whatever brought it: a listing or a site as well as Google. It had been looked for on Google’s alone, and only on those of the first cut.',
             zh: '竞品的角标现在每张候选照片都查，不管是谷歌、房源还是官网来的；以前只查谷歌的，而且只查初选的那几张。',
           },
+          {
+            since: '2026-12-31T02:42',
+            en: 'A picture refused because it was filed under the wrong place is still offered under the place it shows. The refusal had kept every copy of it out.',
+            zh: '照片因为挂错地点被停用后，它挂在正确地点下的那一张照样可以选；以前会一起被挡掉。',
+          },
         ],
       },
     ],

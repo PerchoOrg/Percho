@@ -995,6 +995,9 @@ export function openerFirst<T extends { photo_id: string; sort_order?: number }>
  *  place — see CLIPS_BY_BUCKET. */
 export const COPY_DROP_REASON = 'another copy of a picture already in the plan';
 
+/** A reviewer's reason that is about the name a picture was filed under. */
+const NOT_THIS_PLACE = 'board: Not this place';
+
 /**
  * One row per PICTURE. PURE.
  *
@@ -1014,11 +1017,19 @@ export const COPY_DROP_REASON = 'another copy of a picture already in the plan';
  * picture is the owner's approval if there is one, else the largest — and its
  * verdict is the picture's: a rejected largest copy keeps its approved
  * thumbnails out too (Twin Lakes' sales house).
+ *
+ * But "Not this place" is a verdict on the name a picture was filed under, so
+ * it holds for that name's copies and for no other's (phase1580): Milton
+ * High's portico, refused under Northwestern Middle's name, was kept out of 17
+ * communities' plans under its own. `sameName` says which places are one name:
+ * a community's own listings are, so a river that is not Rowan Walk under one
+ * of them is not under the next.
  */
 export function oneCopyPerPicture<
   T extends {
     id: string;
     status: string | null;
+    rejection_reason?: string | null;
     reviewed_by: string | null;
     content_hash: string | null;
     attribution: unknown;
@@ -1029,7 +1040,10 @@ export function oneCopyPerPicture<
     bytes?: number | null;
     dhash?: string | null;
   },
->(rows: readonly T[]): { kept: T[]; copies: T[] } {
+>(
+  rows: readonly T[],
+  sameName: (a: T, b: T) => boolean = (a, b) => a.poi_id === b.poi_id,
+): { kept: T[]; copies: T[] } {
   // A Places photo fetched again months later comes back re-encoded: other
   // bytes, so another hash, and a new photo name — Halcyon's patio played
   // twice running in the owner's Nottingham Gate Spotlight (phase559). The
@@ -1048,13 +1062,34 @@ export function oneCopyPerPicture<
     (fetched.get(key) ?? []).some((b) => Math.abs(b - bytes) / Math.max(b, bytes) <= 0.003);
   const area = (r: T) => (r.width_px ?? 0) * (r.height_px ?? 0);
   const ownerPick = (r: T) => (r.reviewed_by && r.status === 'approved' ? 1 : 0);
-  const preferred = [...rows].sort((a, b) => ownerPick(b) - ownerPick(a) || area(b) - area(a));
+  const misfiled = rows.filter(
+    (r) => r.status === 'rejected' && r.rejection_reason?.startsWith(NOT_THIS_PLACE),
+  );
+  const preferred = rows
+    .filter((r) => !misfiled.includes(r))
+    .sort((a, b) => ownerPick(b) - ownerPick(a) || area(b) - area(a));
+  const siteImage = (r: T) => {
+    const url = (r.attribution as { source_image?: unknown } | null)?.source_image;
+    return typeof url === 'string' && r.width_px && r.height_px
+      ? { url, width: r.width_px, height: r.height_px }
+      : null;
+  };
+  /** A copy, of whatever size, of a picture refused under this very name. */
+  const copyOfMisfiled = (r: T) =>
+    misfiled.some((m) => {
+      if (!sameName(m, r)) return false;
+      if (m.content_hash && m.content_hash === r.content_hash) return true;
+      if (m.dhash && r.dhash && fingerprintDistance(m.dhash, r.dhash) <= SAME_PICTURE_BITS)
+        return true;
+      const [a, b] = [siteImage(m), siteImage(r)];
+      return !!a && !!b && sameImage(a, b);
+    });
   const hashes = new Set<string>();
   const prints: string[] = [];
   const byKey = new Map<string, Array<{ url: string; width: number; height: number }>>();
   const copyIds = new Set<string>();
   for (const r of preferred) {
-    if (r.content_hash && hashes.has(r.content_hash)) {
+    if (copyOfMisfiled(r) || (r.content_hash && hashes.has(r.content_hash))) {
       copyIds.add(r.id);
       continue;
     }
@@ -1063,11 +1098,7 @@ export function oneCopyPerPicture<
       copyIds.add(r.id);
       continue;
     }
-    const url = (r.attribution as { source_image?: unknown } | null)?.source_image;
-    const img =
-      typeof url === 'string' && r.width_px && r.height_px
-        ? { url, width: r.width_px, height: r.height_px }
-        : null;
+    const img = siteImage(r);
     const key = img ? variantKey(img.url) : null;
     if (img && key && (byKey.get(key) ?? []).some((k) => sameImage(k, img))) {
       copyIds.add(r.id);
@@ -1117,7 +1148,7 @@ export async function computeFinalShots(
   const { data: photosRaw } = (await sb
     .from('poi_photos')
     .select(
-      'id, poi_id, status, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution, bytes, footage, dhash',
+      'id, poi_id, status, rejection_reason, reviewed_by, source, ai_tags, ai_score, storage_path, enhanced_path, enhanced_status, enhanced_meta, created_at, width_px, height_px, curator_tags, curator_version, content_hash, attribution, bytes, footage, dhash',
     )
     .in('poi_id', poiIds)
     .order('created_at', { ascending: false, nullsFirst: false })) as {
@@ -1125,6 +1156,7 @@ export async function computeFinalShots(
       id: string;
       poi_id: string;
       status: string | null;
+      rejection_reason: string | null;
       reviewed_by: string | null;
       source: string | null;
       ai_tags: Record<string, unknown> | null;
@@ -1221,7 +1253,11 @@ export async function computeFinalShots(
   };
   const poiName = new Map((poiRows ?? []).map((p) => [p.id, p.display_name ?? '']));
   const poiType = new Map((poiRows ?? []).map((p) => [p.id, p.primary_type]));
-  const { kept, copies } = oneCopyPerPicture(photosRaw ?? []);
+  const ownListing = (p: { poi_id: string }) => buckets?.get(p.poi_id) === 'amenities';
+  const { kept, copies } = oneCopyPerPicture(
+    photosRaw ?? [],
+    (a, b) => a.poi_id === b.poi_id || (ownListing(a) && ownListing(b)),
+  );
   for (const p of copies) {
     dropped.push({ photo_id: p.id, poi_id: p.poi_id, reason: COPY_DROP_REASON });
   }

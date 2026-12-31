@@ -7,10 +7,16 @@ const row = (
   file: string | null,
   width: number,
   height: number,
-  extra: { status?: string; reviewed_by?: string; content_hash?: string } = {},
+  extra: {
+    status?: string;
+    rejection_reason?: string;
+    reviewed_by?: string;
+    content_hash?: string;
+  } = {},
 ) => ({
   id,
   status: extra.status ?? 'approved',
+  rejection_reason: extra.rejection_reason ?? null,
   reviewed_by: extra.reviewed_by ?? null,
   content_hash: extra.content_hash ?? id,
   attribution: file ? { source_image: `${WP}/${file}` } : null,
@@ -35,6 +41,65 @@ describe('oneCopyPerPicture', () => {
       row('big', 'twinlakes-001.png', 1400, 933, { status: 'rejected' }),
     ]);
     expect(kept.map((r) => [r.id, r.status])).toEqual([['big', 'rejected']]);
+  });
+
+  // phase1580 — refused for the name it was filed under, not for the picture.
+  const misfiled = {
+    status: 'rejected',
+    rejection_reason: 'board: Not this place — it is Milton High; marked by the reviewer',
+  };
+
+  it('offers a picture under its own place when a copy was refused as not of another', () => {
+    const { kept, copies } = oneCopyPerPicture([
+      {
+        ...row('at-northwestern', null, 1600, 1200, { ...misfiled, content_hash: 'h' }),
+        poi_id: 'a',
+      },
+      { ...row('at-milton', null, 1600, 1200, { content_hash: 'h' }), poi_id: 'b' },
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['at-northwestern', 'at-milton']);
+    expect(copies).toEqual([]);
+  });
+
+  it('keeps out the other sizes of it filed under the same wrong name', () => {
+    const { kept, copies } = oneCopyPerPicture([
+      {
+        ...row('big', 'portico.jpg', 1600, 1200, misfiled),
+        poi_id: 'a',
+        dhash: 'ffff0000ffff0000',
+      },
+      { ...row('small', 'portico-800x600.jpg', 800, 600), poi_id: 'a' },
+      { ...row('again', null, 1200, 900), poi_id: 'a', dhash: 'ffff0000ffff0001' },
+      { ...row('own-name', null, 1200, 900), poi_id: 'b', dhash: 'ffff0000ffff0001' },
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['big', 'own-name']);
+    expect(copies.map((r) => r.id)).toEqual(['small', 'again']);
+  });
+
+  it("holds for all of a community's own listings, which are one name", () => {
+    const rows = [
+      { ...row('site', null, 1600, 1200, { ...misfiled, content_hash: 'h' }), poi_id: 'own-1' },
+      { ...row('google', null, 1600, 1200, { content_hash: 'h' }), poi_id: 'own-2' },
+    ];
+    const own = (r: { poi_id: string }) => r.poi_id.startsWith('own');
+    expect(oneCopyPerPicture(rows, (a, b) => own(a) && own(b)).copies.map((r) => r.id)).toEqual([
+      'google',
+    ]);
+  });
+
+  it('keeps a picture out everywhere when it was the picture that was refused', () => {
+    const { kept } = oneCopyPerPicture([
+      {
+        ...row('blurry', null, 1600, 1200, {
+          status: 'rejected',
+          rejection_reason: 'board: Blurry',
+          content_hash: 'h',
+        }),
+        poi_id: 'a',
+      },
+      { ...row('copy', null, 1600, 1200, { content_hash: 'h' }), poi_id: 'b' },
+    ]);
+    expect(kept.map((r) => r.id)).toEqual(['blurry']);
   });
 
   it("prefers the owner's own approval over a larger copy", () => {
