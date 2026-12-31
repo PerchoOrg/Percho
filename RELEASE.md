@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- Shared neighborhood, city and metro area videos show the Percho logo once at the top of the page; it was there twice. There now without an update
 - A shared home now opens on its photos, all of them, with the price and the button to the app under them. It opened on a black screen before, and its link in a chat had no picture. The FMLS notice is at the end of the page. There now without an update
 - Admin: the Dashboard no longer counts our own tests as people. The app opened in a simulator, and phones signed in with our demo accounts, are left out along with the team's: over the last 30 days that is 33 new installs, not 75. The switch at the top still shows them all
 - App: Where in Search is no longer Atlanta alone. It starts with Greater Atlanta and Greater Seattle, then the other large metro areas, and a list of all of them by state; or type a city, a metro area or a state. Choosing one shows its own card first, then its neighborhoods, or its cities where there are no neighborhood tours yet, and the map goes there. Where we have only the place's own card, you can ask us to make a video tour. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again

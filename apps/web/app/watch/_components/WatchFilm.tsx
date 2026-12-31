@@ -30,7 +30,6 @@
  * the app's home card, with the price and the button held at the foot of the
  * screen and the small print after the last photograph.
  */
-import { FilmMark } from '@/app/_components/FilmMark';
 import { attachHls } from '@/app/_components/attach-hls';
 import { VISION } from '@/lib/copy/site';
 import type { WatchCta } from '@/lib/share/app-links';
@@ -78,7 +77,7 @@ export type WatchFilmProps = {
     photoUrl: string | null;
     carded: boolean;
     credit: string;
-    /** Paid away, Percho's mark is not over the film (phase932). */
+    /** Paid away, Percho's mark is not on the page (phase932). */
     markOff?: boolean;
   };
 };
@@ -268,8 +267,6 @@ export function WatchFilm({
       ) : photo ? (
         <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
       ) : null}
-      {/* Percho's mark over every shared film, unless the agent paid it away (phase932). */}
-      {film && !agent?.markOff ? <FilmMark /> : null}
 
       {film ? (
         <button
@@ -291,29 +288,33 @@ export function WatchFilm({
       ) : null}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 bg-gradient-to-b from-black/50 to-transparent" />
-      <p className="pointer-events-none absolute left-4 top-3 z-20 flex items-center gap-2 font-semibold text-lg tracking-tight">
-        {/* The app icon (`scripts/app-icon/icon.svg`), so the page and the
-            App Store listing the button opens are seen to be the same thing. */}
-        <svg viewBox="0 0 1024 1024" aria-hidden="true" className="h-7 w-7 rounded-[7px]">
-          <rect width="1024" height="1024" fill="#0E6B57" />
-          <polyline
-            points="150,830 512,550 874,830"
-            fill="none"
-            stroke="#F7F5F0"
-            strokeWidth="78"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <g transform="translate(534 536) scale(1.3)">
-            <path
-              d="M222 -206 L156 -232 C140 -268 98 -288 58 -280 C6 -270 -52 -232 -104 -168 L-286 -44 L-262 -8 L-96 -66 C-60 -18 4 0 62 -10 C128 -22 170 -82 170 -150 C170 -168 164 -182 156 -188 Z"
-              fill="#F0A94B"
+      {/* Percho's mark, once, unless the agent paid it away (phase932). It was here
+          and at the top of the film as well (owner, 2026-12-31: 「上面的 logo 重复了」). */}
+      {agent?.markOff ? null : (
+        <p className="pointer-events-none absolute left-4 top-3 z-20 flex items-center gap-2 font-semibold text-lg tracking-tight">
+          {/* The app icon (`scripts/app-icon/icon.svg`), so the page and the
+              App Store listing the button opens are seen to be the same thing. */}
+          <svg viewBox="0 0 1024 1024" aria-hidden="true" className="h-7 w-7 rounded-[7px]">
+            <rect width="1024" height="1024" fill="#0E6B57" />
+            <polyline
+              points="150,830 512,550 874,830"
+              fill="none"
+              stroke="#F7F5F0"
+              strokeWidth="78"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
-            <circle cx="108" cy="-226" r="13" fill="#083F33" />
-          </g>
-        </svg>
-        Percho
-      </p>
+            <g transform="translate(534 536) scale(1.3)">
+              <path
+                d="M222 -206 L156 -232 C140 -268 98 -288 58 -280 C6 -270 -52 -232 -104 -168 L-286 -44 L-262 -8 L-96 -66 C-60 -18 4 0 62 -10 C128 -22 170 -82 170 -150 C170 -168 164 -182 156 -188 Z"
+                fill="#F0A94B"
+              />
+              <circle cx="108" cy="-226" r="13" fill="#083F33" />
+            </g>
+          </svg>
+          Percho
+        </p>
+      )}
       {film ? (
         <button
           type="button"

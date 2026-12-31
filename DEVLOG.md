@@ -40,6 +40,15 @@ rotation, not on the way in.
 **Checked**: every tap driven in a phone-sized Chrome (428); the page looked at again at 1500.
 **Next steps**: Waits for his 「G 做」, 「H 做」 or 「F 做」. To build: the button in `CommunityFace.tsx`, on a film that has subtitles, its tap through `tap-slot` like the corner discs'; "Subtitles off" / "Subtitles on" (G, F) need rows in `lang-words`. `TourHero.tsx` reads the same setting: decide then whether the community page's film gets the button.
 
+## 2026-12-31 18:29 UTC — phase1610.1: one Percho mark on a shared film's page
+
+**Objective**: owner, on Grayson shared to WeChat: 「分享的城市、community 这些其他的，上面的 logo 重复了，你看看怎么回事？」
+**Cause**: two marks of two phases. The page's own, top left (phase336), and `FilmMark` over the film (phase932). `FilmMark` was then mostly a large word across the picture; phase1063.7 took that word off, for the picks page, and left the same icon and name twice in one row here.
+**Actions**: `WatchFilm` no longer draws `FilmMark`. The mark at the top left stays, and is what `agents.watermark_off` now takes off this page, so that paying still removes the mark (「花钱可以取消」, phase932). A client's picks page keeps `FilmMark`: it has no other mark over the film. The shared video files are not touched.
+**Decisions**: the left one, since it stands clear beside "Sound on"; the middle one lay under the page's own shade and looked greyed.
+**Checked**: Grayson with an agent's card, Seven Oaks and the shared home, locally at 390×760: one mark each. No agent has `watermark_off` on today, so nobody's page loses its mark. `pnpm typecheck`, `lint`, `test`, `unreachable` pass. Phase1610 was read live before this: the home's two photographs, one FMLS logo on the screen, a picture for its link.
+
+
 ## 2026-12-31 18:27 UTC — phase1610: a shared home's page shows its photographs, and FMLS's logo once on a screen
 
 **Objective**: owner, on a home shared to WeChat (1189 High Falls Lane, FMLS #7874631): 「房子分享的链接打开没东西 而且底下的fmls logo有两个重复」.
