@@ -58,6 +58,9 @@ describe("an area's unit in the feed", () => {
   it('is none for an area with no centre, or a cut with no video', () => {
     if (!film) throw new Error('no film');
     expect(areaUnit({ ...AREA, lat: null }, film, CARD, [])).toBeNull();
+    expect(
+      areaUnit({ ...AREA, census_name: 'Atlanta-Sandy Springs' }, film, CARD, []),
+    ).toHaveProperty('also', 'Atlanta-Sandy Springs');
     expect(areaUnit(AREA, film, CARD, [])).not.toHaveProperty('citySlugs');
     expect(
       areaFilm({

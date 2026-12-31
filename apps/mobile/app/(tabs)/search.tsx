@@ -263,7 +263,11 @@ import { PlaceRow } from "../../components/PlaceRow";
 import { Text, TextInput } from "../../components/Text";
 import { androidLift } from "../../components/android-edge";
 import { STATIC_MARK_TRACKS, androidMap } from "../../components/map/android";
-import { Finder, type FinderEntry } from "../../components/search/Finder";
+import {
+	Finder,
+	type FinderEntry,
+	type FoundEntry,
+} from "../../components/search/Finder";
 import { FinderSlots } from "../../components/search/FinderSlots";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import {
@@ -367,6 +371,7 @@ import {
 } from "../../lib/search/map-places";
 import type { SearchCommunity } from "../../lib/search/search-dto";
 import { beginsWord, matchPlaces } from "../../lib/search/typed";
+import { areaOfUnit, wherePlaces } from "../../lib/search/where-places";
 import { trackUsage } from "../../lib/usage/track";
 import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
@@ -558,11 +563,15 @@ export default function SearchTab() {
 	const priorities = usePriorityStore((s) => s.weights);
 	const finder = useMemo(() => {
 		const ctx = scoreContext(signals, pool, priorities);
+		const areaOf = areaOfUnit(pool.areas);
 		const scored = pool.communities.map((card) => {
 			const features = communityFeatures(card);
+			const inArea = areaOf(card.geoUnitId);
 			const entry: FinderEntry = {
 				id: card.id,
 				city: card.city,
+				...(card.state ? { state: card.state } : {}),
+				...(inArea ? { area: inArea } : {}),
 				features,
 				...(card.priceRange ? { priceRange: card.priceRange } : {}),
 				card,
@@ -579,7 +588,20 @@ export default function SearchTab() {
 			).map((x) => x.entry),
 		};
 	}, [signals, pool, priorities]);
-	/** The communities the conditions leave — what the map draws too; null when nothing is set. */
+	/** The cities and metro areas Where offers, wherever they are (phase1602). */
+	const basicNames = useBasicNames();
+	const whereOffers = useMemo(
+		() => wherePlaces(pool, basicNames),
+		[pool, basicNames],
+	);
+	const everyPlace = useMemo(
+		(): FoundEntry[] => [
+			...whereOffers.areas,
+			...whereOffers.cities,
+			...finder.entries,
+		],
+		[whereOffers, finder.entries],
+	);
 	// Asked of the server at the stage the pool was (`use-feed-pool.ts`), so
 	// both speak of the same communities.
 	const answered = useFinderAnswer(
@@ -587,12 +609,13 @@ export default function SearchTab() {
 		finderKind,
 		samplerEnabled() ? 4 : stage,
 	);
+	/** What the conditions leave — what the map draws too; null when nothing is set. */
 	const found = useMemo(
 		() =>
 			groupsOn(finderFilters).length > 0 || finderKind !== "all"
-				? foundAmong(finder.entries, finderFilters, finderKind, answered)
+				? foundAmong(everyPlace, finderFilters, finderKind, answered)
 				: null,
-		[finder.entries, finderFilters, finderKind, answered],
+		[everyPlace, finderFilters, finderKind, answered],
 	);
 	const foundIds = useMemo(
 		() => found && new Set(found.map((e) => e.id)),
@@ -607,7 +630,16 @@ export default function SearchTab() {
 			kind: finderKind,
 		});
 	/** A tile of the list: the deck of what the list holds, from it. */
-	const openFound = (cards: readonly FinderEntry["card"][], index: number) => {
+	const openFound = (list: readonly FoundEntry[], index: number) => {
+		const cards = list.flatMap((e) => (e.level ? [] : [e.card]));
+		if (cards.length < list.length) {
+			const paths = list.map((e) =>
+				e.level ? e.path : `/community/${e.card.slug}`,
+			);
+			const path = paths[index];
+			if (path) openAmong(paths, path);
+			return;
+		}
 		noteOpen(cards.length, index);
 		openCards(cards, index, "search");
 	};
@@ -1271,6 +1303,8 @@ export default function SearchTab() {
 		if (found) {
 			return clusterPlaces(
 				found.flatMap((e) => {
+					// A city and a metro area have marks of their own (`openPlaces`).
+					if (e.level) return [];
 					const at = pointOf(e.card);
 					return at ? [{ name: e.card.name, ...at }] : [];
 				}),
@@ -1313,8 +1347,8 @@ export default function SearchTab() {
 	const lookAt = (level: Level, path: string) => lookOf(level, filmed(path));
 
 	/** The filmed cities, from the city band in, and the filmed metro areas while
-	 *  the map shows counts; over a search the cities and areas it found. None
-	 *  under the finder's conditions, which are of communities. */
+	 *  the map shows counts; over a search the cities and areas it found, and
+	 *  under the finder's conditions those Where names. */
 	const openPlaces = useMemo((): OpenPlace[] => {
 		if (searching) {
 			return foundPlaces.flatMap((f) =>
@@ -1331,7 +1365,25 @@ export default function SearchTab() {
 					: [],
 			);
 		}
-		if (found) return [];
+		if (found) {
+			return found.flatMap((e): OpenPlace[] => {
+				if (!e.level || !e.point) return [];
+				const thumbUrl = e.filmed ? e.imageUrl : e.thumbUrl;
+				return [
+					{
+						path: e.path,
+						name: e.name,
+						...e.point,
+						look: lookOf(e.level, e.filmed),
+						card: {
+							kind: e.level === "area" ? "metro" : "area",
+							lines: e.lines,
+							...(thumbUrl ? { thumbUrl } : {}),
+						},
+					},
+				];
+			});
+		}
 		if (!cityBand) {
 			return (pool.areas ?? []).flatMap((u) =>
 				u.areaSlug
@@ -1449,13 +1501,20 @@ export default function SearchTab() {
 		const where = [...finderFilters.where].sort().join();
 		const chosen = where !== "" && where !== heldWhere.current;
 		heldWhere.current = where;
-		const points = (found ?? []).flatMap((e) => pointOf(e.card) ?? []);
+		const points = (found ?? []).flatMap(
+			(e) => (e.level ? e.point : pointOf(e.card)) ?? [],
+		);
 		if (!chosen && placesInView(points, region).length > 0) return;
-		const target = regionHolding(heldTogether(points), pageSize, {
-			...FOUND_EDGES,
-			top: insets.top + BOX_CLEAR + SLOTS_H,
-			bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
-		});
+		const target = regionHolding(
+			heldTogether(points),
+			pageSize,
+			{
+				...FOUND_EDGES,
+				top: insets.top + BOX_CLEAR + SLOTS_H,
+				bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
+			},
+			found?.some((e) => e.level === "area") ? HOLD_AREA : undefined,
+		);
 		if (!target) return;
 		mapRef.current?.animateToRegion(target, 500);
 		// As `flyTo`: the completion event is not guaranteed.
@@ -1576,7 +1635,6 @@ export default function SearchTab() {
 	// under the finder's conditions, which are only known of the filmed.
 	const basicOn = showMap && !searching && !foundIds;
 	const basicHere = useMapContent(region, basicOn && homesBand, mapBasicUrl);
-	const basicNames = useBasicNames();
 	/** The one last tapped: its card is on the rail while its point is drawn. */
 	const [tappedBasic, setTappedBasic] = useState<string | null>(null);
 	/** Where the films' own marks stand: a point keeps clear of them, and a tap between is theirs. */
@@ -2502,7 +2560,8 @@ export default function SearchTab() {
 				    the map keeps where the buyer left it. */}
 				{!showMap && (
 					<Finder
-						entries={finder.entries}
+						entries={everyPlace}
+						where={whereOffers}
 						answered={answered}
 						topInset={insets.top + 62}
 						// The last row clears the Map button floating over it.
@@ -2567,7 +2626,12 @@ export default function SearchTab() {
 				{/* The conditions, where the list has them. */}
 				{showMap && !showResults && !searching && (
 					<View style={[styles.mapSlots, { top: insets.top + 62 }]}>
-						<FinderSlots places={finder.entries} onMap onDone={holdFound} />
+						<FinderSlots
+							places={everyPlace}
+							where={whereOffers}
+							onMap
+							onDone={holdFound}
+						/>
 						{found?.length === 0 && (
 							<View style={styles.foundNote}>
 								<Text style={styles.foundNoteTxt}>

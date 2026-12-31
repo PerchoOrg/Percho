@@ -157,6 +157,7 @@ export function areaUnit(
     slug: string;
     name: string;
     state: string;
+    census_name?: string | null;
     lat: number | null;
     lng: number | null;
   },
@@ -175,6 +176,7 @@ export function areaUnit(
     videoUrl: film.videoUrl,
     areaSlug: area.slug,
     ...(citySlugs.length > 0 ? { citySlugs: [...citySlugs] } : {}),
+    ...(area.census_name ? { also: area.census_name } : {}),
     ...(film.segments.length > 0 ? { tourSegments: film.segments } : {}),
     ...(film.subtitles.length > 0 ? { subtitles: film.subtitles } : {}),
     ...(film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
@@ -207,7 +209,7 @@ export async function fetchAreaUnits(
   const [areas, cuts, cities] = await Promise.all([
     supabase
       .from('metro_areas')
-      .select('id, slug, name, state, states, lat, lng, page_data')
+      .select('id, slug, name, state, states, census_name, lat, lng, page_data')
       .in('status', shown)
       .order('name'),
     supabase

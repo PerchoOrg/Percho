@@ -344,6 +344,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const citySlug = str(raw.citySlug);
 	const areaSlug = str(raw.areaSlug);
 	const citySlugs = areaSlug ? strings(raw.citySlugs) : [];
+	const also = areaSlug ? str(raw.also) : undefined;
 	const segments = tourSegments(raw.tourSegments);
 	const placeGlance = glance(raw.glance);
 	const frameCredits = parseSubtitles(raw.frameCredits);
@@ -361,6 +362,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(citySlug ? { citySlug } : {}),
 		...(areaSlug ? { areaSlug } : {}),
 		...(citySlugs.length > 0 ? { citySlugs } : {}),
+		...(also ? { also } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),

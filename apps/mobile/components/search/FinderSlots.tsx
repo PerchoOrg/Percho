@@ -20,6 +20,7 @@ import {
  */
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import type { WherePlaces } from "../../lib/search/where-places";
 import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -29,11 +30,13 @@ import { SearchSheet, type SearchSheetName } from "./SearchSheet";
 
 export function FinderSlots({
 	places,
+	where,
 	onMap = false,
 	onDone,
 }: {
 	/** Every place the conditions choose among. */
 	places: readonly FinderPlace[];
+	where: WherePlaces;
 	/** Over the map: each button is a white one of its own. */
 	onMap?: boolean;
 	/** A sheet was put away. */
@@ -100,6 +103,7 @@ export function FinderSlots({
 			<SearchSheet
 				sheet={sheet}
 				places={places}
+				where={where}
 				filters={filters}
 				onChange={setFilters}
 				onClose={() => {

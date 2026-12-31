@@ -5,8 +5,10 @@ import {
   type FinderFilters,
   type FinderKind,
   NO_FILTERS,
+  areaKey,
   finderQuery,
 } from '@percho/shared/finder';
+import { ATLANTA_AREA } from '@percho/shared/regions';
 import { describe, expect, it } from 'vitest';
 
 function place(id: string, city: string, over: Partial<PoolCommunityDTO> = {}): PoolCommunityDTO {
@@ -62,6 +64,26 @@ describe('the finder on the server', () => {
       'fripp',
     ]);
     expect(asked({ ...NO_FILTERS, amenities: ['pool'], built: ['mid'] })).toEqual([]);
+  });
+
+  it('reads a city with its state, and a metro area whose name has a comma (phase1602)', () => {
+    expect(asked({ ...NO_FILTERS, where: ['Milton|GA'] })).toEqual(['avensong']);
+    expect(asked({ ...NO_FILTERS, where: ['Milton|WA'] })).toEqual([]);
+    expect(
+      asked({ ...NO_FILTERS, where: ['Washington, D.C. Area|washington-dc', 'Milton|GA'] }),
+    ).toEqual(['avensong']);
+  });
+
+  it('finds every community of Greater Atlanta by its metro area (phase1602)', () => {
+    const pool = [
+      place('avensong', 'Milton', { lat: 34.12, lng: -84.27 }),
+      place('fripp', 'Fripp Island', { lat: 32.32, lng: -80.47 }),
+    ];
+    const where = [areaKey('Greater Atlanta', ATLANTA_AREA)];
+    const read = finderQuerySchema.parse(
+      Object.fromEntries(new URLSearchParams(finderQuery({ ...NO_FILTERS, where }, 'all'))),
+    );
+    expect(findCommunities(pool, read, read.kind)).toEqual(['avensong']);
   });
 
   it('reads a request with nothing chosen as no conditions', () => {
