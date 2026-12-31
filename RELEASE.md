@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: a place can be opened from the Search map itself. Tap its photo or green dot and its card comes up, as before; tap it again and it opens. The first result of a search is already picked out, so one tap opens it. A home you looked up by its address opens from its dot too. Coming with the next app update
 - App: on the card of a place without a video tour, nothing is written over the buttons at the foot of the photo any more: no price, no number of people, no fact. The numbers are above the card, as before. On phones now, no update needed
 - App: tapping a place you had once given a thumbs-down, in Search or under Recent, opened the place listed after it: Windward opened Caravelle at Windward Park. It now opens the one you tapped. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - About 310 video tours of Georgia neighborhoods and cities have photos changed. Some showed another park, school or clubhouse than the one named, or had a map pin or words drawn over the picture. They now show the right place; what is said is the same but for a few lines

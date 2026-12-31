@@ -44,7 +44,8 @@ import { hasLink } from "@percho/shared/lookup";
  *     tab still opens on the list. The map opens on the whole metro area.
  *   · typed words keep the map on top, drawing what they found and moved to
  *     hold it, and the cards stand one under another below it
- *     (`SearchPile`). A mark brings its card up; the card opens the place. The
+ *     (`SearchPile`). A mark brings its card up; the card opens the place, and
+ *     so does the mark once its card is up (phase1587). The
  *     box's × goes back to the list or the map as it was. For everyone: it is
  *     one tab. It replaces phase748's white page, which is left for the box
  *     open with nothing typed.
@@ -193,6 +194,11 @@ import { hasLink } from "@percho/shared/lookup";
  * the mark each card belongs to. It is not the sheet the notes above are
  * about — it is one card high, and the map stays the subject. A typed search
  * has its cards down the page instead (phase1500).
+ *
+ * The mark whose card is up opens too (phase1587; owner, 2026-12-30, of a
+ * search's marks: 「在地图上应该也有方式可以直接打开」): the first tap brings the
+ * card up and rings the mark, a tap on the ringed one opens it. For every level,
+ * on the rail and over a search. A house found by its address opens at once.
  *
  * ── Cities and metro areas open (phase1468) ─────────────────────────────────
  * Owner, 2026-12-29: 「点放大后击不了城市或者都会区」. A filmed city was one of
@@ -397,6 +403,9 @@ function tapLog(what: string, detail?: unknown): void {
 const NAME_REACH_PX = 4;
 /** Half a school's dot, or that of a community with no film. */
 const SMALL_DOT_R = 6;
+/** How near the middle of a mark a tap opens it: half a finger's target. One
+ *  farther off (`MARK_TAP_RADIUS_PX`) only brings its card up. */
+const OPEN_REACH_PX = 22;
 
 /** A place a search answers with: its card, and its mark where it has a point. */
 type FoundPlace = {
@@ -824,6 +833,14 @@ export default function SearchTab() {
 			: [];
 	/** The pin is being placed: the map has the page, and a panel under it. */
 	const pinMode = pinning && searching;
+	/** A house looked up by its address, on the map: it opens what its card does. */
+	const addressMark =
+		searching && !pinMode && lookup?.address
+			? {
+					...lookup.address,
+					path: `/lookup/result?q=${encodeURIComponent(query)}`,
+				}
+			: null;
 	/** The mark last tapped, or the card last swiped to. */
 	const [activeMark, setActiveMark] = useState<string | null>(null);
 	/** A mark tapped among a search's: its card comes into view. */
@@ -1029,15 +1046,27 @@ export default function SearchTab() {
 		if (placeOfPath(path)) openAmong(cardPaths, path);
 		else router.push(path);
 	};
+	/** Where the finger last came down, in the map's own points; a new one each time. */
+	const finger = useRef<{ x: number; y: number } | null>(null);
+	/** The touch that brought the last card up. */
+	const raisedBy = useRef<{ x: number; y: number } | null>(null);
 	/**
 	 * What a tap on a mark does, on every wire (phase503): it brings the mark's
-	 * card up, on the rail or among a search's cards — the card is what opens
-	 * the place. A mark with no card opens.
+	 * card up, on the rail or among a search's cards. The one whose card is up
+	 * already, ringed, opens, as its card does (phase1587); so does a mark with
+	 * no card. `on` is whether the tap was on the mark, not only nearest to it.
 	 */
-	const pressMark = (path: string) => {
+	const pressMark = (path: string, on = true) => {
 		// A place with no film has its card on the rail once it is tapped.
 		if (basicPoints.some((p) => p.path === path)) setTappedBasic(path);
 		else if (!cardPaths.includes(path)) {
+			navigateTo(path);
+			return;
+		}
+		if (path !== upCard) raisedBy.current = finger.current;
+		// One touch comes on several wires: the one that brought the card up
+		// does not open it as well.
+		else if (on && raisedBy.current !== finger.current) {
 			navigateTo(path);
 			return;
 		}
@@ -1072,6 +1101,20 @@ export default function SearchTab() {
 		// One tap reaches several wires: after the one that flew in to a green
 		// dot, the rest are that same tap, on a map that has moved.
 		if (tap && Date.now() - lastPlaceZoom.current < 800) return;
+		/** On this mark itself, and no school's dot is nearer. */
+		const isOn = (mark: Point) =>
+			tap !== undefined &&
+			clusterAt(
+				[...schoolPins, ...(searching ? (hits?.schools ?? []) : []), mark],
+				tap,
+				region,
+				mapSize,
+				OPEN_REACH_PX,
+			) === mark;
+		if (addressMark && isOn(addressMark)) {
+			pressMark(addressMark.path);
+			return;
+		}
 		const films = searching || cityBand ? (shown?.communities ?? []) : [];
 		const on = tap && markUnder(tap, films);
 		if (on) {
@@ -1080,7 +1123,7 @@ export default function SearchTab() {
 		}
 		const basic = tap && pointAt(openPoints, filmPoints, tap, region, mapSize);
 		if (basic) {
-			pressMark(basic.path);
+			pressMark(basic.path, isOn(basic));
 			return;
 		}
 		if (!tap) {
@@ -1114,21 +1157,22 @@ export default function SearchTab() {
 			}
 		}
 		tapLog("tap from the nearest point", off);
-		let best: { path: string; d: number } | undefined;
-		const consider = (path: string, d: number, within: number) => {
-			if (d <= within && (!best || d < best.d)) best = { path, d };
+		let best: { path: string; d: number; at: Point } | undefined;
+		const consider = (path: string, at: Point) => {
+			const d = px(at.lat, at.lng);
+			if (d <= MARK_TAP_RADIUS_PX && (!best || d < best.d)) {
+				best = { path, d, at };
+			}
 		};
-		for (const p of openPlaces) {
-			consider(p.path, px(p.lat, p.lng), MARK_TAP_RADIUS_PX);
-		}
+		for (const p of openPlaces) consider(p.path, p);
 		for (const c of films) {
-			if (c.lat === undefined || c.lng === undefined) continue;
-			consider(`/community/${c.slug}`, px(c.lat, c.lng), MARK_TAP_RADIUS_PX);
+			const at = pointOf(c);
+			if (at) consider(`/community/${c.slug}`, at);
 		}
 		if (searching || homesBand) {
 			for (const l of shown?.listings ?? []) {
-				if (l.lat === undefined || l.lng === undefined) continue;
-				consider(`/listing/${l.id}`, px(l.lat, l.lng), MARK_TAP_RADIUS_PX);
+				const at = pointOf(l);
+				if (at) consider(`/listing/${l.id}`, at);
 			}
 		}
 		// A count beside a photograph: the nearer of the two has the tap.
@@ -1154,10 +1198,8 @@ export default function SearchTab() {
 			});
 			return;
 		}
-		pressMark(best.path);
+		pressMark(best.path, isOn(best.at));
 	};
-	/** Where the finger last came down, in the map's own points. */
-	const finger = useRef<{ x: number; y: number } | null>(null);
 	/**
 	 * A press on a mark. Where two frames lie over each other MapKit gives the
 	 * tap to either, the one under as readily as the one on top, and reports
@@ -1893,13 +1935,9 @@ export default function SearchTab() {
 						{...(image ? { imageUrl: image } : {})}
 						lines={lookupRowLines(lookup)}
 						{...(foot ? { foot } : {})}
-						onPress={() => {
-							remember();
-							router.push({
-								pathname: "/lookup/result",
-								params: { q: query },
-							});
-						}}
+						onPress={() =>
+							navigateTo(`/lookup/result?q=${encodeURIComponent(query)}`)
+						}
 					/>
 				),
 			});
@@ -2249,15 +2287,16 @@ export default function SearchTab() {
 									/>
 								) : null,
 							)}
-							{searching && !pinMode && lookup?.address ? (
+							{addressMark ? (
 								<PointMark
 									key="address"
 									coordinate={{
-										latitude: lookup.address.lat,
-										longitude: lookup.address.lng,
+										latitude: addressMark.lat,
+										longitude: addressMark.lng,
 									}}
-									name={lookup.address.line}
+									name={addressMark.line}
 									solid
+									onPress={() => claimPress(addressMark.path)}
 								/>
 							) : null}
 							{searching && !pinMode

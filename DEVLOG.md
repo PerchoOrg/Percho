@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 03:58 UTC — phase1587: on the Search map, a tap on the ringed mark opens it
+
+**Objective**: owner, of a search's results: 「在地图上点击却不能打开，只能点击下方的方框内的信息才能打开对应的卡片，这样不太方便。在地图上应该也有方式可以直接打开」.
+
+**What it was**: as built. Since phase503 (his 「一边看地图 一边在下面看到preview 再点开」) a tap on a mark brings its card up and the card opens the place; a search's cards took the rule over in phase1500. A house found by its address had a mark that took no tap at all.
+
+**Actions** (`apps/mobile/app/(tabs)/search.tsx` alone):
+- The first tap on a mark is as before: its card comes up and the mark is ringed. A tap on the ringed one opens it, in the same deck as its card. The first result is ringed from the start, so it opens at the first tap. For metro areas, cities and communities, filmed or not, over a search and on the plain map.
+- One touch reaches the resolver on three to five wires (`tapLog`), so "tapped again" is told by the touch, not by time: the touch that brought a card up never opens it (`raisedBy`).
+- Only a tap on the mark or its name opens: within 22 pt of its middle (`OPEN_REACH_PX`), and no school's dot nearer. Farther off, to the 64 pt a tap reaches, it only brings the card up.
+- A house found by its address opens from its mark at once, on the page its card opens.
+
+**Decisions**: his "also a way" is read as an addition: the preview stays. The other way, a search's marks opening at the first tap, would take the preview from a search; put to him.
+
+**Checks**: typecheck, lint, tests (mobile 1,817, web 3,740), unreachable. In a simulator of its own, the 1.3.0 build with this code against a stand-in server (nothing written to `search_log`): "alpharetta", Deerlake tapped (card up, three wires, not opened), tapped again (its film), 38 pt beside it (card only), another mark (its card), an address's mark (its page); on the plain map a green point and Windward, each twice. **Not seen**: Android, a real phone, a city's and a metro area's mark (the same path in the code).
+
+**Next steps**: not on phones; an OTA waits for his word. The bases are phase1584.1's.
+
 ## 2026-12-31 03:41 UTC — phase1584.1: OTA of the place tapped by name, to 1.3.0 and 1.2.0; and no more work on the thumbs-down
 
 **Objective**: the owner's 「ota 再查下有没有别的关于踩的问题一起修复」, then, while that was being done: 「我们的逻辑里已经不需要踩这个功能 经纪人发的picks例外 我觉得可以先不做特殊处理」.
