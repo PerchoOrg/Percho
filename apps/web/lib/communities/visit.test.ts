@@ -33,4 +33,38 @@ describe('visitPoint', () => {
     expect(visitPoint([home(null, null)])).toBeNull();
     expect(visitPoint([])).toBeNull();
   });
+
+  describe('with the ground the community is on', () => {
+    // A square about 1.1 km on a side, its middle at 33.805, -84.37.
+    const boundary = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [-84.375, 33.8],
+          [-84.365, 33.8],
+          [-84.365, 33.81],
+          [-84.375, 33.81],
+          [-84.375, 33.8],
+        ],
+      ],
+    };
+    const place = { lat: 33.805, lng: -84.37, boundary };
+    const elsewhere = [home(33.8279, -84.3629), home(33.828, -84.363), home(33.8281, -84.3631)];
+
+    it('is a home inside it, though more of the name stand elsewhere', () => {
+      expect(visitPoint([...elsewhere, home(33.8052, -84.3712)], place)).toEqual({
+        lat: 33.8052,
+        lng: -84.3712,
+        homes: 4,
+      });
+    });
+
+    it('is the nearest home of the name where it holds none', () => {
+      expect(visitPoint([...elsewhere, home(33.812, -84.37)], place)).toMatchObject({
+        lat: 33.812,
+        lng: -84.37,
+      });
+      expect(visitPoint([], place)).toBeNull();
+    });
+  });
 });

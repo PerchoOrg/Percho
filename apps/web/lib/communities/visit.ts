@@ -9,16 +9,24 @@
  * `lib/fmls-stats/facts.ts`; one whose figures are a larger place's has none
  * here, and its page has no Directions.
  *
+ * A name is not a place, though: half the homes filed under Piedmont Heights
+ * stand a mile and a half north of it. So where the middle comes out far from the
+ * community's own point, the boundary is asked too (phase1605.1), and a home
+ * both agree on is taken. A boundary may be one small plat of the place with no
+ * such home in it (West End's is 200 metres across); then it is the home of
+ * that name nearest to it.
+ *
  * Kept in `community_page_data`, kind `visit`, written weekly by
  * `scripts/admin/build-community-facts.ts`.
  */
+import { type GeoJsonPolygonLike, pointInPolygon } from '@/lib/geo/point-in-polygon';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { z } from 'zod';
 
 const visitSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
-  /** How many homes the middle is of. */
+  /** How many homes there were to choose from. */
   homes: z.number().int().positive(),
 });
 export type Visit = z.infer<typeof visitSchema>;
@@ -38,18 +46,33 @@ function middle(values: number[]): number {
 /** To about ten metres: the street, not the door of whoever lives there. */
 const street = (degrees: number) => Math.round(degrees * 1e4) / 1e4;
 
-/** The home nearest the middle of them all, or null where none has a point. PURE. */
-export function visitPoint(homes: readonly Located[]): Visit | null {
+/** A community's own point and the ground its boundary holds. */
+interface Place {
+  lat: number;
+  lng: number;
+  boundary: GeoJsonPolygonLike;
+}
+
+/**
+ * The home nearest the middle of them all, or null where none has a point.
+ * With `place`: of those its boundary holds, or where it holds none, the home
+ * nearest to it. PURE.
+ */
+export function visitPoint(homes: readonly Located[], place?: Place): Visit | null {
   const at = homes.flatMap((h) =>
     typeof h.Latitude === 'number' && typeof h.Longitude === 'number'
       ? [{ lat: h.Latitude, lng: h.Longitude }]
       : [],
   );
-  const lat = middle(at.map((p) => p.lat));
-  const lng = middle(at.map((p) => p.lng));
+  const held = place ? at.filter((p) => pointInPolygon(p.lng, p.lat, place.boundary)) : at;
+  const from = held.length > 0 ? held : at;
+  const { lat, lng } =
+    place && held.length === 0
+      ? place
+      : { lat: middle(held.map((p) => p.lat)), lng: middle(held.map((p) => p.lng)) };
   // A degree of longitude is about five sixths of one of latitude here.
   const away = (p: { lat: number; lng: number }) => Math.hypot(p.lat - lat, (p.lng - lng) * 0.83);
-  const nearest = at.reduce<{ lat: number; lng: number } | null>(
+  const nearest = from.reduce<{ lat: number; lng: number } | null>(
     (best, p) => (best === null || away(p) < away(best) ? p : best),
     null,
   );
