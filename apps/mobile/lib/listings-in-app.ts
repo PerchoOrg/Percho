@@ -15,13 +15,9 @@
  * Off for v1.0 (owner, 2026-10-24 — DEVLOG phase308): the first App Store
  * release is communities only, and FMLS listings arrive in a later version
  * that goes through App Review with them switched on. A build constant, not a
- * server switch, for two reasons:
- *
- * - App Review Guideline 2.3.1: no hidden or dormant features. A v1.0 binary
- *   that a server flag could later turn into a home-search app is exactly that.
- * - The FMLS agreement's Appendix A names only https://www.percho.co/ as the
- *   Vendor System. The app may not show FMLS data until a signed amendment
- *   adds it.
+ * server switch, for App Review Guideline 2.3.1: no hidden or dormant
+ * features. A v1.0 binary that a server flag could later turn into a
+ * home-search app is exactly that.
  *
  * Off means the feed's own requests ask the server for no listings
  * (`listings=0`, see `lib/api/base.ts`) — the trade-off doors were built from
