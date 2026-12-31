@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:32 UTC — phase1594.1: the signed photograph in an agent's own film, The View at Shiloh Ridge, is replaced
+
+**Objective**: phase1594 left one film with the owner: the Spotlight of The View at Shiloh Ridge played a photograph signed "© 2021 Spiff Carner". His word, 2026-12-31: 「好」. That film only; no other agent's film is touched.
+
+**Film**: its shot of Lazy Labrador Coffee House now shows the café's side wall, with its sign and two red chairs, from Google's pictures of the café. No unsigned picture of the porch was found (Google's other one is by the same photographer; the café's own site has one, with a person and a dog in the middle), so the sentence said over it changes with it: "Rocking chairs line Lazy Labrador Coffee House ahead of Marietta Square Market." is now "Red chairs sit outside Lazy Labrador Coffee House ahead of Marietta Square Market.", in the same voice.
+
+**Compared before it went on show**, old cut against new: the same length; the other 22 shots and the end card the same, frame by frame; the sound the same but for that sentence and the end card, which is silent now as on every film since phase678.
+
+**How**: `pnpm tour <slug> … --steps assemble` on a live Spotlight puts its new cut in front of buyers at once. This one was made beside the cut on show and compared, and `agent_films.assembly_id` moved after that. The old cut and its video are kept: going back is that one column (`0d8fb974`).
+
+**Three things the steps as they are would have changed in the agent's film**, held off by hand:
+- The end card is drawn from the agent's profile as it is today. A phone number has been added to it since, and the first try carried it; that try was never on show and is deleted. The card says what it said.
+- In a community's film a ready Seedance clip of a photograph takes the shot's place whatever engine the shot names (`clip_files.clip_for_shot`). One of this film's photographs has had such a clip made since, for another film.
+- Four of its clips had been made again at other lengths for other films. They are made again at this film's own, beside the others' (a file for each length, phase1311).
+
+**Library**: the signed photograph is refused for every film and page.
+
+**Checked live**: the watch page, the community's page and the phone's feed answer with the new cut (`292ca05f`); the photograph's credit is the new photographer's.
+
+**Money**: about ten cents.
+
+**Left**: the first two of the three would meet any agent's live film that is cut again. A step that changes one picture of a live Spotlight and nothing else is not built.
+
 ## 2026-12-31 12:28 UTC — phase1595: Saved asks for all its places at once, and a city's and a metro area's page are kept by the CDN
 
 **Objective**: the owner's 「好」 to the two that phase1593.1 found and left.
