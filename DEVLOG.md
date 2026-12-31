@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 17:57 UTC — phase1608: from a home up to its community, city and metro area (a demo page)
+
+**Objective**: owner: 「从 homes 能找到 community，community 能找到 city 吗？…从 city 能找到 metro area 吗？」, then 「好」 to a demo of the three.
+**Found**: a home leads to its community ("Living in …", far down, and the ••• menu). A community's page has no way to its city and a city's none to its metro area: both names are plain text on the band. On production today: all 4,825 active homes have a community; 887 of the feed's 889 communities have a city with a page (not Fripp Island, Big Canoe); 74 of the feed's 89 cities are in Greater Atlanta or Greater Seattle.
+**Actions**: `/demos/places-lead-up-v1`, a phone that can be tapped from a home to Greater Atlanta, then each page today and changed. The pictures are the app in a simulator with the change in it. No app code is merged; the prototype is `~/.config/percho/session-notes/places-lead-up-2026-12-31/app.patch`.
+**Decisions**:
+- The names already there become the way up, white with "›"; no new button. Each opens the place's card (phase1469's rule). The names over the feed's cards stay text: a finger is swiping there.
+- The county and the metro area do not fit on a city's line beside "Browse communities": A puts the metro area in the county's place (my advice; the city's card still says the county), B adds a line.
+**Not for merging as it is**: the prototype makes the city's slug from its name and reads the area from the feed's pool. The build should have the server send both, only where there is a page, so Fripp Island and Big Canoe stay text and cities without a film get their area too.
+**Next steps**: his word, A or B. Then the build, the other four languages, and an app update on his word.
+
 ## 2026-12-31 17:50 UTC — phase1607: Sound, Subtitles and Language on the You tab's first screen, what is seldom touched on Settings (a demo page, `/demos/you-settings-v1`)
 
 **Objective**: owner: 「现在 setting 里边有几个功能还是很常用的，放到子页面这不太好找到。比如说语言切换，比如说字幕显示。还有声音，你能重新设计一下这第一个页面和第二个页面应该放什么，怎么放？」 Drawn, nothing in the app is changed.
