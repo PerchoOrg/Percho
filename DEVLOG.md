@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 03:16 UTC — The older films' wrong pictures: done, 311 films cut again; and photographers' names our own step takes out go to the owner (phase1583, `/demos/painted-names-v1`)
+
+**Objective**: the end of what phase1555 put on a page. Owner 2026-12-30: 「你来审核就行」, so every change was judged here, applied, cut again and looked at; and 「是管线里缺少的步骤吗 如果是记得在管线里改好」 for what let them in.
+
+**Films**: 311 on show are new cuts (285 communities, 26 cities), each looked at once cut.
+- About 500 photographs replaced, 120 taken out, 158 kept under the name of the place they show, 44 lines put right. Every other line kept its words and its voice. Bought: the voice of the 44, about a cent each, and about 20 cents of Google pictures for two schools.
+- 26 place names in 25 films put right in the cut's own data, without a render.
+- 86 community covers that showed another place chosen again from the community's own film.
+
+**Library** (what the films had been drawing from): 60 pictures moved to the place they show, 97 refused as of another place, 16 for Homes.com's mark. Of 365 that left the films and still read `approved`, 347 are refused with the reason and 18 kept as spares.
+
+**Pipeline**, what let them in: pictures of another place (1519, 1572), Homes.com's mark (1570), a pin or its line left behind (1576), a right picture kept out by a refusal under a wrong name (1580), half a place's name (1581), greys turned lilac (1565).
+
+**Issues — for the owner, nothing changed**:
+- `untext.py` paints out whatever words lie on a photograph, on his word (phase971). That takes photographers' names and other firms' marks too: 23 pictures on show, in 33 films (21 communities, 12 cities). Removing a photographer's credit is a claim of its own in the US (17 U.S.C. 1202; *Mango v. BuzzFeed*, 2020). The page shows each and asks for one number: replace them and use no such picture from now on (advised), from now on only, or neither.
+- The lilac cast of the films already made: `/demos/lilac-review-v1` waits for a number too.
+- 4,506 pictures older films show were never asked whose place they are, and 1,085 never whether words or pins lie over them: one question, about $8.
+- Two homes for sale in Vickery Lake were filed by hand under Vickery on 2026-12-08.
+
+**Left as they are**: agents' own films (Canterbury Reserve and Dove Lake name another field Grayson Park; Park Meadows plays a picture with Homes.com's mark; The View at Shiloh Ridge plays one whose photographer's name was painted out). Suwanee has a version made by hand waiting on `/review`.
+
+**Learnings**: a file name or a Commons title that names a sister community or a school of the same name is no proof; a picture is to be judged by its portrait crop; "removed" in a step's own report is not a look at the result. Whether a lake is the community's own is read off the government's aerial photograph, free (`imagery.nationalmap.gov`, `USGSNAIPPlus/ImageServer/exportImage`): a builder's "lake" was the reservoir across the road.
+
 ## 2026-12-31 03:09 UTC — phase1582: a read of the database that gets no answer is asked a second time
 
 **Objective**: the owner's 「好」, to the question whether reads of the database should get a time limit and one more try now, during the outage of phase1579.1's entry (requests from Vercel to Supabase left unanswered since 02:24 UTC, half the feed's answers a 504).
@@ -53,13 +76,13 @@ rotation, not on the way in.
 
 **Objective**: his standing order on the older films (「是管线里缺少的步骤吗 如果是记得在管线里改好」). City films on show name places "Emory University Orthopaedics & Spine Ho" and "Harrison poultry production facility tru".
 
-**Found**: a city's written line kept forty letters of the place's name, and its schema took no more. A community's film has always carried the whole name: 1,132 shots on show have one of forty letters or more, up to 85. The phone makes a long name smaller (`PlaceBlock.tsx`, "never its end").
+**Found**: a city's written line kept forty letters of the place's name, and its schema took no more. A community's film has always carried the whole name: 1,132 shots on show have one of forty letters or more, up to 85. The film's label on the phone is one line and ends in "…" when it is longer (`CommunityFace.tsx`, phase581).
 
 **Actions**: `storedLine` keeps the name; the schema's limit is 200. Cities and metro areas share both. A test; a `same` entry under `city.film.rules` and `area.film.rules`.
 
 **Checked**: `pnpm check`.
 
-**On show**: 49 names on 87 shots of 38 films are cut. They can be put right in the cut's own data, without a render. More than twenty films for one cause go to the owner first: the list is put to him, nothing of it changed.
+**On show**: 49 names on 87 shots of 38 films are cut. **They stay as they are** (corrected 03:10 UTC; this entry first said the list goes to the owner): the label has room for 226 points of text on the widest iPhone and the shortest of the 49 is 228, so "…" stands before the cut on every phone. Only a finger held on the progress bar shows the forty letters.
 
 ## 2026-12-31 02:46 UTC — phase1579.1: OTA of a metro area's cities as rows of photographs, to 1.3.0 and 1.2.0; and half the site's database answers hang since 02:24 UTC
 
