@@ -135,23 +135,45 @@ async function readAccounts(sb: TypedClient): Promise<Accounts> {
 /** Percho's own demo accounts, the ones App Review and our walks sign in with. */
 export const isDemo = (email: string | null) => /@percho\.co$/i.test(email ?? '');
 
-/** Phones an admin or a demo account ever signed in on: ours, left out unless asked for. */
-async function teamPhones(sb: TypedClient, { agents, buyers }: Accounts): Promise<Set<string>> {
-  const ours = [
-    ...agents.filter((a) => a.is_admin || isDemo(a.email)),
-    ...buyers.filter((b) => isDemo(b.email)),
-  ].map((a) => a.user_id);
-  if (ours.length === 0) return new Set();
-  const rows = await readAllPages<{ install_id: string }>((from, to) =>
-    sb
-      .from('mobile_events')
-      .select('install_id:person_id')
-      .in('user_id', ours)
-      .neq('type', 'timing')
-      .order('id')
-      .range(from, to),
+/** Whose use is ours, not a user's: left out of the counts unless asked for. */
+export interface Team {
+  /** The accounts of the admins and the demo accounts. */
+  users: Set<string>;
+  /** Phones one of them ever signed in on, and the simulators our tests run in (phase1606). */
+  phones: Map<string, 'team' | 'simulator'>;
+}
+
+async function teamOf(sb: TypedClient, { agents, buyers }: Accounts): Promise<Team> {
+  const users = new Set(
+    [
+      ...agents.filter((a) => a.is_admin || isDemo(a.email)),
+      ...buyers.filter((b) => isDemo(b.email)),
+    ].map((a) => a.user_id),
   );
-  return new Set(rows.map((r) => r.install_id));
+  const [signedIn, simulators] = await Promise.all([
+    users.size === 0
+      ? []
+      : readAllPages<{ install_id: string }>((from, to) =>
+          sb
+            .from('mobile_events')
+            .select('install_id:person_id')
+            .in('user_id', [...users])
+            .neq('type', 'timing')
+            .order('id')
+            .range(from, to),
+        ),
+    readAllPages((from, to) =>
+      sb.from('simulator_installs').select('install_id').order('install_id').range(from, to),
+    ),
+  ]);
+  const phones: Team['phones'] = new Map(signedIn.map((r) => [r.install_id, 'team']));
+  for (const { install_id } of simulators) if (install_id) phones.set(install_id, 'simulator');
+  return { users, phones };
+}
+
+/** For the Dashboard, which leaves the same people out. */
+export async function readTeam(sb: TypedClient): Promise<Team> {
+  return teamOf(sb, await readAccounts(sb));
 }
 
 // ─── finding one of them ───────────────────────────────────────────────────
@@ -234,7 +256,7 @@ export async function readBuyers(
         .order('id')
         .range(from, to),
     ),
-    teamPhones(sb, accounts),
+    teamOf(sb, accounts),
     // What they said, and whether they said they are an agent, is asked once: it may be older than the stretch.
     readAllPages<PersonRow>((from, to) =>
       sb
@@ -300,7 +322,7 @@ export async function readBuyers(
     .map((r) => ({ r, key: owner(r) }))
     .filter(
       ({ r, key }) =>
-        !agentUsers.has(key) && !saidAgent(key) && (withTeam || !team.has(r.install_id)),
+        !agentUsers.has(key) && !saidAgent(key) && (withTeam || !team.phones.has(r.install_id)),
     )
     .map(({ r }) => r);
 
@@ -344,7 +366,7 @@ export async function readBuyers(
       fresh: first >= since,
       why: words.get('q-why') ?? null,
       budget: words.get('q-budget') ?? null,
-      team: p.phones.some((x) => team.has(x)),
+      team: p.phones.some((x) => team.phones.has(x)),
     };
   });
   return people.sort((a, b) => b.last.localeCompare(a.last));

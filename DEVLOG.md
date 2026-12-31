@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 17:11 UTC — phase1606: the simulators are not counted as people; the Dashboard leaves the demo accounts out as /admin/people does
+
+**Objective**: owner, on a screenshot of the Dashboard (75 new installs, 19 active today): 「把simulator做的测试不要算进去」.
+**Found**: only phones an ADMIN signed in on were hidden. Our walks in a simulator are signed out, and each fresh simulator is a new person: 35 people since Dec 25, 28 of them since Dec 29. All 35 say `runtime: ''` in `app_open`, and nobody else does: the app put in a simulator has `EXUpdatesEnabled` false (or the store's update would replace the bundle under test), and expo-updates then answers '' (`AppController.swift`, `runtimeVersion ?? ""`). Store, TestFlight and dev client builds name a runtime. Four of the six simulators on this Mac that have sent events are matched by the install id they keep; the fifth (`Percho Shots`, `aa33df31`) has updates on, and the sixth has sent nothing.
+**Actions**:
+- Migration `20261231190000_simulator_installs.sql`: view `simulator_installs` (the one place the rule stands), and `phone_timings` without them (1,095 of the last day's 4,154 timings were a simulator's).
+- `readTeam` in `lib/usage/people-read.ts`: accounts that are ours (admins and `@percho.co` demo accounts) and phones that are ours (theirs, and the simulators). `/admin/people` and the Dashboard both read it; the Dashboard's own admin-only rule is gone.
+- The switch says "Team and simulators hidden (n)"; with it off the Installs list says which a row is.
+- On this Mac, `~/.local/share/percho-sim-drive/quiet.sh` (run before every `simctl install`) turns updates off as well, so no later walk can go without the mark.
+**Decisions**: the demo accounts were added because the Android emulator's two walks of Dec 24 and `Percho Shots` were signed in with them, with a runtime of their own; that also takes out App Review's phone. Nothing is deleted: the switch shows them all.
+**The figures** (30 days, the page's own functions; "before" equals his screenshot): new installs 75 → 33, active 79 → 37, today 19 → 2, this week 45 → 10, next day 6 of 47 → 3 of 32, film watches 611 → 400, places saved 19 → 13, sign-ups 9 → 6. Simulators alone: 75 → 40, 79 → 44, 611 → 502.
+**Not covered**: an Android emulator that is signed out, or a simulator given a build as it came with updates on and signed out: both name a runtime. "Homes looked up" has no device on its rows: 4 signed-out ones in 30 days may be a simulator's. Request timings on the server (`request_timings`) do not know who asked.
+**Checks**: `pnpm check`; a test of `readTeam`.
+
 ## 2026-12-31 16:05 UTC — phase1602.1: OTA of Where for the whole country, and of Search on the map (phase1604), to 1.3.0 and 1.2.0
 
 **Actions**: phase1602's app part and phase1604 (22 files, one patch for both) laid on phase1605.2's updates, on the owner's 「ota」 to 「要我用一次 OTA 把「在哪里」、「搜索先看到地图」和「导航」按钮这三项一起发到 1.3.0 和 1.2.0 吗」.

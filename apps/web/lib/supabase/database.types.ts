@@ -6075,6 +6075,12 @@ export type Database = {
           },
         ]
       }
+      simulator_installs: {
+        Row: {
+          install_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       _postgis_deprecate: {

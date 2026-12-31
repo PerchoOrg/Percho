@@ -28,9 +28,11 @@
  * person, latest or most first, asks again whether each place has a film
  * today, and says what can be done about the ones that have not.
  *
- * Team devices are left out unless asked for — an install that ever sent an
- * event signed in as an admin agent. With a few dozen installs the team is a
- * third of them, and every film watch in the first days was ours.
+ * The team is left out unless asked for: phones an admin or a demo account
+ * ever signed in on, and since phase1606 (owner 2026-12-31: 「把simulator做的
+ * 测试不要算进去」) the simulators the app is tested in, signed in or not
+ * (`readTeam`, the same as /admin/people). With a few dozen installs they are
+ * more than half of them.
  *
  * "An install" is a phone since phase1079: every read takes `person_id` under
  * the name `install_id` — the keychain's device id where the build sends one,
@@ -59,6 +61,7 @@ import {
 } from '@/lib/usage/activity';
 import { agentFunnel, agentSteps } from '@/lib/usage/agents';
 import { activeIn, activeSeries, cohortRows, retentionCurve, share } from '@/lib/usage/growth';
+import { readTeam } from '@/lib/usage/people-read';
 import { type SearchAnswer, answerFromFilms, answerFromPlace } from '@/lib/usage/search-answers';
 import {
   type InstallRow,
@@ -406,11 +409,9 @@ export default async function DashboardPage({
 
   const agentsRead = await sb
     .from('agents')
-    .select('id, user_id, slug, name, brokerage, is_admin, created_at');
+    .select('id, user_id, slug, name, brokerage, created_at');
   if (agentsRead.error) throw new Error(`agents read failed: ${agentsRead.error.message}`);
   const agents = agentsRead.data ?? [];
-  const adminUsers = agents.filter((a) => a.is_admin).map((a) => a.user_id);
-  const adminAgents = new Set(agents.filter((a) => a.is_admin).map((a) => a.id));
   const windowStart = new Date(now.getTime() - window * DAY_MS).toISOString();
   // Spend reads cover this month as well as the window, for the month's totals.
   const monthStart = `${today.slice(0, 8)}01`;
@@ -419,7 +420,7 @@ export default async function DashboardPage({
   const [
     eventsRead,
     installsRead,
-    teamRead,
+    ours,
     clicks,
     saves,
     buyers,
@@ -474,18 +475,7 @@ export default async function DashboardPage({
           .range(from, to),
       'installs',
     ),
-    // Every event an admin agent ever sent while signed in names a team device.
-    readAll(
-      (from, to) =>
-        sb
-          .from('mobile_events')
-          .select('install_id:person_id')
-          .in('user_id', adminUsers.length ? adminUsers : ['00000000-0000-0000-0000-000000000000'])
-          .neq('type', 'timing')
-          .order('id', { ascending: true })
-          .range(from, to),
-      'team devices',
-    ),
+    readTeam(sb),
     readAll(
       (from, to) =>
         sb
@@ -680,9 +670,8 @@ export default async function DashboardPage({
   }
 
   // ── who counts ────────────────────────────────────────────────────────
-  const teamInstalls = new Set(teamRead.rows.map((r) => r.install_id));
-  const teamUsers = new Set(adminUsers);
-  const counted = (id: string) => showTeam || !teamInstalls.has(id);
+  const teamAgents = new Set(agents.filter((a) => ours.users.has(a.user_id)).map((a) => a.id));
+  const counted = (id: string) => showTeam || !ours.phones.has(id);
   const events = eventsRead.rows.filter((r) => counted(r.install_id));
   const allInstalls: InstallRow[] = installsRead.rows.flatMap((r) =>
     r.install_id && r.first_at && r.last_at
@@ -718,9 +707,9 @@ export default async function DashboardPage({
     { back: 0, of: 0 },
   );
   const savesCounted = saves.rows.filter(
-    (s) => showTeam || !s.user_id || !teamUsers.has(s.user_id),
+    (s) => showTeam || !s.user_id || !ours.users.has(s.user_id),
   );
-  const buyersCounted = (buyers.data ?? []).filter((b) => showTeam || !teamUsers.has(b.user_id));
+  const buyersCounted = (buyers.data ?? []).filter((b) => showTeam || !ours.users.has(b.user_id));
   // Retention needs every day since a person installed, so only people whose
   // first day is inside what was read.
   const known = installs.filter((i) => i.first_at > since);
@@ -818,13 +807,13 @@ export default async function DashboardPage({
   const feedbackWaiting = feedbackOpen.data ?? [];
 
   // ── Community Picks and homes looked up ───────────────────────────────
-  const pickRows = (picks.data ?? []).filter((p) => showTeam || !adminAgents.has(p.agent_id));
+  const pickRows = (picks.data ?? []).filter((p) => showTeam || !teamAgents.has(p.agent_id));
   const pickIds = new Set(pickRows.map((p) => p.id));
   const sentPicks = pickRows.filter((p) => p.sent_at && !p.draft);
   const reactions = (pickReactions.data ?? []).filter((r) => pickIds.has(r.pick_id));
   const follows = (pickFollows.data ?? []).filter((f) => pickIds.has(f.pick_id)).length;
   const agentRows = agentSteps(
-    agents.filter((a) => showTeam || !a.is_admin),
+    agents.filter((a) => showTeam || !teamAgents.has(a.id)),
     {
       shares: agentShares.rows,
       picks: picks.data ?? [],
@@ -835,7 +824,7 @@ export default async function DashboardPage({
   );
   const agentReach = agentFunnel(agentRows);
   const lookupRows = (lookups.data ?? []).filter(
-    (l) => showTeam || !l.user_id || !teamUsers.has(l.user_id),
+    (l) => showTeam || !l.user_id || !ours.users.has(l.user_id),
   );
   const unfilmedIds = [
     ...new Set(lookupRows.flatMap((l) => (l.community_id && !l.filmed ? [l.community_id] : []))),
@@ -1028,7 +1017,7 @@ export default async function DashboardPage({
           href={href({ team: !showTeam })}
           className="ml-auto flex items-center gap-2 text-ink2 text-xs"
         >
-          Team devices {showTeam ? 'shown' : 'hidden'} ({teamInstalls.size})
+          Team and simulators {showTeam ? 'shown' : 'hidden'} ({ours.phones.size})
           <span
             className={`relative block h-5 w-9 rounded-full transition ${showTeam ? 'bg-line-strong' : ''}`}
             style={showTeam ? undefined : { background: BRAND_GREEN }}
@@ -1723,7 +1712,7 @@ export default async function DashboardPage({
             timeFormat.format(new Date(i.last_at)),
             i.events,
             i.signed_in ? 'yes' : '',
-            teamInstalls.has(i.install_id) ? 'team' : '',
+            ours.phones.get(i.install_id) ?? '',
           ])}
         />
       </Section>
