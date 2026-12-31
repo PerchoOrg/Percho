@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 11:08 UTC — phase1587.1: OTA of the ringed mark that opens on the Search map, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「ota」, to the question whether phase1587 should go to phones now.
+
+**Actions**: phase1587's app change, one file (`search.tsx`), one patch for both bases, laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `89ec5241-6d28-4eba-ac46-ed297f971f33` | `9a0cfa3d-7e73-43b6-82f3-777689471fe2` |
+| 36 | 1.2.0 (`18e8bc6a`) | `3dd180fd-de7f-4ec2-b747-560a7183e06e` | `6c9705b1-fec9-43c1-9c53-9f8658aa9cd1` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/ringed-mark-ota-2026-12-31/` (`run.sh`, `patch.diff`). Every "not lost" check is kept, phase1586's added; the worktree is now given to it (`W=…`), so the two runtimes can be rehearsed at once.
+
+**Decisions**: his 「ota」 answered the second of two questions. The first, whether a search's marks should open at the first tap, stays open; what went out is the version recommended to him: card first, the ringed mark opens.
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,753 and 1,746), fingerprints as before, production's server only, the newest update live was the base expected, both tags made. Asked after as a phone asks, production serves each runtime the new update. **Not seen**: these two bundles on a screen, a real phone; phase1587 was walked in a simulator from main's code.
+
 ## 2026-12-31 11:02 UTC — phase1589.1: the bands are cut off the 96 stored photographs that had them
 
 **Objective**: the owner's 「好」, with all 96 before him as they were and as cut.
