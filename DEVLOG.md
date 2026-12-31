@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 19:15 UTC — phase1613: a QA pass before the next store build and the first agents (nothing changed)
+
+**Objective**: owner: 「我准备发布下一个版本，正式让 A 阵开始推广测试。你现在作为我的 QA 做一次完整的测试，以及看有没有需要再增加或减少的 feature，然后给我汇报。」 I read 「A 阵」 as the first group of agents; he was told so. Nothing was fixed: findings only.
+**Actions**:
+- `pnpm check` on main `6207992ac`: green (mobile 1,867 tests, web 3,810, no unreachable file).
+- A simulator of its own ("Percho QA", iPhone 17e, made and deleted; `quiet.sh` on every install), main's bundle and the phones' bundle (`ota/f5827933…`) one after the other in the kept 1.3.0 build: a new install, a buyer signed out and signed in (demo client), an agent (demo agent), Chinese. The demo accounts are left as found (a Picks draft discarded, two saves taken back).
+- Three readers in parallel, read only: the public site (49 page loads, one browser), the live database and logs (58 small queries, one `vercel logs`), and main against the phones' tree by reading.
+**Found, in the order it was put to him**:
+1. Main is not what phones run (145 files apart after 19:02 UTC's OTA, native settings the same). The drawer is off (`PAGE_IN_CARD = false`) but two changes made for it are not behind the switch: the film bar's gesture (`CommunityFace.tsx`) and the card's height as an animated style (`SwipeStack.tsx`; phase1469's open "card goes blank" was seen on this code). In the simulator main's bar takes a tap and a drag, and no blank card came in a walk of some fifty screens; no real phone has run main's bundle since build 44.
+2. On phones now, not on main: You → Recent → a city opens expo-router's "Unmatched Route", and "Go back" from it left a blank screen (seen on the phones' bundle; `you.tsx` hands `recentHref` a bare slug). Main opens the city's card.
+3. The database gave no answer three times in 48 hours (12-29 23h, 12-31 02:00–03:59 and 11:25–11:32 UTC); the feed since phase1590 has not met more than five requests in a minute.
+4. Of nine real phones that tried to sign in within 30 days, four never did; a cancelled Apple or Google sheet and a fault are both filed `ok: false` (`lib/auth.ts`, `CANCELED`), so which it was cannot be told.
+5. No real agent has sent Picks, a message or a Spotlight; "Send my shortlist" has never been pressed by anyone; no Picks list in another language exists; `leads` is empty.
+6. A tour request on an FMLS home goes to the oldest admin agent (`api/leads/route.ts`), not to the agent who sent the buyer the list; the privacy page says "the agent responsible for that home". A signed-out buyer must make an account first.
+7. A shared film's link card prints `communities.description` (`watch/c/[slug]/page.tsx`): 5,217 of them say "family-friendly", against our own fair-housing page.
+8. An Android phone is sent to Apple's store from `/app` (a shared metro-area film, `/go`, the message email).
+9. A new agent: no way out of the card form after "I'm an agent" by mistake; a Spotlight stays "In production" until the owner activates it; Spotlight's Where and the film's state are Georgia only; the sign-in page has no line agreeing to the Terms; an agent with a lead cannot delete the account (`leads.agent_id` has no ON DELETE).
+10. Small: "Mcdonough" (25) beside "McDonough" (300) in Where; nine community names with stray spaces; "$0/mo HOA fee" where there is no HOA; in Chinese "1,300 平方英尺" runs into "2–3"; "Top 76%" drawn as a nearly full ring; a page's text scrolls under the clock (phones too); Dallas–Fort Worth and a drive to Buckhead can be chosen together; "your price range" said to the agent on Send picks; the site has no favicon and no 404 page of its own; the home page's caption runs under "Play with sound"; `/c/<slug>` is cut at the right on a 360 px phone.
+**Fine**: the feed, the place pages at all three levels with a film and without, Homes and a home's page with FMLS's notices, Directions, Saved, Compare, Search on the map, Where for the whole country, a drive to work, typed search, Messages, the You tab, Settings, Chinese, an agent's tab, a client's lists, the Picks preview, Send picks to its last step, My Spotlights, a signed-out heart kept through sign-in, `percho://` links; every shared link and the Picks page on the web; films, translations, FMLS's homes and the Mac's jobs in the database.
+**Not seen**: a real phone; Apple and Google sign-in; a push; the camera and an upload; a universal link opening the app (Safari opened in the simulator, whose build is not signed for it); a Picks page in another language; main after `6207992ac` (the subtitles' button and the way up, both on phones since 19:02 UTC).
+**Next steps**: his word on each. The readers' three reports are in the session's scratchpad and will not last; what matters of them is above.
+
 ## 2026-12-31 19:02 UTC — phase1607.6: OTA of the subtitles' button, Settings' order and the way up a level, to 1.3.0 and 1.2.0
 
 **Actions**: phases 1607.4, 1607.5 and 1612 (18 files, one patch for both) laid on phase1602.1's updates, on the owner's 「ota」 to 「要不要现在把这次的 CC 按钮、上次的字幕按钮和 Settings 新顺序一起发到手机上（ota）？」, which named phase1612 as going with it.
