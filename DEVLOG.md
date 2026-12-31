@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 11:02 UTC — phase1589.1: the bands are cut off the 96 stored photographs that had them
+
+**Objective**: the owner's 「好」, with all 96 before him as they were and as cut.
+**Actions**: every listing photograph of the basic cards was read (29,356): 98 had plain bands, one of them put right and one taken off with phase1589. The other 96 are cut by `frameOf` and stored at a new path (`…-cut.jpg`), 46 of them the picture their card shows. The files as they were are kept, and their paths are in `~/.config/percho/session-notes/basic-cards-facts-2026-12-30/unframe-before.json`; the script is `unframe.mts` there.
+**Checks**: 97 rows on a new path; the covers of 60 of the places loaded from production, 38 of them cut ones.
+**Remaining**: Wildwood Park's cover is a collage of four pictures, not one photograph.
+
 ## 2026-12-31 05:32 UTC — phase1589: the basic cards' batches are done, and the last names of the KW list
 
 **Objective**: what was owed at the end of the batches: the photographs finished, the 27 names of the KW list with no row and the 3 with no sales; coverage counted.
