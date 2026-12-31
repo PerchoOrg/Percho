@@ -304,6 +304,12 @@ export interface CommunityProfile {
    * tiles print `lo`–`hi`. Owner, 2026-12-07: 「有成交价用成交价 没有就用挂牌」.
    */
   priceRange?: HomeSpan & { basis: 'sold' | 'asking'; count: number };
+  /**
+   * The larger place `priceRange` and `homeFacts` are of, where none sold
+   * under the community's own name (phase1578): "Windward". Absent where they
+   * are its own. Owner, 2026-12-30, 「好」 to 「没有就标明是大社区的数据」.
+   */
+  salesOf?: string;
   /** Facts about the place, never about crime (see the header). */
   /**
    * What the homes sold here say about the place (phase740): which kinds it
