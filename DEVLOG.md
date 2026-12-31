@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:36 UTC — phase1611: the way up drawn as a button, three ways (a demo page)
+
+**Objective**: owner on `/demos/places-lead-up-v2`: 「这几个 button 你的呃设计不太明显，不像是一个可以点击可以看的地方，你再重新设计一下。」
+**Actions**: `/demos/places-lead-up-v3`, whole screens from a simulator, one look for all three pages: A a pill with the place's own photograph and its name (my advice), B a row the page's width with a larger photograph and the kind ("City"), C the band's white pill without a photograph. The prototype is `buttons.patch` beside `app.patch` in the session's notes, on top of `phase1609/places-lead-up-app` (still not merged).
+**Decisions**:
+- White words with "›" were too quiet between a white pill and a grey line. A photograph says there is something to look at; C says only "button".
+- He did not answer A or B for a home's page (v2); the community stays under the address there and takes the same button.
+- A drops ", GA" from the city's name and, on a city's page, shortens "Browse communities" to "Communities" (the feed card's word) so that the two fit one line.
+**Known limits**: at 402 points Sandy Springs with 17 homes is two points too wide and drops the right pair a line; Peachtree Corners does so today. On a 375 or 390 screen more names will, by reckoning: not seen.
+**Issues**: `ws claim` failed (all eight busy) and the commands after it, joined by `;`, still ran in ws6, which another session had just taken. Its rebase in progress refused my checkout; its reflog and branches show nothing of mine. Join what follows a claim with `&&`. This work was done in the session's own worktree.
+**Next steps**: his letter. In the build the photograph must come from the server with the slug and the name: the prototype takes it from the feed's pool, which holds no city without a film.
+
 ## 2026-12-31 18:29 UTC — phase1607.3: the film's button only turns subtitles on and off; language stays in Settings (a demo page, `/demos/subtitle-switch-v2`)
 
 **Objective**: Owner, on phase1607.2: 「这个开关应该在屏幕里边，但是你语言的设置应该可以在 setting 里，对吧？你不可能在屏幕上选择语言。你再给我设计设计。」 E, the list of languages on the film, is out.

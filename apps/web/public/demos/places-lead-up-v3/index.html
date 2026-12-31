@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>往上走 · 按钮重新设计</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1330px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:21px;line-height:1.35;margin:44px 0 4px;color:#0E4534}
+h3{font-size:17px;line-height:1.4;margin:0}
+p{margin:0}
+.lead{color:#4F5B55;max-width:760px}
+.row{display:flex;flex-wrap:wrap;gap:34px 28px;margin-top:18px;align-items:flex-start}
+.opt{width:402px;max-width:100%}
+.opt>p{margin:3px 0 12px;color:#4F5B55;font-size:14.5px;line-height:1.55}
+@media(min-width:900px){.opt>p{min-height:46px}}
+ul{padding-left:20px;margin:8px 0;max-width:760px;color:#4F5B55}li{margin:4px 0}li b{color:#111}
+.walk{max-width:402px;margin-top:18px}
+.say{min-height:54px;margin-bottom:12px;font-size:15px;line-height:1.55}
+.say b{color:#0E4534}
+.ph{position:relative;width:100%;aspect-ratio:402/874;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #CDD4D0,0 8px 26px rgba(0,0,0,.10)}
+.ph img{display:block;width:100%;height:auto}
+.ph button{position:absolute;border:0;padding:0;background:none;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:rgba(14,69,52,.18)}
+.ph button:focus-visible{outline:2px solid #1E7A5C}
+.again{margin-top:14px;border:1px solid #B9C6BF;background:#fff;color:#0E4534;font:inherit;font-weight:600;border-radius:999px;padding:8px 18px;cursor:pointer}
+</style>
+</head>
+<body><main>
+<h1>往上走：按钮重新设计</h1>
+<p class="lead">上一版只是白色的字加一个 ›，不像能点。这次三种都是真正的按钮，在模拟器里截的整屏，还没有放到手机上。三个页面用同一个样子，选一种就行。</p>
+
+<h2>A · 带照片的按钮（推荐）</h2>
+<p class="lead">按钮里有那个地方自己的照片，一看就知道点进去有东西可看。小区页和城市页还在原来那一行，下面的内容几乎不动；房子页多一行。</p>
+<div class="row">
+	<div class="opt"><h3>房子页</h3><p>地址下面，“Windward ›”。</p><div class="ph"><img src="/demos/places-lead-up-v3/a-home.jpg" alt="A，房子页"></div></div>
+	<div class="opt"><h3>小区页</h3><p>名字下面，“Alpharetta ›”。</p><div class="ph"><img src="/demos/places-lead-up-v3/a-community.jpg" alt="A，小区页"></div></div>
+	<div class="opt"><h3>城市页</h3><p>“Greater Atlanta ›”。为了放进一行，右边的 “Browse communities” 缩成 “Communities”。</p><div class="ph"><img src="/demos/places-lead-up-v3/a-city.jpg" alt="A，城市页"></div></div>
+</div>
+
+<h2>B · 整行的卡片</h2>
+<p class="lead">照片最大，写明是 City 还是 Metro area，最难错过。代价是每页多占一截高度，Facts 要往下让。</p>
+<div class="row">
+	<div class="opt"><h3>房子页</h3><p>在地址和 FMLS 编号之间。</p><div class="ph"><img src="/demos/places-lead-up-v3/b-home.jpg" alt="B，房子页"></div></div>
+	<div class="opt"><h3>小区页</h3><p>绿色块下面，Facts 上面。</p><div class="ph"><img src="/demos/places-lead-up-v3/b-community.jpg" alt="B，小区页"></div></div>
+	<div class="opt"><h3>城市页</h3><p>同一个位置。</p><div class="ph"><img src="/demos/places-lead-up-v3/b-city.jpg" alt="B，城市页"></div></div>
+</div>
+
+<h2>C · 和旁边一样的白色按钮</h2>
+<p class="lead">和 “16 homes for sale ›” 一个样子，肯定看得出能点。代价是两个白按钮一样重，看不出去的是什么地方；在房子页上，又和下面的 “Finished basement” 那几个标签有点像。</p>
+<div class="row">
+	<div class="opt"><h3>房子页</h3><p>浅绿色，和 “All 14 ›” 同一种。</p><div class="ph"><img src="/demos/places-lead-up-v3/c-home.jpg" alt="C，房子页"></div></div>
+	<div class="opt"><h3>小区页</h3><p>左右各一个。</p><div class="ph"><img src="/demos/places-lead-up-v3/c-community.jpg" alt="C，小区页"></div></div>
+	<div class="opt"><h3>城市页</h3><p>左右各一个。</p><div class="ph"><img src="/demos/places-lead-up-v3/c-city.jpg" alt="C，城市页"></div></div>
+</div>
+
+<h2>A 点着走一遍</h2>
+<p class="lead">这台手机可以点，从房子一路走到 Greater Atlanta。</p>
+<div class="walk">
+	<p class="say" id="say" aria-live="polite"></p>
+	<div class="ph" id="phone"></div>
+	<button class="again" id="again">从头再走</button>
+</div>
+
+<h2>A 遇到长名字</h2>
+<div class="row">
+	<div class="opt"><h3>Sandy Springs</h3><p>城市名长、又有房子在卖的时候，右边两个按钮会掉到下一行，绿色块高一点。</p><div class="ph"><img src="/demos/places-lead-up-v3/a-long.jpg" alt="长城市名，按钮分成两行"></div></div>
+</div>
+</main>
+<script>
+/* each screen: its picture, what to do, and where a finger can go (x, y, w, h on a 402 x 874 screen) */
+const BACK_CARD = [14, 66, 44, 44], BACK_PAGE = [18, 70, 44, 44], EXPLORE = [312, 656, 76, 76];
+const screens = {
+	home: { pic: "v3/a-home", say: "一套在卖的房子。<b>点地址下面的 “Windward ›”。</b>", taps: [[[14, 570, 140, 42], "community-card", "Windward"]] },
+	"community-card": { pic: "v2/card-community", say: "到了小区的卡片。<b>点右下角的 Explore。</b>", back: ["home", BACK_CARD], taps: [[EXPLORE, "community", "Explore"]] },
+	community: { pic: "v3/a-community", say: "小区的页面。<b>点名字下面的 “Alpharetta ›”。</b>", back: ["community-card", BACK_PAGE], taps: [[[14, 460, 142, 42], "city-card", "Alpharetta"]] },
+	"city-card": { pic: "v2/card-city", say: "到了城市的卡片。<b>点右下角的 Explore。</b>", back: ["community", BACK_CARD], taps: [[EXPLORE, "city", "Explore"]] },
+	city: { pic: "v3/a-city", say: "城市的页面。<b>点 “Greater Atlanta ›”。</b>", back: ["city-card", BACK_PAGE], taps: [[[14, 460, 175, 42], "area-card", "Greater Atlanta"]] },
+	"area-card": { pic: "v2/card-area", say: "到了都会区的卡片，走完了。左上角可以一步一步退回去。", back: ["city", BACK_CARD], taps: [] },
+};
+const phone = document.getElementById("phone"), say = document.getElementById("say");
+const show = (id) => {
+	const s = screens[id];
+	say.innerHTML = s.say;
+	phone.innerHTML = `<img src="/demos/places-lead-up-${s.pic}.jpg" alt="">`;
+	for (const [[x, y, w, h], to, name] of [...s.taps, ...(s.back ? [[s.back[1], s.back[0], "返回"]] : [])]) {
+		const b = document.createElement("button");
+		b.ariaLabel = name;
+		b.style.cssText = `left:${x / 4.02}%;top:${y / 8.74}%;width:${w / 4.02}%;height:${h / 8.74}%`;
+		b.onclick = () => show(to);
+		phone.append(b);
+	}
+};
+for (const s of Object.values(screens)) new Image().src = `/demos/places-lead-up-${s.pic}.jpg`;
+document.getElementById("again").onclick = () => show("home");
+show("home");
+</script>
+</body></html>
