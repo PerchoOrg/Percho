@@ -197,7 +197,9 @@ async function main() {
   // sale all but uses up. Six runs by hand on 2026-12-31 took the hour before one.
   const rest = batchWait(now, bridge.allowance);
   if (rest > 0) {
-    console.error(`[community-facts] the feed is others' for ${Math.ceil(rest / 60_000)} minutes yet`);
+    console.error(
+      `[community-facts] the feed is others' for ${Math.ceil(rest / 60_000)} minutes yet`,
+    );
     await new Promise((resolve) => setTimeout(resolve, rest));
   }
 

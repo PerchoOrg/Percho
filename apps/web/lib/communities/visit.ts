@@ -10,7 +10,7 @@
  * here, and its page has no Directions.
  *
  * A name is not a place, though: half the homes filed under Piedmont Heights
- * stand two miles north of it. So where the middle comes out far from the
+ * stand a mile and a half north of it. So where the middle comes out far from the
  * community's own point, the boundary is asked too (phase1605.1), and a home
  * both agree on is taken. A boundary may be one small plat of the place with no
  * such home in it (West End's is 200 metres across); then it is the home of
