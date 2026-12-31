@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:21 UTC — phase1593.1: OTA of the light feed and the pages' own translations, to 1.3.0 and 1.2.0; what it measures live
+
+**Actions**: phase1593's app part laid on the newest update of each runtime; one patch for both, 41 files. What the bases lack was mended by hand: no card page (`CardPage.tsx`, the drawer's tap target), and a city's card still has its chapters.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/6d30e6eb-2bba-4888-ad43-df05ba42659d`, on `9a0cfa3d`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/74675e04-01e2-495e-ad9b-a1322f28f567`, on `6c9705b1`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/light-feed-ota-2026-12-31/run.sh`, takes `W=<worktree>`.
+- `community_own_places` was pushed right after the merge; the feed sends `filmTags` for 277 communities.
+
+**Checked**:
+- Each base: typecheck, its tests (1,759 and 1,752), fingerprint, the update expected live was live, production's address alone in the bundle. The update server gives both new ones out.
+- In a simulator of its own, the 1.3.0 build with the 44 bundle against production, in Chinese: the first card, two swipes and a card opened by link each had their place, Chinese subtitles and photographer when looked at, the second swipe within half a second; the place label pauses the film as the rest of it does; Explore of a community, a city and Greater Atlanta in Chinese throughout. In English: two cards and a community. Not seen on a real phone, nor on a slow line, nor the 36 bundle.
+
+**Live**, past the CDN:
+- Feed: 7.0 MB → 1.8, 1.72 MB → 0.26 as sent; first byte 1.5 s → 0.9–1.2. From the CDN 0.12–0.15 s.
+- One film's words: 7 KB, 0.39 s from the server, 0.09 s from the CDN.
+- A community's page in Chinese is 1.2 KB larger as sent, a city's 4 KB; 0.02–0.1 s longer. In place of 8.4 MB at each launch.
+- The room the feed has under the CDN's 10 MB is now some 4,000 films more, from about 400.
+
+**Found, not changed**:
+- `/api/mobile/community/<id>` is asked for 10 to 25 at once within one second (12:00:16, 12:13:04 UTC) and each then takes 2–4 s, against 0.2–0.6 s alone. Before this deploy as well as after. Saved asks for each of its places one by one (`state/saved-rows.ts`), which would do that; not proven to be it.
+- A city's and a metro area's page send no `Cache-Control`, so the CDN keeps neither.
+
 ## 2026-12-31 12:11 UTC — phase1593: a film's words and a page's translation are asked for one at a time
 
 **Objective**: the owner's 「做」 to the two that phase1590 left: the feed without what is drawn over its films, and a language without every line of every page; and in the same update of the app, the place label is no longer a link.
