@@ -69,6 +69,7 @@ import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { openPlace } from "../../lib/place/open-card";
 import { placeTour } from "../../lib/place/tour-ask";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
@@ -148,6 +149,7 @@ export default function CityScreen() {
 	}
 
 	const geoUnitId = data.geoUnitId;
+	const area = data.area;
 	const where = [data.county ? `${data.county} County` : null, data.state]
 		.filter(Boolean)
 		.join(", ");
@@ -250,12 +252,21 @@ export default function CityScreen() {
 				/>
 
 				<View style={styles.body} onLayout={status.onBodyLayout}>
-					{/* The name, then the county with the way into the city's own deck
-					    (phase404.3) — its neighbourhoods. */}
+					{/* The name, then its metro area — the county where it is in none
+					    (phase1609) — with the way into the city's own deck
+					    (phase404.3), its neighbourhoods. */}
 					<NameBand
 						onLayout={status.onBandLayout}
 						name={data.name}
-						{...(where ? { place: where } : {})}
+						{...(area
+							? {
+									place: area.name,
+									onPlace: () =>
+										void openPlace([], `/area/${area.slug}`, "feed"),
+								}
+							: where
+								? { place: where }
+								: {})}
 						{...(data.geoUnitId
 							? {
 									deck: (

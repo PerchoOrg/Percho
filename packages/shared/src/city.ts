@@ -152,6 +152,8 @@ export interface CityDetailDTO extends CityFundamentals {
   name: string;
   state: string;
   county?: string;
+  /** The metro area it is in, where that has a page: the page's way up (phase1609). */
+  area?: { slug: string; name: string };
   /** The feed's id for this city ("city:suwanee-ga") — what a save is keyed on. */
   geoUnitId?: string;
   /** HLS manifest of the city's film. Absent until one is assembled. */

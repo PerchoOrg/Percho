@@ -79,6 +79,7 @@ import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { openPlace } from "../../lib/place/open-card";
 import { communityTour } from "../../lib/place/tour-ask";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
@@ -207,6 +208,7 @@ export default function CommunityWhyScreen() {
 	// The picked film's own photos (phase626); the page's on an older API.
 	const photos = wallPhotos(film?.photos ? film : data);
 	const profile = data.profile;
+	const citySlug = data.citySlug;
 	return (
 		<View style={styles.root}>
 			<ScrollView
@@ -303,6 +305,12 @@ export default function CommunityWhyScreen() {
 						onLayout={status.onBandLayout}
 						name={data.name}
 						{...(place ? { place } : {})}
+						{...(citySlug
+							? {
+									onPlace: () =>
+										void openPlace([], `/city/${citySlug}`, "feed"),
+								}
+							: {})}
 						{...(profile?.age ? { mark: <AgeMark age={profile.age} /> } : {})}
 						{...(data.visit ? { go: { name: data.name, ...data.visit } } : {})}
 						{...(LISTINGS_IN_APP || homesOn

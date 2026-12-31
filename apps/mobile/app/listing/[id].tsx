@@ -5,10 +5,11 @@
  * 零散 还没有改成照片」, 「详情页房子的信息也太少了 你看看fmls传回来的data里有什么
  * 可以显示的」. Off `/demos/home-design-v5` (「做！」), top to bottom:
  *
- *   HomeTitleBar   back · the community over the city · save · more
+ *   HomeTitleBar   back · save · more
  *   PhotoHero      every photo whole, by hand; the next two and "all photos"
- *   Head           price and its last cut, beds · baths · sqft, address,
- *                  the FMLS number and update date, the feed card's highlights
+ *   Head           price and its last cut, beds · baths · sqft, address, its
+ *                  community (phase1609; it was the bar's title), the
+ *                  FMLS number and update date, the feed card's highlights
  *   About          the agent's remarks, as written
  *   Layout         beds and baths floor by floor
  *   Monthly cost   on the home's own tax bill and HOA when the listing has them
@@ -144,7 +145,7 @@ export default function ListingRoute() {
 }
 
 function ListingExploreScreen() {
-	// `community` is the name the feed card already showed, so the title does
+	// `community` is the name the feed card already showed, so its line does
 	// not wait for the community's own fetch.
 	const params = useLocalSearchParams<{ id?: string; community?: string }>();
 	const insets = useSafeAreaInsets();
@@ -332,8 +333,6 @@ function ListingExploreScreen() {
 	return (
 		<View style={styles.screen}>
 			<HomeTitleBar
-				title={communityName ?? cityLine}
-				{...(communityName ? { subtitle: cityLine } : {})}
 				saved={saved}
 				topInset={insets.top}
 				onBack={() => router.back()}
@@ -387,6 +386,29 @@ function ListingExploreScreen() {
 						<Text style={styles.address}>{address}</Text>
 						<DirectionsDisc on="page" />
 					</Pressable>
+					{/* The way up, and where the home is for a buyer who came from
+					    Search, Saved or a message (phase1609). The line is kept
+					    until its name is here, so nothing under it moves. */}
+					{!!detail.communityId && (
+						<Pressable
+							style={({ pressed }) => [
+								styles.community,
+								pressed && styles.pressed,
+							]}
+							disabled={!community}
+							onPress={() =>
+								community &&
+								void openPlace([], `/community/${community.slug}`, "feed")
+							}
+							hitSlop={{ top: 6, bottom: 6, left: 18, right: 18 }}
+							accessibilityRole="button"
+							accessibilityLabel={communityName}
+						>
+							<Text style={styles.communityName} numberOfLines={1}>
+								{communityName ? `${communityName} ›` : " "}
+							</Text>
+						</Pressable>
+					)}
 					{/* FMLS number and update date with the listing (13.7.b, 12.3(h)) */}
 					<FmlsListingTag
 						mlsNumber={detail.mlsNumber}
@@ -673,6 +695,13 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 		fontSize: 15,
 		color: explore.ink2,
+		fontFamily: fonts.ui,
+	},
+	community: { alignSelf: "flex-start", marginTop: 5 },
+	communityName: {
+		fontSize: 15,
+		fontWeight: "600",
+		color: colors.accent,
 		fontFamily: fonts.ui,
 	},
 	costNote: {

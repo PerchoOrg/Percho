@@ -1,9 +1,9 @@
 /**
- * The home page's title bar (phase543): back, the community's name over the
- * city, save and "more" — the same row the feed draws over a home card
- * (`PlaceBlock`'s header), so the page opens under the title it was opened
- * from. Owner off `/demos/home-design-v5`: 「顶部title要怎么居中显示community名字
- * 以及左返回 右more」.
+ * The home page's bar (phase543): back, save and "more".
+ *
+ * The community's name over its city stood in the middle until phase1609
+ * (owner, 2026-12-31: 「我们需要把 home address 顶端再写小区吗？本身返回就已经是
+ * 在小区了」). It is a line under the address now, and opens the community.
  *
  * It replaced four glass discs over the hero photo: the photos are shown
  * whole now, and nothing sits on them but their count.
@@ -12,17 +12,14 @@
  * every pushed screen now has this one way back.
  */
 import { Pressable, StyleSheet, View } from "react-native";
-import { colors, feedHeader, fonts } from "../../../theme/tokens";
+import { colors, feedHeader } from "../../../theme/tokens";
 import { SaveGlyph } from "../../SaveGlyph";
-import { Text } from "../../Text";
 import { BackDisc } from "../../page-bar/PageBar";
 
 const ROW = 44;
 const DISC = 32;
 
 interface HomeTitleBarProps {
-	title: string;
-	subtitle?: string;
 	saved: boolean;
 	topInset: number;
 	onBack: () => void;
@@ -31,8 +28,6 @@ interface HomeTitleBarProps {
 }
 
 export function HomeTitleBar({
-	title,
-	subtitle,
 	saved,
 	topInset,
 	onBack,
@@ -43,26 +38,6 @@ export function HomeTitleBar({
 		<View style={[styles.wrap, { paddingTop: topInset }]}>
 			<View style={styles.row}>
 				<BackDisc onPress={onBack} />
-				<View
-					style={styles.title}
-					pointerEvents="none"
-					accessible
-					accessibilityRole="header"
-				>
-					<Text
-						style={styles.name}
-						numberOfLines={1}
-						adjustsFontSizeToFit
-						minimumFontScale={0.8}
-					>
-						{title}
-					</Text>
-					{!!subtitle && (
-						<Text style={styles.sub} numberOfLines={1}>
-							{subtitle}
-						</Text>
-					)}
-				</View>
 				<View style={styles.fill} />
 				<Pressable
 					onPress={onToggleSave}
@@ -111,24 +86,6 @@ const styles = StyleSheet.create({
 		backgroundColor: feedHeader.backFill,
 	},
 	pressed: { backgroundColor: feedHeader.backPressed },
-	/** Centred on the screen, clear of the two discs on the right. */
-	title: {
-		...StyleSheet.absoluteFill,
-		paddingHorizontal: 16 + DISC * 2 + 8 * 2,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	name: {
-		fontFamily: fonts.display,
-		fontSize: 20,
-		fontWeight: "600",
-		color: feedHeader.title,
-	},
-	sub: {
-		fontFamily: fonts.ui,
-		fontSize: 13,
-		color: feedHeader.context,
-	},
 	fill: { flex: 1 },
 	more: { flexDirection: "row", gap: 3 },
 	dot: {

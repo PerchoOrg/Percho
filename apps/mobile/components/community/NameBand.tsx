@@ -22,6 +22,11 @@
  *
  * A community's Directions (`go`, phase1605) is a disc just before the button,
  * and drops with it; it stands there alone where there is no deck.
+ *
+ * The place is the way up (phase1609; owner, 2026-12-31, off
+ * `/demos/places-lead-up-v1`: 「都会区换掉县名」): "Suwanee, GA ›" opens a
+ * community's city, "Greater Atlanta ›" a city's metro area, in white where it
+ * opens and in the band's grey where there is no page above.
  */
 import { type ReactNode, useState } from "react";
 import {
@@ -48,14 +53,17 @@ const SIDE = 18;
 export function NameBand({
 	name,
 	place,
+	onPlace,
 	mark,
 	deck,
 	go,
 	onLayout,
 }: {
 	name: string;
-	/** "Suwanee, GA" under a community's name; "Gwinnett County, GA" a city's. */
+	/** "Suwanee, GA" under a community's name; "Greater Atlanta" a city's, or its county. */
 	place?: string;
+	/** Opens that place, when it has a page. */
+	onPlace?: () => void;
 	/** What stands right after the place, on its line (`AgeMark`). */
 	mark?: ReactNode;
 	/** The way into the place's deck (`PlaceDeckLink`), when it has one. */
@@ -111,7 +119,21 @@ export function NameBand({
 				<View style={styles.line}>
 					{!!place && (
 						<View style={styles.placed}>
-							<Text style={styles.place}>{place}</Text>
+							{onPlace ? (
+								<Pressable
+									onPress={onPlace}
+									hitSlop={{ top: 12, bottom: 12, left: SIDE, right: 8 }}
+									style={({ pressed }) => pressed && styles.pressed}
+									accessibilityRole="button"
+									accessibilityLabel={place}
+								>
+									<Text style={[styles.place, styles.placeLink]}>
+										{place} ›
+									</Text>
+								</Pressable>
+							) : (
+								<Text style={styles.place}>{place}</Text>
+							)}
 							{mark}
 						</View>
 					)}
@@ -185,4 +207,5 @@ const styles = StyleSheet.create({
 		fontSize: 16,
 		color: colors.onBandDim,
 	},
+	placeLink: { fontWeight: "600", color: colors.onBand },
 });
