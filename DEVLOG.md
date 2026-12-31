@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:24 UTC — phase1599: a metro area's jobs are a pie with percent and number; insurance is 0.55% of the price
+
+**Objective**: his answer to phase1598's three points: 「0.55 / 不要 / 饼图with percent and number」. Read as: the insurance rate is 0.55%; no upkeep (already out); the jobs by field are a pie, each with its share and its count.
+**Actions**:
+- `lib/listing/cost.ts` and `packages/shared/src/lenses.ts`: 0.35% → 0.55%, the two places a test holds equal. It moves a home's month, Compare's, the calculator of a neighborhood, a city and a metro area, and the map's cost of owning in each county (the same amount in every county, so their order stays). About $67 a month more on a $400,000 home.
+- `lib/area/sections.ts` `jobSlices`, `AreaSections.tsx` `JobsPie`: a pie of ALL the area's jobs, from twelve o'clock, the largest first, "Everything else" last (the page is sent the six largest fields). The share is on the slice, the count beside the name.
+- `theme/tokens.ts` `jobSlice`: six colours and a grey, in an order checked for colour-blind readers.
+**Decisions**:
+- The share on the slice and not a third column: name, share and count do not fit beside a pie on a phone.
+- A city's "What residents do" stays a bar: he named the metro area. Atlanta and Seattle are the only two with jobs figures.
+**Issues**: `biome --write` run from the app's folder over `lenses.ts` turned the whole file to tabs; put back before the commit. The timing test of the feed's ranking (400 ms) read 410 ms while a simulator was starting; 11 of 11 alone, and the web's whole set passes.
+**Checks**: typecheck, lint, tests, unreachable. In the simulator against production: Greater Atlanta in English, Greater Seattle in Spanish (two names take two lines, the counts keep their column), a home's month ($636,188: insurance $292, no upkeep, the line says 0.55%). Not seen: a real phone, Android, Chinese, Korean and Vietnamese.
+**Next steps**: an OTA for phase1598 and this, on his word.
+
 ## 2026-12-31 13:22 UTC — phase1597.1, phase1597.2: the map's marks are files of their own, and what is kept is kept under our own name
 
 **Objective**: phase1597's OTA was looked at in a simulator before it went out, and the map was SLOWER in it: 14 of some 70 marks blank 1.5 s after a zoom, where the build on phones had them all. It was held until this was mended.
