@@ -335,7 +335,7 @@ export function AreaSections({ data }: { data: AreaDetailDTO }) {
 					icon="tag"
 					title="Price"
 					view={price}
-					name={112}
+					name={124}
 					figure={50}
 				/>
 			)}
@@ -345,7 +345,7 @@ export function AreaSections({ data }: { data: AreaDetailDTO }) {
 					icon="car"
 					title="Getting around"
 					view={commute}
-					name={112}
+					name={124}
 					figure={50}
 				/>
 			)}

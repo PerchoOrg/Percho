@@ -629,11 +629,12 @@ export const sectionStyles = StyleSheet.create({
 		marginBottom: 3,
 	},
 	crimeRow: { flexDirection: "row", alignItems: "center", gap: 8, height: 21 },
+	// "Habersham County", the longest a force's name comes to.
 	crimeWho: {
 		...textStyles.footnote,
 		fontSize: 13,
 		color: colors.ink2,
-		width: 84,
+		width: 122,
 	},
 	crimeOwn: { color: colors.ink },
 	crimeTrack: {
