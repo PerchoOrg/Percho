@@ -165,11 +165,12 @@ function JobsPie({ fields }: { fields: AreaWorkView["fields"] }) {
 					<SvgText
 						key={f.who}
 						x={f.x}
-						y={f.y + 4}
+						// Quiet on the slice (owner, 2026-12-31: 「饼里的百分比不要太显眼」).
+						y={f.y + 3.6}
 						textAnchor="middle"
-						fontSize={11}
-						fontWeight="700"
+						fontSize={10}
 						fill={jobSlice[i]?.ink}
+						fillOpacity={0.75}
 					>
 						{f.percent}
 					</SvgText>
