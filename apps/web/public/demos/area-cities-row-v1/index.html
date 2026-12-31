@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>都会区页面 · 每一片的城市排成一排照片 · v1</title>
+<style>
+:root{--ink:#111;--soft:#4F5B55;--green:#0E4534;--line:#DDE2DF}
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1260px;margin:0 auto;padding:26px 16px 70px}
+.txt{max-width:760px}
+h1{font-size:26px;line-height:1.3;margin:0 0 12px;color:var(--green)}
+h2{font-size:19px;line-height:1.35;margin:34px 0 8px}
+.txt p,.txt li{margin:0 0 9px;color:var(--soft)}.txt b{color:var(--ink)}.txt ul{margin:0;padding-left:20px}
+.sw{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}
+.sw button{font:inherit;font-size:14.5px;border:0;border-radius:17px;padding:5px 15px;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--ink);cursor:pointer}
+.sw button.on{background:var(--green);color:#fff;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:30px 24px;margin-top:16px}
+.col{width:390px;max-width:100%}
+.col h3{font-size:17px;line-height:1.4;margin:0 0 2px}
+.col>p{font-size:14px;line-height:1.55;color:var(--soft);margin:0 0 10px;min-height:44px}
+.col>p.cap{min-height:0;margin:9px 2px 0;font-size:13.5px}
+
+/* the phone, as the app draws it at 390 wide */
+.phone{position:relative;height:700px;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D5DAD7,0 10px 34px rgba(0,0,0,.14);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;line-height:normal;color:#111}
+.phone *{margin:0}
+.scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px 34px;scrollbar-width:none}
+.scroll::-webkit-scrollbar,.strip::-webkit-scrollbar,.deck::-webkit-scrollbar{display:none}
+.sec{border:1px solid #E2E2E2;border-radius:18px;padding:0 14px 13px;overflow:hidden}
+.sec+.sec{margin-top:10px}
+.sec header{display:flex;align-items:center;gap:8px;padding:11px 0 8px}
+.sec header b{white-space:nowrap;font-size:17px;font-weight:700;letter-spacing:-.2px}
+.sec header span{flex:1;text-align:right;font-size:12.5px;color:#737373;white-space:nowrap}
+.bdg{width:26px;height:26px;border-radius:13px;background:#E2EDE7;color:#0E4534;display:flex;align-items:center;justify-content:center}
+.bdg svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pt{padding-bottom:12px}.pt+.pt{padding-top:12px;border-top:1px solid #E2E2E2}.pt:last-child{padding-bottom:2px}
+.hd{display:flex;align-items:center;gap:10px}
+.hd img{flex:none;width:58px;height:58px;border-radius:12px;object-fit:cover;background:#F2F2F2}
+.hd b{display:block;font-size:15px;line-height:20px;font-weight:700}
+.hd p{font-size:13px;line-height:17px;color:#5E5E5E;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{font-size:13px;line-height:18px;padding:4px 10px;border-radius:14px;background:#F2F2F2;white-space:nowrap}
+.chips span b{font-size:12.5px;font-weight:700;color:#0E4534;margin-left:5px}
+.chips .no{color:#737373}.chips .go{cursor:pointer}
+.strip{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;margin:10px -14px 0;padding:0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.city{flex:none;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.city:active{opacity:.6}
+.a .city{width:86px}
+.a .city img{display:block;width:86px;height:86px;border-radius:12px;object-fit:cover;background:#F2F2F2;margin-bottom:4px}
+.a .city b{display:block;font-size:12.5px;line-height:17px;font-weight:400}
+.a .city i{display:block;font-style:normal;font-size:12.5px;line-height:16px;font-weight:700;color:#0E4534}
+.b .city{position:relative;width:118px;height:158px;border-radius:14px;overflow:hidden;background:#F2F2F2}
+.b .city img{display:block;width:100%;height:100%;object-fit:cover}
+.b .city::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.b .city div{position:absolute;z-index:1;left:10px;right:8px;bottom:9px;color:#fff}
+.b .city b{display:block;font-size:14px;line-height:17px;font-weight:700}
+.b .city i{display:block;font-style:normal;font-size:12.5px;line-height:16px;font-weight:600;opacity:.92}
+.rest{font-size:12.5px;line-height:17px;color:#737373;margin-top:9px}
+.amt{font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.2px}.ln{font-size:13.5px;line-height:18px;color:#5E5E5E;margin-top:3px}
+
+/* a city's card, over the page */
+.deckwrap{position:absolute;z-index:5;inset:0;background:#fff;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+.phone.open .deckwrap{transform:none;visibility:visible}
+.deck{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cd{flex:none;width:100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;padding:20px 10px 14px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;padding:0 9px 0 51px}
+.kind{flex:none;height:25px;padding:0 15px 0 11px;background:#0E4534;color:#fff;font-size:13px;font-weight:600;line-height:25px;border-radius:5px 0 0 5px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
+.top h4{flex:1;min-width:0;text-align:right;font-size:25px;line-height:30px;font-weight:800;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wh{text-align:right;font-size:13.5px;line-height:18px;color:#5E5E5E;padding:2px 9px 9px}
+.fig{display:flex;border-top:1px solid #E9E9E9;margin:0 9px;padding:9px 0 13px}
+.fig div{flex:auto;text-align:center;padding:0 7px;border-left:1px solid #D9D9D9}
+.fig div:first-child{text-align:left;padding-left:0;border-left:0}.fig div:last-child:not(:first-child){text-align:right;padding-right:0}
+.fig b{display:block;font-size:17px;line-height:21px;font-weight:700;color:#0E4534;white-space:nowrap}.fig span{font-size:12.5px;line-height:16px;color:#5E5E5E;white-space:nowrap}
+.face{position:relative;flex:1;min-height:0;border-radius:26px;overflow:hidden;background:#2E2118}
+.face img,.face video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.face::after{content:"";position:absolute;inset:58% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.62));pointer-events:none}
+.pin{position:absolute;z-index:2;left:11px;top:12px;max-width:180px;background:rgba(14,13,11,.5);color:#fff;font-size:12.5px;font-weight:600;line-height:28px;border-radius:14px;padding:0 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcs{position:absolute;z-index:2;right:11px;top:10px;display:flex;gap:8px}
+.dcs i{width:34px;height:34px;border-radius:17px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.dcs svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.acts{position:absolute;z-index:2;right:4px;bottom:28px;display:flex;flex-direction:column;gap:12px}
+.acts div{width:84px;text-align:center;color:#fff;font-size:11.5px;line-height:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.acts i{display:flex;width:46px;height:46px;border-radius:23px;margin:0 auto 5px;background:rgba(255,255,255,.94);align-items:center;justify-content:center}
+.acts svg{width:24px;height:24px;fill:none;stroke:#181B18;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bar{position:absolute;z-index:2;left:24px;right:24px;bottom:16px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.bar u{display:block;width:4%;height:100%;border-radius:2px;background:#fff}
+.cr{position:absolute;z-index:2;right:24px;bottom:4px;font-size:8.5px;line-height:10px;color:rgba(255,255,255,.6)}
+.askb{position:absolute;z-index:2;left:14px;right:14px;bottom:24px;height:40px;border-radius:20px;background:#fff;color:#0E4534;font-size:13.5px;font-weight:600;line-height:40px;text-align:center}
+.back{position:absolute;z-index:3;left:19px;top:17px;width:32px;height:32px;border-radius:16px;border:0;background:#F2F2F2;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.back svg{width:17px;height:17px;fill:none;stroke:#0E4534;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:430px){.phone{width:calc(100% + 32px);margin:0 -16px;border-radius:26px}}
+.ask{background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:14px 18px 8px;margin-top:10px}.ask p{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<div class="txt">
+<h1>每一片的城市，排成一排照片</h1>
+<p>都会区页面的 <b>Where to live</b>。今天每一片下面是文字小标签；A 和 B 换成一排照片，<b>点照片打开这个城市的卡片</b>，卡片上左右滑是同一片的下一个城市，左上角返回。三个手机都能点、能滑，城市、价格和照片都是线上现有的。</p>
+<div class="sw" id="sw"><button data-a="atl" class="on">Greater Atlanta</button><button data-a="sea">Greater Seattle</button></div>
+</div>
+<div class="row" id="row"></div>
+<div class="txt">
+<h2>A 和 B 里都一样的</h2>
+<ul>
+<li><b>照片是影片的第一张</b>，点开后卡片上就是同一个画面。今天每片左边那张小图去掉了：亚特兰大五片里有四片是树荫路，看不出是哪里。</li>
+<li><b>没有视频、但有基本卡的城市也在里面</b>：East Point、Avondale Estates、Fayetteville、Peachtree City。今天它们是灰字，点不开。</li>
+<li><b>没有卡片的城市留一行灰字</b>，不拿别的照片凑。亚特兰大 28 个城市都有卡片；西雅图 23 个里有 9 个，Tacoma 那一片一个都没有（切到 Greater Seattle 能看到）。</li>
+</ul>
+<h2>请您定</h2>
+<div class="ask">
+<p><b>选 A 还是 B？</b>我建议 A：和城市页的 Communities 那一排是同一个样子，一屏能看到三个半城市，页面也短一些。B 的照片更大、更像卡片，但一屏只有不到三个。</p>
+</div>
+</div>
+</main>
+<script>
+const DATA={"atl":{"name":"Greater Atlanta","tours":61,"price":"$403K","parts":[{"n":"Intown and inside the Perimeter","k":"The older street grids, apartment towers and commercial streets of Atlanta and its inner suburbs sit inside the I-285 loop.","ph":true,"c":[{"n":"Atlanta","s":"atlanta-ga","p":"$435K","cells":[["$435K","median price"],["13 min","to airport"],["894K","people"],["90.5%","grad rate"]],"where":"Fulton County","lead":"Atlanta, GA","at":"Piedmont Park","cr":"John Song","v":"https://videodelivery.net/c59151c6e5374de292e2679610928f53/manifest/video.m3u8","old":true,"oldp":true},{"n":"Decatur","s":"decatur-ga","p":"$320K","cells":[["$320K","median price"],["25 min","to Atlanta"],["169K","people"],["96.6%","grad rate"]],"where":"DeKalb County","lead":"Decatur, GA","at":"Decatur Square","cr":"Bruce InCharlotte","v":"https://videodelivery.net/5252aa10f53893a4c247322332549cdb/manifest/video.m3u8","old":true,"oldp":true},{"n":"East Point","s":"east-point-ga","p":"$255K","cells":[["$255K","median price"]],"where":"Fulton County","lead":"East Point, GA","at":"East Point City Hall","cr":"Google Photo: Xaiver Houston","basic":true},{"n":"Avondale Estates","s":"avondale-estates-ga","p":"$575K","cells":[["$575K","median price"]],"where":"DeKalb County","lead":"Avondale Estates, GA","at":"Avondale Estates Town Green","cr":"Google Photo: Lamik 4000","basic":true},{"n":"Brookhaven","s":"brookhaven-ga","p":"$769K","cells":[["$769K","median price"],["24 min","to Atlanta"],["55K","people"],["Good","schools"]],"where":"DeKalb County","lead":"Brookhaven, GA","cr":"Roshan Karki","v":"https://videodelivery.net/9f06f7241289bf89ef640b2a29facaee/manifest/video.m3u8","old":true,"oldp":true}]},{"n":"North, along GA-400","k":"Office campuses and subdivisions follow GA-400 across the Chattahoochee and north toward Lake Lanier and the foothills.","ph":true,"c":[{"n":"Roswell","s":"roswell-ga","p":"$660K","cells":[["$660K","median price"],["46 min","to Atlanta"],["101K","people"],["Great","schools"]],"where":"Fulton County","lead":"Roswell, GA","at":"Southern Post","cr":"Southern Post","v":"https://videodelivery.net/ec1ef61018b991eb92a03f148b80c7b1/manifest/video.m3u8","old":true,"oldp":true},{"n":"Sandy Springs","s":"sandy-springs-ga","p":"$735K","cells":[["$735K","median price"],["29 min","to Atlanta"],["108K","people"],["Good","schools"]],"where":"Fulton County","lead":"Sandy Springs, GA","at":"City Springs Theatre","cr":"Jonathan Beacher","v":"https://videodelivery.net/16e4c34686048e8c5ed14c3493ffbb82/manifest/video.m3u8","old":true,"oldp":true},{"n":"Alpharetta","s":"alpharetta-ga","p":"$725K","cells":[["$725K","median price"],["55 min","to Atlanta"],["146K","people"],["Top-rated","schools"]],"where":"Fulton County","lead":"Alpharetta, GA","at":"Avalon","cr":"MAROON815","v":"https://videodelivery.net/0d23e79bda3f4ee7c929e02615cda8eb/manifest/video.m3u8","old":true,"oldp":true},{"n":"Johns Creek","s":"johns-creek-ga","p":"$776K","cells":[["$776K","median price"],["62 min","to Atlanta"],["82K","people"],["Top-rated","schools"]],"where":"Fulton County","lead":"Johns Creek, GA","cr":"Srinivas Pendyala","v":"https://videodelivery.net/56f067d449aaf17f119d4d48e23d9cbc/manifest/video.m3u8","old":true,"oldp":true},{"n":"Cumming","s":"cumming-ga","p":"$600K","cells":[["$600K","median price"],["68 min","to Atlanta"],["199K","people"],["Excellent","schools"]],"where":"Forsyth County","lead":"Cumming, GA","at":"Sawnee Mountain","cr":"S. Daniel Carter","v":"https://videodelivery.net/00dca5e6b7fdfda10fd19f497c93c464/manifest/video.m3u8","old":true,"oldp":true}]},{"n":"Northwest and west, along I-75 and I-20","k":"The Cumberland office district and the old railroad towns give way to subdivisions, warehouses and smaller towns toward the Alabama line.","ph":true,"c":[{"n":"Marietta","s":"marietta-ga","p":"$485K","cells":[["$485K","median price"],["35 min","to Atlanta"],["331K","people"],["Good","schools"]],"where":"Cobb County","lead":"Marietta, GA","at":"Marietta Square","cr":"Chris Georgia Ga Dantzler","v":"https://videodelivery.net/0389cd4ba89308312621e7920eebf494/manifest/video.m3u8","old":true,"oldp":true},{"n":"Smyrna","s":"smyrna-ga","p":"$488K","cells":[["$488K","median price"],["33 min","to Atlanta"],["83K","people"],["92.6%","grad rate"]],"where":"Cobb County","lead":"Smyrna, GA","at":"Smyrna Market Village","cr":"WanderDrone","v":"https://videodelivery.net/d58ac87707b8b020bf03da7887b17b36/manifest/video.m3u8","old":true,"oldp":true},{"n":"Kennesaw","s":"kennesaw-ga","p":"$414K","cells":[["$414K","median price"],["43 min","to Atlanta"],["105K","people"],["Good","schools"]],"where":"Cobb County","lead":"Kennesaw, GA","cr":"Mark Johnson","v":"https://videodelivery.net/b3c09a1a3ed7a9e19945439cb26356f8/manifest/video.m3u8","old":true,"oldp":true},{"n":"Woodstock","s":"woodstock-ga","p":"$475K","cells":[["$475K","median price"],["51 min","to Atlanta"],["109K","people"],["Great","schools"]],"where":"Cherokee County","lead":"Woodstock, GA","cr":"Josh Lundmark","v":"https://videodelivery.net/a866e5e1214484124d60cf50f4899830/manifest/video.m3u8","old":true,"oldp":true},{"n":"Douglasville","s":"douglasville-ga","p":"$310K","cells":[["$310K","median price"],["41 min","to Atlanta"],["114K","people"],["94.1%","top grad rate"]],"where":"Douglas County","lead":"Douglasville, GA","at":"Douglasville Town Green","cr":"Deliciana Harris","v":"https://videodelivery.net/50900f5b9243eb99061db9b87205bd20/manifest/video.m3u8","old":true,"oldp":true},{"n":"Carrollton","s":"carrollton-ga","p":"$300K","cells":[["$300K","median price"],["64 min","to Atlanta"],["Good","schools"]],"where":"Carroll County","lead":"Carrollton, GA","at":"The AMP","cr":"Luke Michael Williams","v":"https://videodelivery.net/67d035d5121c0bbed6cb4eca5b892ee2/manifest/video.m3u8","old":true,"oldp":true}]},{"n":"Northeast and east, along I-85 and I-20","k":"Gwinnett's shopping and employment corridors run northeast along I-85, while the eastern branch of I-20 links older town squares and industrial sites.","ph":true,"c":[{"n":"Lawrenceville","s":"lawrenceville-ga","p":"$390K","cells":[["$390K","median price"],["66 min","to Atlanta"],["276K","people"],["Good","schools"]],"where":"Gwinnett County","lead":"Lawrenceville, GA","at":"Gwinnett Historic Courthouse","cr":"Jeff Allen","v":"https://videodelivery.net/f5cb6fe36e54ebccd8cb6c131caa99b3/manifest/video.m3u8","old":true,"oldp":true},{"n":"Duluth","s":"duluth-ga","p":"$475K","cells":[["$475K","median price"],["60 min","to Atlanta"],["96K","people"],["Excellent","schools"]],"where":"Gwinnett County","lead":"Duluth, GA","at":"Duluth Town Green","cr":"Animekh Misra","v":"https://videodelivery.net/e011d7dbcdad1f94a0b659c258e7b95e/manifest/video.m3u8","old":true,"oldp":true},{"n":"Norcross","s":"norcross-ga","p":"$350K","cells":[["$350K","median price"],["39 min","to Atlanta"],["70K","people"],["90.4%","top grad rate"]],"where":"Gwinnett County","lead":"Norcross, GA","at":"Lillian Webb Park Norcross","cr":"Evgenia Piven","v":"https://videodelivery.net/7c2761c48e846096547d753e966cdc74/manifest/video.m3u8","old":true,"oldp":true},{"n":"Stone Mountain","s":"stone-mountain-ga","p":"$280K","cells":[["$280K","median price"],["38 min","to Atlanta"],["127K","people"],["79.1%","grad rate"]],"where":"DeKalb County","lead":"Stone Mountain, GA","at":"Stone Mountain Visitors Center","cr":"korleia Aldarondo","v":"https://videodelivery.net/3cf22bee9688194b7b7ceea47d5e57d1/manifest/video.m3u8","old":true,"oldp":true},{"n":"Conyers","s":"conyers-ga","p":"$304K","cells":[["$304K","median price"],["35 min","to Atlanta"],["96K","people"],["90.2%","top grad rate"]],"where":"Rockdale County","lead":"Conyers, GA","at":"Conyers Welcome Center","cr":"#1 Tiger Fan","v":"https://videodelivery.net/ecbd786ffbea915722f7495db81de143/manifest/video.m3u8","old":true,"oldp":true},{"n":"Covington","s":"covington-ga","p":"$312K","cells":[["$312K","median price"],["46 min","to Atlanta"],["103K","people"],["95.2%","top grad rate"]],"where":"Newton County","lead":"Covington, GA","at":"Covington Visitors Center","cr":"Michael Barrientos","v":"https://videodelivery.net/937f971a7e0b5ef516cbc9b00eebca21/manifest/video.m3u8","old":true,"oldp":true}]},{"n":"Southside, along I-75 and I-85","k":"The airport and freight corridors lead south to Henry County's subdivisions and southwest to Fayette and Coweta counties' town centres and planned communities.","ph":true,"c":[{"n":"McDonough","s":"mcdonough-ga","p":"$350K","cells":[["$350K","median price"],["47 min","to Atlanta"],["112K","people"],["96.7%","top grad rate"]],"where":"Henry County","lead":"McDonough, GA","at":"McDonough Square","cr":"Don S.","v":"https://videodelivery.net/6936b4466c3c8e9b08a8886edad986b6/manifest/video.m3u8","old":true,"oldp":true},{"n":"Jonesboro","s":"jonesboro-ga","p":"$255K","cells":[["$255K","median price"],["36 min","to Atlanta"],["86.3%","grad rate"]],"where":"Clayton County","lead":"Jonesboro, GA","at":"Jonesboro City Green","cr":"Jonesboro City Green","v":"https://videodelivery.net/69ac400e753adafb37911bc0f1c1ed64/manifest/video.m3u8","old":true,"oldp":true},{"n":"Stockbridge","s":"stockbridge-ga","p":"$310K","cells":[["$310K","median price"],["37 min","to Atlanta"],["71K","people"],["92.3%","grad rate"]],"where":"Henry County","lead":"Stockbridge, GA","at":"Stockbridge City Hall","cr":"Stockbridge Main Street","v":"https://videodelivery.net/62306fb3280182b3da7e2a97e1706de4/manifest/video.m3u8","old":true,"oldp":true},{"n":"Fayetteville","s":"fayetteville-ga","p":"$410K","cells":[["$410K","median price"]],"where":"Fayette County","lead":"Fayetteville, GA","at":"City Center Park","cr":"Google Photo: Dileep Gunda","basic":true},{"n":"Peachtree City","s":"peachtree-city-ga","p":"$553K","cells":[["$553K","median price"]],"where":"Fayette County","lead":"Peachtree City, GA","at":"Luther Glass Park","cr":"Google Photo: Chanel Aldredge","basic":true},{"n":"Newnan","s":"newnan-ga","p":"$360K","cells":[["$360K","median price"],["52 min","to Atlanta"],["Good","schools"]],"where":"Coweta County","lead":"Newnan, GA","at":"Greenville Street Park","cr":"Steve Mc","v":"https://videodelivery.net/b2df72d061efe140965a07188a9f4d54/manifest/video.m3u8","old":true,"oldp":true}]}]},"sea":{"name":"Greater Seattle","tours":13,"price":"$725K","parts":[{"n":"Seattle and the near suburbs","k":"Seattle occupies the strip between Puget Sound and Lake Washington, with older neighborhoods extending into smaller cities to the north and south.","ph":true,"c":[{"n":"Seattle","s":"seattle-wa","p":"$939K","cells":[["$939K","median price"],["17 min","to airport"],["737K","people"],["86.1%","grad rate"]],"where":"King County","lead":"Seattle, WA","cr":"Lynnwood Mom","v":"https://videodelivery.net/69864d5891cf91801d88d235c022dfe5/manifest/video.m3u8","old":true},{"n":"Shoreline","s":"shoreline-wa","p":"$811K","cells":[["$811K","median price"],["38 min","to Seattle"],["59K","people"],["92.7%","grad rate"]],"where":"King County","lead":"Shoreline, WA","at":"Richmond Beach Community Park","cr":"Mike Hernandez","v":"https://videodelivery.net/c0707256f61b2ccaa6fca81d9ddd5eb1/manifest/video.m3u8","old":true},{"n":"Lake Forest Park"},{"n":"Burien"}]},{"n":"North Sound, up I-5","k":"Waterfront towns and inland subdivisions follow the highway north toward Everett's port and aircraft factories.","ph":true,"c":[{"n":"Everett"},{"n":"Lynnwood","s":"lynnwood-wa","p":"$687K","cells":[["$687K","median price"],["43 min","to Seattle"],["39K","people"]],"where":"Snohomish County","lead":"Lynnwood, WA","at":"Lynnwood Event Center","cr":"Lynnwood Event Center","v":"https://videodelivery.net/7242bbd3d10e416e88ff0dde96bd3462/manifest/video.m3u8","old":true},{"n":"Edmonds","s":"edmonds-wa","p":"$890K","cells":[["$890K","median price"],["48 min","to Seattle"],["43K","people"],["90.0%","grad rate"]],"where":"Snohomish County","lead":"Edmonds, WA","cr":"ai savery","v":"https://videodelivery.net/845b3db11375cece12ed4be840b8bedc/manifest/video.m3u8","old":true},{"n":"Mill Creek"},{"n":"Marysville"}]},{"n":"Eastside","k":"Office towers and technology campuses sit among lakefront neighborhoods and subdivisions climbing toward the Cascade foothills.","ph":true,"c":[{"n":"Bellevue","s":"bellevue-wa","p":"$1.3M","cells":[["$1.3M","median price"],["22 min","to Seattle"],["152K","people"],["87.7%","grad rate"]],"where":"King County","lead":"Bellevue, WA","at":"Bellevue Downtown Park","cr":"Leiming Q","v":"https://videodelivery.net/c487be65fbd35fabbe6a42d3849827c0/manifest/video.m3u8","old":true},{"n":"Redmond","s":"redmond-wa","p":"$1.2M","cells":[["$1.2M","median price"],["25 min","to Seattle"],["73K","people"],["94.3%","grad rate"]],"where":"King County","lead":"Redmond, WA","at":"Downtown Park","cr":"Alapan Chakraborty","v":"https://videodelivery.net/79a3ad36eee8df80003372dbce1d73a1/manifest/video.m3u8","old":true},{"n":"Kirkland","s":"kirkland-wa","p":"$1.1M","cells":[["$1.1M","median price"],["24 min","to Seattle"],["92K","people"],["94.2%","grad rate"]],"where":"King County","lead":"Kirkland, WA","at":"David E. Brink Park Viewing Platform","cr":"Сергей Сахатский","v":"https://videodelivery.net/6684472cf1534a07a98784e25832d8c8/manifest/video.m3u8","old":true},{"n":"Issaquah","s":"issaquah-wa","p":"$963K","cells":[["$963K","median price"],["29 min","to Seattle"],["40K","people"],["95.0%","top grad rate"]],"where":"King County","lead":"Issaquah, WA","cr":"Sergiy Goncharenko","v":"https://videodelivery.net/7c3e17688ef93f8f71cb23f1438b642d/manifest/video.m3u8","old":true}]},{"n":"South King County","k":"The airport and the warehouses of the Kent Valley lie between waterfront communities to the west and newer hillside developments to the east.","ph":true,"c":[{"n":"Federal Way"},{"n":"SeaTac"},{"n":"Kent"},{"n":"Renton","s":"renton-wa","p":"$673K","cells":[["$673K","median price"],["35 min","to Seattle"],["107K","people"]],"where":"King County","lead":"Renton, WA","at":"Renton Library","cr":"Warren Chin","v":"https://videodelivery.net/6a0b8144e948869756f2d664df93ad97/manifest/video.m3u8","old":true},{"n":"Auburn"},{"n":"Black Diamond"}]},{"n":"South Sound, Tacoma and Pierce County","k":"Tacoma has its own downtown and working port, with smaller towns along the Sound and across the Puyallup Valley.","ph":false,"c":[{"n":"Tacoma"},{"n":"Lakewood"},{"n":"Puyallup"},{"n":"University Place"}]}]}};
+const DIR="/demos/area-cities-row-v1/";
+const svg=(d)=>`<svg viewBox="0 0 24 24">${d.map((p)=>p[0]==="<"?p:`<path d="${p}"/>`).join("")}</svg>`;
+const MAP=svg(["M1 6v16l7-4 8 4 7-4V2l-7 4-8-4z","M8 2v16M16 6v16"]);
+const TAG=svg(["M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z","M7 7h.01"]);
+const HOMES=svg(["M2.5 12.5L8 8l5.5 4.5","M4 11.5V19h8v-7.5","M12 9l3.5-3 6 5","M15 19h5v-8.8"]);
+const INFO=svg(['<circle cx="12" cy="12" r="9"/>',"M12 11.2v5.3","M12 7.9h.01"]);
+const DISCS=[["M4 9.5v5h3.5L12 18V6L7.5 9.5z","M15.5 9.5v5M18.5 8v8"],["M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"],["M21 3L3 10.5l7 3.5 3.5 7z","M21 3L10 14"]].map((d)=>`<i>${svg(d)}</i>`).join("");
+const OPTS=[
+ {k:"a",t:"A　小方图，名字和价格在下面",p:"和城市页 Communities 那一排同一个样子。"},
+ {k:"b",t:"B　竖图，名字和价格在照片上",p:"照片更大，像一张小卡片。"},
+ {k:"now",t:"今天",p:"文字小标签。有视频的城市其实已经能点开卡片，只是看不出来。"},
+];
+const TALL={"atl": {"a": 1238, "b": 1379, "now": 1112}, "sea": {"a": 1175, "b": 1315, "now": 881}};
+let area="atl";
+const cityPhoto=(c,i,j)=>`<button class="city" data-p="${i}" data-c="${j}" aria-label="${c.n}">`;
+function part(k,p,i){
+ const has=p.c.filter((c)=>c.s), not=p.c.filter((c)=>!c.s);
+ if(k==="now") return `<div class="pt"><div class="hd">${p.ph?`<img src="${DIR}part-${area}${i}.jpg" alt="">`:""}<div><b>${p.n}</b><p>${p.k}</p></div></div><div class="chips">${p.c.map((c)=>c.old?`<span class="go" data-p="${i}" data-c="${has.indexOf(c)}" data-one="1">${c.n}${c.oldp?`<b>${c.p}</b>`:""}</span>`:`<span class="no">${c.n}</span>`).join("")}</div></div>`;
+ const strip=has.length?`<div class="strip">${has.map((c,j)=>k==="a"
+  ?`${cityPhoto(c,i,j)}<img src="${DIR}${c.s}-s.jpg" alt=""><b>${c.n}</b><i>${c.p||""}</i></button>`
+  :`${cityPhoto(c,i,j)}<img src="${DIR}${c.s}-s.jpg" alt=""><div><b>${c.n}</b><i>${c.p||""}</i></div></button>`).join("")}</div>`:"";
+ const rest=not.length?`<p class="rest">${has.length?"Also here: ":""}${not.map((c)=>c.n).join(", ")}</p>`:"";
+ return `<div class="pt"><div class="hd"><div><b>${p.n}</b><p>${p.k}</p></div></div>${strip}${rest}</div>`;
+}
+function draw(){
+ const d=DATA[area];
+ document.getElementById("row").innerHTML=OPTS.map((o)=>`<div class="col"><h3>${o.t}</h3><p>${o.p}</p><div class="phone ${o.k}"><div class="scroll"><section class="sec where"><header><i class="bdg">${MAP}</i><b>Where to live</b><span>${d.tours} cities with a video tour</span></header>${d.parts.map((p,i)=>part(o.k,p,i)).join("")}</section><section class="sec"><header><i class="bdg">${TAG}</i><b>Price</b><span>by county</span></header><div class="amt">${d.price}</div><div class="ln">median price · Realtor.com, November 2026</div></section></div><div class="deckwrap"><div class="deck"></div><button class="back" aria-label="Back">${svg(["M15 5l-7 7 7 7"])}</button></div></div><p class="cap">Where to live 这一块高 ${TALL[area][o.k]} pt。上面的 Facts 和下面的其他部分不变，没有画全。</p></div>`).join("");
+}
+const hls=document.createElement("video").canPlayType("application/vnd.apple.mpegurl")!=="";
+function card(c){
+ const st=c.lead.split(", ")[1];
+ return `<div class="cd"><div class="top"><span class="kind">City</span><h4>${c.n}</h4></div><div class="wh">${c.where}, ${st}</div><div class="fig">${c.cells.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div><div class="face"><img src="${DIR}${c.s}.jpg" alt="">${c.at?`<span class="pin">${c.at}</span>`:""}<div class="dcs">${DISCS}</div>${c.basic?`<div class="acts" style="bottom:78px"><div><i>${HOMES}</i>Communities</div><div><i>${INFO}</i>Explore</div></div><div class="askb">Ask us to make a video tour</div>`:`<div class="acts"><div><i>${HOMES}</i>Communities</div><div><i>${INFO}</i>Explore</div></div><div class="bar"><u></u></div>`}${c.cr?`<span class="cr">${c.cr}</span>`:""}</div></div>`;
+}
+/** The card in view plays its film where the browser can; its first picture stays under it. */
+function play(deck,list){
+ const at=Math.round(deck.scrollLeft/deck.clientWidth);
+ if(deck.dataset.at===String(at)) return;
+ deck.dataset.at=at;
+ deck.querySelectorAll("video").forEach((v)=>{v.pause();v.removeAttribute("src");v.load();v.remove()});
+ const c=list[at];
+ if(!hls||!c||!c.v) return;
+ const v=document.createElement("video");
+ v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;v.setAttribute("playsinline","");v.src=c.v;
+ deck.children[at].querySelector(".face img").after(v);
+ v.play().catch(()=>{});
+}
+document.getElementById("sw").addEventListener("click",(e)=>{const b=e.target.closest("button");if(!b)return;area=b.dataset.a;document.querySelectorAll("#sw button").forEach((x)=>x.classList.toggle("on",x===b));draw()});
+document.getElementById("row").addEventListener("click",(e)=>{
+ const phone=e.target.closest(".phone");if(!phone)return;
+ const deck=phone.querySelector(".deck");
+ if(e.target.closest(".back")){phone.classList.remove("open");deck.onscroll=null;setTimeout(()=>{if(!phone.classList.contains("open"))deck.innerHTML=""},300);return}
+ const t=e.target.closest("[data-c]");if(!t)return;
+ const all=DATA[area].parts[+t.dataset.p].c.filter((c)=>c.s), at=+t.dataset.c;
+ const list=t.dataset.one?[all[at]]:all;
+ deck.innerHTML=list.map(card).join("");delete deck.dataset.at;
+ phone.classList.add("open");
+ deck.scrollTo({left:t.dataset.one?0:at*deck.clientWidth,behavior:"instant"});
+ play(deck,list);
+ let w;deck.onscroll=()=>{clearTimeout(w);w=setTimeout(()=>play(deck,list),120)};
+});
+draw();
+</script>
+</body>
+</html>

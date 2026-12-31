@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 01:27 UTC — phase1575: a metro area's cities as a row of photographs, drawn two ways (`/demos/area-cities-row-v1`); nothing in the app changed
+
+**Objective**: owner: 「metro area 住在哪一片 下面的city可以用图片一排 点击可以跳转去city card？ 给我demo」.
+
+**Actions**: `apps/web/public/demos/area-cities-row-v1/index.html`: the page's Where to live section in a phone that can be pressed, for Greater Atlanta and Greater Seattle, live places and figures. A: 86 pt squares, the form of a city page's Communities row. B: 118 × 158 portraits, the name and price on the photograph. Beside them, what phones show today. A photograph opens the city's card; a swipe there goes to the next city of the same part.
+
+**Learnings**:
+- A tag with a film behind it already opens the city's card (`openPlace` in `AreaSections.tsx`), but alone: it hands over no list, so there is no next city to swipe to.
+- `areaParts` gives a `slug` only to an active city, so the four of Atlanta's 28 that have a basic card and no film (East Point, Avondale Estates, Fayetteville, Peachtree City) are grey and cannot be pressed. Of Greater Seattle's 23 cities 9 have a card, and none in the South Sound part.
+- The part's own picture is its first city's `hero_storage_path`: for four of Atlanta's five parts an imported street under trees. The drawing uses the first picture of the city's film, or a basic card's cover.
+- Seattle's cities have a median price on their cards and none on the area page: `cityPriceById` has no sales there. The drawing takes the card's figure.
+- Redmond's film opens with a figure written over the picture: when built, the row takes the film's first photograph, not a frame of the film.
+
+**Decisions**: A is recommended. Height of the section at 390 wide, today / A / B: Atlanta 1,112 / 1,238 / 1,379 pt, Seattle 881 / 1,175 / 1,315. A city with no card stays as a line of grey names, with no other picture in its place.
+
+**Not checked**: `pnpm check` was not run: a static page and this entry only.
+
+**Next steps**: his letter; then `areaParts` (a photograph a city, basic cards included, the card's price), `WhereSection`, and an OTA on his word.
+
 ## 2026-12-31 01:23 UTC — phase1564: every community page with facts stands under the three heads
 
 **Objective**: the end of the sorting of facts already made (entries of 2026-12-30, phase1564 and phase1564.1).
