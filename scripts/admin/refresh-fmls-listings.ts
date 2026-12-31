@@ -222,14 +222,18 @@ async function homesForSale(communities: Community[]): Promise<Map<string, Commu
   });
   const names = JSON.parse(readFileSync(join(here, 'data/community-fmls-names.json'), 'utf8')) as {
     communities: Record<string, string[]>;
+    neighbours: Record<string, string[]>;
   };
-  const aliases = new Map(
-    communities.flatMap((c) => {
-      const list = names.communities[c.slug];
-      return list ? [[c.id, list] as const] : [];
-    }),
-  );
-  const byCommunity = rowsByCommunity({ rows: active, communities, aliases });
+  const byId = (bySlug: Record<string, string[]>) =>
+    new Map(
+      communities.flatMap((c) => {
+        const list = bySlug[c.slug];
+        return list ? [[c.id, list] as const] : [];
+      }),
+    );
+  const aliases = byId(names.communities);
+  const neighbours = byId(names.neighbours);
+  const byCommunity = rowsByCommunity({ rows: active, communities, aliases, neighbours });
   const out = new Map<string, Community>();
   for (const community of communities) {
     const rows = byCommunity.get(community.id) ?? [];

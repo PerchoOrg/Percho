@@ -391,6 +391,14 @@ export const TRACKS = {
         since: '2026-12-25T04:28',
         en: 'A picture worth showing, the subject’s box, map pins, words stamped on, upright.',
         zh: '值不值得放、主体框、地图图钉、后加的文字、是否正放。',
+        same: [
+          {
+            key: '128a522',
+            since: '2026-12-31T11:41',
+            en: 'One more answer: whose the words on a picture are. With a photographer’s name or another firm’s mark on it — a ©, a web address, an account, a broker’s or a listing service’s logo — it is not used, by any film or page; the name had been painted out as a headline is. The place’s own name, a caption and a date are taken out as before. The other answers did not move.',
+            zh: '多答一个问题：照片上的字是谁的。有摄影师的名字或别家公司的标志（©、网址、账号、经纪公司或房源平台的标），这张照片就不用，片子和页面都不用；以前是当标题一样涂掉。地方自己的名字、说明文字、日期照旧去掉。其它回答没有变化。',
+          },
+        ],
       },
     ],
   },

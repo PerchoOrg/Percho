@@ -58,7 +58,9 @@ At every level the photographs are chosen first and enlarged after
 (`lib/poi/enlarged-size.ts`), then asks the render workers for the ones the
 film shows and waits for them, so its board is looked at and its clips are cut
 from the large files. `tag` sends ahead only those with words or a map pin to
-take out.
+take out. A photograph with a photographer's name or another firm's mark on it
+is refused there, for every film and page (phase1594, `ai_tags.signed`): a name
+is never painted out.
 
 A city's film is told from its Facts too (phase1403, `city.script` version 2):
 `script` reads `city_facts` as its page prints them, less what is still to

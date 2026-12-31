@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- 33 video tours have a photo replaced that had carried a photographer's name or another company's mark. Photos with such a mark are no longer used in any tour or on any page
+- Two homes for sale in Vickery Lake were listed under Vickery, the neighborhood next to it. They are now under Vickery Lake, and Vickery's own prices and sales no longer count its homes
 - App: zooming in on the Search map shows the small green dots of the neighborhoods without a video again. They had stopped coming up while the map was being moved. There now without an update
 - App: the feed opens faster. It had been getting slower as video tours were added; the cards and their order are the same. There now without an update
 - App: the name of a place at the top left of a city's video no longer jumps to that place on the map; a tap opens the map on the city. The name stays

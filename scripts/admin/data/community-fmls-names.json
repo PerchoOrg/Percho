@@ -1,5 +1,5 @@
 {
-  "note": "The FMLS feed's subdivision names for a community Percho calls something else, by slug. Read by build-community-facts.ts beside the community's own name; each is matched in the community's county, or near it.",
+  "note": "The FMLS feed's subdivision names for a community Percho calls something else, by slug. Read by build-community-facts.ts beside the community's own name; each is matched in the community's county, or near it. `neighbours`: names in the feed that begin with a community's own and are places of their own, never counted as a section of it.",
   "communities": {
     "alcovy-at-alpharetta": ["Alcovy Place"],
     "manor-golf-course-country-club": ["The Manor"],
@@ -10,5 +10,8 @@
     "kings-ridge-estate": ["Kings Ridge Estates"],
     "boxtree-manor": ["Box Tree Manor", "Boxwood Manor"],
     "viewpoint-west": ["Viewpointe West"]
+  },
+  "neighbours": {
+    "vickery": ["Vickery Lake"]
   }
 }

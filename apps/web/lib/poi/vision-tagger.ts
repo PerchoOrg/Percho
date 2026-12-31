@@ -16,6 +16,8 @@
  *                 the enhance job paints them out; see lib/poi/map-pins.ts.
  *   ai_tags.text  words laid over the photo, boxes 0-1000 (phase971) — the
  *                 enhance job cuts or paints them out; lib/poi/overlay-text.ts.
+ *   ai_tags.signed the photographer's name or another firm's mark on it
+ *                 (phase1594): the photo is refused for every film and page.
  *
  * Called as fire-and-forget from lib/poi/community-actions.ts on photo approve.
  * Idempotent: if tagged_at is set we skip. Errors are logged but never thrown —
@@ -27,7 +29,13 @@
 
 import { geminiGenerate } from '@/lib/ai/gemini';
 import { PIN_RULES, pinsFromModel } from '@/lib/poi/map-pins';
-import { TEXT_RULES, textFromModel } from '@/lib/poi/overlay-text';
+import {
+  SIGNED_REFUSAL,
+  SIGNED_RULES,
+  TEXT_RULES,
+  signedFromModel,
+  textFromModel,
+} from '@/lib/poi/overlay-text';
 import { PICTURE_RULE } from '@/lib/poi/picture-rule';
 import { SUBJECT_RULES, boxFromModel, kindFromModel } from '@/lib/poi/subject-box';
 import { INTENT_BUCKETS, type IntentBucket } from '@/lib/poi/types';
@@ -81,6 +89,8 @@ export type PhotoAiTags = {
   pins: number[][];
   /** Words laid over the photo, [ymin, xmin, ymax, xmax] 0-1000. */
   text: number[][];
+  /** The name or mark somebody put on it; absent before phase1594. */
+  signed?: string | null;
   /** The PICTURE rule `usable` was judged by (`picture-rule.ts`); absent before phase1066. */
   picture_rule?: number;
 };
@@ -268,6 +278,9 @@ ${PIN_RULES}
 TEXT:
 ${TEXT_RULES}
 
+SIGNED:
+${SIGNED_RULES}
+
 Return STRICT JSON only, no prose:
 {
   "description": "storefront of Publix at dusk, warm interior glow",
@@ -282,7 +295,8 @@ Return STRICT JSON only, no prose:
   "subject_box": [392, 610, 910, 955],
   "subject_kind": "text",
   "pins": [],
-  "text": []
+  "text": [],
+  "signed": null
 }`;
 
 export function userPromptForPoi(poi: {
@@ -438,6 +452,7 @@ export async function tagPoiPhoto(
     subject_kind?: unknown;
     pins?: unknown;
     text?: unknown;
+    signed?: unknown;
   };
   try {
     parsed = JSON.parse(jsonStr);
@@ -467,6 +482,8 @@ export async function tagPoiPhoto(
   const scoreRaw = typeof parsed.score === 'number' ? parsed.score : 0.5;
   const score = Math.max(0, Math.min(1, scoreRaw));
 
+  const signed = signedFromModel(parsed.signed, poi?.display_name ?? null);
+
   const aiTags: PhotoAiTags = {
     description: typeof parsed.description === 'string' ? parsed.description.slice(0, 500) : '',
     primary_category: cat,
@@ -476,7 +493,9 @@ export async function tagPoiPhoto(
     reason: typeof parsed.reason === 'string' ? parsed.reason : null,
     residential_scope: scope,
     pins: pinsFromModel(parsed.pins),
-    text: textFromModel(parsed.text),
+    // A name is never painted out, and these boxes are what the enhance job paints.
+    text: signed ? [] : textFromModel(parsed.text),
+    signed,
     picture_rule: PICTURE_RULE,
   };
 
@@ -488,6 +507,14 @@ export async function tagPoiPhoto(
       ai_model: VISION_MODEL,
       tagged_at: new Date().toISOString(),
       applicable_buckets: applicable,
+      // Refused for every film and page. An upload is its uploader's to show.
+      ...(signed && photo.source !== 'agent_upload'
+        ? {
+            status: 'rejected',
+            rejection_reason: SIGNED_REFUSAL,
+            reviewed_at: new Date().toISOString(),
+          }
+        : {}),
     })
     .eq('id', poiPhotoId);
 
