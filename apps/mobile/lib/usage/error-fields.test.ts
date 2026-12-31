@@ -12,6 +12,15 @@ describe("errorFields", () => {
 		expect(f.stack?.length ?? 0).toBeLessThanOrEqual(1500);
 	});
 
+	it("names a frame's file without its folders", () => {
+		const e = new Error("no price");
+		e.stack =
+			"Error: no price\n    at P (/var/containers/Bundle/Application/4C2A/Percho.app/main.jsbundle:12:3456)";
+		expect(errorFields(e).stack).toBe(
+			"Error: no price\n    at P (main.jsbundle:12:3456)",
+		);
+	});
+
 	it("takes what is thrown that is no error", () => {
 		expect(errorFields("offline")).toEqual({
 			name: "string",

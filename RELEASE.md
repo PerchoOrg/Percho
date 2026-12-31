@@ -19,6 +19,16 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: swiping up on a card no longer opens its page inside the card. It was tried and is gone; Explore opens the page, as on phones today. With the next version of the app
+- App: asking for a tour of a home no longer needs an account, and the request goes to the agent you are already with: the one who sent you a list or who you are talking to. With the next version of the app
+- App, for agents: a Spotlight can be about a neighborhood anywhere in the country, not only Georgia. If your photos do not say where they were taken, type the city and state. With the next version of the app
+- App, for agents: the form after "I'm a real estate agent" now has an X, for someone who tapped it by mistake. With the next version of the app
+- App: sign in with Apple or with email. Google is no longer offered in the app; an account made with it gets in with "Forgot password?". With the next version of the app
+- App: if a page cannot be shown, it now says so with a "Try again" button instead of closing the app, and we are told what went wrong. With the next version of the app
+- App: in Search, choosing a place outside Greater Atlanta drops a drive to work in Atlanta. In Chinese, a neighborhood's home sizes and bedrooms no longer run into each other. With the next version of the app
+- A shared neighborhood link now says what the page has (schools, home prices, what is nearby) and nothing about who lives there. There now without an update
+- Website: a page of our own for a link that leads nowhere, our icon in the browser tab, and a neighborhood's homes fit narrow phones. There now without an update
+- Admin: the Dashboard has "App errors, last 14 days"
 - App: every page now leads up a level. A home's page has its neighborhood in a row under the address, a neighborhood's page has its city, and a city's page has its metro area, each with a photo; tap it to see that place. The neighborhood's name is no longer at the very top of a home's page. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: subtitles can be turned off and on right on the video. A small CC button sits over the words: one tap and they are gone, another and they are back, for every video, and the app remembers it. The video at the top of a neighborhood, city or metro area page has the same button, beside the full-screen one. In Settings, the sound, subtitles and language rows now come after your account. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - Shared neighborhood, city and metro area videos show the Percho logo once at the top of the page; it was there twice. There now without an update

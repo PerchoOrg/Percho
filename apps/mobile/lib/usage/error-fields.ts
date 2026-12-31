@@ -8,6 +8,8 @@ const STACK_MAX = 1500;
 
 const EMAIL = /[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+/g;
 const plain = (text: string) => text.replace(EMAIL, "<email>");
+/** A frame's file without the folders it lies in: they are the phone's own, and long. */
+const FOLDERS = /(?:\/[^\s/()]+)+\/(?=[^\s/()]+:\d)/g;
 
 export function errorFields(error: unknown): {
 	name: string;
@@ -18,6 +20,8 @@ export function errorFields(error: unknown): {
 	return {
 		name: (e?.name ?? typeof error).slice(0, 60),
 		message: plain(e ? e.message : String(error)).slice(0, MESSAGE_MAX),
-		stack: e?.stack ? plain(e.stack).slice(0, STACK_MAX) : null,
+		stack: e?.stack
+			? plain(e.stack).replace(FOLDERS, "").slice(0, STACK_MAX)
+			: null,
 	};
 }

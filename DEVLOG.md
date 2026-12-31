@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 19:57 UTC — phase1614: his answers to the QA list, one by one
+
+**Objective**: the owner answered phase1613's report line by line. Each line, his word, and what was done.
+**Actions**:
+- **1614.1, the drawer is out** (「上滑抽屉的这个 feature 完全不要用，所有当时被上滑抽屉影响的也都不需要，全部从 mainline 里边移除。」): `CardPage`, `use-card-drawer`, `gesture/drawer`, `gesture/row-touch`, `feed/card-page` and their tests gone; `SwipeStack` and `use-swipe-card` as the phones have them; the film's bar seeks on touch again and the card has its height back. The page bodies (`CommunityBody`, `CityBody`) stay: the pages are drawn from them.
+- **1614.2, a tour request goes to the buyer's own agent** (「修复」): `lib/leads/agent-for.ts`. Signed in, the agent dealt with last (a list opened or followed, a conversation, neither side blocked); signed out, the agent of the list this phone opened last (`pick_code`); else Percho's oldest admin, as before. No account is asked for first. `notify-lead`: an agent who is not an admin is told to reply to the email in place of a button to `/admin/leads`, which they cannot open. Privacy and Terms say the same.
+- **1614.3**: a shared community's link says what the page has, not `communities.description` ("a family-friendly community"); that text was in the link's preview alone, never on the card or the page. The agent's form after "I'm a real estate agent" has a way out.
+- **1614.4, a Spotlight may be of any place in the country** (「为什么做 Spotlight 不应该被地理位置所局限？」, read as "it should not be"): "City and state" is asked when the photos carry no location; the state is the pin's, by the Census (`lib/geo/state-at.ts`), no longer a fixed GA.
+- **1614.5**: the open note on FMLS's amendment is out (「我们邮件里边已经和 FMLS 的人讲好了这个补充协议」).
+- **1614.6**:
+  - Google sign-in is out of the app (「我们现在只 target Apple，不需要支持 Google」): the two buttons, the package, its plugin. The website's sign-in keeps its own.
+  - The `auth` event carries `why`: `canceled`, `apple <code>`, `server <code>`.
+  - Errors are reported (「全部按照你的建议做」): `app_error` events for a page that would not draw and for anything nothing caught; each page has a guard (`PageGuard.tsx`), so it offers itself again and the app stands; "App errors, last 14 days" on the Dashboard. No new service. A crash in native code is not among them: App Store Connect has those.
+  - The site's own 404 page, favicon and touch icon.
+  - Dallas and a drive to Buckhead: choosing a place where no community has the drive drops it, and "Close to work" is not offered while only such places are chosen (`driveHolds`).
+  - The Homes figures' cells are as wide as what they say (「1,300 平方尺」 ran into the next); sq ft is 平方尺 there as everywhere else.
+  - Web: the hero's caption keeps clear of "Play with sound"; `/c/<slug>`'s homes fit a 360 px phone, with FMLS's number and date whole.
+  - Migration `20261231200000`: 25 communities' "Mcdonough" → "McDonough"; 24 names lose a stray space.
+**Left alone on his word**: the database stays Small (「根据具体的流量来决定」); "$0/mo HOA fee" (「这不是问题」).
+**A mistake of mine in phase1613**: the "Top 76%" ring is drawn right. It fills by how many schools are behind it, so 76% is a quarter full.
+**Findings**:
+- Sign-in, real phones, 60 days: Apple 5 tries, 3 not ok (2 phones); Google 6, 4 not ok (3 phones). One of those phones tried both within a second. Whether anyone canceled was not recorded until now.
+- Three accounts of people outside the team have Google as their only way in (two agents, one buyer). They get in by "Forgot password?": a code to the same address, then a password.
+**Verification**: typecheck, lint, 1,858 mobile tests, 3,823 web tests, no unreachable file. In a simulator of its own (kept 1.3.0 build, this branch's bundle, muted): the feed, the sign-in page, the agent's form and its ×, 45 min to Buckhead then Dallas, a community in Chinese. Two pages broken on purpose in a throwaway bundle: the first said so and went back, the second closed the app, and both were in `mobile_events` with the email masked; the two rows are deleted. `agentForBuyer` on the real rows, and the place lookup for Frisco, TX, near Klahanie, WA and the old call for Vickery, on a local server.
+**Known**: `/admin/leads` lists only the signed-in agent's own leads (RLS), so a request that went to another agent is not on it. An out-of-state Spotlight's community has no school scores or FMLS sales. FMLS's own 16 listings with city "Mcdonough" keep it: the next refresh would write it back.
+**Next steps**: `notify-lead` deployed and tried; the migration pushed; You → Recent → a city by OTA; the next store build from main.
+
 ## 2026-12-31 19:15 UTC — phase1613: a QA pass before the next store build and the first agents (nothing changed)
 
 **Objective**: owner: 「我准备发布下一个版本，正式让 A 阵开始推广测试。你现在作为我的 QA 做一次完整的测试，以及看有没有需要再增加或减少的 feature，然后给我汇报。」 I read 「A 阵」 as the first group of agents; he was told so. Nothing was fixed: findings only.
