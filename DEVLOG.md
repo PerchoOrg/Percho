@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 14:10 UTC — phase1605: Directions on a community's page and on a home's
+
+**Objective**: owner on `/demos/directions-v1` (phase1603): 「aa」, the icon on the name's band and the same icon after a home's address.
+**Actions**:
+- `lib/directions.ts` (app, new): the links and the choice. An iPhone is asked, Apple Maps or Google Maps, in the system's own menu; Android goes to Google Maps. `components/DirectionsDisc.tsx` is the mark; `NameBand` takes `go`, a disc just before "homes for sale", alone at the right where there is none. On a home's page the whole address line is the button.
+- `lib/communities/visit.ts` (new): where a community is driven to, the home nearest the middle of all sold there in two years or for sale today, to about ten metres. Kept in `community_page_data`, kind `visit` (migration `20261231180000`), written by the weekly `community:facts`; `--apply --only-visits` writes it alone. The page's answer carries it as `visit`; without one there is no button.
+- A home's answer carries `visit`, its own point, when it was built in the last two years.
+**Decisions**:
+- Not `communities.lat/lng` (phase1603: Windward's is an office car park), and not the bare middle of the homes either: that can be a lake. A home that stands there is on a street.
+- A community whose figures are a larger place's (`wholeOf`) gets no point, so no button.
+- A community's opens on a pin with its name and one more tap, Directions; a bare point is called by its town in Apple Maps.
+**Issues**: Apple Maps took "47 Rustin Ridge, Dahlonega" (built 2026) to 47 Rustic Trail and said nothing: it guesses at a street it does not have. Two other new homes were found. So a new home goes by its point, with its address for a name; the server decides which, so the line can move without an app update.
+**Checked**: `pnpm check` whole; both pages, the menu and Apple Maps in a simulator from this branch's bundle, with a stand-in for Windward's point. Not seen: Google Maps' app, an Android phone, the other four languages.
+**Next steps**: the migration, the first writing of the points and a look at them; then an app update on his word.
+
 ## 2026-12-31 14:06 UTC — phase1604: a buyer's Search opens on the map, as an agent's does
 
 **Objective**: owner: 「买家点进 Search 时默认显示地图,和经纪人现在一样(整个都会区,结果卡片竖着排在地图下面)。买家打开 app 的第一屏仍然是 feed,不要动。用户仍可以切回原来的列表视图。」 It takes back 2026-12-07's "Search 一进来是格子、地图退到右上角".

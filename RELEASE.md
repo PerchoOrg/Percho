@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: directions. A neighborhood's page has a directions button beside its name, and on a home's page the address itself can be tapped: choose Apple Maps or Google Maps and drive there. A neighborhood's leads to a street in the middle of its homes; one where we do not know such a street has no button. In the next app update
 - App: Search now opens on the map for everyone, on the whole metro area, as it already did for agents. Results of a search are listed under the map, and the List button brings back the list of neighborhoods. The app still opens on the feed. Comes with the next update of the app
 - A neighborhood's page: its large photos are now kept ready like the small ones, instead of being made again every time the site is updated (ten or twenty times a day). The first person to open a page after an update waits about half as long for them. There now without an update
 - App, for agents: moving between tabs no longer reads your clients, Spotlights and messages again each time. They are read again at once when something has changed (you sent or changed something, a notification came, you came back to the app), and otherwise after half a minute. In the next app update
