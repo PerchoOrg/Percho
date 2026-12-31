@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:33 UTC — phase1599.1: the pie's percentages are quiet; OTA of phases 1598 and 1599, to 1.3.0 and 1.2.0
+
+**Objective**: 「饼里的百分比不要太显眼」, then 「ota」.
+**Actions**:
+- `AreaSections.tsx` `JobsPie`: the percentages are 10 points, plain, at three quarters of their ink (were 11, bold, full).
+- phases 1598, 1599 and this (12 files, one patch for both) laid on the newest update of each runtime.
+  - 1.3.0 build 44 (`41f0fa0a`): `ota/95ff2895-83dc-432e-9d2d-44e14e0b9eec`, on `a8d0b217`.
+  - 1.2.0 build 36 (`18e8bc6a`): `ota/56907275-5dea-47f3-85a9-d7ae80df4a64`, on `b2e6747f`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/jobs-pie-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `files.txt` beside it is the list of files the patch may touch.
+**Issues**: main's patch did not lie on the bases (they have no `lib/gesture/row-touch`, one line of context); it was made again on the base, and what it adds and takes away is the same line for line. Nothing had been sent.
+**Checks**: both rehearsed first: fingerprint, types, 1,794 and 1,787 tests, production server only. The very bundle for 1.3.0 seen in the simulator: both metro areas' pies, a home's month without upkeep and with insurance at 0.55%. Not seen: a real phone, the 1.2.0 bundle on a screen.
+
 ## 2026-12-31 13:31 UTC — phase1600: the conditions on the Search map, a page of their own for the school districts, Saved without Where and with an order
 
 **Objective**: his four lines: 「搜索页面 / 地图视角没有filtering / filtering的学区太多了 不可能全放这里 / 收藏里的filtering去掉在哪里的选项 太多了 同时能不能增加一个排序的功能？」
