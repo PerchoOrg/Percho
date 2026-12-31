@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>屏幕上只放字幕开关</title>
+<style>
+@font-face{font-family:TabO;src:url("/demos/subtitle-switch-v1/TabBarIcons.ttf")}
+@font-face{font-family:TabF;src:url("/demos/subtitle-switch-v1/TabBarIconsFill.ttf")}
+@font-face{font-family:PLine;src:url("/demos/subtitle-switch-v1/PerchoIconsOutline.ttf")}
+@font-face{font-family:PIcons;src:url("/demos/subtitle-switch-v1/PerchoIcons.ttf")}
+:root{--green:#0E4534;--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--page:#EDEDEA;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--z:1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:1460px;margin:0 auto;padding:26px 14px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 12px}
+h2.sec{font-size:21px;line-height:1.4;margin:44px 0 6px}
+.lead{font-size:16px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 8px}
+.rec{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--green);border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+.two{display:flex;gap:44px;align-items:flex-start;margin-top:18px}
+.live{flex:0 0 auto}
+.side{flex:1;min-width:0}
+.try{font-size:17px;font-weight:700;margin:0 2px 10px}
+.pair{display:flex;gap:44px;align-items:flex-start;flex-wrap:wrap}
+.pair .live{width:calc(452px * var(--z))}
+.cap{font-size:15px;line-height:1.7;color:#444;margin:12px 2px 0}
+.cap b{color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(2,calc(428px * var(--sz,.96)));gap:26px 24px}
+.steps h3{font-size:17px;margin:0 2px 8px}
+.steps p{font-size:15px;line-height:1.65;color:#444;margin:8px 2px 0}
+@media (max-width:1380px){.steps{grid-template-columns:calc(428px * var(--sz,.96))}}
+@media (max-width:940px){.two{flex-direction:column;gap:30px}.side{width:100%}.pair{gap:0}}
+.ask{margin-top:40px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:19px;margin:0 0 8px}
+.ask p{font-size:16px;line-height:1.75;color:#333;margin:6px 0}
+.src{font-size:13px;line-height:1.7;color:var(--ink3);max-width:800px;margin:14px 0 0}
+.src a{color:var(--ink2)}
+
+/* The phone: 428 x 926 pt, the owner's own size. Everything in it is in the app's points. */
+.phone{zoom:var(--z);width:452px;border-radius:64px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.scr{position:relative;width:428px;height:926px;border-radius:52px;background:#fff;overflow:hidden}
+.notch{position:absolute;left:133px;top:0;width:162px;height:33px;border-radius:0 0 20px 20px;background:#0B0B0B;z-index:60}
+.clock{position:absolute;left:44px;top:15px;font-size:16px;font-weight:600}
+.bat{position:absolute;right:34px;top:18px;width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.ind{position:absolute;left:143px;bottom:8px;width:142px;height:5px;border-radius:3px;background:#111;z-index:61}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:96px;padding-bottom:34px;background:#fff;border-top:.5px solid rgba(0,0,0,.13);display:flex}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:500;color:#8C8C8C}
+.tabs div.on{color:var(--green);font-weight:700}
+.tabs u{position:relative;display:block;width:27px;height:33px;text-decoration:none;font:27px/33px TabO}
+.tabs .on u::before{content:attr(data-g);position:absolute;left:0;top:0;font-family:TabF;opacity:.22}
+.bk{position:absolute;left:19px;right:19px;top:59px}
+.bk .n{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;letter-spacing:-.4px}
+.bk .n i{font-style:normal;font-size:12.3px;font-weight:600;letter-spacing:0;color:#fff;background:var(--green);height:24px;line-height:24px;padding:0 16px 0 11px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
+.bk .f{display:flex;justify-content:space-between;border-top:1px solid #EDEDED;margin-top:10px;padding-top:8px;font-size:12.5px;color:var(--ink2);text-align:center}
+.bk .f b{display:block;font-size:17px;color:var(--green)}
+
+/* the film */
+.film{position:absolute;left:11px;right:11px;top:172px;bottom:104px;border-radius:26px;overflow:hidden;background:#222 center/cover}
+.film video{position:absolute;left:-2px;top:-2px;width:calc(100% + 4px);height:calc(100% + 4px);object-fit:cover}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.24) 0,transparent 20%,transparent 60%,rgba(0,0,0,.42) 82%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.film>*:not(video){z-index:2}
+.label{position:absolute;left:12px;top:15px;max-width:240px;display:flex;align-items:center;gap:5px;background:rgba(14,13,11,.5);color:#fff;border-radius:12px;padding:7px 10px;font-size:13px;line-height:16px;font-weight:600;white-space:nowrap}
+.label svg{width:9px;height:12px;flex:0 0 auto}
+.fd{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.disc{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);color:#fff;font:19px/36px PLine;text-align:center;border:0;padding:0;display:block}
+.disc.tr{position:absolute;right:12px;top:56px;display:flex;align-items:center;justify-content:center}
+.disc.tr svg{width:23px;height:23px}
+.live .disc.snd,.live .cc,.live .film{cursor:pointer}
+.say{position:absolute;left:24px;right:74px;bottom:24px;height:20px;font-size:15px;line-height:20px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap;pointer-events:none}
+.bits{position:absolute;left:24px;right:24px;bottom:11px;height:3px;display:flex;gap:3px;pointer-events:none}
+.bits i{height:100%;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.bits b{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.ex{position:absolute;right:8px;bottom:31px;width:84px;text-align:center;color:#fff;font-size:11.5px;line-height:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px}
+.ex i{display:flex;width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);margin:0 auto 4px;align-items:center;justify-content:center}
+.ex svg{width:23px;height:23px}
+.paused{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:34px;background:rgba(14,13,11,.5);display:none;align-items:center;justify-content:center;pointer-events:none}
+.paused svg{width:28px;height:28px;margin-left:4px}
+.is-paused .paused{display:flex}
+
+/* by the words: a disc, or the word with its switch */
+.disc.by{position:absolute;left:18px;bottom:52px;display:flex;align-items:center;justify-content:center}
+.disc.by svg{width:23px;height:23px}
+.chip{position:absolute;left:18px;bottom:53px;height:34px;display:flex;align-items:center;gap:9px;padding:0 8px 0 13px;border:0;border-radius:17px;background:rgba(14,13,11,.58);color:#fff;font:600 14px/18px var(--ui);white-space:nowrap}
+.chip u{position:relative;width:36px;height:22px;border-radius:11px;background:rgba(255,255,255,.32);transition:background .15s}
+.chip u::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:9px;background:#fff;transition:left .15s}
+.chip.on u{background:#2FA36B}
+.chip.on u::after{left:16px}
+
+/* Settings, as it is today */
+.set{zoom:var(--sz,.96);width:428px;border-radius:26px;background:#fff;padding:22px 20px 26px;border:1px solid #DADAD6}
+.set h4{font:700 32px/38px "New York",ui-serif,"Iowan Old Style",Georgia,serif;margin:0 0 18px}
+.set h5{font-size:19px;line-height:23px;font-weight:700;letter-spacing:-.2px;margin:0 0 10px}
+.set .card{border:1px solid #E2E2E2;border-radius:14px;padding:6px 14px}
+.set .r{display:flex;align-items:center;justify-content:space-between;min-height:50px;font-size:17px;line-height:20px;border-top:.5px solid #E2E2E2}
+.set .r:first-child{border-top:0}
+.set .r span{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--ink2)}
+.set .r em{font-style:normal;font-size:26px;line-height:28px;color:var(--ink3)}
+.set .sw{width:51px;height:31px;border-radius:16px;background:#1B7A4D;position:relative}
+.set .sw::after{content:"";position:absolute;right:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+
+/* the foot of the card alone, for the four steps */
+.crop{zoom:var(--sz,.96);position:relative;width:428px;height:330px;border-radius:26px;overflow:hidden;background:#222}
+.crop .film{left:0;right:0;top:auto;bottom:0;height:650px;border-radius:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>屏幕上只放字幕开关，语言留在 Settings</h1>
+<div class="lead">
+<p>片子上的按钮只管一件事：点一下字幕关，再点一下字幕开。不弹单子，也不选语言。</p>
+<p>三个手机都能直接点，片子和字幕是现在 app 里的 Seven Oaks。只有这个按钮是新的，别的都没动。</p>
+</div>
+
+<h2 class="sec">G　CC 按钮就在字幕旁边<span class="rec">推荐</span></h2>
+<div class="two">
+  <div class="live"><div class="try">点字幕上面的 CC 试试</div><div id="g"></div></div>
+  <div class="side"><div class="steps" id="steps"></div></div>
+</div>
+
+<div class="pair">
+  <div class="live"><h2 class="sec">H　写出字来，带一个小开关</h2><div class="try">点「Subtitles」试试</div><div id="h"></div>
+    <p class="cap"><b>最不用猜：</b>和 Settings 里那一行一个样子，绿的是开，灰的是关。中文的 app 里写「字幕」。代价是比 G 宽，一直占着画面左下角。</p></div>
+  <div class="live"><h2 class="sec">F　放在右上角（上一版的）</h2><div class="try">点右上角第二排的 CC 试试</div><div id="f"></div>
+    <p class="cap"><b>和声音、收藏、分享在一起，</b>画面下面最干净。但是按钮在右上角，字幕在左下角，点了以后变化离手指很远，容易没看到。</p></div>
+</div>
+
+<h2 class="sec">语言：还在 Settings，和现在一样</h2>
+<div class="two" style="margin-top:12px">
+  <div class="set"><h4>Settings</h4><h5>General</h5><div class="card"><div class="r">Sound<i class="sw"></i></div><div class="r">Subtitles<i class="sw"></i></div><div class="r">Language<span>English<em>›</em></span></div><div class="r">Reset preferences<em>›</em></div></div></div>
+  <div class="side"><div class="lead">
+    <p><b>这一页不改。</b>app 第一次打开就跟着手机的语言，大部分人不用自己选；要换，在 Language 那一行。</p>
+    <p><b>字幕跟着这里的语言走：</b>选了中文，片子上的字幕就是中文。</p>
+    <p><b>Subtitles 那一行也留着，</b>和片子上的按钮是同一个开关，在哪边点都一样。</p>
+  </div></div>
+</div>
+
+<div class="ask">
+  <h2>你回什么</h2>
+  <p><b>「G 做」、「H 做」或者「F 做」。</b></p>
+  <p>我推荐 G：按钮挨着字幕，一点，眼睛看着的那行字就没了，马上知道它是管什么的。它也小，和右上角那几个圆钮一样大。</p>
+  <p><b>三种都一样的：</b>点一次，所有片子都跟着变，下次打开还记得。房子的照片卡没有字幕，不放这个按钮。</p>
+</div>
+</div>
+
+<script>
+const P = "/demos/subtitle-switch-v1/"; // the film, its stills and the faces are v1's
+const SEGS = [["Seven Oaks Clubhouse", 6.1], ["Seven Oaks Entrance", 9.9], ["Seven Oaks Pool", 14.3], ["Seven Oaks Courts", 18.6], ["Seven Oaks Playground", 21.29], ["Seven Oaks Lake", 23.69], ["Seven Oaks Green Space", 26.09], ["Seven Oaks Neighborhood", 29.59]];
+const CUES = {
+  en: [[0.0, 2.45, "7 Oaks in Johns Creek, Georgia,"], [2.45, 4.64, "has 40 acres of green space"], [6.1, 6.96, "Kids can swim"], [6.96, 8.71, "for the 7 Oaks Tsunamis"], [8.71, 10.79, "For Thursday home meets, street"], [10.79, 12.67, "parking’s limited to one side"], [14.3, 16.08, "You can play ALTA and USTA"], [16.08, 17.42, "league tennis here"], [18.59, 20.65, "You can walk along the shore of"], [20.65, 22.89, "the neighborhood’s stocked lake"], [22.89, 24.85, "Every time you drive home, you"], [24.85, 27.25, "cross its dam on 7 Oaks Parkway,"], [27.25, 28.73, "the only road in or out"]],
+};
+const TAB = { feed: "\ue3d2", search: "\ue30c", saved: "\ue2a8", messages: "\ue15c", you: "\ue434" };
+const T = { en: { kind: "Community", tabs: ["Feed", "Search", "Saved", "Messages", "You"], homes: "Homes", explore: "Explore", cells: [["$1M", "median price"], ["1994", "year built"], ["$175/mo", "HOA fee"], ["Top-rated", "schools"]] } };
+const line = (d, w = 1.9, c = "currentColor") => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+// On: a filled plate with the letters cut out. Off: the outline, struck through.
+const CS = "M10.600 10.400a2.300 2.300 0 1 0 0 3.200M17.400 10.400a2.300 2.300 0 1 0 0 3.200";
+const ccIcon = (on) => on
+  ? `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><rect x="2" y="4.500" width="20" height="15" rx="4" fill="#fff"/><path d="${CS}" stroke="#1B1A18" stroke-width="2"/></svg>`
+  : line(`<rect x="2.500" y="5" width="19" height="14" rx="3.500"/><path d="${CS}"/><path d="M3.500 21.500 20.500 2.500"/>`);
+const PIN = '<svg viewBox="0 0 11 13"><path fill="#fff" fill-rule="evenodd" d="M5.500 0A4.800 4.800 0 00.7 4.800C.7 8.200 5.500 13 5.500 13s4.800-4.800 4.800-8.200A4.800 4.800 0 005.500 0zm0 6.500a1.700 1.700 0 110-3.400 1.700 1.700 0 010 3.400z"/></svg>';
+const HOUSE = line('<path d="M3.500 11 12 4l8.500 7M5.500 9.800V20h13V9.800M10 20v-5.500h4V20"/>', 1.9, "#0E4534");
+const COMPASS = line('<circle cx="12" cy="12" r="8.500"/><path d="m15.500 8.500-2 5-5 2 2-5 5-2Z"/>', 1.9, "#0E4534");
+const PLAY = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3.500v17l14-8.500z"/></svg>';
+
+const cueAt = (l, t) => (CUES[l].find((c) => t >= c[0] && t < c[1]) || [0, 0, ""])[2];
+const segAt = (t) => Math.max(0, SEGS.findIndex((s) => t < s[1]));
+const LONG = SEGS[SEGS.length - 1][1];
+
+const BUTTON = {
+  g: '<button class="disc cc by" aria-label="Subtitles"></button>',
+  f: '<button class="disc cc tr" aria-label="Subtitles"></button>',
+  h: '<button class="chip cc">Subtitles<u></u></button>',
+};
+const filmHtml = (s, still) => `<div class="film" style="background-image:url('${P}${still ? "lake" : "first"}.jpg')">
+  ${still ? "" : `<video src="${P}seven-oaks.mp4" poster="${P}first.jpg" muted playsinline loop autoplay preload="auto"></video>`}
+  <div class="label">${PIN}<span></span></div>
+  <div class="fd"><button class="disc snd" aria-label="Sound">\ue456</button><b class="disc">\ue2a8</b><b class="disc">\ue398</b></div>
+  ${BUTTON[s.kind]}
+  <div class="say"></div>
+  <div class="ex"><div><i>${HOUSE}</i><span></span></div><div><i>${COMPASS}</i><span></span></div></div>
+  <div class="bits">${SEGS.map((g, i) => `<i style="flex:${(g[1] - (i ? SEGS[i - 1][1] : 0)).toFixed(2)}"><b></b></i>`).join("")}</div>
+  <div class="paused">${PLAY}</div>
+</div>`;
+
+/** What is drawn from the state alone: everything but the film's own time. */
+function dress(root, s) {
+  const t = T[s.lang], q = (c) => root.querySelector(c), all = (c) => [...root.querySelectorAll(c)];
+  all(".ex span").forEach((e, i) => { e.textContent = i ? t.explore : t.homes; });
+  if (s.kind === "h") q(".cc").classList.toggle("on", s.on);
+  else q(".cc").innerHTML = ccIcon(s.on);
+  if (q(".snd")) q(".snd").textContent = s.sound ? "\ue450" : "\ue456";
+  if (!q(".bk")) return;
+  q(".bk").innerHTML = `<div class="n">Seven Oaks<i>${t.kind}</i></div><div class="f">${t.cells.map(([v, l]) => `<span><b>${v}</b>${l}</span>`).join("")}</div>`;
+  q(".tabs").innerHTML = t.tabs.map((n, i) => { const g = Object.values(TAB)[i]; return `<div class="${i ? "" : "on"}"><u data-g="${g}">${g}</u>${n}</div>`; }).join("");
+}
+/** What the film's time draws: the place, the words, the bar. */
+function paint(root, s, at) {
+  const k = segAt(at);
+  root.querySelector(".label span").textContent = SEGS[k][0];
+  const say = root.querySelector(".say");
+  const words = s.note && performance.now() < s.note[1] ? s.note[0] : s.on ? cueAt(s.lang, at) : "";
+  if (say.dataset.w !== words) {
+    say.dataset.w = words;
+    say.textContent = words;
+    // A line that runs over shrinks a little, as the app's does.
+    let px = 15;
+    say.style.fontSize = "15px";
+    while (say.scrollWidth > say.clientWidth + 0.5 && px > 11) { px -= 0.25; say.style.fontSize = `${px}px`; }
+  }
+  root.querySelectorAll(".bits b").forEach((b, i) => {
+    const from = i ? SEGS[i - 1][1] : 0;
+    b.style.width = `${Math.max(0, Math.min(1, (at - from) / (SEGS[i][1] - from))) * 100}%`;
+  });
+}
+
+const live = [];
+function phone(id, kind) {
+  const root = document.getElementById(id), s = { kind, lang: "en", on: true, sound: false };
+  root.innerHTML = `<div class="phone"><div class="scr"><div class="notch"></div><span class="clock">7:48</span><span class="bat"><i></i></span><div class="bk"></div>${filmHtml(s)}<div class="tabs"></div><div class="ind"></div></div></div>`;
+  const v = root.querySelector("video"), film = root.querySelector(".film");
+  v.muted = true;
+  const me = { root, s, v, wants: true };
+  live.push(me);
+  dress(root, s);
+  film.addEventListener("click", (ev) => {
+    const hit = (c) => ev.target.closest(c);
+    if (hit(".cc")) {
+      s.on = !s.on;
+      // H says it itself; the others say it where the words are, for a second.
+      s.note = kind === "h" || (s.on && cueAt(s.lang, v.currentTime)) ? null : [s.on ? "Subtitles on" : "Subtitles off", performance.now() + 1300];
+    } else if (hit(".snd")) {
+      s.sound = !s.sound;
+      for (const o of live) if (o !== me) { o.s.sound = false; o.v.muted = true; dress(o.root, o.s); }
+      v.muted = !s.sound;
+      if (s.sound) { me.wants = true; v.play().catch(() => {}); }
+    } else if (hit(".fd") || hit(".ex")) return;
+    else { me.wants = v.paused; me.wants ? v.play().catch(() => {}) : v.pause(); }
+    dress(root, s);
+  });
+  const tick = () => { root.classList.toggle("is-paused", v.paused); paint(root, s, v.currentTime); requestAnimationFrame(tick); };
+  tick();
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (me.wants) v.play().catch(() => {}); }, { threshold: 0.25 }).observe(film);
+}
+for (const k of ["g", "h", "f"]) phone(k, k);
+
+const STILL = 21.6;
+const STEPS = [
+  { s: { lang: "en", on: true }, h: "字幕开着", p: "CC 是实心的，就在字幕上面。" },
+  { s: { lang: "en", on: false }, h: "点了一下", p: "字幕没了，CC 变成空心、划掉一道。按钮不动，再点一下字幕就回来。" },
+];
+document.getElementById("steps").innerHTML = STEPS.map((x) => `<div><h3>${x.h}</h3><div class="crop">${filmHtml({ kind: "g", ...x.s }, true)}</div><p>${x.p}</p></div>`).join("");
+const still = () => document.querySelectorAll(".crop").forEach((c, i) => { dress(c, { kind: "g", ...STEPS[i].s }); c.querySelector(".snd").textContent = "\ue450"; paint(c, STEPS[i].s, STILL); });
+const zoom = () => {
+  const w = document.documentElement.clientWidth, st = document.documentElement.style;
+  st.setProperty("--z", Math.max(0.5, Math.min(1, (w - 28) / 452)).toFixed(3));
+  st.setProperty("--sz", Math.max(0.5, Math.min(0.96, (w - 28) / 428)).toFixed(3));
+};
+zoom();
+still();
+new ResizeObserver(zoom).observe(document.documentElement);
+</script>
+</body>
+</html>

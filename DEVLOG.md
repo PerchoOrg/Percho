@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:29 UTC — phase1607.3: the film's button only turns subtitles on and off; language stays in Settings (a demo page, `/demos/subtitle-switch-v2`)
+
+**Objective**: Owner, on phase1607.2: 「这个开关应该在屏幕里边，但是你语言的设置应该可以在 setting 里，对吧？你不可能在屏幕上选择语言。你再给我设计设计。」 E, the list of languages on the film, is out.
+**Actions**: `apps/web/public/demos/subtitle-switch-v2/index.html`, on v1's film, stills and faces. Three working phones, one tap off, one tap on in each; Settings drawn as it is today. No app code touched.
+- **G (recommended)**: a CC disc over the words, the size of the corner's. Filled when on; outline, struck through, when off.
+- **H**: the word "Subtitles" with a small switch, in the same place.
+- **F**: phase1607.2's, a CC disc under the share button.
+**Decisions**: G because the change happens beside the finger; from the top right (F) the words go at the other end of the picture. H needs no guessing but is three times as wide. With G and F the words' place says "Subtitles off" for a second, so a tap between two spoken lines shows something too. Settings needs nothing: Sound, Subtitles and Language are there already, the app starts in the phone's own language (`state/lang.ts`), and its Subtitles row is the same stored setting as the film's button (`state/subtitles.ts`, remembered).
+**Checked**: every tap driven in a phone-sized Chrome (428); the page looked at again at 1500.
+**Next steps**: Waits for his 「G 做」, 「H 做」 or 「F 做」. To build: the button in `CommunityFace.tsx`, on a film that has subtitles, its tap through `tap-slot` like the corner discs'; "Subtitles off" / "Subtitles on" (G, F) need rows in `lang-words`. `TourHero.tsx` reads the same setting: decide then whether the community page's film gets the button.
+
 ## 2026-12-31 18:27 UTC — phase1610: a shared home's page shows its photographs, and FMLS's logo once on a screen
 
 **Objective**: owner, on a home shared to WeChat (1189 High Falls Lane, FMLS #7874631): 「房子分享的链接打开没东西 而且底下的fmls logo有两个重复」.
