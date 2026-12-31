@@ -182,6 +182,21 @@ describe("priceSection", () => {
 		expect(view?.trend).toBeUndefined();
 	});
 
+	it("names the larger place the sales are of, where they are not its own", () => {
+		const view = priceSection({
+			...base,
+			salesOf: "Windward",
+			priceRange: {
+				lo: 500_000,
+				mid: 610_000,
+				hi: 720_000,
+				basis: "sold",
+				count: 6,
+			},
+		});
+		expect(view?.line).toBe("What homes across Windward sold for");
+	});
+
 	it("falls back to its city's middle sale, then to an estimate, each named", () => {
 		const city = priceSection({
 			...base,
@@ -208,6 +223,10 @@ describe("priceSection", () => {
 			view?.trend?.since,
 			view?.trend?.basis,
 			"What homes here are asking",
+			"What homes across Windward sold for",
+			"What homes across St. Ives are asking",
+			"across Windward",
+			"Sold for $350K to $513K across Windward",
 			"Suwanee's median price",
 			"typical home value",
 		]) {

@@ -41,6 +41,7 @@ describe('a basic card as a film is sent', () => {
 
 describe('what the homes sold say', () => {
   const sold = {
+    fmls_names: ['windward'],
     sales: 25,
     kind_share: { house: 1, townhome: 0, condo: 0 },
     amenity_share: {},
@@ -51,13 +52,20 @@ describe('what the homes sold say', () => {
   } as unknown as SoldRow;
 
   it('a community nobody has researched has its sales alone', () => {
-    const profile = withSold(null, sold);
+    const profile = withSold(null, sold, 'Windward');
     expect(profile?.priceRange?.mid).toBe(491710);
     expect(communityLines(profile ?? {})[0]).toBe('Sold for $350K to $513K');
   });
 
+  it('figures of a larger place say whose they are', () => {
+    const part = withSold(null, sold, 'Windward - New Port Bay');
+    expect(part?.salesOf).toBe('Windward');
+    expect(communityLines(part ?? {})[0]).toBe('Sold for $350K to $513K across Windward');
+    expect(withSold(null, sold, 'Windward')).not.toHaveProperty('salesOf');
+  });
+
   it('nothing known is nothing said', () => {
-    expect(withSold(null, null)).toBeNull();
+    expect(withSold(null, null, 'Windward')).toBeNull();
     expect(communityLines({})).toEqual([]);
   });
 });

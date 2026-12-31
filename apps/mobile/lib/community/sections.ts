@@ -94,7 +94,9 @@ function trendOf(
 }
 
 export function priceSection(profile: CommunityProfile): PriceView | null {
-	const { priceRange, cityPrice, estimate, homeValue, homeFacts } = profile;
+	const { priceRange, cityPrice, estimate, homeValue, homeFacts, salesOf } =
+		profile;
+	const where = salesOf ? `across ${salesOf}` : "here";
 	const value = homeValue?.series[homeValue.series.length - 1]?.value;
 	const said: { amount: string; line: string } | null = priceRange
 		? {
@@ -105,14 +107,14 @@ export function priceSection(profile: CommunityProfile): PriceView | null {
 				line:
 					priceRange.basis === "sold"
 						? [
-								"What homes here sold for",
+								`What homes ${where} sold for`,
 								estimate?.label.includes("asking")
 									? `asking now about ${estimate.display}`
 									: null,
 							]
 								.filter(Boolean)
 								.join(" · ")
-						: "What homes here are asking",
+						: `What homes ${where} are asking`,
 			}
 		: cityPrice
 			? {
