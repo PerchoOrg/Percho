@@ -15,6 +15,7 @@
  * not the profile.
  */
 import type { CommunityProfile } from "@percho/shared/community-profile";
+import type { PriceTrend } from "@percho/shared/price-trend";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 import { useMemo } from "react";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
@@ -30,6 +31,7 @@ export function ExploreBody({
 	photos,
 	segments,
 	crime,
+	priceTrend,
 	beforeResources,
 }: {
 	profile: CommunityProfile;
@@ -39,6 +41,8 @@ export function ExploreBody({
 	segments: readonly TourSegment[] | undefined;
 	/** What the police who serve it reported; absent where they report none. */
 	crime: CityCrime | undefined;
+	/** What homes have cost month by month (phase1596). */
+	priceTrend: PriceTrend | undefined;
 	/** Drawn between the cards and Resources — "You may also like" (phase470). */
 	beforeResources?: React.ReactNode;
 }) {
@@ -58,6 +62,7 @@ export function ExploreBody({
 				photos={photos}
 				segments={segments}
 				crime={crime}
+				priceTrend={priceTrend}
 			/>
 
 			{beforeResources}

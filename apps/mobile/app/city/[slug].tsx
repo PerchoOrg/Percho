@@ -185,6 +185,11 @@ export default function CityScreen() {
 				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
+				// As a community's page (phase1540): the figure being typed in the
+				// calculator stays above the keyboard.
+				automaticallyAdjustKeyboardInsets
+				keyboardDismissMode="on-drag"
+				keyboardShouldPersistTaps="handled"
 			>
 				{/* The community page's hero, as is (phase331): same height, glass
 				    buttons, sound toggle, and its chip strip — one chip per

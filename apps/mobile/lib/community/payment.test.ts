@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_TAX_RATE } from "../listing/cost";
-import { payment, taxRateOf, typed } from "./payment";
+import { payment, putDown, taxRateOf, typed } from "./payment";
 
 describe("payment", () => {
 	const windward = {
@@ -82,5 +82,14 @@ describe("typed", () => {
 		expect(typed("7.21")).toBe(7.21);
 		expect(typed("")).toBe(0);
 		expect(typed("7.2.1")).toBe(0);
+	});
+});
+
+describe("putDown", () => {
+	it("is a percent up to 100, and dollars past it", () => {
+		expect(putDown(20, 900_000)).toBe(20);
+		expect(putDown(180_000, 900_000)).toBe(20);
+		expect(putDown(2_000_000, 900_000)).toBe(100);
+		expect(putDown(180_000, 0)).toBe(0);
 	});
 });
