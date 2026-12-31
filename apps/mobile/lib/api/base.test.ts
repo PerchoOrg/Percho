@@ -8,6 +8,7 @@ import {
 	communityAroundUrl,
 	communityDetailUrl,
 	coverCardUrl,
+	coverMarkUrl,
 	coverThirdUrl,
 	coverWideUrl,
 	feedPoolUrl,
@@ -31,6 +32,18 @@ describe("coverCardUrl", () => {
 		expect(coverThirdUrl(u)).toMatch(/\/api\/photo\/coverThird\/a-1\/b\.jpg$/);
 		// Cut already: it stays as it is.
 		expect(coverWideUrl(coverCardUrl(u))).toBe(coverCardUrl(u));
+	});
+	it("has a mark on the map beside the cover", () => {
+		expect(
+			coverMarkUrl(
+				"https://x.supabase.co/storage/v1/object/public/community-covers/a-1/b.jpg",
+			),
+		).toBe(
+			"https://x.supabase.co/storage/v1/object/public/community-covers/marks/a-1/b.jpg",
+		);
+		expect(coverMarkUrl("https://v.net/a/thumb.jpg")).toBe(
+			"https://v.net/a/thumb.jpg",
+		);
 	});
 	it("leaves any other picture as it is", () => {
 		const u =

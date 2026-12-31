@@ -111,9 +111,18 @@ function coverAt(
 export const coverCardUrl = (heroUrl: string): string =>
 	coverAt("cover", heroUrl);
 
-/** As a small square or 4:3: a list's row, a mark on the map (phase1597). */
+/** As a small square or 4:3: a list's row (phase1597). */
 export const coverWideUrl = (heroUrl: string): string =>
 	coverAt("coverWide", heroUrl);
+
+/**
+ * As a mark on the map: a file of its own beside the cover
+ * (`apps/web/lib/communities/cover-mark.ts`). Seventy are drawn at once and an
+ * iPhone asks for four at a time, so it must not wait on our server. One that
+ * is not there is an error the mark answers with `coverWideUrl`.
+ */
+export const coverMarkUrl = (heroUrl: string): string =>
+	heroUrl.replace("/community-covers/", "/community-covers/marks/");
 
 /** As one of the three under "You may also like" (phase1597). */
 export const coverThirdUrl = (heroUrl: string): string =>

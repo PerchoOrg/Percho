@@ -7,7 +7,8 @@ vi.mock('next/cache', () => ({
   unstable_cache:
     (fn: (...args: unknown[]) => Promise<unknown>) =>
     async (...args: unknown[]) => {
-      const key = JSON.stringify(args);
+      // As Next has it: the function's text is part of the key.
+      const key = `${fn}-${JSON.stringify(args)}`;
       if (!kept.has(key)) kept.set(key, await fn(...args));
       return kept.get(key);
     },
@@ -66,6 +67,11 @@ describe('smallPhoto', () => {
     etag = '"two"';
     await smallPhoto('coverWide', 'a.jpg');
     expect(gets()).toBe(2);
+  });
+
+  it('keeps it under a name of our own, whatever this file compiles to', async () => {
+    await smallPhoto('cover', 'a.jpg');
+    expect([...kept.keys()][0]).toMatch(/^cutPhoto-\["cover","a.jpg"/);
   });
 
   it('does not keep a photo opened whole', async () => {

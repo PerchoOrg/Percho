@@ -55,6 +55,7 @@
     "community:profile": "tsx ../../scripts/admin/upsert-community-profile.ts",
     "community:audit": "tsx ../../scripts/admin/audit-community-explore.ts",
     "community:cover": "tsx ../../scripts/admin/set-community-cover.ts",
+    "community:marks": "tsx ../../scripts/admin/cover-marks.ts",
     "community:safety": "tsx ../../scripts/admin/import-community-safety.ts",
     "community:values": "tsx ../../scripts/admin/import-community-values.ts",
     "community:highway": "tsx ../../scripts/admin/import-community-highway.ts",

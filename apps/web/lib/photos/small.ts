@@ -77,12 +77,13 @@ export async function cutPhoto(size: PhotoSize, path: string): Promise<string> {
   }
 }
 
-const keptCut = unstable_cache(
-  // The last two are only part of the key.
-  async (size: PhotoSize, path: string, _original: string, _spec: string) => cutPhoto(size, path),
-  ['small-photo'],
-  { revalidate: YEAR_S },
-);
+// The last two are only part of the key.
+const cut = async (size: PhotoSize, path: string, _original: string, _spec: string) =>
+  cutPhoto(size, path);
+// Next puts the function's compiled text in the key as well: a change anywhere
+// in this file lost every cut that was kept (seen 2026-12-31). Its name instead.
+cut.toString = () => 'cutPhoto';
+const keptCut = unstable_cache(cut, ['small-photo'], { revalidate: YEAR_S });
 
 /**
  * The photo at a size. Throws `NoSmallPhoto`; a failure is not kept. Nor is
@@ -92,6 +93,6 @@ export async function smallPhoto(size: PhotoSize, path: string): Promise<Buffer>
   if (size === 'full') return Buffer.from(await cutPhoto(size, path), 'base64');
   const { headers } = await ask(sourceOf(size, path), 'HEAD');
   const original = headers.get('etag') ?? headers.get('last-modified') ?? '';
-  const cut = await keptCut(size, path, original, JSON.stringify(PHOTO_SIZES[size]));
-  return Buffer.from(cut, 'base64');
+  const small = await keptCut(size, path, original, JSON.stringify(PHOTO_SIZES[size]));
+  return Buffer.from(small, 'base64');
 }

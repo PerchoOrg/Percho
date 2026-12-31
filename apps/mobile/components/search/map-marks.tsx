@@ -6,7 +6,7 @@
  * got a map (phase1132; owner, 2026-12-21: 「和search一致 显示名字 不要显示价格」),
  * so the two are the same drawing at the same zoom.
  */
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
 	Image,
 	Platform,
@@ -15,7 +15,7 @@ import {
 	type ViewStyle,
 } from "react-native";
 import { type LatLng, type MapMarker, Marker } from "react-native-maps";
-import { coverWideUrl } from "../../lib/api/base";
+import { coverMarkUrl, coverWideUrl } from "../../lib/api/base";
 import {
 	LOOKS,
 	type LookName,
@@ -203,6 +203,18 @@ const round = (r: number): ViewStyle => ({
 	borderRadius: r,
 });
 
+/** A cover's own small file for the map; where it has none, the site's copy. */
+function MarkImage({ heroUrl }: { heroUrl: string }) {
+	const [none, setNone] = useState(false);
+	return (
+		<Image
+			source={{ uri: none ? coverWideUrl(heroUrl) : coverMarkUrl(heroUrl) }}
+			onError={() => setNone(true)}
+			style={markStyles.photo}
+		/>
+	);
+}
+
 /** A filmed place's photograph in its ring, or the tick of one that is picked. */
 function Face({
 	look,
@@ -244,11 +256,7 @@ function Face({
 						redraw={redraw}
 					/>
 				) : (
-					<Image
-						resizeMethod="resize"
-						source={{ uri: coverWideUrl(heroUrl) }}
-						style={markStyles.photo}
-					/>
+					<MarkImage key={heroUrl} heroUrl={heroUrl} />
 				)
 			) : (
 				<Text style={[markStyles.initial, { fontSize: size - 1 }]}>
