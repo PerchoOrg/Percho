@@ -17,6 +17,13 @@ import { hasLink } from "@percho/shared/lookup";
  *   · List ↔ Map is one button floating at the foot (phase745,
  *     `ViewSwitch`). Map is everything below this section, unchanged,
  *     drawing only what the conditions leave.
+ *   · the conditions are set over the map as over the list, by the same row in
+ *     the same place (`FinderSlots`, phase1599; owner, 2026-12-31: 「地图视角
+ *     没有filtering」 — an agent's tab opens on the map, and had to go to the
+ *     list to find them). With one set the map is of the communities that pass
+ *     alone, its counts too: no city, metro area or place with no film, which
+ *     the conditions are not known of. A part of town chosen, or nothing that
+ *     passes in view, and the map moves to them.
  *   · a link to a point (the feed's Map button) brings the map up.
  *   · (until phase1500, see the next section) a typed search answers in a
  *     plain page under the box (phase748; owner,
@@ -250,6 +257,7 @@ import { Text, TextInput } from "../../components/Text";
 import { androidLift } from "../../components/android-edge";
 import { STATIC_MARK_TRACKS, androidMap } from "../../components/map/android";
 import { Finder, type FinderEntry } from "../../components/search/Finder";
+import { FinderSlots } from "../../components/search/FinderSlots";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
 import {
 	NoTourCard,
@@ -496,6 +504,8 @@ const METRO_REGION = {
 const FOUND_MAP_SHARE = 0.5;
 const FOUND_EDGES = { right: 36, bottom: 58, left: 36 };
 const BOX_CLEAR = 76;
+/** The row of conditions under the box (`FinderSlots`). */
+const SLOTS_H = 52;
 /** Filmed places listed where there is no point to measure miles from. */
 const NEAR_ROWS = 8;
 const LINE_NO_TOUR = "No video tour yet";
@@ -573,16 +583,16 @@ export default function SearchTab() {
 		finderKind,
 		samplerEnabled() ? 4 : stage,
 	);
-	const foundIds = useMemo(
+	const found = useMemo(
 		() =>
 			groupsOn(finderFilters).length > 0 || finderKind !== "all"
-				? new Set(
-						foundAmong(finder.entries, finderFilters, finderKind, answered).map(
-							(e) => e.id,
-						),
-					)
+				? foundAmong(finder.entries, finderFilters, finderKind, answered)
 				: null,
 		[finder.entries, finderFilters, finderKind, answered],
+	);
+	const foundIds = useMemo(
+		() => found && new Set(found.map((e) => e.id)),
+		[found],
 	);
 	const noteOpen = (places: number, index: number) =>
 		trackUsage({
@@ -1253,6 +1263,17 @@ export default function SearchTab() {
 	const placeClusters = useMemo(() => {
 		if (searching) return foundMarks.groups;
 		if (cityBand) return [];
+		// Under the finder's conditions, what they leave.
+		if (found) {
+			return clusterPlaces(
+				found.flatMap((e) => {
+					const at = pointOf(e.card);
+					return at ? [{ name: e.card.name, ...at }] : [];
+				}),
+				region,
+				mapSize,
+			);
+		}
 		return countsBeside(
 			clusterPlaces(livePlaces, region, mapSize),
 			(pool.areas ?? []).flatMap((u) => (u.areaSlug ? [u.centroid] : [])),
@@ -1264,6 +1285,7 @@ export default function SearchTab() {
 		searching,
 		foundMarks,
 		cityBand,
+		found,
 		region,
 		mapSize,
 		livePlaces,
@@ -1287,7 +1309,8 @@ export default function SearchTab() {
 	const lookAt = (level: Level, path: string) => lookOf(level, filmed(path));
 
 	/** The filmed cities, from the city band in, and the filmed metro areas while
-	 *  the map shows counts; over a search the cities and areas it found. */
+	 *  the map shows counts; over a search the cities and areas it found. None
+	 *  under the finder's conditions, which are of communities. */
 	const openPlaces = useMemo((): OpenPlace[] => {
 		if (searching) {
 			return foundPlaces.flatMap((f) =>
@@ -1304,6 +1327,7 @@ export default function SearchTab() {
 					: [],
 			);
 		}
+		if (found) return [];
 		if (!cityBand) {
 			return (pool.areas ?? []).flatMap((u) =>
 				u.areaSlug
@@ -1354,6 +1378,7 @@ export default function SearchTab() {
 		searching,
 		foundPlaces,
 		filmed,
+		found,
 		cityBand,
 		pool.areas,
 		pool.geoUnits,
@@ -1406,6 +1431,31 @@ export default function SearchTab() {
 		// is not guaranteed after a programmatic animation.
 		setRegion(target);
 		return true;
+	};
+
+	/** Where, as it was when the map was last moved for the conditions. */
+	const heldWhere = useRef("");
+	/**
+	 * The map on what the conditions leave: called when a sheet over it is put
+	 * away, and as it comes up over the list. It moves for a part of town just
+	 * chosen, or when nothing that passes is in view; else it stays where the
+	 * buyer had it.
+	 */
+	const holdFound = () => {
+		const where = [...finderFilters.where].sort().join();
+		const chosen = where !== "" && where !== heldWhere.current;
+		heldWhere.current = where;
+		const points = (found ?? []).flatMap((e) => pointOf(e.card) ?? []);
+		if (!chosen && placesInView(points, region).length > 0) return;
+		const target = regionHolding(heldTogether(points), pageSize, {
+			...FOUND_EDGES,
+			top: insets.top + BOX_CLEAR + SLOTS_H,
+			bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
+		});
+		if (!target) return;
+		mapRef.current?.animateToRegion(target, 500);
+		// As `flyTo`: the completion event is not guaranteed.
+		setRegion(target);
 	};
 
 	// `?focus=<unitId>` — the You tab's familiarity rows, the Saved tab's area
@@ -2510,20 +2560,18 @@ export default function SearchTab() {
 					)}
 				</View>
 
-				{/* On the map with conditions set: the list's slots are out of
-				    sight, so the map says it is drawing some of the places, and
-				    the way back to where that is changed. */}
-				{showMap && !showResults && !searching && foundIds && (
-					<Pressable
-						style={[styles.foundNote, { top: insets.top + 62 }]}
-						onPress={() => setView("list")}
-						accessibilityRole="button"
-					>
-						<Text style={styles.foundNoteTxt}>
-							{foundIds.size} of {finder.entries.length} places match
-							<Text style={styles.foundNoteLink}>{"  Change"}</Text>
-						</Text>
-					</Pressable>
+				{/* The conditions, where the list has them. */}
+				{showMap && !showResults && !searching && (
+					<View style={[styles.mapSlots, { top: insets.top + 62 }]}>
+						<FinderSlots places={finder.entries} onMap onDone={holdFound} />
+						{found?.length === 0 && (
+							<View style={styles.foundNote}>
+								<Text style={styles.foundNoteTxt}>
+									Nothing matches all of it
+								</Text>
+							</View>
+						)}
+					</View>
 				)}
 
 				{/* The box open with nothing typed yet: the past searches
@@ -2630,7 +2678,10 @@ export default function SearchTab() {
 									? SWITCH_FOOT + RAIL_CLEARANCE
 									: SWITCH_FOOT
 						}
-						onPress={() => setView(showMap ? "list" : "map")}
+						onPress={() => {
+							setView(showMap ? "list" : "map");
+							if (!showMap) holdFound();
+						}}
 					/>
 				)}
 			</View>
@@ -2923,8 +2974,8 @@ const styles = StyleSheet.create({
 		...androidLift(4),
 	},
 	searchInput: { flex: 1, ...textStyles.body, color: colors.ink },
+	mapSlots: { position: "absolute", left: 0, right: 0 },
 	foundNote: {
-		position: "absolute",
 		alignSelf: "center",
 		backgroundColor: colors.glass,
 		borderRadius: 14,
@@ -2932,7 +2983,6 @@ const styles = StyleSheet.create({
 		paddingVertical: 6,
 	},
 	foundNoteTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
-	foundNoteLink: { fontWeight: "600", color: colors.accent },
 	searchClear: { ...textStyles.title2, color: colors.ink2 },
 	sheet: {
 		backgroundColor: colors.surface,

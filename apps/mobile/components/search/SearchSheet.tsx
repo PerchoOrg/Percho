@@ -20,6 +20,7 @@ import {
 	budgetWords,
 	cityInPartKey,
 	districtLabel,
+	districtsWords,
 	findPlaces,
 	leftWith,
 	partKey,
@@ -50,6 +51,11 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  *     a group of their own (「school和commute有啥关系不要硬凑」); a
  *     floor or a ceiling as a buyer says it, never a band cut from our
  *     figures. No drive to a highway: 「对于一个外州的的人 完全是噪音」.
+ *     The district is a row that opens a page of its own (phase1599; owner,
+ *     2026-12-31: 「filtering的学区太多了 不可能全放这里」): they were eighteen
+ *     rows of cells by then, and every state adds its own. The page has a field
+ *     to type one in, and lists only those the other conditions leave places
+ *     in — with Suwanee chosen, Suwanee's.
  *
  * As before (phase748): an option is its words — no counts printed, no notes
  * on where a figure comes from — and one that would leave nothing is greyed
@@ -61,6 +67,9 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  * button (phase1127; owner, 2026-12-21: 「感觉按钮太多 能不能搜索框和filter放在
  * 一行？」, then ① off `/demos/picks-filter-v2`): Where is a row that opens
  * its own page in the sheet, the price, the home type and More stand in place.
+ *
+ * A page opened from a row lies over the one it was opened from, which is
+ * still where it was when the page is put away.
  */
 import { Children, type ReactNode, useEffect, useMemo, useState } from "react";
 import {
@@ -88,12 +97,16 @@ interface Props {
 	onClose: () => void;
 }
 
-const TITLE: Record<SearchSheetName, string> = {
+/** A page a row opens over the sheet it is in. */
+type Inner = "where" | "districts";
+
+const TITLE: Record<SearchSheetName | Inner, string> = {
 	where: "Where",
 	price: "Price",
 	kinds: "Home type",
 	more: "More",
 	all: "Filters",
+	districts: "School district",
 };
 
 const LAST = BUDGET_STEPS.length - 1;
@@ -120,19 +133,20 @@ export function SearchSheet(props: Props) {
 	);
 	/** A thumb is held: the list under it must not take the drag for a scroll. */
 	const [held, setHeld] = useState(false);
-	/** In the one sheet, Where's own page is open. */
-	const [inWhere, setInWhere] = useState(false);
+	/** The page a row opened, over the sheet's own. */
+	const [inner, setInner] = useState<Inner | null>(null);
 	useEffect(() => {
-		setInWhere(false);
+		setInner(null);
 		if (sheet !== "price") setDragged(undefined);
 	}, [sheet]);
-	const view = sheet === "all" && inWhere ? "where" : sheet;
+	const view = inner ?? sheet;
 	const shown =
 		dragged === undefined ? filters : { ...filters, budget: dragged };
 	const left = findPlaces(places, shown, "all").length;
 
 	const reset = () => {
 		if (view === "where") onChange({ where: [], commute: null });
+		else if (view === "districts") onChange({ districts: [] });
 		else if (view === "all") {
 			setDragged(undefined);
 			onChange(NO_FILTERS);
@@ -169,11 +183,11 @@ export function SearchSheet(props: Props) {
 			{sheet && view && (
 				<View style={styles.fill}>
 					<View style={styles.head}>
-						{view === sheet ? (
+						{inner === null ? (
 							<Text style={styles.title}>{TITLE[view]}</Text>
 						) : (
 							<Pressable
-								onPress={() => setInWhere(false)}
+								onPress={() => setInner(null)}
 								hitSlop={10}
 								accessibilityRole="button"
 								accessibilityLabel="Back to all filters"
@@ -187,50 +201,75 @@ export function SearchSheet(props: Props) {
 							</Text>
 						</Pressable>
 					</View>
-					<ScrollView
-						// Where's page and the one it opened from each start at their top.
-						key={view}
-						style={styles.fill}
-						contentContainerStyle={styles.body}
-						keyboardShouldPersistTaps="handled"
-						// Price needs no scrolling, and a scroll would take the drag.
-						scrollEnabled={view !== "price" && !held}
-					>
-						{view === "where" && <Where {...props} />}
-						{view === "price" && <View style={styles.priceAlone}>{price}</View>}
-						{view === "kinds" && (
-							<Cells columns={1}>
-								{KIND_OPTIONS.map((o) =>
-									several(props, "kinds", o.value, o.label),
+					<View style={styles.fill}>
+						<ScrollView
+							key={sheet}
+							style={styles.fill}
+							contentContainerStyle={styles.body}
+							keyboardShouldPersistTaps="handled"
+							// Price needs no scrolling, and a scroll would take the drag.
+							scrollEnabled={sheet !== "price" && !held}
+							accessibilityElementsHidden={inner !== null}
+							importantForAccessibility={
+								inner !== null ? "no-hide-descendants" : "auto"
+							}
+						>
+							{sheet === "where" && <Where {...props} />}
+							{sheet === "price" && (
+								<View style={styles.priceAlone}>{price}</View>
+							)}
+							{sheet === "kinds" && (
+								<Cells columns={1}>
+									{KIND_OPTIONS.map((o) =>
+										several(props, "kinds", o.value, o.label),
+									)}
+								</Cells>
+							)}
+							{sheet === "more" && (
+								<More {...props} onDistricts={() => setInner("districts")} />
+							)}
+							{sheet === "all" && (
+								<>
+									<WhereRow
+										filters={filters}
+										onPress={() => setInner("where")}
+									/>
+									<Group title={TITLE.price} />
+									{price}
+									<Group title={TITLE.kinds} />
+									<View style={styles.question}>
+										<Cells columns={3}>
+											{KIND_OPTIONS.map((o) =>
+												several(props, "kinds", o.value, o.label, true),
+											)}
+										</Cells>
+									</View>
+									<More {...props} onDistricts={() => setInner("districts")} />
+								</>
+							)}
+						</ScrollView>
+						{inner !== null && (
+							<ScrollView
+								style={styles.over}
+								contentContainerStyle={styles.body}
+								keyboardShouldPersistTaps="handled"
+							>
+								{inner === "where" ? (
+									<Where {...props} />
+								) : (
+									<Districts {...props} />
 								)}
-							</Cells>
+							</ScrollView>
 						)}
-						{view === "more" && <More {...props} />}
-						{view === "all" && (
-							<>
-								<WhereRow filters={filters} onPress={() => setInWhere(true)} />
-								<Group title={TITLE.price} />
-								{price}
-								<Group title={TITLE.kinds} />
-								<View style={styles.question}>
-									<Cells columns={3}>
-										{KIND_OPTIONS.map((o) =>
-											several(props, "kinds", o.value, o.label, true),
-										)}
-									</Cells>
-								</View>
-								<More {...props} />
-							</>
-						)}
-					</ScrollView>
+					</View>
 					<View style={styles.foot}>
 						<Pressable
 							style={styles.done}
-							onPress={view === sheet ? onClose : () => setInWhere(false)}
+							onPress={inner === null ? onClose : () => setInner(null)}
 							accessibilityRole="button"
 						>
 							<Text style={styles.doneTxt}>
-								{view !== sheet
+								{inner !== null
 									? "Done"
 									: left > 0
 										? `Show ${left} ${left === 1 ? "place" : "places"}`
@@ -701,19 +740,9 @@ function Price({
 
 // ─── More ────────────────────────────────────────────────────────────────────
 
-function More(props: Props) {
-	const { places, filters, onChange } = props;
-	// The districts the places are in, most places first.
-	const districts = useMemo(() => {
-		const count = new Map<string, number>();
-		for (const p of places) {
-			const d = p.features.district;
-			if (d) count.set(d, (count.get(d) ?? 0) + 1);
-		}
-		return [...count]
-			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-			.map(([d]) => d);
-	}, [places]);
+function More(props: Props & { onDistricts: () => void }) {
+	const { places, filters, onChange, onDistricts } = props;
+	const inDistricts = filters.districts.length > 0;
 	return (
 		<>
 			<Group title="Home properties" />
@@ -766,23 +795,21 @@ function More(props: Props) {
 			</Question>
 
 			<Group title="School area" />
-			{districts.length > 0 && (
-				<Question label="School district">
-					<Cells columns={2}>
-						{districts.map((d) => (
-							<Cell
-								key={d}
-								o={{
-									key: d,
-									label: districtLabel(d),
-									on: filters.districts.includes(d),
-									left: leftWith(places, filters, "all", { districts: [d] }),
-									onPress: () =>
-										onChange({ districts: toggled(filters.districts, d) }),
-								}}
-							/>
-						))}
-					</Cells>
+			{places.some((p) => p.features.district) && (
+				<Question label={TITLE.districts}>
+					<Pressable
+						style={styles.opens}
+						onPress={onDistricts}
+						accessibilityRole="button"
+					>
+						<Text
+							style={[styles.opensTxt, inDistricts && styles.partSet]}
+							numberOfLines={1}
+						>
+							{districtsWords(filters.districts)}
+						</Text>
+						<Text style={styles.chevron}>›</Text>
+					</Pressable>
 				</Question>
 			)}
 			<Question label="School rating, at least">
@@ -792,8 +819,74 @@ function More(props: Props) {
 	);
 }
 
+/**
+ * The school districts, on a page of their own (phase1599). Those with a place
+ * in them once the other conditions are met, most places first; one typed by
+ * name is found among all of them, greyed when it would leave nothing.
+ */
+function Districts({ places, filters, onChange }: Props) {
+	const [typed, setTyped] = useState("");
+	const all = useMemo(() => {
+		const count = new Map<string, number>();
+		for (const p of places) {
+			const d = p.features.district;
+			if (d) count.set(d, (count.get(d) ?? 0) + 1);
+		}
+		return [...count]
+			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+			.map(([d]) => d);
+	}, [places]);
+	const options = all.map(
+		(d): Option => ({
+			key: d,
+			label: districtLabel(d),
+			on: filters.districts.includes(d),
+			left: leftWith(places, filters, "all", { districts: [d] }),
+			onPress: () => {
+				onChange({ districts: toggled(filters.districts, d) });
+				setTyped("");
+			},
+		}),
+	);
+	const q = typed.trim().toLowerCase();
+	const shown = options.filter((o) =>
+		q ? o.label.toLowerCase().includes(q) : o.on || o.left > 0,
+	);
+	return (
+		<>
+			<View style={styles.field}>
+				<TextInput
+					value={typed}
+					onChangeText={setTyped}
+					placeholder="Type a school district"
+					placeholderTextColor={colors.ink3}
+					style={styles.fieldTxt}
+					autoCorrect={false}
+					autoCapitalize="words"
+					returnKeyType="done"
+					clearButtonMode="while-editing"
+				/>
+			</View>
+			{shown.length > 0 ? (
+				<Cells columns={2}>
+					{shown.map((o) => (
+						<Cell key={o.key} o={o} />
+					))}
+				</Cells>
+			) : (
+				<Text style={styles.none}>
+					{q
+						? "No district by that name has a film yet."
+						: "Nothing matches all of it"}
+				</Text>
+			)}
+		</>
+	);
+}
+
 const styles = StyleSheet.create({
 	fill: { flex: 1 },
+	over: { ...StyleSheet.absoluteFill, backgroundColor: colors.surface },
 	head: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -857,6 +950,18 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		paddingHorizontal: 6,
 	},
+	/** An answer chosen on a page of its own: a cell the row's width. */
+	opens: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		height: 44,
+		borderRadius: 10,
+		borderWidth: 1,
+		borderColor: colors.border,
+		paddingHorizontal: 12,
+	},
+	opensTxt: { ...textStyles.footnote, flex: 1, color: colors.ink },
 	on: { backgroundColor: colors.accent, borderColor: colors.accent },
 	optionTxt: { ...textStyles.footnote, color: colors.ink },
 	cellSmallTxt: { fontSize: 14 },
