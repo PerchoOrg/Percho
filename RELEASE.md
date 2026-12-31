@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: zooming in on the Search map shows the small green dots of the neighborhoods without a video again. They had stopped coming up while the map was being moved. There now without an update
 - App: the feed opens faster. It had been getting slower as video tours were added; the cards and their order are the same. There now without an update
 - App: the name of a place at the top left of a city's video no longer jumps to that place on the map; a tap opens the map on the city. The name stays
 
