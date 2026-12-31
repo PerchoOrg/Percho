@@ -1,5 +1,6 @@
 import { stateName } from '@/lib/cities/add-city';
 import { highlightsOf } from '@/lib/cities/highlights';
+import { parsePoint } from '@/lib/feed/segment-points';
 /**
  * `commons` step — Wikimedia Commons photos of a city's highlights (phase849).
  * City films only.
@@ -15,10 +16,13 @@ import { highlightsOf } from '@/lib/cities/highlights';
  * (`namesPlace`). The tagger then describes it like any other photo.
  */
 import {
+  type CommonsCity,
   type CommonsFile,
+  type CommonsPlace,
   commonsLicenceOk,
   commonsSearchUrl,
   isOfCity,
+  isOfPlace,
   parseCommonsPages,
 } from '../commons';
 import { imageSizeOf } from '../image-size';
@@ -40,10 +44,10 @@ const MIN_WIDTH_PX = 1000;
 
 /** Words a hundred towns' places share: they do not tell one place from another. */
 const GENERIC = new Set(
-  `the of and at park school high middle elementary center centre city historic district national
-  area unit street road trail river town square hall old mill museum memorial library hospital
-  recreation market garden gardens creek big east west north south home house plantation heart
-  college station`.split(/\s+/),
+  `the of and at park school high middle elementary center centre city county community historic
+  history district national area unit street road trail greenway river town square hall old mill
+  museum memorial library hospital recreation market garden gardens creek big east west north south
+  home house plantation heart college station`.split(/\s+/),
 );
 /** Google's "3rd street park" is Macon's "Third Street Park". */
 const ORDINALS = new Map(
@@ -66,24 +70,64 @@ function namingWords(place: string, city: string) {
   return { cityWords, all, distinctive: all.filter((w) => !GENERIC.has(w)) };
 }
 
+/** Words that may stand before a place's common words and make no other name of them. */
+const PLAIN = new Set('the old new historic downtown former inside outside'.split(' '));
+/** Things a town has several of, each with its own name. */
+const BUILDING = new Set(
+  'school library museum hospital courthouse theatre theater church cemetery university college census'.split(
+    ' ',
+  ),
+);
+/** A title's or a name's words as they are compared: "Apalachee HS" is Apalachee High School. */
+const saidIn = (s: string) => wordsOf(s.replace(/^File:/, '').replace(/\bHS\b/g, 'High School'));
+
 /**
- * Whether a Commons file's title names the place: every distinctive word of
- * the place's name ("Bulloch", "Barrington") — or, for a name made only of
- * common words ("Town Square", "Old Mill Park"), those words together beside
- * the city's name; of one common word ("Grayson Park") the whole name.
+ * Whether a Commons file's title names the place: its name together, or every
+ * distinctive word of it ("Bulloch", "Barrington") where the title names no
+ * other building. A name made only of common words ("Town Square", "Old Mill
+ * Park") wants the city's beside it and no other name before it.
  *
- * Any two of them, wherever they stood, used to do (until phase1518): Dallas
- * Public Library had the New Georgia Public Library, Grayson Park the field of
- * Bay Creek Park, and Monroe Area High School a catalogue of 1876. PURE.
+ * Any two of its common words, wherever they stood, used to do (until
+ * phase1518): Dallas Public Library had the New Georgia Public Library, Grayson
+ * Park the field of Bay Creek Park, and Monroe Area High School a catalogue of
+ * 1876. Together was not enough either (until phase1572): Roswell High School
+ * was shown by "Centennial High School (Roswell, Georgia)", Milton's by
+ * "Cambridge High School, Milton, GA". PURE.
  */
-export function namesPlace(title: string, place: string, city: string): boolean {
-  const said = wordsOf(title);
-  const { cityWords, all, distinctive } = namingWords(place, city);
-  if (distinctive.length > 0) return distinctive.every((w) => said.includes(w));
-  const name = all.length > 1 ? all : wordsOf(place);
+export function namesPlace(
+  title: string,
+  place: string,
+  city: string,
+  /** Its state in full: "Milton, Georgia City Hall" has it before the common words. */
+  state = '',
+): boolean {
+  const said = saidIn(title);
+  const name = saidIn(place);
+  const cityWords = wordsOf(city);
+  const own = name.filter((w) => !cityWords.includes(w));
+  const distinctive = own.filter((w) => !GENERIC.has(w));
+  /** Where these words stand together in the title. */
+  const startsOf = (words: readonly string[]) =>
+    words.length === 0
+      ? []
+      : said.flatMap((_, i) => (words.every((w, j) => said[i + j] === w) ? [i] : []));
+
+  if (distinctive.length > 0) {
+    if (startsOf(name).length > 0 || startsOf(own).length > 0) return true;
+    // Its words apart name a school's town ("Milton") as often as the school.
+    if (own.includes('school')) return false;
+    const another = said.some((w) => BUILDING.has(w) && !name.includes(w));
+    return !another && distinctive.every((w) => said.includes(w));
+  }
+  if (!cityWords.every((w) => said.includes(w))) return false;
+  if (startsOf(name).length > 0) return true;
   return (
-    cityWords.every((w) => said.includes(w)) &&
-    ` ${said.join(' ')} `.includes(` ${name.join(' ')} `)
+    own.length > 1 &&
+    startsOf(own).some((i) => {
+      const before = said[i - 1];
+      if (!before || PLAIN.has(before) || /^\d+$/.test(before)) return true;
+      return cityWords.includes(before) || wordsOf(state).includes(before);
+    })
   );
 }
 
@@ -100,11 +144,25 @@ export function isPageOf(said: string, place: string, city: string): boolean {
   return all.length > 0 && all.filter((w) => have.has(w)).length >= Math.min(2, all.length);
 }
 
+/** A place's row, as a Commons file is held against it. */
+export async function commonsPlaceOf(sb: TourDb, poiId: string): Promise<CommonsPlace> {
+  const { data } = await sb
+    .from('pois')
+    .select('display_name, formatted_address, location')
+    .eq('id', poiId)
+    .maybeSingle();
+  return {
+    name: data?.display_name ?? '',
+    address: data?.formatted_address ?? null,
+    at: parsePoint(data?.location),
+  };
+}
+
 /**
  * Up to `max` of `files` stored on a place — licence and width checked, and
- * that it is of this city and not of one that shares its name (`isOfCity`),
- * each file once per run (`taken`). How many were stored. Shared with the
- * `shots` step (phase859).
+ * that it is of `place` (`isOfPlace`) or, for the city's general views, of this
+ * city and not of one that shares its name (`isOfCity`), each file once per run
+ * (`taken`). How many were stored. Shared with the `shots` step (phase859).
  */
 export async function storeCommonsFiles(
   sb: TourDb,
@@ -112,14 +170,15 @@ export async function storeCommonsFiles(
   files: readonly CommonsFile[],
   max: number,
   taken: Set<string>,
-  city: Parameters<typeof isOfCity>[1],
+  city: CommonsCity,
+  place?: CommonsPlace,
 ): Promise<number> {
   const held = await heldHashes(sb, poiId);
   let here = 0;
   for (const f of files) {
     if (here >= max) break;
     if (taken.has(f.title) || !commonsLicenceOk(f.licence) || f.width < MIN_WIDTH_PX) continue;
-    if (!isOfCity(f, city)) continue;
+    if (!(place ? isOfPlace(f, place, city) : isOfCity(f, city))) continue;
     taken.add(f.title);
     try {
       const res = await fetch(f.downloadUrl, {
@@ -175,15 +234,17 @@ export async function runCityCommons(sb: TourDb, run: RunRow) {
   const taken = new Set<string>();
   const places: Array<{ place: string; found: number; added: number }> = [];
   let added = 0;
-  const take = async (poiId: string, place: string, files: CommonsFile[], max: number) => {
-    const here = await storeCommonsFiles(sb, poiId, files, max, taken, {
-      state,
-      code: city.state,
-      lat: city.lat,
-      lng: city.lng,
-    });
+  const where = { name: city.name, state, code: city.state, lat: city.lat, lng: city.lng };
+  const take = async (
+    poiId: string,
+    name: string,
+    files: CommonsFile[],
+    max: number,
+    place?: CommonsPlace,
+  ) => {
+    const here = await storeCommonsFiles(sb, poiId, files, max, taken, where, place);
     added += here;
-    places.push({ place, found: files.length, added: here });
+    places.push({ place: name, found: files.length, added: here });
   };
 
   for (const h of highlightsOf(run.step_results)) {
@@ -191,9 +252,12 @@ export async function runCityCommons(sb: TourDb, run: RunRow) {
     const poiId = await poiIdOf(sb, h.place_id);
     if (!poiId) continue;
     const files = (await searchCommons(`${h.name} ${city.name} ${state}`)).filter((f) =>
-      namesPlace(f.title, h.name, city.name),
+      namesPlace(f.title, h.name, city.name, state),
     );
-    if (files.length > 0) await take(poiId, h.name, files, FILES_PER_HIGHLIGHT);
+    if (files.length > 0) {
+      const place = { ...(await commonsPlaceOf(sb, poiId)), name: h.name };
+      await take(poiId, h.name, files, FILES_PER_HIGHLIGHT, place);
+    }
   }
 
   // The city itself: streets, aerials, the things no listed place owns.

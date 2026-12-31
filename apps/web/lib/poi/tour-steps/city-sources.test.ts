@@ -49,6 +49,65 @@ describe('namesPlace', () => {
   });
 });
 
+describe('namesPlace, another place of the same kind (phase1572)', () => {
+  it('refuses the school, the library or the hall whose own name stands before the common words', () => {
+    const wrong: Array<[string, string, string]> = [
+      [
+        'File:Centennial High School (Roswell, Georgia), May 2017.jpg',
+        'Roswell High School',
+        'Roswell',
+      ],
+      [
+        'File:Blessed Trinity Catholic High School, Roswell GA.jpg',
+        'Roswell High School',
+        'Roswell',
+      ],
+      ['File:Cambridge High School, Milton, GA March 2017.jpg', 'Milton High School', 'Alpharetta'],
+      [
+        'File:Rosenwald School Community Center, Acworth GA.jpg',
+        'Acworth Community Center',
+        'Acworth',
+      ],
+      ['File:Barrow County Courthouse, Winder GA.jpg', 'Barrow County Museum', 'Winder'],
+      [
+        'File:The Ridge Ferry exhibit panel at the Chieftains Museum, Rome, Georgia.jpg',
+        'Ridge Ferry Park',
+        'Rome',
+      ],
+      [
+        'File:Legacy Plaza at the Aviation History and Technology Center, Marietta GA.jpg',
+        'Marietta History Center',
+        'Marietta',
+      ],
+    ];
+    for (const [title, place, city] of wrong) {
+      expect(namesPlace(title, place, city), title).toBe(false);
+    }
+  });
+
+  it('keeps the place under its short name, its older one and with words around it', () => {
+    const right: Array<[string, string, string]> = [
+      ['File:Apalachee HS.jpg', 'Apalachee High School', 'Winder'],
+      ['File:Milton High School (Milton GA) 02.JPG', 'Milton High School', 'Alpharetta'],
+      ['File:Old Roswell High School.jpg', 'Roswell High School', 'Roswell'],
+      ['File:Grady Hospital, Atlanta, GA.jpg', 'Grady Memorial Hospital', 'Atlanta'],
+      ['File:Murphey Candler Lake 2024.jpg', 'Murphey Candler Park', 'Brookhaven'],
+      ['File:Big Creek Greenway Mile 3.0, Alpharetta GA.jpg', 'Big Creek Greenway', 'Alpharetta'],
+      ['File:Snellville City Hall and Senior Center.jpg', 'Snellville City Hall', 'Snellville'],
+      [
+        'File:Frankie Arnold Stage and Courtyard.jpg',
+        'Frankie Arnold Stage & Courtyard',
+        'Fairburn',
+      ],
+    ];
+    for (const [title, place, city] of right) {
+      expect(namesPlace(title, place, city), title).toBe(true);
+    }
+    const hall = 'File:Milton, Georgia City Hall, March 2017.jpg';
+    expect(namesPlace(hall, 'Milton City Hall', 'Milton', 'Georgia')).toBe(true);
+  });
+});
+
 describe('isPageOf', () => {
   it("takes the site's own name for a place, and an ordinal either way", () => {
     expect(isPageOf('/depot-park Depot Park', 'Depot Park History Center', 'Acworth')).toBe(true);
