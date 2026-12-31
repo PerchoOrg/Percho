@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:55 UTC — phase1630: the subtitles on a Community Picks page stay where they are; the marked download files are deleted
+
+**Owner**: 「我在看视频的时候滑动网页 它这个字幕上下一直在跳动 … 这个字幕要往下移 但是不要移了以后不要再往上跳了」; and of the finished files with Percho's mark, 「先删掉这些带水印的不用的下载文件」.
+**Cause**: phase1627 let the line give way to a player's buttons. Outside an iPhone they come up at every move of the pointer, so a scroll sent the line from 44 px up to 76 and back three seconds later.
+**Actions**: `app/p/[code]/Film.tsx`: 44 px over the foot, always; the listening and the glide are gone. The film's tallest height is in `svh`, not `dvh`: on a short phone it grew as the address bar went away, and the line with it.
+**Checked**: the line's place read at every frame while the page scrolls, the mouse moves and the film is paused, at 940 and 375 px wide: before, 76 to 44 and all between; after, 44 alone.
+**Decision**: on a computer the line can lie over the row of buttons (play, time) for the three seconds they are up. It does not cover the progress bar, and clicks go through it.
+**Deleted**: 1,497 files, 57.9 GB, all of `ai-videos/share-cuts/`, and their `share_cuts` rows. All were the pipeline's own (`share-cuts/<film>[/<agent>].mp4`), none a person's upload. The 49 `failed` rows stay. If downloads come back, `run-share-cuts` makes them again.
+
 ## 2026-12-31 23:44 UTC — phase1627.1: how a tour is shared now, shown (`/demos/share-link-v1`)
 
 **Owner**: 「给我一个 demo … 新的 share link 是怎么 share 的」.
