@@ -20,8 +20,9 @@ import { computeMonthly } from "./monthly";
 
 /** Effective property tax, fraction of price per year (metro-Atlanta typical). */
 export const DEFAULT_TAX_RATE = 0.0085;
-/** Homeowner's insurance, fraction of price per year. */
-export const DEFAULT_INSURANCE_RATE = 0.0035;
+/** Homeowner's insurance, fraction of price per year. 0.35% until phase1599:
+ * Georgia's published averages are $2,000–2,300 a year (owner: 「0.55」). */
+export const DEFAULT_INSURANCE_RATE = 0.0055;
 
 export interface CostInput {
 	priceUsd: number;

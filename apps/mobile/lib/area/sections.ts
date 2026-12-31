@@ -148,11 +148,23 @@ export function areaPrice(d: Area): PriceView | null {
 
 // ─── work ───────────────────────────────────────────────────────────────────
 
+/** A field of work as a slice of the pie: its share is written on the slice, its jobs beside its name. */
+export interface JobSlice {
+	who: string;
+	percent: string;
+	jobs: string;
+	/** The slice, in a square of `PIE`. */
+	d: string;
+	/** The middle of its percentage. */
+	x: number;
+	y: number;
+}
+
 export interface AreaWorkView {
 	/** "November 2026" */
 	corner: string;
 	figures: WorkFigure[];
-	fields: CountyBar[];
+	fields: JobSlice[];
 	/** Where the jobs are, by name. */
 	centres: string[];
 	source: string;
@@ -164,10 +176,51 @@ export const jobsShort = (n: number) =>
 		? `${(n / 1_000_000).toFixed(2).replace(/0$/, "")}M`
 		: `${Math.round(n / 1000)}K`;
 
+/** The pie's side, in points; its hole, and how far out the percentages stand. */
+export const PIE = 112;
+const HOLE = 20;
+const SAID = 40;
+/** The jobs no named field holds: the page is sent the six largest. */
+const REST = "Everything else";
+
+/**
+ * The fields of work as a pie of ALL the area's jobs (owner, 2026-12-31:
+ * 「饼图with percent and number」, phase1599), from twelve o'clock on, the largest
+ * first and what is left over last.
+ */
+function jobSlices(w: NonNullable<Area["work"]>): JobSlice[] {
+	const rest = w.jobs - w.fields.reduce((sum, f) => sum + f.jobs, 0);
+	const all = rest > 0 ? [...w.fields, { name: REST, jobs: rest }] : w.fields;
+	const whole = all.reduce((sum, f) => sum + f.jobs, 0);
+	const spot = (radius: number, turn: number) => {
+		const angle = (turn - 0.25) * 2 * Math.PI;
+		return [
+			Number((PIE / 2 + radius * Math.cos(angle)).toFixed(2)),
+			Number((PIE / 2 + radius * Math.sin(angle)).toFixed(2)),
+		] as const;
+	};
+	let from = 0;
+	return all.map((f) => {
+		const share = f.jobs / whole;
+		const to = from + share;
+		const big = share > 0.5 ? 1 : 0;
+		const [x, y] = spot(SAID, from + share / 2);
+		const d = `M${spot(PIE / 2, from)}A${PIE / 2},${PIE / 2} 0 ${big} 1 ${spot(PIE / 2, to)}L${spot(HOLE, to)}A${HOLE},${HOLE} 0 ${big} 0 ${spot(HOLE, from)}Z`;
+		from = to;
+		return {
+			who: f.name,
+			percent: `${Math.round(share * 100)}%`,
+			jobs: jobsShort(f.jobs),
+			d,
+			x,
+			y,
+		};
+	});
+}
+
 export function areaWork(d: Area): AreaWorkView | null {
 	const w = d.work;
 	if (!w) return null;
-	const most = Math.max(...w.fields.map((f) => f.jobs), 1);
 	return {
 		corner: w.month,
 		figures: [
@@ -184,11 +237,7 @@ export function areaWork(d: Area): AreaWorkView | null {
 				? [{ figure: `${w.unemployment}%`, label: "unemployment" }]
 				: []),
 		],
-		fields: w.fields.map((f) => ({
-			who: f.name,
-			display: jobsShort(f.jobs),
-			share: f.jobs / most,
-		})),
+		fields: jobSlices(w),
 		centres: w.centres ?? [],
 		source: w.source,
 	};

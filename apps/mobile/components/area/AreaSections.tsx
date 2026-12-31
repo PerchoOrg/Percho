@@ -23,6 +23,7 @@ import {
 	type AreaWeatherView,
 	type AreaWhereView,
 	type AreaWorkView,
+	PIE,
 	areaCommute,
 	areaCrime,
 	areaPrice,
@@ -35,7 +36,7 @@ import { smoothPath } from "../../lib/community/sections";
 import type { SectionIcon } from "../../lib/community/sections";
 import { useRowTouch } from "../../lib/gesture/row-touch";
 import { openPlace } from "../../lib/place/open-card";
-import { colors, explore } from "../../theme/tokens";
+import { colors, explore, jobSlice } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { BarRows, Caption, Figures, RulerLine } from "../charts/SectionMarks";
@@ -142,6 +143,53 @@ function FigureSection({
 	);
 }
 
+/**
+ * The jobs by field: each slice says its share, and beside the pie each field
+ * says its jobs. On a narrow phone or in a longer language a name takes two
+ * lines; the figures keep their column.
+ */
+function JobsPie({ fields }: { fields: AreaWorkView["fields"] }) {
+	return (
+		<View style={styles.pie}>
+			<Svg width={PIE} height={PIE}>
+				{fields.map((f, i) => (
+					<Path
+						key={f.who}
+						d={f.d}
+						fill={jobSlice[i]?.fill}
+						stroke={colors.surface}
+						strokeWidth={1.5}
+					/>
+				))}
+				{fields.map((f, i) => (
+					<SvgText
+						key={f.who}
+						x={f.x}
+						y={f.y + 4}
+						textAnchor="middle"
+						fontSize={11}
+						fontWeight="700"
+						fill={jobSlice[i]?.ink}
+					>
+						{f.percent}
+					</SvgText>
+				))}
+			</Svg>
+			<View style={styles.pieNames}>
+				{fields.map((f, i) => (
+					<View key={f.who} style={styles.pieRow}>
+						<View
+							style={[styles.pieDot, { backgroundColor: jobSlice[i]?.fill }]}
+						/>
+						<Text style={styles.pieName}>{f.who}</Text>
+						<Text style={styles.pieJobs}>{f.jobs}</Text>
+					</View>
+				))}
+			</View>
+		</View>
+	);
+}
+
 function WorkSection({ view }: { view: AreaWorkView }) {
 	return (
 		<Card icon="work" title="Work" corner={view.corner}>
@@ -149,7 +197,7 @@ function WorkSection({ view }: { view: AreaWorkView }) {
 			{view.fields.length > 0 && (
 				<>
 					<Caption>Jobs by field</Caption>
-					<BarRows rows={view.fields} name={176} figure={44} />
+					<JobsPie fields={view.fields} />
 				</>
 			)}
 			{view.centres.length > 0 && (
@@ -410,6 +458,25 @@ const styles = StyleSheet.create({
 		marginTop: 9,
 	},
 	bars: { marginTop: 10 },
+	pie: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 2 },
+	pieNames: { flex: 1 },
+	pieRow: { flexDirection: "row", alignItems: "center", gap: 5, minHeight: 19 },
+	pieDot: { width: 8, height: 8, borderRadius: 4 },
+	pieName: {
+		...textStyles.note,
+		fontSize: 12,
+		lineHeight: 15,
+		color: colors.ink2,
+		flex: 1,
+	},
+	pieJobs: {
+		...textStyles.note,
+		fontSize: 12,
+		lineHeight: 15,
+		fontWeight: "600",
+		color: colors.ink,
+		fontVariant: ["tabular-nums"],
+	},
 	// The ends' ticks are as wide as this on either side of the line.
 	crime: { marginTop: 8, marginHorizontal: 10 },
 	mark: {
