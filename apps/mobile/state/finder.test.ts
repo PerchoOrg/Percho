@@ -96,6 +96,12 @@ describe("the finder on the phone", () => {
 		expect(useFinderStore.getState().tiles).toBe("small");
 	});
 
+	it("opens on the map, whatever was looked at the last time", async () => {
+		expect(useFinderStore.getState().view).toBe("map");
+		useFinderStore.getState().setView("list");
+		expect(await AsyncStorage.getItem(KEY)).not.toContain("view");
+	});
+
 	it("lets the search go with Clear, and keeps the tile size", () => {
 		useFinderStore.getState().setFilters({ bedsMin: 4 });
 		useFinderStore.getState().setTiles("big");

@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 14:06 UTC — phase1604: a buyer's Search opens on the map, as an agent's does
+
+**Objective**: owner: 「买家点进 Search 时默认显示地图,和经纪人现在一样(整个都会区,结果卡片竖着排在地图下面)。买家打开 app 的第一屏仍然是 feed,不要动。用户仍可以切回原来的列表视图。」 It takes back 2026-12-07's "Search 一进来是格子、地图退到右上角".
+**Actions**: `state/finder.ts`: the view starts as `"map"`, where it was null; `app/(tabs)/search.tsx` no longer asks whether an agent holds the phone. A test. `app/index.tsx`, the first screen, is as it was. A line in `docs/design/community-finder.md`.
+**Decisions**: List, once chosen, holds until the app is closed, and the next launch is on the map again: that is how an agent's has worked since phase1500, and he asked for the same.
+**Checks**: in a simulator (iPhone Air, against production), the patch on what 1.3.0 runs now, then main's own code:
+- a new install, its very first open: the feed, then Search on the whole metro area, the map drawn within a second or so; List and back; List still there after a visit to the feed; "Suwanee" with the map on top and its cards one under another.
+- signed out, a second launch: the same.
+- signed out with a history (places watched, a search kept, a price of up to $675K set, the app closed while on the list): the feed, then the map of what passes, the condition and Recent as they were left.
+Typecheck, lint, tests (mobile, web, shared), unreachable files. NOT seen: a buyer who is signed in (an account is needed; nothing in the choice reads it any more), a real phone, Android, the 1.2.0 bundle on a screen.
+**Next steps**: an OTA to 1.3.0 and 1.2.0 on his word, after the screenshots. Rehearsed on both, nothing sent: `~/.config/percho/session-notes/search-map-first-ota-2026-12-31/go.sh dry|live` (`W44=`, `W36=` a worktree each, run at the same time), bases `ota/5ff68100`, `ota/e9ba2cdf`. A new install's very first open runs the store build's own code, so the list is there until its second cold start; only a store build changes that.
+
 ## 2026-12-31 13:58 UTC — phase1601: large photos are kept, an agent's lists are read once a while, every phone route has its limit, pictures are timed
 
 **Objective**: the owner's 「好」 to three of the five things found after phase1597 (「如何测试和评估 还有别的性能问题吗」) and to two timings: (1) a community page's large photos are cut again after every deploy, (2) an agent's phone reads four lists again on every change of tab, (3) routes with no `maxDuration` hung for 300 s on 2026-12-31 02:56–03:12 UTC, and `/api/photo` and the pictures on the phone are in no statistic. Not ordered, and not done: the feed's 1 s on a CDN miss, the finder's 1.8 s, a city's "around" at 1.1 s (「等有了计时数据再定」); the large photos as files of their own in Storage.
