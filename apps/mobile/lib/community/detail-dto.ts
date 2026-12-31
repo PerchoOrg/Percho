@@ -1,6 +1,7 @@
 import type { CityDetailDTO } from "@percho/shared/city";
 import type { CommunityProfile } from "@percho/shared/community-profile";
 import type { InLang } from "@percho/shared/lang-served";
+import type { PriceTrend } from "@percho/shared/price-trend";
 import type { ReviewDimension } from "@percho/shared/review-dimensions";
 import type { FilmSubtitle } from "@percho/shared/subtitles";
 import type { TourSegment } from "@percho/shared/tour-buckets";
@@ -172,6 +173,8 @@ export interface CommunityDetailDTO {
 	 * force has no figure, and on an older API.
 	 */
 	policeCrime?: PoliceCrime;
+	/** What homes have cost month by month (phase1596). Absent on an older API. */
+	priceTrend?: PriceTrend;
 }
 
 export type PoliceCrime = NonNullable<CityDetailDTO["violentCrime"]> & {

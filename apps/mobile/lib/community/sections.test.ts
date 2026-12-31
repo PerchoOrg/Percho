@@ -12,6 +12,7 @@ import {
 	schoolsSection,
 	smoothPath,
 	sparkPoints,
+	trendSource,
 } from "./sections";
 
 const base: CommunityProfile = {
@@ -143,27 +144,45 @@ const windward: CommunityProfile = {
 };
 
 describe("priceSection", () => {
-	it("says what homes here sold for, how values moved, and what to work a month from", () => {
-		const view = priceSection(windward);
+	const own = {
+		name: "Windward",
+		from: "2026-10",
+		k: [890, 899],
+		sold: [62, 60],
+	};
+	const area = { name: "ZIP 30005", from: "2026-10", k: [745, 747] };
+
+	it("says what homes here sold for, how that moved, and what to work a month from", () => {
+		const view = priceSection(windward, { own, area });
 		expect(view).toMatchObject({
 			amount: "$694K – $1.9M",
 			line: "What homes here sold for · asking now about $1M",
-			trend: {
-				values: [420_000, 467_000, 700_000, 747_000],
-				change: "+60%",
-				since: "since 2020",
-				// The baseline over the same years: 280,000 → 400,400.
-				basis: "ZIP 30005 home values · Metro Atlanta +43%",
-			},
-			calc: {
-				priceUsd: 900_000,
-				loUsd: 694_000,
-				hiUsd: 1_900_000,
-				sold: true,
-				hoaMonthlyUsd: 82,
-			},
+			trend: { own, area },
+			calc: { priceUsd: 900_000, hoaMonthlyUsd: 82 },
 		});
 		expect(view?.calc?.taxRate).toBeCloseTo(0.01028, 5);
+	});
+
+	it("names whose the lines are", () => {
+		expect(trendSource({ own, area })).toBe("FMLS, Zillow");
+		expect(trendSource({ area })).toBe("Zillow");
+	});
+
+	it("says one sale is one sale", () => {
+		const one = {
+			lo: 385_000,
+			mid: 385_000,
+			hi: 385_000,
+			basis: "sold",
+			count: 1,
+		} as const;
+		expect(priceSection({ ...base, priceRange: one })).toMatchObject({
+			amount: "$385K",
+			line: "1 home sold here in two years",
+		});
+		expect(
+			priceSection({ ...base, priceRange: one, salesOf: "Windward" })?.line,
+		).toBe("1 home sold across Windward in two years");
 	});
 
 	it("says asking prices are asking prices", () => {
@@ -178,7 +197,6 @@ describe("priceSection", () => {
 			},
 		});
 		expect(view?.line).toBe("What homes here are asking");
-		expect(view?.calc?.sold).toBe(false);
 		expect(view?.trend).toBeUndefined();
 	});
 
@@ -205,8 +223,7 @@ describe("priceSection", () => {
 		expect(city).toMatchObject({
 			amount: "$640K",
 			line: "Suwanee's median price",
-			// No sales of its own to bound the slider: half to half again.
-			calc: { priceUsd: 640_000, loUsd: 320_000, hiUsd: 960_000, sold: false },
+			calc: { priceUsd: 640_000 },
 		});
 		const estimate = priceSection({
 			...base,
@@ -220,8 +237,12 @@ describe("priceSection", () => {
 		const view = priceSection(windward);
 		for (const line of [
 			view?.line,
-			view?.trend?.since,
-			view?.trend?.basis,
+			"1 home sold here in two years",
+			"1 home sold across Windward in two years",
+			"30-year loan, tax, insurance, HOA. Trend: FMLS, Zillow.",
+			"30-year loan, tax, insurance, HOA. Trend: Zillow.",
+			"30-year loan, tax, insurance. Trend: Zillow.",
+			"30-year loan, tax, insurance.",
 			"What homes here are asking",
 			"What homes across Windward sold for",
 			"What homes across St. Ives are asking",
@@ -234,7 +255,7 @@ describe("priceSection", () => {
 	});
 });
 
-describe("the value line", () => {
+describe("the small line", () => {
 	it("is one smooth stroke through every point, inside its box", () => {
 		const points = sparkPoints([420, 467, 700, 747], 92, 30);
 		expect(points).toHaveLength(4);

@@ -120,37 +120,30 @@ describe("a metro area's sections", () => {
 		expect(areaWhere({ ...area, parts: [] })).toBeNull();
 	});
 
-	it("Price: past six counties a dot each on a line, the whole area named over it", () => {
-		const price = areaPrice(area);
-		expect(price?.amount).toBe("$403K");
-		expect(price?.line).toBe("median price · Realtor.com, November 2026");
-		expect(price?.bars).toBeUndefined();
-		expect(price?.ruler?.dots).toHaveLength(7);
-		expect(price?.ruler?.own).toEqual({
-			at: (403000 - 200000) / 300000,
-			figure: "$403K",
-			name: "the whole area",
+	it("Price: the card's figure and who says it, its line, a payment at the area's own tax", () => {
+		const line = { name: "Greater Atlanta", from: "2026-10", k: [390, 391] };
+		const trend = { area: line, base: { ...line, name: "U.S." } };
+		expect(
+			areaPrice({
+				...area,
+				priceTrend: trend,
+				costs: { propertyTax: { rate: 0.75, source: "Census" } },
+			}),
+		).toEqual({
+			amount: "$403K",
+			line: "median price · Realtor.com, November 2026",
+			trend,
+			calc: { priceUsd: 403000, taxRate: 0.0075, hoaMonthlyUsd: 0 },
 		});
-		expect(price?.ruler?.low).toEqual({ figure: "$200K", name: "County 1" });
-		expect(price?.ruler?.high).toEqual({ figure: "$500K", name: "County 7" });
-		expect(price?.note).toBe("A dot is a county");
-	});
-
-	it("Price: up to six counties are bars, the dearest first", () => {
-		const price = areaPrice({
-			...area,
-			detail: {
-				priceByCounty: { rows: counties(3), source: "Realtor.com" },
-			},
+		expect(areaPrice(area)?.calc?.taxRate).toBe(0.0085);
+		// No figure on its card: the newest of its line, and nothing without one.
+		expect(
+			areaPrice({ ...area, figures: [], priceTrend: trend }),
+		).toMatchObject({
+			amount: "$391K",
+			line: "typical home value",
 		});
-		expect(price?.ruler).toBeUndefined();
-		expect(price?.note).toBeUndefined();
-		expect(price?.bars).toEqual([
-			{ who: "County 3", display: "$300K", share: 1 },
-			{ who: "County 2", display: "$250K", share: 250000 / 300000 },
-			{ who: "County 1", display: "$200K", share: 200000 / 300000 },
-		]);
-		expect(areaPrice({ ...area, figures: [], detail: undefined })).toBeNull();
+		expect(areaPrice({ ...area, figures: [] })).toBeNull();
 	});
 
 	it("Work: jobs, their year, who is out of work, the fields on one scale", () => {

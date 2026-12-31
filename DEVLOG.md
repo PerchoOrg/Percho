@@ -29,6 +29,36 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:44 UTC — phase1596: one Price card on a community's, a city's and a metro area's page, with a price history a finger is drawn along and a calculator of three boxes
+
+**Objective**: the app's half of the owner's 「3a」. His first words: 「有些只有一个数字 有些是数字和每月支出和计算机 我想统一这一个部分 计算部分感觉有点太长了 你参考redfin做的更小巧一点」, then 「价格走势截图不好看也不好用 能不能做成可以拖拽的看历史的动态的价格走势？」
+
+**Actions**:
+- `PriceSection` (`components/community/ExploreSections.tsx`) is the one card, fed a `PriceView` by each level's `sections.ts`: the figure, the line, the month.
+- `PriceTrend.tsx` and `lib/place/price-trend.ts`: "Sold here" beside the ZIP code where the community has its own line; 1Y / 5Y / 10Y / All; the metro area (the U.S. for a metro area) dashed from the same start. A finger along it reads the month, the price, the rise since the left edge and how many sales that is of.
+- `PaymentCalculator.tsx`: price, down payment and rate in three typed boxes, the sliders gone. A down payment over 100 is dollars.
+- A metro area has a month to pay now, by its own property tax: `pnpm area:costs` was run for the 105 that had none, so all 107 have it.
+- Put right on the way: "by county" stood over sections with no county in them; one sale was "What homes here sold for".
+
+**Decisions**:
+- The bars of a metro area's counties and the dots of a city's peers in Price give way to the line, as the page he chose from said.
+- At rest a Zillow line says how much it rose and no price: beside the card's figure, which is of another source, a second price for today reads as a mistake. Held, it says it.
+- A drag that begins sideways is the line's; one that begins up or down scrolls the page, and a finger that rests on it for 180 ms has it either way.
+
+**Found by running it, and not by tests** (a simulator of its own, the 1.3.0 build, production's answers):
+- The price box printed "$900,0…": the width of a digit was guessed. The box now has the room that is left, and $1,250,000 fits.
+- The city's page did not move up for the keyboard, which covered the calculator; it has been so since phase1551. A community's has moved since phase1540. All three do now.
+- "100000%" while a down payment was typed in dollars; HOA $120 in the calculator and $115 further down the same page.
+
+**Checks**: `pnpm check` (web 3,789 tests, app 1,813). By touch: Windward, Crabapple Parc (basic), Alpharetta, Jasper, Greater Phoenix; both sources, 5Y and All, a drag each way, a scroll begun on the line, typing on a community's and a city's page, Chinese. Not seen: a real phone, Android, Korean, Spanish, Vietnamese, a phone narrower than 402 pt.
+
+**Live**, the server's half (`ac588490d`): migration pushed, 3,621 lines written in 227 s, the public key reads none of them. Past the CDN, before and after: Windward 0.39 s and 0.39, Crabapple Parc 0.21 and 0.22, Alpharetta 0.34 and 0.36, Jasper 0.33 and 0.35, Greater Atlanta 0.44 and 0.44, Greater Phoenix 0.25 and 0.26; each 1 to 2 KB larger as sent.
+
+**Remaining**:
+- Insurance is 0.35% of the price a year everywhere (`DEFAULT_INSURANCE_RATE`): $1,400 for a $400K home, where published averages for Georgia are about $2,000 to $2,300 for $300K of cover. A home's own page uses the same rate, so changing it changes every month in the app: the owner's word.
+- A home's own page still counts 1% upkeep in its month, against his 「不算」 for a place's.
+- No OTA yet; the bases have no `useRowTouch`.
+
 ## 2026-12-31 12:34 UTC — phase1595.1: OTA of Saved in one read, to 1.3.0 and 1.2.0
 
 **Actions**: phase1595's app part (4 files, one patch for both) laid on the newest update of each runtime.

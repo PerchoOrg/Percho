@@ -43,6 +43,7 @@ import {
 	Card,
 	Chips,
 	PAD,
+	PriceSection,
 	sectionStyles as shared,
 } from "../community/ExploreSections";
 
@@ -107,7 +108,7 @@ function WhereSection({ view }: { view: AreaWhereView }) {
 	);
 }
 
-/** A figure of the whole area, then the same by county: Price, Getting around. */
+/** A figure of the whole area, then the same by county: Getting around. */
 function FigureSection({
 	icon,
 	title,
@@ -123,7 +124,11 @@ function FigureSection({
 	figure: number;
 }) {
 	return (
-		<Card icon={icon} title={title} corner="by county">
+		<Card
+			icon={icon}
+			title={title}
+			corner={view.ruler || view.bars ? "by county" : undefined}
+		>
 			{!!view.amount && <Text style={shared.amount}>{view.amount}</Text>}
 			<Text style={shared.line}>{view.line}</Text>
 			{view.ruler && <RulerLine ruler={view.ruler} />}
@@ -347,15 +352,7 @@ export function AreaSections({ data }: { data: AreaDetailDTO }) {
 	return (
 		<View style={shared.sections}>
 			{where && <WhereSection view={where} />}
-			{price && (
-				<FigureSection
-					icon="tag"
-					title="Price"
-					view={price}
-					name={124}
-					figure={50}
-				/>
-			)}
+			{price && <PriceSection view={price} />}
 			{work && <WorkSection view={work} />}
 			{commute && (
 				<FigureSection

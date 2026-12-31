@@ -20,7 +20,6 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import { hazardLevel } from "../../lib/city/page";
 import {
 	type CityConvenienceView,
-	type CityPriceView,
 	type CityRouteView,
 	type CitySchoolsView,
 	type CityWorkView,
@@ -44,40 +43,18 @@ import { colors, explore } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { Pips } from "../charts/Marks";
-import { BarRows, Caption, Figures, RulerLine } from "../charts/SectionMarks";
+import { BarRows, Caption, Figures } from "../charts/SectionMarks";
 import {
 	Card,
 	Chips,
 	CrimeSection,
+	PriceSection,
 	Spark,
 	Strip,
 	sectionStyles as shared,
 } from "../community/ExploreSections";
-import { PaymentCalculator } from "../community/PaymentCalculator";
 import { SectionGlyph } from "../community/SectionGlyph";
 import { PlanList } from "./CityCharts";
-
-function PriceSection({ view, place }: { view: CityPriceView; place: string }) {
-	return (
-		<Card icon="tag" title="Price">
-			<Text style={shared.amount}>{view.amount}</Text>
-			<Text style={shared.line}>{view.line}</Text>
-			{view.peers && (
-				<>
-					<RulerLine ruler={view.peers.ruler} />
-					<Text style={shared.source}>{view.peers.note}</Text>
-				</>
-			)}
-			{view.calc && (
-				<PaymentCalculator
-					calc={view.calc}
-					place={place}
-					after="A community's HOA is on its own page."
-				/>
-			)}
-		</Card>
-	);
-}
 
 function CommunitiesSection({ view }: { view: CommunitiesView }) {
 	return (
@@ -386,7 +363,7 @@ export function CitySections({
 	const hazards = useMemo(() => cityHazards(data), [data]);
 	return (
 		<View style={shared.sections}>
-			{price && <PriceSection view={price} place={data.name} />}
+			{price && <PriceSection view={price} />}
 			{communities && <CommunitiesSection view={communities} />}
 			{life && <LifeSection view={life} />}
 			{schools && <SchoolsSection view={schools} onAll={onSchools} />}
