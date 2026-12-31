@@ -93,17 +93,17 @@ describe("pointAt", () => {
 describe("a point's name", () => {
 	it("is nearer under it than a photograph's, and clears what that would not", () => {
 		const place = { id: "a", name: "Oak Hill", lat: 34, lng: -84 };
-		// A dot 30 points under the middle of the place.
-		const under = { id: "dot", name: "", lat: 33.997, lng: -84 };
-		const written = (point: boolean) =>
+		// A photograph 33 points under the middle of the place.
+		const under = { id: "dot", name: "", lat: 33.9967, lng: -84 };
+		const side = (point: boolean) =>
 			namesThatFit(
 				[under, { ...place, ...(point ? { as: "point" } : {}) }],
 				REGION,
 				SIZE,
-				1,
-			).has("a");
-		expect(written(true)).toBe(true);
-		expect(written(false)).toBe(false);
+				{ always: 1 },
+			).get("a")?.side;
+		expect(side(true)).toBe("below");
+		expect(side(false)).toBe("right");
 	});
 
 	it("is not kept away by a place that is not drawn", () => {
@@ -115,9 +115,8 @@ describe("a point's name", () => {
 				[big, small].map((p) => ({ ...p, as: "place" as const })),
 				REGION,
 				SIZE,
-				0,
-				nameless,
-			),
+				{ nameless },
+			).keys(),
 		];
 		expect(drawnOf(false)).toEqual(["big"]);
 		expect(drawnOf(true)).toEqual(["small"]);
@@ -139,7 +138,7 @@ describe("a point's name", () => {
 				],
 				REGION,
 				SIZE,
-				1,
+				{ always: 1 },
 			).has("a");
 		expect(written(true)).toBe(false);
 		expect(written(false)).toBe(true);
