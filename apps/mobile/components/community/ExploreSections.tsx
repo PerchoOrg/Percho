@@ -47,7 +47,7 @@ import { PaymentCalculator } from "./PaymentCalculator";
 import { SectionGlyph } from "./SectionGlyph";
 
 /** A card's own side padding; a photo strip runs out over it to the card's edge. */
-const PAD = 14;
+export const PAD = 14;
 
 export function Card({
 	icon,
