@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:53 UTC — phase1603: directions to a community and to a home, drawn over the app's own pages (a demo page)
+
+**Objective**: owner: 「对于一个小区 我们需不需要提供一个 到这里去 的功能？地址和导航」, then 「先demo」.
+**Actions**: `/demos/directions-v1`. A community's page three ways: A an icon on the name's band beside "homes for sale", B the word Directions in a row of its own there, C a line at the foot of Getting around. A home's page two ways: A the same icon after the address, B the address in green with the word. The pages are captures of today's app in a simulator (Windward, one of its homes); the buttons on them open the phone's maps for real. No app code changed.
+**Decisions**: my advice is A and A. Getting around, which I had proposed first, is more than two screens down on the real page. A community gets no address: it has none. Apple Maps or Google Maps is asked on an iPhone; Android goes to Google Maps.
+**Learnings**:
+- **A community's stored point is not a place to send anyone.** Windward's (34.09756, -84.23857) is an office building's car park beside Equifax. Of 884 communities with a film, 520 have three homes or more to measure against: the point is 190 m from the middle of them at the median, over 800 m for 42, over a mile for 10. The demo goes to the middle of Windward's own 17 homes, on Lake Windward Dr.
+- Apple Maps calls a bare `daddr=lat,lng` by its town ("Alpharetta, GA 30005"), with `q=` beside it too. `?q=<name>&ll=<lat,lng>` opens a pin with the name and a Directions button: one tap more, the right name. A home's `daddr=<address>` goes straight to the route.
+**Not checked**: Google Maps' app, an Android phone.
+**Next steps**: his letters. Then an end point for each community worked out from its own homes, and no button where there is none.
+
 ## 2026-12-31 13:48 UTC — phase1602: Where drawn again, open to the whole country with Atlanta first (a demo page)
 
 **Objective**: 「在哪里filtering 全是亚特兰大 这不对 / 要侧重亚特兰大 但是整体要open to all 重新设计」.
