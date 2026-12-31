@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:34 UTC — phase1595.1: OTA of Saved in one read, to 1.3.0 and 1.2.0
+
+**Actions**: phase1595's app part (4 files, one patch for both) laid on the newest update of each runtime.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/89724919-9913-4803-9925-eb869ce1e9cc`, on `6d30e6eb`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/5e91ffbb-56eb-4594-9545-d508cbac1b96`, on `74675e04`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/saved-in-one-read-ota-2026-12-31/run.sh`, takes `W=<worktree>`.
+
+**Checked**:
+- Each base: typecheck, its tests (1,764 and 1,757), fingerprint, the update expected live was live, production's address alone in the bundle. The update server gives both new ones out.
+- In a simulator of its own, the 1.3.0 build with the 44 bundle against production, 12 saves put in its storage (9 communities, 2 homes, 1 id that is no place): 11 rows came back whole (name, place, price, figures, photograph), the twelfth was not kept. The Saved page itself was not seen: signed out it shows its sign-in words. How a row is drawn is not changed. Not seen on a real phone, nor the 36 bundle.
+
+**Live**, for 11 communities:
+- One request in place of 11: 0.2 s, where the 11 pages asked for at once took 2.2 s until the last was in; 356 KB → 10.6 KB. The same 11 rows.
+- A city's and a metro area's page: 0.6–1.0 s when the server makes it, 0.08–0.27 s when the CDN has it.
+
+**Remaining**: a phone still on an older update asks as before until its app is closed and opened again.
+
 ## 2026-12-31 12:32 UTC — phase1594.1: the signed photograph in an agent's own film, The View at Shiloh Ridge, is replaced
 
 **Objective**: phase1594 left one film with the owner: the Spotlight of The View at Shiloh Ridge played a photograph signed "© 2021 Spiff Carner". His word, 2026-12-31: 「好」. That film only; no other agent's film is touched.
