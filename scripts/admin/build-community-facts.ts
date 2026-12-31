@@ -61,8 +61,10 @@ import {
   cityPrices,
   salesByCommunity,
 } from '../../apps/web/lib/fmls-stats/facts.js';
+import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
+import type { GeoJsonPolygonLike } from '../../apps/web/lib/geo/point-in-polygon.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
-import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
+import { readAllPages, readByIds } from '../../apps/web/lib/supabase/paginate.js';
 
 const APPLY = process.argv.includes('--apply');
 const PROFILES = process.argv.includes('--profiles');
@@ -82,6 +84,8 @@ const REQUEST_GAP_MS = 220;
 /** Active listings are read in price slices so no one read is very long. */
 const ACTIVE_PRICE_EDGES = [0, 250_000, 350_000, 450_000, 600_000, 900_000, 10_000_000_000];
 const WRITE_ROWS = 200;
+/** An end point this near the community's own is not held against its boundary. */
+const NEAR_M = 400;
 
 // Fill missing vars from .env.local (run from apps/web, as the usage says).
 for (const p of ['../../.env.local', '.env.local']) {
@@ -303,6 +307,42 @@ async function main() {
     const visit = visitPoint(homes.get(c.id) ?? []);
     if (visit) visits[c.slug] = visit;
   }
+  // One far from the community's own point may be of homes that only share its
+  // name: the boundary says. All of them are 277 MB, these about 26.
+  const far = communities.flatMap((c) => {
+    const visit = visits[c.slug];
+    const { lat, lng } = c;
+    return visit && lat !== null && lng !== null && haversineMeters({ lat, lng }, visit) > NEAR_M
+      ? [{ id: c.id, slug: c.slug, lat, lng }]
+      : [];
+  });
+  const bounds = new Map(
+    (
+      await readByIds<{ id: string; boundary: unknown }>(
+        far.map((c) => c.id),
+        (ids, from, to) =>
+          sb
+            .from('communities')
+            .select('id, boundary')
+            .in('id', ids)
+            .not('boundary', 'is', null)
+            .order('id')
+            .range(from, to),
+      )
+    ).map((r) => [r.id, r.boundary as GeoJsonPolygonLike]),
+  );
+  let moved = 0;
+  for (const c of far) {
+    const boundary = bounds.get(c.id);
+    const was = visits[c.slug];
+    const visit = boundary && visitPoint(homes.get(c.id) ?? [], { ...c, boundary });
+    if (!visit || !was) continue;
+    if (visit.lat !== was.lat || visit.lng !== was.lng) moved += 1;
+    visits[c.slug] = visit;
+  }
+  console.error(
+    `[community-facts] ${far.length} end points over ${NEAR_M} m from the community's own, ${bounds.size} with a boundary to ask, ${moved} moved by it`,
+  );
   const nowhere = communities.filter((c) => filmed.has(c.id) && !visits[c.slug]);
   console.error(
     `[community-facts] ${Object.keys(visits).length} communities to drive to; of the ${filmed.size} filmed, ${nowhere.length} without: ${nowhere.map((c) => c.slug).join(', ')}`,
