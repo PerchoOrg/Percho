@@ -122,7 +122,7 @@ import {
 	generateFeed,
 	recomposeTail,
 } from "../../lib/feed/generate-feed";
-import { withoutHidden } from "../../lib/feed/hidden";
+import { hiddenSinceOpen, withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
 import { isMetroArea } from "../../lib/feed/metro-area";
 import { isAskedOf } from "../../lib/feed/opening";
@@ -535,6 +535,13 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const activeIndexRef = useRef(0);
 	/** How much had been swiped when something covered this deck. */
 	const swipedWhenCovered = useRef<number | null>(null);
+	/** What was already hidden when a list was opened: it stays (`hiddenSinceOpen`). */
+	const [hiddenAtOpen] = useState<ReadonlySet<string>>(
+		() =>
+			new Set(
+				focus?.kind === "list" ? useFeedSession.getState().hiddenIds : [],
+			),
+	);
 	/**
 	 * The first film waits for the launch animation to start leaving
 	 * (`lib/launch-ready.ts`) — otherwise it plays, with its narration, under
@@ -558,7 +565,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			// Back from anywhere a place can be hidden — its Explore page, the
 			// You tab: a card hidden there leaves this deck, the one in front
 			// included, and the cursor comes back by those that sat before it.
-			const hidden = new Set(useFeedSession.getState().hiddenIds);
+			const hidden = hiddenSinceOpen(
+				useFeedSession.getState().hiddenIds,
+				hiddenAtOpen,
+			);
 			if (deckRef.current.some((c) => hidden.has(c.id))) {
 				const at = activeIndexRef.current;
 				const before = deckRef.current
@@ -572,7 +582,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					useFeedSession.getState().swipedThisRun.length;
 				setFocused(false);
 			};
-		}, []),
+		}, [hiddenAtOpen]),
 	);
 
 	/**
