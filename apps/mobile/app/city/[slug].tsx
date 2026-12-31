@@ -208,8 +208,7 @@ export default function CityScreen() {
 					title={{ name: data.name, ...(where ? { where } : {}) }}
 					saved={saved}
 					onBack={backOrFeed}
-					// The heart is a like and a save, the card's rule (no
-					// thumbs-down here since phase1087).
+					// The heart is a like and a save, the card's rule.
 					onToggleSave={() => {
 						if (verdictPlace) toggleLike(verdictPlace);
 					}}

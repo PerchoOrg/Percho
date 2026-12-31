@@ -60,7 +60,6 @@ export const profileSchema = z.object({
     .refine((m) => Object.keys(m).length <= 2000, 'too many items'),
   likedUnits: z.array(unitId).max(500),
   likedPlaces: z.array(id).max(2000),
-  downPlaces: z.array(id).max(2000),
   answers: z
     .array(
       z.object({
@@ -88,7 +87,6 @@ export const feedRankedBodySchema = z.object({
     .max(3)
     .optional(),
   seen: z.array(id).max(5000).default([]),
-  hidden: z.array(id).max(2000).default([]),
   profile: profileSchema,
   /**
    * `"synthetic"` ranks against made-up homes (`lib/feed/ranked/synthetic-homes.ts`)

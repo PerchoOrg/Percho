@@ -38,6 +38,7 @@ import { NO_SEARCH } from "./search-signals";
 import {
 	EMPTY_SIGNALS,
 	type SignalState,
+	applyLike,
 	applyOption,
 	applySwipe,
 } from "./signals";
@@ -300,11 +301,7 @@ describe("why they are here", () => {
 	it("someone exploring is asked nothing more until they like a place, and then not about buying", () => {
 		const exploring = said({ "q-why": "exploring" });
 		expect(deal(exploring).some((c) => c.kind === "tradeoff")).toBe(false);
-		const liked = applySwipe(
-			exploring,
-			pool.communities[0] as CommunityCardV3,
-			"right",
-		);
+		const liked = applyLike(exploring, pool.communities[0] as CommunityCardV3);
 		const asked = ids(deal(liked).filter((c) => c.kind === "tradeoff"));
 		expect(asked.length).toBeGreaterThan(0);
 		for (const id of asked) {
@@ -456,9 +453,6 @@ describe("how hard the answers act", () => {
 		expect(ids(deal(said({ "q-why": "renting" }), 26, [home]))).not.toContain(
 			"home-1",
 		);
-		// Not from a place thumbed down.
-		const down = applySwipe(said({ "q-why": "buying" }), place, "left");
-		expect(ids(deal(down, 26, [home]))).not.toContain("home-1");
 	});
 });
 

@@ -8,7 +8,6 @@ import { cardPlace } from "./card-page";
 import { aroundRouteParams, cityFilmCard } from "./city-film-card";
 import { EMPTY_POOL, type FeedPool } from "./generate-feed";
 import type { GeoUnit } from "./geo-unit";
-import { withoutHidden } from "./hidden";
 import { isMetroArea, metroAreaCard, unitHref, unitInPool } from "./metro-area";
 import { placeBlockModel } from "./place-block";
 import {
@@ -191,9 +190,9 @@ describe("a metro area's card", () => {
 			"Cities in Greater Atlanta",
 		);
 		// The deck it opens: its one city with a film here.
-		expect(
-			focusDeck(pool, place, { seenIds: new Set(), passedIds: new Set() }),
-		).toEqual([{ kind: "area", id: "area-city:suwanee-ga", unit: CITY }]);
+		expect(focusDeck(pool, place, { seenIds: new Set() })).toEqual([
+			{ kind: "area", id: "area-city:suwanee-ga", unit: CITY },
+		]);
 		// None of them filmed, or a server that names none: no button.
 		expect(placeWithin(card, { ...pool, geoUnits: [BARE] })).toBeNull();
 		expect(placeWithin(metroAreaCard(AREA), pool)).toBeNull();
@@ -234,17 +233,12 @@ describe("a metro area's card", () => {
 		).toBeNull();
 	});
 
-	it("is not dealt once hidden, and is in no place's deck", () => {
-		expect(withoutHidden(pool, [card.id]).areas).toEqual([]);
-		expect(withoutHidden(pool, ["area-city:suwanee-ga"]).areas).toEqual([unit]);
+	it("is in no place's deck", () => {
 		expect(
 			narrowPool(pool, { kind: "city", id: CITY.id, name: "x" }).areas,
 		).toBeUndefined();
 		// Even from a pool that holds areas, a place's deck deals none.
-		const history = {
-			seenIds: new Set<string>(),
-			passedIds: new Set<string>(),
-		};
+		const history = { seenIds: new Set<string>() };
 		for (const kind of ["city", "community"] as const) {
 			expect(
 				placeDeck(pool, kind, history).some((c) => c.kind === "area"),

@@ -8,7 +8,7 @@
  * them; `resetStageCounter` is gone with the stage machine.
  */
 import { beforeEach, describe, expect, it } from "vitest";
-import type { ListingCardV3 } from "../lib/feed/card-types";
+import type { ListingCardV3, TradeoffCardV3 } from "../lib/feed/card-types";
 import { EMPTY_SIGNALS } from "../lib/feed/signals";
 import { useFeedSession } from "./feed-session";
 
@@ -31,32 +31,61 @@ beforeEach(() => {
 		seenIds: [],
 		recent: [],
 		swipedThisRun: [],
-		hiddenIds: [],
 		sessionN: 0,
 		lastSwipeAt: undefined,
 		hydrated: false,
 	});
 });
 
-describe("recordSwipe", () => {
+describe("recordLike", () => {
 	it("returns the new signals", () => {
-		const next = s().recordSwipe(listing("l1"), "right", 1_000);
+		const next = s().recordLike(listing("l1"), 1_000);
 		expect(next).toBe(s().signals);
 		expect(next.likedListingIds).toContain("l1");
+		expect(next.swipesInStage).toBe(1);
 	});
 
-	it("marks the card seen and records the swipe time", () => {
-		s().recordSwipe(listing("l1"), "left", 1_234);
+	it("marks the card seen and records the time", () => {
+		s().recordLike(listing("l1"), 1_234);
 		expect(s().seenIds).toEqual(["l1"]);
 		expect(s().lastSwipeAt).toBe(1_234);
 	});
 
 	// §1.7 pagination dedupes on seenIds; a duplicate entry would make the
 	// looped-card `seen` badge and the exhausted check disagree.
-	it("does not duplicate a seen id if the same card is swiped twice", () => {
-		s().recordSwipe(listing("l1"), "right", 1);
-		s().recordSwipe(listing("l1"), "left", 2);
+	it("does not duplicate a seen id if the same card is liked twice", () => {
+		s().recordLike(listing("l1"), 1);
+		s().recordLike(listing("l1"), 2);
 		expect(s().seenIds).toEqual(["l1"]);
+	});
+
+	it("weighs the like by the time on the card, and hands all of it back", () => {
+		s().recordLike(listing("l1"), 1, { dwellMs: 30_000 });
+		expect(s().signals.geo).toEqual([
+			{ unitId: "city:marietta-ga", level: "city", right: 2, left: 0 },
+		]);
+		s().bringBack("l1");
+		expect(s().signals.geo).toEqual([]);
+	});
+});
+
+describe("recordSwipe — a question answered by a door", () => {
+	it("keeps the answer, and RECENT says nothing of it", () => {
+		const question: TradeoffCardV3 = {
+			kind: "tradeoff",
+			theme: "layout",
+			axis: "yard",
+			prompt: "Which one?",
+			id: "to-yard",
+			left: { label: "Yard", support: "" },
+			right: { label: "Commute", support: "" },
+		};
+		s().recordSwipe(question, "left", 7);
+		expect(s().signals.answers).toEqual([
+			{ axis: "yard", cardId: "to-yard", chose: "left", at: 7 },
+		]);
+		expect(s().seenIds).toEqual(["to-yard"]);
+		expect(s().recent).toEqual([]);
 	});
 });
 
@@ -68,7 +97,7 @@ describe("seenIds order — oldest shown first", () => {
 		s().recordView(listing("l2"));
 		s().recordView(listing("l1"));
 		expect(s().seenIds).toEqual(["l2", "l1"]);
-		s().recordSwipe(listing("l2"), "right", 1);
+		s().recordLike(listing("l2"), 1);
 		expect(s().seenIds).toEqual(["l1", "l2"]);
 	});
 });
@@ -92,7 +121,7 @@ describe("markSeen", () => {
 
 describe("beginSession", () => {
 	it("increments sessionN and clears the previous swipe timestamp", () => {
-		s().recordSwipe(listing("l1"), "right", 9_999);
+		s().recordLike(listing("l1"), 9_999);
 		s().beginSession();
 		expect(s().sessionN).toBe(1);
 		// Otherwise the first swipe of session N reports hours of hesitation.
@@ -102,7 +131,7 @@ describe("beginSession", () => {
 
 describe("clearSignals — You-tab scope reset", () => {
 	it("wipes evidence and seen ids", () => {
-		s().recordSwipe(listing("l1"), "right", 1);
+		s().recordLike(listing("l1"), 1);
 		s().clearSignals();
 		expect(s().signals).toEqual(EMPTY_SIGNALS);
 		expect(s().seenIds).toEqual([]);
@@ -119,14 +148,6 @@ describe("clearSignals — You-tab scope reset", () => {
 describe("hydration gate", () => {
 	it("starts false so the feed cannot compose a deck before rehydration", () => {
 		expect(s().hydrated).toBe(false);
-	});
-});
-
-describe("skipLayer", () => {
-	it("delegates to the pure reducer and is idempotent", () => {
-		s().skipLayer("city");
-		s().skipLayer("city");
-		expect(s().signals.skippedLayers).toEqual(["city"]);
 	});
 });
 
@@ -147,15 +168,15 @@ describe("setScope", () => {
 });
 
 describe("recent + bringBack", () => {
-	it("records a swipe on inventory, newest first", () => {
-		s().recordSwipe(listing("l1"), "left", 1_000);
-		s().recordSwipe(listing("l2"), "right", 2_000);
+	it("records a like on inventory, newest first", () => {
+		s().recordLike(listing("l1"), 1_000);
+		s().recordLike(listing("l2"), 2_000);
 		expect(s().recent.map((e) => e.id)).toEqual(["l2", "l1"]);
 		expect(s().recent[0]?.verdict).toBe("right");
 	});
 
-	it("undoes the verdict and lets the card be composed again", () => {
-		s().recordSwipe(listing("l1"), "right", 1_000);
+	it("undoes the like and lets the card be composed again", () => {
+		s().recordLike(listing("l1"), 1_000);
 		expect(s().seenIds).toContain("l1");
 		expect(s().signals.likedListingIds).toContain("l1");
 
@@ -177,20 +198,20 @@ describe("recent + bringBack", () => {
 	});
 
 	it("keeps seenListingIds — the buyer did see the home", () => {
-		s().recordSwipe(listing("l1"), "left", 1_000);
+		s().recordLike(listing("l1"), 1_000);
 		s().bringBack("l1");
 		expect(s().seenListingIds).toContain("l1");
 	});
 
 	it("is a no-op for an id the list no longer holds", () => {
-		s().recordSwipe(listing("l1"), "left", 1_000);
+		s().recordLike(listing("l1"), 1_000);
 		const before = s().recent;
 		s().bringBack("nope");
 		expect(s().recent).toBe(before);
 	});
 
 	it("is cleared by the You-tab reset", () => {
-		s().recordSwipe(listing("l1"), "left", 1_000);
+		s().recordLike(listing("l1"), 1_000);
 		s().clearSignals();
 		expect(s().recent).toEqual([]);
 	});
@@ -207,7 +228,7 @@ describe("recordShown — a card came to the front (phase822)", () => {
 	});
 
 	it("moves a place shown again to the front, keeping its verdict", () => {
-		s().recordSwipe(listing("l1"), "right", 1_000);
+		s().recordLike(listing("l1"), 1_000);
 		s().recordShown(listing("l2"), 2_000);
 		s().recordShown(listing("l1"), 3_000);
 		expect(s().recent.map((e) => e.id)).toEqual(["l1", "l2"]);
@@ -216,7 +237,7 @@ describe("recordShown — a card came to the front (phase822)", () => {
 
 	it("a verdict given after is written onto the same row", () => {
 		s().recordShown(listing("l1"), 1_000);
-		s().recordSwipe(listing("l1"), "right", 2_000);
+		s().recordLike(listing("l1"), 2_000);
 		expect(s().recent).toHaveLength(1);
 		expect(s().recent[0]?.verdict).toBe("right");
 	});
@@ -239,39 +260,6 @@ describe("recordView — the page turned past a card (phase414)", () => {
 	});
 });
 
-describe("hide — the card's cross (phase414)", () => {
-	it("records a left verdict and hides the card", () => {
-		s().hide(listing("l1"), 1_000);
-		expect(s().hiddenIds).toEqual(["l1"]);
-		expect(s().recent[0]).toMatchObject({ id: "l1", verdict: "left" });
-		expect(s().signals.geo[0]).toMatchObject({
-			unitId: "city:marietta-ga",
-			left: 1,
-		});
-	});
-
-	it("is undone whole by bringBack", () => {
-		s().hide(listing("l1"), 1_000);
-		s().bringBack("l1");
-		expect(s().hiddenIds).toEqual([]);
-		expect(s().signals.geo).toEqual([]);
-		expect(s().recent[0]?.verdict).toBeUndefined();
-	});
-
-	it("un-hides a card whose verdict has fallen off the recent list", () => {
-		s().hide(listing("l1"), 1_000);
-		useFeedSession.setState({ recent: [] });
-		s().bringBack("l1");
-		expect(s().hiddenIds).toEqual([]);
-	});
-
-	it("is cleared by the You-tab reset", () => {
-		s().hide(listing("l1"), 1_000);
-		s().clearSignals();
-		expect(s().hiddenIds).toEqual([]);
-	});
-});
-
 describe("recordInterest", () => {
 	it("credits the card's city without a verdict", () => {
 		s().recordInterest(listing("l1"));
@@ -284,7 +272,7 @@ describe("recordInterest", () => {
 	});
 });
 
-describe("setVerdict — a verdict given away from the deck (phase416)", () => {
+describe("setLiked — a heart given away from the deck (phase416)", () => {
 	const place = {
 		id: "c1",
 		kind: "community" as const,
@@ -294,41 +282,24 @@ describe("setVerdict — a verdict given away from the deck (phase416)", () => {
 	};
 
 	it("records a like with its row in RECENT", () => {
-		s().setVerdict(place, "right", 5);
+		s().setLiked(place, 5);
 		expect(s().signals.likedCommunityIds).toEqual(["c1"]);
 		expect(s().recent[0]).toMatchObject({ id: "c1", verdict: "right", at: 5 });
-		expect(s().hiddenIds).toEqual([]);
 		expect(s().seenIds).toEqual(["c1"]);
 	});
 
-	it("a thumbs-down hides the place", () => {
-		s().setVerdict(place, "left", 5);
-		expect(s().hiddenIds).toEqual(["c1"]);
-		expect(s().signals.passedCommunityIds).toEqual(["c1"]);
-	});
-
-	it("replaces the verdict the place had — never both", () => {
-		s().setVerdict(place, "right", 5);
-		s().setVerdict(place, "left", 6);
-		expect(s().signals.likedCommunityIds).toEqual([]);
-		expect(s().signals.passedCommunityIds).toEqual(["c1"]);
-		// The like's credit to the city is taken back before the hide's is added.
-		expect(s().signals.geo).toEqual([
-			{ unitId: "city:johns-creek-ga", level: "city", right: 0, left: 1 },
-		]);
-		expect(s().recent).toHaveLength(1);
-		expect(s().recent[0]?.verdict).toBe("left");
-
-		s().setVerdict(place, "right", 7);
-		expect(s().hiddenIds).toEqual([]);
-		expect(s().signals.passedCommunityIds).toEqual([]);
+	it("given twice counts once", () => {
+		s().setLiked(place, 5);
+		s().setLiked(place, 6);
 		expect(s().signals.likedCommunityIds).toEqual(["c1"]);
+		expect(s().signals.geo[0]?.right).toBe(1);
+		expect(s().recent).toHaveLength(1);
 	});
 
 	it("is undone whole by bringBack", () => {
-		s().setVerdict(place, "left", 5);
+		s().setLiked(place, 5);
 		s().bringBack("c1");
-		expect(s().hiddenIds).toEqual([]);
+		expect(s().signals.likedCommunityIds).toEqual([]);
 		expect(s().signals.geo).toEqual([]);
 		expect(s().recent[0]?.verdict).toBeUndefined();
 	});
@@ -337,10 +308,45 @@ describe("setVerdict — a verdict given away from the deck (phase416)", () => {
 		useFeedSession.setState({
 			recent: [{ ...place, at: 1 }],
 		});
-		s().setVerdict(place, "right", 5);
+		s().setLiked(place, 5);
 		expect(s().signals.likedCommunityIds).toEqual(["c1"]);
 		expect(s().signals.geo).toEqual([
 			{ unitId: "city:johns-creek-ga", level: "city", right: 1, left: 0 },
 		]);
+	});
+});
+
+describe("read back from the phone", () => {
+	it("a place an older build hid is only one seen, and stays so", async () => {
+		const hid = {
+			id: "c1",
+			kind: "community",
+			title: "Windward",
+			subtitle: "",
+			at: 1,
+		};
+		const options = useFeedSession.persist.getOptions();
+		const read = options.merge?.(
+			{
+				signals: { ...EMPTY_SIGNALS, passedCommunityIds: ["c1"] },
+				seenIds: ["c1"],
+				hiddenIds: ["c1"],
+				recent: [{ ...hid, verdict: "left" }],
+				sessionN: 4,
+			},
+			s(),
+		);
+		expect(read).toMatchObject({
+			signals: EMPTY_SIGNALS,
+			seenIds: ["c1"],
+			recent: [hid],
+			sessionN: 4,
+		});
+		expect(JSON.stringify(read?.signals)).not.toContain("passed");
+		// An older bundle can still open on what this one writes.
+		expect(read && options.partialize?.(read)).toMatchObject({
+			signals: { passedCommunityIds: [], dryStreak: {}, skippedLayers: [] },
+			downsVoid: true,
+		});
 	});
 });

@@ -4,6 +4,7 @@ import {
 	PASS_REASONS,
 	PASS_REASON_WORDS,
 	type PassReason,
+	answerSender,
 } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -34,10 +35,14 @@ import {
  * place's own page, with its highlights, map and tools. The list is marked
  * opened when the screen loads.
  *
- * Signed in, an answer here is also the app's own (phase921; owner: 「如果用户
- * 已经注册了 在picks里的喜欢与否应该直接反映在app里」): a heart likes and saves
- * the place, a pass hides it, as a card's buttons do (`state/verdict.ts`); and
- * the answers given on the web page before are taken in when the list opens.
+ * Signed in, a like here is also the app's own (phase921; owner: 「如果用户
+ * 已经注册了 在picks里的喜欢与否应该直接反映在app里」): it likes and saves the
+ * place, as a card's heart does; and the answers given on the web page before
+ * are taken in when the list opens. A pass is an answer to the agent alone
+ * (`state/pick-verdict.ts`).
+ *
+ * An answer that does not reach the server is tried again, and when it still
+ * does not, the card goes back to what the server has and says so (phase1586).
  *
  * A card runs as the web page's does since phase926 (phase947): name, the
  * agent's line, the figures as tiles, what research found about the community
@@ -94,7 +99,6 @@ import {
 } from "../../lib/agent/picks";
 import { sentTo } from "../../lib/agent/sent-to";
 import { shareOut } from "../../lib/agent/share-out";
-import type { RecentPlace } from "../../lib/feed/recent";
 import { openPlace } from "../../lib/place/open-card";
 import { askForPush } from "../../lib/push/device";
 import { SHARE_HOST } from "../../lib/share/share-link";
@@ -111,9 +115,7 @@ import {
 import { NOTE_SETTLE_MS, noteUnderKeyboard } from "../../lib/you/note-box";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
-import { useFeedSession } from "../../state/feed-session";
-import { useSavedStore } from "../../state/saved";
-import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
+import { takeAnswer } from "../../state/pick-verdict";
 import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -125,35 +127,8 @@ type Tell = (
 	body: Parameters<typeof answerPick>[2],
 ) => Promise<boolean>;
 
-/** A place as the app's hearts and Saved keep it: a city is an area. */
-const asPlace = (p: BuyerPickPlace): RecentPlace => ({
-	id: p.id,
-	kind: p.kind === "city" ? "area" : "community",
-	title: p.name,
-	subtitle: p.place,
-	...(p.cover ? { thumbUrl: p.cover } : {}),
-});
-
 const passReasonOf = (value: string | null | undefined): PassReason | null =>
 	PASS_REASONS.find((r) => r === value) ?? null;
-
-/**
- * Make the app's own verdict on a place match the one given on the list. A
- * maybe is neither a like nor a pass to the app: the place is not saved and
- * not hidden.
- */
-function matchApp(place: BuyerPickPlace, answer: BuyerVerdict | null) {
-	const verdict = answer === "maybe" ? null : answer;
-	const id = place.id;
-	const liked = useSavedStore.getState().isSaved(id);
-	const hidden = useFeedSession.getState().hiddenIds.includes(id);
-	if (verdict === "like" && !liked) toggleLike(asPlace(place));
-	else if (verdict === "pass" && !hidden) toggleDislike(asPlace(place));
-	else if (verdict === null) {
-		if (liked) clearLike(id, place.kind === "city" ? "area" : "community");
-		if (hidden) useFeedSession.getState().bringBack(id);
-	}
-}
 
 export default function BuyerPicksScreen() {
 	const {
@@ -194,11 +169,10 @@ export default function BuyerPicksScreen() {
 			if (r.data.page.closed || asked === "1" || r.data.mine) return;
 			void answerPick(code, "seen", {});
 			// What they answered on the web page, taken into the app.
-			if (useAuthStore.getState().session) {
+			const userId = useAuthStore.getState().session?.user.id;
+			if (userId) {
 				for (const p of r.data.page.places) {
-					// A maybe says nothing to the app: what they liked or hid there stays.
-					const said = p.reaction.verdict;
-					if (said === "like" || said === "pass") matchApp(p, said);
+					void takeAnswer(userId, r.data.page.code, p, p.reaction.verdict);
 				}
 				// A new home in budget here comes to the phone first (phase945).
 				void askForPush();
@@ -360,6 +334,7 @@ export default function BuyerPicksScreen() {
 									}}
 								>
 									<PlaceCard
+										code={page.code}
 										tell={tell}
 										lang={page.lang ?? "en"}
 										preview={preview}
@@ -531,6 +506,7 @@ function PicksMap({
 }
 
 function PlaceCard({
+	code,
 	tell,
 	lang,
 	preview,
@@ -543,6 +519,7 @@ function PlaceCard({
 	onAnswer,
 	scrollOn,
 }: {
+	code: string;
 	tell: Tell;
 	lang: Lang;
 	/** The agent's look: an answer stays off the app's own hearts too. */
@@ -577,21 +554,46 @@ function PlaceCard({
 	// The films are cut tall; the card shows them tall, not past most of a screen.
 	const filmHeight = Math.min(Math.round((width - 40) * 1.46), 520);
 
-	const choose = (v: BuyerVerdict) => {
-		const next = verdict === v ? null : v;
-		setVerdict(next);
-		if (next !== "pass") setPassReason(null);
-		onVerdict(next);
-		onAnswer();
-		void tell("react", { communityId: place.id, verdict: next });
-		if (!preview && useAuthStore.getState().session) matchApp(place, next);
+	// What the server has, for an answer that does not get there.
+	const kept = useRef({ verdict, passReason, note: saved });
+	const [sendAnswer] = useState(() => answerSender());
+	const [sendNote] = useState(() => answerSender());
+	const [notSent, setNotSent] = useState(false);
+
+	const show = (v: BuyerVerdict | null, why: PassReason | null) => {
+		setVerdict(v);
+		setPassReason(why);
+		onVerdict(v);
 	};
-	const chooseReason = (r: PassReason) => {
-		const next = passReason === r ? null : r;
-		setPassReason(next);
+	const answer = async (
+		v: BuyerVerdict | null,
+		why: PassReason | null,
+		reason = false,
+	) => {
+		show(v, why);
+		setNotSent(false);
 		onAnswer();
-		void tell("react", { communityId: place.id, passReason: next });
+		const went = await sendAnswer(() =>
+			tell("react", {
+				communityId: place.id,
+				// A reason goes alone once its pass is there.
+				...(reason ? { passReason: why } : {}),
+				...(reason && kept.current.verdict === "pass" ? {} : { verdict: v }),
+			}),
+		);
+		if (went === "failed") {
+			show(kept.current.verdict, kept.current.passReason);
+			setNotSent(true);
+		}
+		if (went !== "sent") return;
+		kept.current = { ...kept.current, verdict: v, passReason: why };
+		const userId = useAuthStore.getState().session?.user.id;
+		if (!preview && userId) void takeAnswer(userId, code, place, v);
 	};
+	const choose = (v: BuyerVerdict) =>
+		void answer(verdict === v ? null : v, null);
+	const chooseReason = (r: PassReason) =>
+		void answer("pass", passReason === r ? null : r, true);
 	// Android brings the line being written above the keyboard and no more:
 	// the box's own Save button, under it, stayed out of sight. So the whole
 	// box is brought up — when the keyboard is up, and again as the note
@@ -628,12 +630,21 @@ function PlaceCard({
 		};
 	}, [writing, showNoteBox]);
 
-	const saveNote = () => {
+	const saveNote = async () => {
 		const text = note.trim();
 		setSaved(text);
 		setWriting(false);
+		setNotSent(false);
 		onAnswer();
-		void tell("react", { communityId: place.id, note: text || null });
+		const went = await sendNote(() =>
+			tell("react", { communityId: place.id, note: text || null }),
+		);
+		if (went === "sent") kept.current = { ...kept.current, note: text };
+		if (went !== "failed") return;
+		// The words stay in the box, to be sent again.
+		setSaved(kept.current.note);
+		setWriting(true);
+		setNotSent(true);
 	};
 
 	return (
@@ -880,7 +891,7 @@ function PlaceCard({
 						/>
 						<Pressable
 							style={styles.noteSave}
-							onPress={saveNote}
+							onPress={() => void saveNote()}
 							accessibilityRole="button"
 						>
 							<Text style={styles.noteSaveTxt}>Save note</Text>
@@ -888,6 +899,11 @@ function PlaceCard({
 					</View>
 				) : saved ? (
 					<NativeText style={styles.savedNote}>“{saved}”</NativeText>
+				) : null}
+				{notSent ? (
+					<Text style={styles.failed}>
+						That didn’t go through. Please try again.
+					</Text>
 				) : null}
 
 				{/* Its card in the app, and behind that its own page: the film's

@@ -2,7 +2,7 @@
  * POST /api/mobile/feed/ranked — the next cards for one buyer, chosen from the
  * whole catalogue (phase460; `docs/design/recommendation.md` §7).
  *
- *   body: { stage, listings, limit, kinds?, seen, hidden, profile, fixture? }
+ *   body: { stage, listings, limit, kinds?, seen, profile, fixture? }
  *   → 200 { stage, offset: 0, limit, done, order, pool } | 400 | 500
  *
  * The pool endpoint (`GET /api/mobile/feed`) pages homes in a fixed order, so
@@ -81,7 +81,6 @@ export const POST = timed('/api/mobile/feed/ranked', 'POST', async function POST
   const order = rankCatalogue(items, catalogue.cities.map(cityUnitOf), {
     profile: body.profile,
     seen: body.seen,
-    hidden: body.hidden,
     limit: body.limit,
     kinds,
   });

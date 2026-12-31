@@ -38,10 +38,10 @@ const community: CommunityCardV3 = {
 
 describe("recentEntryFor", () => {
 	it("snapshots a listing with the price the buyer saw", () => {
-		expect(recentEntryFor(listing, "left", 1000)).toEqual({
+		expect(recentEntryFor(listing, "right", 1000)).toEqual({
 			id: "l1",
 			kind: "listing",
-			verdict: "left",
+			verdict: "right",
 			at: 1000,
 			title: "9155 Nesbit Ferry Road",
 			subtitle: "$339,000 · Johns Creek, GA",
@@ -79,14 +79,14 @@ describe("recentEntryFor", () => {
 					stats: {},
 				},
 			},
-			"left",
+			"right",
 			7,
 			1.5,
 		);
 		expect(e).toMatchObject({
 			id: "area-city:suwanee-ga",
 			kind: "area",
-			verdict: "left",
+			verdict: "right",
 			title: "Suwanee",
 			subtitle: "GA",
 			thumbUrl: "https://example.test/suwanee.jpg",
@@ -113,7 +113,7 @@ describe("pushRecent", () => {
 	const entry = (id: string, at: number): RecentEntry => ({
 		id,
 		kind: "listing",
-		verdict: "left",
+		verdict: "right",
 		at,
 		title: id,
 		subtitle: "",
@@ -124,9 +124,9 @@ describe("pushRecent", () => {
 		expect(out.map((e) => e.id)).toEqual(["b", "a"]);
 	});
 
-	it("keeps one row per card — a re-emitted card replaces its older verdict", () => {
-		const first = pushRecent([], { ...entry("a", 1), verdict: "left" });
-		const again = pushRecent(first, { ...entry("a", 9), verdict: "right" });
+	it("keeps one row per card — a re-emitted card replaces its older row", () => {
+		const first = pushRecent([], entry("a", 1));
+		const again = pushRecent(first, entry("a", 9));
 		expect(again).toHaveLength(1);
 		expect(again[0]?.verdict).toBe("right");
 		expect(again[0]?.at).toBe(9);

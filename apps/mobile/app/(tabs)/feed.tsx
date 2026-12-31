@@ -4,7 +4,7 @@ import { FMLS_DMCA_URL } from "@percho/shared/fmls";
  * surface, and deliberately THIN.
  *
  * Every decision this screen appears to make is made somewhere pure and tested:
- * what to show is `generateFeed`, what a verdict means is `applySwipe`, whether the
+ * what to show is `generateFeed`, what a heart means is `applyLike`, whether the
  * funnel advances is `evaluateStageAdvance`, what a gesture may do is
  * `cardBehavior(card).capability`, what a card says is `content.ts`. What is left
  * here is wiring: fetch → compose → render → dispatch. Nothing below picks a
@@ -12,10 +12,8 @@ import { FMLS_DMCA_URL } from "@percho/shared/fmls";
  *
  * A swipe turns the page and decides nothing (phase414; owner, 2026-11-27:
  * 「滑走不一定不喜欢」). The verdict is one control in the card's corner: the
- * heart — a like, and the save it always was (`recordVerdict`). A
- * thumbs-down beside it hid a card for good from phase414 until phase1084
- * (owner, 2026-12-20: 「不喜欢的按钮需要嘛 感觉很少会不喜欢」); a place's
- * Explore page still has one.
+ * heart — a like, and the save it always was (`recordLiked`). Nothing
+ * turns a place down, and nothing takes one out of the feed (phase1586).
  *
  * The §1.1 red line is satisfied structurally, not by null checks: the gesture
  * layer never sees a card kind at all (capability is data resolved before the
@@ -126,7 +124,6 @@ import {
 	generateFeed,
 	recomposeTail,
 } from "../../lib/feed/generate-feed";
-import { hiddenSinceOpen, withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
 import { isMetroArea } from "../../lib/feed/metro-area";
 import { isAskedOf } from "../../lib/feed/opening";
@@ -454,7 +451,6 @@ function swipeHistory(): SwipeHistory {
 	const s = useFeedSession.getState();
 	return {
 		seenIds: new Set(s.seenIds),
-		passedIds: new Set(s.signals.passedCommunityIds),
 	};
 }
 
@@ -488,11 +484,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const sessionN = useFeedSession((s) => s.sessionN);
 	const sessionHydrated = useFeedSession((s) => s.hydrated);
 	const recordSwipe = useFeedSession((s) => s.recordSwipe);
+	const recordLike = useFeedSession((s) => s.recordLike);
 	const recordOption = useFeedSession((s) => s.recordOption);
 	const removeAnswer = useFeedSession((s) => s.removeAnswer);
 	const recordView = useFeedSession((s) => s.recordView);
 	const recordShown = useFeedSession((s) => s.recordShown);
-	const hideForGood = useFeedSession((s) => s.hide);
 	const recordInterest = useFeedSession((s) => s.recordInterest);
 	const recordSkip = useFeedSession((s) => s.recordSkip);
 	const recordQuestionSkip = useFeedSession((s) => s.recordQuestionSkip);
@@ -543,13 +539,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const activeIndexRef = useRef(0);
 	/** How much had been swiped when something covered this deck. */
 	const swipedWhenCovered = useRef<number | null>(null);
-	/** What was already hidden when a list was opened: it stays (`hiddenSinceOpen`). */
-	const [hiddenAtOpen] = useState<ReadonlySet<string>>(
-		() =>
-			new Set(
-				focus?.kind === "list" ? useFeedSession.getState().hiddenIds : [],
-			),
-	);
 	/**
 	 * The first film waits for the launch animation to start leaving
 	 * (`lib/launch-ready.ts`) — otherwise it plays, with its narration, under
@@ -570,27 +559,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				const at = activeIndexRef.current;
 				setDeck((d) => withoutSwipedAway(d, at, away));
 			}
-			// Back from anywhere a place can be hidden — its Explore page, the
-			// You tab: a card hidden there leaves this deck, the one in front
-			// included, and the cursor comes back by those that sat before it.
-			const hidden = hiddenSinceOpen(
-				useFeedSession.getState().hiddenIds,
-				hiddenAtOpen,
-			);
-			if (deckRef.current.some((c) => hidden.has(c.id))) {
-				const at = activeIndexRef.current;
-				const before = deckRef.current
-					.slice(0, at)
-					.filter((c) => hidden.has(c.id)).length;
-				setDeck((d) => d.filter((c) => !hidden.has(c.id)));
-				setActiveIndex(at - before);
-			}
 			return () => {
 				swipedWhenCovered.current =
 					useFeedSession.getState().swipedThisRun.length;
 				setFocused(false);
 			};
-		}, [hiddenAtOpen]),
+		}, []),
 	);
 
 	/**
@@ -660,7 +634,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			signals: s.signals,
 			priorities: usePriorityStore.getState().weights,
 			seen: [...s.seenIds, ...deckIds.current],
-			hidden: s.hiddenIds,
 			limit: FIRST_PAGE_SIZE,
 			synthetic: RANKED_HOMES_FIXTURE,
 		});
@@ -747,16 +720,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const poolRef = useRef(scopedPool);
 	poolRef.current = scopedPool;
 	/**
-	 * The pool a deck is DEALT from: without the cards the buyer hid
-	 * (`lib/feed/hidden.ts`). Read at composition time, like the signals — a
-	 * card hidden mid-session must not rebuild the deck it was hidden from.
-	 */
-	const dealPool = useCallback(
-		() => withoutHidden(poolRef.current, useFeedSession.getState().hiddenIds),
-		[],
-	);
-
-	/**
 	 * A development bundle's stand-in homes (`lib/feed/test-homes.ts`); none in
 	 * any other, and then every use of it below hands the pool straight
 	 * back.
@@ -823,8 +786,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					? placeList(focus.id).cards
 					: focusDeck(
 							place
-								? placePool(dealPool(), place, testHomesRef.current)
-								: dealPool(),
+								? placePool(poolRef.current, place, testHomesRef.current)
+								: poolRef.current,
 							focus,
 							swipeHistory(),
 						),
@@ -845,7 +808,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		 * server did not already gate as visible.
 		 */
 		if (samplerEnabled()) {
-			const sampled = buildSamplerDeck({ pool: dealPool(), stage });
+			const sampled = buildSamplerDeck({ pool: poolRef.current, stage });
 			if (sampled.length > 0) {
 				rotate.current = 0;
 				setDeck(sampled);
@@ -860,7 +823,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const result = generateFeed({
 			stage,
 			signals: s.signals,
-			pool: dealPool(),
+			pool: poolRef.current,
 			seenIds: s.seenIds,
 			count: FIRST_PAGE_SIZE,
 			rotate: 0,
@@ -935,7 +898,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
 			const more = focusDeck(
-				place ? placePool(dealPool(), place, testHomesRef.current) : dealPool(),
+				place
+					? placePool(poolRef.current, place, testHomesRef.current)
+					: poolRef.current,
 				focus,
 				swipeHistory(),
 			).filter((c) => !have.has(c.id));
@@ -945,7 +910,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const result = generateFeed({
 			stage,
 			signals: s.signals,
-			pool: dealPool(),
+			pool: poolRef.current,
 			seenIds: [...s.seenIds, ...current.map((c) => c.id)],
 			count: FIRST_PAGE_SIZE,
 			rotate: rotate.current,
@@ -958,7 +923,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		setDeck((d) => [...d, ...result.cards]);
 
 		setEngineExhausted(result.exhausted);
-	}, [stage, focus, dealPool]);
+	}, [stage, focus]);
 
 	/**
 	 * A shared link opened the app here (phase337, owner: "跳转到app的explore页面
@@ -1102,7 +1067,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				recomposeTail(d, from, {
 					stage,
 					signals: fresh,
-					pool: dealPool(),
+					pool: poolRef.current,
 					seenIds: useFeedSession.getState().seenIds,
 					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
@@ -1111,7 +1076,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}),
 			);
 		},
-		[inPlace, stage, dealPool],
+		[inPlace, stage],
 	);
 
 	/*
@@ -1169,13 +1134,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	}, [stated, redealTail]);
 
 	/**
-	 * A VERDICT on a card: the heart ("right") or the thumbs-down ("left").
-	 *
-	 * Until phase414 this ran on every swipe. What it does is unchanged — the
-	 * telemetry event, the signals, the re-ranked tail — only what calls it.
+	 * The heart on a card: the telemetry event, the signals, the re-ranked tail.
 	 */
-	const recordVerdict = useCallback(
-		(card: FeedCardV3, verdict: "left" | "right") => {
+	const recordLiked = useCallback(
+		(card: FeedCardV3) => {
 			const at = Date.now();
 			const index = activeIndexRef.current;
 			const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
@@ -1185,7 +1147,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					seq: takeSeq(),
 					at,
 					card,
-					verdict,
+					verdict: "right",
 					funnelStage: stage,
 					sessionN,
 					activeIndex: index,
@@ -1193,17 +1155,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}),
 			);
 
-			// Time on the card scales the verdict's geo-tally weight — see
+			// Time on the card scales the like's geo-tally weight — see
 			// `swipeWeight`. Measured from when the card came to the front.
-			const engagement = { dwellMs: at - shownAt.current };
-			const fresh =
-				verdict === "right"
-					? recordSwipe(card, "right", at, engagement)
-					: hideForGood(card, at, engagement);
-
-			afterSignal(fresh);
+			afterSignal(recordLike(card, at, { dwellMs: at - shownAt.current }));
 		},
-		[enqueue, takeSeq, stage, sessionN, recordSwipe, hideForGood, afterSignal],
+		[enqueue, takeSeq, stage, sessionN, recordLike, afterSignal],
 	);
 
 	/**
@@ -1578,7 +1534,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				hereId: topCard.id,
 				pool: poolRef.current,
 				signals: s.signals,
-				hiddenIds: s.hiddenIds,
 				limit: BATCH,
 			}),
 			0,
@@ -2111,7 +2066,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					const now = toggleSaved(
 						top.id,
 						top.kind,
-						() => recordVerdict(top, "right"),
+						() => recordLiked(top),
 						top.kind === "community"
 							? top.name
 							: top.kind === "area"
@@ -2120,7 +2075,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					);
 					if (now && !was) {
 						haptics.cardSettle();
-						recordVerdict(top, "right");
+						recordLiked(top);
 					} else if (was && !now) {
 						// Taking the heart back takes the like back.
 						bringBack(top.id);
@@ -2292,7 +2247,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			toggleSaved,
 			toggleSound,
 			emitGesture,
-			recordVerdict,
+			recordLiked,
 			bringBack,
 			noteInterest,
 			shareCard,
@@ -2513,7 +2468,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 									activeIndex,
 									scoreContext(
 										signals,
-										dealPool(),
+										poolRef.current,
 										usePriorityStore.getState().weights,
 									),
 								),
