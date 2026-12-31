@@ -207,8 +207,13 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
+import { SubtitlesDisc, useSubtitlesNote } from "./SubtitlesDisc";
 import { TourButtons } from "./TourButtons";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
+import {
+	EXPLORE_TAP_TARGET,
+	SAVE_TAP_TARGET,
+	SUBTITLES_TAP_TARGET,
+} from "./tap-targets";
 
 /**
  * Tour progress. 3pt and inset, up from a 2pt hairline flush with the card's
@@ -556,11 +561,15 @@ export function CommunityFace({
 		if (width > 0) setWordRoom(width);
 	}, []);
 	const words = useSubtitles(film?.subtitles ?? NO_WORDS, film?.said, wordRoom);
+	/** The film has words to show here: their line and their button are drawn. */
+	const captioned = nameAbove && !lines && !still && words.length > 0;
 	const subtitles = useMemo(
 		// Nor is it anybody's speech: it shows with subtitles off.
 		() => (nameAbove && (subtitlesOn || still) && !lines ? words : []),
 		[nameAbove, subtitlesOn, still, lines, words],
 	);
+	const toggleSubtitles = useSubtitlesStore((s) => s.toggle);
+	const subtitlesNote = useSubtitlesNote();
 	/**
 	 * The tag and the name are drawn on the film only where the block above
 	 * the card does not say them (phase1083): with subtitles off, or a film
@@ -1127,28 +1136,48 @@ export function CommunityFace({
 					},
 				]}
 			>
-				{subtitles.length > 0 ? (
+				{captioned ? (
 					// The narrator's words where the name was (phase990), one line
-					// filled to the width (phase997) — the worker cuts the lines to
-					// fit; one that runs over shrinks a little rather than wrap.
-					// Between two spoken lines the place is empty.
+					// filled to the width (phase997) as this phone has it
+					// (phase1451); one that runs over shrinks a little rather than
+					// wrap.
+					// Between two spoken lines, and with the subtitles off, the
+					// place is empty; their button stays over it (phase1607).
+					<>
+						<View style={styles.subtitlesDisc}>
+							<SubtitlesDisc
+								on={subtitlesOn}
+								onPress={toggleSubtitles}
+								{...(tapSlot
+									? { onTouchStart: arm(SUBTITLES_TAP_TARGET) }
+									: {})}
+							/>
+						</View>
+						<View style={styles.subtitleBox} pointerEvents="none">
+							{!subtitle && subtitlesNote ? (
+								<Text style={styles.subtitle} numberOfLines={1}>
+									{subtitlesNote}
+								</Text>
+							) : (
+								<NativeText
+									style={styles.subtitle}
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={SUBTITLE_MIN_SCALE}
+									accessibilityLiveRegion="polite"
+								>
+									{subtitle?.text ?? ""}
+								</NativeText>
+							)}
+						</View>
+					</>
+				) : subtitles.length > 0 ? (
+					// A photograph's words, written for the card, in full: up to two
+					// lines. Nobody's speech, so no button.
 					<View style={styles.subtitleBox} pointerEvents="none">
-						{still ? (
-							// Written for the card, in full: up to two lines.
-							<Text style={styles.subtitle} numberOfLines={2}>
-								{subtitle?.text ?? ""}
-							</Text>
-						) : (
-							<NativeText
-								style={styles.subtitle}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-								minimumFontScale={SUBTITLE_MIN_SCALE}
-								accessibilityLiveRegion="polite"
-							>
-								{subtitle?.text ?? ""}
-							</NativeText>
-						)}
+						<Text style={styles.subtitle} numberOfLines={2}>
+							{subtitle?.text ?? ""}
+						</Text>
 					</View>
 				) : nameOnFilm ? (
 					<View style={styles.tagRow}>
@@ -1582,6 +1611,8 @@ const styles = StyleSheet.create({
 		alignSelf: "flex-start",
 		marginBottom: 6,
 	},
+	/** Over the words, its edge a little outside theirs, as a round thing sits. */
+	subtitlesDisc: { alignSelf: "flex-start", marginLeft: -6, marginBottom: 4 },
 	/**
 	 * The subtitles' place (phase990): one line, 16 pt, white over the card's
 	 * scrim with a shadow for a bright picture — the owner's pick off

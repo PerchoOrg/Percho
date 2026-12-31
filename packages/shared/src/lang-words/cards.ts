@@ -45,6 +45,9 @@ export const CARDS: Readonly<Record<string, Said>> = {
   Home: ['房子', '주택', 'Casa', 'Nhà'],
   Homes: ['房子', '매물', 'Casas', 'Nhà'],
   Map: ['地图', '지도', 'Mapa', 'Bản đồ'],
+  // The button over a film's subtitles, said where they are (phase1607)
+  'Subtitles on': ['字幕已打开', '자막 켜짐', 'Subtítulos activados', 'Đã bật phụ đề'],
+  'Subtitles off': ['字幕已关闭', '자막 꺼짐', 'Subtítulos desactivados', 'Đã tắt phụ đề'],
   Explore: ['探索', '둘러보기', 'Explorar', 'Khám phá'],
   // The two buttons on the page after a film: what is behind each, in two lines
   'Explore this community': ['看看这个小区', '이 커뮤니티 둘러보기', 'Explorar esta comunidad', 'Khám phá khu dân cư này'],

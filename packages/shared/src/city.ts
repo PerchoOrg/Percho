@@ -30,9 +30,9 @@
  */
 
 import type { CommunityFacts } from './community-profile';
+import type { InLang } from './lang-served';
 import type { PriceTrend } from './price-trend';
 import type { ReviewDimension } from './review-dimensions';
-import type { InLang } from './lang-served';
 import type { FilmSubtitle } from './subtitles';
 
 /** How a city's violent-crime rate stands against its state's. */
@@ -152,6 +152,8 @@ export interface CityDetailDTO extends CityFundamentals {
   name: string;
   state: string;
   county?: string;
+  /** The metro area it is in, where that has a page, and its photograph (phase1612). */
+  area?: { slug: string; name: string; photo?: string };
   /** The feed's id for this city ("city:suwanee-ga") — what a save is keyed on. */
   geoUnitId?: string;
   /** HLS manifest of the city's film. Absent until one is assembled. */

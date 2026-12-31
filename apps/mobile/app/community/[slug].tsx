@@ -58,6 +58,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
+import { UpRow } from "../../components/UpRow";
 import { TourButtons } from "../../components/cards/TourButtons";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { AgeMark } from "../../components/community/AgeMark";
@@ -410,6 +411,12 @@ export default function CommunityWhyScreen() {
 								}
 							: {})}
 					/>
+
+					{data.cityPage && (
+						<View style={styles.tour}>
+							<UpRow kind="city" name={data.city} {...data.cityPage} />
+						</View>
+					)}
 
 					{!videoUrl && (
 						<View style={styles.tour}>
