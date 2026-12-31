@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 01:56 UTC — phase1577.1: OTA of the Search map's one mark for every level and of names where there is room, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「ota」, to the question whether the map drawn as one (phase1577) and A1 (phase1573) should go to phones now.
+
+**Actions**: the app halves of phase1573 and phase1577, 11 files, one patch for both bases, laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `6bb137ba-5e98-4cf3-8202-1678e050e85d` | `caf07817-9ba8-44dd-92aa-27c9a2cfbd77` |
+| 36 | 1.2.0 (`18e8bc6a`) | `f426b762-b42f-44ba-a004-ceb0b6268e90` | `75e934c3-f379-40d0-bc93-07ef60113dbf` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/map-marks-ota-2026-12-30/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept, but those of phases 1468, 1473 and 1566 that named a mark this one replaces now ask for what took its place).
+
+**Decisions**: the bases have none of Android's part, so it was taken out of the patch (`MarkPhoto`, `androidMap`, `androidLift`, `STATIC_MARK_TRACKS`); the rest of these files is main's.
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,781 and 1,774), fingerprints as before, production's server only, the newest update live was the base expected, both tags made. The 1.3.0 code looked at in a simulator: the opening frame, the city zoom with a tap on a filmed city and on one with no film, the street zoom. **Not seen**: the 1.2.0 bundle on a screen, a real phone, Send picks signed in as an agent.
+
 ## 2026-12-31 01:41 UTC — phase1577: a metro area, a city and a community are one mark in three sizes on the map, with a film or without
 
 **Objective**: owner, asked whether phase1573's names should go to phones: 「你在考虑下area和city 还有那些基本卡 所有的需要统一考虑」.
