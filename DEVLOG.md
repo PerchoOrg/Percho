@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:00 UTC — phase1618.1: the Agents page's coverage on a map of Greater Atlanta, its six figures put in order, two ways (`/demos/agents-coverage-v2`); nothing on the site is changed
+
+**Owner**, on phase1618's demo: he likes the map, but the country's shows how little is covered; the same map of Greater Atlanta, map and figures both; the figures are good ones but 「看上去有一点多，有点乱」, to be organized again.
+
+**Counted**: communities with a card or a tour as the app joins them (`oneACommunity` over the rows `card:photos` logged): 17,282 with a photo card and 889 with a tour, 18,171. phase1589's "about 18,200" holds. /review's Basic counts rows, one community being several, so it is not the number to print. Inside Greater Atlanta's 29 counties: 16,403 photo cards, 880 community tours, 147 cities of which 67 with a tour.
+
+**Actions**: one static page with a switch: as it is, A, B. The map is one drawing for both: the counties, a small dot on each community with a photo card, a larger orange one on each community and city with a tour, twelve city names; 192 KB, before compression.
+- A, dark: one large figure (18,000+), the tours and photo cards under it as the map's own key, facts and homes smaller, cities and metro areas in a sentence.
+- B, light: the map in a card and the six figures in two groups of three, "Places" and "What you can send", a word or two each.
+Vickery's figures and step two of "Start in a minute" are right in both, as in phase1618.
+
+**Decisions**: A is advised: one figure is read first, and the key says what the colors mean, so neither is explained twice. The map names Greater Atlanta by his word; the sentence on 100+ metro areas keeps the page from being about one place (「不要写只局限某一个地方」).
+
+**Not run**: `pnpm check` (no `node_modules` in this worktree; one static page and this entry).
+**Next steps**: his letter. In the build the counts are read on the server, communities counted joined and not as rows; the map is a picture made by a script and made again when a batch goes on show.
+
 ## 2026-12-31 21:48 UTC — phase1618: the Agents page's coverage by level and by kind of card, drawn three ways (`/demos/agents-coverage-v1`); nothing on the site is changed
 
 **Owner**: asked whether the Agents page's figures need bringing up to date after the last two days, then: whether to say how many metro areas and cities there are, and how many places have a photo card beside those with a video, 「你先 propose 一些这个 demo。然后我们再决定」.
