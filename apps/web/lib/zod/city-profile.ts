@@ -119,8 +119,10 @@ const filmShot = z.object({
    * ("Old Town", "Riverwatch Middle"). Only a real place gets one: left out,
    * the pill is hidden for the shot (owner 2026-11-15, on "Suwanee, 1897"
    * in the corner: "不是地名 不要显示在左上角 不需要所有页面都显示").
+   * Whole, however long: the phone makes a long name smaller, as it does on a
+   * community's film.
    */
-  label: z.string().min(1).max(40).optional(),
+  label: z.string().min(1).max(200).optional(),
   /** This shot's share of the line's time, relative to the line's other shots. */
   weight: z.number().positive().max(20).optional(),
   /**

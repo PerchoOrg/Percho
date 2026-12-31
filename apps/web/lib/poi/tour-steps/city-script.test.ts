@@ -1,5 +1,6 @@
 import { jsonIn } from '@/lib/cities/ask';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
+import { cityProfileSchema } from '@/lib/zod/city-profile';
 import { describe, expect, it } from 'vitest';
 import type { PhotoView } from '../photo-view';
 import {
@@ -1526,6 +1527,18 @@ describe('a line the film cannot hold as written is noted, never refused (owner 
     expect(storedLine({ say: 'a', chapter: 'homes', shots }, new Map(), 'Canton').chapter).toBe(
       'homes',
     );
+  });
+
+  it("keeps a place's name whole, however long (phase1581)", () => {
+    const place = 'Emory University Orthopaedics & Spine Hospital Community';
+    const line = storedLine(
+      { say: 'a b c', chapter: 'services', shots: [{ photo: 'aaaaaaaa' }] },
+      new Map([['aaaaaaaa', { place } as PoolPhoto]]),
+      'Tucker',
+    );
+    expect(line.shots[0]?.label).toBe('Emory University Orthopaedics & Spine Hospital');
+    const film = cityProfileSchema.shape.film.safeParse({ lines: [line, line, line, line] });
+    expect(film.success).toBe(true);
   });
 });
 
