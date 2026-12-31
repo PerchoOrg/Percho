@@ -469,7 +469,7 @@ export const PLACES: Readonly<Record<string, Said>> = {
   '{n} counties': ['{n} 个县', '카운티 {n}곳', '{n} condados', '{n} quận'],
   '{n} months': ['{n} 个月', '{n}개월', '{n} meses', '{n} tháng'],
   Area: ['都会区', '광역권', 'Área', 'Vùng'],
-  "Couldn't load this neighbourhood.": ['这个小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudo cargar esta comunidad.', 'Không tải được khu này.'],
+  "Couldn't load this neighborhood.": ['这个小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudo cargar esta comunidad.', 'Không tải được khu này.'],
   "What's nearby": ['附近有什么', '주변 정보', 'Qué hay cerca', 'Gần đây có gì'],
 
   // A community's page before its figures are in

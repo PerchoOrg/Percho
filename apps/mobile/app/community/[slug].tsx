@@ -154,7 +154,7 @@ export default function CommunityWhyScreen() {
 			<View style={styles.root}>
 				<PageBar onBack={backOrFeed} />
 				<View style={styles.center}>
-					<Text style={styles.err}>Couldn't load this neighbourhood.</Text>
+					<Text style={styles.err}>Couldn't load this neighborhood.</Text>
 				</View>
 			</View>
 		);

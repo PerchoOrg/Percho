@@ -249,7 +249,7 @@ export function AgentCardForm({
 				<Text style={styles.hint}>A phone number or an email is enough.</Text>
 			)}
 			<Field
-				label="Licence no. (optional)"
+				label="License no. (optional)"
 				value={licence}
 				onChangeText={setLicence}
 				autoCapitalize="characters"

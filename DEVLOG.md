@@ -29,6 +29,31 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 21:34 UTC — phase1617: version 1.4.0 made ready for the App Store; the China question; ten new screenshots for him to see
+
+**Objective**: the owner: 「做完后准备下一个版本的上线 下一个版本需要支持中国区 有难度吗 ？ 审核能过吗」. Everything up to submission; the submission is his word, and so is any screenshot that goes up.
+**Actions**:
+- **Build**: `app.json` 1.4.0, build 45, from main `09608f07d`. EAS `ad4075ac-4194-4e26-a593-43020e50dc9f`, runtime `7bf95f1c6553512dccf2e445a60f978c45a49fc7`. App Store Connect has it as VALID (`f95dc6e3-6f56-4220-9964-d85828893960`), it is in TestFlight's `Internal`, and it is attached to the 1.4.0 draft. No unmerged branch was waiting for a store build (every branch with app changes compared with main).
+- **The draft** (`f78c1d60-49d7-472f-a97e-4a15eded0087`, PREPARE_FOR_SUBMISSION, goes on sale by itself once approved, as 1.3.0 did): What's New, the description (no longer "metro Atlanta" alone), the notes for the reviewer (Google sign-in is gone; a tour request needs no account; where the crime figures come from). The ten screenshots on it are still 1.3.0's.
+- **Privacy policy**: says that errors are reported, since phase1614 the app does.
+- **Screenshots**: `/demos/store-screenshots-v6`, the same ten subjects in the same order from 1.4.0, with what is on the store now under them. Half of the present ones show things that are gone ("Trade-off", the tiles, "five short parts"). 8 is now a metro area's tour and a city's page. Both sizes and the captures are in `~/.local/share/percho-store-shots/v6-140/`.
+- The app's own words had British spellings too ("Neighbourhood" in Compare for homes, "Licence no.", three notices): mended on main with their rows in `lang-words`, AFTER build 45, so they reach phones with the first update to 1.4.0.
+**China**: the app is sold in the United States alone (the other 174 are off). What stands in the way of China mainland is the filing (ICP, 备案), not App Review: the ministry's notice 工信部信管〔2023〕105号 has every app that serves users there filed by its operator with the bureau where it is domiciled, and stores may not carry one that is not. In practice that takes a company in China, or a partner, and a server there; Percho has neither. Apple asks for the number and leaves the app out of China's store without one. A separate declaration on generative AI may hold up a submission that has China ticked; nothing read says whether narration made beforehand counts. Hong Kong, Macau, Taiwan and Singapore need no filing.
+**Decision (mine, his to change)**: China mainland is not ticked in 1.4.0, so it cannot hold up the release here.
+**Issues**: driving the app by links I put Settings on top of the agent card and signed out: a blank page. By hand it cannot be reached (both pages open from You alone); the ordinary way, You → Settings → Sign out, was walked and is right. Left.
+**Not seen**: build 45 on a real phone.
+**Next steps, his**: App Privacy in App Store Connect needs Diagnostics added (no API); a look at 45 in TestFlight; the screenshots; 「提交」. No OTA to `production` while it is in review.
+
+## 2026-12-31 21:00 UTC — phase1616: Facts are printed in American spelling, whatever the research wrote
+
+**Objective**: the owner's 「好」 to changing the British spellings in the Facts ("neighbourhood", "centre", "theatre") and seeing to their translations.
+**Actions**: `lib/communities/us-spelling.ts` (`usSpelling`, + test), applied where every fact passes: `lineOf` in `own-lines.ts`, and `lib/cities/area-detail.ts`, whose rows are read directly. Proper names stay ("Fox Theatre", "Newnan Centre", "Ameris Bank Amphitheatre", "Harbour"). The rows of `community_facts` are as the research wrote them; the spelling is a rule of printing, so a later research is covered too. The keys that match a fact marked off on /review are made on the new spelling on both sides, so what was marked off stays off.
+**What was changed**: **1,001 sentences on 572 community pages**, with some city and metro area pages. He was told "about 190": that was titles alone, without the explanations under them. The stored `profile.facts` of those pages were written again by one script (`~/.config/percho/session-notes/us-spelling-2026-12-31/us.mts`; the pages as they stood are in `pages-before.json` there).
+**Decisions**: translations are found by the English line, so a changed line would have lost its four. The meaning is the same, so 1,924 rows were carried over to the new line and none was asked for again: no call, no cost. `app:translate --lines` afterwards: none owed on a page.
+**Checks**: `pnpm check` green (web 3,848 tests). Live: Seven Oaks says "neighborhood", in Chinese its line is still Chinese.
+**Versions**: no row in `versions.ts`: nothing a prompt asks for changed and no place is behind. The rule is in one module and all three levels have it (§11.6).
+**Left**: British spellings in addresses of web pages, in proper names, and in a few texts that are not Facts.
+
 ## 2026-12-31 20:35 UTC — phase1615: a shared community's link card says its first two Perks
 
 **Objective**: the owner, on phase1614.3's before and after: 「我觉得之前的这个版本好」, and asked where the old text came from. It was Nextdoor's (`communities.description`, imported 2026-07-15/16), never checked: of the 889 filmed communities 462 had one, 380 of those say who lives there, 407 judge the place ("peaceful", "upscale"), 19 do neither. What he missed was that it said what the place has; the line that replaced it said the same of every place. Put to him: the place's own first two Perks. 「好啊，按照你说的这个版本做。」

@@ -194,7 +194,7 @@ export const CARDS: Readonly<Record<string, Said>> = {
   Back: ['返回', '뒤로', 'Atrás', 'Quay lại'],
   'Adjust my scope': ['调整范围', '범위 조정', 'Ajustar la zona', 'Đổi phạm vi'],
   'Browse map': ['看地图', '지도 보기', 'Ver el mapa', 'Xem bản đồ'],
-  'Offline — showing cached neighbourhoods': ['没有网络，显示的是之前存下的小区', '오프라인이라 저장해 둔 동네를 보여드려요', 'Sin conexión: vecindarios guardados', 'Mất mạng, đang hiện các khu đã lưu'],
+  'Offline — showing cached neighborhoods': ['没有网络，显示的是之前存下的小区', '오프라인이라 저장해 둔 동네를 보여드려요', 'Sin conexión: vecindarios guardados', 'Mất mạng, đang hiện các khu đã lưu'],
   'Offline — showing cached homes': ['没有网络，显示的是之前存下的房子', '오프라인이라 저장해 둔 집을 보여드려요', 'Sin conexión: casas guardadas', 'Mất mạng, đang hiện nhà đã lưu'],
   'Show on map': ['在地图上看', '지도에서 보기', 'Ver en el mapa', 'Xem trên bản đồ'],
   Share: ['分享', '공유', 'Compartir', 'Chia sẻ'],

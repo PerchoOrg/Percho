@@ -229,7 +229,7 @@ export function CommunityBody({
 				sources={
 					profile
 						? profile.sources.map((src) => src.name).join(" · ")
-						: "Resident-stated attributes and interests from Nextdoor neighbourhood profiles."
+						: "Resident-stated attributes and interests from Nextdoor neighborhood profiles."
 				}
 				google={data.photoCredits ?? []}
 				// Beside it, not under (owner, 2026-12-29: 「sources something
