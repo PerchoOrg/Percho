@@ -134,6 +134,10 @@ export interface ListingDetailDTO {
   /** `mls_listings.lot_size_acres`, when the mirror has it and listings doesn't. */
   lotSizeAcres?: number;
   zip?: string;
+  /**
+   * Where it stands, for Directions — a new home's only (phase1605, `NEW_YEARS`).
+   */
+  visit?: { lat: number; lng: number };
   neighborhood?: string;
   /**
    * `listings.mls_number` — the FMLS listing number (Bridge `ListingId`), FMLS
@@ -303,6 +307,13 @@ type PhotoRow = {
 type CompRow = { price: number | null; sqft: number | null };
 
 /**
+ * A home built this lately is driven to by its point, not its address: its
+ * street may not be in the maps yet, and they do not say so. Apple Maps took
+ * "47 Rustin Ridge, Dahlonega" (built 2026) to 47 Rustic Trail.
+ */
+const NEW_YEARS = 2;
+
+/**
  * Rows → DTO. Pure, so the "is this number real" rules are testable without a
  * database. Every optional field is written only when the value is really there.
  */
@@ -351,6 +362,12 @@ export function projectDetail(
     ...(listing.community_id ? { communityId: listing.community_id } : {}),
     ...(listing.lot_size?.trim() ? { lotSizeRaw: listing.lot_size.trim() } : {}),
     ...(listing.zip?.trim() ? { zip: listing.zip.trim() } : {}),
+    ...(listing.year_built != null &&
+    listing.year_built >= new Date().getUTCFullYear() - NEW_YEARS &&
+    typeof listing.lat === 'number' &&
+    typeof listing.lng === 'number'
+      ? { visit: { lat: listing.lat, lng: listing.lng } }
+      : {}),
     ...(listing.neighborhood?.trim() ? { neighborhood: listing.neighborhood.trim() } : {}),
     // DOM ≥ 0 only: the mirror's null means "not provided", never "listed today".
     ...(mls?.days_on_market != null && mls.days_on_market >= 0
