@@ -31,6 +31,7 @@
 
 import type { CommunityFacts } from './community-profile';
 import type { ReviewDimension } from './review-dimensions';
+import type { InLang } from './lang-served';
 import type { FilmSubtitle } from './subtitles';
 
 /** How a city's violent-crime rate stands against its state's. */
@@ -177,6 +178,8 @@ export interface CityDetailDTO extends CityFundamentals {
   subtitles?: FilmSubtitle[];
   /** Who took each Google photo the film shows, credited on the frame (phase1067). */
   frameCredits?: FilmSubtitle[];
+  /** The page's lines and its film's subtitles in the language asked for (phase1593). */
+  inLang?: InLang;
   /**
    * The film's photos as stills, in film order (phase574) — the other half of
    * the hero's Video / Photos switch. The community page's shape

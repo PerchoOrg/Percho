@@ -199,6 +199,8 @@ export async function fetchCityFilms(
   supabase: TypedClient = createServiceClient(),
   /** One city's alone, by its geo unit (phase1129); every city's without. */
   unitId?: string,
+  /** False: without the films' segments, subtitles and credits (phase1593). */
+  words = true,
 ): Promise<Map<string, CityFilm>> {
   const films = new Map<string, CityFilm>();
   const active = supabase
@@ -213,7 +215,11 @@ export async function fetchCityFilms(
   // read with its shot list, 392 on 2026-12-31 for 88 cities.
   const cuts = supabase
     .from('city_cuts_in_use')
-    .select('city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues');
+    .select(
+      words
+        ? 'city_id, cf_stream_uid, body_stream_uid, ordered_clips, cues'
+        : 'city_id, cf_stream_uid, body_stream_uid',
+    );
   const [cities, assemblies, prices] = await Promise.all([
     unitId ? active.eq('geo_unit_id', unitId) : active,
     unitId ? cuts.eq('geo_unit_id', unitId) : cuts,
@@ -223,7 +229,9 @@ export async function fetchCityFilms(
     console.warn('[city] films unavailable', cities.error ?? assemblies.error);
     return films;
   }
-  const newest = new Map(((assemblies.data ?? []) as AssemblyRow[]).map((r) => [r.city_id, r]));
+  const newest = new Map(
+    ((assemblies.data ?? []) as unknown as AssemblyRow[]).map((r) => [r.city_id, r]),
+  );
   for (const city of cities.data ?? []) {
     const film = newest.get(city.id);
     if (!film?.cf_stream_uid || !city.geo_unit_id) continue;

@@ -2,7 +2,7 @@
  * Mobile metro area detail endpoint — the destination of the area card's
  * Explore link (phase1461).
  *
- *   GET /api/mobile/area/<slug>
+ *   GET /api/mobile/area/<slug>[?lang=<zh|ko|es|vi>]
  *   → 200 AreaDetailDTO | 400 { error } | 404 { error } | 500 { error }
  *
  * What an area's page carries lives in `packages/shared/src/area.ts` and
@@ -10,6 +10,8 @@
  */
 
 import { areasOffShow, fetchAreaDetail } from '@/lib/cities/area-detail';
+import { withInLang } from '@/lib/lang/in-lang';
+import { areaLines } from '@/lib/lang/lines';
 import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -27,7 +29,7 @@ const slugSchema = z
 export const GET = timed(
   '/api/mobile/area/[slug]',
   'GET',
-  async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
+  async function GET(req: Request, ctx: { params: Promise<{ slug: string }> }) {
     const parsed = slugSchema.safeParse((await ctx.params).slug);
     if (!parsed.success) {
       return NextResponse.json({ error: 'an area slug is required' }, { status: 400 });
@@ -36,7 +38,7 @@ export const GET = timed(
     try {
       const detail = await fetchAreaDetail(parsed.data, { offShow: areasOffShow(), basic: true });
       if (!detail) return NextResponse.json({ error: 'area not found' }, { status: 404 });
-      return NextResponse.json(detail);
+      return NextResponse.json(await withInLang(req, detail, areaLines));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'unknown error';
       return NextResponse.json({ error: message }, { status: 500 });

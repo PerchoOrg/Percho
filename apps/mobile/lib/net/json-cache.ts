@@ -8,7 +8,11 @@
  * Kept as long as the server's own cache (`s-maxage=60`), so a re-cut film
  * reaches a page no later than it did. A failed read is forgotten, so the page
  * that opens next asks again.
+ *
+ * An answer's lines in the buyer's language are taken as it arrives, before
+ * whoever asked is given it (`keepWords`).
  */
+import { keepWords } from "../lang/served";
 
 const TTL_MS = 60_000;
 
@@ -35,6 +39,7 @@ export function loadJson<T>(
 			return res.json();
 		})
 		.then((data: unknown) => {
+			keepWords(data);
 			entry.data = data;
 			return data;
 		})

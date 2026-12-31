@@ -5899,6 +5899,15 @@ export type Database = {
           },
         ]
       }
+      community_own_places: {
+        Row: {
+          cf_stream_uid: string | null
+          community_id: string | null
+          id: string | null
+          names: string[] | null
+        }
+        Relationships: []
+      }
       community_video_membership: {
         Row: {
           community_id: string | null

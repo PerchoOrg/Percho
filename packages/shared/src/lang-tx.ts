@@ -14,7 +14,8 @@
  *   {w}  words that must be known, or the pattern is not this line's
  *
  * with a digit when there is more than one ("{x1}, {x2}"). The server can add
- * lines the app was not built with (`served`): a city's history, an event.
+ * lines the app was not built with (`served`): a city's history, an event. They
+ * come with the page that draws them (`lang-served.ts`).
  *
  * What is not found is returned as it came: a place's name, a street, a line
  * added since — English, never a gap.
@@ -139,6 +140,11 @@ function translate(line: string, lang: Exclude<Lang, 'en'>, served: Served | nul
 
 const memo = new Map<string, string>();
 let memoOf: Served | null = null;
+
+/** To be called when lines were added to a `served` already looked in: one kept as English may now be known. */
+export function forgetLines(): void {
+  memo.clear();
+}
 
 export function tx(text: string, lang: Lang, served: Served | null = null): string {
   if (lang === 'en' || !/[A-Za-z]/.test(text)) return text;

@@ -2,7 +2,7 @@
  * Mobile community detail endpoint — the destination of the card's
  * "Why people love it →" CTA (owner, 2026-08-02).
  *
- *   GET /api/mobile/community/<id-or-slug>
+ *   GET /api/mobile/community/<id-or-slug>[?lang=<zh|ko|es|vi>]
  *   → 200 CommunityDetailDTO | 404 { error } | 500 { error }
  *
  * Accepts an id or a slug: the feed carries ids, shared links carry slugs — same
@@ -14,6 +14,8 @@
  */
 
 import { fetchCommunityDetail } from '@/lib/communities/detail';
+import { withInLang } from '@/lib/lang/in-lang';
+import { communityLines } from '@/lib/lang/lines';
 import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
@@ -24,7 +26,7 @@ export const maxDuration = 20;
 export const GET = timed(
   '/api/mobile/community/[id]',
   'GET',
-  async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
     const { id } = await ctx.params;
     if (!id?.trim()) {
       return NextResponse.json({ error: 'community id or slug required' }, { status: 400 });
@@ -38,7 +40,10 @@ export const GET = timed(
       // Public and the same for everyone, and ~2 s to build: let the CDN hold it
       // (phase465). Shared-cache only, as on the feed — no `max-age`, so the
       // phone always asks and a rebuilt film shows within the minute.
-      return NextResponse.json(detail, {
+      const said = await withInLang(req, detail, (d) =>
+        d.profile ? communityLines(d.profile) : [],
+      );
+      return NextResponse.json(said, {
         headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' },
       });
     } catch (err) {

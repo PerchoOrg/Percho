@@ -27,6 +27,13 @@
  * here, not on the phone: see `lib/feed/pool-focus.ts`. The gate above and
  * `listings=0` apply to a focused pool unchanged.
  *
+ * **Words (phase1593).** `words=0`, which the app sends: no card carries what
+ * is drawn over its film. The places, the subtitles and the photographers of
+ * all of them were 5 of the answer's 7 MB, for the dozen films a buyer plays;
+ * the app asks for each as its card comes up (`/api/mobile/film/<uid>`). The
+ * score reads a golf course or a lake off a film's places, so `filmTags` says
+ * those.
+ *
  * Ask / tradeoff / challenge pools stay client-side static — they have no data
  * dependency, matching this route's original comment ("Ask-cards are NOT
  * injected here. Mobile client owns ask interleaving").
@@ -86,6 +93,7 @@ import {
 import { parseFeedPoolQuery } from '@/lib/zod/feed-pool';
 import { parseMobileListingsFlag } from '@/lib/zod/mobile-listings';
 import { fmlsStatusLabel } from '@percho/shared/fmls';
+import { filmTags } from '@percho/shared/recommend';
 import type { DimKey } from '@percho/shared/types';
 import { NextResponse } from 'next/server';
 
@@ -294,6 +302,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     limit,
     videosOnly,
     videoFirst,
+    words,
     likedCommunityIds,
     cities,
     city,
@@ -393,14 +402,19 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     // place's films, and no other's (phase1129).
     focused
       ? focused.then((communityIds) =>
-          fetchVerticalVideos(filmsClient, { communityIds, listings: needsListingRows }, filmCuts),
+          fetchVerticalVideos(
+            filmsClient,
+            { communityIds, listings: needsListingRows },
+            filmCuts,
+            words,
+          ),
         )
-      : fetchVerticalVideos(filmsClient, undefined, filmCuts),
+      : fetchVerticalVideos(filmsClient, undefined, filmCuts, words),
     focus && !focus.unitId
       ? Promise.resolve(new Map<string, CityFilm>())
-      : fetchCityFilms(filmsClient, focus?.unitId),
+      : fetchCityFilms(filmsClient, focus?.unitId, words),
     // Uncached like the films, and a function of the URL alone like the rest.
-    focus === null && offset === 0 ? fetchAreaUnits(filmsClient) : Promise.resolve([]),
+    focus === null && offset === 0 ? fetchAreaUnits(filmsClient, words) : Promise.resolve([]),
     filmedIds.then(fetchCommunityPoolByIds),
     // The homes each community's own deck holds (phase783). Counted whatever
     // `listings` says: a number is not a listing, and the card's "Homes"
@@ -642,6 +656,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
       const segments = body?.segments ?? verticalVideos.segmentsByCommunity.get(c.id);
       const subtitles = verticalVideos.subtitlesByCommunity.get(c.id);
       const frameCredits = verticalVideos.creditsByCommunity.get(c.id);
+      const shows = filmTags(c.name, verticalVideos.ownPlacesByCommunity.get(c.id) ?? []);
       const filmId = verticalVideos.agentFilmByCommunity.get(c.id);
       const spotlightBy = filmId ? credits.get(filmId) : undefined;
       return {
@@ -650,7 +665,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
         posterUrl: streamFirstFrameUrl(uid),
         // What the card draws of a place, and no more: it is every film's. What
         // the place is and where on the map stopped being sent in phase1590.
-        ...(segments
+        ...(segments && segments.length > 0
           ? {
               tourSegments: segments.map(({ name, endFraction, distance }) => ({
                 name,
@@ -659,6 +674,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
               })),
             }
           : {}),
+        ...(shows.length > 0 ? { filmTags: shows } : {}),
         ...(subtitles ? { subtitles } : {}),
         ...(frameCredits ? { frameCredits } : {}),
         ...(spotlightBy ? { spotlightBy } : {}),

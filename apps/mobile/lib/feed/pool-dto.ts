@@ -139,21 +139,13 @@ function strings(v: unknown): string[] {
  * positive number. Anything else yields `[]` and the card draws a plain bar,
  * which needs no structure to be correct.
  */
-function tourSegments(v: unknown): {
+export function tourSegments(v: unknown): {
 	name: string;
 	endFraction: number;
 	distance?: string;
-	lat?: number;
-	lng?: number;
 }[] {
 	if (!Array.isArray(v)) return [];
-	const out: {
-		name: string;
-		endFraction: number;
-		distance?: string;
-		lat?: number;
-		lng?: number;
-	}[] = [];
+	const out: ReturnType<typeof tourSegments> = [];
 	let prev = 0;
 	for (const raw of v) {
 		const r = rec(raw);
@@ -166,14 +158,10 @@ function tourSegments(v: unknown): {
 		// `endFraction` a bad one costs a wrong word on the label, not a wrong
 		// bar, so it is dropped on its own rather than failing the whole tour.
 		const distance = str(r.distance);
-		const lat = num(r.lat);
-		const lng = num(r.lng);
 		out.push({
 			name: str(r.name) ?? "",
 			endFraction,
 			...(distance ? { distance } : {}),
-			// Both or neither: half a point is no place on a map.
-			...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
 		});
 	}
 	return out;
@@ -358,7 +346,6 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const citySlugs = areaSlug ? strings(raw.citySlugs) : [];
 	const segments = tourSegments(raw.tourSegments);
 	const placeGlance = glance(raw.glance);
-	const subs = parseSubtitles(raw.subtitles);
 	const frameCredits = parseSubtitles(raw.frameCredits);
 	return {
 		id,
@@ -375,7 +362,6 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(areaSlug ? { areaSlug } : {}),
 		...(citySlugs.length > 0 ? { citySlugs } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
-		...(subs.length > 0 ? { subtitles: subs } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		communityCount: num(raw.communityCount) ?? 0,
@@ -581,8 +567,8 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	// (2026-08-15). No validation beyond non-empty strings: the server owns the
 	// vocabulary, and a stale build must not drop pills for the whole pool.
 	const signalList = signals(raw.signals);
+	const shows = strings(raw.filmTags);
 	const segments = tourSegments(raw.tourSegments);
-	const subs = parseSubtitles(raw.subtitles);
 	const frameCredits = parseSubtitles(raw.frameCredits);
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
@@ -614,8 +600,8 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(d.length > 0 ? { dims: d } : {}),
 		...(r.length > 0 ? { reasons: r } : {}),
 		...(signalList.length > 0 ? { signals: signalList } : {}),
+		...(shows.length > 0 ? { filmTags: shows } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
-		...(subs.length > 0 ? { subtitles: subs } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),

@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 // where it used to run on for five minutes and pile up (phase1129).
 export const maxDuration = 20;
 
-const PHONES_FEED = 'stage=4&offset=0&limit=12&videosOnly=1&listings=0';
+const PHONES_FEED = 'stage=4&offset=0&limit=12&videosOnly=1&words=0&listings=0';
 
 export async function GET() {
   const started = Date.now();

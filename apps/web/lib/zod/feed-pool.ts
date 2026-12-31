@@ -38,6 +38,15 @@ const feedPoolQuerySchema = z.object({
     .catch('0')
     .transform((v) => v === '1'),
   /**
+   * `words=0`: without what is drawn over each film, its places, subtitles and
+   * photographers (phase1593). The app asks for a film's as it is about to
+   * play (`/api/mobile/film/<uid>`); an app from before gets every film's.
+   */
+  words: z
+    .enum(['0', '1'])
+    .catch('1')
+    .transform((v) => v === '1'),
+  /**
    * Stage 3 returns listing previews tied to communities the buyer already
    * liked (§0.2). Those ids live on the device, so the client sends them.
    * Capped at 50 to bound the filter.
@@ -105,6 +114,7 @@ export function parseFeedPoolQuery(url: URL): FeedPoolQuery {
     limit: url.searchParams.get('limit') ?? 12,
     videosOnly: url.searchParams.get('videosOnly') ?? '0',
     videoFirst: url.searchParams.get('videoFirst') ?? '0',
+    words: url.searchParams.get('words') ?? '1',
     likedCommunityIds: url.searchParams.get('likedCommunityIds') ?? undefined,
     cities: url.searchParams.get('cities') ?? undefined,
     city: url.searchParams.get('city') ?? undefined,

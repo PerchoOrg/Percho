@@ -75,8 +75,8 @@ interface CutRow {
   /** `narration.cues`, the subtitles of what was said, read alone. */
   cues: unknown;
 }
-const CUT_COLUMNS =
-  'metro_area_id, run_id, cf_stream_uid, body_stream_uid, ordered_clips, cues:narration->cues';
+const FILM_COLUMNS = 'metro_area_id, run_id, cf_stream_uid, body_stream_uid';
+const CUT_COLUMNS = `${FILM_COLUMNS}, ordered_clips, cues:narration->cues` as const;
 
 interface AreaFilm {
   videoUrl: string;
@@ -198,6 +198,8 @@ export const areasOffShow = () =>
 export async function fetchAreaUnits(
   /** Route handlers pass an uncached client, so a new film or figure reaches the phone. */
   supabase: TypedClient,
+  /** False: without the films' segments, subtitles and credits (phase1593). */
+  words = true,
 ): Promise<GeoUnitDTO[]> {
   const shown = areasOffShow() ? ['active', 'inactive'] : ['active'];
   const [areas, cuts, cities] = await Promise.all([
@@ -208,7 +210,7 @@ export async function fetchAreaUnits(
       .order('name'),
     supabase
       .from('metro_area_tour_assemblies')
-      .select(`${CUT_COLUMNS}, metro_areas!inner(status)`)
+      .select(`${words ? CUT_COLUMNS : FILM_COLUMNS}, metro_areas!inner(status)`)
       .eq('status', 'ready')
       .in('metro_areas.status', shown)
       .not('cf_stream_uid', 'is', null)

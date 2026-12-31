@@ -46,6 +46,7 @@ import { DRAWER_STRIP, filmEdge } from "../../lib/gesture/drawer";
 import { RowTouchContext, useRowTouch } from "../../lib/gesture/row-touch";
 import { DRAWER_TAP_TARGET } from "../../lib/gesture/tap-slot";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { useLangStore } from "../../state/lang";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
@@ -77,6 +78,8 @@ function usePlaceDetail(place: CardPlace, wanted: boolean) {
 	const { kind, slug } = place;
 	const [loaded, setLoaded] = useState<Loaded | null>(null);
 	const [failed, setFailed] = useState(false);
+	const lang = useLangStore((s) => s.lang);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `lang` is in the address
 	useEffect(() => {
 		if (!wanted) return;
 		let alive = true;
@@ -102,7 +105,7 @@ function usePlaceDetail(place: CardPlace, wanted: boolean) {
 		return () => {
 			alive = false;
 		};
-	}, [kind, slug, wanted]);
+	}, [kind, slug, wanted, lang]);
 	return { loaded, failed };
 }
 

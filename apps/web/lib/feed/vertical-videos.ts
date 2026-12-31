@@ -114,6 +114,12 @@ export interface HeroVideoIndex {
    */
   segmentsByCommunity: Map<string, TourSegment[]>;
   /**
+   * community id → the places in its film that are named after it, "White
+   * Columns Golf Course": what the score reads of a film (phase1593). Only
+   * where the films' words were not asked for; with them, read the segments.
+   */
+  ownPlacesByCommunity: Map<string, string[]>;
+  /**
    * community id → how long the film `byCommunity` names runs, in seconds
    * (phase1071), from the same row's shot list. Absent where that cannot be
    * read.
@@ -239,6 +245,12 @@ export async function fetchVerticalVideos(
   only?: { communityIds: readonly string[]; listings?: boolean },
   /** The cuts, where the caller has asked for them already (the feed). */
   asked: Promise<FilmCuts | null> = fetchFilmCuts(supabase, only?.communityIds),
+  /**
+   * False: which film each plays, and nothing of what is drawn over it — the
+   * segments, subtitles, credits and seconds are empty, and the places that are
+   * a community's own are read by name (phase1593).
+   */
+  words = true,
 ): Promise<HeroVideoIndex> {
   const [listingRes, cuts] = await Promise.all([
     only && !only.listings
@@ -263,6 +275,7 @@ export async function fetchVerticalVideos(
   const bodyByCommunity = new Map<string, { uid: string; segments: TourSegment[] }>();
   const segmentsByCommunity = new Map<string, TourSegment[]>();
   const secondsByCommunity = new Map<string, number>();
+  const ownPlacesByCommunity = new Map<string, string[]>();
   const subtitlesByCommunity = new Map<string, FilmSubtitle[]>();
   const creditsByCommunity = new Map<string, FilmSubtitle[]>();
 
@@ -292,7 +305,9 @@ export async function fetchVerticalVideos(
   if (cuts) {
     const { liveAt } = cuts;
     // Shot lists and subtitles are read for the cuts that play only (phase1050).
-    const playable = await withShotLists(supabase, cuts.rows);
+    const [playable, own] = words
+      ? [await withShotLists(supabase, cuts.rows), null]
+      : [cuts.rows, await ownPlacesByCut(supabase, only?.communityIds)];
     const won = pickCommunityAssemblies(playable);
     for (const [communityId, row] of won) {
       // Percho's film is its cut without the card wherever it has one (phase812):
@@ -319,6 +334,8 @@ export async function fetchVerticalVideos(
       const credits = photoCredits(row.orderedClips, body !== null);
       if (credits.length > 0) creditsByCommunity.set(communityId, credits);
       if (row.portrait) portraitCommunities.add(communityId);
+      const places = own?.get(row.uid);
+      if (places) ownPlacesByCommunity.set(communityId, places);
     }
     agentFilmByCommunity = new Map(
       [...won].flatMap(([id, row]) => (row.agentFilmId ? [[id, row.agentFilmId] as const] : [])),
@@ -358,6 +375,7 @@ export async function fetchVerticalVideos(
     byCommunity,
     bodyByCommunity,
     segmentsByCommunity,
+    ownPlacesByCommunity,
     secondsByCommunity,
     subtitlesByCommunity,
     creditsByCommunity,
@@ -487,6 +505,28 @@ async function withShotLists(
     const got = r.id ? byId.get(r.id) : undefined;
     return got ? { ...r, ordered_clips: got.ordered_clips, cues: got.cues } : r;
   });
+}
+
+/**
+ * The places named after their community in each film, by its Stream id. A
+ * failed read leaves the score without what the films show.
+ */
+async function ownPlacesByCut(
+  supabase: TypedClient,
+  communityIds?: readonly string[],
+): Promise<Map<string, string[]>> {
+  const rows = await readAllPages((from, to) => {
+    const places = supabase.from('community_own_places').select('id, cf_stream_uid, names');
+    return (communityIds ? places.in('community_id', communityIds) : places)
+      .order('id')
+      .range(from, to);
+  }).catch((err: unknown) => {
+    console.warn('[films] own places unavailable:', err instanceof Error ? err.message : err);
+    return [];
+  });
+  return new Map(
+    rows.flatMap((r) => (r.cf_stream_uid && r.names ? [[r.cf_stream_uid, r.names] as const] : [])),
+  );
 }
 
 /**

@@ -1477,9 +1477,8 @@ export default function SearchTab() {
 		const target = {
 			latitude: lat,
 			longitude: lng,
-			// A film's place is one spot, as a home is.
 			...FOCUS_POINT_DELTA[
-				focusKind === "home" || focusKind === "place"
+				focusKind === "home"
 					? "home"
 					: focusKind === "area"
 						? "area"
@@ -2415,22 +2414,6 @@ export default function SearchTab() {
 									onPress={() => navigateTo(`/listing/${focusId}`)}
 								/>
 							) : null}
-							{/* The place a film card's label came from (phase596) — a park,
-						    a school, a café. The map draws no such places of its own,
-						    so without this it would land on bare streets. */}
-							{focusKind === "place" &&
-							focusName &&
-							Number.isFinite(Number(focusLat)) &&
-							Number.isFinite(Number(focusLng)) ? (
-								<PlacePin
-									key={`place-${focusLat},${focusLng}`}
-									coordinate={{
-										latitude: Number(focusLat),
-										longitude: Number(focusLng),
-									}}
-									name={focusName}
-								/>
-							) : null}
 							{searching || homesBand
 								? shown?.listings.map((l) =>
 										l.lat !== undefined && l.lng !== undefined ? (
@@ -2828,49 +2811,6 @@ function HomePin({
 	);
 }
 
-/**
- * A film place's geometry — the dot, then room for its name. The anchor is
- * derived from it for the reason `COMMUNITY_ANCHOR` is: it puts the DOT on
- * the place whatever the name's box is reserved at.
- */
-const PLACE_DOT = 16;
-const PLACE_LABEL_GAP = 2;
-/** Three lines of a community's name: the longest place in a live film is 46
- *  characters, and a name is never cut (owner, 2026-12-03: 「名字在地图里总被
- *  cut」 — it was two lines in a box too short for them). */
-const PLACE_LABEL_H = LOOKS.community.line * NAME_LINES;
-const PLACE_LABEL_W = 168;
-const PLACE_COL_H = PLACE_DOT + PLACE_LABEL_GAP + PLACE_LABEL_H;
-const PLACE_ANCHOR = { x: 0.5, y: PLACE_DOT / 2 / PLACE_COL_H };
-
-/**
- * A place out of a film: a dark dot with its name under it, in the type the
- * community names on this map wear (phase597; owner: 「和地图其他字不太一样」).
- * Not a control — it has no page.
- */
-function PlacePin({ coordinate, name }: { coordinate: LatLng; name: string }) {
-	return (
-		<Marker
-			coordinate={coordinate}
-			anchor={PLACE_ANCHOR}
-			zIndex={3}
-			tappable={false}
-		>
-			<View style={markStyles.markWrap} accessibilityLabel={name}>
-				<View style={styles.placePinDot} />
-				<View style={styles.placePinLabelBox}>
-					<Text
-						style={[markStyles.name, styles.placePinName]}
-						numberOfLines={3}
-					>
-						{name}
-					</Text>
-				</View>
-			</View>
-		</Marker>
-	);
-}
-
 /** The sheet while the request's pin is being placed: head, panel, no list. */
 const PIN_SHEET_H = 250;
 
@@ -2953,29 +2893,6 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 	},
 	homePriceOn: { backgroundColor: colors.ink },
-	// ── A film's place (phase596) ─────────────────────────────────────────────
-	placePinLabelBox: {
-		width: PLACE_LABEL_W,
-		height: PLACE_LABEL_H,
-		marginTop: PLACE_LABEL_GAP,
-		alignItems: "center",
-	},
-	placePinName: {
-		fontSize: LOOKS.community.size,
-		lineHeight: LOOKS.community.line,
-	},
-	placePinDot: {
-		width: PLACE_DOT,
-		height: PLACE_DOT,
-		borderRadius: PLACE_DOT / 2,
-		backgroundColor: colors.ink,
-		borderWidth: 2.5,
-		borderColor: colors.surface,
-		shadowColor: "#000",
-		shadowOpacity: 0.3,
-		shadowRadius: 2,
-		shadowOffset: { width: 0, height: 1 },
-	},
 	// ── Geography labels: the counties' names, never controls ─────────────────
 	countyName: {
 		...textStyles.caption,

@@ -135,6 +135,8 @@ export interface PoolCommunityDTO {
    * not come from an assembly, or came from one whose shot list is unreadable.
    */
   tourSegments?: TourSegment[];
+  /** What its film shows of its own, for the score, where `tourSegments` is not sent (phase1593). */
+  filmTags?: ('club' | 'trails')[];
   /** The film's subtitles (phase990); absent when it has none. */
   subtitles?: FilmSubtitle[];
   /**
