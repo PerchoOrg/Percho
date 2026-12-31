@@ -12,7 +12,6 @@
  */
 import { PHOTO_SIZES, type PhotoSize } from '@/lib/photos/sizes';
 import { unstable_cache } from 'next/cache';
-import sharp from 'sharp';
 
 const BUCKET = 'listing-photos';
 const YEAR_S = 31_536_000;
@@ -50,6 +49,9 @@ async function ask(source: string, method: 'GET' | 'HEAD'): Promise<Response> {
 export async function cutPhoto(size: PhotoSize, path: string): Promise<string> {
   const spec = PHOTO_SIZES[size];
   const original = await (await ask(sourceOf(size, path), 'GET')).arrayBuffer();
+  // Loaded only to cut: a photo already kept is answered without it, sooner on
+  // a function just started, and forty marks on the map start many at once.
+  const { default: sharp } = await import('sharp');
   try {
     const out = await sharp(Buffer.from(original))
       .rotate()
