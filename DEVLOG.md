@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 02:32 UTC — phase1578.1: OTA of the words that say whose sales a community's figures are, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「好」, to the question whether the Explore page's words and the card line's translations should go to phones.
+
+**Actions**: the app half of phase1578, 6 files, one patch for both bases, laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `caf07817-9ba8-44dd-92aa-27c9a2cfbd77` | `4a32b0ac-01ba-472f-a57f-1c5a28676732` |
+| 36 | 1.2.0 (`18e8bc6a`) | `75e934c3-f379-40d0-bc93-07ef60113dbf` | `0ec4cddc-5eba-495d-b560-01971e117db6` |
+
+**The two on the right are the bases for the next OTA.** phase1579's was rehearsed on the two before them and not published: its patch goes on these now. Script and patch: `~/.config/percho/session-notes/part-ota-2026-12-30/` (`run.sh`, `patch.diff`; every "not lost" check kept).
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,782 and 1,775), fingerprints as before, production's server only, the newest update live was the base expected, both tags made. The 1.3.0 code looked at in a simulator on Windward Place, in English and Chinese: the card's line, the line over the price, the corner of Homes. **Not seen**: the 1.2.0 bundle on a screen, a real phone, Korean, Spanish and Vietnamese on a screen.
+
 ## 2026-12-31 02:11 UTC — phase1579: a metro area's cities are a row of photographs under each part, every filmed city among them
 
 **Objective**: owner, on `/demos/area-cities-row-v1` (phase1575) and its two questions: 「a 可以放」. A: 86 pt squares with name and price below, as Communities on a city's page. And the filmed cities no part names go in too: Atlanta's parts named 24 of its 61.
