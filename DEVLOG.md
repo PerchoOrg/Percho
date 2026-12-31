@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 04:21 UTC — phase1586.1: OTA of the thumbs-down gone and the answers on Picks kept, to 1.3.0 and 1.2.0
+
+**Objective**: the owner's 「好」 to: change it by the plan, merge once the tests pass, and OTA to 1.3.0 and 1.2.0.
+
+**Actions**: the app half of phase1586 (43 files with the shared package, one patch for both bases), laid on the newest update of each runtime, never from main.
+
+| build | version | was | now |
+|---|---|---|---|
+| 44 | 1.3.0 (`41f0fa0a`) | `3e2d9e4e-1f6d-4359-8d65-815cecd409a1` | `89ec5241-6d28-4eba-ac46-ed297f971f33` |
+| 36 | 1.2.0 (`18e8bc6a`) | `ab80c7ac-e813-420b-8289-8163d867d12d` | `3dd180fd-de7f-4ec2-b747-560a7183e06e` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/no-thumbs-down-ota-2026-12-30/` (`run.sh`, `patch.diff`). Every "not lost" check is kept but phase1584's: what it added (`hiddenSinceOpen`) went with the list of hidden places, and the script now refuses a build that still has any of it.
+
+**Decisions**:
+- `app/picks/[code].tsx` was mended by hand on the bases, which lack main's Android parts there; its change is main's.
+- phase1587 (the ringed mark of the Search map) is **not** in it: another session's, merged meanwhile, and not ordered onto phones. The script checks that it is absent.
+
+**Checks**: a rehearsal on each runtime first; typecheck and tests on each base (1,753 and 1,746), fingerprints as before, production's server only, the newest update live was the base expected, both tags made. The site's half was deployed at 04:17 UTC. **Not seen**: these two bundles on a screen, a real phone; the change was walked in a simulator from main's code.
+
 ## 2026-12-31 04:16 UTC — phase1586: no place can be turned down, and an answer on Picks is kept
 
 **Objective**: owner, 2026-12-30, on the thumbs-down: 「对于所有的卡片，不存在强制不喜欢的这个选项，也就不存在把它们从任何地方抹去的可能性，以前做过这个功能的，全部作废。以前做过这个功能产生的任何影响，也作废」; and of an agent's Picks, 「有 like and pass。但是不能被保留，那这也是个问题」. The plan was put to him and he said 「好」.
