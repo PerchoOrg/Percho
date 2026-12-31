@@ -15,7 +15,6 @@
 import { useMemo, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { useRowTouch } from "../../lib/gesture/row-touch";
 import { colors } from "../../theme/tokens";
 
 const THUMB = 28;
@@ -75,9 +74,6 @@ export function Slider({
 				}),
 		[],
 	);
-	// On a feed card's page a sideways drag turns the page; not from here.
-	const rowTouch = useRowTouch();
-
 	const x = stops > 0 ? (held / stops) * width : 0;
 	// VoiceOver's swipe up and down: a twentieth of the way.
 	const step = Math.max(1, Math.round(stops / 20));
@@ -88,7 +84,6 @@ export function Slider({
 			<View
 				style={styles.wrap}
 				collapsable={false}
-				{...rowTouch}
 				onLayout={(e) => setWidth(e.nativeEvent.layout.width - THUMB)}
 			>
 				<View style={styles.track} />

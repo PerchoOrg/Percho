@@ -19,16 +19,10 @@
  * renamed from `guideDone` / `agentDone` in phase994, so the owner, the one
  * person who had seen the first draw of them, sees the fixed one.
  *
- * `pullDone` (phase1326): the last step, the swipe up to the place's page, in
- * the same way — who had finished the walk-through before it was in is shown
- * that step alone. A walk-through finished while the in-card page is set
- * aside (`PAGE_IN_CARD`) had no such step and leaves it owed, for the day the
- * page is back.
- *
  * phase1514: the feed's walk-through is one line over a playing film
  * (`components/feed/SwipeHint.tsx`), done with at the first swipe on from a
  * film. `stepsDone` is that too, so who went through the walk-through is not
- * shown the line; `pullDone` is kept for the day the in-card page is back.
+ * shown the line.
  *
  * phase1526: `backDone` is the same for the way back — swiped back once, or
  * told how. A phone cannot say who read the walk-through's "Swipe right to go
@@ -46,21 +40,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { PAGE_IN_CARD } from "../lib/feed/card-page";
 
 interface TutorialState {
 	done: boolean;
 	/** The one-thing-a-step walk-through (phase989), finished or skipped. */
 	stepsDone: boolean;
-	/** Its last step, the swipe up (phase1326), done or skipped. */
-	pullDone: boolean;
 	/** True once the persisted state has been read back from AsyncStorage. */
 	hydrated: boolean;
-	/**
-	 * Finished or skipped: it does not come back. `pull`: the walk-through
-	 * had the swipe up in it.
-	 */
-	finish: (pull?: boolean) => void;
+	/** Finished or skipped: it does not come back. */
+	finish: () => void;
 	/** Swiped back to a card once, or told how (phase1526). */
 	backDone: boolean;
 	finishBack: () => void;
@@ -74,14 +62,8 @@ export const useTutorialStore = create<TutorialState>()(
 		(set) => ({
 			done: false,
 			stepsDone: false,
-			pullDone: false,
 			hydrated: false,
-			finish: (pull = PAGE_IN_CARD) =>
-				set((s) => ({
-					done: true,
-					stepsDone: true,
-					pullDone: s.pullDone || pull,
-				})),
+			finish: () => set({ done: true, stepsDone: true }),
 			backDone: false,
 			finishBack: () => set({ backDone: true }),
 			agentStepsDone: false,
@@ -93,7 +75,6 @@ export const useTutorialStore = create<TutorialState>()(
 			partialize: (s) => ({
 				done: s.done,
 				stepsDone: s.stepsDone,
-				pullDone: s.pullDone,
 				backDone: s.backDone,
 				agentStepsDone: s.agentStepsDone,
 			}),

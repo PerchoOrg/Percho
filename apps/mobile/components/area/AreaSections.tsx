@@ -34,7 +34,6 @@ import {
 } from "../../lib/area/sections";
 import { smoothPath } from "../../lib/community/sections";
 import type { SectionIcon } from "../../lib/community/sections";
-import { useRowTouch } from "../../lib/gesture/row-touch";
 import { openPlace } from "../../lib/place/open-card";
 import { colors, explore, jobSlice } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -59,7 +58,6 @@ const Gap = () => <View style={styles.gap} />;
 function CityRow({
 	cards,
 }: { cards: AreaWhereView["parts"][number]["cards"] }) {
-	const rowTouch = useRowTouch();
 	const paths = cards.map((c) => `/city/${c.slug}`);
 	return (
 		<FlatList
@@ -89,7 +87,6 @@ function CityRow({
 					{!!c.price && <Text style={styles.cityPrice}>{c.price}</Text>}
 				</Pressable>
 			)}
-			{...rowTouch}
 		/>
 	);
 }

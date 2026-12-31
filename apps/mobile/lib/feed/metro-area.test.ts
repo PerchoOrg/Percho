@@ -4,7 +4,6 @@ import {
 	shareTargetForCard,
 	sharedCardInPool,
 } from "../share/share-link";
-import { cardPlace } from "./card-page";
 import { aroundRouteParams, cityFilmCard } from "./city-film-card";
 import { EMPTY_POOL, type FeedPool } from "./generate-feed";
 import type { GeoUnit } from "./geo-unit";
@@ -171,9 +170,8 @@ describe("a metro area's card", () => {
 		).toBeUndefined();
 	});
 
-	it("has no page after its film and no page in its card", () => {
+	it("has no page after its film", () => {
 		expect(aroundRouteParams(card)).toBeNull();
-		expect(cardPlace(card, true)).toBeNull();
 	});
 
 	it("is the way into its cities, where one of them is in the pool (phase1523)", () => {

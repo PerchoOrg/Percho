@@ -40,7 +40,6 @@ import {
 	sparkPoints,
 	trendSource,
 } from "../../lib/community/sections";
-import { useRowTouch } from "../../lib/gesture/row-touch";
 import { colors, explore, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
@@ -101,14 +100,12 @@ export function Card({
 
 /** Photographs in a row that scrolls sideways, out to the card's edges. */
 export function Strip({ children }: { children: ReactNode }) {
-	const rowTouch = useRowTouch();
 	return (
 		<ScrollView
 			horizontal
 			showsHorizontalScrollIndicator={false}
 			style={styles.strip}
 			contentContainerStyle={styles.stripRow}
-			{...rowTouch}
 		>
 			{children}
 		</ScrollView>

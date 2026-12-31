@@ -17,7 +17,6 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { coverThirdUrl } from "../../lib/api/base";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
-import type { FeedPool } from "../../lib/feed/generate-feed";
 import { openPlace } from "../../lib/place/open-card";
 import { useFeedSession } from "../../state/feed-session";
 import { colors, radii } from "../../theme/tokens";
@@ -35,22 +34,18 @@ export function AlsoLike({
 	hereId,
 	herePoint,
 	width,
-	pool: given,
 }: {
 	hereId: string;
 	herePoint?: { lat: number; lng: number } | undefined;
 	/** What the page is laid out in, its side padding included. */
 	width: number;
-	/** The places to choose from; read for itself when not given. */
-	pool?: FeedPool | undefined;
 }) {
-	const own = useFeedPool({
+	const { pool } = useFeedPool({
 		stage: 4,
 		cities: NONE,
 		likedCommunityIds: NONE,
-		enabled: given === undefined,
+		enabled: true,
 	});
-	const pool = given ?? own.pool;
 	const signals = useFeedSession((s) => s.signals);
 	const [batch, setBatch] = useState(0);
 	const ranked = alsoLike({ hereId, herePoint, pool, signals });

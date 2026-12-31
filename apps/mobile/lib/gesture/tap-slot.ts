@@ -83,12 +83,6 @@ export const AGENT_TAP_TARGET = "agent";
 export const DECK_TAP_TARGET = "deck";
 
 /**
- * The top of the place's page, showing under its film (phase1326): a tap
- * draws it up. Armed while it is shut; open, the page's touches are its own.
- */
-export const DRAWER_TAP_TARGET = "drawer";
-
-/**
  * The page after a community's film (phase663). `AROUND_PAGE` arms any touch
  * on the page so a stray tap is not read as "pause"; the others are its
  * controls, which the feed answers through `state/around.ts`.

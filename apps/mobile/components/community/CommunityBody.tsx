@@ -1,10 +1,6 @@
 /**
- * A community's page under its name (phase1326): what its Explore page holds
- * and what its feed card opens onto (`components/cards/CardPage.tsx`) — one
- * body, so the two cannot come to say different things.
- *
- * Until then this was `app/community/[slug].tsx`'s own; the notes on what each
- * section is and why are that file's header.
+ * A community's page under its name: what its Explore page holds. The notes on
+ * what each section is and why are the header of `app/community/[slug].tsx`.
  */
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
@@ -13,7 +9,6 @@ import type {
 	CommunityDetailDTO,
 	CommunityReasonDTO,
 } from "../../lib/community/detail-dto";
-import type { FeedPool } from "../../lib/feed/generate-feed";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
@@ -52,13 +47,10 @@ function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
 export function CommunityBody({
 	data,
 	width,
-	pool,
 }: {
 	data: CommunityDetailDTO;
-	/** What the body is laid out in: the screen, or the feed's card. */
+	/** What the body is laid out in: the screen. */
 	width: number;
-	/** The feed's own places, where the body stands on it: not read again. */
-	pool?: FeedPool | undefined;
 }) {
 	// The signed-in user's own review, in any status — so the CTA can read
 	// "Edit your review" and a pending one can say so. Anon sees only approved
@@ -138,12 +130,7 @@ export function CommunityBody({
 					priceTrend={data.priceTrend}
 					// Above Resources (owner, 2026-11-29: 「放在resources上面」).
 					beforeResources={
-						<AlsoLike
-							hereId={data.id}
-							herePoint={data.center}
-							width={width}
-							pool={pool}
-						/>
+						<AlsoLike hereId={data.id} herePoint={data.center} width={width} />
 					}
 				/>
 			)}
@@ -226,12 +213,7 @@ export function CommunityBody({
 			    above Resources when the page has its cards; a page without
 			    them has no Resources either, so it sits above the reviews. */}
 			{!profile && (
-				<AlsoLike
-					hereId={data.id}
-					herePoint={data.center}
-					width={width}
-					pool={pool}
-				/>
+				<AlsoLike hereId={data.id} herePoint={data.center} width={width} />
 			)}
 
 			{/* Reviews, always at the foot, so the door to write one is always

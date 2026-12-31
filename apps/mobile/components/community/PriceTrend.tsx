@@ -19,7 +19,6 @@ import { Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useReducedMotion } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
-import { useRowTouch } from "../../lib/gesture/row-touch";
 import {
 	EDGE,
 	PLOT_H,
@@ -174,7 +173,6 @@ export function PriceTrend({ trend }: { trend: Trend }) {
 		);
 	}, []);
 	// On a feed card's page a sideways drag turns the page; not from here.
-	const rowTouch = useRowTouch();
 
 	if (!cut || !line) return null;
 	const last = months - 1;
@@ -233,7 +231,6 @@ export function PriceTrend({ trend }: { trend: Trend }) {
 				<View
 					style={styles.plot}
 					collapsable={false}
-					{...rowTouch}
 					onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
 					accessible
 					accessibilityRole="adjustable"

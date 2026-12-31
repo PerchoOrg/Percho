@@ -10,7 +10,6 @@
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { logoFor } from "../../lib/community/explore";
-import { useRowTouch } from "../../lib/gesture/row-touch";
 import { openLink } from "../../lib/open-link";
 import { colors, fonts } from "../../theme/tokens";
 import { Text } from "../Text";
@@ -56,7 +55,6 @@ export function ResourceGrid({
 	 */
 	rows: { bleed: number };
 }) {
-	const rowTouch = useRowTouch();
 	return (
 		<View style={styles.lines}>
 			{groups.map((g) => (
@@ -66,7 +64,6 @@ export function ResourceGrid({
 					</Text>
 					<ScrollView
 						horizontal
-						{...rowTouch}
 						showsHorizontalScrollIndicator={false}
 						style={{ marginRight: -rows.bleed }}
 						contentContainerStyle={{ paddingRight: rows.bleed }}

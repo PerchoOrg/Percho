@@ -49,7 +49,6 @@ import {
 	panLive,
 } from "../lib/gesture/capability";
 import { decideSwipe } from "../lib/gesture/decide-swipe";
-import { filmEdge, frameRise } from "../lib/gesture/drawer";
 import { type PageStep, pageDrag, pageStep } from "../lib/gesture/page-layer";
 import {
 	CARD_TAP_TARGET,
@@ -58,7 +57,6 @@ import {
 	type TapStatus,
 	isTapEnd,
 } from "../lib/gesture/tap-slot";
-import type { CardDrawer } from "./use-card-drawer";
 
 /**
  * The page turn: a spring at damping 26 (§1.8's number for a card leaving).
@@ -128,12 +126,6 @@ interface UseSwipeCardArgs {
 	 * a nested `Pressable`.
 	 */
 	onTapTarget?: (target: string) => void;
-	/**
-	 * The feed's drawer (phase1326). Its page is made of ordinary buttons and
-	 * rows: while it is open a tap below the film is theirs, not the deck's,
-	 * and a drag along one of its sideways rows does not turn the page.
-	 */
-	drawer?: CardDrawer | undefined;
 }
 
 interface UseSwipeCardResult {
@@ -228,7 +220,6 @@ export function useSwipeCard({
 	onPage,
 	onDismissed,
 	onTapTarget,
-	drawer,
 }: UseSwipeCardArgs): UseSwipeCardResult {
 	const tx = useSharedValue(0);
 	const topAbs = useSharedValue(0);
@@ -308,21 +299,18 @@ export function useSwipeCard({
 	 * and `tx` has just arrived at `-step * pitch`, so every card's x is
 	 * unchanged across this frame (`cardPageX`'s test).
 	 */
-	const turned = drawer?.turned;
 	const handoff = useCallback(
 		(step: PageStep) => {
 			"worklet";
 			topAbs.value = topAbs.value + step;
 			tx.value = 0;
-			// In this frame too: an open drawer is the new card's now, at its top.
-			turned?.(step);
 			// Re-arm LAST: the new top card is only touchable once the cursor has
 			// actually moved, so a touch landing on this very frame cannot be
 			// attributed to the card that just left.
 			committed.value = false;
 			runOnJS(settle)(step);
 		},
-		[topAbs, tx, committed, settle, turned],
+		[topAbs, tx, committed, settle],
 	);
 
 	/** Slide a whole card on or back, then hand off. */
@@ -407,18 +395,12 @@ export function useSwipeCard({
 	// (`capability(item)`), so a fresh-but-equal object arrives every frame during
 	// a drag — keying the memo on it would rebuild the gesture mid-gesture.
 	const { pannable, commits, maxDisplacementRatio } = capability;
-	const inRow = drawer?.inRow;
-	const drawerAt = drawer?.s;
-	const drawerIs = drawer?.shape;
 
 	const gesture = useMemo(() => {
 		return Gesture.Pan()
 			.enabled(pannable)
 			.activeOffsetX([-ACTIVE_OFFSET_X, ACTIVE_OFFSET_X])
 			.failOffsetY([-FAIL_OFFSET_Y, FAIL_OFFSET_Y])
-			.onTouchesMove((_e, manager) => {
-				if (inRow?.value) manager.fail();
-			})
 			.onUpdate((e) => {
 				// Checked here rather than through `.enabled()` because `committed`
 				// flips without rebuilding the gesture, and a rebuild mid-gesture
@@ -499,7 +481,6 @@ export function useSwipeCard({
 		committed,
 		tapSlot,
 		tapStatus,
-		inRow,
 	]);
 
 	const tapGesture = useMemo(() => {
@@ -509,16 +490,7 @@ export function useSwipeCard({
 				// RNGH's tap needs a small radius to call itself a tap; anything
 				// beyond it fails and hands the touch back to the pan (exclusive).
 				.maxDistance(TAP_MAX_DX)
-				.onTouchesDown((e, manager) => {
-					if (drawerAt && drawerIs && drawerAt.value > drawerIs.reach / 2) {
-						const pageTop =
-							filmEdge(drawerAt.value, drawerIs) -
-							frameRise(drawerAt.value, drawerIs, 0);
-						if ((e.allTouches[0]?.y ?? 0) > pageTop) {
-							manager.fail();
-							return;
-						}
-					}
+				.onTouchesDown((_e, _mgr) => {
 					tapStatus.value = { active: true };
 					// The face's own `onTouchStart` (a real React handler on the
 					// JS thread) already armed `tapSlot.target` before the
@@ -557,7 +529,7 @@ export function useSwipeCard({
 					runOnJS(dispatchTapTarget)(target ?? CARD_TAP_TARGET);
 				})
 		);
-	}, [pannable, tapStatus, tapSlot, committed, drawerAt, drawerIs]);
+	}, [pannable, tapStatus, tapSlot, committed]);
 
 	const page = useCallback(
 		(step: PageStep) => {

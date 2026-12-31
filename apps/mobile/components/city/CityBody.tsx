@@ -1,7 +1,5 @@
 /**
- * A city's page under its name (phase1326): what its Explore page holds and
- * what its feed card opens onto (`components/cards/CardPage.tsx`) — one body,
- * so the two cannot come to say different things.
+ * A city's page under its name: what its Explore page holds.
  *
  * Since phase1551 it is a community's page, part for part: the Facts, then
  * the sections one under another (`CitySections.tsx`), then where to go on

@@ -16,25 +16,6 @@ describe("the feed tutorial", () => {
 		expect(useTutorialStore.getState().done).toBe(true);
 	});
 
-	it("still owes the swipe up to who finished before it was a step", async () => {
-		useTutorialStore.setState({ pullDone: false });
-		await AsyncStorage.setItem(
-			"percho-v3:feed-tutorial:v4",
-			JSON.stringify({ state: { done: true, stepsDone: true }, version: 0 }),
-		);
-		await useTutorialStore.persist.rehydrate();
-		expect(useTutorialStore.getState().stepsDone).toBe(true);
-		expect(useTutorialStore.getState().pullDone).toBe(false);
-		// A walk-through without that step leaves it owed.
-		useTutorialStore.getState().finish(false);
-		expect(useTutorialStore.getState().pullDone).toBe(false);
-		useTutorialStore.getState().finish(true);
-		expect(useTutorialStore.getState().pullDone).toBe(true);
-		// And one done is not taken back.
-		useTutorialStore.getState().finish(false);
-		expect(useTutorialStore.getState().pullDone).toBe(true);
-	});
-
 	it("owes the way back to who learned the way on before it was told", async () => {
 		await AsyncStorage.setItem(
 			"percho-v3:feed-tutorial:v4",
