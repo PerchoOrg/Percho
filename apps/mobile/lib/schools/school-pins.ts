@@ -254,10 +254,7 @@ export function shortSchoolName(name: string): string {
 		.replace(/\belementary\b/i, "Elem.")
 		.replace(/\bmiddle\b/i, "Mid.")
 		.trim();
-	if (trimmed.length === 0) return name.trim();
-	// One line, and the chip is sized to its text — past this it crowds the
-	// map it is annotating.
-	return trimmed.length > 22 ? `${trimmed.slice(0, 21).trimEnd()}…` : trimmed;
+	return trimmed.length === 0 ? name.trim() : trimmed;
 }
 
 /** "Milton High · 67% proficient" — the callout's one line. */

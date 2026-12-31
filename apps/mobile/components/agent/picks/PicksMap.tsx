@@ -29,10 +29,12 @@ import type { PickTile } from "../../../lib/agent/api";
 import { coverCardUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
 import type { MapRegion } from "../../../lib/schools/school-pins";
+import { LOOKS } from "../../../lib/search/map-looks";
 import {
-	clearOfTicks,
 	clusterAt,
 	clusterPlaces,
+	countsBeside,
+	nameOver,
 	namesThatFit,
 	nearestTo,
 	placesInView,
@@ -45,10 +47,9 @@ import { MapRail, type MapRailCard } from "../../search/MapRail";
 import { ViewSwitch } from "../../search/ViewSwitch";
 import {
 	CITY_DELTA,
-	CommunityMark,
 	CountMark,
-	MARK_LABEL_DELTA,
 	MARK_TAP_RADIUS_PX,
+	PlaceMark,
 	bandDelta,
 } from "../../search/map-marks";
 
@@ -61,6 +62,8 @@ const RAIL_CLEARANCE = 118;
 /** The cards are drawn all at once: past this many, the ones nearest the middle. */
 const RAIL_MAX = 40;
 const FLY_MS = 500;
+/** How far outside a name a tap is still for it. */
+const NAME_REACH = 4;
 
 export function PicksMap({
 	places,
@@ -124,12 +127,11 @@ export function PicksMap({
 
 	const zoom = bandDelta(region.latitudeDelta, size.h);
 	const apart = zoom <= CITY_DELTA;
-	const named = zoom <= MARK_LABEL_DELTA;
 	const clusters = useMemo(
 		() =>
 			apart
 				? []
-				: clearOfTicks(
+				: countsBeside(
 						clusterPlaces(
 							drawn.filter((p) => !picked.includes(p)),
 							region,
@@ -142,18 +144,6 @@ export function PicksMap({
 		[apart, drawn, picked, region, size],
 	);
 	const marks = apart ? placesInView(drawn, region, 1.2) : picked;
-	/**
-	 * Names where there is room for them — sooner than on Search, whose names
-	 * wait for the street: here the name is what the agent chooses by. The
-	 * picked are first in `drawn`, and so first to be named.
-	 */
-	const fits = useMemo(
-		() =>
-			apart && !named
-				? namesThatFit(placesInView(drawn, region, 1.2), region, size)
-				: null,
-		[apart, named, drawn, region, size],
-	);
 
 	const cards = apart
 		? nearestTo(placesInView(drawn, region), region, RAIL_MAX).sort(
@@ -165,6 +155,22 @@ export function PicksMap({
 	const up = cards.some((c) => c.id === active)
 		? active
 		: (cards[0]?.id ?? null);
+
+	/**
+	 * Names where there is room for them — sooner than on Search, whose names
+	 * wait for the street: here the name is what the agent chooses by. The
+	 * picked are first in `drawn`, and so first to be named.
+	 */
+	const names = useMemo(
+		() =>
+			namesThatFit(
+				apart ? placesInView(drawn, region, 1.2) : [],
+				region,
+				size,
+				{ up },
+			),
+		[apart, drawn, region, size, up],
+	);
 
 	const lastZoom = useRef(0);
 	const zoomTo = (c: Parameters<typeof zoomRegionFor>[0]) => {
@@ -181,8 +187,19 @@ export function PicksMap({
 	const onTap = (at: LatLng) => {
 		Keyboard.dismiss();
 		if (apart) {
-			const hit = clusterAt(marks, at, region, size, MARK_TAP_RADIUS_PX);
-			if (hit) setActive(hit.id);
+			// On a photograph, on a name, else near one: a name written beside its
+			// photograph can end nearer to another.
+			const id =
+				clusterAt(marks, at, region, size, LOOKS.community.r)?.id ??
+				nameOver(
+					names,
+					{ lat: at.latitude, lng: at.longitude },
+					region,
+					size,
+					NAME_REACH,
+				) ??
+				clusterAt(marks, at, region, size, MARK_TAP_RADIUS_PX)?.id;
+			if (id) setActive(id);
 			return;
 		}
 		const alone = clusterAt(picked, at, region, size);
@@ -223,13 +240,14 @@ export function PicksMap({
 					/>
 				))}
 				{marks.map((p) => (
-					<CommunityMark
+					<PlaceMark
+						look="community"
 						key={p.id}
 						identifier={p.id}
 						coordinate={{ latitude: p.lat, longitude: p.lng }}
 						name={p.name}
 						heroUrl={coverCardUrl(p.place.cover)}
-						labelled={named || p.id === up || fits?.has(p.id) === true}
+						side={names.get(p.id)?.side}
 						active={p.id === up}
 						picked={pickedIds.has(p.id)}
 						onPress={() => (apart ? setActive(p.id) : zoomTo(asCluster(p)))}
