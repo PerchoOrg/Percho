@@ -43,7 +43,9 @@ rotation, not on the way in.
 
 **Checked during the outage**, the same minutes, a preview with the change against production without it: 33 of 34 feed, health and area answers against 26 of 34. Asked one at a time the feed took 2.1 to 2.8 s with it, its usual time; with 16 asks at once both were slow (5 to 17 s), which is the asking and not the change.
 
-**Remaining**: when both requests are lost the answer still ends at 20 s. Why they are lost is not known, and is not in our code: the warnings name `tour_assemblies` and `pois` most, the feed's own largest reads.
+**Result** (live from about 03:11 UTC, `84d865781`): 80 of 80 answers, and 19 requests between 03:11 and 03:13 that lost a read were answered all the same (feed, listing, search, schools, Send picks). By 03:14 the deployment without the change answered 30 of 30 too: the outage had passed. `site_checks` has its last 504 at 03:06. No slower than before: the feed 2.6 s against 2.5 on the old deployment, a city's page 0.61 against 0.73.
+
+**Remaining**: when both requests are lost the answer still ends at 20 s. Why they were lost is not known. It was at random: a feed makes 55 reads, 44 of them of `tour_assemblies` and `pois`, and the warnings named those two in that share. The same 55 reads made six times from this Mac lost none. Neither company had it on its status page.
 
 **Next steps**: count the warnings once a day; none for a week means the outage is over. The rule stays: it costs nothing while reads are answered.
 
