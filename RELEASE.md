@@ -19,9 +19,9 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
-- App: Search can be narrowed down on the map too. Where, Price, Home type and More sit at the top of the map as they do over the list, and the map then shows only the neighborhoods that match. Choose a city and the map goes there. Comes with the next update of the app
-- App: school districts have a page of their own under More, instead of all of them laid out at once: the ones with the most neighborhoods first, and a field to find one by name. Comes with the same update
-- App: Saved can be sorted: recently saved, price low to high or high to low, or by city. Its filter no longer lists every city, only homes, communities and cities. Comes with the same update
+- App: Search can be narrowed down on the map too. Where, Price, Home type and More sit at the top of the map as they do over the list, and the map then shows only the neighborhoods that match. Choose a city and the map goes there. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
+- App: school districts have a page of their own under More, instead of all of them laid out at once: the ones with the most neighborhoods first, and a field to find one by name. On phones with the same update
+- App: Saved can be sorted: recently saved, price low to high or high to low, or by city. Its filter no longer lists every city, only homes, communities and cities. On phones with the same update
 - App: a metro area's page shows its jobs by field as a pie, with each field's share and its number of jobs. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: monthly costs now count homeowner's insurance at 0.55% of the price a year, closer to what Georgia homes pay; it was 0.35%. On phones with the same update
 - App: the monthly cost on a home's page, and in Compare, no longer adds 1% of the price a year for upkeep. It now counts the same things as a neighborhood's, a city's and a metro area's page: loan, property tax, insurance and HOA. On phones with the same update

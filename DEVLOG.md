@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:40 UTC — phase1600.1: OTA of the conditions on the Search map, the districts' page and Saved's order, to 1.3.0 and 1.2.0
+
+**Actions**: phase1600's app part (12 files, one patch for both) laid on the newest update of each runtime, on the owner's 「ota」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/5ff68100-b647-4601-8024-04e18838652f`, on `95ff2895`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/e9ba2cdf-baa1-4af9-8922-882c74ec8112`, on `56907275`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/map-filters-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both.
+
+**Mended to the bases**: Android's back key on Saved's popover and its lift under the map's pills are not there, so those two lines are left out.
+
+**Checked**: a rehearsal on each first; typecheck, tests (1,802 and 1,795), fingerprint, the update expected live was live, production's address alone in the bundle; the update server gives both new ones out. The 1.3.0 code was walked in a simulator against production: the list, the map with a price on it (684 places), the districts' page, Saved by City, A to Z (its items put in for the walk). Not seen: a real phone, the 1.2.0 bundle, the agent's one-sheet Filters, Chinese, Korean, Vietnamese.
+
 ## 2026-12-31 13:33 UTC — phase1599.1: the pie's percentages are quiet; OTA of phases 1598 and 1599, to 1.3.0 and 1.2.0
 
 **Objective**: 「饼里的百分比不要太显眼」, then 「ota」.
