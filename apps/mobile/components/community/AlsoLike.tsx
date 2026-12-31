@@ -15,6 +15,7 @@
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { coverThirdUrl } from "../../lib/api/base";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import type { FeedPool } from "../../lib/feed/generate-feed";
 import { openPlace } from "../../lib/place/open-card";
@@ -93,7 +94,7 @@ export function AlsoLike({
 						accessibilityLabel={`${c.name}, ${c.city}`}
 					>
 						<Image
-							source={{ uri: c.heroUrl }}
+							source={{ uri: coverThirdUrl(c.heroUrl) }}
 							style={[
 								styles.photo,
 								{ width: photoW, height: Math.round(photoW * 1.15) },

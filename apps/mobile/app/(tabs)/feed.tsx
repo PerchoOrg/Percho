@@ -103,6 +103,7 @@ import {
 import { useIsAgent } from "../../hooks/use-is-agent";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
+import { coverThirdUrl } from "../../lib/api/base";
 import { useBackKey } from "../../lib/back-key";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { cardBehavior } from "../../lib/feed/behavior";
@@ -1538,7 +1539,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			0,
 		);
 		for (const c of first) {
-			if (c.heroUrl) Image.prefetch(c.heroUrl).catch(() => {});
+			if (c.heroUrl) Image.prefetch(coverThirdUrl(c.heroUrl)).catch(() => {});
 		}
 	}, [topCard]);
 

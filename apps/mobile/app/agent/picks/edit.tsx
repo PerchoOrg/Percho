@@ -37,6 +37,7 @@ import {
 	updatePick,
 } from "../../../lib/agent/api";
 import { draftLetter, relettered } from "../../../lib/agent/letter";
+import { coverWideUrl } from "../../../lib/api/base";
 import { useAgentStore } from "../../../state/agent";
 import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -180,7 +181,7 @@ export default function EditPicksScreen() {
 								</Pressable>
 								<Image
 									resizeMethod="resize"
-									source={{ uri: p.cover }}
+									source={{ uri: coverWideUrl(p.cover) }}
 									style={[ui.thumb, !on && styles.off]}
 								/>
 								<View style={ui.rowText}>

@@ -27,6 +27,7 @@ import { readStoredPool, storePool, storedPool } from "../lib/feed/pool-cache";
 import { parsePoolResponse } from "../lib/feed/pool-dto";
 import type { RankedBody } from "../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PAGE_RETRIES } from "../lib/feed/ratios";
+import { type WholePool, askWhole } from "../lib/feed/whole-ask";
 import { type SharedRef, sharedCardInPool } from "../lib/share/share-link";
 
 /** The feed endpoint's own ceiling (`lib/zod/feed-pool.ts`). */
@@ -235,6 +236,26 @@ function mergePool(prev: FeedPool, next: FeedPool): FeedPool {
 }
 
 /**
+ * The pool at `url`. With `wholeAt`, the stage it is read for, it is the whole
+ * pool's first page: asked for once whoever wants it (`askWhole`), and kept on
+ * the phone for the next cold open to deal from.
+ */
+async function poolAt(
+	url: string,
+	timeoutMs: number,
+	wholeAt: FunnelStage | null,
+): Promise<WholePool> {
+	const ask = async () => {
+		const res = await fetchWithin(url, undefined, timeoutMs);
+		if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
+		const body: unknown = await res.json();
+		if (wholeAt !== null) storePool(wholeAt, body);
+		return parsePoolResponse(body);
+	};
+	return wholeAt === null ? ask() : askWhole(url, ask);
+}
+
+/**
  * One ranked page of homes, merged into `pool` by the caller. Returns `done`:
  * the server had nothing left to deal.
  */
@@ -361,7 +382,10 @@ export function useFeedPool({
 				}
 				const scopedCities = citiesRef.current;
 				const scopedLiked = likedRef.current;
-				const res = await fetchWithin(
+				// The whole pool is one request for every screen that reads it.
+				const whole =
+					offset === 0 && focusKind === undefined && !samplerEnabled();
+				const parsed = await poolAt(
 					feedPoolUrl({
 						// DEV SAMPLER: request the pool as stage 4 so listings and
 						// communities are in the payload at all. The §0.2 gate is not
@@ -419,17 +443,10 @@ export function useFeedPool({
 								? { listings: true }
 								: {}),
 					}),
-					undefined,
 					failures.current === 0 ? FIRST_TRY_TIMEOUT_MS : FETCH_TIMEOUT_MS,
+					whole ? stage : null,
 				);
-				if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
-				const body: unknown = await res.json();
-				const parsed = parsePoolResponse(body);
 				if (mine !== token.current) return;
-				// The whole pool's first page is what the next cold open deals from.
-				if (offset === 0 && focusKind === undefined && !samplerEnabled()) {
-					storePool(stage, body);
-				}
 
 				failures.current = 0;
 				setOffline(false);

@@ -92,16 +92,32 @@ export function communityAroundUrl(idOrSlug: string): string {
 }
 
 /**
- * A community cover as a small portrait card, resized by the site's own
- * `/api/photo/cover/…` (phase1000) instead of the Storage original (up to
- * 2.6 MB). A cover that is not in `community-covers` comes back as it is.
+ * A community cover cut small by the site's own `/api/photo/<size>/…`
+ * (`apps/web/lib/photos/sizes.ts`) instead of the Storage original, a
+ * megabyte of it and up to 2.6. A picture that is not in `community-covers`
+ * comes back as it is.
  */
-export function coverCardUrl(heroUrl: string): string {
+function coverAt(
+	size: "cover" | "coverWide" | "coverThird",
+	heroUrl: string,
+): string {
 	const m = /\/storage\/v1\/object\/public\/community-covers\/(.+)$/.exec(
 		heroUrl,
 	);
-	return m ? `${apiBase()}/api/photo/cover/${m[1]}` : heroUrl;
+	return m ? `${apiBase()}/api/photo/${size}/${m[1]}` : heroUrl;
 }
+
+/** As a portrait card, half a row wide (phase1000). */
+export const coverCardUrl = (heroUrl: string): string =>
+	coverAt("cover", heroUrl);
+
+/** As a small square or 4:3: a list's row, a mark on the map (phase1597). */
+export const coverWideUrl = (heroUrl: string): string =>
+	coverAt("coverWide", heroUrl);
+
+/** As one of the three under "You may also like" (phase1597). */
+export const coverThirdUrl = (heroUrl: string): string =>
+	coverAt("coverThird", heroUrl);
 
 /** `/api/mobile/city/<slug>` — a city's Explore page. */
 export function cityDetailUrl(slug: string): string {
@@ -155,6 +171,8 @@ export function feedPoolUrl(params: {
 	 * passes it, and only in a development bundle. Absent, the build decides.
 	 */
 	listings?: boolean;
+	/** False: the homes alone, none of the filmed places (phase1597). */
+	places?: boolean;
 }): string {
 	const q = new URLSearchParams({
 		stage: String(params.stage),
@@ -177,6 +195,7 @@ export function feedPoolUrl(params: {
 	// film's was 5 of this answer's 7 MB (phase1593).
 	q.set("words", "0");
 	if (!listings) q.set("listings", "0");
+	if (params.places === false) q.set("places", "0");
 	return `${apiBase()}/api/mobile/feed?${q.toString()}`;
 }
 

@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: photos in lists, on Saved, on the map and under "You may also like" are now sent at the size they are shown, about a twentieth of the data. Swiping the feed uses far less data, and pages fill in sooner on a slow connection. Comes with the next update of the app
+- App: opening the app, and opening a neighborhood's or a city's page, no longer downloads the whole feed a second time; an agent's lists are read once as the app opens, not two or three times. Comes with the same update
 - App: Price on a page now looks the same for a neighborhood, a city and a metro area, with a video tour or without. It has a price history you can run a finger along, month by month, for one, five or ten years or as far back as there are figures (2000 for most places), with the metro area beside it. About 3,000 neighborhoods also have the history of what sold in the neighborhood itself. The payment calculator is three small boxes in place of the long sliders, and metro areas have one too, with their own property tax. On a city's page the keyboard no longer covers it. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: Saved reads all its places in one go, where it had asked for each of them one by one every time the app opened. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: a city's and a metro area's page open faster when somebody has just looked at them. There now without an update

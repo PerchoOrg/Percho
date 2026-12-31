@@ -161,6 +161,7 @@ import { CardCorner } from "../../components/cards/CardCorner";
 import { PriorityRows } from "../../components/you/PriorityRows";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { coverWideUrl } from "../../lib/api/base";
 import { unitHref, unitInPool } from "../../lib/feed/metro-area";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
@@ -231,7 +232,7 @@ function RecentTile({
 				{entry.thumbUrl ? (
 					<Image
 						resizeMethod="resize"
-						source={{ uri: entry.thumbUrl }}
+						source={{ uri: coverWideUrl(entry.thumbUrl) }}
 						style={StyleSheet.absoluteFill}
 					/>
 				) : null}

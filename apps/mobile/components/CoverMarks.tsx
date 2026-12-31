@@ -4,6 +4,7 @@
  */
 import type { ThreadMark } from "@percho/shared/messages";
 import { Image, StyleSheet, Text, View } from "react-native";
+import { coverWideUrl } from "../lib/api/base";
 import { colors, redline } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
@@ -32,7 +33,7 @@ export function CoverMarks({ marks }: { marks: readonly ThreadMark[] }) {
 						{m.cover ? (
 							<Image
 								resizeMethod="resize"
-								source={{ uri: m.cover }}
+								source={{ uri: coverWideUrl(m.cover) }}
 								style={StyleSheet.absoluteFill}
 							/>
 						) : null}

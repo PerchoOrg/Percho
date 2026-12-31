@@ -55,6 +55,7 @@ import {
 	sendText,
 } from "../../../lib/agent/picks";
 import { shareOut } from "../../../lib/agent/share-out";
+import { coverWideUrl } from "../../../lib/api/base";
 import { useAgentStore } from "../../../state/agent";
 import { useMenu } from "../../../state/menu";
 import { colors, explore, radii, redline } from "../../../theme/tokens";
@@ -308,7 +309,7 @@ export default function PickScreen() {
 							<View style={styles.cardRow}>
 								<Image
 									resizeMethod="resize"
-									source={{ uri: p.cover }}
+									source={{ uri: coverWideUrl(p.cover) }}
 									style={styles.cover}
 								/>
 								<View style={styles.cardText}>

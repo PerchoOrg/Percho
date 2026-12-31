@@ -77,7 +77,7 @@ type NewPlace = { name: string; lat: number; lng: number; size: AreaSize };
 
 export default function NewSpotlight() {
 	const insets = useSafeAreaInsets();
-	const reload = useAgentStore((s) => s.load);
+	const reload = useAgentStore((s) => s.reload);
 	const startUpload = useUploadsStore((s) => s.start);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 

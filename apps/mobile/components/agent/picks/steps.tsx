@@ -44,7 +44,7 @@ import {
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
 import { ago, initials, pickTags } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
-import { coverCardUrl } from "../../../lib/api/base";
+import { coverCardUrl, coverWideUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -578,7 +578,7 @@ export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 					<Image
 						resizeMethod="resize"
 						key={p.id}
-						source={{ uri: p.cover }}
+						source={{ uri: coverWideUrl(p.cover) }}
 						style={s.trayCover}
 					/>
 				))}
@@ -640,7 +640,7 @@ export function StepName({
 						<View style={s.whyHead}>
 							<Image
 								resizeMethod="resize"
-								source={{ uri: p.cover }}
+								source={{ uri: coverWideUrl(p.cover) }}
 								style={s.whyCover}
 							/>
 							<Text style={[ui.rowTitle, s.whyName]} numberOfLines={1}>

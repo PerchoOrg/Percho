@@ -15,7 +15,7 @@ import {
 	type ViewStyle,
 } from "react-native";
 import { type LatLng, type MapMarker, Marker } from "react-native-maps";
-import { coverCardUrl } from "../../lib/api/base";
+import { coverWideUrl } from "../../lib/api/base";
 import {
 	LOOKS,
 	type LookName,
@@ -238,7 +238,7 @@ function Face({
 					// The small copy: `MarkPhoto` decodes the whole file,
 					// and forty originals are more than the phone allows.
 					<MarkPhoto
-						uri={coverCardUrl(heroUrl)}
+						uri={coverWideUrl(heroUrl)}
 						// Inside its 2pt ring.
 						size={r * 2 - 4}
 						redraw={redraw}
@@ -246,7 +246,7 @@ function Face({
 				) : (
 					<Image
 						resizeMethod="resize"
-						source={{ uri: heroUrl }}
+						source={{ uri: coverWideUrl(heroUrl) }}
 						style={markStyles.photo}
 					/>
 				)

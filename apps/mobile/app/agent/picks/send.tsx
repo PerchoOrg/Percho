@@ -60,6 +60,7 @@ import {
 	newHomesSummary,
 	sendText,
 } from "../../../lib/agent/picks";
+import { coverWideUrl } from "../../../lib/api/base";
 import { openPlace } from "../../../lib/place/open-card";
 import { makeUuid } from "../../../lib/uuid";
 import { useAgentStore } from "../../../state/agent";
@@ -240,7 +241,7 @@ export default function SendHomesScreen() {
 							>
 								<Image
 									resizeMethod="resize"
-									source={{ uri: place.cover }}
+									source={{ uri: coverWideUrl(place.cover) }}
 									style={styles.cover}
 								/>
 								<View style={styles.placeText}>

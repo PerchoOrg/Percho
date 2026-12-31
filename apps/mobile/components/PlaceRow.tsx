@@ -18,6 +18,7 @@ import {
 	View,
 	type ViewStyle,
 } from "react-native";
+import { coverWideUrl } from "../lib/api/base";
 import { type PlaceLines, figuresLine } from "../lib/place/lines";
 import { colors } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
@@ -78,7 +79,7 @@ export function PlaceRow({
 			<View style={[styles.thumb, !!corner && styles.thumbWide]}>
 				{!!imageUrl && (
 					<Image
-						source={{ uri: imageUrl }}
+						source={{ uri: coverWideUrl(imageUrl) }}
 						style={StyleSheet.absoluteFill}
 						// Android: decoded at the size drawn (`CardPhoto`).
 						resizeMethod="resize"

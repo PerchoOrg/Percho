@@ -36,3 +36,11 @@ describe("parseFeedPoolQuery — the films' words (phase1593)", () => {
     expect(at('?words=0').words).toBe(false);
   });
 });
+
+describe('parseFeedPoolQuery — the homes alone (phase1597)', () => {
+  it('sends the places unless told not to', () => {
+    expect(at('?stage=4&videosOnly=1').places).toBe(true);
+    expect(at('?places=no').places).toBe(true);
+    expect(at('?places=0').places).toBe(false);
+  });
+});
