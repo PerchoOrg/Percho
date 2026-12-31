@@ -113,19 +113,23 @@ export function swapCityPhotos<S extends SwapShot, L extends SwapLine<S>>(
 }
 
 /**
- * The script without the photos `markedAmong` finds among those it shows
- * (phase1287: Homes.com's corner mark), each swapped as a send-back's is. A
- * photo swapped in is looked at in its turn: Cartersville's first replacement
- * carried the mark itself.
+ * The script without the photos `refused` since it was written, and without
+ * the ones `markedAmong` finds among those it then shows (phase1287:
+ * Homes.com's corner mark), each swapped as a send-back's is. A photo swapped
+ * in is looked at in its turn: Cartersville's first replacement carried the
+ * mark itself, and so did the school Holly Springs was given in the place of a
+ * refused photo, swapped in after the look (phase1570).
  */
 export async function swapMarked<S extends SwapShot, L extends SwapLine<S>>(
   lines: readonly L[],
   pool: readonly SwapCandidate[],
   markedAmong: (ids: string[]) => Promise<string[]>,
+  refused: ReadonlySet<string> = new Set(),
 ): Promise<SwapResult<L> & { marked: string[] }> {
-  const marked = new Set<string>();
+  const marked: string[] = [];
+  const gone = new Set(refused);
   const looked = new Set<string>();
-  const out: SwapResult<L> = { lines: [...lines], swapped: [], dropped: [], held: [] };
+  const out = swapCityPhotos<S, L>(lines, gone, pool);
   for (;;) {
     const shown = pool.filter(
       (p) =>
@@ -133,9 +137,10 @@ export async function swapMarked<S extends SwapShot, L extends SwapLine<S>>(
     );
     for (const p of shown) looked.add(p.id);
     const found = shown.length > 0 ? await markedAmong(shown.map((p) => p.id)) : [];
-    if (found.length === 0) return { ...out, marked: [...marked] };
-    for (const id of found) marked.add(id);
-    const next = swapCityPhotos<S, L>(out.lines, marked, pool);
+    if (found.length === 0) return { ...out, marked };
+    marked.push(...found);
+    for (const id of found) gone.add(id);
+    const next = swapCityPhotos<S, L>(out.lines, gone, pool);
     out.lines = next.lines;
     out.swapped.push(...next.swapped);
     out.dropped.push(...next.dropped);

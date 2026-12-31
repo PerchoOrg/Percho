@@ -36,6 +36,14 @@ describe('stamp mark (phase1052)', () => {
     expect(await hasStampMark(await photo(1))).toBe(true);
   });
 
+  // A.L. Burruss Elementary, 2026-12-31: a bright kerb behind the mark took it to 0.289.
+  it('finds a faint one, for sitting where the mark sits (phase1570)', async () => {
+    const score = await stampScore(await photo(0.135));
+    expect(score).toBeGreaterThan(STAMP_MIN_SCORE);
+    // Its likeness alone would have passed it over.
+    expect(score).toBeLessThan(STAMP_MIN_SCORE + 0.03);
+  });
+
   it('passes a photo without it', async () => {
     const score = await stampScore(await photo(0, 7));
     expect(score).toBeLessThan(STAMP_MIN_SCORE);

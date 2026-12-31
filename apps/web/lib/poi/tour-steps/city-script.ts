@@ -2037,18 +2037,11 @@ export async function runCityScript(
   let places = scriptPlaces(pool, highlights, city.name, found);
   for (const looked = new Set<string>(); ; ) {
     const fresh = places
-      .flatMap((p) => p.photos)
-      .filter((p) => p.source === 'google_places' && !looked.has(p.id));
+      .flatMap((p) => p.photos.map((ph) => ph.id))
+      .filter((id) => !looked.has(id));
     if (fresh.length === 0) break;
-    for (const p of fresh) looked.add(p.id);
-    const { data } = await sb
-      .from('poi_photos')
-      .select('id, storage_path')
-      .in(
-        'id',
-        fresh.map((p) => p.id),
-      );
-    const marked = await stampedOf(sb, data ?? []);
+    for (const id of fresh) looked.add(id);
+    const marked = await stampedOf(sb, fresh);
     if (marked.length === 0) break;
     if (!opts.dry) await refuseStamped(sb, marked);
     for (const p of pool) if (marked.includes(p.id)) p.usable = false;

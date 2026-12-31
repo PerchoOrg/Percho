@@ -7,7 +7,6 @@ import {
   onlyMadeSeedance,
   speechSeconds,
   spokenWords,
-  swapRejectedPhotos,
 } from './film';
 
 const photo = (id: string, over: Partial<FilmPhoto> = {}): FilmPhoto => ({
@@ -401,71 +400,6 @@ describe('buildCityFilm', () => {
       source: 'Fortune, 2024',
     });
     expect(film.shots[1]?.callout).toBeUndefined();
-  });
-});
-
-describe('swapRejectedPhotos', () => {
-  // Dawsonville, phase1049: the school photo marked "Not this place" was its
-  // line's only photo; the school holds others.
-  const school = [
-    photo('11111111', {
-      poiId: 'poi-school',
-      rejected: 'rejected for this city (board: Not this place)',
-    }),
-    photo('22222222', {
-      poiId: 'poi-school',
-      rejected: 'rejected for this city (tagger-unusable)',
-    }),
-    photo('33333333', { poiId: 'poi-school' }),
-    photo('44444444', { poiId: 'poi-school' }),
-    photo('55555555', { poiId: 'poi-other' }),
-  ];
-
-  it('plays another photo of the same place, not rejected, and drops the old move and Seedance ask', () => {
-    const { lines, swapped } = swapRejectedPhotos(
-      [
-        {
-          say: eight,
-          shots: [{ photo: '11111111', move: 'pan_lr', seedance: true, label: 'High' }],
-        },
-        { say: eight, shots: [{ photo: '55555555' }] },
-      ],
-      school,
-    );
-    expect(lines[0]?.shots[0]).toEqual({ photo: school[2]?.id, label: 'High' });
-    expect(lines[1]?.shots[0]?.photo).toBe('55555555');
-    expect(swapped).toHaveLength(1);
-    expect(swapped[0]).toContain('plays 33333333 of the same place');
-    const film = buildCityFilm({ profile: profileOf(lines), photos: school });
-    expect(film.problems).toEqual([]);
-  });
-
-  it('never takes a photo the script already names, and leaves a place with none left as a problem', () => {
-    const { lines, swapped } = swapRejectedPhotos(
-      [
-        { say: eight, shots: [{ photo: '11111111' }] },
-        { say: eight, shots: [{ photo: '33333333' }, { photo: '44444444' }] },
-      ],
-      school,
-    );
-    expect(swapped).toEqual([]);
-    expect(lines[0]?.shots[0]?.photo).toBe('11111111');
-    const film = buildCityFilm({ profile: profileOf(lines), photos: school });
-    expect(film.problems[0]).toContain('11111111 is rejected for this city');
-  });
-
-  it('leaves out a rejected photo with nothing of its place left when the line has another (phase1069.18)', () => {
-    const { lines, swapped } = swapRejectedPhotos(
-      [
-        { say: eight, shots: [{ photo: '33333333' }, { photo: '44444444' }] },
-        { say: eight, shots: [{ photo: '55555555' }, { photo: '11111111' }] },
-      ],
-      school,
-    );
-    expect(lines[1]?.shots.map((s) => s.photo)).toEqual(['55555555']);
-    expect(swapped[0]).toContain('left out');
-    const film = buildCityFilm({ profile: profileOf(lines), photos: school });
-    expect(film.problems).toEqual([]);
   });
 });
 
