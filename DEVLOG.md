@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 00:06 UTC — phase1569: the lilac cast goes to the owner before any film is cut again for it
+
+**Objective**: outdoor pictures enlarged before phase1565 carry a slight lilac cast. I had begun to cut the films on show again for it; the owner stopped that.
+**Actions**: `apps/web/public/demos/lilac-review-v1/`: 22 shots as they play now beside the same shots corrected, the 8 strongest of all films on show and 14 taken by chance, with how many films stand at each strength and four answers to choose from. 65 films passed for the colour alone were taken back before any began: the render asks closed (`host_commands`, `ok: false`), their new boards closed, the boards of the films on show back on `show`. No film changed.
+**Decisions**: RULING, owner 2026-12-31: 「因为同一个原因一次性重新跑超过20个需要给我review 不一定是真的问题」. More than twenty films made again for one cause go to him first, free of charge or not. My advice on the page is to cut nothing again: side by side the difference shows, alone most would not notice it.
+**Issues**: 717 of the 971 films on show have a shot moved by 8 levels of grey or more, 242 by 16, 21 by 20. I had read "measurable" as "wrong".
+**Learnings**: 557 library pictures are already enlarged again with their own greys, so a film cut again for another reason comes out right by itself.
+**Next steps**: his answer (1 none, 2 the strongest 21, 3 the 242, 4 all 717).
+
 ## 2026-12-31 00:03 UTC — phase1566.1: OTA of the green points on the Search map, to 1.3.0 and 1.2.0
 
 **Objective**: owner: 「ota」, to the question whether to send phase1566 to phones.
