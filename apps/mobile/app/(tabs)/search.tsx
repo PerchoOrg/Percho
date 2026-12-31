@@ -107,6 +107,11 @@ import { hasLink } from "@percho/shared/lookup";
  *   street (≤ 0.06)       + community names and schools — the schools in a
  *                         neutral colour unless the Schools lens is on.
  *
+ * A name is written where there is room for it (phase1573; owner, 2026-12-30:
+ * A1 of `/demos/map-names-v1`): under its mark, else right of it, left, above,
+ * else not until the buyer goes in. The films' come first, then the schools',
+ * then the green points'; the one whose card is up has its name always.
+ *
  * ── The places with no film are small green points (phase1566) ─────────────
  * Owner, 2026-12-30: 「有没有办法在地图上也能显示基本卡 … 又不要污染了其他视频卡」,
  * then A of the four on `/demos/map-basic-v1`. Communities from the homes'
@@ -316,8 +321,12 @@ import {
 import { foundAmong } from "../../lib/search/finder-answer";
 import {
 	HOLD_AREA,
+	NAME_LINE,
+	NAME_LINES,
+	type WrittenName,
 	clusterAt,
 	clusterPlaces,
+	nameOver,
 	namesThatFit,
 	offName,
 	placesInView,
@@ -377,6 +386,10 @@ function tapLog(what: string, detail?: unknown): void {
 /** How far outside its label a name still takes the tap, in screen points.
  *  Little: past it, the tap is for the photograph beside it. */
 const NAME_REACH_PX = 4;
+/** Half a photograph, and half a school's or a point's dot. */
+const PHOTO_R = 13;
+const SMALL_DOT_R = 6;
+const NO_NAMES: ReadonlyMap<string, WrittenName> = new Map();
 
 /** A place a search answers with: its card, and its mark where it has a point. */
 type FoundPlace = {
@@ -408,7 +421,6 @@ const BASIC_ROW = 20;
 type BasicPoint = OpenName & {
 	/** A city or a metro area: its name is always written. */
 	place: boolean;
-	labelled: boolean;
 };
 
 /** Landing spans for the `?focusLat=` deep link — the feed header's Map
@@ -998,33 +1010,6 @@ export default function SearchTab() {
 			(p) => `/community/${p.slug}` === activeMark,
 		);
 	}, [foundPlaces, pinMode, region, mapSize, activeMark]);
-	/** Whose names there is room for among them: beside the names of the places
-	 *  that were asked for, and not under the label of a city that was found. */
-	const foundNames = useMemo(() => {
-		const asked = [
-			...(unmet?.kind === "known" ? [{ ...unmet.place, id: "asked" }] : []),
-			...(unmet?.kind === "several" ? unmet.candidates : []),
-			// A school's name is beside its dot: only the dot is kept clear.
-			...(hits?.schools ?? []).map((x) => ({ ...x, name: "" })),
-		].flatMap((p) => {
-			const at = pointOf(p);
-			return at ? [{ id: p.id, name: p.name, ...at }] : [];
-		});
-		const cities = foundPlaces.flatMap((f) =>
-			f.at && !f.community ? [{ ...f.at, name: f.card.lines.name }] : [],
-		);
-		return namesThatFit(
-			[
-				...asked,
-				...foundMarks.alone.filter(
-					(p) => !cities.some((c) => runsInto(p, c, region, mapSize)),
-				),
-			],
-			region,
-			mapSize,
-			asked.length,
-		);
-	}, [unmet, hits, foundMarks, foundPlaces, region, mapSize]);
 
 	const lastNav = useRef(0);
 	const navigateTo = (path: string) => {
@@ -1091,7 +1076,23 @@ export default function SearchTab() {
 			pressMark(name.path);
 			return;
 		}
-		const basic = tap && pointAt(basicPoints, filmPoints, tap, region, mapSize);
+		// A name written beside its photograph can end nearer to another one.
+		const photos = (shown?.communities ?? []).flatMap((c) => pointOf(c) ?? []);
+		const written =
+			tap && !clusterAt(photos, tap, region, mapSize, PHOTO_R)
+				? nameOver(
+						names,
+						{ lat: tap.latitude, lng: tap.longitude },
+						region,
+						mapSize,
+						NAME_REACH_PX,
+					)
+				: undefined;
+		if (written?.startsWith("/community/")) {
+			pressMark(written);
+			return;
+		}
+		const basic = tap && pointAt(openPoints, filmPoints, tap, region, mapSize);
 		if (basic) {
 			pressMark(basic.path);
 			return;
@@ -1534,13 +1535,10 @@ export default function SearchTab() {
 			],
 			region,
 			mapSize,
-			labels.length,
-			false,
+			{ always: labels.length, nameless: false },
 		);
 		const places = clear.filter((p) => written.has(p.path));
-		if (!homesBand) {
-			return places.map((p) => ({ ...p, place: true, labelled: true }));
-		}
+		if (!homesBand) return places.map((p) => ({ ...p, place: true }));
 		const communities = pointsWithRoom(
 			(basicHere.result?.communities ?? []).flatMap((c) => {
 				const at = pointOf(c);
@@ -1564,42 +1562,9 @@ export default function SearchTab() {
 			room,
 			tappedBasic,
 		);
-		// Names at street zoom, as the filmed ones' are, where there is room
-		// beside those and the schools'.
-		const taken = [
-			...labels,
-			...(shown?.communities ?? []).flatMap((c) => {
-				const at = pointOf(c);
-				return at ? [{ id: c.id, name: c.name, ...at }] : [];
-			}),
-			...schoolPins.map((x) => ({
-				...x,
-				name: schoolsLabelled ? shortSchoolName(x.name) : "",
-				as: "school" as const,
-			})),
-		];
-		const fit = marksLabelled
-			? namesThatFit(
-					[
-						...taken,
-						...communities.map((p) => ({
-							...p,
-							id: p.path,
-							as: "point" as const,
-						})),
-					],
-					region,
-					mapSize,
-					taken.length,
-				)
-			: null;
 		return [
-			...places.map((p) => ({ ...p, place: true, labelled: true })),
-			...communities.map((p) => ({
-				...p,
-				place: false,
-				labelled: fit?.has(p.path) ?? false,
-			})),
+			...places.map((p) => ({ ...p, place: true })),
+			...communities.map((p) => ({ ...p, place: false })),
 		];
 	}, [
 		basicOn,
@@ -1608,11 +1573,9 @@ export default function SearchTab() {
 		marksLabelled,
 		basicNames,
 		basicHere.result,
-		shown,
 		filmPoints,
 		openNames,
 		schoolPins,
-		schoolsLabelled,
 		region,
 		mapSize,
 		tappedBasic,
@@ -1710,6 +1673,96 @@ export default function SearchTab() {
 			: searching && foundPlaces.every((f) => f.near)
 				? null
 				: (cardPaths[0] ?? null);
+
+	/**
+	 * The names written on the map, each on the side of its mark there is room
+	 * for (phase1573; owner, 2026-12-30: A1 of `/demos/map-names-v1`). The
+	 * filmed communities' first; a school's, then a point's, where those leave
+	 * room. At street zoom, and over a typed search at any: a search shows what
+	 * it found. By the path of the place, or a school's id.
+	 */
+	const names = useMemo(() => {
+		if (!searching && !marksLabelled) return NO_NAMES;
+		// Drawn whatever is under them: the places a search asked for, and the
+		// names that open.
+		const asked = searching
+			? [
+					...(unmet?.kind === "known" ? [{ ...unmet.place, id: "asked" }] : []),
+					...(unmet?.kind === "several" ? unmet.candidates : []),
+					// A school's name is beside its dot: only the dot is kept clear. A
+					// count has none.
+					...(hits?.schools ?? []).map((x) => ({ ...x, name: "" })),
+					...foundMarks.groups.map((g) => ({ ...g, id: g.key, name: "" })),
+				]
+			: [];
+		const labels = searching
+			? foundPlaces.flatMap((f) =>
+					f.at && !f.community
+						? [{ ...f.at, path: f.path, name: f.card.lines.name }]
+						: [],
+				)
+			: openNames;
+		const always = [
+			...asked.flatMap((p) => {
+				const at = pointOf(p);
+				return at ? [{ id: p.id, name: p.name, ...at }] : [];
+			}),
+			...labels.map((n) => ({
+				id: n.path,
+				name: n.name,
+				lat: n.lat,
+				lng: n.lng,
+				as: "label" as const,
+			})),
+		];
+		return namesThatFit(
+			[
+				...always,
+				...(shown?.communities ?? []).flatMap((c) => {
+					const at = pointOf(c);
+					return at
+						? [{ id: `/community/${c.slug}`, name: c.name, ...at }]
+						: [];
+				}),
+				...schoolPins.map((x) => ({
+					id: x.id,
+					name: schoolsLabelled ? shortSchoolName(x.name) : "",
+					lat: x.lat,
+					lng: x.lng,
+					as: "school" as const,
+				})),
+				...basicPoints.map((p) => ({
+					id: p.path,
+					name: p.name,
+					lat: p.lat,
+					lng: p.lng,
+					as: "point" as const,
+				})),
+			],
+			region,
+			mapSize,
+			{ always: always.length, up: upCard },
+		);
+	}, [
+		searching,
+		marksLabelled,
+		unmet,
+		hits,
+		foundPlaces,
+		foundMarks,
+		openNames,
+		shown,
+		schoolPins,
+		schoolsLabelled,
+		basicPoints,
+		region,
+		mapSize,
+		upCard,
+	]);
+	/** A small dot that another's name lies on is not drawn: going in brings it out. */
+	const inTheOpen = (p: Point, id: string) =>
+		nameOver(names, p, region, mapSize, SMALL_DOT_R, id) === undefined;
+	const openPoints = basicPoints.filter((p) => inTheOpen(p, p.path));
 
 	/**
 	 * The tap path that does not go through react-native-maps at all.
@@ -2129,16 +2182,18 @@ export default function SearchTab() {
 					    community is what the buyer came to tap, and a school is the
 					    context around it. react-native-maps hit-tests in the order
 					    overlays were added. */}
-							{schoolPins.map((pin) => (
-								<SchoolMarker
-									key={`sch-${pin.id}`}
-									pin={pin}
-									labelled={schoolsLabelled}
-									onPress={() =>
-										claimTap({ latitude: pin.lat, longitude: pin.lng })
-									}
-								/>
-							))}
+							{schoolPins
+								.filter((pin) => inTheOpen(pin, pin.id))
+								.map((pin) => (
+									<SchoolMarker
+										key={`sch-${pin.id}`}
+										pin={pin}
+										labelled={names.has(pin.id)}
+										onPress={() =>
+											claimTap({ latitude: pin.lat, longitude: pin.lng })
+										}
+									/>
+								))}
 							{/* County and city NAMES — geography, not controls. The county
 					    names retire once the houses band starts (the map is about
 					    its content by then) and the city labels once the marks put
@@ -2178,12 +2233,12 @@ export default function SearchTab() {
 									<Text style={styles.cityLabel}>{u.name}</Text>
 								</Marker>
 							))}
-							{basicPoints.map((p) => (
+							{openPoints.map((p) => (
 								<BasicMark
 									key={p.path}
 									coordinate={{ latitude: p.lat, longitude: p.lng }}
 									name={p.name}
-									labelled={p.labelled}
+									labelled={p.place || names.has(p.path)}
 									place={p.place}
 									active={upCard === p.path}
 									onPress={() => claimPress(p.path)}
@@ -2305,8 +2360,9 @@ export default function SearchTab() {
 					    photo in a green ring from the city band, and a home IS its
 					    amber price chip from the homes band ("Don't show house
 					    shape, just the numbers", then "use k, m"). Community names
-					    come on past `MARK_LABEL_DELTA`. A typed search shows its
-					    hits at any zoom: a search must show what it found. */}
+					    come on past `MARK_LABEL_DELTA`, where there is room. A typed
+					    search shows its hits at any zoom: a search must show what it
+					    found. */}
 							{searching || cityBand
 								? shown?.communities.map((c) =>
 										c.lat !== undefined && c.lng !== undefined ? (
@@ -2316,9 +2372,7 @@ export default function SearchTab() {
 												coordinate={{ latitude: c.lat, longitude: c.lng }}
 												name={c.name}
 												{...(c.heroUrl ? { heroUrl: c.heroUrl } : {})}
-												labelled={
-													searching ? foundNames.has(c.id) : marksLabelled
-												}
+												side={names.get(`/community/${c.slug}`)?.side}
 												active={upCard === `/community/${c.slug}`}
 												onPress={() => {
 													tapLog("wire: marker press", c.slug);
@@ -2664,6 +2718,8 @@ export default function SearchTab() {
 const SCHOOL_DOT = 12;
 const SCHOOL_GAP = 4;
 const SCHOOL_LABEL_W = 96;
+const SCHOOL_LINE = 14;
+const SCHOOL_LABEL_H = SCHOOL_LINE * NAME_LINES;
 const SCHOOL_ROW_W = SCHOOL_DOT + SCHOOL_GAP + SCHOOL_LABEL_W;
 const SCHOOL_ANCHOR_LABELLED = { x: SCHOOL_DOT / 2 / SCHOOL_ROW_W, y: 0.5 };
 const SCHOOL_ANCHOR_BARE = { x: 0.5, y: 0.5 };
@@ -2705,11 +2761,22 @@ function SchoolMarker({
 			// resolve the same community the buyer was aiming at.
 			onPress={onPress}
 		>
-			<View style={labelled ? styles.schoolRow : styles.schoolWrap}>
+			{/* Not collapsable, and on an iPhone the dot's size alone: Apple Maps
+			    sizes a mark by its first view that draws, and a dot set down the
+			    middle of two lines was drawn that much below its school (as the
+			    photographs were, phase1468). Android draws the whole box. */}
+			<View
+				collapsable={false}
+				style={
+					labelled && Platform.OS === "android"
+						? styles.schoolRow
+						: styles.schoolWrap
+				}
+			>
 				<View style={[styles.schoolDot, { backgroundColor: fill }]} />
 				{labelled ? (
-					<View style={styles.schoolLabelBox}>
-						<Text style={styles.schoolName} numberOfLines={1}>
+					<View style={styles.schoolLabelBox} pointerEvents="none">
+						<Text style={styles.schoolName} numberOfLines={NAME_LINES}>
 							{shortSchoolName(pin.name)}
 						</Text>
 					</View>
@@ -2761,7 +2828,7 @@ const PLACE_LABEL_GAP = 2;
 /** Three lines of `communityName`: the longest place in a live film is 46
  *  characters, and a name is never cut (owner, 2026-12-03: 「名字在地图里总被
  *  cut」 — it was two lines in a box too short for them). */
-const PLACE_LABEL_H = 42;
+const PLACE_LABEL_H = NAME_LINE * NAME_LINES;
 const PLACE_LABEL_W = 168;
 const PLACE_COL_H = PLACE_DOT + PLACE_LABEL_GAP + PLACE_LABEL_H;
 const PLACE_ANCHOR = { x: 0.5, y: PLACE_DOT / 2 / PLACE_COL_H };
@@ -2822,15 +2889,22 @@ const styles = StyleSheet.create({
 	// A dot and its name. The dot is small on purpose — it sits UNDER the photo
 	// pins in importance and there can be dozens — and the name carries the
 	// meaning the H/M/E initial never did.
-	schoolWrap: { flexDirection: "row", alignItems: "center" },
-	// Fixed width, so the anchor fraction above is exact for every pin.
+	schoolWrap: { width: SCHOOL_DOT, height: SCHOOL_DOT },
+	// Fixed, so the anchor fraction above is exact for every pin.
 	schoolRow: {
-		flexDirection: "row",
-		alignItems: "center",
 		width: SCHOOL_ROW_W,
-		gap: SCHOOL_GAP,
+		height: SCHOOL_LABEL_H,
+		justifyContent: "center",
 	},
-	schoolLabelBox: { width: SCHOOL_LABEL_W, alignItems: "flex-start" },
+	schoolLabelBox: {
+		position: "absolute",
+		top: Platform.OS === "android" ? 0 : (SCHOOL_DOT - SCHOOL_LABEL_H) / 2,
+		left: SCHOOL_DOT + SCHOOL_GAP,
+		width: SCHOOL_LABEL_W,
+		height: SCHOOL_LABEL_H,
+		alignItems: "flex-start",
+		justifyContent: "center",
+	},
 	schoolDot: {
 		width: SCHOOL_DOT,
 		height: SCHOOL_DOT,
@@ -2844,8 +2918,9 @@ const styles = StyleSheet.create({
 	// the next complaint.
 	schoolName: {
 		...textStyles.caption,
-		fontSize: 12,
-		fontWeight: "600",
+		lineHeight: SCHOOL_LINE,
+		letterSpacing: 0,
+		textTransform: "none",
 		color: colors.ink2,
 		textShadowColor: colors.surface,
 		textShadowRadius: 3,

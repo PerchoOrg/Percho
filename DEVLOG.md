@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 01:08 UTC — phase1573: a name on the map is written where there is room for it (A1 of `/demos/map-names-v1`), on Search and on Send picks
+
+**Objective**: owner, on phase1571's page: 「a1」. A: under its photograph, else right of it, left, above, else not until the buyer goes in. 1: small letters of 13 pt.
+
+**Actions** (`apps/mobile`):
+- `lib/search/map-places.ts`: `namesThatFit` gives each name a side and the room it takes, where it gave a yes. Names are reckoned by their letters (measured in the phone's face over the 870 different names that are live) and in lines, up to three. Films' names first, then schools', then green points': a lower one never moves a higher one, and a small dot under another's name is not drawn. The one whose card is up has its name always; what is in its way gives its own up. New `nameOver`: whose name lies on a point of the map.
+- `components/search/map-marks.tsx`: `CommunityMark` takes the side in place of `labelled`; the box, the anchor and the name's place all come from the same numbers the rule uses.
+- `app/(tabs)/search.tsx`: one `names` for the whole map, in place of three reckonings. A tap on a name is for the place it names: written beside its photograph, it can end nearer to another.
+- `components/agent/picks/PicksMap.tsx`: the same, at every zoom where the photographs are out.
+- Schools' names in small letters too, on up to three lines and no longer cut at 22 letters; a green point's name on up to three.
+
+**Decisions**:
+- Six points of air between two names. "Wilburn House" over "Metropolis" read as one name; the air cost one name of the 136 written over the ten maps counted.
+- Where a name must be written and every side has a photograph, the side that covers least of one.
+- Names come out at the same zoom as before (`MARK_LABEL_DELTA`; owner, 2026-09-13: "no names until zoom in enough"). A city's name and a metro area's are untouched.
+
+**Issues**: with two lines, a school's dot was drawn 8 pt below its school: Apple Maps sizes a mark by the first view that draws, and the dot was centred in a taller row. The mark is now the dot's size on an iPhone and the name hangs off it, as the photographs' has been since phase1468.
+
+**Verification**: in a simulator, signed out, over the live answers. Alpharetta, Buckhead and Midtown at street zoom, Alpharetta nearer in, the metro zoom, six typed searches, and Send picks' map on a throwaway page: no two names over each other. Taps on the far end of "40 West 12th" and on "Wilburn House" brought up those two, and a tap on a photograph with no name brought its name out. Counted over the live places on a 390 × 760 map, videos in view / names written / lying over each other, at the first zoom: Alpharetta 21 / 19 / 0, Buckhead 27 / 24 / 0, Midtown 29 / 22 / 0, Suwanee 10 / 10 / 0. App 1,782 tests.
+
+**Not seen**: an Android phone or emulator, whose marks are placed by the anchor this changes; Send picks' map signed in as an agent.
+
+**Next steps**: an OTA on his word. The live bases are phase1568.2's, not phase1566.1's.
+
 ## 2026-12-31 01:02 UTC — phase1572: a Wikimedia picture is filed under a place only where it is of that place
 
 **Objective**: older films named other schools' buildings for a community's own school: "Centennial High School (Roswell, Georgia)" stood as Roswell High School in six films, Cartersville's Woodland High as Stockbridge's, the Walker School and Lassiter's concert hall as Marietta High. Owner 2026-12-30: 「是管线里缺少的步骤吗 如果是记得在管线里改好」.

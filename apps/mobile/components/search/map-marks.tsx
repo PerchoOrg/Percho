@@ -9,7 +9,15 @@ import { useRef } from "react";
 import { Image, Platform, StyleSheet, View } from "react-native";
 import { type LatLng, type MapMarker, Marker } from "react-native-maps";
 import { coverCardUrl } from "../../lib/api/base";
-import type { PlaceCluster } from "../../lib/search/map-places";
+import {
+	NAME_BESIDE_W,
+	NAME_LINE,
+	NAME_LINES,
+	NAME_OFF,
+	NAME_W,
+	type NameSide,
+	type PlaceCluster,
+} from "../../lib/search/map-places";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
@@ -59,21 +67,49 @@ export function withAlpha(hex: string, alpha: number): string {
  * from it — the same discipline `SchoolMarker` keeps, and for the same
  * reason: react-native-maps places a custom marker by a FRACTION of the
  * child's own size, so the fraction that puts the dot on the coordinate has
- * to be computed from the column's real height rather than guessed.
+ * to be computed from the box's real size rather than guessed.
+ *
+ * The name hangs off the pad, on the side there is room for it
+ * (`namesThatFit`). An iPhone's mark is its pad alone, the dot's middle on the
+ * place: a frame as wide as the name would take its neighbours' taps. Android
+ * draws a mark as a picture of its whole box, so there the box is as much
+ * larger than the pad as the name runs past it (`PAST`).
  */
 const COMMUNITY_PAD = 36;
-const COMMUNITY_LABEL_H = 30;
-const COMMUNITY_LABEL_W = 108;
-const COMMUNITY_LABEL_GAP = -1;
-const COMMUNITY_COL_H = COMMUNITY_PAD + COMMUNITY_LABEL_GAP + COMMUNITY_LABEL_H;
-const COMMUNITY_ANCHOR = { x: 0.5, y: COMMUNITY_PAD / 2 / COMMUNITY_COL_H };
+const HALF = COMMUNITY_PAD / 2;
+const NAME_H = NAME_LINE * NAME_LINES;
+const PAST_ENDS = NAME_W / 2 - HALF;
+const PAST_MIDDLE = NAME_H / 2 - HALF;
+const past = (top: number, right: number, bottom: number, left: number) => ({
+	paddingTop: top,
+	paddingRight: right,
+	paddingBottom: bottom,
+	paddingLeft: left,
+});
+const beside = NAME_OFF.right + NAME_BESIDE_W - HALF;
+const PAST = {
+	below: past(0, PAST_ENDS, NAME_OFF.below + NAME_H - HALF, PAST_ENDS),
+	right: past(PAST_MIDDLE, beside, PAST_MIDDLE, 0),
+	left: past(PAST_MIDDLE, 0, PAST_MIDDLE, beside),
+	above: past(NAME_OFF.above + NAME_H - HALF, PAST_ENDS, 0, PAST_ENDS),
+};
+const communityAnchor = (side: NameSide) => {
+	const p = PAST[side];
+	return {
+		x:
+			(p.paddingLeft + HALF) / (p.paddingLeft + COMMUNITY_PAD + p.paddingRight),
+		y: (p.paddingTop + HALF) / (p.paddingTop + COMMUNITY_PAD + p.paddingBottom),
+	};
+};
 const NAME_ANCHOR = { x: 0.5, y: 0.5 };
 /** A place with a basic card: its point, the box round it, and its name under. */
 const BASIC_PAD = 24;
 const BASIC_LABEL_GAP = -6;
+const BASIC_LABEL_W = 108;
+const BASIC_LABEL_H = 14 * NAME_LINES;
 const BASIC_ANCHOR = {
 	x: 0.5,
-	y: BASIC_PAD / 2 / (BASIC_PAD + BASIC_LABEL_GAP + COMMUNITY_LABEL_H),
+	y: BASIC_PAD / 2 / (BASIC_PAD + BASIC_LABEL_GAP + BASIC_LABEL_H),
 };
 /** The photo inside the 26pt dot's 2pt ring (`communityDot`). */
 const COMMUNITY_PHOTO = 22;
@@ -88,7 +124,7 @@ export function CommunityMark({
 	identifier,
 	name,
 	heroUrl,
-	labelled,
+	side,
 	active,
 	picked = false,
 	onPress,
@@ -97,7 +133,8 @@ export function CommunityMark({
 	identifier: string;
 	name: string;
 	heroUrl?: string;
-	labelled: boolean;
+	/** Which side of it its name is written on; none where there is no room. */
+	side: NameSide | undefined;
 	/** Its card is the one up on the rail. */
 	active: boolean;
 	/** Chosen, where the map is for choosing (Send picks): a green tick for its face. */
@@ -107,7 +144,7 @@ export function CommunityMark({
 	const mark = useRef<MapMarker>(null);
 	return (
 		// `anchor` puts the DOT on the community's point. Without it the
-		// whole column — pad plus the reserved label slot — is centred on the
+		// whole box — pad plus the name's room — is centred on the
 		// coordinate, which drew the photo ~15pt north of the place it names
 		// and, worse, 15pt away from what `claimTap` measures against: a tap
 		// landing high on the photo fell outside the radius and did nothing
@@ -120,7 +157,7 @@ export function CommunityMark({
 			ref={mark}
 			coordinate={coordinate}
 			identifier={identifier}
-			anchor={COMMUNITY_ANCHOR}
+			anchor={communityAnchor(side ?? "below")}
 			// The mark whose card is up is drawn over its neighbours.
 			zIndex={active ? 3 : picked ? 2 : 1}
 			onPress={onPress}
@@ -132,7 +169,7 @@ export function CommunityMark({
 			    (phase1468; seen on the owner's phone 2026-11-28). */}
 			<View
 				collapsable={false}
-				style={markStyles.communityBox}
+				style={communityBox(side)}
 				accessibilityLabel={name}
 			>
 				{/* The pad is the real tap target — transparent, finger-sized. */}
@@ -170,22 +207,36 @@ export function CommunityMark({
 							</Text>
 						)}
 					</View>
-				</View>
-				{/* The label slot is ALWAYS in the layout so the mark sits at the
-				    same offset whether or not its words are shown — they come and
-				    go with zoom, and the marks must not hop when they do. */}
-				<View style={[markStyles.markLabelBox, markStyles.communityLabelBox]}>
-					{labelled ? (
-						// Two lines, not one: "Medlock Bridge Village" is a real
-						// community name and no single line at a sane map width
-						// holds it. Wrapping beats both truncation and a wider box.
-						<Text style={markStyles.communityName} numberOfLines={2}>
-							{name}
-						</Text>
-					) : null}
+					{side ? <CommunityName name={name} side={side} /> : null}
 				</View>
 			</View>
 		</Marker>
+	);
+}
+
+/** The mark's box: its pad, and on Android as much past it as its name takes. */
+const communityBox = (side: NameSide = "below") =>
+	Platform.OS === "android" ? PAST[side] : markStyles.communityBox;
+
+/**
+ * A community's name on one side of its pad. It wraps rather than running into
+ * its neighbours, and is never cut (owner, 2026-09-14: "a lot of truncated"):
+ * the longest live name takes three lines.
+ */
+function CommunityName({ name, side }: { name: string; side: NameSide }) {
+	return (
+		<View style={[markStyles.nameBox, NAME_AT[side]]} pointerEvents="none">
+			<Text
+				style={[
+					markStyles.communityName,
+					side === "right" && markStyles.nameFromLeft,
+					side === "left" && markStyles.nameFromRight,
+				]}
+				numberOfLines={NAME_LINES}
+			>
+				{name}
+			</Text>
+		</View>
 	);
 }
 
@@ -210,24 +261,20 @@ export function PointMark({
 	return (
 		<Marker
 			coordinate={coordinate}
-			anchor={COMMUNITY_ANCHOR}
+			anchor={communityAnchor("below")}
 			zIndex={4}
 			{...(onPress ? { onPress } : { tappable: false })}
 		>
 			<View
 				collapsable={false}
-				style={markStyles.communityBox}
+				style={communityBox()}
 				accessibilityLabel={name}
 			>
 				<View style={markStyles.markPad}>
 					<View
 						style={[markStyles.pointDot, solid && markStyles.pointDotSolid]}
 					/>
-				</View>
-				<View style={[markStyles.markLabelBox, markStyles.communityLabelBox]}>
-					<Text style={markStyles.communityName} numberOfLines={2}>
-						{name}
-					</Text>
+					<CommunityName name={name} side="below" />
 				</View>
 			</View>
 		</Marker>
@@ -284,7 +331,7 @@ export function BasicMark({
 								place ? markStyles.basicPlaceName : markStyles.basicName,
 								active && markStyles.basicNameOn,
 							]}
-							numberOfLines={2}
+							numberOfLines={NAME_LINES}
 						>
 							{name}
 						</Text>
@@ -368,11 +415,41 @@ export function PlaceNameMark({
 	);
 }
 
+const NAME_AT = StyleSheet.create({
+	below: {
+		top: HALF + NAME_OFF.below,
+		left: -PAST_ENDS,
+		width: NAME_W,
+		alignItems: "center",
+	},
+	right: {
+		top: -PAST_MIDDLE,
+		left: HALF + NAME_OFF.right,
+		width: NAME_BESIDE_W,
+		alignItems: "flex-start",
+		justifyContent: "center",
+	},
+	left: {
+		top: -PAST_MIDDLE,
+		right: HALF + NAME_OFF.left,
+		width: NAME_BESIDE_W,
+		alignItems: "flex-end",
+		justifyContent: "center",
+	},
+	above: {
+		bottom: HALF + NAME_OFF.above,
+		left: -PAST_ENDS,
+		width: NAME_W,
+		alignItems: "center",
+		justifyContent: "flex-end",
+	},
+});
+
 export const markStyles = StyleSheet.create({
 	// ── Mini marks: community photo dots & home price chips ───────────────────
 	// The owner's pick after seeing tiles and teardrops on the phone
 	// (2026-09-13): small solid marks in the layer colours, words only past
-	// `MARK_LABEL_DELTA`. Shared anatomy — pad, mark, reserved label slot.
+	// `MARK_LABEL_DELTA`. Shared anatomy — a pad, the mark in its middle.
 	markWrap: { alignItems: "center" },
 	// Finger-sized and transparent — the tap target around a small mark.
 	markPad: {
@@ -381,36 +458,12 @@ export const markStyles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	// An iPhone's community mark is its pad alone, the dot's middle on the
-	// place, and its name hangs below: a frame as wide as the name would take
-	// its neighbours' taps. Android draws a mark as a picture of its whole box,
-	// so there it is the column that `COMMUNITY_ANCHOR` places.
-	communityBox:
-		Platform.OS === "ios"
-			? { width: COMMUNITY_PAD, height: COMMUNITY_PAD }
-			: { alignItems: "center" },
-	communityLabelBox:
-		Platform.OS === "ios"
-			? {
-					position: "absolute",
-					top: COMMUNITY_PAD,
-					left: (COMMUNITY_PAD - COMMUNITY_LABEL_W) / 2,
-				}
-			: {},
-	// Reserved whether or not the words are drawn — see note in the marker.
-	// TWO lines' worth, reserved whether one is used or none: the marker has
-	// no `anchor`, so iOS centres this whole column on the coordinate and a
-	// label box that grew with its text would put each mark a different
-	// distance from its own point — the silent per-pin error the school
-	// pins' header warns about. Narrow on purpose: a name wraps rather than
-	// widening into its neighbours, and wrapping is what ended the
-	// truncation (owner, 2026-09-14: "a lot of truncated").
-	markLabelBox: {
-		height: COMMUNITY_LABEL_H,
-		width: COMMUNITY_LABEL_W,
-		alignItems: "center",
-		marginTop: COMMUNITY_LABEL_GAP,
-	},
+	communityBox: { width: COMMUNITY_PAD, height: COMMUNITY_PAD },
+	// The room of the longest name, whatever the name: where it stands does not
+	// hang on how its letters come out.
+	nameBox: { position: "absolute", height: NAME_H },
+	nameFromLeft: { textAlign: "left" },
+	nameFromRight: { textAlign: "right" },
 	// The cover photo in a green ring, a step up from the 18px solid dot it
 	// replaced (owner asked for "same size or little bit bigger"). The ring
 	// is what still says "community" at a glance when the photos differ.
@@ -479,8 +532,8 @@ export const markStyles = StyleSheet.create({
 		borderColor: colors.ink,
 	},
 	basicLabel: {
-		width: COMMUNITY_LABEL_W,
-		height: COMMUNITY_LABEL_H,
+		width: BASIC_LABEL_W,
+		height: BASIC_LABEL_H,
 		alignItems: "center",
 		marginTop: BASIC_LABEL_GAP,
 	},
@@ -489,10 +542,10 @@ export const markStyles = StyleSheet.create({
 			? {
 					position: "absolute",
 					top: BASIC_PAD,
-					left: (BASIC_PAD - COMMUNITY_LABEL_W) / 2,
+					left: (BASIC_PAD - BASIC_LABEL_W) / 2,
 				}
 			: {},
-	// Small letters where a filmed community's name is in capitals.
+	// Lighter and a size under a filmed community's.
 	basicName: {
 		...textStyles.caption,
 		fontSize: 12,
@@ -531,14 +584,16 @@ export const markStyles = StyleSheet.create({
 	// No box — the cartographer's answer, and the one the city labels on this
 	// same map already use: ink type carrying a white halo, so the basemap
 	// runs under the letters instead of behind a row of white tiles (owner,
-	// 2026-09-14: "have white background doesn't look good"). Smaller than
-	// the boxed version it replaces, because a halo needs no padding to stay
-	// legible and the smaller face fits more of a name per line.
+	// 2026-09-14: "have white background doesn't look good"). Small letters
+	// since phase1573 (owner, 2026-12-30: A1 of `/demos/map-names-v1`): tracked
+	// capitals run 1.4 times as wide for a smaller letter. `namesThatFit`
+	// reckons with this size.
 	communityName: {
 		...textStyles.caption,
-		fontSize: 12,
-		lineHeight: 14,
-		fontWeight: "700",
+		fontSize: 13,
+		lineHeight: NAME_LINE,
+		letterSpacing: 0,
+		textTransform: "none",
 		textAlign: "center",
 		color: colors.ink,
 		textShadowColor: colors.surface,

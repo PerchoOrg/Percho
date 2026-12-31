@@ -4,6 +4,7 @@ import {
 	clearOfTicks,
 	clusterAt,
 	clusterPlaces,
+	nameOver,
 	namesThatFit,
 	nearestTo,
 	offName,
@@ -288,29 +289,144 @@ describe("Send picks' map (phase1132)", () => {
 		expect(b).toBe(far);
 	});
 
-	it("writes a name only where it covers no dot and no other name", () => {
-		// 400 × 800 on 0.1° × 0.2°: 0.01° is 40 pt either way.
-		const names = (list: ReturnType<typeof at>[]) => [
-			...namesThatFit(list, REGION, SIZE),
-		];
-		expect(names([at("a", 34, -84), at("b", 34, -83.96)])).toEqual(["a", "b"]);
-		// A dot right under the first: its name has nowhere to go; the lower one's has.
-		expect(names([at("a", 34, -84), at("b", 33.993, -84)])).toEqual(["b"]);
-		// Two long names side by side: the first given is written.
+	/** Each name written, and its side: "a below". */
+	const names = (
+		list: (ReturnType<typeof at> & { as?: "school" | "point" })[],
+		opts: Parameters<typeof namesThatFit>[3] = {},
+	) =>
+		[...namesThatFit(list, REGION, SIZE, opts)].map(
+			([id, n]) => `${id} ${n.side}`,
+		);
+	/** A place this many screen points right of and below the first. */
+	const by = (id: string, right: number, below: number, name?: string) =>
+		at(id, 34 - below / 4000, -84 + right / 4000, name);
+
+	it("writes a name on the first side where it covers no dot and no other name", () => {
+		expect(names([by("a", 0, 0), by("b", 160, 0)])).toEqual([
+			"a below",
+			"b below",
+		]);
+		const avalon = by("a", 0, 0, "Avalon");
+		const under = by("u", 0, 30, "");
+		const right = by("r", 40, 0, "");
+		const left = by("l", -40, 0, "");
+		const over = by("o", 0, -30, "");
+		expect(names([avalon, under])).toEqual(["a right"]);
+		expect(names([avalon, under, right])).toEqual(["a left"]);
+		expect(names([avalon, under, right, left])).toEqual(["a above"]);
+		expect(names([avalon, under, right, left, over])).toEqual([]);
+		// Two long names side by side: the first given has the better place.
 		expect(
 			names([
-				at("a", 34, -84, "Medlock Bridge"),
-				at("b", 34, -83.98, "Seven Oaks Farm"),
+				by("a", 0, 0, "Medlock Bridge"),
+				by("b", 80, 0, "Seven Oaks Farm"),
 			]),
-		).toEqual(["a"]);
+		).toEqual(["a below", "b right"]);
+	});
+
+	it("keeps two names from reading as one", () => {
+		// "Wilburn House" over "Metropolis", a line apart.
+		const top = by("top", 0, 0, "Wilburn House");
+		const next = (below: number) => by("next", -60, below, "Metropolis");
+		const block = [by("w", -100, 30, ""), by("s", -60, 60, "")];
+		expect(names([...block, top, next(40)])).toEqual(["top below"]);
+		expect(names([...block, top, next(48)])).toEqual([
+			"top below",
+			"next right",
+		]);
+	});
+
+	it("reckons a name by its letters, and in lines", () => {
+		const box = (name: string) => {
+			const b = namesThatFit([by("a", 0, 0, name)], REGION, SIZE).get("a")?.box;
+			return b ? [Math.round(b.r - b.l), Math.round(b.b - b.t)] : null;
+		};
+		// Their widths on the phone, and a point of air at each end.
+		expect(box("Avalon")).toEqual([46, 13]);
+		for (const [name, w] of [
+			["Avalon", 42.1],
+			["Woodmont", 68.5],
+			["Park Regency", 86.4],
+			["Willow Springs", 93.5],
+		] as const) {
+			expect(Math.abs((box(name)?.[0] ?? 0) - 2 - w)).toBeLessThan(4);
+		}
+		expect(box("Paramount at Buckhead")?.[1]).toBe(28);
+		expect(box("The Overlook at Marietta Country Club")?.[1]).toBe(43);
 	});
 
 	it("keeps the room of a name that is drawn whatever lies under it", () => {
 		// The second's dot is in the first's name, and the names would cross.
-		const asked = at("a", 34, -84, "Windsor Downs");
-		const near = at("b", 33.996, -84.01, "Pleasant Wood");
-		expect([...namesThatFit([asked, near], REGION, SIZE)]).toEqual(["b"]);
-		expect([...namesThatFit([asked, near], REGION, SIZE, 1)]).toEqual(["a"]);
+		const asked = by("a", 0, 0, "Windsor Downs");
+		const near = by("b", -60, 12, "Pleasant Wood");
+		expect(names([asked, near])).toEqual(["a right", "b below"]);
+		expect(names([asked, near], { always: 1 })).toEqual(["a below", "b left"]);
+	});
+
+	it("always names the one whose card is up, and no other for it unless it is in the way", () => {
+		const shut = [
+			by("n", 0, -30, ""),
+			by("e", 40, 0, ""),
+			by("w", -40, 0, ""),
+			// Its name is where the middle one's would go.
+			by("s", 60, 26, "Kimball Bridge"),
+		];
+		const middle = by("a", 0, 0, "Avalon");
+		const far = by("f", 0, 200, "Windward");
+		const list = [...shut, middle, far];
+		expect(names(list)).toEqual(["s below", "a below", "f below"]);
+		const crowded = [
+			...shut.slice(0, 3),
+			by("s", 0, 30, "Kimball"),
+			middle,
+			far,
+		];
+		expect(names(crowded)).toEqual(["s below", "f below"]);
+		expect(names(crowded, { up: "a" })).toHaveLength(3);
+		expect(names(crowded, { up: "f" })).toEqual(["s below", "f below"]);
+		// With photographs on every side, the side that covers least of one.
+		const near = [
+			by("n", 0, -24, ""),
+			by("e", 30, 14, ""),
+			by("w", -30, 0, ""),
+		];
+		const ring = [...near, by("s", 0, 22, ""), middle];
+		expect(names(ring, { up: "a" })).toEqual(["a right"]);
+	});
+
+	it("is moved by no school and no point, and says which it lies on", () => {
+		const film = by("film", 0, 0, "Grandview");
+		const school = {
+			...by("school", 0, 24, "Haynes Bridge"),
+			as: "school" as const,
+		};
+		const clear = {
+			...by("clear", 0, 60, "Milton High"),
+			as: "school" as const,
+		};
+		const point = { ...by("point", 60, 62, "Oak Hill"), as: "point" as const };
+		const list = [film, school, clear, point];
+		expect(names(list)).toEqual(["film below", "clear right"]);
+		const written = namesThatFit(list, REGION, SIZE);
+		const on = (p: typeof film) => nameOver(written, p, REGION, SIZE, 6, p.id);
+		expect(on(school)).toBe("film");
+		expect(on(clear)).toBeUndefined();
+		expect(on(point)).toBe("clear");
+	});
+
+	it("gives a tap on a name to the place it names, though another's photograph is nearer", () => {
+		const list = [
+			by("a", 0, 0, "Park Regency"),
+			by("under", 0, 30, ""),
+			by("b", 100, 25, ""),
+		];
+		const written = namesThatFit(list, REGION, SIZE);
+		expect(written.get("a")?.side).toBe("right");
+		const tap = by("tap", 90, 4);
+		expect(nameOver(written, tap, REGION, SIZE, 4)).toBe("a");
+		expect(
+			nameOver(written, by("tap", 90, 40), REGION, SIZE, 4),
+		).toBeUndefined();
 	});
 });
 
