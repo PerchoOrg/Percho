@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:01 UTC — phase1624: Saved has Search's large pictures, one wide photograph a row; the App Store screenshots, fifth round (`/demos/store-screenshots-v11`); no OTA, nothing uploaded
+
+**Owner**, on v10's Saved picture: no photograph behind the phone, the same as the others; and why is it still two across? 「要用那种横屏那种 … 一行只有一个卡片的那种形式，其他的都没问题」.
+
+**Found**: the form he means is Search's large tile (phase1095, 「就全部小图 然后给个大图选项」). Saved draws Search's small tile and never had the button. phase1622 told him no wide form was built; it was, in Search.
+
+**Actions**:
+- `saved.tsx`: `TileSizeButton` at the end of the title's row, drawn as the three buttons beside it. `SavedViews.tsx`: large is the row's width, 16:10, from the photograph itself as in Search; a home says its beds and baths after its city, and its FMLS number under them (`PlaceTile.tsx`).
+- The choice is Search's own (`state/finder.ts`): large in one is large in the other. Small stays the default.
+- The pictures: Saved from this code in the simulator; Messages again with the app started in another time zone, so "Today" stands at 8:47 AM under a clock of 9:41. Both sizes are made: `~/.local/share/percho-store-shots/v7-140/out/v11/`.
+
+**Checked** in the simulator, signed in as the demo agent: 440 and 375 points wide (the four buttons fit beside the title), picking two for Compare, Filter on "Communities". Not seen: a home in large, Android, other languages.
+
+**Remaining risk**: 1.4.0 build 45 does not have the button. An update has to reach 1.4.0 before it goes to review, or the picture shows what the build has not.
+
+**Next steps**: his OK on the ten; then the OTA (with phase1617.2's spellings), the upload of both sizes, and the submission on 「提交」.
+
 ## 2026-12-31 22:57 UTC — phase1623: the Agents page has the map and its counts, Vivian's words by themselves, and the site one type scale; what Percho covers is counted every night (`site_coverage`)
 
 **Objective**: owner's 「go!」 on `/demos/agents-coverage-v5`: that version on the real page, its heading on two lines on phones, and Buyers, Builders and About given the same sizes and grays.
