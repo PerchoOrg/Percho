@@ -127,7 +127,7 @@ const QUEUES: QueueSpec[] = [
   {
     id: 'share-cuts',
     label: 'Videos to share',
-    hint: 'The file an agent sends a client, made ahead for each new film.',
+    hint: 'The file an agent could send a client. Off since December 31, 2026: agents send links only.',
     worker: 'share-cuts',
     // One at a time, minutes each, and a batch of films brings a batch of these.
     patienceSec: 3 * 3600,

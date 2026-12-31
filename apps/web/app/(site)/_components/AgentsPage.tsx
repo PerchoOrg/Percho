@@ -73,7 +73,7 @@ const TALK = [
  * the app does today, and no one area is named as the only one (owner,
  * 2026-12-29: 「不要写只局限某一个地方」). Since phase848 it is told in pictures (owner, 2026-12-09:
  * 「多用画面和视频来展示他们的benefit」): a Spotlight playing, a client's picks,
- * a conversation, the two ways to share, photos in → tour out, and where the
+ * a conversation, a shared link, photos in → tour out, and where the
  * agent's name appears. What Percho covers is a map and its counts, read
  * (phase1623): 「地图和数字都需要」.
  */
@@ -275,54 +275,29 @@ export async function AgentsPage({
       <section className="band grey" id="share">
         <div className="wrap">
           <p className="eyebrow">Share</p>
-          <h2>One tour, sent two ways.</h2>
-          <p className="sub">Tap share on any neighborhood in the app and pick one.</p>
-          <div className="ways">
-            <div className="way">
-              <span className="chip">Send link</span>
-              <div className="stage link">
-                <div className="bubble" aria-hidden="true">
-                  <div className="txt">Here&apos;s the neighborhood I mentioned</div>
-                  <div className="preview">
-                    <img src={`${MEDIA}/spotlight.jpg`} alt="" />
-                    <div>
-                      <b>Windward</b>
-                      <span>percho.co</span>
-                    </div>
+          <h2>One tap sends the tour.</h2>
+          <p className="sub">Tap share on any neighborhood in the app and send its link.</p>
+          <div className="way">
+            <div className="stage">
+              <div className="bubble" aria-hidden="true">
+                <div className="txt">Here&apos;s the neighborhood I mentioned</div>
+                <div className="preview">
+                  <img src={`${MEDIA}/spotlight.jpg`} alt="" />
+                  <div>
+                    <b>Windward</b>
+                    <span>percho.co</span>
                   </div>
                 </div>
-                <img
-                  className="phone"
-                  src={`${MEDIA}/shared-page.jpg`}
-                  alt="A shared tour open on a phone, with the agent's name and a Contact button"
-                />
               </div>
+              <img
+                className="phone"
+                src={`${MEDIA}/shared-page.jpg`}
+                alt="A shared tour open on a phone, with the agent's name and a Contact button"
+              />
+            </div>
+            <div>
               <h3>It opens on any phone, with your name on it.</h3>
               <p>No app needed to watch. The tour plays in the page, and your name is under it.</p>
-            </div>
-            <div className="way">
-              <span className="chip">Download video</span>
-              <div className="stage">
-                <TourFrame
-                  live
-                  tour={{
-                    name: 'Windward',
-                    place: 'The video file',
-                    videoUrl: `${MEDIA}/reel.mp4`,
-                    posterUrl: `${MEDIA}/reel.jpg`,
-                  }}
-                />
-              </div>
-              <h3>Post it where your buyers scroll.</h3>
-              <p>
-                The tour as a video file, ready to post. It ends on a page with a code that opens
-                Percho.
-              </p>
-              <ul className="where">
-                {['Instagram Reels', 'Facebook', 'Rednote', 'WeChat', 'A text'].map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
             </div>
           </div>
         </div>
@@ -420,12 +395,13 @@ export async function AgentsPage({
             <div>
               <div className="pic">
                 <img
-                  src={`${MEDIA}/closing.jpg`}
-                  alt="The last page of the video file, with the agent's card and a code"
+                  src={`${MEDIA}/shared-page.jpg`}
+                  style={{ objectPosition: 'bottom' }}
+                  alt="A shared tour with the agent's name"
                 />
               </div>
-              <h3>On the video you post</h3>
-              <p>It ends on your card, with a code that opens Percho.</p>
+              <h3>On the link you send</h3>
+              <p>Whoever opens it sees who sent it: your name and your brokerage.</p>
             </div>
             <div>
               <div className="pic voice" aria-hidden="true">

@@ -15,7 +15,7 @@
  * gui/$(id -u)/com.percho.share-cuts`.)
  * For each waiting row, oldest first:
  *
- *   1. the film as an MP4, from Stream's downloads API
+ *   1. the film as an MP4, from Stream's downloads API, taken off it again
  *   2. the mark and the closing card, drawn as HTML and shot by headless
  *      Chrome at the film's own size (`apps/web/lib/share/share-cut.ts`)
  *   3. ffmpeg: the film under the mark, less its own closing card, then the card
@@ -64,12 +64,13 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import QRCode from 'qrcode';
-import { requestDownload } from '../../apps/web/lib/cloudflare/stream.js';
+import { deleteDownload, requestDownload } from '../../apps/web/lib/cloudflare/stream.js';
 import { staleParts } from '../../apps/web/lib/share/kept-parts.js';
 import {
   BODY_VERSION,
   type CutDetails,
   type Frame,
+  VIDEO_DOWNLOADS,
   bodyArgs,
   cutKey,
   cutPath,
@@ -229,6 +230,8 @@ async function body(filmUid: string, trimS: number): Promise<Body> {
     const res = await fetch(await filmUrl(filmUid));
     if (!res.ok) throw new Error(`film download ${res.status}`);
     writeFileSync(film, Buffer.from(await res.arrayBuffer()));
+    // Stream's file has no mark on it and anyone may fetch it: it goes as soon as it is here.
+    await deleteDownload(filmUid);
     const p = probe(film);
     const mark = shoot(markHtml(p), p, work, 'mark');
     run(bodyArgs({ film, mark, out: join(work, 'body.mp4'), ...p, trimS }));
@@ -312,9 +315,11 @@ function newest(rows: Assembly[]): Map<string, Assembly> {
 /**
  * Ask for the cut everyone shares of every film now playing — a community's
  * newest finished film of Percho's own, a city's newest — where there is no
- * row in the current design. Returns how many were asked for.
+ * row in the current design. Returns how many were asked for: none while no
+ * film may be had as a file (phase1627).
  */
 async function fill(): Promise<number> {
+  if (!VIDEO_DOWNLOADS) return 0;
   const wanted: { uid: string; details: CutDetails }[] = [];
 
   const communities = await all<{ id: string; name: string; city: string | null; state: string }>(

@@ -37,10 +37,11 @@ export default async function GoPage({
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-white px-6 py-12 text-center text-[#111]">
-      <img src="/site/icon.png" alt="Percho" width={64} height={64} className="rounded-2xl" />
-      <h1 className="mt-6 max-w-[340px] font-serif text-[30px] leading-[1.15] font-bold">
-        {VISION}
-      </h1>
+      <p className="absolute top-5 left-5 flex items-center gap-2 text-[19px] font-bold">
+        <img src="/site/icon.png" alt="" width={32} height={32} className="rounded-lg" />
+        Percho
+      </p>
+      <h1 className="max-w-[340px] font-serif text-[30px] leading-[1.15] font-bold">{VISION}</h1>
       <p className="mt-3 max-w-[340px] text-[16px] leading-[1.5] text-[#5E5E5E]">
         Every neighborhood’s tour, the homes for sale there, and your agent’s picks, in the Percho
         app. Sign up with the email this came to and your picks are already there.

@@ -97,9 +97,9 @@ export default function TermsPage() {
 
       <h2>6. Sharing tours</h2>
       <p>
-        You may share any tour by its link. An agent may also download a tour as a video to post or
-        send. A shared video carries Percho&apos;s mark and closing page; you may not remove, cover
-        or alter them, or present a Percho tour as your own work.
+        You may share any tour by its link. You may not download or copy a tour as a video. Where a
+        tour carries Percho&apos;s mark or closing page, you may not remove, cover or alter them, or
+        present a Percho tour as your own work.
       </p>
 
       <h2>7. Tour requests and messages</h2>
