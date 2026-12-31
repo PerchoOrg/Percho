@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 13:07 UTC — phase1598: upkeep is out of a home's month; a page that sets a pie beside the bars for a metro area's jobs
+
+**Objective**: his three lines after the Price card: 「保险费率需要包括吗？ / 去掉维护费保持一致 / 都会区的就业行业用饼状图好一点吗」. The middle one is an order, the other two are questions.
+**Actions**:
+- `apps/mobile/lib/listing/cost.ts`: the 1% a year for upkeep is gone from `buildCost`, its total and the line of assumptions. A home's page, its one-line take and Compare's "Monthly" read that total, so all three come down together: $333 a month on a $400,000 home. `CostBlock.tsx` draws one row fewer; `compare.ts` says "tax + insurance + HOA".
+- `lang-words/homes.ts`: the row for "Upkeep reserve" removed, the four lines of assumptions said again without it in the four languages.
+- `/demos/work-fields-v1`: a metro area's Work section three ways with the stored figures (Atlanta and Seattle, November 2026): as it is, a pie, and bars that say the share.
+**Decisions**:
+- A home's month and a place's month now count the same things: loan, property tax, insurance, HOA. Upkeep had been in a home's since phase D on the remote-buyer study; his word replaces it.
+- Insurance stays in: a lender asks for it. Its rate (0.35% of the price) is low against published Georgia averages of $2,000 to $2,300 a year; 0.55% is proposed to him and NOT changed.
+- The pie is not built in the app. The first three fields lie within six points of each other (21, 18, 15%; 18, 17, 15%), and seven slices need seven colours and a key. What a pie does give, the share of the whole, the bars can say too. He chooses.
+**Issues**: the first drawing of the pie let the longest name run past the card, and "Everything else" was longer than its track in Seattle (19% against 18%): both mended before he sees it.
+**Checks**: typecheck, lint, tests, unreachable all pass. Not seen on a phone or in the simulator.
+**Next steps**: his word on the insurance rate, on the chart, and on an OTA (the change is in the app only).
+
 ## 2026-12-31 12:55 UTC — phase1597: small places draw small pictures, the whole feed is asked for once, an agent's lists are read once
 
 **Objective**: the owner's 「还有别的性能问题吗」, then 「做」 to the four found.

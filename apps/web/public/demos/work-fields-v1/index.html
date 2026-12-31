@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>都会区的就业行业 · 饼图还是条形图</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:19px;line-height:1.35;margin:0}
+.lead{margin:0;color:#4F5B55;max-width:760px}
+nav{position:sticky;top:0;z-index:5;background:#F3F5F3;margin:12px -16px 0;padding:10px 16px;display:flex;gap:8px;border-bottom:1px solid #DDE2DF}
+nav button{flex:none;font:600 14px/1 inherit;font-family:inherit;padding:10px 13px;border-radius:18px;border:1px solid #CDD4D0;background:#fff;color:#111}
+nav button[aria-pressed=true]{background:#0E4534;border-color:#0E4534;color:#fff}
+#options{display:flex;flex-wrap:wrap;gap:34px 30px;margin-top:18px;align-items:flex-start}
+.opt{width:357px;max-width:100%}
+.opt>p{margin:3px 0 10px;color:#4F5B55;font-size:14.5px;line-height:1.55}
+@media(min-width:1150px){.opt>p{min-height:68px}}
+
+/* the card, as the app draws it */
+.card{background:#fff;border:1px solid #E2E2E2;border-radius:16px;padding:0 14px 13px;line-height:normal;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.head{display:flex;align-items:center;gap:8px;padding:11px 0 8px}
+.badge{width:26px;height:26px;border-radius:13px;background:#E2EDE7;display:grid;place-items:center}
+.title{font-size:17px;font-weight:700}.corner{margin-left:auto;font-size:12.5px;color:#737373}
+.figs{display:flex}.figs div{flex:1;padding-left:12px;border-left:1px solid #E2E2E2;font-size:12.5px;line-height:16px;color:#5E5E5E}.figs div:first-child{padding-left:0;border:0}.figs b{display:block;font-size:20px;line-height:26px;font-weight:800;color:#111}
+.cap{font-size:13.5px;font-weight:600;margin:13px 0 7px}
+.r{display:flex;align-items:center;gap:8px;font-size:13px;line-height:17px;padding:3.5px 0}
+.r .n{flex:none;width:166px;color:#5E5E5E}.r .t{flex:1;height:6px;border-radius:3px;background:#F0F0F0}.r .t i{display:block;height:6px;border-radius:3px;background:#0E4534}
+.r .v{flex:none;width:40px;text-align:right;font-weight:600}
+.r .k{flex:none;width:36px;text-align:right;color:#737373;font-size:12px}
+.r.rest .t i{background:#BDBDBD}
+.pie{display:flex;align-items:center;gap:12px}.pie svg{flex:none}
+.pie ul{list-style:none;margin:0;padding:0;flex:1;min-width:0}.pie li{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:19px;color:#5E5E5E;white-space:nowrap}.pie li b{margin-left:auto;color:#111;font-weight:600}
+.pie li i{flex:none;width:8px;height:8px;border-radius:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:#F2F2F2;border-radius:14px;padding:5px 10px;font-size:12.5px;line-height:16px}
+.note{font-size:12px;line-height:16px;color:#737373;margin-top:10px}
+.after{margin-top:44px}.after li{color:#4F5B55;max-width:760px;margin:6px 0}.after b{color:#111}.after ul{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body><main>
+<h1>都会区的就业行业：饼图还是条形图</h1>
+<p class="lead">三张卡是同一批真实数字，美国劳工统计局 2026 年 11 月的。目前有就业数据的都会区只有这两个。我推荐 ②。</p>
+<nav id="places" aria-label="换一个都会区"></nav>
+<div id="options"></div>
+<section class="after">
+<h2>为什么推荐 ②</h2>
+<ul>
+<li><b>各行业太接近。</b>亚特兰大前三名是 21%、18%、15%，西雅图是 18%、17%、15%。饼图上几块看起来一样大，要看旁边的数字才分得出；条形图一眼就有先后。</li>
+<li><b>行业多，名字长。</b>饼图里写不下名字，要靠颜色去旁边对。七块需要七种颜色，和这一页其他图只用绿色的样子不搭。</li>
+<li><b>饼图的好处是看得出占多少。</b>现在的条形图正好缺这个，只写了 664K 个岗位。② 把占比写在前面，岗位数放小，再补上 "Everything else"，就都有了。</li>
+</ul>
+</section>
+</main>
+<script type="module">
+const PLACES=[
+{name:"Greater Atlanta",jobs:3137600,figs:[["3.14M","payroll jobs"],["+0.2%","in a year"],["3.6%","unemployment"]],fields:[["Trade, transport & utilities",663800],["Professional & business",571000],["Education & health care",482300],["Government",358700],["Leisure & hospitality",310600],["Finance",209600]],centres:["Cumberland","Perimeter Center"]},
+{name:"Greater Seattle",jobs:2144200,figs:[["2.14M","payroll jobs"],["+0.9%","in a year"],["5.4%","unemployment"]],fields:[["Professional & business",385100],["Trade, transport & utilities",360400],["Education & health care",323300],["Government",291200],["Leisure & hospitality",199600],["Manufacturing",166800]],centres:["Central Seattle","Bellevue","Redmond","Duwamish Valley","Tukwila","Kent"]}];
+const HUES=["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#008a17","#BDBDBD"];
+const BAG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E4534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>';
+const k=n=>Math.round(n/1000)+"K",esc=s=>s.replace("&","&amp;");
+const whole=p=>[...p.fields,["Everything else",p.jobs-p.fields.reduce((s,f)=>s+f[1],0)]];
+const most=p=>Math.max(...whole(p).map(f=>f[1]));
+const pct=(p,n)=>Math.round(n/p.jobs*100)+"%";
+const now=p=>p.fields.map(([n,j])=>`<div class="r"><span class="n">${esc(n)}</span><span class="t"><i style="width:${j/p.fields[0][1]*100}%"></i></span><span class="v">${k(j)}</span></div>`).join("");
+const bars=p=>whole(p).map(([n,j],i)=>`<div class="r${i===p.fields.length?" rest":""}"><span class="n">${esc(n)}</span><span class="t"><i style="width:${j/most(p)*100}%"></i></span><span class="v" style="width:32px">${pct(p,j)}</span><span class="k">${k(j)}</span></div>`).join("");
+function pie(p){
+  const R=62,r=36,C=64;let a=-Math.PI/2;
+  const at=(q,t)=>`${(C+q*Math.cos(t)).toFixed(2)} ${(C+q*Math.sin(t)).toFixed(2)}`;
+  const slices=whole(p).map(([n,j],i)=>{const b=a+j/p.jobs*2*Math.PI,d=`M${at(R,a)}A${R} ${R} 0 0 1 ${at(R,b)}L${at(r,b)}A${r} ${r} 0 0 0 ${at(r,a)}Z`;a=b;return`<path d="${d}" fill="${HUES[i]}" stroke="#fff" stroke-width="2"><title>${esc(n)} ${pct(p,j)} · ${k(j)}</title></path>`}).join("");
+  return`<div class="pie"><svg width="112" height="112" viewBox="0 0 128 128" role="img" aria-label="Jobs by field">${slices}</svg><ul>${whole(p).map(([n,j],i)=>`<li><i style="background:${HUES[i]}"></i>${esc(n)}<b>${pct(p,j)}</b></li>`).join("")}</ul></div>`;
+}
+const card=(p,body)=>`<div class="card"><div class="head"><span class="badge">${BAG}</span><span class="title">Work</span><span class="corner">November 2026</span></div><div class="figs">${p.figs.map(f=>`<div><b>${f[0]}</b>${f[1]}</div>`).join("")}</div><div class="cap">Jobs by field</div>${body(p)}<div class="cap">Where the jobs are</div><div class="tags">${p.centres.map(c=>`<span>${c}</span>`).join("")}</div><div class="note">U.S. Bureau of Labor Statistics</div></div>`;
+const OPTIONS=[["现在手机上的","条形图，每行写有多少个岗位，看不出占多少。",now],["① 饼图","每块是占全部岗位的比例，名字和数字在旁边按颜色对。",pie],["② 条形图，写占比（推荐）","先写占比，岗位数放小，最后一行补上其他行业。",bars]];
+const nav=document.getElementById("places"),box=document.getElementById("options");
+function draw(at){
+  nav.innerHTML=PLACES.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===at}">${p.name}</button>`).join("");
+  box.innerHTML=OPTIONS.map(([t,w,b])=>`<section class="opt"><h2>${t}</h2><p>${w}</p>${card(PLACES[at],b)}</section>`).join("");
+}
+nav.addEventListener("click",e=>{const i=e.target.dataset?.i;if(i)draw(Number(i))});
+draw(0);
+</script>
+</body></html>

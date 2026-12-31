@@ -6,8 +6,8 @@
  * 「这个没道理啊 … 他们最想看到的 … 是他最终要花多少钱 … mortgage 在内」, then
  * 「类似 Redfin、Zillow 给一个计算器的形式 … 其他部分都提供好」. So the buyer
  * sets the price, what is put down and the rate; tax, insurance and dues are
- * the community's own. Upkeep is not counted (his 「不算」): the listing
- * page's `buildCost` counts it, this does not.
+ * the community's own. Upkeep is not counted (his 「不算」),
+ * nor on a home's own page (`buildCost`).
  *
  * Pure. The loan is `monthly.ts`'s, the one formula the app has.
  */
