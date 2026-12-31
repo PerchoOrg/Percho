@@ -459,7 +459,8 @@ export function listCommunityFilms(
 
 /**
  * `rows` with their shot lists and subtitles (phase1050), read by id, in
- * order. A failed read leaves a film without its bar and subtitles: it still
+ * order. Of a shot, what `tourSegments` and `photoCredits` read of it: the view
+ * leaves out the pipeline's own fields. A failed read leaves a film without its bar and subtitles: it still
  * plays.
  */
 async function withShotLists(
@@ -472,10 +473,7 @@ async function withShotLists(
   for (let at = 0; at < ids.length; at += 100) chunks.push(ids.slice(at, at + 100));
   const reads = await Promise.all(
     chunks.map((chunk) =>
-      supabase
-        .from('tour_assemblies')
-        .select('id, ordered_clips, cues:narration->cues')
-        .in('id', chunk),
+      supabase.from('community_cut_shots').select('id, ordered_clips, cues').in('id', chunk),
     ),
   );
   const byId = new Map<string, { ordered_clips: unknown; cues: unknown }>();
