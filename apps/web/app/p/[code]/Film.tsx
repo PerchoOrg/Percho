@@ -9,12 +9,14 @@
  * full width of the film (phase1135; owner, 2026-12-22: 「字幕要占满一行 分享的链接里
  * 没有右侧的button啥的 所以不用担心overlap」): the type is measured here, for it is
  * New York on an iPhone and Georgia elsewhere. They stand low on the film, just
- * over an iPhone's progress bar (phase1627; owner, 2026-12-31: 「再往下一点 但不要
- * 遮挡住底下那个 Progress Bar」); other players keep a row of buttons over theirs,
- * and the line makes way while it is up. At full screen the phone shows the video alone, and what the page
- * drew over it is gone; so the same lines are cues of a text track, which the
- * player itself then shows. The track also tells the page which line is spoken,
- * to the instant.
+ * over the progress bar (phase1627; owner, 2026-12-31: 「再往下一点 但不要遮挡住底下
+ * 那个 Progress Bar」), and never move from there (phase1630; the same day: 「不要再
+ * 往上跳了」): not for a player's buttons, which come up at every move of the
+ * mouse, nor as a phone's address bar goes away, so the film's height is of the
+ * smallest window (`svh`). At full screen the phone shows the video alone, and
+ * what the page drew over it is gone; so the same lines are cues of a text
+ * track, which the player itself then shows. The track also tells the page which
+ * line is spoken, to the instant.
  */
 import { attachHls } from '@/app/_components/attach-hls';
 import type { Lang } from '@percho/shared/lang';
@@ -30,11 +32,8 @@ const faceOf = (lang: Lang) => (lang === 'zh' || lang === 'ko' ? SANS : SERIF);
 const SIZE = 4.7;
 const MARGIN = 3.6;
 
-/** The line's height over the film's foot, in pixels: at rest, and over a row of buttons. */
+/** The line's height over the film's foot, in pixels: just over the progress bar. */
 const LOW = 44;
-const OVER_BUTTONS = 76;
-/** A player puts its buttons away this long after the pointer last moved. */
-const BUTTONS_MS = 3000;
 
 /** The film's lines, each as long as the film is wide. */
 function layLines(sentences: readonly SpokenLine[][], lang: Lang): SpokenLine[] {
@@ -70,7 +69,6 @@ export function Film({
   const started = useRef(false);
   const reached = useRef(0);
   const [line, setLine] = useState('');
-  const [buttons, setButtons] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
@@ -79,29 +77,6 @@ export function Film({
     void video.play().catch(() => {});
     return teardown;
   }, [url]);
-
-  useEffect(() => {
-    const video = ref.current;
-    // An iPhone's bar is under the line as it is.
-    if (!video || CSS.supports('-webkit-touch-callout', 'none')) return;
-    let away = 0;
-    const down = () => {
-      if (!video.paused) setButtons(false);
-    };
-    const up = () => {
-      setButtons(true);
-      window.clearTimeout(away);
-      away = window.setTimeout(down, BUTTONS_MS);
-    };
-    const on = ['pointermove', 'pointerdown', 'play', 'pause'] as const;
-    for (const e of on) video.addEventListener(e, up);
-    video.addEventListener('pointerleave', down);
-    return () => {
-      window.clearTimeout(away);
-      for (const e of on) video.removeEventListener(e, up);
-      video.removeEventListener('pointerleave', down);
-    };
-  }, []);
 
   useEffect(() => {
     const video = ref.current;
@@ -173,7 +148,7 @@ export function Film({
             }
           }
         }}
-        className="block aspect-[1080/1576] max-h-[85dvh] w-full bg-black object-cover"
+        className="block aspect-[1080/1576] max-h-[85svh] w-full bg-black object-cover"
       />
       {/* The app's scrim under the line, for a bright picture. */}
       {line ? (
@@ -181,9 +156,9 @@ export function Film({
       ) : null}
       {line ? (
         <p
-          className="pointer-events-none absolute font-semibold text-white transition-[bottom] duration-200"
+          className="pointer-events-none absolute font-semibold text-white"
           style={{
-            bottom: buttons ? OVER_BUTTONS : LOW,
+            bottom: LOW,
             left: `${MARGIN}cqw`,
             right: `${MARGIN}cqw`,
             fontFamily: faceOf(lang),
