@@ -29,10 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:41 UTC — phase1628: a neighborhood's web page says what the app's page says
+
+**Objective**: owner, told that `/c/<slug>` still said "In its favor / Worth knowing" and that a client sees it when an agent shares a link: 「那你肯定得把它做一下呀，先修它。」
+**Actions**:
+- `_components/FactsCard.tsx`: `profile.facts` under Perks, Good to know and Heads up, three lines a head and "All 14 facts" for the rest. A computer shows each line's sentence at once, a phone when it is opened. `profile.verdict` ("4,589 neighbours", "Errands under 2 mi") is drawn nowhere on the site now.
+- `lib/site/place-cards.ts`: the app's sections in its order, as rows: Price, Homes, Community, Schools, Convenience, Getting around. New on the page: the four weekday drives with their rush hour, groceries and the nearest park, bedrooms and lot, what the HOA shares. "Safety" is gone as a head, as in the app; its hospital and fire station are under Convenience, its flood zone under Homes.
+- One page gave two HOA fees: $80 a month over the film, $824 a year in its card. Both are the monthly figure now, as in the app. The home value line says which ZIP or city it is of.
+- `/city/<slug>` has the same Facts card; it had none. The rest of the city page is as it was.
+- The sources line is folded under "Sources", as in the app.
+**Decisions**:
+- The rows are worked out on the web, not by moving `apps/mobile/lib/community/sections.ts` into the shared package: that file draws rings, routes and strips, and other sessions are in it.
+- **Crime is not on the page.** The app has it; the site never had, and this page is public and is what an agent sends. His word first.
+- A fact's own source is not printed here (the app and the picks page print it): he asked today that the site not say where content comes from until he goes over it.
+**Checked**: `pnpm` typecheck, lint, test, unreachable; Windward, Harbour Point (six Heads up), Inman Park, one place with no facts, one with no profile, Alpharetta, a home's page; 320 to 1440 px, nothing runs over.
+
 ## 2026-12-31 23:32 UTC — phase1626.1: the Buyers page no longer says where the numbers come from
 
 **Owner**: 「你先不要说这个内容从哪里来 … 先把这个删掉」; he will go over this content himself later.
 **Actions**: the question "Where do the numbers come from?" is out of `buyers/page.tsx`. Do not put sources back on the site before he says how.
+
 ## 2026-12-31 23:32 UTC — phase1627: a tour is shared by its link alone; on a Community Picks page the logo is at the upper left and the subtitles are lower
 
 **Owner**, after a tester saw "Download video" on her phone: the legal risk is large and the use weak, 「我们暂时把它先撤下来」; one tour goes out as its link, several as Community Picks; go through all of it so that nobody can download a video. Then, on a client's page: the logo is in the middle, all logos belong at the upper left; and the subtitles stand too high, lower but not over the progress bar. (phase1536 was this, built and held on 2026-12-30.)

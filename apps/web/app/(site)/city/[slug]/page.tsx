@@ -6,12 +6,13 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { AppLink, AppNote } from '../../_components/AppLink';
 import { AppQr } from '../../_components/AppQr';
+import { FactsCard } from '../../_components/FactsCard';
 import { PlaceTile } from '../../_components/Tour';
 import { TourFrame } from '../../_components/TourFrame';
 
 /**
  * `/city/<slug>` — a city's page on the site (phase815), in place of the older
- * web product's. The city tour, its rankings and figures each with the source
+ * web product's. The city tour, its Facts, its rankings and figures each with the source
  * that published it, its schools, getting around, the neighborhoods in it that
  * have a tour, and the credits its photographs ask for.
  */
@@ -86,6 +87,7 @@ export default async function CityPage({ params }: Params) {
         <div className="wrap">
           <h2>The facts</h2>
           <div className="cards">
+            {city.facts ? <FactsCard facts={city.facts} /> : null}
             {city.rankings.length > 0 ? (
               <div className="card">
                 <span className="n">Rankings</span>

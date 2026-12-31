@@ -860,30 +860,136 @@ html:has(.site) {
   font-size: 14px;
   color: var(--ink2);
 }
-.site .verdict {
-  margin-top: 28px;
+/* a place's Facts, as the app draws them: two halves, and a strip under them */
+.site .facts.card {
+  padding: 0;
+  overflow: hidden;
+}
+.site .facts .heads {
   display: grid;
-  gap: 18px;
+  grid-template-columns: 1fr 1fr;
 }
-.site .verdict h3 {
-  font-size: 14px;
+.site .facts .head {
+  padding: 22px 16px 20px;
+}
+.site .facts .know {
+  border-left: 1px solid var(--line);
+}
+.site .facts .head:only-child,
+.site .facts .heads_up,
+.site .facts .head:first-child:has(+ .heads_up) {
+  grid-column: 1 / -1;
+  border-left: 0;
+}
+.site .facts .heads_up {
+  background: #fffaf4;
+  border-top: 1px solid var(--line);
+}
+.site .facts h3 {
+  margin: 0;
+  font-size: var(--t-fine);
+  line-height: 1.3;
+  letter-spacing: 0;
   font-weight: 700;
-  color: var(--ink2);
+  color: var(--green);
 }
-.site .verdict ul {
-  margin-top: 6px;
+.site .facts .know h3 {
+  color: var(--fine);
+}
+.site .facts .heads_up h3 {
+  color: #96551a;
+}
+.site .facts ul {
   list-style: none;
 }
-.site .verdict li {
-  padding: 7px 0;
-  border-top: 1px solid var(--line);
-  font-size: 17px;
+.site .facts li:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.site .facts li > span {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 15px / 1 var(--ui);
+  background: #e2ede7;
+  color: var(--green);
+}
+.site .facts .know li > span {
+  background: #f2f2f2;
+  color: var(--fine);
+}
+.site .facts .heads_up li > span {
+  background: #f6e7d6;
+  color: #96551a;
+}
+.site .facts li b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.3;
   font-weight: 600;
 }
-@media (min-width: 620px) {
-  .site .verdict {
+.site .facts li p {
+  display: none;
+  margin-top: 4px;
+  font-size: var(--t-fine);
+  line-height: 1.45;
+}
+.site .facts.open li p {
+  display: block;
+}
+.site .facts .all {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: var(--t-fine);
+  font-weight: 700;
+  color: var(--green);
+  cursor: pointer;
+}
+@media (max-width: 819px) {
+  /* opened on a phone, one head under another, what to weigh before what is only good to know */
+  .site .facts.open .heads {
+    grid-template-columns: 1fr;
+  }
+  .site .facts.open .head {
+    border-left: 0;
+  }
+  .site .facts.open .know {
+    order: 1;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (min-width: 820px) {
+  .site .facts.card {
+    grid-column: 1 / -1;
+  }
+  .site .facts .head {
+    padding: 30px 36px 32px;
+  }
+  .site .facts .heads_up ul {
+    display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 30px;
+    column-gap: 72px;
+  }
+  .site .facts li:not([hidden]) {
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .site .facts li b {
+    font-size: var(--t-text);
+  }
+  .site .facts li p {
+    display: block;
+  }
+  .site .facts .all.small-only {
+    display: none;
   }
 }
 .site .card .rows {
@@ -958,6 +1064,9 @@ html:has(.site) {
   font-size: 13px;
   line-height: 1.6;
   color: var(--ink2);
+}
+.site .credits summary {
+  cursor: pointer;
 }
 .site .homes {
   margin-top: 26px;
