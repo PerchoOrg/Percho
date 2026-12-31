@@ -183,7 +183,7 @@ export default async function BuyersPage() {
 
       <section className="band" id="questions">
         <div className="wrap qa">
-          <h2 className="mid">Questions</h2>
+          <h2>Questions</h2>
           <Faq
             items={[
               {

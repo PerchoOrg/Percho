@@ -140,7 +140,7 @@ export default async function NeighborhoodPage({ params }: Params) {
       {profile ? (
         <section className="band grey">
           <div className="wrap">
-            <h2 className="mid">The facts</h2>
+            <h2>The facts</h2>
             <div className="cards">
               {schools.length > 0 ? (
                 <div className="card">
@@ -264,7 +264,7 @@ export default async function NeighborhoodPage({ params }: Params) {
       {photos.length > 0 ? (
         <section className="band">
           <div className="wrap">
-            <h2 className="mid">In the tour</h2>
+            <h2>In the tour</h2>
             <div className="pgrid">
               {photos.map((photo) => (
                 <figure key={photo.id}>
@@ -290,7 +290,7 @@ export default async function NeighborhoodPage({ params }: Params) {
       {homes.length > 0 ? (
         <section className="band grey" id="homes">
           <div className="wrap">
-            <h2 className="mid">Homes for sale in {place.name}</h2>
+            <h2>Homes for sale in {place.name}</h2>
             <div className="homes">
               {homes.map((card) => (
                 <HomeTile key={card.listing.id} card={card} />
@@ -304,7 +304,7 @@ export default async function NeighborhoodPage({ params }: Params) {
       {profile?.links && profile.links.length > 0 ? (
         <section className="band">
           <div className="wrap">
-            <h2 className="mid">Its own sites</h2>
+            <h2>Its own sites</h2>
             <p className="linklist">
               {profile.links.slice(0, LINKS_SHOWN).map((link) => (
                 <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">

@@ -56,7 +56,7 @@ export default async function BuildersPage() {
 
       <section className="band grey">
         <div className="wrap">
-          <h2 className="mid">What you get</h2>
+          <h2>What you get</h2>
           <div className="cards">
             <div className="card lead">
               <span className="n">The tour</span>
@@ -88,7 +88,7 @@ export default async function BuildersPage() {
 
       <section className="band" id="process">
         <div className="wrap">
-          <h2 className="mid">How it works</h2>
+          <h2>How it works</h2>
           <ol className="steps">
             <li>
               <b>Name a community</b>
@@ -114,7 +114,7 @@ export default async function BuildersPage() {
 
       <section className="band grey">
         <div className="wrap qa">
-          <h2 className="mid">Questions</h2>
+          <h2>Questions</h2>
           <Faq
             items={[
               {

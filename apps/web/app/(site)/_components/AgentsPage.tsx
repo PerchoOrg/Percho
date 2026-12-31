@@ -1,3 +1,4 @@
+import { MAP_SIZE } from '@/lib/site/coverage-map';
 import { fetchSiteData } from '@/lib/site/data';
 import { atLeast, fetchSiteFigures } from '@/lib/site/figures';
 import { linkSourceSchema } from '@/lib/zod/link-source';
@@ -73,7 +74,8 @@ const TALK = [
  * 2026-12-29: 「不要写只局限某一个地方」). Since phase848 it is told in pictures (owner, 2026-12-09:
  * 「多用画面和视频来展示他们的benefit」): a Spotlight playing, a client's picks,
  * a conversation, the two ways to share, photos in → tour out, and where the
- * agent's name appears.
+ * agent's name appears. What Percho covers is a map and its counts, read
+ * (phase1623): 「地图和数字都需要」.
  */
 export async function AgentsPage({
   searchParams,
@@ -125,61 +127,79 @@ export async function AgentsPage({
               live
               tour={{
                 name: 'Windward',
-                place: "Alpharetta, GA · Emily Carter's Spotlight",
+                place: 'Alpharetta, GA',
                 videoUrl: `${MEDIA}/spotlight.mp4`,
                 posterUrl: `${MEDIA}/spotlight.jpg`,
+                face: { url: `${MEDIA}/emily.jpg`, name: 'Emily Carter', until: 19.5 },
               }}
             />
-            <figcaption>
-              An example Neighborhood Spotlight. It ends on the agent&apos;s card.
-            </figcaption>
+            <figcaption>Emily Carter&apos;s Spotlight</figcaption>
           </figure>
         </div>
       </section>
 
-      <section className="band grey proof" id="proof">
+      <section className="band grey reach" id="proof">
         <div className="wrap">
-          <h2 className="mid">Built for how buyers actually decide.</h2>
+          <div className="reach-head">
+            <h2>
+              Find the <br />
+              neighborhoods you sell.
+            </h2>
+            {figures ? (
+              <p className="sub">Greater Atlanta, with a dot for every neighborhood.</p>
+            ) : null}
+          </div>
           {figures ? (
-            <div className="proof-figs">
-              <div>
-                <b>{atLeast(figures.tours)}</b>
-                <span>neighborhood and city tours, ready to send</span>
-              </div>
-              <div>
-                <b>{atLeast(figures.facts)}</b>
-                <span>facts about the neighborhoods: perks, good to know, and heads up</span>
-              </div>
-              <div>
-                <b>{atLeast(figures.homes)}</b>
-                <span>homes for sale, refreshed every 6 hours from the local MLS</span>
-              </div>
-            </div>
+            <img
+              className="reach-map"
+              loading="lazy"
+              src={figures.mapUrl}
+              width={MAP_SIZE.width}
+              height={MAP_SIZE.height}
+              alt="Greater Atlanta with a dot for every neighborhood in Percho, orange where there is a video tour"
+            />
           ) : null}
-          <figure className="quote">
-            <blockquote>
-              “I used to send buyers a list of addresses. Now I send the neighborhoods first. They
-              watch the tours, tap Like or Not for us, and we only tour homes in places they already
-              love. It saves us both a weekend.”
-            </blockquote>
-            <figcaption>
-              <i>VZ</i>
-              <span>
-                <b>Vivian Zhang</b>
-                Keller Williams North Atlanta
-              </span>
-            </figcaption>
-          </figure>
-          <p className="missing">
-            Don&apos;t see a neighborhood you sell? <a href="#updates">Tell us where</a>.
-          </p>
+          <div className="reach-say">
+            {figures ? (
+              <>
+                <p className="reach-lead">
+                  <b>{atLeast(figures.neighborhoods)}</b>
+                  neighborhoods, each with its own page
+                </p>
+                <ul className="reach-key">
+                  <li className="tour">
+                    <b>{atLeast(figures.tours)}</b> neighborhoods and cities have a narrated video
+                    tour
+                  </li>
+                  <li>The rest have a photo card. Ask us for the tour, or make it yourself</li>
+                </ul>
+                <div className="reach-more">
+                  <p>
+                    <b>{atLeast(figures.facts)}</b>
+                    facts: perks, good to know, and heads up
+                  </p>
+                  <p>
+                    <b>{atLeast(figures.homes)}</b>
+                    homes for sale, refreshed every 6 hours
+                  </p>
+                </div>
+                <p>
+                  Plus <b>{atLeast(figures.cities, 50)}</b> cities, and{' '}
+                  <b>{atLeast(figures.areas)}</b> metro areas across the country.
+                </p>
+              </>
+            ) : null}
+            <p className="missing">
+              Don&apos;t see a neighborhood you sell? <a href="#updates">Tell us where</a>.
+            </p>
+          </div>
         </div>
       </section>
 
       <section className="band" id="picks">
         <div className="wrap">
           <p className="eyebrow">Community Picks</p>
-          <h2 className="mid">A short list for each client, in one link.</h2>
+          <h2>A short list for each client, in one link.</h2>
           <p className="sub">
             Pick the neighborhoods that fit what your client wants. They watch each tour, tell you
             what they think, and see the homes for sale in their budget.
@@ -208,10 +228,29 @@ export async function AgentsPage({
         </div>
       </section>
 
-      <section className="band picks-band" id="messages">
+      <section className="band grey">
+        <div className="wrap">
+          <figure className="quote">
+            <blockquote>
+              “I used to send buyers a list of addresses. Now I send the neighborhoods first. They
+              watch the tours, tap Like or Not for us, and we only tour homes in places they already
+              love. It saves us both a weekend.”
+            </blockquote>
+            <figcaption>
+              <i>VZ</i>
+              <span>
+                <b>Vivian Zhang</b>
+                Keller Williams North Atlanta
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section className="band" id="messages">
         <div className="wrap">
           <p className="eyebrow">Messages</p>
-          <h2 className="mid">Every client, in one conversation.</h2>
+          <h2>Every client, in one conversation.</h2>
           <p className="sub">
             The picks you sent, what they liked and what you both wrote, together on the Agent tab.
           </p>
@@ -236,7 +275,7 @@ export async function AgentsPage({
       <section className="band grey" id="share">
         <div className="wrap">
           <p className="eyebrow">Share</p>
-          <h2 className="mid">One tour, sent two ways.</h2>
+          <h2>One tour, sent two ways.</h2>
           <p className="sub">Tap share on any neighborhood in the app and pick one.</p>
           <div className="ways">
             <div className="way">
@@ -292,7 +331,7 @@ export async function AgentsPage({
       <section className="band" id="spotlight">
         <div className="wrap">
           <p className="eyebrow">Neighborhood Spotlight</p>
-          <h2 className="mid">Your photos in. A narrated tour out.</h2>
+          <h2>Your photos in. A narrated tour out.</h2>
           <p className="sub">
             Pick photos and clips of a neighborhood you know. Percho makes the tour: it cuts it,
             narrates it and adds what is nearby.
@@ -346,7 +385,7 @@ export async function AgentsPage({
       <section className="band grey" id="name">
         <div className="wrap">
           <p className="eyebrow">Your brand</p>
-          <h2 className="mid">Your name travels with the tour.</h2>
+          <h2>Your name travels with the tour.</h2>
           <p className="sub">
             Wherever a Spotlight is watched, the buyer knows whose it is and how to reach you.
           </p>
@@ -413,7 +452,7 @@ export async function AgentsPage({
 
       <section className="band" id="start">
         <div className="wrap">
-          <h2 className="mid">Start in a minute</h2>
+          <h2>Start in a minute</h2>
           <ol className="steps">
             <li>
               <b>Get the app</b>
@@ -422,8 +461,8 @@ export async function AgentsPage({
             <li>
               <b>Say you are an agent</b>
               <span>
-                You, then Settings, then "Claim agent profile". Your name, brokerage, and a phone or
-                email.
+                Open You and tap "I'm a real estate agent". Then your name, brokerage, and a phone
+                or email.
               </span>
             </li>
             <li>
@@ -439,7 +478,7 @@ export async function AgentsPage({
 
       <section className="band grey">
         <div className="wrap qa">
-          <h2 className="mid">Questions</h2>
+          <h2>Questions</h2>
           <Faq
             items={[
               {

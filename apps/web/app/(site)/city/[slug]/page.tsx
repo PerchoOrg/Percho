@@ -84,7 +84,7 @@ export default async function CityPage({ params }: Params) {
 
       <section className="band grey">
         <div className="wrap">
-          <h2 className="mid">The facts</h2>
+          <h2>The facts</h2>
           <div className="cards">
             {city.rankings.length > 0 ? (
               <div className="card">
@@ -177,7 +177,7 @@ export default async function CityPage({ params }: Params) {
       {neighborhoods.length > 0 ? (
         <section className="band">
           <div className="wrap">
-            <h2 className="mid">Neighborhoods in {city.name}</h2>
+            <h2>Neighborhoods in {city.name}</h2>
             <div className="mosaic">
               {neighborhoods.map((tour) => (
                 <PlaceTile key={tour.slug} tour={tour} />

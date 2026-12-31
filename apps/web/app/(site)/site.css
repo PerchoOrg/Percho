@@ -14,11 +14,26 @@ body:has(.site) {
 .site {
   --green: #0e4534;
   --ink: #111;
-  --ink2: #5b5b5b;
+  --ink2: #444;
+  --fine: #5f5f5f;
   --line: #e2e2de;
   --well: #f3f3f0;
   --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Helvetica Neue", Arial,
     sans-serif;
+  /* One scale for every page (phase1623; owner, 2026-12-31: 「看一下整个页面的这个字体
+     深浅大小」): a section's heading, the line under it, a point's name, its
+     words, small print. Sizes had crept to five for the words alone. */
+  --t-head: clamp(30px, 3.9vw, 42px);
+  --t-sub: 18px;
+  --t-point: 19px;
+  --t-text: 17px;
+  --t-fine: 15px;
+}
+@media (min-width: 820px) {
+  .site {
+    --t-sub: 20px;
+    --t-point: 20px;
+  }
 }
 html:has(.site) {
   /* The page under the footer, and what shows when a phone's page is pulled
@@ -32,6 +47,10 @@ html:has(.site) {
   color: var(--ink);
   font: 400 17px / 1.5 var(--ui);
   -webkit-font-smoothing: antialiased;
+}
+.site p,
+.site li span {
+  text-wrap: pretty;
 }
 .site a {
   color: inherit;
@@ -158,33 +177,31 @@ html:has(.site) {
   box-shadow: inset 0 0 0 1.5px var(--green);
 }
 .site .note {
-  font-size: 14px;
-  color: var(--ink2);
+  font-size: var(--t-fine);
+  color: var(--fine);
 }
 .site .eyebrow {
   /* `globals.css` has an `.eyebrow` of its own (tracked capitals); not here. */
   text-transform: none;
   letter-spacing: 0;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--t-fine);
   font-weight: 700;
   color: var(--green);
   margin-bottom: 12px;
 }
 .site h2 {
-  font-size: clamp(30px, 5vw, 48px);
+  font-size: var(--t-head);
   line-height: 1.05;
   letter-spacing: -.03em;
   font-weight: 800;
-}
-.site h2.mid {
-  font-size: clamp(26px, 3.6vw, 36px);
+  text-wrap: balance;
 }
 .site .sub {
   margin-top: 14px;
-  font-size: 18px;
+  font-size: var(--t-sub);
   color: var(--ink2);
-  max-width: 34em;
+  max-width: 32em;
 }
 .site .grey {
   background: var(--well);
@@ -208,6 +225,7 @@ html:has(.site) {
 .site h1.pro {
   font-size: clamp(38px, 6.4vw, 64px);
   line-height: 1.02;
+  text-wrap: balance;
 }
 .site .lede {
   margin-top: 22px;
@@ -282,12 +300,12 @@ html:has(.site) {
 }
 .site .frame .tag b {
   display: block;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -.01em;
 }
 .site .frame .tag span {
-  font-size: 14px;
+  font-size: 16px;
 }
 .site .frame .tag i {
   font-style: normal;
@@ -415,19 +433,19 @@ html:has(.site) {
 .site .phone .n {
   display: block;
   margin-top: 18px;
-  font-size: 14px;
+  font-size: var(--t-fine);
   font-weight: 700;
   color: var(--green);
 }
 .site .phone h3 {
   margin-top: 2px;
-  font-size: 20px;
+  font-size: var(--t-point);
   font-weight: 700;
   letter-spacing: -.01em;
 }
 .site .phone p {
   margin-top: 6px;
-  font-size: 16px;
+  font-size: var(--t-text);
   color: var(--ink2);
 }
 @media (min-width: 620px) {
@@ -456,7 +474,6 @@ html:has(.site) {
 }
 .site .act .note {
   flex: 1 1 240px;
-  font-size: 15px;
 }
 .site .facts {
   margin-top: 56px;
@@ -464,7 +481,7 @@ html:has(.site) {
   border-top: 2px solid var(--ink);
 }
 .site .facts h3 {
-  font-size: 20px;
+  font-size: var(--t-point);
   font-weight: 800;
   letter-spacing: -.01em;
 }
@@ -481,10 +498,10 @@ html:has(.site) {
 }
 .site .facts dt {
   font-weight: 700;
-  font-size: 16px;
+  font-size: var(--t-text);
 }
 .site .facts dd {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink2);
   margin-top: 2px;
 }
@@ -518,8 +535,9 @@ html:has(.site) {
   list-style: none;
   cursor: pointer;
   padding: 18px 34px 18px 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--t-point);
+  font-weight: 700;
+  line-height: 1.3;
   position: relative;
 }
 .site .qa summary::-webkit-details-marker {
@@ -539,7 +557,7 @@ html:has(.site) {
 }
 .site .qa details p {
   padding: 0 0 20px;
-  font-size: 16px;
+  font-size: var(--t-text);
   color: var(--ink2);
   max-width: 40em;
 }
@@ -563,7 +581,7 @@ html:has(.site) {
   padding: 28px 24px;
 }
 .site .card .n {
-  font-size: 14px;
+  font-size: var(--t-fine);
   font-weight: 700;
   color: var(--green);
 }
@@ -576,14 +594,14 @@ html:has(.site) {
 }
 .site .card p {
   margin-top: 10px;
-  font-size: 16px;
+  font-size: var(--t-text);
   color: var(--ink2);
 }
 .site .card.lead h3 {
   font-size: clamp(26px, 3.4vw, 34px);
 }
 .site .card.lead p {
-  font-size: 18px;
+  font-size: var(--t-sub);
   max-width: 32em;
 }
 @media (min-width: 820px) {
@@ -617,7 +635,7 @@ html:has(.site) {
   position: absolute;
   left: 0;
   top: 14px;
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -.03em;
   color: var(--green);
@@ -625,14 +643,15 @@ html:has(.site) {
 }
 .site .steps b {
   display: block;
-  font-size: 19px;
+  font-size: var(--t-point);
   font-weight: 700;
+  line-height: 1.3;
   letter-spacing: -.01em;
 }
 .site .steps span {
   display: block;
   margin-top: 4px;
-  font-size: 16px;
+  font-size: var(--t-text);
   color: var(--ink2);
 }
 @media (min-width: 820px) {
@@ -677,7 +696,7 @@ html:has(.site) {
 }
 .site .talk .field {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
 }
 .site .talk input,
@@ -1288,7 +1307,7 @@ html:has(.site) {
 }
 .site .sample .t-fig {
   margin-top: 10px;
-  font-size: 14px;
+  font-size: var(--t-fine);
 }
 @media (min-width: 620px) {
   .site .samples {
@@ -1307,6 +1326,32 @@ html:has(.site) {
   }
 }
 
+/* a shade under the name, or it is lost on a bright picture */
+.site .frame .hit::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 32%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+}
+.site .stage .frame .hit::before {
+  content: none;
+}
+/* the agent's face on their Spotlight: a little higher than in the app, which has a row of buttons above it */
+.site .frame .face {
+  inset: 10% 3.4% auto auto;
+  width: 24%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.site .frame .face.off {
+  opacity: 0;
+}
 /* the sound button of the tour beside a headline, over the frame's lower right */
 .site .frame .snd {
   position: absolute;
@@ -1315,7 +1360,7 @@ html:has(.site) {
   padding: 7px 12px;
   border-radius: 9px;
   background: #fff;
-  font-size: 14px;
+  font-size: var(--t-fine);
   font-weight: 600;
   color: var(--ink);
 }
@@ -1333,8 +1378,8 @@ html:has(.site) {
 .site .spot-film figcaption {
   margin-top: 14px;
   text-align: center;
-  font-size: 14px;
-  color: var(--ink2);
+  font-size: var(--t-text);
+  font-weight: 600;
 }
 
 /* About (phase939): the title on the left half, three paragraphs on the right. */
@@ -1364,53 +1409,169 @@ html:has(.site) {
   }
 }
 
-/* what an agent asks before trying it: how much there is, and who uses it */
-.site .proof {
+/* what an agent asks before trying it (phase1623): whether the neighborhoods
+   they sell are here, on a map edge to edge on a phone, and how many there are */
+.site .reach {
   border-top: 1px solid var(--line);
 }
-.site .proof-figs {
-  margin-top: 30px;
+.site .reach h2 br {
+  display: none;
 }
-.site .proof-figs div {
-  display: grid;
-  grid-template-columns: 118px 1fr;
-  gap: 14px;
-  align-items: center;
-  padding: 14px 0;
-  border-top: 1px solid var(--line);
+.site .reach-map {
+  display: block;
+  width: calc(100% + 44px);
+  max-width: none;
+  height: auto;
+  margin: 18px -22px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
 }
-.site .proof-figs b {
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+.site .reach-say {
+  margin-top: 18px;
+}
+.site .reach-say p,
+.site .reach-key {
+  font-size: var(--t-text);
+  color: #222;
+  text-wrap: pretty;
+}
+.site .reach-say b {
   color: var(--green);
 }
-.site .proof-figs span {
-  max-width: 19em;
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--ink2);
+.site .reach-say .reach-lead {
+  font-size: min(20px, 4.65vw);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
 }
-.site .quote {
+.site .reach-lead b {
+  display: block;
+  margin-bottom: 12px;
+  font-size: min(88px, 22vw);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+}
+.site .reach-key {
   margin-top: 22px;
-  padding: 26px 24px;
-  border-radius: 24px;
-  background: #fff;
+  list-style: none;
+}
+.site .reach-key li {
+  position: relative;
+  margin-top: 12px;
+  padding-left: 28px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+/* the map's own two dots */
+.site .reach-key li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #4f9377;
+}
+.site .reach-key .tour::before {
+  left: 1px;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  background: #ee7f12;
+}
+.site .reach-more {
+  margin: 28px 0 26px;
+  padding-top: 24px;
+  border-top: 1px solid #d6d6cf;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.site .reach-more p {
+  line-height: 1.35;
+}
+.site .reach-more b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.site .reach-say .missing {
+  margin-top: 10px;
+  text-wrap: balance;
+}
+.site .missing a {
+  font-weight: 600;
+  color: var(--green);
+  white-space: nowrap;
+}
+@media (max-width: 819px) {
+  .site .reach h2 {
+    /* its second line whole on the narrowest phones */
+    font-size: min(42px, calc((100vw - 44px) / 10.9));
+  }
+  .site .reach h2 br {
+    display: inline;
+  }
+}
+@media (min-width: 820px) {
+  .site .reach .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1.22fr;
+    column-gap: 52px;
+  }
+  .site .reach-head {
+    grid-column: 1 / -1;
+  }
+  .site .reach-map {
+    order: 1;
+    width: calc(100% + 20px);
+    margin: 22px -20px 0 0;
+  }
+  .site .reach-say {
+    margin-top: 0;
+    align-self: center;
+  }
+  .site .reach-say p,
+  .site .reach-key li {
+    font-size: 18px;
+  }
+  .site .reach-say .reach-lead {
+    font-size: 22px;
+  }
+  .site .reach-lead b {
+    font-size: min(120px, 10.4vw);
+  }
+  .site .reach-more b {
+    font-size: 44px;
+  }
+}
+/* what an agent says of it, in the page's own reading type */
+.site .quote {
+  max-width: 720px;
+  margin: 0 auto;
 }
 .site .quote blockquote {
-  max-width: 34em;
-  font-size: clamp(20px, 2.6vw, 26px);
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  line-height: 1.5;
+  color: #222;
+  text-wrap: pretty;
 }
 .site .quote figcaption {
-  margin-top: 20px;
+  margin-top: 22px;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 12px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink2);
 }
 .site .quote i {
@@ -1428,38 +1589,12 @@ html:has(.site) {
 }
 .site .quote figcaption b {
   display: block;
-  font-size: 16px;
+  font-size: 17px;
   color: var(--ink);
 }
-.site .missing {
-  margin-top: 22px;
-  font-size: 15px;
-  color: var(--ink2);
-}
-.site .missing a {
-  font-weight: 600;
-  color: var(--green);
-}
 @media (min-width: 820px) {
-  .site .proof-figs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 32px;
-  }
-  .site .proof-figs div {
-    display: block;
-    padding: 18px 0;
-  }
-  .site .proof-figs b {
-    font-size: 48px;
-  }
-  .site .proof-figs span {
-    display: block;
-    margin-top: 6px;
-    font-size: 16px;
-  }
-  .site .quote {
-    padding: 36px 40px;
+  .site .quote blockquote {
+    font-size: 24px;
   }
 }
 /* an agent's address: in the hero on an Android phone, at the foot for everyone */
@@ -1471,7 +1606,7 @@ html:has(.site) {
 }
 .site .signup label {
   display: block;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
 }
 .site .signup label + label {
@@ -1535,11 +1670,8 @@ html:has(.site) {
   margin-left: auto;
   margin-right: auto;
 }
-/* Community Picks: the agent's text and the client's page in a phone, drawn, with the four
-   steps beside it. The messages band follows it white on white, so a hairline marks its start. */
-.site .picks-band {
-  border-top: 1px solid var(--line);
-}
+/* Community Picks: the agent's text and the client's page in a phone, drawn,
+   with the four steps beside it. */
 .site .pick-split {
   margin-top: 36px;
   display: grid;
@@ -1555,8 +1687,9 @@ html:has(.site) {
 .site .pick-demo figcaption {
   margin-top: 16px;
   text-align: center;
-  font-size: 14px;
-  color: var(--ink2);
+  text-wrap: balance;
+  font-size: var(--t-fine);
+  color: var(--fine);
 }
 /* the agent's text, with the link's card */
 .site .pick-text {
@@ -1888,13 +2021,14 @@ html:has(.site) {
 }
 .site .convo-points b {
   display: block;
-  font-size: 19px;
+  line-height: 1.3;
+  font-size: var(--t-point);
   letter-spacing: -0.01em;
 }
 .site .convo-points span {
   display: block;
   margin-top: 4px;
-  font-size: 16px;
+  font-size: var(--t-text);
   color: var(--ink2);
 }
 .site .pick-how li {
@@ -1909,21 +2043,22 @@ html:has(.site) {
   position: absolute;
   left: 0;
   top: 15px;
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 800;
   line-height: 1;
   color: var(--green);
 }
 .site .pick-how b {
   display: block;
-  font-size: 19px;
+  font-size: var(--t-point);
   font-weight: 700;
+  line-height: 1.3;
   letter-spacing: -0.01em;
 }
 .site .pick-how span {
   display: block;
   margin-top: 4px;
-  font-size: 16px;
+  font-size: var(--t-text);
   color: var(--ink2);
 }
 @media (min-width: 900px) {
@@ -1958,10 +2093,8 @@ html:has(.site) {
   border-radius: 999px;
   background: #e6efe9;
   color: var(--green);
-  font-size: 12px;
+  font-size: var(--t-fine);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .site .stage {
   position: relative;
@@ -2029,8 +2162,9 @@ html:has(.site) {
 }
 .site .way h3 {
   margin-top: 24px;
-  font-size: 20px;
+  font-size: var(--t-point);
   font-weight: 700;
+  line-height: 1.3;
   letter-spacing: -0.01em;
 }
 .site .way p {
@@ -2042,13 +2176,13 @@ html:has(.site) {
   margin-top: 14px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 .site .where li {
-  padding: 4px 11px;
+  padding: 4px 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink2);
 }
@@ -2109,7 +2243,7 @@ html:has(.site) {
 .site .picker-fine {
   margin-top: 9px;
   text-align: center;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--ink2);
 }
@@ -2135,7 +2269,7 @@ html:has(.site) {
 .site .strip-lab {
   padding-top: 8px;
   border-top: 2px solid var(--line);
-  font-size: 13px;
+  font-size: var(--t-fine);
   font-weight: 600;
   color: var(--ink2);
 }
@@ -2172,9 +2306,14 @@ html:has(.site) {
 }
 .site .made b {
   display: block;
+  font-size: var(--t-point);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 .site .made span {
-  font-size: 15px;
+  display: block;
+  margin-top: 4px;
+  font-size: var(--t-text);
   color: var(--ink2);
 }
 
@@ -2205,13 +2344,14 @@ html:has(.site) {
 }
 .site .names h3 {
   margin-top: 14px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.25;
   letter-spacing: -0.01em;
 }
 .site .names p {
   margin-top: 4px;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--ink2);
 }
 .site .ask {
@@ -2252,12 +2392,12 @@ html:has(.site) {
 }
 .site .ask-sheet div {
   display: flex;
-  gap: 5px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 9.5px;
 }
 .site .ask-sheet span {
-  flex: 1;
-  padding: 7px 0;
+  flex: 1 1 auto;
+  padding: 7px 3px;
   border-radius: 999px;
   background: var(--green);
   color: #fff;
@@ -2352,7 +2492,10 @@ html:has(.site) {
     gap: 22px;
   }
   .site .names h3 {
-    font-size: 18px;
+    font-size: var(--t-point);
+  }
+  .site .names p {
+    font-size: var(--t-text);
   }
   .site .ask {
     right: auto;
@@ -2364,5 +2507,9 @@ html:has(.site) {
   .site .ask-sheet {
     padding: 12px 14px;
     font-size: 13px;
+  }
+  .site .ask-sheet div {
+    gap: 5px;
+    font-size: 11px;
   }
 }

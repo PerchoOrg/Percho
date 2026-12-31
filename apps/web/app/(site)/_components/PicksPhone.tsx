@@ -60,8 +60,8 @@ const PICKED = [
     cover: 'c-vickery.jpg',
     why: null,
     figures: [
-      ['$1M', 'median price'],
-      ['2009', 'year built'],
+      ['$1.1M', 'median price'],
+      ['2011', 'year built'],
       ['$125/mo', 'HOA fee'],
       ['Excellent', 'schools'],
     ],

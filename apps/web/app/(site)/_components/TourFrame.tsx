@@ -3,7 +3,17 @@
 import { attachHls } from '@/app/_components/attach-hls';
 import { useEffect, useId, useRef, useState } from 'react';
 
-export type PlayableTour = { name: string; place: string; videoUrl: string; posterUrl: string };
+export type PlayableTour = {
+  name: string;
+  place: string;
+  videoUrl: string;
+  posterUrl: string;
+  /**
+   * The agent's face at the upper right, as a Spotlight has it all through;
+   * gone from the second their own card comes on.
+   */
+  face?: { url: string; name: string; until: number };
+};
 
 /** Told to every frame on the page when one turns its sound on, so only one is ever heard. */
 export const SOUND_EVENT = 'percho:tour-sound';
@@ -30,6 +40,7 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
   const [started, setStarted] = useState(live);
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   // The stream is attached when the frame first plays: at once for a live
   // frame, on the tap for a still one — a page of stills fetches no video.
@@ -107,7 +118,13 @@ export function TourFrame({ tour, live = false }: { tour: PlayableTour; live?: b
         poster={tour.posterUrl}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onTimeUpdate={(e) => {
+          if (tour.face) setClosing(e.currentTarget.currentTime >= tour.face.until);
+        }}
       />
+      {tour.face ? (
+        <img className={closing ? 'face off' : 'face'} src={tour.face.url} alt={tour.face.name} />
+      ) : null}
       <button
         type="button"
         className="hit"

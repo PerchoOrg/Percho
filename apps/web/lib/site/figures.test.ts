@@ -7,5 +7,6 @@ describe('atLeast', () => {
     expect(atLeast(1000)).toBe('1,000+');
     expect(atLeast(4159)).toBe('4,100+');
     expect(atLeast(64)).toBe('64');
+    expect(atLeast(255, 50)).toBe('250+');
   });
 });
