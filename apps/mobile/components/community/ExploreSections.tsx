@@ -172,9 +172,20 @@ export function Chips({ chips }: { chips: readonly string[] }) {
 	);
 }
 
-function HomesSection({ view }: { view: HomesView }) {
+function HomesSection({
+	view,
+	salesOf,
+}: {
+	view: HomesView;
+	/** The larger place the figures are of, where the community has none of its own. */
+	salesOf?: string | undefined;
+}) {
 	return (
-		<Card icon="home" title="Homes">
+		<Card
+			icon="home"
+			title="Homes"
+			corner={salesOf ? `across ${salesOf}` : undefined}
+		>
 			{view.stats.length > 0 && (
 				<View style={styles.stats}>
 					{view.stats.map((s, i) => (
@@ -377,7 +388,7 @@ export function ExploreSections({
 	return (
 		<View style={styles.sections}>
 			{price && <PriceSection view={price} place={name} />}
-			{homes && <HomesSection view={homes} />}
+			{homes && <HomesSection view={homes} salesOf={profile.salesOf} />}
 			{community && <CommunitySection view={community} />}
 			{schools && <SchoolsSection view={schools} />}
 			{convenience && <ConvenienceSection view={convenience} />}
