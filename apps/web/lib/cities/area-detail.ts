@@ -26,6 +26,7 @@ import { type AnyFactRow, newestAnswer, readFactsOf } from '@/lib/communities/fa
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { headOf } from '@/lib/communities/plain-facts';
 import { fetchAreaReviews } from '@/lib/communities/reviews';
+import { usSpelling } from '@/lib/communities/us-spelling';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
 import { cityCardPrice } from '@/lib/feed/glance';
@@ -261,8 +262,8 @@ export function areaFactGroups(rows: readonly AnyFactRow[]): AreaFactGroup[] {
       shown
         .filter((r) => r.topic === topic && (r.plain_side ?? r.side) === side)
         .map((r) => ({
-          line: r.plain_line as string,
-          why: r.plain_why as string,
+          line: usSpelling(r.plain_line as string),
+          why: usSpelling(r.plain_why as string),
           source: r.source,
           ...headOf(r),
         }));

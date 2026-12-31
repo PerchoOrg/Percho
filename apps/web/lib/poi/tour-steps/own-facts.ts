@@ -7,10 +7,11 @@
 
 import { newestAnswer, readFactsOf } from '@/lib/communities/facts-store';
 import { cleanOwnLines } from '@/lib/communities/own-lines';
+import { usSpelling } from '@/lib/communities/us-spelling';
 import { type OwnFact, factsForFilm } from '../tour-orchestrator/own-facts';
 import type { TourDb } from './shared';
 
-const key = (line: string) => line.trim().toLowerCase();
+const key = (line: string) => usSpelling(line).trim().toLowerCase();
 
 export async function ownFactsOf(sb: TourDb, communityId: string): Promise<OwnFact[]> {
   const [rows, marks] = await Promise.all([

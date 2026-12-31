@@ -1,5 +1,6 @@
 import type { TourOwnLine } from '@/lib/ai/community-tour-prompt';
 import { FACT_TIERS } from '@percho/shared/community-profile';
+import { usSpelling } from './us-spelling';
 
 /**
  * What a community has that its neighbours do not, and what an owner lives
@@ -357,8 +358,8 @@ function lineOf(
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
-  const line = unzoned(text(r.line).replace(/\.$/, ''));
-  const why = unzoned(text(r.why));
+  const line = usSpelling(unzoned(text(r.line).replace(/\.$/, '')));
+  const why = usSpelling(unzoned(text(r.why)));
   const source = text(r.source);
   if (!line || !why) return null;
   if (!anyLength && (line.length > OWN_LINE_PRINTED_MAX || why.length > OWN_WHY_MAX * 1.25))

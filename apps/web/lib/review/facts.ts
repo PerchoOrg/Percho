@@ -24,6 +24,7 @@ import {
   placeOf,
 } from '@/lib/communities/facts-store';
 import type { OwnLines } from '@/lib/communities/own-lines';
+import { usSpelling } from '@/lib/communities/us-spelling';
 import type { FactsLevel } from '@/lib/communities/wider-facts';
 import type { TourDb } from '@/lib/poi/tour-steps/shared';
 import type { Json } from '@/lib/supabase/database.types';
@@ -92,7 +93,8 @@ export function widerFacts(rows: readonly AnyFactRow[]): BoardFacts | null {
   return kept ? { ...kept, onPage: false, kept: true } : null;
 }
 
-const keyOf = (line: string) => line.trim().toLowerCase();
+/** A line marked before its page was spelled the American way is still that line. */
+const keyOf = (line: string) => usSpelling(line).trim().toLowerCase();
 const count = (f: OwnLines) => f.good.length + f.watch.length;
 
 /** The facts a reviewer has not dropped; null when none is left. PURE. */

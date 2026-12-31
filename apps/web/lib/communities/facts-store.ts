@@ -14,6 +14,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { SectionOrNone } from './fact-sections';
 import { type FoundFact, type WordedFact, answerId, foundFacts, pageFacts } from './plain-facts';
+import { usSpelling } from './us-spelling';
 import type { FactsLevel } from './wider-facts';
 
 // biome-ignore lint/suspicious/noExplicitAny: read by the web's typed client and the scripts' untyped one
@@ -150,7 +151,7 @@ export async function readFactsOf(
 
 const NONE = { good: [], watch: [] };
 const said = (r: PlaceFact) => r.plain_line !== null || r.left_out !== null;
-const key = (line: string) => line.trim().toLowerCase();
+const key = (line: string) => usSpelling(line).trim().toLowerCase();
 
 /** The rows of one place's newest answer: what its page is made from. PURE. */
 export function newestAnswer<T extends PlaceFact>(rows: readonly T[]): T[] {
