@@ -7,17 +7,22 @@
  * cards of which one was named: 「settings页面里的分区是什么意思？有些没有sub
  * section name」 — two groups, both named (`/demos/you-tab-v6`, 「好」):
  *
- *   · General — the app's own, signed in or not: Sound, Subtitles (plain
- *     words, no line under either switch — phase1085), Language (phase1123),
- *     and "Reset preferences", a row to its own page (「这个能藏的深一点吗」;
- *     it was the last row, in red, of the You tab's preferences).
  *   · Account — signed in: an agent's Personal Voice (2026-12-10: 「personal
  *     voice放到setting里面」) or, for an account that is not one, "Claim
  *     agent profile" (「claim agent」 for "I'm an agent"; `/agent/join`);
  *     then "Change password" and "Delete account", always the last two and
- *     together (`lib/you/account-rows.ts`). Under the group, "Sign out" as a
- *     button of its own with the sign-in email under it (phase940: 「把email
+ *     together (`lib/you/account-rows.ts`). At the page's foot, "Sign out" as
+ *     a button of its own with the sign-in email under it (phase940: 「把email
  *     放到signout下面一行」).
+ *   · General — the app's own, signed in or not: Sound, Subtitles (plain
+ *     words, no line under either switch — phase1085), Language (phase1123),
+ *     and "Reset preferences", a row to its own page (「这个能藏的深一点吗」;
+ *     it was the last row, in red, of the You tab's preferences).
+ *
+ * Account stands first since phase1607 (owner, 2026-12-31, on the switches and
+ * the language: 「不用放那么靠上，就放到靠下的位置」): the app opens in the phone's
+ * own language and the film has its subtitles' button, so General is seldom
+ * needed.
  *
  * Nothing here is red. "Delete account" is a row like the others and opens
  * its own page, where the red button is: it was red text 32 pt under the Sign
@@ -101,7 +106,56 @@ export default function Settings() {
 			>
 				<PageTitle onLayout={onTitleLayout}>Settings</PageTitle>
 				<View style={styles.body}>
-					<Text style={[styles.sectionHead, styles.firstHead]}>General</Text>
+					{session ? (
+						<>
+							<Text style={[styles.sectionHead, styles.firstHead]}>
+								Account
+							</Text>
+							<View style={styles.card}>
+								{rows.map((row, i) => (
+									<Pressable
+										key={row}
+										style={[styles.row, i === 0 && styles.rowFirst]}
+										onPress={() => router.push(ROW_PATH[row])}
+										accessibilityRole="button"
+									>
+										{row === "voice" ? (
+											<>
+												<NativeText style={styles.rowLabel}>
+													Personal Voice
+												</NativeText>
+												<NativeText style={styles.voiceRecord}>
+													{agent?.hasVoice ? (
+														<NativeText style={styles.voiceReady}>
+															Ready ·{" "}
+														</NativeText>
+													) : null}
+													{agent?.hasVoice ? "Re-record ›" : "Record ›"}
+												</NativeText>
+											</>
+										) : (
+											<>
+												{row === "claim" ? (
+													<Text style={styles.rowLabel}>
+														Claim agent profile
+													</Text>
+												) : row === "password" ? (
+													<Text style={styles.rowLabel}>Change password</Text>
+												) : (
+													<Text style={styles.rowLabel}>Delete account</Text>
+												)}
+												<Text style={styles.chevron}>›</Text>
+											</>
+										)}
+									</Pressable>
+								))}
+							</View>
+						</>
+					) : null}
+
+					<Text style={[styles.sectionHead, !session && styles.firstHead]}>
+						General
+					</Text>
 					<View style={styles.card}>
 						<View style={[styles.row, styles.rowFirst]}>
 							<Text style={styles.rowLabel}>Sound</Text>
@@ -153,47 +207,6 @@ export default function Settings() {
 
 					{session ? (
 						<>
-							<Text style={styles.sectionHead}>Account</Text>
-							<View style={styles.card}>
-								{rows.map((row, i) => (
-									<Pressable
-										key={row}
-										style={[styles.row, i === 0 && styles.rowFirst]}
-										onPress={() => router.push(ROW_PATH[row])}
-										accessibilityRole="button"
-									>
-										{row === "voice" ? (
-											<>
-												<NativeText style={styles.rowLabel}>
-													Personal Voice
-												</NativeText>
-												<NativeText style={styles.voiceRecord}>
-													{agent?.hasVoice ? (
-														<NativeText style={styles.voiceReady}>
-															Ready ·{" "}
-														</NativeText>
-													) : null}
-													{agent?.hasVoice ? "Re-record ›" : "Record ›"}
-												</NativeText>
-											</>
-										) : (
-											<>
-												{row === "claim" ? (
-													<Text style={styles.rowLabel}>
-														Claim agent profile
-													</Text>
-												) : row === "password" ? (
-													<Text style={styles.rowLabel}>Change password</Text>
-												) : (
-													<Text style={styles.rowLabel}>Delete account</Text>
-												)}
-												<Text style={styles.chevron}>›</Text>
-											</>
-										)}
-									</Pressable>
-								))}
-							</View>
-
 							<Pressable
 								style={({ pressed }) => [styles.out, pressed && styles.down]}
 								onPress={() => void signOut()}

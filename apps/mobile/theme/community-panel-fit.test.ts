@@ -117,6 +117,14 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		expect(guard).not.toMatch(/top\.kind === "/);
 	});
 
+	it("has its subtitles button pressed by the feed, as the speaker is", () => {
+		expect(SRC).toContain("arm(SUBTITLES_TAP_TARGET)");
+		const branch = FEED.slice(FEED.indexOf("target === SUBTITLES_TAP_TARGET"));
+		expect(branch.slice(0, branch.indexOf("return;"))).toContain(
+			"toggleSubtitles()",
+		);
+	});
+
 	it("draws nothing beside the name, and keeps a long name whole", () => {
 		// Owner 2026-11-21: "去掉community name旁边的小label 没啥用". The signal
 		// glyphs that sat right of the name since 2026-08-22 are gone, and so is

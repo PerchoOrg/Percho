@@ -80,6 +80,7 @@ import {
 	FMLS_DMCA_TAP_TARGET,
 	MAKE_TOUR_TAP_TARGET,
 	SAVE_TAP_TARGET,
+	SUBTITLES_TAP_TARGET,
 } from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
@@ -229,6 +230,7 @@ import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
 import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
+import { useSubtitlesStore } from "../../state/subtitles";
 import { useTutorialStore } from "../../state/tutorial";
 import {
 	BAND_FOOT,
@@ -503,6 +505,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const scope = useFeedSession((s) => s.signals.scope);
 
 	const toggleSound = useSoundStore((s) => s.toggle);
+	const toggleSubtitles = useSubtitlesStore((s) => s.toggle);
 
 	const enqueue = useEventQueue((s) => s.enqueue);
 	const takeSeq = useEventQueue((s) => s.takeSeq);
@@ -2042,6 +2045,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				toggleSound();
 				return;
 			}
+			if (target === SUBTITLES_TAP_TARGET) {
+				toggleSubtitles();
+				return;
+			}
 			if (target === SAVE_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				// Every face except the trade-off draws the bookmark, and under
@@ -2199,6 +2206,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			activeIndex,
 			toggleSaved,
 			toggleSound,
+			toggleSubtitles,
 			emitGesture,
 			recordLiked,
 			bringBack,

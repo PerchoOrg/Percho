@@ -222,8 +222,13 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
+import { SubtitlesDisc } from "./SubtitlesDisc";
 import { TourButtons } from "./TourButtons";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
+import {
+	EXPLORE_TAP_TARGET,
+	SAVE_TAP_TARGET,
+	SUBTITLES_TAP_TARGET,
+} from "./tap-targets";
 
 /**
  * Tour progress. 3pt and inset, up from a 2pt hairline flush with the card's
@@ -327,6 +332,8 @@ const NAME_MIN_SCALE = 0.6;
 const NO_WORDS: readonly FilmSubtitle[] = [];
 /** A subtitle line that runs past the width shrinks this far, then is cut. */
 const SUBTITLE_MIN_SCALE = 0.8;
+/** How long the button's own words stay where the subtitle is. */
+const SUBTITLE_NOTE_MS = 1300;
 /** Lifts the subtitle's baseline onto Explore's word's (see `subtitleBox`). */
 const SUBTITLE_LIFT = 5;
 /**
@@ -551,10 +558,24 @@ export function CommunityFace({
 		if (width > 0) setWordRoom(width);
 	}, []);
 	const words = useSubtitles(film?.subtitles ?? NO_WORDS, film?.said, wordRoom);
+	/** The film has words to show here: their line and their button are drawn. */
+	const captioned = nameAbove && !lines && words.length > 0;
 	const subtitles = useMemo(
-		() => (nameAbove && subtitlesOn && !lines ? words : []),
-		[nameAbove, subtitlesOn, lines, words],
+		() => (captioned && subtitlesOn ? words : []),
+		[captioned, subtitlesOn, words],
 	);
+	const toggleSubtitles = useSubtitlesStore((s) => s.toggle);
+	/**
+	 * The button's answer, where the words are and for a moment (phase1607):
+	 * pressed between two spoken lines, nothing else there would change.
+	 */
+	const presses = useSubtitlesStore((s) => s.presses);
+	const [answered, setAnswered] = useState(presses);
+	useEffect(() => {
+		if (presses === answered) return;
+		const done = setTimeout(() => setAnswered(presses), SUBTITLE_NOTE_MS);
+		return () => clearTimeout(done);
+	}, [presses, answered]);
 	/**
 	 * The tag and the name are drawn on the film only where the block above
 	 * the card does not say them (phase1083): with subtitles off, or a film
@@ -1106,23 +1127,41 @@ export function CommunityFace({
 						},
 					]}
 				>
-					{subtitles.length > 0 ? (
+					{captioned ? (
 						// The narrator's words where the name was (phase990), one line
 						// filled to the width (phase997) as this phone has it
 						// (phase1451); one that runs over shrinks a little rather than
 						// wrap.
-						// Between two spoken lines the place is empty.
-						<View style={styles.subtitleBox} pointerEvents="none">
-							<NativeText
-								style={styles.subtitle}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-								minimumFontScale={SUBTITLE_MIN_SCALE}
-								accessibilityLiveRegion="polite"
-							>
-								{subtitle?.text ?? ""}
-							</NativeText>
-						</View>
+						// Between two spoken lines, and with the subtitles off, the
+						// place is empty; their button stays over it (phase1607).
+						<>
+							<View style={styles.subtitlesDisc}>
+								<SubtitlesDisc
+									on={subtitlesOn}
+									onPress={toggleSubtitles}
+									{...(tapSlot
+										? { onTouchStart: arm(SUBTITLES_TAP_TARGET) }
+										: {})}
+								/>
+							</View>
+							<View style={styles.subtitleBox} pointerEvents="none">
+								{!subtitle && presses !== answered ? (
+									<Text style={styles.subtitle} numberOfLines={1}>
+										{subtitlesOn ? "Subtitles on" : "Subtitles off"}
+									</Text>
+								) : (
+									<NativeText
+										style={styles.subtitle}
+										numberOfLines={1}
+										adjustsFontSizeToFit
+										minimumFontScale={SUBTITLE_MIN_SCALE}
+										accessibilityLiveRegion="polite"
+									>
+										{subtitle?.text ?? ""}
+									</NativeText>
+								)}
+							</View>
+						</>
 					) : nameOnFilm ? (
 						<View style={styles.tagRow}>
 							<Text style={styles.badgeLabel}>{tag}</Text>
@@ -1494,6 +1533,8 @@ const styles = StyleSheet.create({
 		alignSelf: "flex-start",
 		marginBottom: 6,
 	},
+	/** Over the words, its edge a little outside theirs, as a round thing sits. */
+	subtitlesDisc: { alignSelf: "flex-start", marginLeft: -6, marginBottom: 4 },
 	/**
 	 * The subtitles' place (phase990): one line, 16 pt, white over the card's
 	 * scrim with a shadow for a bright picture — the owner's pick off
