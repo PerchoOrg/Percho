@@ -106,10 +106,10 @@ export default function TermsPage() {
       <p>
         When you request a tour of a home, we forward your name, contact details and message to the
         agent you are with in the app or, if there is none, to an agent who can show you the home.
-        You can also write to an agent in the app; the agent sees
-        your name and what you write. The contact button on an agent&apos;s own card opens your
-        phone or mail app instead. Percho is not a party to any conversation or transaction that
-        follows, and does not guarantee that an agent will respond.
+        You can also write to an agent in the app; the agent sees your name and what you write. The
+        contact button on an agent&apos;s own card opens your phone or mail app instead. Percho is
+        not a party to any conversation or transaction that follows, and does not guarantee that an
+        agent will respond.
       </p>
 
       <h2>8. Copyright</h2>

@@ -158,10 +158,10 @@ export default function PrivacyPage() {
         video delivery (Cloudflare), email (Resend), sign-in (Apple and Google), notifications
         (Apple), finding an address you type into Search (Google Maps) and app updates (Expo); (b)
         AI service providers that process photos, video and voice recordings to make tours — Google,
-        and video models reached through OpenRouter; (c) the agent you are with, or one who can
-        show you the home, when you request a tour, and an agent you write to; (d) law enforcement when required by valid legal
-        process. We do not sell personal information, and we do not share it with advertisers or
-        data brokers.
+        and video models reached through OpenRouter; (c) the agent you are with, or one who can show
+        you the home, when you request a tour, and an agent you write to; (d) law enforcement when
+        required by valid legal process. We do not sell personal information, and we do not share it
+        with advertisers or data brokers.
       </p>
 
       <h2>4. Your choices</h2>
