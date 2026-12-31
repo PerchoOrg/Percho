@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 17:58 UTC — phase1607.1: the You tab and Settings drawn again as other apps lay them out; the three boxes are out (a demo page, `/demos/you-settings-v2`)
+
+**Objective**: owner, on `/demos/you-settings-v1`: 「你这几个三个八的在头上并排放的设计，从来没见人用过。嗯，你再参考参考类似的别的 app 是怎么设计的。」 A is out. Drawn, nothing in the app is changed.
+**What others do** (sources are linked on the page):
+- Captions are turned off where the film is watched, in all four: TikTok, hold the caption, "Hide captions" (and a switch under Settings, Display); Instagram, the three dots, "Closed captions"; YouTube, the CC button on the player, remembered; Netflix, "Audio & Subtitles" on the playing screen.
+- Settings are lists of rows. Language is one row of them in TikTok (with a small icon) and YouTube (behind the gear at the You tab's top right), and in Netflix's profile.
+- Read: YouTube's and Netflix's own help; TikTok and Instagram from real screenshots in articles (2022 to 2024), their help pages gave no text. The page has sketches, not those screenshots.
+**Drawn**:
+- **C** (recommended): a group of three rows, "Sound & language", on the You tab between Recent and Preferences, each with an icon, all in the first screen; Settings is Reset preferences, Privacy, Terms, Credits, and Account.
+- **D**: YouTube's way, a gear at the You tab's top right beside an agent's photo, no Settings row at the foot; the three stay first on Settings. One tap more.
+- With either: hold the subtitle on a film for "Hide subtitles"; off, hold the name that stands there for "Show subtitles". The same switch as the You tab's.
+**For the build**: the subtitle's box takes no touches today and the card's tap is the feed's own gesture (`use-swipe-card.ts`), so the hold is a gesture there with a target of its own; a long press on a film does nothing now. "Sound & language", "Hide subtitles" and "Show subtitles" need rows in `lang-words`. The icons are drawn with `react-native-svg`, as `QuestionGlyph` is.
+**Mine, caught before it was up**: the first draft had made-up figures and a made-up line for Seven Oaks; they are the ones `/demos/swipe-up-explore-v1` took from its page.
+**Next steps**: his 「C 做」 or 「D 做」; 「片子上不加」 leaves the hold out, 「底下五个词不动」 keeps the foot as it is.
+
 ## 2026-12-31 17:57 UTC — phase1608: from a home up to its community, city and metro area (a demo page)
 
 **Objective**: owner: 「从 homes 能找到 community，community 能找到 city 吗？…从 city 能找到 metro area 吗？」, then 「好」 to a demo of the three.
