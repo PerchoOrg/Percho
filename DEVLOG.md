@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 19:02 UTC — phase1607.6: OTA of the subtitles' button, Settings' order and the way up a level, to 1.3.0 and 1.2.0
+
+**Actions**: phases 1607.4, 1607.5 and 1612 (18 files, one patch for both) laid on phase1602.1's updates, on the owner's 「ota」 to 「要不要现在把这次的 CC 按钮、上次的字幕按钮和 Settings 新顺序一起发到手机上（ota）？」, which named phase1612 as going with it.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/ff2f78bb-eb3c-4a3f-ad95-2a16982a97d0`, on `f5827933`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/d7d13f46-3427-410c-8040-28ecac3b7a45`, on `70c46176`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/subtitles-lead-up-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both in one worktree, or give each runtime its own and run them at once; `files.txt` is the 18 files. Every earlier "not lost" check is kept (the files that draw a wide cover are 13 now: the home's page has the row's photograph). A new one asks the live server for a community's `cityPage` before anything is sent.
+**Mended to the bases**: a card with no film shows a photograph's own words there, up to two lines and with subtitles off (main no longer does): kept, with no button, since nobody speaks them. Left out: Android's language (`lib/lang/device.ts`) and Android's `onBodyLayout`.
+**Checks**: both rehearsals (fingerprint, `tsc`, 1,838 and 1,831 tests, production server only). The 1.3.0 update in a simulator (iPhone 17 Pro Max, production data, muted): the button on Seven Oaks's card and page, no button on Rockmart's card (no film), Settings signed out, the row on Seven Oaks, Alpharetta and a home at 125 W Meadows Court, the last one tapped through to Seven Oaks. After it went out Expo's server answers both runtimes with these groups.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen; Settings signed in, in this bundle.
+
 ## 2026-12-31 18:51 UTC — phase1607.5: the subtitles' button on the film of a place's page too
 
 **Objective**: Owner, on phase1607.4: 「小区详情页顶部那个片子也也可以加同样的这个 CC。嗯，你说的这个没登录的这个组，它的上面应该 OK，但是这一部分内容应该放到，就是这个 setting 应该放到，呃，它浏览记录，还有它的 preference 这些之后。」
