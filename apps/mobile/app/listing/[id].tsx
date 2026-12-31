@@ -59,6 +59,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
+import { DirectionsDisc } from "../../components/DirectionsDisc";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { Text } from "../../components/Text";
@@ -86,6 +87,7 @@ import {
 import { HomeTitleBar } from "../../components/listing/home/HomeTitleBar";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { directionsLabel, openDirections } from "../../lib/directions";
 import { assumptionLine, buildCost } from "../../lib/listing/cost";
 import { useListingDetail } from "../../lib/listing/detail-dto";
 import {
@@ -321,6 +323,11 @@ function ListingExploreScreen() {
 		);
 	};
 	const shareUrl = detail.shareUrl;
+	const address = `${detail.address}, ${cityLine}${detail.zip ? ` ${detail.zip}` : ""}`;
+	const driveTo = {
+		name: detail.address,
+		...(detail.visit ?? { address }),
+	};
 
 	return (
 		<View style={styles.screen}>
@@ -366,10 +373,20 @@ function ListingExploreScreen() {
 						)}
 					</View>
 					{!!specs && <Text style={styles.specs}>{specs}</Text>}
-					<Text style={styles.address}>
-						{detail.address}, {cityLine}
-						{detail.zip ? ` ${detail.zip}` : ""}
-					</Text>
+					{/* The whole line is the button (phase1605). */}
+					<Pressable
+						style={({ pressed }) => [
+							styles.addressRow,
+							pressed && styles.pressed,
+						]}
+						onPress={() => openDirections(driveTo)}
+						hitSlop={8}
+						accessibilityRole="button"
+						accessibilityLabel={directionsLabel(driveTo)}
+					>
+						<Text style={styles.address}>{address}</Text>
+						<DirectionsDisc on="page" />
+					</Pressable>
 					{/* FMLS number and update date with the listing (13.7.b, 12.3(h)) */}
 					<FmlsListingTag
 						mlsNumber={detail.mlsNumber}
@@ -645,10 +662,17 @@ const styles = StyleSheet.create({
 		marginTop: 6,
 		fontFamily: fonts.ui,
 	},
+	addressRow: {
+		marginTop: 3,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	pressed: { opacity: 0.6 },
 	address: {
+		flexShrink: 1,
 		fontSize: 15,
 		color: explore.ink2,
-		marginTop: 3,
 		fontFamily: fonts.ui,
 	},
 	costNote: {

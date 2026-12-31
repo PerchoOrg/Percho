@@ -95,6 +95,11 @@ export interface CommunityDetailDTO {
 	heroUrl?: string;
 	/** Where it is, for the Saved tab's map view. Absent on an older API. */
 	center?: { lat: number; lng: number };
+	/**
+	 * Where Directions takes a buyer (phase1605): a street its homes stand on,
+	 * which `center` need not be. Absent where the server knows of none.
+	 */
+	visit?: { lat: number; lng: number };
 	/** The community's film — the SAME one the feed card plays. */
 	videoUrl?: string;
 	/** Present only when `videoUrl` is the assembled tour. */
