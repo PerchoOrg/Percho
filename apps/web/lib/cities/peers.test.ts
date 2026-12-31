@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { communitiesOf, peersOf } from './peers';
+import { areaOfCity, communitiesOf, peersOf } from './peers';
 
 const city = (id: string, county: string | null, state = 'GA') => ({ id, name: id, state, county });
 const area = {
@@ -43,6 +43,18 @@ describe('peersOf', () => {
     expect(peersOf(five[0] ?? city('a', 'Bergen', 'NJ'), [two], five, prices)?.cities).toHaveLength(
       5,
     );
+  });
+});
+
+describe('areaOfCity', () => {
+  it('is the area with the city’s county, however few its cities and with no price', () => {
+    expect(areaOfCity(city('z', 'Fulton'), [area])?.name).toBe('Greater Atlanta');
+  });
+
+  it('is nothing in another county, another state, or with no county', () => {
+    expect(areaOfCity(city('f', 'Hall'), [area])).toBeUndefined();
+    expect(areaOfCity(city('f', 'Fulton', 'NY'), [area])).toBeUndefined();
+    expect(areaOfCity(city('f', null), [area])).toBeUndefined();
   });
 });
 

@@ -359,7 +359,7 @@ export async function fetchCityDetail(
     // Every city's price, for where this one stands among its area's (phase1551).
     fetchCityPeers(service, city, pricing).catch((err) => {
       console.warn('[city] peers unavailable', err);
-      return undefined;
+      return {};
     }),
     fetchCityCommunities(service, city).catch((err) => {
       console.warn('[city] communities unavailable', err);
@@ -449,7 +449,7 @@ export async function fetchCityDetail(
     console.warn('[city] film unavailable', err);
   }
 
-  const [prices, peers, communities, reviews, holding, facts, found, priceTrend] = await reading;
+  const [prices, among, communities, reviews, holding, facts, found, priceTrend] = await reading;
   const price = prices.get(city.id);
   const forecast = cityForecast(city.county);
   const hazards = cityHazards(city.slug, city.page_data);
@@ -491,7 +491,7 @@ export async function fetchCityDetail(
     ...(forecast ? { forecast } : {}),
     ...(holding ? { holding } : {}),
     ...(allSchools ? { allSchools } : {}),
-    ...(peers ? { peers } : {}),
+    ...among,
     ...(communities ? { communities } : {}),
     ...(work ? { work } : {}),
     links: [

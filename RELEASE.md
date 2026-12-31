@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: every page now leads up a level. A home's page has its neighborhood in a row under the address, a neighborhood's page has its city, and a city's page has its metro area, each with a photo; tap it to see that place. The neighborhood's name is no longer at the very top of a home's page. With the next app update
 - App: subtitles can be turned off and on right on the video. A small CC button sits over the words: one tap and they are gone, another and they are back, for every video, and the app remembers it. In Settings, the sound, subtitles and language rows now come after your account. With the next app update
 - Shared neighborhood, city and metro area videos show the Percho logo once at the top of the page; it was there twice. There now without an update
 - A shared home now opens on its photos, all of them, with the price and the button to the app under them. It opened on a black screen before, and its link in a chat had no picture. The FMLS notice is at the end of the page. There now without an update

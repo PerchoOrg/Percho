@@ -40,6 +40,7 @@
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { type SoldRow, type Still, withSold } from '@/lib/basic-cards/card';
 import { basicPlace, coverPhoto, readSold, readStills } from '@/lib/basic-cards/stills';
+import { fetchCityPage } from '@/lib/cities/city-page';
 import { fetchPriceTrend } from '@/lib/cities/home-prices';
 import { cityPlace, communityPlace, zipPlace } from '@/lib/cities/home-values';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
@@ -121,6 +122,8 @@ export interface CommunityDetailDTO {
   name: string;
   city: string;
   state: string;
+  /** Its city's page, where there is one, and the city's photograph (phase1612). */
+  cityPage?: { slug: string; photo?: string };
   /**
    * Absent when the row has no cover photo — about half of them, and since
    * the map's community dots (phase277) every one of those is reachable.
@@ -318,23 +321,25 @@ export async function fetchCommunityDetail(
   if (!row) return null;
   // Counts of real places, fetched here too so this page cannot show WEAKER
   // facts than the tile the user tapped to reach it.
-  const [poiCounts, videos, reviews, stored, basic, police, visit, priceTrend] = await Promise.all([
-    fetchPoiCounts(supabase, [row.id]),
-    // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
-    fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
-    fetchCommunityReviews(supabase, row.id),
-    fetchCommunityProfile(row.id),
-    opts.basic ? readBasic(row.id) : { stills: [], sold: null },
-    fetchPolice(row.id),
-    fetchVisit(row.id),
-    opts.basic
-      ? fetchPriceTrend(createUncachedServiceClient(), [
-          communityPlace(row.id),
-          ...(row.zip ? [zipPlace(row.zip)] : []),
-          ...(row.city && row.state ? [cityPlace(row.city, row.state)] : []),
-        ])
-      : undefined,
-  ]);
+  const [poiCounts, videos, reviews, stored, basic, police, visit, priceTrend, cityPage] =
+    await Promise.all([
+      fetchPoiCounts(supabase, [row.id]),
+      // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
+      fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
+      fetchCommunityReviews(supabase, row.id),
+      fetchCommunityProfile(row.id),
+      opts.basic ? readBasic(row.id) : { stills: [], sold: null },
+      fetchPolice(row.id),
+      fetchVisit(row.id),
+      opts.basic
+        ? fetchPriceTrend(createUncachedServiceClient(), [
+            communityPlace(row.id),
+            ...(row.zip ? [zipPlace(row.zip)] : []),
+            ...(row.city && row.state ? [cityPlace(row.city, row.state)] : []),
+          ])
+        : undefined,
+      opts.basic ? fetchCityPage(row.city, row.state) : undefined,
+    ]);
   // The winning-uid rule lives in `fetchVerticalVideos`; re-deciding it here
   // would let this page and the feed card disagree about which film is "the"
   // tour.
@@ -394,6 +399,7 @@ export async function fetchCommunityDetail(
   return {
     ...detail,
     ...(visit ? { visit } : {}),
+    ...(cityPage ? { cityPage } : {}),
     ...(firstStill ? { heroUrl: firstStill.url } : {}),
     ...(reviews ? { reviews } : {}),
     ...(profile ? { profile } : {}),

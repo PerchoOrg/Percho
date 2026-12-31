@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 18:48 UTC — phase1612: every page leads up a level, by a row with the place's photograph
+
+**Objective**: owner: 「现在从 city 可以找到 community，community 可以找到 homes，反过来从 homes 能找到 community，community 能找到 city 吗？同样的道理，从 city 能找到 metro area 吗？」 Only a home led to its community. Off `/demos/places-lead-up-v3` he chose B: 「换成整行的卡片」.
+**Actions**:
+- `apps/mobile/components/UpRow.tsx`, new: photograph, kind ("Community" / "City" / "Metro area"), name, arrow, the page's width. It opens the place's card (`openPlace`), as every place does since phase1469. Under the address on a home's page, under the green band on a community's and a city's.
+- A home's bar is back, save and more. The community's name over the city stood in it, and he asked whether it had to (「本身返回就已经是在小区了」).
+- A city's band no longer names its county where the row names its metro area (「都会区换调县名」). A city in neither area with a page keeps the county (Macon).
+- API: a community's detail carries `cityPage` (slug, photograph; `lib/cities/city-page.ts`), a city's carries `area` (slug, name, photograph; `lib/cities/peers.ts`). The photograph is the film's first frame at 240×180 (13 KB, the whole frame is 69 KB), or a basic card's first photograph. Absent on an older API and where there is no page: no row then.
+- `useCommunity` tells "being read" (undefined) from "could not be read" (null): the row keeps its height while it waits and is not drawn when it would open nothing.
+**Checked**: against a local server with production data: Windward, Neely Farm, Park Towers; Rockmart, Eatonton and Jackson, cities with a basic card only; Fripp Island and Big Canoe, whose cities have no page (no row). In a simulator (iPhone 17, muted): the three pages, South Fulton, Macon and Fripp Island as drawn, and each row tapped through to its card and back. Not seen: a 375 or 390 screen, Android, the other four languages (the kinds' words have their rows).
+**Decisions**: The two added reads on a community's page (its city, whether it has a basic card) run beside the page's others; a city with a basic card alone needs one more, for its photograph. The photograph comes from the server, not the feed's pool, which holds no city without a film.
+**Known**: A home's page now names its community twice: this row, and the "Living in Windward" card further down with what the listing says the neighbourhood has. Left as it is, his call.
+**Next steps**: On main, not on phones. JavaScript only, so an OTA carries it, on his word.
+
 ## 2026-12-31 18:39 UTC — phase1607.4: the subtitles' button on the film, Settings with its switches lower, and the phone's own language on Android too
 
 **Objective**: Owner, on `/demos/subtitle-switch-v2`: 「就你推荐的这个方案，嗯，有没有办法识别用户的系统语言，然后用默认的语言变成系统语言？」 (so: G), then 「要是能找到系统语言，跟随系统语言的话，那设置里边这几个 button 不用放那么靠上，就放到靠下的位置」.

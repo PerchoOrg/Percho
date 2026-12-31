@@ -1,4 +1,5 @@
 import { publicCoverImageUrl } from '@/lib/communities/cover';
+import { streamPosterSmallUrl } from '@/lib/feed/vertical-videos';
 import type { createUncachedServiceClient } from '@/lib/supabase/server';
 /**
  * Two things a city's page shows that are about other places (phase1551):
@@ -25,24 +26,35 @@ interface PeerCity {
   county: string | null;
 }
 
+interface PeerArea {
+  name: string;
+  states: readonly string[];
+  counties: readonly string[];
+}
+
+/** As on the area's own page: the city's county is one of the area's (`areaCitySlugs`). */
+const inArea = (c: PeerCity, a: PeerArea) =>
+  c.county !== null &&
+  a.states.includes(c.state) &&
+  (a.counties.includes(`${c.county} County`) ||
+    a.counties.includes(`${c.county} County, ${c.state}`));
+
+/** The metro area a city is in; undefined where it is in none of these. PURE. */
+export const areaOfCity = <A extends PeerArea>(city: PeerCity, areas: readonly A[]) =>
+  areas.find((a) => inArea(city, a));
+
 /**
  * The cities of the metro area this city is in, each with its middle sale,
- * lowest first. A city is in an area as on the area's own page: its county is
- * one of the area's (`areaCitySlugs`). Undefined where the city is in no area
- * that has its counties, has no figure itself, or stands among too few. PURE.
+ * lowest first. Undefined where the city is in no area that has its counties,
+ * has no figure itself, or stands among too few. PURE.
  */
 export function peersOf(
   city: PeerCity,
-  areas: ReadonlyArray<{ name: string; states: readonly string[]; counties: readonly string[] }>,
+  areas: readonly PeerArea[],
   cities: readonly PeerCity[],
   prices: ReadonlyMap<string, { mid: number }>,
 ): CityDetailDTO['peers'] | undefined {
-  const inArea = (c: PeerCity, a: (typeof areas)[number]) =>
-    c.county !== null &&
-    a.states.includes(c.state) &&
-    (a.counties.includes(`${c.county} County`) ||
-      a.counties.includes(`${c.county} County, ${c.state}`));
-  const area = areas.find((a) => inArea(city, a));
+  const area = areaOfCity(city, areas);
   if (!area || !prices.has(city.id)) return undefined;
   const priced = cities.flatMap((c) => {
     const price = prices.get(c.id);
@@ -52,30 +64,47 @@ export function peersOf(
   return { area: area.name, cities: priced.sort((a, b) => a.mid - b.mid) };
 }
 
+const AREA_CUTS = 'metro_area_tour_assemblies';
+
+/** Its peers, and the area itself, whose page the city's leads up to (phase1612). */
 export async function fetchCityPeers(
   service: Service,
   city: PeerCity,
   /** Still being read: the two reads here do not wait for it. */
   pricing: Promise<ReadonlyMap<string, { mid: number }>>,
-): Promise<CityDetailDTO['peers'] | undefined> {
+): Promise<Pick<CityDetailDTO, 'area' | 'peers'>> {
   const [areas, cities, prices] = await Promise.all([
-    service.from('metro_areas').select('name, states, page_data').eq('status', 'active'),
+    service
+      .from('metro_areas')
+      .select(`slug, name, states, page_data, ${AREA_CUTS}(cf_stream_uid)`)
+      .eq('status', 'active')
+      .eq(`${AREA_CUTS}.status`, 'ready')
+      .not(`${AREA_CUTS}.cf_stream_uid`, 'is', null)
+      .order('created_at', { referencedTable: AREA_CUTS, ascending: false })
+      .limit(1, { referencedTable: AREA_CUTS }),
     service.from('cities').select('id, name, state, county').eq('status', 'active'),
     pricing,
   ]);
   if (areas.error || cities.error) {
     console.warn('[city] peers unavailable', areas.error ?? cities.error);
-    return undefined;
+    return {};
   }
-  return peersOf(
-    city,
-    (areas.data ?? []).flatMap((a) => {
-      const counties = readAreaCard(a.page_data)?.counties;
-      return counties ? [{ name: a.name, states: a.states, counties }] : [];
-    }),
-    cities.data ?? [],
-    prices,
-  );
+  const known = (areas.data ?? []).flatMap((a) => {
+    const counties = readAreaCard(a.page_data)?.counties;
+    const uid = a.metro_area_tour_assemblies[0]?.cf_stream_uid;
+    const page = {
+      slug: a.slug,
+      name: a.name,
+      ...(uid ? { photo: streamPosterSmallUrl(uid) } : {}),
+    };
+    return counties ? [{ name: a.name, states: a.states, counties, page }] : [];
+  });
+  const area = areaOfCity(city, known);
+  const peers = peersOf(city, known, cities.data ?? [], prices);
+  return {
+    ...(area ? { area: area.page } : {}),
+    ...(peers ? { peers } : {}),
+  };
 }
 
 interface FilmedRow {

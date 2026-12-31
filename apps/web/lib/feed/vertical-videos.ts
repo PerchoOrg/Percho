@@ -59,6 +59,10 @@ export function streamPosterUrl(uid: string): string {
   return `${CF_STREAM_BASE}/${uid}/thumbnails/thumbnail.jpg?time=1s`;
 }
 
+/** The same frame for a row's photograph, 76×56 on the phone (phase1612). */
+export const streamPosterSmallUrl = (uid: string): string =>
+  `${streamPosterUrl(uid)}&width=240&height=180&fit=crop`;
+
 /**
  * The film's opening frame — what a feed card shows while its film loads, so
  * the picture does not change when the film starts (owner, 2026-12-16, on

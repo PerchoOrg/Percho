@@ -5,10 +5,11 @@
  * 零散 还没有改成照片」, 「详情页房子的信息也太少了 你看看fmls传回来的data里有什么
  * 可以显示的」. Off `/demos/home-design-v5` (「做！」), top to bottom:
  *
- *   HomeTitleBar   back · the community over the city · save · more
+ *   HomeTitleBar   back · save · more
  *   PhotoHero      every photo whole, by hand; the next two and "all photos"
- *   Head           price and its last cut, beds · baths · sqft, address,
- *                  the FMLS number and update date, the feed card's highlights
+ *   Head           price and its last cut, beds · baths · sqft, address, its
+ *                  community (phase1612; it was the bar's title), the
+ *                  FMLS number and update date, the feed card's highlights
  *   About          the agent's remarks, as written
  *   Layout         beds and baths floor by floor
  *   Monthly cost   on the home's own tax bill and HOA when the listing has them
@@ -63,6 +64,7 @@ import { DirectionsDisc } from "../../components/DirectionsDisc";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { Text } from "../../components/Text";
+import { UpRow } from "../../components/UpRow";
 import { ActionDock } from "../../components/listing/explore/ActionDock";
 import { CostBlock } from "../../components/listing/explore/CostBlock";
 import { InsightRail } from "../../components/listing/explore/InsightRail";
@@ -87,6 +89,7 @@ import {
 import { HomeTitleBar } from "../../components/listing/home/HomeTitleBar";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { coverWideUrl } from "../../lib/api/base";
 import { directionsLabel, openDirections } from "../../lib/directions";
 import { assumptionLine, buildCost } from "../../lib/listing/cost";
 import { useListingDetail } from "../../lib/listing/detail-dto";
@@ -144,7 +147,7 @@ export default function ListingRoute() {
 }
 
 function ListingExploreScreen() {
-	// `community` is the name the feed card already showed, so the title does
+	// `community` is the name the feed card already showed, so its row does
 	// not wait for the community's own fetch.
 	const params = useLocalSearchParams<{ id?: string; community?: string }>();
 	const insets = useSafeAreaInsets();
@@ -332,8 +335,6 @@ function ListingExploreScreen() {
 	return (
 		<View style={styles.screen}>
 			<HomeTitleBar
-				title={communityName ?? cityLine}
-				{...(communityName ? { subtitle: cityLine } : {})}
 				saved={saved}
 				topInset={insets.top}
 				onBack={() => router.back()}
@@ -387,6 +388,21 @@ function ListingExploreScreen() {
 						<Text style={styles.address}>{address}</Text>
 						<DirectionsDisc on="page" />
 					</Pressable>
+					{/* The way up, and where the home is for a buyer who came from
+					    Search, Saved or a message (phase1612). Not drawn where the
+					    community could not be read: it would open nothing. */}
+					{!!detail.communityId && community !== null && (
+						<View style={styles.community}>
+							<UpRow
+								kind="community"
+								name={communityName ?? " "}
+								{...(community ? { slug: community.slug } : {})}
+								{...(community?.heroUrl
+									? { photo: coverWideUrl(community.heroUrl) }
+									: {})}
+							/>
+						</View>
+					)}
 					{/* FMLS number and update date with the listing (13.7.b, 12.3(h)) */}
 					<FmlsListingTag
 						mlsNumber={detail.mlsNumber}
@@ -675,6 +691,7 @@ const styles = StyleSheet.create({
 		color: explore.ink2,
 		fontFamily: fonts.ui,
 	},
+	community: { marginTop: 12 },
 	costNote: {
 		...textStyles.note,
 		fontSize: 13,
