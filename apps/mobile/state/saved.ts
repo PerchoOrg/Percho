@@ -243,7 +243,7 @@ function savedHydrated(): Promise<void> {
 /**
  * The server's list with the saved areas back in it, each over the save it
  * stood over on this phone: the server holds none, and they were put at the
- * foot at every launch, a city saved yesterday under everything (phase1599).
+ * foot at every launch, a city saved yesterday under everything (phase1600).
  */
 export function withAreas(
 	server: readonly SavedItem[],

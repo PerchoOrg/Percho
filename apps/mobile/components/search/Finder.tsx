@@ -8,7 +8,7 @@ import { type FinderPlace, nearPlaces } from "@percho/shared/finder";
  * to Search opening on this with the map behind a switch, and 「片子」 for what
  * a tile opens: the film, in a deck of the result that pages left and right.
  *
- * The slots are `FinderSlots`, on the map too since phase1599.
+ * The slots are `FinderSlots`, on the map too since phase1600.
  *
  * Phase1095 (owner, 2026-12-21, over `/demos/search-saved-v1`…`v3`):
  *   · the words are on the photographs (「搜索展示页面能不能更沉浸一点 文字占的

@@ -14,7 +14,7 @@ import {
  * `/demos/search-switch-v1`, the row Zillow and Redfin have). Where is places
  * and the drive to work, the price a range (phase1095).
  *
- * Over the list and, since phase1599, over the map, in the same place under
+ * Over the list and, since phase1600, over the map, in the same place under
  * the search box (owner, 2026-12-31: 「地图视角没有filtering」): the map drew
  * what the conditions left, and they could be set on the list alone.
  */

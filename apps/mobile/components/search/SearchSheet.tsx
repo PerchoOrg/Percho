@@ -51,7 +51,7 @@ import { REGION_LABEL, type Region, regionOf } from "@percho/shared/regions";
  *     a group of their own (「school和commute有啥关系不要硬凑」); a
  *     floor or a ceiling as a buyer says it, never a band cut from our
  *     figures. No drive to a highway: 「对于一个外州的的人 完全是噪音」.
- *     The district is a row that opens a page of its own (phase1599; owner,
+ *     The district is a row that opens a page of its own (phase1600; owner,
  *     2026-12-31: 「filtering的学区太多了 不可能全放这里」): they were eighteen
  *     rows of cells by then, and every state adds its own. The page has a field
  *     to type one in, and lists only those the other conditions leave places
@@ -820,7 +820,7 @@ function More(props: Props & { onDistricts: () => void }) {
 }
 
 /**
- * The school districts, on a page of their own (phase1599). Those with a place
+ * The school districts, on a page of their own (phase1600). Those with a place
  * in them once the other conditions are met, most places first; one typed by
  * name is found among all of them, greyed when it would leave nothing.
  */

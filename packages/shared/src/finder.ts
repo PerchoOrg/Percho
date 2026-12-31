@@ -532,7 +532,7 @@ export function districtLabel(district: string): string {
 	return /\bschools?\b/i.test(district) ? district : `${district} Schools`;
 }
 
-/** "Any"; "Forsyth County Schools +1": the districts chosen, on the row that opens them (phase1599). */
+/** "Any"; "Forsyth County Schools +1": the districts chosen, on the row that opens them (phase1600). */
 export function districtsWords(districts: readonly string[]): string {
 	return several(districts.map(districtLabel), "Any");
 }

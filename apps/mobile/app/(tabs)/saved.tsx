@@ -19,9 +19,9 @@
  *     title's row). From phase927 it had a row of its own under the title
  *     (「右上角只留一个compare 另外一个filtering感觉可以移到下面」), a taller
  *     button than Compare; he was told this takes that back. The kind alone
- *     since phase1599 (owner, 2026-12-31: 「收藏里的filtering去掉在哪里的选项
+ *     since phase1600 (owner, 2026-12-31: 「收藏里的filtering去掉在哪里的选项
  *     太多了」): the cities were a second list under it, one row each.
- *   · SORT (phase1599; 「同时能不能增加一个排序的功能」) — as saved, by price
+ *   · SORT (phase1600; 「同时能不能增加一个排序的功能」) — as saved, by price
  *     either way, or by city, which puts a city's saves together
  *     (`lib/saved/sort.ts`). The same button and the same popover.
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
@@ -53,7 +53,7 @@
  * ways to lay the same shortlist out, switched under the title and
  * remembered: Towns (the shelves), Grid (photographs) and List
  * (rows). Towns became the Filter's "Where" in phase961 (owner: 「city可以放
- * 到filter里」), and Sort's "City" in phase1599.
+ * 到filter里」), and Sort's "City" in phase1600.
  * Grid and List are flat — a saved area is a tile of its own — and write a
  * save in the same words (phase961, 「saved list 和grid保持文字一致格式」). A fourth, Map, was taken out in phase502:
  * its map-over-a-rail-of-cards is the Search map's own preview now

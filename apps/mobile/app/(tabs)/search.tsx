@@ -18,7 +18,7 @@ import { hasLink } from "@percho/shared/lookup";
  *     `ViewSwitch`). Map is everything below this section, unchanged,
  *     drawing only what the conditions leave.
  *   · the conditions are set over the map as over the list, by the same row in
- *     the same place (`FinderSlots`, phase1599; owner, 2026-12-31: 「地图视角
+ *     the same place (`FinderSlots`, phase1600; owner, 2026-12-31: 「地图视角
  *     没有filtering」 — an agent's tab opens on the map, and had to go to the
  *     list to find them). With one set the map is of the communities that pass
  *     alone, its counts too: no city, metro area or place with no film, which

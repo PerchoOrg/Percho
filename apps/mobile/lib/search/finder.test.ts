@@ -165,7 +165,7 @@ describe("words", () => {
 		expect(toggled(["a", "b"], "a")).toEqual(["b"]);
 		expect(toggled(["a"], "b")).toEqual(["a", "b"]);
 	});
-	it("says the school districts on the row that opens them (phase1599)", () => {
+	it("says the school districts on the row that opens them (phase1600)", () => {
 		expect(districtsWords([])).toBe("Any");
 		expect(districtsWords(["Forsyth County"])).toBe("Forsyth County Schools");
 		expect(districtsWords(["City Schools of Decatur", "Cobb County"])).toBe(
