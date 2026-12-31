@@ -83,6 +83,7 @@ import { mobileSearchQuerySchema } from '@/lib/zod/mobile-search';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { AppErrors } from './AppErrors';
 import { AutoRefresh } from './AutoRefresh';
 import { ReleaseGap } from './ReleaseGap';
 import { ReviewList, type ReviewListRow } from './ReviewList';
@@ -1083,6 +1084,7 @@ export default async function DashboardPage({
       </div>
 
       <SiteHealth />
+      <AppErrors />
 
       <div className="flex flex-wrap gap-2 text-[13px]">
         <span className="self-center text-ink2 text-xs">Waiting on someone:</span>

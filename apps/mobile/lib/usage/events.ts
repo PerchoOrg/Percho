@@ -129,10 +129,30 @@ export interface TutorialEndEvent extends UsageBase {
 
 export interface AuthEvent extends UsageBase {
 	type: "auth";
-	method: "apple" | "google" | "password";
+	/** `google` too from builds before phase1614. */
+	method: "apple" | "password";
 	/** The form the screen was on: `signIn`, `signUp` or `reset`. */
 	mode: string;
 	ok: boolean;
+	/**
+	 * Why it did not go through (phase1614): `canceled` when the sheet was put
+	 * away, else what failed — a figure of failures says nothing without it.
+	 */
+	why?: string;
+}
+
+/** Something broke (phase1614): see `errors.ts`. */
+export interface AppErrorEvent extends UsageBase {
+	type: "app_error";
+	name: string;
+	message: string;
+	stack: string | null;
+	/** Nothing caught it and the app went down. */
+	fatal: boolean;
+	/** The route that would not draw; null for an error outside of one. */
+	screen: string | null;
+	version: string | null;
+	updateId: string | null;
 }
 
 /**
@@ -189,6 +209,7 @@ export type UsageEvent =
 	| TutorialEndEvent
 	| RolePickEvent
 	| AuthEvent
+	| AppErrorEvent
 	| TimingEvent;
 
 type Unstamped<T> = T extends unknown ? Omit<T, "seq" | "at"> : never;

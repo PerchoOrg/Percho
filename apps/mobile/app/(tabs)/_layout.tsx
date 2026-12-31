@@ -21,7 +21,7 @@
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
 import { AppState } from "react-native";
-import { ScreenLanguage } from "../../components/ScreenLanguage";
+import { GuardedScreen } from "../../components/PageGuard";
 import { TabBar } from "../../components/TabBar";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
 import { readsAreOld } from "../../lib/one-ask";
@@ -75,7 +75,7 @@ export default function TabsLayout() {
 	return (
 		<Tabs
 			screenOptions={{ headerShown: false }}
-			screenLayout={ScreenLanguage}
+			screenLayout={GuardedScreen}
 			tabBar={({ state, navigation }) => (
 				<TabBar
 					tabs={tabs}

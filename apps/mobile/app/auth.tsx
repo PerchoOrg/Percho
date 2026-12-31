@@ -6,11 +6,11 @@
  * Laid out the way sign-in screens usually are (phase311, owner: sign-up
  * belongs under the sign-in form, not "New here, or forgot it? Email me a
  * code"):
- *   - Sign in: email + password with "Forgot password?", then "or" Apple and
- *     Google (phase314; under the form since phase315), and "Don't have an
- *     account? Sign up" at the foot.
- *   - Sign up: email + password (`signUpWithPassword`), then "or" Apple and
- *     Google, with "Already have an account? Sign in".
+ *   - Sign in: email + password with "Forgot password?", then "or" Apple
+ *     (under the form since phase315), and "Don't have an account? Sign up" at
+ *     the foot.
+ *   - Sign up: email + password (`signUpWithPassword`), then "or" Apple, with
+ *     "Already have an account? Sign in".
  *   - Forgot password: email → 6-digit code → signed in → Set a password.
  *     `lib/auth-form.ts` explains why recovery is a code rather than a link.
  *
@@ -31,8 +31,8 @@
  *   - a phone no account has been signed in on opens on "Create account"
  *     (`useAuthStore`'s `returning`), and one opened by a heart says what it
  *     is keeping: "Save Seven Oaks" (`pendingSaveName`);
- *   - Apple and Google say "Continue with", which is true of both forms —
- *     still under the email form, as he set on 2026-11-14;
+ *   - Apple says "Continue with", which is true of both forms — still under
+ *     the email form, as he set on 2026-11-14;
  *   - the foot has "I'm a real estate agent" as a row: it turns this screen
  *     into the agent's (`role=agent`). There is no question to go back to —
  *     the agent's Back takes the tap back and leaves the screen.
@@ -50,7 +50,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgentRow } from "../components/AgentRow";
-import { GoogleButton } from "../components/GoogleButton";
 import { Text, TextInput } from "../components/Text";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import {
@@ -59,9 +58,9 @@ import {
 } from "../hooks/use-page-collapse";
 import {
 	appleSignInAvailable,
+	outcome,
 	requestEmailCode,
 	signInWithApple,
-	signInWithGoogle,
 	signInWithPassword,
 	signUpWithPassword,
 	verifyEmailCode,
@@ -139,16 +138,7 @@ export default function AuthScreen() {
 		setError(null);
 		setBusy(true);
 		const res = await signInWithApple();
-		trackUsage({ type: "auth", method: "apple", mode, ok: res.ok });
-		setBusy(false);
-		if (!res.ok && res.error) setError(res.error);
-	};
-
-	const runGoogle = async () => {
-		setError(null);
-		setBusy(true);
-		const res = await signInWithGoogle();
-		trackUsage({ type: "auth", method: "google", mode, ok: res.ok });
+		trackUsage({ type: "auth", method: "apple", mode, ...outcome(res) });
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
 	};
@@ -170,7 +160,7 @@ export default function AuthScreen() {
 			mode === "signUp"
 				? await signUpWithPassword(addr, password)
 				: await signInWithPassword(addr, password);
-		trackUsage({ type: "auth", method: "password", mode, ok: res.ok });
+		trackUsage({ type: "auth", method: "password", mode, ...outcome(res) });
 		setBusy(false);
 		// Success dismisses via the session effect; only failure lands here.
 		if (!res.ok) setError(res.error ?? "That didn’t work.");
@@ -385,29 +375,22 @@ export default function AuthScreen() {
 					</>
 				)}
 
-				{/* Apple and Google sit under the email form, after an "or"
-				    (owner 2026-11-14: "Sign in with Google 放到登录框下面") —
-				    the agent's page has them too (phase885). */}
-				{mode !== "reset" ? (
+				{/* Apple sits under the email form, after an "or" (owner
+				    2026-11-14: "Sign in with Google 放到登录框下面", of the two
+				    there were) — the agent's page has it too (phase885). */}
+				{mode !== "reset" && appleAvailable ? (
 					<>
 						<Text style={styles.divider}>or</Text>
-						{appleAvailable ? (
-							<AppleAuthentication.AppleAuthenticationButton
-								buttonType={
-									AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
-								}
-								buttonStyle={
-									AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-								}
-								cornerRadius={radii.btn}
-								style={styles.appleBtn}
-								onPress={busy ? () => {} : runApple}
-							/>
-						) : null}
-						<GoogleButton
-							label="Continue with Google"
-							onPress={runGoogle}
-							disabled={busy}
+						<AppleAuthentication.AppleAuthenticationButton
+							buttonType={
+								AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
+							}
+							buttonStyle={
+								AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+							}
+							cornerRadius={radii.btn}
+							style={styles.appleBtn}
+							onPress={busy ? () => {} : runApple}
 						/>
 					</>
 				) : null}

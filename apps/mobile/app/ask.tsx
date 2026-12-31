@@ -40,7 +40,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Face } from "../components/Face";
-import { GoogleButton } from "../components/GoogleButton";
 import { Text, TextInput, useTx } from "../components/Text";
 import { Composer } from "../components/messages/Composer";
 import { Bubble } from "../components/messages/Conversation";
@@ -48,11 +47,10 @@ import { Reach } from "../components/messages/Reach";
 import { accountName } from "../lib/account-name";
 import { coverWideUrl } from "../lib/api/base";
 import {
-	type AuthResult,
 	appleSignInAvailable,
+	outcome,
 	setAccountName,
 	signInWithApple,
-	signInWithGoogle,
 } from "../lib/auth";
 import { haptics } from "../lib/haptics";
 import { messageProblem, sendMessage } from "../lib/messages/api";
@@ -193,14 +191,16 @@ function AskSheet({
 		if (session && stage === "signIn" && !busy && out) proceedRef.current(out);
 	}, [session, stage, busy, out]);
 
-	const signIn = async (
-		method: "apple" | "google",
-		run: () => Promise<AuthResult>,
-	) => {
+	const signIn = async () => {
 		setError(null);
 		setBusy(true);
-		const res = await run();
-		trackUsage({ type: "auth", method, mode: "signIn", ok: res.ok });
+		const res = await signInWithApple();
+		trackUsage({
+			type: "auth",
+			method: "apple",
+			mode: "signIn",
+			...outcome(res),
+		});
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
 	};
@@ -349,8 +349,7 @@ function AskSheet({
 						title={`Sign in to send this to ${first}`}
 						busy={busy}
 						error={error}
-						onApple={() => signIn("apple", signInWithApple)}
-						onGoogle={() => signIn("google", signInWithGoogle)}
+						onApple={signIn}
 						onBack={() => {
 							setError(null);
 							setStage("write");
@@ -459,14 +458,12 @@ function SignIn({
 	busy,
 	error,
 	onApple,
-	onGoogle,
 	onBack,
 }: {
 	title: string;
 	busy: boolean;
 	error: string | null;
 	onApple: () => void;
-	onGoogle: () => void;
 	onBack: () => void;
 }): ReactNode {
 	const [apple, setApple] = useState(false);
@@ -485,11 +482,6 @@ function SignIn({
 					onPress={busy ? () => {} : onApple}
 				/>
 			) : null}
-			<GoogleButton
-				label="Sign in with Google"
-				onPress={onGoogle}
-				disabled={busy}
-			/>
 			{error ? <Text style={styles.error}>{error}</Text> : null}
 			<View style={styles.links}>
 				<Pressable

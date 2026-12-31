@@ -45,11 +45,12 @@ export function FmlsListingTag({
           {mark}
         </span>
       )}
-      <span className="flex min-w-0 items-center gap-1.5">
+      {/* The number and the date are owed whole: each goes onto a second line before it is cut. */}
+      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
         <FmlsLogo />
-        <span className="truncate">{number}</span>
+        <span>{number}</span>
       </span>
-      {updated && <span className="truncate">{updated}</span>}
+      {updated && <span>{updated}</span>}
     </span>
   );
 }

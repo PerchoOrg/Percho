@@ -338,7 +338,11 @@ export function describeEvent(r: UsageRow): string {
         : `Finished ${which}`;
     }
     case 'auth':
-      return `${str(p, 'mode')} with ${str(p, 'method')} — ${field(p, 'ok') === true ? 'ok' : 'failed'}`;
+      return `${str(p, 'mode')} with ${str(p, 'method')} — ${
+        field(p, 'ok') === true ? 'ok' : str(p, 'why') || 'failed'
+      }`;
+    case 'app_error':
+      return `${field(p, 'fatal') === true ? 'The app went down' : 'A page broke'}: ${str(p, 'message')}`;
     default:
       return r.type;
   }

@@ -1063,7 +1063,7 @@ html:has(.site) {
 .site .homes {
   margin-top: 26px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px 12px;
 }
 .site .home {
@@ -1092,14 +1092,13 @@ html:has(.site) {
   color: var(--ink2);
 }
 .site .home .tag {
-  display: block;
   margin-top: 6px;
   font-size: 11px;
   color: var(--ink2);
 }
 @media (min-width: 700px) {
   .site .homes {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 28px 16px;
   }
 }
@@ -1319,6 +1318,10 @@ html:has(.site) {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+}
+/* the caption beside it keeps to its own side, on two lines when it must */
+.site .frame .hit:has(+ .snd) .tag {
+  right: 150px;
 }
 
 /* the Agents page (phase848): a Spotlight beside the headline, then each benefit as a picture */

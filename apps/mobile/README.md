@@ -12,7 +12,7 @@ pnpm --filter @percho/mobile start
 ```
 
 **Not Expo Go.** The App Store's Expo Go follows the newest Expo SDK and the
-app uses native modules Expo Go does not carry (Google Sign-In), so it cannot
+app uses native modules Expo Go does not carry, so it cannot
 open this project (phase313–314). The phone runs our own **development
 client** instead, installed from TestFlight:
 
