@@ -21,9 +21,9 @@
 import type { SpotlightBy } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import type { TourSegment } from '@/lib/feed/tour-segments';
-import { readByIds } from '@/lib/supabase/paginate';
+import { BATCH_IDS, readByIds } from '@/lib/supabase/paginate';
 import { createUncachedAnonClient } from '@/lib/supabase/server';
-import { parseCommunityProfile } from '@/lib/zod/community-profile';
+import { type CardProfile, cardProfileSchema } from '@/lib/zod/community-profile';
 import type {
   CommunityCommute,
   CommunityHomeFacts,
@@ -185,7 +185,6 @@ type CommunityPoolRow = {
   city: string | null;
   state: string | null;
   county?: string | null;
-  description: string | null;
   cover_storage_path: string | null;
   attributes: string[] | null;
   interests: string[] | null;
@@ -205,9 +204,27 @@ type CommunityPoolRow = {
    * reason: fixtures predating the column must keep compiling. */
   lat?: number | null;
   lng?: number | null;
-  /** `communities.profile`, unparsed. Read for the card's glance only; it never leaves. */
-  profile?: unknown;
-};
+  // The parts of `communities.profile` a card reads, each unparsed.
+} & { [K in keyof CardProfile]?: unknown };
+
+/**
+ * What a card is made from. Of the profile, only the parts it reads
+ * (`cardProfileSchema`, which a test holds this to): the whole document was
+ * most of what the phone's feed read of the database, thrown away as it came
+ * (phase1590). No `boundary` — that is the timeout trap, see the header.
+ */
+export const CARD_COLUMNS =
+  'id, slug, name, city, state, county, cover_storage_path, attributes, interests, residents_count, homeowners_pct, avg_age, lat, lng, priceRange:profile->priceRange, cityPrice:profile->cityPrice, estimate:profile->estimate, homeValue:profile->homeValue, homeFacts:profile->homeFacts, feature:profile->feature, age:profile->age, ranks:profile->ranks, commute:profile->commute, schoolDistrict:profile->schoolDistrict, highway:profile->highway';
+
+/** The row's parts of the profile, or null when they no longer fit. PURE. */
+function cardProfile(row: CommunityPoolRow): CardProfile | null {
+  const keys = Object.keys(cardProfileSchema.shape) as (keyof CardProfile)[];
+  // A part the profile does not have is read as null.
+  const parsed = cardProfileSchema.safeParse(
+    Object.fromEntries(keys.flatMap((k) => (row[k] == null ? [] : [[k, row[k]]]))),
+  );
+  return parsed.success ? parsed.data : null;
+}
 
 /**
  * Communities for the pool, ordered by name for a deterministic page window.
@@ -235,10 +252,8 @@ export async function fetchCommunityPool(args: {
     // feed the redline's three highlight tiles; see `community-highlights.ts`.
     // `residents_count` / `homeowners_pct` are two smallints; they are the only
     // two figures that qualify as evidence for a resident-stated reason (see
-    // `community-reasons.ts`). Still no `boundary` — that is the timeout trap.
-    .select(
-      'id, slug, name, city, state, county, description, cover_storage_path, attributes, interests, residents_count, homeowners_pct, avg_age, lat, lng, profile',
-    )
+    // `community-reasons.ts`).
+    .select(CARD_COLUMNS)
     .eq('status', 'active')
     // A card with no photo is not a card (§1.4 is photo-first).
     .not('cover_storage_path', 'is', null);
@@ -286,10 +301,7 @@ export async function fetchCommunityPoolByIds(ids: string[]): Promise<PoolCommun
     rows = (await readByIds(ids, (batch, from, to) =>
       supabase
         .from('communities')
-        // Same column list as the paged read, minus `boundary` — see the header.
-        .select(
-          'id, slug, name, city, state, county, description, cover_storage_path, attributes, interests, residents_count, homeowners_pct, avg_age, lat, lng, profile',
-        )
+        .select(CARD_COLUMNS)
         .eq('status', 'active')
         .not('cover_storage_path', 'is', null)
         .in('id', batch)
@@ -305,11 +317,16 @@ export async function fetchCommunityPoolByIds(ids: string[]): Promise<PoolCommun
   }
   // Same counts as the paged read. Omitting them here would make a by-id card
   // (the dev sampler's path, and the owner's device) show WEAKER facts than the
-  // identical card served from the page window.
-  const poiCounts = await fetchPoiCounts(
-    supabase,
-    rows.map((r) => r.id),
-  );
+  // identical card served from the page window. Not for every filmed community
+  // at once: that was one request naming them all, refused since there are over
+  // 600, and no card in the app draws these facts any more (phase1590).
+  const poiCounts =
+    rows.length > BATCH_IDS
+      ? {}
+      : await fetchPoiCounts(
+          supabase,
+          rows.map((r) => r.id),
+        );
   return projectCommunityPool(rows, poiCounts);
 }
 
@@ -413,7 +430,7 @@ export function projectCommunityPool(
       const icon = signalIcon(label);
       return icon ? { label, icon } : { label };
     });
-    const profile = parseCommunityProfile(r.profile);
+    const profile = cardProfile(r);
     const glance = communityGlance({
       city: r.city ?? '',
       state: r.state,

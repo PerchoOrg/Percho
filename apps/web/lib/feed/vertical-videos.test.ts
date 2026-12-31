@@ -2,7 +2,9 @@ import type { TypedClient } from '@/lib/supabase/server';
 import { describe, expect, it } from 'vitest';
 import {
   type AssemblyRow,
+  fetchFilmCuts,
   fetchVerticalVideos,
+  filmedCommunityIds,
   listCommunityFilms,
   pickCommunityAssemblies,
   playingCuts,
@@ -122,7 +124,7 @@ describe('fetchVerticalVideos', () => {
 
   it('plays a community only its ready assembly — no older video stands in', async () => {
     const { client, read } = clientWith({
-      tour_assemblies: [{ ...row('a', 'film'), id: '1', ordered_clips: [] }],
+      community_cuts_in_use: [{ ...row('a', 'film'), id: '1' }],
       // What a withdrawn community is left with (phase530): neither may play.
       generated_videos: [{ community_id: 'b', cf_stream_uid: 'bucket', created_at: '2026-08-01' }],
       ai_tour_videos: [{ community_id: 'b', storage_path: 'b/old.mp4', created_at: '2026-08-15' }],
@@ -135,9 +137,8 @@ describe('fetchVerticalVideos', () => {
 
   it('reads the shot lists of the cuts that play only (phase1050)', async () => {
     const { client, ins } = clientWith({
-      tour_assemblies: [
+      community_cuts_in_use: [
         { ...row('a', 'new'), id: 'new' },
-        { ...row('a', 'superseded'), id: 'superseded' },
         { ...row('b', 'spotlight', 'f1'), id: 'spotlight' },
         { ...row('b', 'unpublished', 'f2'), id: 'unpublished' },
       ],
@@ -156,16 +157,76 @@ describe('fetchVerticalVideos', () => {
     ]);
   });
 
+  it('names the filmed communities without a shot list, in the order the films come', async () => {
+    const { client, read } = clientWith({
+      community_cuts_in_use: [
+        { ...row('b', 'spotlight', 'f1'), id: 'spotlight' },
+        { ...row('c', 'off', 'f2'), id: 'off' },
+        { ...row('a', 'own'), id: 'own' },
+      ],
+      agent_films: [
+        {
+          id: 'f1',
+          active: true,
+          status: 'live',
+          assembly_id: 'spotlight',
+          live_at: null,
+        },
+        {
+          id: 'f2',
+          active: false,
+          status: 'live',
+          assembly_id: 'off',
+          live_at: null,
+        },
+      ],
+    });
+    const cuts = await fetchFilmCuts(client);
+    expect(filmedCommunityIds(cuts)).toEqual(['a', 'b']);
+    expect(read).not.toContain('tour_assemblies');
+    const videos = await fetchVerticalVideos(client, undefined, Promise.resolve(cuts));
+    expect([...videos.byCommunity.keys()]).toEqual(['a', 'b']);
+  });
+
+  it("joins the places' categories for a page, never for every film (phase1590)", async () => {
+    const tables = {
+      community_cuts_in_use: [{ ...row('a', 'film'), id: '1' }],
+      tour_assemblies: [
+        {
+          id: '1',
+          ordered_clips: [{ poi_id: 'p', poi_name: 'Park', duration_s: 4 }],
+          cues: null,
+        },
+      ],
+      community_pois: [{ community_id: 'a', poi_id: 'p', intent_bucket: 'outdoor' }],
+    };
+    const all = clientWith(tables);
+    const every = await fetchVerticalVideos(all.client);
+    expect(every.segmentsByCommunity.get('a')?.[0]).toMatchObject({
+      name: 'Park',
+    });
+    expect(all.read).not.toContain('community_pois');
+    const page = await fetchVerticalVideos(clientWith(tables).client, {
+      communityIds: ['a'],
+    });
+    expect(page.segmentsByCommunity.get('a')?.[0]?.bucket).toBe('outdoor');
+  });
+
   it('reads past the first thousand cuts (phase1129)', async () => {
-    const cuts = Array.from({ length: 1001 }, (_, i) => ({ ...row(`c${i}`, `u${i}`), id: `${i}` }));
-    const videos = await fetchVerticalVideos(clientWith({ tour_assemblies: cuts }).client);
+    const cuts = Array.from({ length: 1001 }, (_, i) => ({
+      ...row(`c${i}`, `u${i}`),
+      id: `${i}`,
+    }));
+    const videos = await fetchVerticalVideos(clientWith({ community_cuts_in_use: cuts }).client);
     expect(videos.byCommunity.get('c1000')).toBe('u1000');
   });
 
   it("reads a place's own films only, and homes' films when asked (phase1129)", async () => {
-    const own = clientWith({ tour_assemblies: [{ ...row('a', 'film'), id: '1' }] });
+    const own = clientWith({
+      community_cuts_in_use: [{ ...row('a', 'film'), id: '1' }],
+    });
     await fetchVerticalVideos(own.client, { communityIds: ['a'] });
-    expect(own.ins[0]).toEqual(['tour_assemblies', 'community_id', ['a']]);
+    expect(own.ins[0]).toEqual(['community_cuts_in_use', 'community_id', ['a']]);
     expect(own.read).not.toContain('listing_videos');
 
     const withHomes = clientWith({

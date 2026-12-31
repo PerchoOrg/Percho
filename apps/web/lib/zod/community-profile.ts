@@ -306,6 +306,26 @@ void _fitsTheWire;
  */
 export const communityProfileResearchSchema = communityProfileSchema.partial();
 
+/**
+ * What a feed card reads of a profile (phase1590): its figures and what Search
+ * and the questions go by. The phone's feed reads every filmed community's,
+ * and the whole document is five times this — the page's links, facts, taxes.
+ */
+export const cardProfileSchema = communityProfileSchema.pick({
+  priceRange: true,
+  cityPrice: true,
+  estimate: true,
+  homeValue: true,
+  homeFacts: true,
+  feature: true,
+  age: true,
+  ranks: true,
+  commute: true,
+  schoolDistrict: true,
+  highway: true,
+});
+export type CardProfile = z.infer<typeof cardProfileSchema>;
+
 /** A stored profile, or null when the column is empty or no longer fits. */
 export function parseCommunityProfile(raw: unknown): StoredCommunityProfile | null {
   const parsed = communityProfileSchema.safeParse(raw);

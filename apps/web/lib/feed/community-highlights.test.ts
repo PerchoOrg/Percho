@@ -128,7 +128,6 @@ describe('projectCommunityPool highlight tiles', () => {
     name: 'Abernathy',
     city: 'Atlanta',
     state: 'GA',
-    description: 'A leafy street grid.',
     cover_storage_path: 'nextdoor/abernathy.jpg',
     attributes: ['Peaceful', 'Family Friendly', 'Walkability'],
     interests: null,

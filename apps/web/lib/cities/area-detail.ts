@@ -30,7 +30,6 @@ import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
 import { cityCardPrice } from '@/lib/feed/glance';
 import { photoCredits } from '@/lib/feed/photo-credits';
-import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import { haversineMiles } from '@/lib/geo/distance';
@@ -98,10 +97,10 @@ export function areaFilm(cut: CutRow): AreaFilm | null {
   return {
     videoUrl: streamManifestUrl(cut.body_stream_uid ?? cut.cf_stream_uid),
     posterUrl: streamPosterUrl(cut.cf_stream_uid),
-    // `lat` / `lng` are filled by the caller, once for every film.
-    segments: tourSegments(cut.ordered_clips, undefined, body).map(
-      ({ name, endFraction, poiId }) => ({ name, endFraction, ...(poiId ? { poiId } : {}) }),
-    ),
+    segments: tourSegments(cut.ordered_clips, undefined, body).map(({ name, endFraction }) => ({
+      name,
+      endFraction,
+    })),
     subtitles: filmSubtitles(cut.cues, cut.ordered_clips, body),
     frameCredits: photoCredits(cut.ordered_clips, body),
   };
@@ -152,7 +151,13 @@ export function areaCitySlugs(
  * the area's own. Null without a centre: a unit has one. PURE.
  */
 export function areaUnit(
-  area: { slug: string; name: string; state: string; lat: number | null; lng: number | null },
+  area: {
+    slug: string;
+    name: string;
+    state: string;
+    lat: number | null;
+    lng: number | null;
+  },
   film: AreaFilm,
   card: AreaCardFigures,
   citySlugs: readonly string[],
@@ -222,8 +227,7 @@ export async function fetchAreaUnits(
   for (const row of (cuts.data ?? []) as unknown as CutRow[]) {
     if (!newest.has(row.metro_area_id)) newest.set(row.metro_area_id, row);
   }
-  const films: AreaFilm[] = [];
-  const units = (areas.data ?? []).flatMap((area) => {
+  return (areas.data ?? []).flatMap((area) => {
     const cut = newest.get(area.id);
     const film = cut ? areaFilm(cut) : null;
     const card = readAreaCard(area.page_data);
@@ -231,16 +235,8 @@ export async function fetchAreaUnits(
       film && card
         ? areaUnit(area, film, card, areaCitySlugs(area, card.counties, cities.data ?? []))
         : null;
-    if (!film || !unit) return [];
-    films.push(film);
-    return [unit];
+    return unit ? [unit] : [];
   });
-  // The units hold the films' own segment objects, so filling these fills them.
-  await fillSegmentPoints(
-    supabase,
-    films.flatMap((f) => f.segments),
-  );
-  return units;
 }
 
 /**
@@ -280,7 +276,10 @@ export function areaParts(
   area: { state: string; states: readonly string[] },
   cities: ReadonlyArray<{ slug: string; name: string; state: string }>,
   /** By city slug: its middle sale and its cover, where it has them (phase1551). */
-  of: { mid?: ReadonlyMap<string, number>; photo?: ReadonlyMap<string, string> } = {},
+  of: {
+    mid?: ReadonlyMap<string, number>;
+    photo?: ReadonlyMap<string, string>;
+  } = {},
 ): AreaPart[] {
   return parts.map((p) => {
     const named = p.cities.map((name) => {
