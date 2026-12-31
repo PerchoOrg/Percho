@@ -28,12 +28,17 @@ import { usdShort } from "@percho/shared/money";
 import { rankShare } from "@percho/shared/rank-share";
 import { rankState } from "@percho/shared/school-grade";
 import type { TourSegment } from "@percho/shared/tour-buckets";
-import type { CommunityDetailDTO, CommunityPhotoDTO } from "./detail-dto";
+import type {
+	CommunityDetailDTO,
+	CommunityPhotoDTO,
+	PoliceCrime,
+} from "./detail-dto";
 import { milesOf, schoolRanks } from "./explore";
 import { taxRateOf } from "./payment";
 
 /** The city's reported crime, as the server sends it with a community. */
-export type CityCrime = NonNullable<CommunityDetailDTO["cityCrime"]>;
+export type CityCrime = NonNullable<CommunityDetailDTO["cityCrime"]> &
+	Partial<Pick<PoliceCrime, "level" | "place">>;
 
 // ─── price ──────────────────────────────────────────────────────────────────
 
@@ -521,26 +526,33 @@ export interface CrimeView {
 }
 
 /**
- * The city's violent crime for each 100,000 residents beside the state's and
- * the country's — the count its police reported to the FBI, never a word of
- * ours for it (owner, 2026-12-29: 「不要去主观评价安全性的高低，给真实的数据」).
- * A city's figure and said to be one: no community has a figure of its own.
+ * Violent crime for each 100,000 residents beside the state's and the
+ * country's — what the police who serve the community reported to the FBI,
+ * never a word of ours for it (owner, 2026-12-29: 「不要去主观评价安全性的高低，
+ * 给真实的数据」). No community has a figure of its own, so the card says whose
+ * it is: its city's, or the county force's outside a city's limits (phase1563).
  */
 export function crimeSection(
 	crime: CityCrime | undefined,
 	city: string,
 	name: string,
 ): CrimeView | null {
-	if (!crime || !city) return null;
+	const who = crime?.place ?? city;
+	if (!crime || !who) return null;
+	const county = crime.level === "county";
 	const all = [
-		{ who: city, rate: crime.rate, own: true },
+		{ who, rate: crime.rate, own: true },
 		{ who: crime.against, rate: crime.stateRate, own: false },
 		...(crime.usRate ? [{ who: "U.S.", rate: crime.usRate, own: false }] : []),
 	];
 	const most = Math.max(...all.map((r) => r.rate), 1);
 	return {
-		scope: `all of ${city}, ${crime.year}`,
+		scope: county ? String(crime.year) : `all of ${who}, ${crime.year}`,
 		rows: all.map((r) => ({ ...r, share: r.rate / most })),
-		note: `Whole city, not ${name} alone · source: FBI`,
+		note: `${
+			county
+				? `The area the ${crime.agency} serves, not ${name} alone`
+				: `Whole city, not ${name} alone`
+		} · source: FBI`,
 	};
 }

@@ -172,4 +172,19 @@ export interface CommunityDetailDTO {
 		agency: string;
 		source: CitySource;
 	};
+	/**
+	 * The figure of the force that serves this community, and whose it is: its
+	 * city's inside the limits, the county's outside them (phase1563). What the
+	 * page draws; `cityCrime` is for an app from before it. Absent where that
+	 * force has no figure, and on an older API.
+	 */
+	policeCrime?: PoliceCrime;
 }
+
+export type PoliceCrime = NonNullable<
+	CommunityDetailDTO["cityCrime"]
+> & {
+	level: "city" | "county";
+	/** "Suwanee", "Forsyth County" */
+	place: string;
+};
