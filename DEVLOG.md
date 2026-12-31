@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:41 UTC — phase1618.5: the Agents page demo with one type scale, the map and numbers larger, and Vivian's words in a section of their own (`/demos/agents-coverage-v5`); nothing on the site is changed
+
+**Objective**: owner on v4: the words of "Find the neighborhoods you sell" are small and light, Vivian's words under it dark and large and out of tune with it (move them out if need be), the map and numbers a little larger, and the type of the whole page gone over for size and weight.
+**Actions**: every text style of the page measured at 390 and 1280 px (size, weight, contrast). `apps/web/public/demos/agents-coverage-v5/` (`index.html`, `emily.jpg`), made by `build6.py`, kept with the measuring script in `~/.config/percho/session-notes/agents-coverage-demo-2026-12-31/`.
+**What was found**: the section's heading was the smallest heading of the page (22 px on a phone, the others 26); the map's city names came out at 10 px; explaining text stood at 14, 15, 16, 17 and 18 px and points' names at 17, 18, 19 and 20, all of the text in one gray (#5b5b5b); the quote was 20 px semibold black, heavier than everything around it; the film's place name was white on whatever the picture was.
+**Decisions**:
+- One scale: section headings 28 (phone) / 42 (computer), a section's line 18 / 20, a point's name 19 / 20, its words 17, small print 15; text #444, small print #5f5f5f. The two-column cards on a phone keep 18 / 16.
+- The quote has a gray band of its own after Community Picks, which is what it speaks of (watch, Like, Not for us); it also puts gray between two white sections that had only a hairline. Ordinary weight, 20 / 24 px, no card, her name at the right.
+- The map is cut to where the neighborhoods are (a third larger on a phone, edge to edge), city names 14 px and up. "Tell us where" ends this section.
+- The heading on one line can be 24 px at most on a 390 px phone; a switch at the foot shows it on two lines at 32.
+**Issues**: hiding the outdated words with a class did not hold against the page's own rules, so step two showed both lines (v5 before it was published) and the Vickery card may have in v2 to v4; v5 replaces the words.
+**Learnings**: `site.css` is shared, so on the real page the scale has to be put in it for Buyers, Builders and About too (their section headings are 30 and 26, their text 14 to 18), or the pages part ways.
+**Next steps**: his word on the version and on one or two lines; then the real page, as listed under phase1618.4.
+
 ## 2026-12-31 22:35 UTC — phase1621: the App Store screenshots, third round: one community whole in the Community Picks picture with the others small beside it; Search ends the content part (`/demos/store-screenshots-v9`); nothing uploaded
 
 **Owner**, on v8: Search to the end of the first part. The Community Picks pictures show only a video and a name: one community has to be there whole, its tour and Like, Not for us, Note and the other small buttons, and two or three others smaller, layered, on the same picture, without getting in the way of the main one; more demos.
