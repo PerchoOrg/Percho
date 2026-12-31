@@ -16,6 +16,15 @@
  * from the current zoom so it stays `cellPx` on the glass.
  */
 import type { MapRegion } from "../schools/school-pins";
+import {
+	LOOKS,
+	type LookName,
+	NAME_LINES,
+	type NameSide,
+	isFilm,
+	nameOff,
+	nameWidth,
+} from "./map-looks";
 
 export interface MapPlace {
 	kind: "community" | "city";
@@ -124,84 +133,6 @@ export function clusterAt<C extends { lat: number; lng: number }>(
 		if (d <= radiusPt && (!best || d < best.d)) best = { c, d };
 	}
 	return best?.c;
-}
-
-/** The label of a name that opens (`PlaceNameMark`): half its height, a tracked capital's width, and what is left at each end. */
-const LABEL_HALF_H = 11;
-const LABEL_LETTER = 9;
-const LABEL_END = 8;
-
-/**
- * How far a tap fell from the label of a name that opens, in screen points: 0
- * on it, else the way to its edge. A label is a long thin thing: measured from
- * its middle, as a mark is, a tap on the end of "Peachtree Corners" would be 80
- * points off.
- */
-export function offName(
-	at: { name: string; lat: number; lng: number },
-	tap: { latitude: number; longitude: number },
-	region: MapRegion,
-	mapSize: { w: number; h: number },
-): number {
-	const dx =
-		(Math.abs(at.lng - tap.longitude) / region.longitudeDelta) * mapSize.w;
-	const dy =
-		(Math.abs(at.lat - tap.latitude) / region.latitudeDelta) * mapSize.h;
-	return Math.hypot(
-		Math.max(0, dx - (at.name.length * LABEL_LETTER) / 2 - LABEL_END),
-		Math.max(0, dy - LABEL_HALF_H),
-	);
-}
-
-/** Whether a name written at its point would run into the label of one that opens. */
-export function runsInto(
-	name: { name: string; lat: number; lng: number },
-	label: { name: string; lat: number; lng: number },
-	region: MapRegion,
-	mapSize: { w: number; h: number },
-): boolean {
-	// Half of each: a label as long as the two together, to the name's middle.
-	const both = { ...label, name: label.name + name.name };
-	return (
-		offName(
-			both,
-			{ latitude: name.lat, longitude: name.lng },
-			region,
-			mapSize,
-		) < 8
-	);
-}
-
-/** From the middle of a count's dot to the middle of a label under it, and further where the dot's own name is between. */
-const UNDER_DOT = 24;
-const UNDER_NAMED = 40;
-
-/**
- * Where a metro area's name is written while the map shows counts: under the
- * count nearest its middle, which it would otherwise lie across. Its own point
- * when no count is near.
- */
-export function underNearestCount(
-	at: { lat: number; lng: number },
-	clusters: readonly PlaceCluster[],
-	region: MapRegion,
-	mapSize: { w: number; h: number },
-	/** A dot that is one place has its name under it (`CountMark`). */
-	named: boolean,
-): { lat: number; lng: number } {
-	const near = clusterAt(
-		clusters,
-		{ latitude: at.lat, longitude: at.lng },
-		region,
-		mapSize,
-		72,
-	);
-	if (!near) return { lat: at.lat, lng: at.lng };
-	const down = named && near.name ? UNDER_NAMED : UNDER_DOT;
-	return {
-		lat: near.lat - (down * region.latitudeDelta) / mapSize.h,
-		lng: near.lng,
-	};
 }
 
 /**
@@ -370,36 +301,154 @@ export function nearestTo<P extends { lat: number; lng: number }>(
 	return [...places].sort((a, b) => off(a) - off(b)).slice(0, n);
 }
 
-/** A community mark on the glass: half its dot, and its name under it in 12 pt tracked capitals (`map-marks.tsx`). */
-const DOT_R = 14;
-/** How near the middle of another dot a name may run: its halo carries it over the rim. */
-const DOT_KEEP = 9;
-const NAME_W = 108;
-const NAME_CHAR = 9.2;
-const NAME_LINE = 14;
+/** Between two names: nearer than this one under the other, they read as one. */
+const NAME_AIR = 6;
 /**
- * What else a mark may be (phase1566): a community with no film, a small point
- * with its name in small letters nearer under it; a city or metro area with
- * none, the same in capitals (`BasicMark`); a school, whose name is to the
- * right of its dot; the label of a name that opens (`PlaceNameMark`).
+ * What a map writes a name for: a place, or several as one, by its look; a
+ * school, whose name is to the right of its dot (`SchoolMarker`); a county,
+ * which has no mark, only its name in capitals.
  */
-type DrawnAs = "point" | "place" | "school" | "label";
-const BASIC_R = 6;
-const BASIC_CHAR = 6.8;
-/** A school's name: how far right of its dot it begins, and the most it runs (`SchoolMarker`). */
+type DrawnAs = LookName | "school" | "county";
+/** What gives way to what: no film's name is moved by a school, nor a school's by a place with no film, and a county's by all. */
+const rankOf = (as: DrawnAs): number =>
+	as === "county"
+		? 3
+		: as === "school"
+			? 1
+			: as === "count" || isFilm(as)
+				? 0
+				: 2;
+/** How near the middle of a school's dot a name may run. */
+const SCHOOL_KEEP = 9;
+const SCHOOL_SIZE = 12;
+const SCHOOL_LINE = 14;
+/** How far right of its dot a school's name begins, and the most it runs. */
 const BESIDE = 10;
 const BESIDE_W = 96;
+/** A county's name: a tracked capital, 12 pt, and its line. */
+const CAPITAL = 9.6;
+const COUNTY_LINE = 14;
 
-type Box = { l: number; r: number; t: number; b: number };
-const over = (a: Box, b: Box) =>
-	a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+/** How wide a letter is in the phone's face, 13 pt semibold: these, a capital, any other. */
+const LETTERS: readonly [string, number][] = [
+	[" ijlI|.,'’/", 3.7],
+	["frt-()", 5.2],
+	["mwMW", 11.7],
+];
+const letterW = (c: string): number =>
+	LETTERS.find(([of]) => of.includes(c))?.[1] ?? (/[A-Z&]/.test(c) ? 9.3 : 7.7);
 
 /**
- * Whose names there is room for (phase1132): a name is written when it lies
- * over no other dot's middle and no name already written. In the order given, so what
- * matters most comes first; the same places at the same zoom give the same
- * names, so a pan does not reshuffle them. The first `always` are drawn
- * whatever lies under them, so their room is taken.
+ * A name as it is broken into lines no wider than `max`: its widest line, and
+ * how many. The letters are only reckoned, so a name that comes out near `max`
+ * may break or may not: it is given the room of both.
+ */
+function laid(
+	name: string,
+	max: number,
+	size = 13,
+): { w: number; lines: number } {
+	const wide = (t: string) =>
+		([...t].reduce((sum, c) => sum + letterW(c), 0) * size) / 13;
+	const inLines = (room: number) => {
+		const lines: string[] = [];
+		for (const word of name.split(" ")) {
+			const line = lines.length > 0 ? `${lines.at(-1)} ${word}` : word;
+			if (lines.length > 0 && wide(line) <= room)
+				lines[lines.length - 1] = line;
+			else lines.push(word);
+		}
+		return lines;
+	};
+	const either = [inLines(max * 0.96), inLines(max * 1.05)];
+	return {
+		w: Math.min(max, Math.max(...either.flat().map(wide))),
+		lines: Math.min(NAME_LINES, Math.max(...either.map((l) => l.length))),
+	};
+}
+
+type Box = { l: number; r: number; t: number; b: number };
+/** How much of one lies on the other, in square points. */
+const shared = (a: Box, b: Box): number =>
+	Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) *
+	Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+const over = (a: Box, b: Box) => shared(a, b) > 0;
+/** Two names with too little between them. */
+const near = (a: Box, b: Box) =>
+	over(
+		{
+			l: a.l - NAME_AIR,
+			r: a.r + NAME_AIR,
+			t: a.t - NAME_AIR,
+			b: a.b + NAME_AIR,
+		},
+		b,
+	);
+const boxAt = (l: number, t: number, w: number, h: number): Box => ({
+	l,
+	r: l + w,
+	t,
+	b: t + h,
+});
+
+/** A name the map writes: its side, and the room it takes, in the map's own points. */
+export interface WrittenName {
+	side: NameSide;
+	box: Box;
+}
+
+/** The places a name may stand, the best first. */
+function standings(
+	name: string,
+	as: DrawnAs,
+	x: number,
+	y: number,
+): [WrittenName, ...WrittenName[]] {
+	if (as === "school") {
+		const { w, lines } = laid(name, BESIDE_W, SCHOOL_SIZE);
+		const h = lines * SCHOOL_LINE;
+		return [{ side: "right", box: boxAt(x, y - h / 2, BESIDE + w, h) }];
+	}
+	if (as === "county") {
+		const w = name.length * CAPITAL;
+		const box = boxAt(x - w / 2, y - COUNTY_LINE / 2, w, COUNTY_LINE);
+		return [{ side: "below", box }];
+	}
+	const { size, line } = LOOKS[as];
+	const at = (side: NameSide): WrittenName => {
+		const { w, lines } = laid(name, nameWidth(as, side), size);
+		const h = lines * line;
+		const off = nameOff(as, side);
+		const l =
+			side === "right" ? x + off : side === "left" ? x - off - w : x - w / 2;
+		const t =
+			side === "below" ? y + off : side === "above" ? y - off - h : y - h / 2;
+		// A little air at its ends; the letters do not fill their line.
+		return { side, box: boxAt(l - 1, t + 1, w + 2, h - 2) };
+	};
+	return [at("below"), at("right"), at("left"), at("above")];
+}
+
+/** A place in the map's own points: from the world's corner, not the screen's, so a pan changes none. */
+const onMap = (
+	p: { lat: number; lng: number },
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+) => ({
+	x: (p.lng / region.longitudeDelta) * mapSize.w,
+	y: (-p.lat / region.latitudeDelta) * mapSize.h,
+});
+
+/**
+ * Whose names there is room for, and on which side of the mark (phase1132; the
+ * sides, phase1573: A of `/demos/map-names-v1`; every level by the same rule,
+ * phase1577). A name is written when it lies over no other mark's middle and no
+ * name already written: under its mark, else right of it, left, above, else not
+ * at all. In the order given, so what matters most comes first; the same places
+ * at the same zoom give the same names, so a pan does not reshuffle them.
+ *
+ * A mark of a lower rank is in no name's way: where a name comes to lie on it,
+ * it is not to be drawn (`nameOver`).
  */
 export function namesThatFit(
 	places: readonly {
@@ -407,90 +456,129 @@ export function namesThatFit(
 		name: string;
 		lat: number;
 		lng: number;
-		/** What it is drawn as; a photograph with its name under it when not said. */
+		/** What it is drawn as; a filmed community when not said. */
 		as?: DrawnAs;
 	}[],
 	region: MapRegion,
 	mapSize: { w: number; h: number },
-	always = 0,
-	/** False where a place with no room for its name is not drawn at all: then its dot is in no name's way. */
-	nameless = true,
-): Set<string> {
-	const at = places.map((p) => ({
-		p,
-		x: (p.lng / region.longitudeDelta) * mapSize.w,
-		y: (-p.lat / region.latitudeDelta) * mapSize.h,
-	}));
-	const written: Box[] = [];
-	const out = new Set<string>();
-	for (const [i, { p, x, y }] of at.entries()) {
-		const long = p.name.length * (p.as === "point" ? BASIC_CHAR : NAME_CHAR);
-		const half = Math.min(long, NAME_W) / 2;
-		const top = y + (p.as === "point" || p.as === "place" ? BASIC_R : DOT_R);
-		const box: Box =
-			p.as === "school"
-				? {
-						l: x,
-						r: x + BESIDE + Math.min(long, BESIDE_W),
-						t: y - NAME_LINE / 2,
-						b: y + NAME_LINE / 2,
-					}
-				: p.as === "label"
-					? {
-							l: x - long / 2 - LABEL_END,
-							r: x + long / 2 + LABEL_END,
-							t: y - LABEL_HALF_H,
-							b: y + LABEL_HALF_H,
-						}
-					: {
-							l: x - half,
-							r: x + half,
-							t: top,
-							b: top + NAME_LINE * (long > NAME_W ? 2 : 1),
-						};
-		const dotOf = (o: { x: number; y: number }): Box => ({
-			l: o.x - DOT_KEEP,
-			r: o.x + DOT_KEEP,
-			t: o.y - DOT_KEEP,
-			b: o.y + DOT_KEEP,
-		});
-		const clear =
-			!written.some(
-				(w) => over(w, box) || (!nameless && over(w, dotOf({ x, y }))),
-			) &&
-			!at.some(
-				(o) =>
-					o.p.id !== p.id &&
-					(nameless || out.has(o.p.id)) &&
-					over(dotOf(o), box),
-			);
-		if (!clear && i >= always) continue;
-		written.push(box);
-		out.add(p.id);
+	{
+		always = 0,
+		up = null,
+	}: {
+		/** The first so many have their names whatever is there: on the side that covers least. */
+		always?: number;
+		/** The one whose card is up has its name always: where there is no room, those in its way give theirs up. */
+		up?: string | null;
+	} = {},
+): Map<string, WrittenName> {
+	const at = places.map((p) => {
+		const as = p.as ?? "community";
+		const { x, y } = onMap(p, region, mapSize);
+		const keep =
+			as === "county" ? 0 : as === "school" ? SCHOOL_KEEP : LOOKS[as].keep;
+		const dot = boxAt(x - keep, y - keep, keep * 2, keep * 2);
+		return { id: p.id, name: p.name, as, rank: rankOf(as), x, y, dot };
+	});
+	type Mark = (typeof at)[number];
+	const written: { rank: number; box: Box }[] = [];
+	const out = new Map<string, WrittenName>();
+	/** Under a name of a higher rank: not to be drawn. */
+	const covered = (m: Mark) =>
+		written.some((w) => w.rank < m.rank && over(w.box, m.dot));
+	/** How much of the marks it must keep off a name would lie on. */
+	const onDots = (box: Box, m: Mark): number =>
+		at.reduce(
+			(sum, o) =>
+				o.id !== m.id && o.rank <= m.rank && over(o.dot, box) && !covered(o)
+					? sum + shared(o.dot, box)
+					: sum,
+			0,
+		);
+	const onNames = (box: Box): number =>
+		written.reduce((sum, w) => sum + shared(w.box, box), 0);
+	/** Of the places it may stand, the one that covers least; the first of equals. */
+	const least = (m: Mark, cost: (box: Box) => number): WrittenName => {
+		const [first, ...others] = standings(m.name, m.as, m.x, m.y);
+		return others.reduce(
+			(best, n) => (cost(n.box) < cost(best.box) ? n : best),
+			first,
+		);
+	};
+	for (const [i, m] of at.entries()) {
+		if (!m.name || covered(m)) continue;
+		const put =
+			i < always
+				? least(m, (box) => onDots(box, m) + onNames(box))
+				: standings(m.name, m.as, m.x, m.y).find(
+						({ box }) =>
+							!written.some((w) => near(w.box, box)) && onDots(box, m) === 0,
+					);
+		if (!put) continue;
+		written.push({ rank: m.rank, box: put.box });
+		out.set(m.id, put);
+	}
+	const asked =
+		up === null || out.has(up) ? undefined : at.find((m) => m.id === up);
+	if (asked?.name) {
+		const put = least(asked, (box) => onDots(box, asked));
+		const first = new Set(places.slice(0, always).map((p) => p.id));
+		for (const [id, n] of out) {
+			if (first.has(id)) continue;
+			if (near(n.box, put.box) || over(n.box, asked.dot)) out.delete(id);
+		}
+		out.set(asked.id, put);
 	}
 	return out;
 }
 
-/** How far apart a count and a tick stand, middle to middle. */
-const TICK_CLEAR = 32;
-
-/** The counts moved aside, east or west, where a picked place's tick would cover them. */
-export function clearOfTicks<C extends { lat: number; lng: number }>(
-	counts: readonly C[],
-	ticks: readonly { lat: number; lng: number }[],
+/**
+ * Whose name lies on a point of the map, or within `reach` of it, the nearest;
+ * a place's own is not looked at when it is given as `but`.
+ */
+export function nameOver(
+	names: ReadonlyMap<string, WrittenName>,
+	at: { lat: number; lng: number },
 	region: MapRegion,
 	mapSize: { w: number; h: number },
+	reach: number,
+	but?: string,
+): string | undefined {
+	const { x, y } = onMap(at, region, mapSize);
+	let best: { id: string; d: number } | undefined;
+	for (const [id, { box }] of names) {
+		if (id === but) continue;
+		const d = Math.hypot(
+			Math.max(0, box.l - x, x - box.r),
+			Math.max(0, box.t - y, y - box.b),
+		);
+		if (d <= reach && (!best || d < best.d)) best = { id, d };
+	}
+	return best?.id;
+}
+
+/** From the edge of a mark to the middle of a count beside it, and above or below it. */
+const COUNT_BESIDE = 19;
+const COUNT_OVER = 13;
+
+/** The counts moved aside, east or west, where a larger mark would cover them: a picked place's tick, a metro area's photograph (`r`, half of it). */
+export function countsBeside<C extends { lat: number; lng: number }>(
+	counts: readonly C[],
+	marks: readonly { lat: number; lng: number }[],
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+	r: number = LOOKS.community.r,
 ): C[] {
 	const ptLng = region.longitudeDelta / mapSize.w;
 	const ptLat = region.latitudeDelta / mapSize.h;
+	const beside = r + COUNT_BESIDE;
 	return counts.map((c) => {
-		const t = ticks.find(
+		const m = marks.find(
 			(k) =>
-				Math.abs(k.lng - c.lng) < TICK_CLEAR * ptLng &&
-				Math.abs(k.lat - c.lat) < 26 * ptLat,
+				Math.abs(k.lng - c.lng) < beside * ptLng &&
+				Math.abs(k.lat - c.lat) < (r + COUNT_OVER) * ptLat,
 		);
-		if (!t) return c;
-		const side = c.lng < t.lng ? -1 : 1;
-		return { ...c, lng: t.lng + side * TICK_CLEAR * ptLng };
+		if (!m) return c;
+		const side = c.lng < m.lng ? -1 : 1;
+		return { ...c, lng: m.lng + side * beside * ptLng };
 	});
 }
