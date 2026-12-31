@@ -20,7 +20,7 @@ county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
 - App: on the card of a place without a video tour, nothing is written over the buttons at the foot of the photo any more: no price, no number of people, no fact. The numbers are above the card, as before. On phones now, no update needed
-- App: tapping a place you had once given a thumbs-down, in Search or under Recent, opened the place listed after it: Windward opened Caravelle at Windward Park. It now opens the one you tapped. Coming with the next app update
+- App: tapping a place you had once given a thumbs-down, in Search or under Recent, opened the place listed after it: Windward opened Caravelle at Windward Park. It now opens the one you tapped. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - About 310 video tours of Georgia neighborhoods and cities have photos changed. Some showed another park, school or clubhouse than the one named, or had a map pin or words drawn over the picture. They now show the right place; what is said is the same but for a few lines
 - App and site: from about 6:24 to 7:06 pm Pacific many pages and the feed kept loading and then failed, because some requests to our database were getting no answer. That has passed, and the server now asks again when an answer does not come
 - App: on a metro area's page, the cities under each part of Where to live are now a row of photos with the name and the median price. Tap one and its card opens; swipe there for the next city of the same part. Every city with a video tour is in a row: for Greater Atlanta that is 61, where the page used to name 24 of them. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
