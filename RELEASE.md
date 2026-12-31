@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: a neighborhood's card and page now show its own numbers from the first sale there: price, year built, home size, HOA fee. It used to take five sales in two years, and until then the card showed the whole city's median price as if it were the neighborhood's
 - App: names on the Search map no longer lie on top of each other. A neighborhood's name goes under its photo, or beside or above it, wherever there is room, in small letters a size larger than before. Where there is no room it waits: tap the photo or zoom in and it comes out. School names are no longer cut short. The map an agent picks neighborhoods from does the same. Coming with the next app update
 - The violent crime figure is now there for 55 cities instead of 11, so nearly twice as many neighborhoods' pages show one. All of them are the FBI's published figures for 2025; a few cities moved by a point or two, Atlanta from 737 to 732. A police force that did not report the whole year has no figure
 - App: neighborhoods outside any city's limits show the figure of the county force that serves them, about 410 of them. On phones now

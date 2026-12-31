@@ -158,7 +158,7 @@ function ageCell(age: CommunityProfile['age'] | undefined): GlanceCell | null {
 /**
  * When a community's homes were built — the middle sale's year, "2004" over
  * "year built" (phase1096). A figure of the homes, not a way into the page:
- * no topic. Under five sales there is no such figure, and no third cell.
+ * no topic. With nothing sold there is no such figure, and no third cell.
  */
 // It replaced the drive to the nearest highway ("6 min" over "to I-85"),
 // which had replaced the straight-line distance from downtown ("25 mi" over
@@ -174,13 +174,15 @@ function builtCell(homeFacts: CommunityProfile['homeFacts'] | undefined): Glance
  * pay none (`paysDues`: under half the sales list a fee). The fourth figure
  * since phase1103 (owner, 2026-12-21: 「社区卡上方 加一个hoa fee 一共四个数据」,
  * then 「17」 off `/demos/card-hoa-figure-v1` and 「没有hoa为啥不是0？」). No
- * sales counted, no figure.
+ * sales counted, no figure — and no "$0" off fewer than five (phase1574):
+ * listings that leave the fee out are then as likely an agent's omission.
  *
  * "/mo" keeps it off the price: a phone reads a card's price as its first
  * figure that is "$" and a number alone (`dollarsOf`).
  */
+const MIN_FOR_NO_DUES = 5;
 function duesCell(homeFacts: CommunityProfile['homeFacts'] | undefined): GlanceCell | null {
-  if (!homeFacts) return null;
+  if (!homeFacts || (!homeFacts.duesMonthly && homeFacts.sales < MIN_FOR_NO_DUES)) return null;
   const monthly = Math.round((homeFacts.duesMonthly ?? 0) / 5) * 5;
   return { value: `$${monthly}/mo`, label: 'HOA fee' };
 }

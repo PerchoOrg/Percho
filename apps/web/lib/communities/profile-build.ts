@@ -50,7 +50,7 @@ import {
   type WorkPlace,
 } from '@percho/shared/community-profile';
 import { usdShort } from '@percho/shared/money';
-import { MIN_SALES, type NamedSchools, schoolKey as feedSchoolKey } from '../fmls-stats/facts';
+import { type NamedSchools, schoolKey as feedSchoolKey } from '../fmls-stats/facts';
 import type { StoredCommunityProfile } from '../zod/community-profile';
 import { type AllFoundLinks, countyPages } from './found-links';
 import { CITY_DISTRICTS, CITY_SITES, REDFIN_CITIES } from './local-links';
@@ -230,7 +230,7 @@ export interface BuildInputs {
   facts?: ReadonlyMap<string, OwnFacts>;
   /** Keyed by slug (phase1210): the nearest grocery and park among its researched places. */
   nearest?: ReadonlyMap<string, NearestFacts>;
-  /** Keyed by slug. The communities with five or more FMLS sales in the window. */
+  /** Keyed by slug. The communities with an FMLS sale in the window. */
   sold?: ReadonlyMap<string, SoldFacts>;
   /**
    * Keyed by lower-case city name: each city's middle sale under its own name
@@ -1216,7 +1216,7 @@ const FEATURE_SHARE = 0.5;
  * where three condos of 83 sales did (Garden Hills) the figure was their
  * $550 — for a street of houses that pay none. Owner, 2026-12-21, of the
  * card's HOA fee: 「没有hoa为啥不是0？」. Under half, the community has no
- * dues, as one with under three fees on record has none: the card prints
+ * dues, as one with no fee on record has none: the card prints
  * $0, Search counts it inside any ceiling. A row from before the count was
  * kept is taken at its figure.
  */
@@ -1231,8 +1231,8 @@ function paysDues(facts: SoldFacts): boolean {
  * questions read the middle.
  */
 export function soldHomeFacts(facts: SoldFacts | undefined): Profile['homeFacts'] | undefined {
-  // Under five sales a row carries only the price range (phase776).
-  if (!facts || facts.sales < MIN_SALES) return undefined;
+  // With nothing sold a row carries only the price range (phase776).
+  if (!facts || facts.sales === 0) return undefined;
   const kinds = (['house', 'townhome', 'condo'] as const)
     .filter((k) => facts.kindShare[k] >= KIND_SHARE)
     .sort((a, b) => facts.kindShare[b] - facts.kindShare[a]);
@@ -1260,7 +1260,7 @@ function homeFacts(c: BuildCommunity, ctx: BuildContext): Profile['homeFacts'] |
 
 /**
  * What homes here cost, as a range (phase776) — the 10th to the 90th closed
- * sale, or of today's list prices where too few sold.
+ * sale, or of today's list prices where none sold.
  */
 function priceRange(c: BuildCommunity, ctx: BuildContext): Profile['priceRange'] | undefined {
   return ctx.inputs.sold?.get(c.slug)?.price ?? undefined;
@@ -1293,7 +1293,7 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   const sold = homeFacts(c, ctx);
   const prices = priceRange(c, ctx);
   const district = schoolDistrict(page);
-  // Too few sales of its own (none, or only homes for sale): its city's middle
+  // No sales of its own (none, or only homes for sale): its city's middle
   // sale stands in on the card (owner, 2026-12-21: 「那9个如果没有就用城市的
   // median home price」).
   const cityPrice = prices?.basis === 'sold' ? undefined : ctx.inputs.cityPrices?.get(key(c.city));

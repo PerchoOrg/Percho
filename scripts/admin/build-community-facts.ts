@@ -13,9 +13,9 @@
  * 「要把fmls计算的数据做成community层面的property并存储在数据库的表里」).
  * Until then only the filmed ones and the film targets were counted.
  *
- * The table is replaced whole: a community that no longer has five sales
+ * The table is replaced whole: a community that no longer has a sale
  * loses its row — unless homes are for sale there, when its row carries the
- * price range alone (phase776). `--profiles` then runs `community:profile` for
+ * price range alone (phase776, one sale enough since phase1574). `--profiles` then runs `community:profile` for
  * the filmed communities, which carries the figures into `communities.profile`
  * — the only place the apps read them from.
  *
@@ -248,7 +248,7 @@ async function main() {
   );
   const cityFacts = cityPrices(closed, cityRows);
   console.error(
-    `[community-facts] ${cityFacts.length} of ${cityRows.length} cities with five sales or more under their name`,
+    `[community-facts] ${cityFacts.length} of ${cityRows.length} cities with a sale under their name`,
   );
   const withFilm = facts.filter((f) => filmed.has(f.communityId));
   const missing = communities
@@ -259,14 +259,14 @@ async function main() {
       `(${filmed.size} filmed), ${facts.length} with facts (${withFilm.length} filmed).`,
   );
   if (missing.length > 0) {
-    console.error(`[community-facts] filmed, under five sales: ${missing.join(', ')}`);
+    console.error(`[community-facts] filmed, nothing sold or for sale: ${missing.join(', ')}`);
   }
   // What phase1093's figures come to among the filmed communities: counts, to
   // judge the lines the page builder draws — no community's own figures.
   const counted = withFilm.filter((f) => f.featureShare);
   const at = (share: number | undefined, line: number) => (share ?? 0) >= line;
   console.error(
-    `[community-facts] of ${counted.length} filmed with five sales — half or more of the homes (a third or more): ${HOME_FEATURES.map(
+    `[community-facts] of ${counted.length} filmed with a sale — half or more of the homes (a third or more): ${HOME_FEATURES.map(
       (k) =>
         `${k} ${counted.filter((f) => at(f.featureShare?.[k], 0.5)).length} (${counted.filter((f) => at(f.featureShare?.[k], 0.33)).length})`,
     ).join(', ')}; named on half the listings: ${(['fitness', 'trails', 'dogpark'] as const)
@@ -307,7 +307,7 @@ async function main() {
       .upsert(rows.slice(i, i + WRITE_ROWS), { onConflict: 'community_id' });
     if (error) throw new Error(`write: ${error.message}`);
   }
-  // A community that fell under five sales keeps no stale row.
+  // A community with nothing sold or for sale any more keeps no stale row.
   const kept = new Set(rows.map((r) => r.community_id));
   const had = await readAllPages<{ community_id: string }>((from, to) =>
     sb.from('community_home_facts').select('community_id').order('community_id').range(from, to),

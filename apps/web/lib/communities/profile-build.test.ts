@@ -675,7 +675,7 @@ describe('buildProfile', () => {
     expect(communityProfileSchema.safeParse(counted).success).toBe(true);
   });
 
-  it('carries a price range alone where too few homes sold', () => {
+  it('carries a price range alone where no home sold', () => {
     const listed = buildProfile(
       subject,
       buildContext({
@@ -684,7 +684,7 @@ describe('buildProfile', () => {
           [
             'windward',
             {
-              sales: 2,
+              sales: 0,
               from: '2024-12-01',
               kindShare: { house: 0, townhome: 0, condo: 0 },
               built: null,

@@ -13,11 +13,14 @@
  *
  * ── What homes here cost (phase776) ─────────────────────────────────────────
  * Owner, 2026-12-07: 「有成交价用成交价 没有就用挂牌」. The 10th to the 90th
- * closed sale where a community has `MIN_SALES` sales with a price; otherwise
- * the same of what is for sale today, by its list price. A community with
- * neither has no range — and one with only listings, or with fewer sales,
- * gets a row without the other figures (`sales` under `MIN_SALES`): they
- * would be one or two owners' homes, so nothing reads them.
+ * closed sale; with nothing sold, the same of what is for sale today, by its
+ * list price. A community with neither has no range, and one with only
+ * listings gets a row without the other figures (`sales` 0).
+ *
+ * One sale is enough (phase1574). Until then a place needed five, and one with
+ * four showed its city's price as its own. Owner, 2026-12-30, of Crabapple
+ * Parc: 「只要有交易 就用真实的数据 4、5个也是真实的」. Schools alone still ask
+ * for more: a school is typed by an agent, and one listing is no evidence.
  *
  * ── Whose sales are a community's ───────────────────────────────────────────
  * The feed names a subdivision in free text. As in `build.ts`, a name is
@@ -157,7 +160,7 @@ export interface Span {
   hi: number;
 }
 
-/** What homes here cost: sold where there are sales enough, else asking. */
+/** What homes here cost: sold where any sold, else asking. */
 export interface PriceRange extends Span {
   basis: 'sold' | 'asking';
   /** The sales or listings it is read from. */
@@ -197,17 +200,17 @@ export interface HomeFacts {
   duesMonthly: (Span & { sales: number }) | null;
   /** Share of the sales whose listing named it, 0–1, two decimals. */
   amenityShare: Record<Amenity, number>;
-  /** Bedrooms — the 10th, middle and 90th sale; null under `MIN_SALES`. */
+  /** Bedrooms — the 10th, middle and 90th sale; null with nothing sold. */
   beds: Span | null;
-  /** Share of the sales that have each, 0–1, two decimals; null under `MIN_SALES`. */
+  /** Share of the sales that have each, 0–1, two decimals; null with nothing sold. */
   featureShare: Record<HomeFeature, number> | null;
   price: PriceRange | null;
   /** The schools its listings name, sold and for sale; null when too few name any. */
   schools: NamedSchools | null;
 }
 
-/** Fewer sales than this say nothing dependable about a place. */
-export const MIN_SALES = 5;
+/** Fewer listings naming a school than this say nothing dependable. */
+const MIN_NAMING = 5;
 /** A school fewer listings than this name, or a smaller share of them, is one agent's slip. */
 const MIN_SCHOOL_LISTINGS = 2;
 const MIN_SCHOOL_SHARE = 0.2;
@@ -217,8 +220,6 @@ const NEAR_KM = 2.5;
 const REACH_KM = 3;
 /** Names shorter than this match too much by their first letters. */
 const MIN_PREFIX = 6;
-/** Dues on fewer sales than this are one owner's bill, not the community's. */
-const MIN_DUES = 3;
 /** Under this a price is a lot, a parking space or a typo — as in `build.ts`. */
 const MIN_PRICE = 20_000;
 
@@ -462,7 +463,7 @@ export function schoolsNamed(rows: readonly FactsRow[]): NamedSchools | null {
       at.spelled.set(spelling, (at.spelled.get(spelling) ?? 0) + 1);
       tally.set(key, at);
     }
-    if (naming < MIN_SALES) continue;
+    if (naming < MIN_NAMING) continue;
     const named = [...tally.values()]
       .filter((t) => t.listings >= MIN_SCHOOL_LISTINGS && t.listings / naming >= MIN_SCHOOL_SHARE)
       .map((t) => ({
@@ -482,7 +483,7 @@ function prices(rows: readonly FactsRow[], field: 'ClosePrice' | 'ListPrice'): n
     .filter((v): v is number => typeof v === 'number' && v >= MIN_PRICE);
 }
 
-/** Sold where `MIN_SALES` sales carry a price; else today's list prices; else none. */
+/** Sold where a sale carries a price; else today's list prices; else none. */
 export function priceRange(
   sold: readonly FactsRow[],
   forSale: readonly FactsRow[],
@@ -490,16 +491,14 @@ export function priceRange(
   const closed = prices(sold, 'ClosePrice');
   const asked = prices(forSale, 'ListPrice');
   const [basis, values] =
-    closed.length >= MIN_SALES ? (['sold', closed] as const) : (['asking', asked] as const);
+    closed.length > 0 ? (['sold', closed] as const) : (['asking', asked] as const);
   const s = span(values, 0);
   return s ? { ...s, basis, count: values.length } : null;
 }
 
 /**
- * One entry per community with `MIN_SALES` sales or more, and one carrying
- * no figure but the price range for a community with fewer: homes sold there,
- * or for sale (phase1547: a community with one to four sales and nothing for
- * sale had no row, and a basic card is made for every place with sales).
+ * One entry per community with a sale, and one carrying no figure but the
+ * price range for a community with only homes for sale.
  */
 export function buildHomeFacts(input: FactsInput): HomeFacts[] {
   const closed = groupRows(input.closed);
@@ -516,12 +515,12 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
     const fmlsNames = [...new Set([...sold.names, ...listed.names])].sort();
     const price = priceRange(sold.rows, forSale);
     const schools = schoolsNamed([...sold.rows, ...forSale]);
-    if (sold.rows.length < MIN_SALES) {
-      if (price || sold.rows.length > 0) {
+    if (sold.rows.length === 0) {
+      if (price) {
         out.push({
           communityId: community.id,
           fmlsNames,
-          sales: sold.rows.length,
+          sales: 0,
           active: forSale.length,
           kindShare: { house: 0, townhome: 0, condo: 0 },
           built: null,
@@ -555,7 +554,7 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
     const dues = rows
       .map((r) => monthlyDues(r.AssociationFee, r.AssociationFeeFrequency))
       .filter((v): v is number => v !== null);
-    const duesSpan = dues.length >= MIN_DUES ? span(dues, 0) : null;
+    const duesSpan = span(dues, 0);
 
     out.push({
       communityId: community.id,
@@ -610,8 +609,8 @@ export interface CityPrice {
  * figure — what owners said their home was worth, 2020–24) beside a
  * community card's "median sale": 「一会儿median sale 一会儿median home price
  * 太乱了」, and 「好」 to one figure on every card, worked out one way — the
- * middle of the homes sold there — and to a community with too few sales of
- * its own taking its city's.
+ * middle of the homes sold there — and to a community with no sales of its
+ * own taking its city's.
  *
  * The address's city, not the city limits: the app files a community under
  * its postal city, and a city's card stands for the communities under it.
@@ -634,7 +633,6 @@ export function cityPrices(
   const out: CityPrice[] = [];
   for (const city of cities) {
     const prices = byCity.get(key(city.name, city.state)) ?? [];
-    if (prices.length < MIN_SALES) continue;
     const s = span(prices, 0);
     if (s) out.push({ cityId: city.id, sales: prices.length, price: s });
   }
