@@ -30,7 +30,9 @@
  *      it in `scripts/admin/data/community-fmls-names.json` (the feed's "Del
  *      Webb Chateau Elan" is Percho's "Del Webb at Chateau Elan");
  *   2. its sections — a group whose name starts with the community's
- *      ("Windward Lake Shore"), centred within `NEAR_KM`;
+ *      ("Windward Lake Shore"), centred within `NEAR_KM`, and not one that
+ *      file lists as a neighbour of it: Vickery Lake is no part of Vickery,
+ *      whose price range and homes for sale it was in (phase1594);
  *   3. only when 1 and 2 found nothing: a group whose name the community's
  *      starts with ("Palisades" for "Palisades at Sawnee Village"), centred
  *      within `NEAR_KM`. Never otherwise — a section must not take the whole
@@ -317,6 +319,7 @@ function rowsOf(
   groups: Map<string, Group>,
   byName: Map<string, Group[]>,
   aliases: readonly string[],
+  neighbours: readonly string[],
 ): { rows: FactsRow[]; names: string[] } {
   const own = normalizeSubdivision(community.name);
   const county = (community.county ?? '').trim();
@@ -335,7 +338,9 @@ function rowsOf(
   }
   if (own.length >= MIN_PREFIX) {
     for (const [name, list] of byName) {
-      if (name.startsWith(`${own} `)) for (const g of list) if (near(g)) found.add(g);
+      if (!name.startsWith(`${own} `)) continue;
+      if (neighbours.some((n) => name === n || name.startsWith(`${n} `))) continue;
+      for (const g of list) if (near(g)) found.add(g);
     }
     if (found.size === 0) {
       const city = normalizeSubdivision(community.city ?? null);
@@ -401,6 +406,8 @@ export interface FactsInput {
   communities: readonly PerchoCommunity[];
   /** Community id → the feed's other names for it, as written by hand. */
   aliases?: ReadonlyMap<string, readonly string[]>;
+  /** Community id → places of their own whose names begin with its name, as written by hand. */
+  neighbours?: ReadonlyMap<string, readonly string[]>;
 }
 
 /**
@@ -411,14 +418,17 @@ export interface FactsInput {
  * centred nearer to it; without a point, to the first that claimed it.
  */
 export function rowsByCommunity(
-  input: Pick<FactsInput, 'communities' | 'aliases'> & { rows: readonly FactsRow[] },
+  input: Pick<FactsInput, 'communities' | 'aliases' | 'neighbours'> & {
+    rows: readonly FactsRow[];
+  },
 ): Map<string, FactsRow[]> {
   const groups = groupRows(input.rows);
   const byName = index(groups);
   const owner = new Map<string, { community: PerchoCommunity; row: FactsRow; away: number }>();
   for (const community of input.communities) {
     const aliases = (input.aliases?.get(community.id) ?? []).map(normalizeSubdivision);
-    for (const row of rowsOf(community, groups, byName, aliases).rows) {
+    const neighbours = (input.neighbours?.get(community.id) ?? []).map(normalizeSubdivision);
+    for (const row of rowsOf(community, groups, byName, aliases, neighbours).rows) {
       const away =
         typeof row.Latitude === 'number' &&
         typeof row.Longitude === 'number' &&
@@ -542,8 +552,9 @@ export function buildHomeFacts(input: FactsInput): HomeFacts[] {
   const out: HomeFacts[] = [];
   for (const community of input.communities) {
     const aliases = (input.aliases?.get(community.id) ?? []).map(normalizeSubdivision);
-    const sold = rowsOf(community, closed, closedByName, aliases);
-    const listed = rowsOf(community, active, activeByName, aliases);
+    const neighbours = (input.neighbours?.get(community.id) ?? []).map(normalizeSubdivision);
+    const sold = rowsOf(community, closed, closedByName, aliases, neighbours);
+    const listed = rowsOf(community, active, activeByName, aliases, neighbours);
     const forSale = listed.rows;
     const fmlsNames = [...new Set([...sold.names, ...listed.names])].sort();
     const price = priceRange(sold.rows, forSale);

@@ -201,6 +201,28 @@ describe('buildHomeFacts', () => {
     expect(facts?.sales).toBe(5);
   });
 
+  it('counts no neighbour whose name begins with its own', () => {
+    const vickery = { id: 'v', name: 'Vickery', county: 'Fulton', ...AT };
+    const lake = { id: 'l', name: 'Vickery Lake', county: 'Fulton', ...AT };
+    const closed = [
+      sale({ SubdivisionName: 'Vickery' }),
+      sale({ SubdivisionName: 'Vickery Lake' }),
+      sale({ SubdivisionName: 'Vickery Lake Ph 2' }),
+      sale({ SubdivisionName: 'Vickery Village' }),
+    ];
+    const communities = [vickery, lake];
+    const sales = (neighbours?: ReadonlyMap<string, readonly string[]>) =>
+      buildHomeFacts({ closed, active: [], communities, neighbours }).map((f) => f.sales);
+    expect(sales()).toEqual([4, 2]);
+    expect(sales(new Map([['v', ['Vickery Lake']]]))).toEqual([2, 2]);
+    const homes = rowsByCommunity({
+      rows: closed,
+      communities,
+      neighbours: new Map([['v', ['Vickery Lake']]]),
+    });
+    expect(homes.get('v')?.map((r) => r.SubdivisionName)).toEqual(['Vickery', 'Vickery Village']);
+  });
+
   it('leaves out a namesake across the county', () => {
     const closed = [
       ...Array.from({ length: 5 }, () => sale()),

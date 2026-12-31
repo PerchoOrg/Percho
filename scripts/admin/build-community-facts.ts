@@ -236,15 +236,19 @@ async function main() {
 
   const names = JSON.parse(readFileSync(join(here, 'data/community-fmls-names.json'), 'utf8')) as {
     communities: Record<string, string[]>;
+    neighbours: Record<string, string[]>;
   };
-  const aliases = new Map(
-    communities.flatMap((c) => {
-      const list = names.communities[c.slug];
-      return list ? [[c.id, list] as const] : [];
-    }),
-  );
+  const byId = (bySlug: Record<string, string[]>) =>
+    new Map(
+      communities.flatMap((c) => {
+        const list = bySlug[c.slug];
+        return list ? [[c.id, list] as const] : [];
+      }),
+    );
+  const aliases = byId(names.communities);
+  const neighbours = byId(names.neighbours);
 
-  const facts = buildHomeFacts({ closed, active, communities, aliases });
+  const facts = buildHomeFacts({ closed, active, communities, aliases, neighbours });
   // Each city's own sale prices (phase1101): every city card's price, and a
   // community's where it has too few sales of its own.
   const cityRows = await readAllPages<{ id: string; name: string; state: string }>((from, to) =>
