@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 00:32 UTC — phase1571: names that run into each other on the Search map, four ways to place them and five faces drawn (`/demos/map-names-v1`); nothing in the app changed
+
+**Objective**: owner, of the filmed communities' names lying over each other downtown (said in phase1566.1): 「有什么解决方案吗？地图上的名字、字体大小、风格，还有没有别的选项？看看别的 app 是怎么做的，给我 demo 一下」.
+
+**Actions**: `apps/web/public/demos/map-names-v1/index.html`: real maps at the app's own sizes (Alpharetta, Buckhead, Suwanee; the zoom where names first come, and one nearer), what phones show today beside A (written where there is room: under, then right, left, above), B (under only, today's letters), C (only the one tapped), D (the crowded ones as one with a count), and five faces on A. Each map counts what it wrote and what lies over something.
+
+**Learnings**:
+- The cause is in `app/(tabs)/search.tsx`: past `MARK_LABEL_DELTA` every filmed community is `labelled`, room or not. `namesThatFit` is asked only for a typed search, for the points of phase1566 and on Send picks.
+- Today's letters (12 pt capitals, 0.8 tracking) are 1.4 times as wide as 13 pt small letters over the names in these three places.
+- Written without lying on anything, of those in view at the first zoom: Alpharetta 0 of 11 today, 9 with A, 3 with B; Buckhead 9 of 19 today, 19 with A, 14 with B; Suwanee 5 of 8 today, 8 with A, 6 with B. Small letters at 12, 13 or 14 pt write the same number with A.
+- Google Maps, looked at over the same streets the same day: small letters at the left or the right of the icon, whichever is free, some icons with no name; capitals only for a district. The other apps on the page are from their own documents, linked there; Apple Maps itself was not looked at (the simulator would not get past its location question).
+
+**Decisions**: A with 13 pt small letters is recommended. A white box behind the name is not among them (owner, 2026-09-14: "have white background doesn't look good"), nor a price (2026-12-21: 「显示名字 不要显示价格」). In A a tap does not move the other names; one that had no room comes out, and what it lies on gives way.
+
+**Next steps**: his letter and number; then `map-marks.tsx` and `namesThatFit` (a side for each name), Send picks' map with it, and an OTA on his word.
+
 ## 2026-12-31 00:30 UTC — phase1570: Homes.com's mark is looked for on every picture, whatever brought it, and on what is put in a refused one's place
 
 **Objective**: Holly Springs' new film, made on 2026-12-30, played a school's photograph with the competitor's mark in its corner. Owner 2026-12-17: 「如果是不要用 有竞争关系」.
