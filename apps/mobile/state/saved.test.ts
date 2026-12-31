@@ -64,7 +64,13 @@ vi.mock("../lib/supabase", () => ({
 }));
 
 import { useAuthStore } from "./auth";
-import { forgetPendingSave, syncSaved, useSavedStore } from "./saved";
+import {
+	type SavedItem,
+	forgetPendingSave,
+	syncSaved,
+	useSavedStore,
+	withAreas,
+} from "./saved";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
@@ -236,6 +242,19 @@ describe("syncSaved", () => {
 		db.saved_listings = [];
 		await syncSaved("u1");
 		expect(db.saved_listings).toEqual([]);
+	});
+
+	it("keeps a saved area where it stood among the rest", () => {
+		const place = (id: string): SavedItem => ({ id, kind: "community" });
+		const area = (id: string): SavedItem => ({ id, kind: "area" });
+		expect(
+			withAreas(
+				// "new" was saved on another phone, "gone" taken off there.
+				[place("new"), place("c2"), place("c1")],
+				[area("a3"), place("c2"), area("a2"), place("gone"), place("c1")],
+			).map((i) => i.id),
+		).toEqual(["new", "a3", "c2", "a2", "c1"]);
+		expect(withAreas([], [area("a1"), area("a2")])).toHaveLength(2);
 	});
 });
 

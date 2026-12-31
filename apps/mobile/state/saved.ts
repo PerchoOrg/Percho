@@ -241,6 +241,28 @@ function savedHydrated(): Promise<void> {
 }
 
 /**
+ * The server's list with the saved areas back in it, each over the save it
+ * stood over on this phone: the server holds none, and they were put at the
+ * foot at every launch, a city saved yesterday under everything (phase1600).
+ */
+export function withAreas(
+	server: readonly SavedItem[],
+	local: readonly SavedItem[],
+): SavedItem[] {
+	const out = [...server];
+	let below = out.length;
+	for (const item of [...local].reverse()) {
+		if (item.kind === "area") {
+			out.splice(below, 0, item);
+			continue;
+		}
+		const at = out.findIndex((x) => x.id === item.id);
+		if (at !== -1) below = at;
+	}
+	return out;
+}
+
+/**
  * Reconcile with the server for a freshly signed-in user. Exported for tests;
  * fired by the auth subscription below. A network failure leaves the local
  * cache in place — the next sign-in state change retries.
@@ -267,10 +289,9 @@ export async function syncSaved(uid: string): Promise<void> {
 
 	try {
 		const server = await fetchServerItems(uid);
-		const areas = useSavedStore
-			.getState()
-			.items.filter((x) => x.kind === "area");
-		useSavedStore.setState({ items: [...server, ...areas] });
+		useSavedStore.setState({
+			items: withAreas(server, useSavedStore.getState().items),
+		});
 	} catch {
 		// Offline sync failure: keep showing the cache.
 	}
