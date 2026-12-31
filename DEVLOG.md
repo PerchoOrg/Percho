@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 20:09 UTC — phase1614.9: OTA of You → Recent → a city, to 1.3.0 and 1.2.0
+
+**Actions**: one line of `app/(tabs)/you.tsx`, as main has it (`recentHref` is given a page's address by `unitHref(unitInPool(…))`, not a bare slug), laid on phase1607.6's updates, on the owner's 「然后需要 OTA 可以」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/6e491bb8-6f57-4822-bbdb-00bd658a9667`, on `ff2f78bb`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/6afe8e7c-8993-4e8f-8ca8-44c659dc6242`, on `d7d13f46`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/recent-city-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both. Every earlier "not lost" check is kept.
+**Not in it**: the rest of phase1614's app side. It reaches phones with the next store build from main: Google's native package is gone, so that build has a new fingerprint and these runtimes cannot take main's bundle.
+**Checks**: both rehearsals (fingerprint, `tsc`, 1,838 and 1,831 tests, production server only). The 1.3.0 update in a simulator (production data, muted): Recent → Atlanta opens the city's card, → Butner Estates the community's, and back to You. After it went out Expo's server answers both runtimes with these groups.
+**phase1614's loose ends, done**: `notify-lead` is deployed (version 4) and one test request to the demo agent was emailed (`notified_at` stamped; the lead is deleted). Migration `20261231200000` is applied: no "Mcdonough", no name with a stray space.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen.
+**Next steps**: the version's number and the store build from main, on the owner's word.
+
 ## 2026-12-31 19:57 UTC — phase1614: his answers to the QA list, one by one
 
 **Objective**: the owner answered phase1613's report line by line. Each line, his word, and what was done.

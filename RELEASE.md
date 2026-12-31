@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: under You, a city or metro area in Recent opens its page again; it opened an error page before. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: swiping up on a card no longer opens its page inside the card. It was tried and is gone; Explore opens the page, as on phones today. With the next version of the app
 - App: asking for a tour of a home no longer needs an account, and the request goes to the agent you are already with: the one who sent you a list or who you are talking to. With the next version of the app
 - App, for agents: a Spotlight can be about a neighborhood anywhere in the country, not only Georgia. If your photos do not say where they were taken, type the city and state. With the next version of the app
