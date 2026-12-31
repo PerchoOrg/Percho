@@ -77,9 +77,6 @@ export type RedlineIconName =
 	// phase335: the card corner's share. A tilted paper plane — "send" — since
 	// phase395; it was the box-and-arrow iOS draws for its share sheet.
 	| "share"
-	// phase415: the card corner's "not for me". A cross for one day (phase414),
-	// which read as CLOSE rather than as dislike.
-	| "thumbsDown"
 	// phase1137: calling the agent, over their messages.
 	| "phone";
 
@@ -135,7 +132,6 @@ export const ICON_GLYPH: Record<RedlineIconName, string> = {
 	soundOn: "\ue450", // speaker-simple-high-fill  — tour audio playing
 	soundOff: "\ue456", // speaker-simple-slash-fill — muted
 	share: "\ue398", // paper-plane-tilt-fill — send this card (phase395; was export-fill)
-	thumbsDown: "\ue48c", // thumbs-down-fill — not for me (phase415)
 	phone: "\ue3b8", // phone-fill — call the agent (phase1137)
 };
 
@@ -189,7 +185,6 @@ export const ICON_ART_WIDTH: Record<RedlineIconName, number> = {
 	soundOn: 0.8438,
 	soundOff: 0.8438,
 	share: 0.875,
-	thumbsDown: 0.875,
 	phone: 0.7812,
 };
 
@@ -226,7 +221,6 @@ export const OUTLINE_ART_WIDTH: Record<RedlineIconName, number> = {
 	soundOn: 0.8438,
 	soundOff: 0.8438,
 	share: 0.875,
-	thumbsDown: 0.875,
 	phone: 0.7812,
 };
 

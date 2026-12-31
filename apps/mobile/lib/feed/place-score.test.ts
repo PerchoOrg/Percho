@@ -41,6 +41,7 @@ import {
 	INTEREST_WEIGHTS,
 	type SignalState,
 	applyInterest,
+	applyLike,
 	applyOption,
 	applyQuestionSkip,
 	applySkip,
@@ -174,8 +175,7 @@ const PLACES = [
 ];
 const POOL = { communities: PLACES, geoUnits: UNITS, listings: [] };
 
-const like = (s: SignalState, card: CommunityCardV3) =>
-	applySwipe(s, card, "right");
+const like = (s: SignalState, card: CommunityCardV3) => applyLike(s, card);
 const total = (
 	card: CommunityCardV3,
 	signals: SignalState,
@@ -258,18 +258,6 @@ describe("tasteOf — what the liked places have in common", () => {
 		expect(t.tags).toEqual({ quiet: 2, walkable: 2 });
 	});
 
-	it("lets a turned-down place count against its character, never its price", () => {
-		const t = tasteOf(applySwipe(EMPTY_SIGNALS, ashley, "left"), PLACES);
-		expect(t.price).toBeUndefined();
-		expect(t.tags).toEqual({
-			hip: -0.5,
-			outdoors: -0.5,
-			walkable: -0.5,
-			trails: -0.5,
-			dining: -0.5,
-		});
-	});
-
 	it("counts a place looked into for what the look was worth", () => {
 		const t = tasteOf(
 			applyInterest(EMPTY_SIGNALS, windward, INTEREST_WEIGHTS.explore),
@@ -306,14 +294,6 @@ describe("scorePlace", () => {
 		expect(near).toBeGreaterThan(0);
 		expect(near).toBeLessThan(total(whiteColumns, s).parts.place);
 		expect(total(hedgerows, s).parts.place).toBe(0);
-	});
-
-	it("counts a thumbs-down half: two of them undo one like in a city", () => {
-		let s = like(EMPTY_SIGNALS, windward);
-		s = applySwipe(s, whiteColumns, "left");
-		expect(total(ashley, s).parts.place).toBeGreaterThan(0);
-		s = applySwipe(s, ashley, "left");
-		expect(total(windward, s).parts.place).toBe(0);
 	});
 
 	it("does not sink a city for one quick skip", () => {
@@ -366,11 +346,12 @@ describe("scorePlace", () => {
 	});
 
 	it("lifts the neighbourhoods of a city hearted on its own card", () => {
-		const s = applySwipe(
-			EMPTY_SIGNALS,
-			{ kind: "area", id: "area-city:cumming", unit: CUMMING },
-			"right",
-		);
+		const s = applyLike(EMPTY_SIGNALS, {
+			kind: "area",
+			id: "area-city:cumming",
+			geoUnitId: CUMMING.id,
+			level: CUMMING.level,
+		});
 		expect(total(sawnee, s).parts.level).toBe(SCORE_WEIGHTS.level);
 		expect(total(windward, s).parts.level).toBe(0);
 		// A liked neighbourhood alone is not a liked city.
@@ -577,7 +558,7 @@ describe("place questions (phase427)", () => {
 		id: string,
 		side: "left" | "right",
 		at?: number,
-	) => applySwipe(s, question(id), side, undefined, at);
+	) => applySwipe(s, question(id), side, at);
 	const ctx = (s: SignalState) => scoreContext(s, POOL, defaultWeights());
 
 	it("still deals the side not chosen within a hand", () => {
@@ -836,7 +817,7 @@ describe("place questions (phase427)", () => {
 				place: { field: "priceNear" as const, value: 675_000 },
 			},
 		};
-		const s = applySwipe(EMPTY_SIGNALS, dealt, "left", undefined, 1000);
+		const s = applySwipe(EMPTY_SIGNALS, dealt, "left", 1000);
 		expect(s.answers?.[0]).toMatchObject({ value: 675_000, at: 1000 });
 		expect(Math.exp(tasteOf(s, PLACES).price?.centre ?? 0)).toBeCloseTo(
 			675_000,

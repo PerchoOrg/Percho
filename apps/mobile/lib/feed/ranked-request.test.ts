@@ -16,7 +16,7 @@ import type { ListingCardV3, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import { parsePoolResponse } from "./pool-dto";
 import { rankedBody } from "./ranked-request";
-import { EMPTY_SIGNALS, applySwipe } from "./signals";
+import { EMPTY_SIGNALS, applyLike, applySwipe } from "./signals";
 
 const pool = parsePoolResponse(
 	JSON.parse(
@@ -25,26 +25,23 @@ const pool = parsePoolResponse(
 ).pool;
 
 describe("rankedBody", () => {
-	it("asks for homes, with what was seen and hidden, newest kept", () => {
+	it("asks for homes, with what was seen, newest kept", () => {
 		const seen = Array.from({ length: 6000 }, (_, i) => `s-${i}`);
 		const body = rankedBody({
 			stage: 4,
 			signals: EMPTY_SIGNALS,
 			seen: [...seen, "s-5999"],
-			hidden: ["h-1"],
 			limit: 12,
 		});
 		expect(body.kinds).toEqual(["home"]);
 		expect(body.seen).toHaveLength(5000);
 		expect(body.seen.at(-1)).toBe("s-5999");
-		expect(body.hidden).toEqual(["h-1"]);
 		expect(body.fixture).toBeUndefined();
 		expect(
 			rankedBody({
 				stage: 4,
 				signals: EMPTY_SIGNALS,
 				seen: [],
-				hidden: [],
 				limit: 12,
 				synthetic: true,
 			}).fixture,
@@ -62,7 +59,6 @@ describe("rankedBody", () => {
 			signals,
 			priorities: { ...defaultWeights(), schools: 3 },
 			seen: [],
-			hidden: [],
 			limit: 12,
 		});
 		expect(body.profile.answers).toEqual([
@@ -107,15 +103,13 @@ describe("the round trip the server runs", () => {
 		if (!windward) throw new Error("fixture");
 		const body = rankedBody({
 			stage: 4,
-			signals: applySwipe(EMPTY_SIGNALS, windward, "right"),
+			signals: applyLike(EMPTY_SIGNALS, windward),
 			seen: [windward.id],
-			hidden: [],
 			limit: 12,
 		});
 		const order = rankCatalogue(items, pool.geoUnits.map(cityUnitOf), {
 			profile: body.profile,
 			seen: body.seen,
-			hidden: body.hidden,
 			limit: body.limit,
 			kinds: body.kinds,
 		});

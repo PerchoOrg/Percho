@@ -350,9 +350,7 @@ export default function CommunityWhyScreen() {
 					portrait={filmPortrait}
 					saved={saved}
 					onBack={backOrFeed}
-					// The heart is a like and a save, the card's rule. No
-					// thumbs-down here since phase1087 (none on the card since
-					// phase1084); You → Recent still has one.
+					// The heart is a like and a save, the card's rule.
 					onToggleSave={() => toggleLike(verdictPlace)}
 					{...(center
 						? {

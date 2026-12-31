@@ -56,7 +56,6 @@ export function alsoLike(input: {
 		geoUnits: Parameters<typeof scoreContext>[1]["geoUnits"];
 	};
 	signals: SignalState;
-	hiddenIds: readonly string[];
 	/** How many to return, best first. */
 	limit?: number;
 }): CommunityCardV3[] {
@@ -71,14 +70,9 @@ export function alsoLike(input: {
 				...(input.herePoint ? { point: input.herePoint } : {}),
 				tags: [],
 			};
-	const out = new Set([
-		input.hereId,
-		...input.hiddenIds,
-		...signals.passedCommunityIds,
-	]);
 	const ctx = scoreContext(signals, pool);
 	return pool.communities
-		.filter((c) => !out.has(c.id) && c.heroUrl !== "")
+		.filter((c) => c.id !== input.hereId && c.heroUrl !== "")
 		.map((c) => {
 			const f = communityFeatures(c);
 			// The buyer's taste orders near-equals; it cannot outvote likeness.

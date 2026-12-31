@@ -80,7 +80,7 @@ import {
 	settledBySearch,
 } from "./search-signals";
 import type { SignalState } from "./signals";
-import { EMPTY_SIGNALS, isLayerSuppressed } from "./signals";
+import { EMPTY_SIGNALS } from "./signals";
 
 /** Server-supplied inventory. */
 export interface FeedPool {
@@ -219,8 +219,6 @@ function rankGeoUnits(
 	});
 }
 
-/** A thumbs-down outranks everything the score can say for a place. */
-const PLACE_PASSED = -1000;
 /**
  * What a condition chosen in Search and missed takes off a place: as a
  * buyer's answer does, more than the whole scale — the places that meet them
@@ -254,7 +252,6 @@ function rankCommunities(
 	knows: boolean,
 	search?: SearchSignals,
 ): CommunityCardV3[] {
-	const passed = new Set(signals.passedCommunityIds);
 	// What the opening questions asked of a place, and how hard (`opening.ts`).
 	const conditions = conditionsOf(signals.answers);
 	const strength = strengthOf(signals.answers);
@@ -268,7 +265,6 @@ function rankCommunities(
 				item,
 				features,
 				total:
-					(passed.has(item.id) ? PLACE_PASSED : 0) +
 					scorePlace(features, score).total +
 					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE -
 					penalty * standingOf(features, conditions).misses -
@@ -278,21 +274,17 @@ function rankCommunities(
 		}),
 		(r) => r.total,
 	);
-	const open = ranked.filter((r) => !passed.has(r.item.id));
-	const down = ranked.filter((r) => passed.has(r.item.id)).map((r) => r.item);
 	if ((strength !== "soft" && conditions.length > 0) || searchNarrows(search)) {
 		// Fit first, all of it: no slot is kept for something else.
 		return [
-			...open.filter((r) => !seen.has(r.item.id)).map((r) => r.item),
-			...open.filter((r) => seen.has(r.item.id)).map((r) => r.item),
-			...down,
+			...ranked.filter((r) => !seen.has(r.item.id)).map((r) => r.item),
+			...ranked.filter((r) => seen.has(r.item.id)).map((r) => r.item),
 		];
 	}
-	if (knows) return [...interleave(open, score, seen), ...down];
+	if (knows) return interleave(ranked, score, seen);
 	return [
-		...spread(open.filter((r) => !seen.has(r.item.id))),
-		...open.filter((r) => seen.has(r.item.id)).map((r) => r.item),
-		...down,
+		...spread(ranked.filter((r) => !seen.has(r.item.id))),
+		...ranked.filter((r) => seen.has(r.item.id)).map((r) => r.item),
 	];
 }
 
@@ -969,11 +961,9 @@ function dealOpener(
 	const lm = question.left.place;
 	const rm = question.right.place;
 	if (lm === undefined || rm === undefined) return null;
-	const passed = new Set(ctx.signals.passedCommunityIds);
 	const onLeft: ItemFeatures[] = [];
 	const onRight: ItemFeatures[] = [];
 	for (const c of ctx.pool.communities) {
-		if (passed.has(c.id)) continue;
 		const f = communityFeatures(c);
 		if (placeMatches(f, lm, ctx.score)) onLeft.push(f);
 		else if (placeMatches(f, rm, ctx.score)) onRight.push(f);
@@ -1036,13 +1026,12 @@ function pickHome(
 ): ListingCardV3 | null {
 	const community = communityLookup(ctx.communityRanked);
 	const rank = new Map(ctx.communityRanked.map((c, i) => [c.id, i]));
-	const passed = new Set(ctx.signals.passedCommunityIds);
 	let best: ListingCardV3 | null = null;
 	let bestRank = Number.POSITIVE_INFINITY;
 	for (const home of homes) {
 		if (ctx.seen.has(home.id)) continue;
 		const place = community(home.communityId);
-		if (place === undefined || passed.has(place.id)) continue;
+		if (place === undefined) continue;
 		const at = rank.get(place.id) ?? Number.POSITIVE_INFINITY;
 		if (at < bestRank) {
 			bestRank = at;
@@ -1069,19 +1058,16 @@ function pickHome(
  *   · of the rest, the one whose two sides split the places the buyer could
  *     still land on most evenly (`plausible`), so the answer moves the most.
  *
- * The places it is weighed against, and pictured from, are every place not
- * thumbed down — seen or not. They stand for the kind of place a door means;
+ * The places it is weighed against, and pictured from, are every place,
+ * seen or not. They stand for the kind of place a door means;
  * they need not be the places still to come.
  */
 function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 	const { signals, score } = ctx;
 	const answers = signals.answers ?? [];
 
-	const passed = new Set(signals.passedCommunityIds);
 	const left = [
-		...ctx.communityRanked
-			.filter((c) => !passed.has(c.id))
-			.map(communityFeatures),
+		...ctx.communityRanked.map(communityFeatures),
 		...ctx.geoRanked.map(areaFeatures),
 	];
 	if (left.length === 0) return null;
@@ -1363,9 +1349,7 @@ function pickGeo(ctx: FillContext, rotate: number): FeedCardV3 | null {
 	const area = pickMetroArea(ctx);
 	if (area !== null) return area;
 	if (ctx.level === null) return null;
-	const units = unitsAtLevel(ctx.geoRanked, ctx.level).filter(
-		(u) => !isLayerSuppressed(ctx.signals, u.level),
-	);
+	const units = unitsAtLevel(ctx.geoRanked, ctx.level);
 	// Read from the top once the ranking says something, as `pickCommunity`
 	// does — rotation handed the second geo slot the fifth-ranked city.
 	const cursor = ctx.knows ? 0 : rotate;
@@ -1408,7 +1392,6 @@ function hasPreferenceSignal(signals: SignalState): boolean {
 		(signals.answers?.length ?? 0) > 0 ||
 		signals.geo.length > 0 ||
 		signals.likedCommunityIds.length > 0 ||
-		signals.passedCommunityIds.length > 0 ||
 		signals.likedListingIds.length > 0 ||
 		Object.keys(signals.dims).length > 0 ||
 		// An explicit scope pick is a stated preference too — the ranked list
@@ -1529,15 +1512,11 @@ function loopedFallback(
 	}
 	if (permitted.has("community")) {
 		const c = stalest(ctx.communityRanked, (x) => x.id);
-		if (c !== null && !isLayerSuppressed(ctx.signals, "community")) {
+		if (c !== null) {
 			candidates.push(c);
 		}
 	}
-	if (
-		permitted.has("geo") &&
-		ctx.level !== null &&
-		!isLayerSuppressed(ctx.signals, ctx.level)
-	) {
+	if (permitted.has("geo") && ctx.level !== null) {
 		// The metro areas come round with the cities, each when it is the one
 		// shown longest ago.
 		const u = stalest(

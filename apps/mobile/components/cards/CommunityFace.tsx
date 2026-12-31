@@ -1062,10 +1062,8 @@ export function CommunityFace({
 			)}
 
 			{/* Top-RIGHT: mute, save and share, three discs in one row
-			    (phase394, owner pick "C" off `/demos/card-actions-v1`), and in
-			    the feed a fourth, the thumbs-down (phase414). The heart is the
-			    last of them since phase415. A community with no film passes no
-			    `sound`. */}
+			    (phase394, owner pick "C" off `/demos/card-actions-v1`). A
+			    community with no film passes no `sound`. */}
 			<CardCorner
 				// No sound disc over the page after the film (phase1083): the
 				// film is stopped there.
