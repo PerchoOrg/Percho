@@ -15,7 +15,7 @@ import type { SaidPage, SaidPlace } from '@/lib/picks/say';
 import type { PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import type { Lang } from '@percho/shared/lang';
-import { PASS_REASONS, type PassReason } from '@percho/shared/picks';
+import { PASS_REASONS, type PassReason, answerSender } from '@percho/shared/picks';
 import {
   type ReactNode,
   createContext,
@@ -451,27 +451,51 @@ function PlaceCard({
     };
   }, [code, place.id, previewing]);
 
-  const choose = (v: Exclude<Verdict, null>) => {
-    const next = verdict === v ? null : v;
-    setVerdict(next);
-    if (next !== 'pass') setPassReason(null);
-    onVerdict(next);
-    onAnswer();
-    void send('react', { communityId: place.id, verdict: next });
+  // What the server has, for an answer that does not get there (phase1586):
+  // it is tried again, and then the card goes back to this and says so.
+  const kept = useRef({ verdict, passReason, note: saved });
+  const [sendAnswer] = useState(() => answerSender());
+  const [sendNote] = useState(() => answerSender());
+  const [notSent, setNotSent] = useState(false);
+
+  const show = (v: Verdict, why: PassReason | null) => {
+    setVerdict(v);
+    setPassReason(why);
+    onVerdict(v);
   };
-  const chooseReason = (r: PassReason) => {
-    const next = passReason === r ? null : r;
-    setPassReason(next);
+  const answer = async (v: Verdict, why: PassReason | null, reason = false) => {
+    show(v, why);
+    setNotSent(false);
     onAnswer();
-    void send('react', { communityId: place.id, passReason: next });
+    const went = await sendAnswer(() =>
+      send('react', {
+        communityId: place.id,
+        // A reason goes alone once its pass is there.
+        ...(reason ? { passReason: why } : {}),
+        ...(reason && kept.current.verdict === 'pass' ? {} : { verdict: v }),
+      }),
+    );
+    if (went === 'sent') kept.current = { ...kept.current, verdict: v, passReason: why };
+    if (went !== 'failed') return;
+    show(kept.current.verdict, kept.current.passReason);
+    setNotSent(true);
   };
+  const choose = (v: Exclude<Verdict, null>) => void answer(verdict === v ? null : v, null);
+  const chooseReason = (r: PassReason) => void answer('pass', passReason === r ? null : r, true);
   const fit = homesAre === 'brief';
-  const saveNote = () => {
+  const saveNote = async () => {
     const text = note.trim();
     setSaved(text);
     setWriting(false);
+    setNotSent(false);
     onAnswer();
-    void send('react', { communityId: place.id, note: text || null });
+    const went = await sendNote(() => send('react', { communityId: place.id, note: text || null }));
+    if (went === 'sent') kept.current = { ...kept.current, note: text };
+    if (went !== 'failed') return;
+    // The words stay in the box, to be sent again.
+    setSaved(kept.current.note);
+    setWriting(true);
+    setNotSent(true);
   };
 
   const homes = place.homesInBudget;
@@ -684,7 +708,7 @@ function PlaceCard({
             />
             <button
               type="button"
-              onClick={saveNote}
+              onClick={() => void saveNote()}
               className="mt-1.5 w-full rounded-xl py-2.5 text-[15px] font-semibold text-white"
               style={{ background: GREEN }}
             >
@@ -692,6 +716,8 @@ function PlaceCard({
             </button>
           </div>
         ) : null}
+
+        {notSent ? <p className="mt-2 text-[13px] text-[#B3261E]">{w.sendFailed}</p> : null}
 
         {/* What the app shows after the film (phase923), at the card's foot (phase926). */}
         <PlaceExplore code={code} placeId={place.id} w={w} />

@@ -55,10 +55,7 @@ import { Text } from "../Text";
 
 const NONE: readonly string[] = [];
 /** Whether there is a deck at all does not depend on what was swiped. */
-const NO_HISTORY: SwipeHistory = {
-	seenIds: new Set(),
-	passedIds: new Set(),
-};
+const NO_HISTORY: SwipeHistory = { seenIds: new Set() };
 
 export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 	const { pool } = useFeedPool({

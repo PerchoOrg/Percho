@@ -49,6 +49,40 @@ export const PASS_REASON_WORDS: Record<PassReason, string> = {
 	other: "Something else",
 };
 
+/** Before a try that failed is made again, in ms. */
+const TRY_AGAIN_AFTER = [1000, 3000];
+
+/**
+ * The way of a client's answers on one place to their agent (phase1586), on the
+ * page and in the app: one at a time, tried again when it does not go through,
+ * and given up for a newer one. Until then a heart that did not reach the
+ * server stayed lit, and was gone when the list was next opened.
+ *
+ * Resolves to "failed" only for the newest answer: the caller puts back what
+ * the server has, and says so.
+ */
+export function answerSender(waits: readonly number[] = TRY_AGAIN_AFTER) {
+	let newest = 0;
+	let before: Promise<unknown> = Promise.resolve();
+	return (
+		send: () => Promise<boolean>,
+	): Promise<"sent" | "failed" | "replaced"> => {
+		newest += 1;
+		const mine = newest;
+		const run = async () => {
+			for (const wait of [0, ...waits]) {
+				if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+				if (mine !== newest) return "replaced";
+				if (await send()) return "sent";
+			}
+			return mine === newest ? "failed" : "replaced";
+		};
+		const done = before.then(run);
+		before = done;
+		return done;
+	};
+}
+
 /**
  * How the letter greets them: "Marcus" for "Marcus Reed", "Lily & Tom" for
  * "Lily & Tom Chen" — a couple keeps both first names and drops the shared

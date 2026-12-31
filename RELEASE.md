@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-30
+- App: the thumbs-down is gone, and so is everything it ever did. A place you once gave a thumbs-down, or swiped to the left in an early version, is back in the feed, in Search and in the suggestions like any other. Under Recent, a place now has only the heart. Coming with the next app update
+- App and site: your answers on an agent's Community Picks are kept. If a Like, a "Not for us" or a note does not go through, it is sent again by itself, and if it still cannot be sent the page says so instead of showing it as saved. In the app, opening an old list no longer brings back a heart you have taken away, a city you like there is saved with its name and photo, and "Not for us" is only an answer to the agent: it hides nothing. On the site now; in the app with the next update
 - App: a place can be opened from the Search map itself. Tap its photo or green dot and its card comes up, as before; tap it again and it opens. The first result of a search is already picked out, so one tap opens it. A home you looked up by its address opens from its dot too. Coming with the next app update
 - App: on the card of a place without a video tour, nothing is written over the buttons at the foot of the photo any more: no price, no number of people, no fact. The numbers are above the card, as before. On phones now, no update needed
 - App: tapping a place you had once given a thumbs-down, in Search or under Recent, opened the place listed after it: Windward opened Caravelle at Windward Park. It now opens the one you tapped. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again

@@ -17,7 +17,7 @@ import type { GeoUnit } from "./geo-unit";
 import { homeFeatures, scoreContext, scorePlace } from "./place-score";
 import { STAGE_MIX, WINDOW } from "./ratios";
 import type { SignalState } from "./signals";
-import { EMPTY_SIGNALS, applyScope, applySwipe } from "./signals";
+import { EMPTY_SIGNALS, applyLike, applyScope, applySwipe } from "./signals";
 
 // ─── Fixtures: shaped like the real Supabase rows, no invented stats ──────────
 
@@ -1002,20 +1002,11 @@ describe("swipe-history ranking", () => {
 			.map((c) => c.id);
 
 	it("liking a community moves its homes to the front of the deck", () => {
-		const signals = applySwipe(EMPTY_SIGNALS, brookA, "right");
+		const signals = applyLike(EMPTY_SIGNALS, brookA);
 		expect(frontListings(signals).slice(0, 2).sort()).toEqual(["a1", "a2"]);
 	});
 
-	it("passing a community sinks its homes — softly, never out", () => {
-		const signals = applySwipe(EMPTY_SIGNALS, brookA, "left");
-		const ids = frontListings(signals);
-		expect(ids.slice(0, 2).sort()).toEqual(["b1", "b2"]);
-		// A reorder, not a filter: every home is still reachable. (The deck may
-		// loop past the 4-home pool inside 12 cards, hence the Set.)
-		expect([...new Set(ids)].sort()).toEqual(["a1", "a2", "b1", "b2"]);
-	});
-
-	it("a city right-swipe lifts that city's other homes", () => {
+	it("a like lifts that city's other homes", () => {
 		const decatur = {
 			...listing("d1", "vinings-walk"),
 			geoUnitId: "city:decatur-ga",
@@ -1030,7 +1021,7 @@ describe("swipe-history ranking", () => {
 			],
 		};
 		// Liking d1 credits Decatur; d1 itself is then demoted as already liked.
-		const signals = applySwipe(EMPTY_SIGNALS, decatur, "right");
+		const signals = applyLike(EMPTY_SIGNALS, decatur);
 		const ids = frontListings(signals, pool);
 		expect(ids[0]).toBe("d2");
 		expect(ids.indexOf("d1")).toBeGreaterThan(ids.indexOf("m1"));
@@ -1049,12 +1040,12 @@ describe("swipe-history ranking", () => {
 	};
 
 	it("a runaway city tally cannot outvote a liked community", () => {
-		// Ten Atlanta right-swipes clamp; the one community the buyer actually
+		// Ten likes in Atlanta clamp; the one community the buyer actually
 		// said yes to still leads.
-		let signals = applySwipe(EMPTY_SIGNALS, vinB, "right");
+		let signals = applyLike(EMPTY_SIGNALS, vinB);
 		const atlanta = { ...listing("atl"), geoUnitId: "city:atlanta-ga" };
 		for (let i = 0; i < 10; i++) {
-			signals = applySwipe(signals, { ...atlanta, id: `atl-${i}` }, "right");
+			signals = applyLike(signals, { ...atlanta, id: `atl-${i}` });
 		}
 		expect(homeScore(signals, listing("x", "vinings-walk"))).toBeGreaterThan(
 			homeScore(signals, atlanta),
@@ -1128,7 +1119,7 @@ describe("swipe-history ranking", () => {
 		 * answered kept the rotation, and their ranking reordered a list nobody
 		 * read from the front.
 		 */
-		const signals = applySwipe(EMPTY_SIGNALS, brookA, "right");
+		const signals = applyLike(EMPTY_SIGNALS, brookA);
 		const first = generateFeed({
 			stage: 4,
 			signals,
@@ -1138,23 +1129,6 @@ describe("swipe-history ranking", () => {
 			rotate: 7, // a mid-session rotation must not move the entry point
 		}).cards.find((c) => c.kind === "listing");
 		expect(["a1", "a2"]).toContain(first?.id);
-	});
-});
-
-// ─── Fatigue (§1.7) ───────────────────────────────────────────────────────────
-
-describe("layer fatigue", () => {
-	it("emits no area card for a fatigued geo layer", () => {
-		const signals: SignalState = {
-			...EMPTY_SIGNALS,
-			dryStreak: { city: 15 },
-		};
-		expect(countKind(gen(4, { signals }).cards, "area")).toBe(0);
-	});
-
-	it("compensates a fatigued layer with other fills, not blank slots", () => {
-		const signals: SignalState = { ...EMPTY_SIGNALS, dryStreak: { city: 15 } };
-		expect(gen(4, { signals }).cards).toHaveLength(WINDOW);
 	});
 });
 
@@ -1194,7 +1168,7 @@ describe("rerankTail and scope", () => {
 	it("reorders only the tail, and only within each kind's own slots", () => {
 		const deck = freshDeck();
 		const from = 3;
-		const liked = applySwipe(EMPTY_SIGNALS, vin, "right");
+		const liked = applyLike(EMPTY_SIGNALS, vin);
 		const next = rerankTail(deck, from, liked, TAIL_POOL);
 
 		// The head — the mounted window — is untouched, position by position.
@@ -1224,7 +1198,7 @@ describe("rerankTail and scope", () => {
 	it("leaves a looping deck alone — duplicates must not be reseated", () => {
 		const deck = freshDeck();
 		const looped = [...deck, deck[0] as FeedCardV3];
-		const liked = applySwipe(EMPTY_SIGNALS, vin, "right");
+		const liked = applyLike(EMPTY_SIGNALS, vin);
 		expect(rerankTail(looped, 2, liked, TAIL_POOL)).toBe(looped);
 	});
 
@@ -1236,7 +1210,7 @@ describe("rerankTail and scope", () => {
 			...TAIL_POOL,
 			listings: [...TAIL_POOL.listings, dec1],
 		};
-		let signals = applySwipe(EMPTY_SIGNALS, brook, "right");
+		let signals = applyLike(EMPTY_SIGNALS, brook);
 		signals = applyScope(signals, {
 			unitId: "city:decatur-ga",
 			name: "Decatur",
@@ -1422,11 +1396,11 @@ describe("metro areas — `pool.areas`", () => {
 
 	it("rerankTail leaves an area in the slot it was dealt", () => {
 		const { cards } = films(12);
-		const liked = applySwipe(
-			EMPTY_SIGNALS,
-			cards.find((c) => c.id === "area-city:milton-ga") as FeedCardV3,
-			"right",
-		);
+		const liked = applyLike(EMPTY_SIGNALS, {
+			id: "area-city:milton-ga",
+			kind: "area",
+			geoUnitId: "city:milton-ga",
+		});
 		const next = rerankTail(cards, 0, liked, pool);
 		expect(next).toHaveLength(cards.length);
 		expect(new Set(next.map((c) => c.id))).toEqual(

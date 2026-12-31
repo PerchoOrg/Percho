@@ -20,20 +20,16 @@ import type { FeedPool } from "./generate-feed";
 export interface SwipeHistory {
 	/** Every card shown, on any day. */
 	seenIds: ReadonlySet<string>;
-	passedIds: ReadonlySet<string>;
 }
 
-/** Those not seen yet, then those that were, then those that were passed. */
+/** Those not seen yet, then those that were. */
 function freshFirst<T extends { id: string }>(
 	items: readonly T[],
 	history: SwipeHistory,
 ): T[] {
-	const passed = (c: T) => history.passedIds.has(c.id);
-	const seen = (c: T) => history.seenIds.has(c.id);
 	return [
-		...items.filter((c) => !passed(c) && !seen(c)),
-		...items.filter((c) => !passed(c) && seen(c)),
-		...items.filter(passed),
+		...items.filter((c) => !history.seenIds.has(c.id)),
+		...items.filter((c) => history.seenIds.has(c.id)),
 	];
 }
 

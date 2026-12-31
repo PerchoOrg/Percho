@@ -66,20 +66,17 @@
  *     (phase1083; owner, 2026-12-20, 「全部按照推荐的做」 on
  *     `/demos/app-subtraction-v1`): it could not be tapped, nothing else used
  *     the name, and its line said hearts would change it, which they did not.
- *   · Recent — the films shown and the verdicts, as a horizontal strip
+ *   · Recent — the films shown and the hearts, as a horizontal strip
  *     (every film shown since phase822; owner, 2026-12-08: 「刷过的片子没进
- *     Recent」). Each picture carries the
- *     card's own two controls, the thumbs-down and the heart, with the one
- *     the buyer chose lit: tap the other to choose again, tap the lit one to
- *     take the verdict back (phase416; owner, 2026-11-28: 「可以用统一的手势来
- *     重新选择」). Until then the verdict was a word on the picture and the way
- *     back a "Change my mind" link under it (phase140's undo). Under the
+ *     Recent」). Each picture carries the card's own heart, lit on a place
+ *     liked: tap it to like, tap it again to take the like back (phase416).
+ *     The thumbs-down beside it is gone (phase1586; owner, 2026-12-30:
+ *     「已经完全不用了」). Until phase416 the verdict was a word on the picture
+ *     and the way back a "Change my mind" link under it. Under the
  *     picture is the place's name and nothing else, whole, on ONE line — it
  *     gives up size before letters (phase419; owner: 「图下面的地方有些乱 能不能
  *     一行」 — a name on two lines beside one on one, each over a city line,
  *     made the row ragged).
- *     This is also the feed's undo: a disliked card says so as it leaves and
- *     nothing on the feed offers to take it back.
  *   · YOUR AREAS is gone (phase419; owner: 「your area是啥 为啥要这个」). It
  *     was a chip per city with "% explored" — how many of its cards the buyer
  *     had swiped a verdict on — and since a swipe stopped being a verdict
@@ -181,23 +178,21 @@ import { useLangStore } from "../../state/lang";
 import { usePriorityStore } from "../../state/priorities";
 import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
-import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
+import { clearLike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /**
- * One verdict of RECENT: the place's picture with the card's two controls on
- * it, and its name underneath.
+ * One place of RECENT: its picture with the card's heart on it, and its name
+ * underneath.
  *
- * The lit control is the verdict the buyer gave. The rules are the card's
- * (`state/verdict.ts`): the heart is a like and a save, the thumbs-down hides
- * the place and takes a heart with it, and tapping the lit one takes the
- * verdict back — the place stays in this strip with neither lit, and can be
- * dealt again.
+ * The rules are the card's (`state/verdict.ts`): the heart is a like and a
+ * save, and tapping it lit takes both back — the place stays in this strip,
+ * and can be dealt again.
  *
- * Lit is read off the ROW, not off Saved or the hidden list: a like or a pass
- * swiped before phase414 saved and hid nothing, and it is still the verdict
- * this row is showing. A row with no verdict — a film only shown (phase822) —
+ * Lit is read off the ROW, not off Saved: a like swiped before phase414 saved
+ * nothing, and it is still the verdict this row is showing. A row with no
+ * verdict — a film only shown (phase822) —
  * lights its heart from Saved, for a place hearted before it fell off the list.
  *
  * The rest of the tile opens the place (phase496; owner: 「you里面
@@ -214,7 +209,6 @@ function RecentTile({
 	const saved = useSavedStore((s) => s.isSaved(entry.id));
 	const liked =
 		entry.verdict === "right" || (entry.verdict === undefined && saved);
-	const hidden = entry.verdict === "left";
 	const place: RecentPlace = {
 		id: entry.id,
 		kind: entry.kind,
@@ -244,11 +238,6 @@ function RecentTile({
 				<View style={styles.recentControls}>
 					<CardCorner
 						inline
-						hide={{
-							on: hidden,
-							onPress: () =>
-								hidden ? bringBack(entry.id) : toggleDislike(place),
-						}}
 						save={{
 							saved: liked,
 							onPress: () => {

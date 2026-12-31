@@ -38,6 +38,7 @@ import { useFeedSession } from "./feed-session";
 import { usePriorityStore } from "./priorities";
 import { localTaste, reconcileTaste } from "./taste-sync";
 
+const likes = (id: string) => ({ ...EMPTY_SIGNALS, likedCommunityIds: [id] });
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 beforeEach(async () => {
@@ -47,7 +48,6 @@ beforeEach(async () => {
 	await flush();
 	useFeedSession.setState({
 		signals: EMPTY_SIGNALS,
-		hiddenIds: [],
 		recent: [],
 		seenIds: [],
 		hydrated: true,
@@ -60,7 +60,6 @@ describe("taste sync", () => {
 		rows.set("u1", {
 			v: 1,
 			signals: { ...EMPTY_SIGNALS, likedCommunityIds: ["windward"] },
-			hiddenIds: ["h1"],
 			recent: [],
 			priorities: { ...defaultWeights(), schools: 3 },
 		});
@@ -68,7 +67,6 @@ describe("taste sync", () => {
 		expect(useFeedSession.getState().signals.likedCommunityIds).toEqual([
 			"windward",
 		]);
-		expect(useFeedSession.getState().hiddenIds).toEqual(["h1"]);
 		expect(usePriorityStore.getState().weights.schools).toBe(3);
 	});
 
@@ -79,7 +77,6 @@ describe("taste sync", () => {
 		rows.set("u1", {
 			v: 1,
 			signals: { ...EMPTY_SIGNALS, likedCommunityIds: ["server"] },
-			hiddenIds: [],
 			recent: [],
 			priorities: defaultWeights(),
 		});
@@ -91,9 +88,13 @@ describe("taste sync", () => {
 	});
 
 	it("an account with no row gets this phone's taste", async () => {
-		useFeedSession.setState({ hiddenIds: ["h"] });
+		useFeedSession.setState({ signals: likes("h") });
 		await reconcileTaste("u2");
-		expect(rows.get("u2")).toMatchObject({ v: 1, hiddenIds: ["h"] });
+		expect(rows.get("u2")).toMatchObject({
+			v: 1,
+			signals: likes("h"),
+			downsVoid: true,
+		});
 	});
 
 	it("writes nothing for a phone and an account that know nothing", async () => {
@@ -105,10 +106,12 @@ describe("taste sync", () => {
 		vi.useFakeTimers();
 		try {
 			await reconcileTaste("u4");
-			useFeedSession.setState({ hiddenIds: ["later"] });
+			useFeedSession.setState({ signals: likes("later") });
 			expect(upserts).toHaveLength(0);
 			await vi.advanceTimersByTimeAsync(4100);
-			expect(upserts.at(-1)?.state).toMatchObject({ hiddenIds: ["later"] });
+			expect(upserts.at(-1)?.state).toMatchObject({
+				signals: likes("later"),
+			});
 		} finally {
 			vi.useRealTimers();
 		}
@@ -121,11 +124,11 @@ describe("taste sync", () => {
 		});
 		await flush();
 		await flush();
-		useFeedSession.setState({ hiddenIds: ["mine"] });
+		useFeedSession.setState({ signals: likes("mine") });
 		usePriorityStore.setState({ weights: { ...defaultWeights(), cost: 3 } });
 		useAuthStore.setState({ session: null, hydrated: true });
 		await flush();
-		expect(localTaste().hiddenIds).toEqual([]);
+		expect(localTaste().signals).toEqual(EMPTY_SIGNALS);
 		expect(localTaste().priorities).toEqual(defaultWeights());
 	});
 });

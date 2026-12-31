@@ -41,9 +41,6 @@ import { TRADEOFFS } from "./content";
 import type { GeoUnit } from "./geo-unit";
 import type { SignalState } from "./signals";
 
-/** A thumbs-down counts half against a place's character, as the score has it. */
-const DOWN_WEIGHT = -0.5;
-
 export function communityFeatures(card: CommunityCardV3): ItemFeatures {
 	return communityItem(card);
 }
@@ -140,7 +137,6 @@ export function profileOf(
 	}
 	for (const id of signals.likedListingIds) weights[id] = 1;
 	for (const id of signals.likedCommunityIds) weights[id] = 1;
-	for (const id of signals.passedCommunityIds) weights[id] = DOWN_WEIGHT;
 	for (const unit of signals.likedAreaIds ?? []) weights[`area-${unit}`] = 1;
 
 	const units: Record<string, { right: number; left: number }> = {};
@@ -194,7 +190,6 @@ export function profileOf(
 		weights,
 		likedUnits: signals.likedAreaIds ?? [],
 		likedPlaces: signals.likedCommunityIds,
-		downPlaces: signals.passedCommunityIds,
 		answers,
 		stated: {
 			schools: raised(priorities?.schools),

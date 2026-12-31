@@ -94,10 +94,7 @@ const pool: FeedPool = {
 	communities: [edinburgh, windward, harvest, northbrooke, aberdeen],
 };
 
-const NOTHING: SwipeHistory = {
-	seenIds: new Set(),
-	passedIds: new Set(),
-};
+const NOTHING: SwipeHistory = { seenIds: new Set() };
 const ids = (cards: readonly FeedCardV3[]) => cards.map((c) => c.id);
 
 describe("placeDeck — a place's own page", () => {
@@ -121,10 +118,9 @@ describe("placeDeck — a place's own page", () => {
 		expect(ids(placeDeck(one, "community", NOTHING))).toEqual(["h1"]);
 	});
 
-	it("is all of the place: what is new first, what was passed last", () => {
+	it("is all of the place, what is new first", () => {
 		const history: SwipeHistory = {
 			seenIds: new Set(["edinburgh", "harvest-park"]),
-			passedIds: new Set(["harvest-park"]),
 		};
 		expect(ids(placeDeck(narrowed, "city", history))).toEqual([
 			"aberdeen",
@@ -426,9 +422,8 @@ describe("a metro area's cities as a deck (phase1470)", () => {
 
 	it("is city cards only: no community, no home, not the area's own card", () => {
 		const deck = focusDeck(POOL, FOCUS, {
-			// Seen or passed, the page's order stands.
+			// Seen or not, the page's order stands.
 			seenIds: new Set(["area-city:decatur-ga"]),
-			passedIds: new Set(["area-city:suwanee-ga"]),
 		});
 		expect(ids(deck)).toEqual(["area-city:decatur-ga", "area-city:suwanee-ga"]);
 		expect(

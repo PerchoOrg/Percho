@@ -47,14 +47,10 @@ function catalogue(extra: readonly PoolListingDTO[] = []) {
 }
 const { items, units } = catalogue();
 const byId = new Map(homes.map((h) => [h.id, h]));
-const page = (
-  profile: Profile,
-  opts: { seen?: string[]; hidden?: string[]; limit?: number } = {},
-) =>
+const page = (profile: Profile, opts: { seen?: string[]; limit?: number } = {}) =>
   rankCatalogue(items, units, {
     profile,
     seen: opts.seen ?? [],
-    hidden: opts.hidden ?? [],
     limit: opts.limit ?? 12,
     kinds: ['home', 'community', 'area'],
   });
@@ -170,7 +166,6 @@ describe('rankCatalogue over 10,000 homes', () => {
     const order = rankCatalogue(withTwin, units, {
       profile,
       seen: liked.map((h) => h.id),
-      hidden: [],
       limit: 12,
       kinds: ['home'],
     });
@@ -179,16 +174,10 @@ describe('rankCatalogue over 10,000 homes', () => {
     expect(order.home.indexOf('synthetic-10001')).toBeLessThan(3);
   });
 
-  it('never deals what was seen or hidden, nor a turned-down neighbourhood', () => {
-    const first = page(likesWindward).home;
-    const hidden = first.slice(0, 3);
-    const seen = first.slice(3, 6);
-    const next = page(likesWindward, { hidden, seen }).home;
-    for (const id of [...hidden, ...seen]) expect(next).not.toContain(id);
-    const down = page({ ...likesWindward, downPlaces: [windward.id] });
-    expect(down.community).not.toContain(windward.id);
-    const downHomes = down.home.filter((id) => byId.get(id)?.communityId === windward.slug);
-    expect(downHomes.length).toBe(0);
+  it('never deals what was seen', () => {
+    const seen = page(likesWindward).home.slice(0, 6);
+    const next = page(likesWindward, { seen }).home;
+    for (const id of seen) expect(next).not.toContain(id);
   });
 
   it('reaches every home: paging by what was seen walks the whole catalogue', () => {
@@ -204,7 +193,6 @@ describe('rankCatalogue over 10,000 homes', () => {
       const next = rankCatalogue(few, units, {
         profile: likesWindward,
         seen,
-        hidden: [],
         limit: 12,
         kinds: ['home'],
       }).home;

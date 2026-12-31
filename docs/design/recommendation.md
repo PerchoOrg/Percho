@@ -44,7 +44,7 @@ compares per card, not minutes.
 Three rules carried over unchanged:
 
 1. **Reorder, never remove.** An inferred preference moves a card up or down.
-   Only the buyer's own thumbs-down removes one.
+   Nothing removes one: the thumbs-down is gone (phase1586).
 2. **No training chores.** No form, no progress meter, no unlocks.
 3. **Every card can say why.** The score is a sum of named parts.
 
@@ -83,7 +83,6 @@ its homes).
 | Heart | +3 | city tally only |
 | Share, add to Compare | +2 | nothing |
 | Open Explore / `Communities ›` / Map / tap a figure | +1.5; a tapped figure also names its topic | +1.5 to the city tally (not Map) |
-| Thumbs-down | −3, and hidden for good | hides the card; city tally at full weight |
 | Watched ≥ 75 % of the film, or replayed | +1 | +1.5 to the city tally |
 | City film: jumped to a chapter | +0.5 to that topic | nothing |
 | Left within 2 s | −0.5 | nothing |
@@ -94,8 +93,8 @@ in `apps/mobile/lib/feed/signals.ts`.
 
 Rules:
 
-- **Negatives count half** on everything except the card itself. One
-  thumbs-down must not sink a city; two cancel one like.
+- **Negatives count half** on everything except the card itself. One card left
+  at once must not sink a city.
 - **Watch time is a fraction of the film's length**, never seconds — a city
   film runs two minutes, a community film forty seconds.
 - **Signals fade.** Half-life 60 days; the current session counts double.
