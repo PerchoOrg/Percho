@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:28 UTC — phase1596: what homes have cost, month by month, is kept for every place and sent with its page
+
+**Objective**: the owner's 「3a」 to phase1591 and phase1591.1: the price history a finger is drawn along (③) over the calculator of three boxes (A), one Price card at every level. This is the half the server does; the app's is the next entry. An app from before it leaves the new field unread.
+
+**Actions**:
+- `supabase/migrations/20261231170000_home_prices.sql`: `home_prices`, a row a place (`zip:30004`, `city:ga/alpharetta`, `area:<cbsa>`, `community:<id>`, `us`): the first month, a price a month, and the row it is drawn beside. RLS on, no policy: only the server reads it. `home_price_lines` is a row with the one beside it.
+- `scripts/admin/build-home-prices.ts` (`pnpm --filter @percho/web home:prices`), Saturdays at 05:38 (`com.percho.home-prices.plist`). Zillow's three public files give a line to ZIP codes, cities and metro areas; a community's own is from what sold in it, FMLS closed sales since 2012 by the rule its page's figures follow (`salesByCommunity`).
+- `replicateProperties` (`lib/mls/bridge-client.ts`): the feed's bulk door gives 2,000 rows a request where the usual one gives 200.
+- `priceTrend` in the answer of a community, a city and a metro area (`packages/shared/src/price-trend.ts`), read beside the page's other reads.
+
+**Decisions**:
+- A month of a community's own line is the middle price of the twelve months up to it, reaching back to twenty-four until there are ten sales. The newest month needs ten; an earlier one five (owner, 2026-12-30: 「4、5个也是真实的」). A break ends the line, and one of under 25 months is not sent.
+- Every line ends in Zillow's newest month, so the two that are drawn together end together.
+- A run that finds far fewer lines than there are (`LEAST`) writes nothing: a file that has changed its shape must not take the lines off the pages.
+- Medians only are stored: no sale's own price, date or address.
+- A section whose figures are the larger place's (`wholeOf`) has no line of its own.
+
+**Found**:
+- Not "some hours" as phase1591.1 had it: 1,203,975 sales are read in 157 s, the whole run is 224 s.
+- Lines: 206 ZIP codes of 209, 254 cities of 267, 105 metro areas of 107, 3,055 communities, of which 768 of the 884 with a film (that entry said 829; the rest are new since 2023, or are part of a larger place, or have too few).
+- The line's end against the card's median: the middle community is 1.7% off, one in twenty over 10.7%. They are two windows: the card's is a year or two to today, the line's a year to the end of November.
+- `pnpm area:costs` had been run for Atlanta and Seattle alone, so a metro area's month would have used 0.85% of the price for tax everywhere; Phoenix's is 0.40%, Dallas's 1.44%, Chicago's 1.90%. 71 areas have theirs now. The Census reader's service stops at about 70 in a row and says how long to wait; the other 36 follow.
+
+**Checks**: `pnpm check` (web 3,786 tests, app 1,808). The job without `--apply`.
+
+**Next steps**: push the migration, run the job, read the live answers and their time, load the job; then the app's half.
+
 ## 2026-12-31 12:28 UTC — phase1595: Saved asks for all its places at once, and a city's and a metro area's page are kept by the CDN
 
 **Objective**: the owner's 「好」 to the two that phase1593.1 found and left.

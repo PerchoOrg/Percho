@@ -40,6 +40,8 @@
 import { type SpotlightBy, spotlightCredits } from '@/lib/agent-films/server';
 import { type SoldRow, type Still, withSold } from '@/lib/basic-cards/card';
 import { basicPlace, coverPhoto, readSold, readStills } from '@/lib/basic-cards/stills';
+import { fetchPriceTrend } from '@/lib/cities/home-prices';
+import { cityPlace, communityPlace, zipPlace } from '@/lib/cities/home-values';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { fetchFilmPhotoCredits } from '@/lib/communities/film-credits';
 import { dedupeLabels } from '@/lib/communities/labels';
@@ -59,6 +61,7 @@ import { parseCommunityProfile } from '@/lib/zod/community-profile';
 import type { CityDetailDTO } from '@percho/shared/city';
 import type { CommunityProfile } from '@percho/shared/community-profile';
 import type { PlaceGlance } from '@percho/shared/glance';
+import type { PriceTrend } from '@percho/shared/price-trend';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import {
   type CommunityReason,
@@ -244,6 +247,13 @@ export interface CommunityDetailDTO {
    */
   policeCrime?: PoliceCrime;
   /**
+   * What homes have cost month by month (phase1596): what sold in the
+   * community, its ZIP's values (its city's where the ZIP has none) and the
+   * metro area's beside them. For the app alone, and with a profile: its
+   * Price section draws them.
+   */
+  priceTrend?: PriceTrend;
+  /**
    * The figures the feed card prints above this community (phase404.23) —
    * built by the same `communityGlance`, so the Saved tab's line and the card
    * say the same thing. Absent when the row has no city.
@@ -258,6 +268,7 @@ type DetailRow = {
   city: string | null;
   state: string | null;
   county?: string | null;
+  zip?: string | null;
   description: string | null;
   cover_storage_path: string | null;
   attributes: string[] | null;
@@ -270,7 +281,7 @@ type DetailRow = {
 };
 
 const COLUMNS =
-  'id, slug, name, city, state, county, description, cover_storage_path, attributes, interests, residents_count, homeowners_pct, avg_age, lat, lng';
+  'id, slug, name, city, state, county, zip, description, cover_storage_path, attributes, interests, residents_count, homeowners_pct, avg_age, lat, lng';
 
 /**
  * One community by id or slug, or `null`.
@@ -301,7 +312,7 @@ export async function fetchCommunityDetail(
   if (!row) return null;
   // Counts of real places, fetched here too so this page cannot show WEAKER
   // facts than the tile the user tapped to reach it.
-  const [poiCounts, videos, reviews, stored, basic, police] = await Promise.all([
+  const [poiCounts, videos, reviews, stored, basic, police, priceTrend] = await Promise.all([
     fetchPoiCounts(supabase, [row.id]),
     // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
     fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
@@ -309,6 +320,13 @@ export async function fetchCommunityDetail(
     fetchCommunityProfile(row.id),
     opts.basic ? readBasic(row.id) : { stills: [], sold: null },
     fetchPolice(row.id),
+    opts.basic
+      ? fetchPriceTrend(createUncachedServiceClient(), [
+          communityPlace(row.id),
+          ...(row.zip ? [zipPlace(row.zip)] : []),
+          ...(row.city && row.state ? [cityPlace(row.city, row.state)] : []),
+        ])
+      : undefined,
   ]);
   // The winning-uid rule lives in `fetchVerticalVideos`; re-deciding it here
   // would let this page and the feed card disagree about which film is "the"
@@ -373,6 +391,7 @@ export async function fetchCommunityDetail(
     ...(profile ? { profile } : {}),
     ...(cityCrime ? { cityCrime } : {}),
     ...(policeCrime ? { policeCrime } : {}),
+    ...(profile && priceTrend ? { priceTrend } : {}),
     ...(glance ? { glance } : {}),
     ...(films.length > 0 ? { films } : {}),
     ...(videoBy ? { videoBy } : {}),

@@ -44,6 +44,8 @@ import { parseCommunityProfile } from '../zod/community-profile';
 import { bySection } from './chapters';
 import { fetchCityFacts } from './facts';
 import { cityForecast } from './forecasts';
+import { fetchPriceTrend } from './home-prices';
+import { cityPlace } from './home-values';
 import {
   articleLinks,
   cityCrime,
@@ -380,6 +382,7 @@ export async function fetchCityDetail(
       console.warn('[city] found links unavailable', err);
       return {};
     }),
+    fetchPriceTrend(service, [cityPlace(city.name, city.state)]),
   ]);
 
   let video: { videoUrl: string; posterUrl: string } | undefined;
@@ -446,7 +449,7 @@ export async function fetchCityDetail(
     console.warn('[city] film unavailable', err);
   }
 
-  const [prices, peers, communities, reviews, holding, facts, found] = await reading;
+  const [prices, peers, communities, reviews, holding, facts, found, priceTrend] = await reading;
   const price = prices.get(city.id);
   const forecast = cityForecast(city.county);
   const hazards = cityHazards(city.slug, city.page_data);
@@ -458,6 +461,7 @@ export async function fetchCityDetail(
   return {
     id: city.id,
     ...(price ? { price } : {}),
+    ...(priceTrend ? { priceTrend } : {}),
     slug: city.slug,
     name: city.name,
     state: city.state,

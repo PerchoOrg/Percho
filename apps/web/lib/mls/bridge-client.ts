@@ -205,8 +205,15 @@ export class BridgeClient {
     params.set('$select', select.join(','));
     params.set('$orderby', 'ListingKey');
     params.set('$top', '200');
-    let url: string | undefined =
-      `${this.config.baseUrl}/OData/${this.config.datasetId}/Property?${params.toString()}`;
+    return this.walk<T>(
+      `${this.config.baseUrl}/OData/${this.config.datasetId}/Property?${params.toString()}`,
+      beforeRequest,
+    );
+  }
+
+  /** Every page from `first` on, by the feed's own link to the next. */
+  private async walk<T>(first: string, beforeRequest?: () => Promise<void>): Promise<T[]> {
+    let url: string | undefined = first;
     const rows: T[] = [];
     let expected: number | undefined;
     while (url) {
@@ -220,6 +227,27 @@ export class BridgeClient {
       throw new BridgeApiError(`Bridge returned ${rows.length} of ${expected} rows`, 0, 'paged');
     }
     return rows;
+  }
+
+  /**
+   * `selectProperties` through the feed's bulk door, 2,000 rows a page where
+   * that has 200 (measured 2026-12-31): for a read of every sale since 2012,
+   * 600 requests and not 6,000. It takes no `$orderby`; the rows come in the
+   * feed's own order. Counted and checked the same way.
+   */
+  async replicateProperties<T>(
+    filter: ODataFilter,
+    select: readonly string[],
+    beforeRequest?: () => Promise<void>,
+  ): Promise<T[]> {
+    const params = new URLSearchParams();
+    params.set('$filter', filter.raw);
+    params.set('$select', select.join(','));
+    params.set('$top', '2000');
+    return this.walk<T>(
+      `${this.config.baseUrl}/OData/${this.config.datasetId}/Property/replication?${params.toString()}`,
+      beforeRequest,
+    );
   }
 
   private get<T>(pathname: string, params: URLSearchParams): Promise<T> {
