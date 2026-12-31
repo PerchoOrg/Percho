@@ -1,7 +1,9 @@
 /**
  * The signed-in user as an agent, and their Spotlights (phase426).
  *
- * The server is the record; the You tab asks it again each time it is shown.
+ * The server is the record; the You tab asks it again each time it is shown,
+ * unless it was read in the last half minute and nothing has changed since
+ * (`oneAsk`, phase1601).
  * The last answer is kept on the phone (phase434) so MY SPOTLIGHTS is drawn
  * at once instead of a second later (owner, 2026-11-29: 「进入you new
  * spotlight 隔了一秒才出现」). It is kept per user: another account signed in
@@ -25,7 +27,7 @@ import {
 	listClients,
 	listFilms,
 } from "../lib/agent/api";
-import { oneAsk } from "../lib/one-ask";
+import { LISTS_FRESH_MS, oneAsk, readsAreOld } from "../lib/one-ask";
 
 interface AgentState {
 	/** Whose answer `agent` and `films` are. */
@@ -36,10 +38,13 @@ interface AgentState {
 	/** Who waits first (phase1137). */
 	clients: Client[];
 	picks: PickListItem[];
-	/** Read it all. Asked again before it has answered, it is the same read. */
+	/**
+	 * Read it all. Asked again before it has answered, it is the same read;
+	 * asked again within half a minute of an answer, nothing is read (`oneAsk`).
+	 */
 	load: (userId: string) => Promise<void>;
-	/** Read it all anew: after something was changed. */
-	reload: (userId: string) => Promise<void>;
+	/** Read it all anew: after something was changed. True when the server answered. */
+	reload: (userId: string) => Promise<boolean>;
 	/** Read the clients and their lists again — after one is made, changed or deleted. */
 	loadPicks: () => Promise<void>;
 	/** This client's page is open: nothing of theirs is unread. */
@@ -61,7 +66,7 @@ export const useAgentStore = create<AgentState>()(
 	persist(
 		(set, get) => ({
 			...NOTHING,
-			load: oneAsk((userId) => get().reload(userId)),
+			load: oneAsk((userId) => get().reload(userId), LISTS_FRESH_MS),
 			reload: async (userId) => {
 				// Another account's answer is never shown, even for a moment.
 				if (get().userId !== userId) {
@@ -74,7 +79,8 @@ export const useAgentStore = create<AgentState>()(
 					if (me.status === 403 || me.status === 401) {
 						set({ ...NOTHING, userId, known: true });
 					}
-					return;
+					// "Not an agent" is an answer; a session that ran out is not.
+					return me.status === 403;
 				}
 				const [films, own] = await Promise.all([listFilms(), listClients()]);
 				set({
@@ -85,6 +91,7 @@ export const useAgentStore = create<AgentState>()(
 					clients: own.ok ? own.data.clients : get().clients,
 					picks: own.ok ? own.data.picks : get().picks,
 				});
+				return films.ok && own.ok;
 			},
 			loadPicks: async () => {
 				const own = await listClients();
@@ -112,7 +119,11 @@ export const useAgentStore = create<AgentState>()(
 					},
 				});
 			},
-			clear: () => set(NOTHING),
+			clear: () => {
+				// Signed in again within the half minute, it is all read anew.
+				readsAreOld();
+				set(NOTHING);
+			},
 		}),
 		{
 			name: "percho-v3:agent:v1",

@@ -86,11 +86,13 @@ cut.toString = () => 'cutPhoto';
 const keptCut = unstable_cache(cut, ['small-photo'], { revalidate: YEAR_S });
 
 /**
- * The photo at a size. Throws `NoSmallPhoto`; a failure is not kept. Nor is
- * `full`: ten times the bytes of the rest, for a photo somebody opened.
+ * The photo at a size. Throws `NoSmallPhoto`; a failure is not kept. `full` is
+ * kept like the rest since phase1601: a community's page asks for thirty-two
+ * of them, and each was cut again after every deploy (0.4–0.6 s; a kept one
+ * answers in 0.2). Ten times the bytes of a small one, still a tenth of what
+ * the cache takes in one entry.
  */
 export async function smallPhoto(size: PhotoSize, path: string): Promise<Buffer> {
-  if (size === 'full') return Buffer.from(await cutPhoto(size, path), 'base64');
   const { headers } = await ask(sourceOf(size, path), 'HEAD');
   const original = headers.get('etag') ?? headers.get('last-modified') ?? '';
   const small = await keptCut(size, path, original, JSON.stringify(PHOTO_SIZES[size]));

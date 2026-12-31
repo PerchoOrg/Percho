@@ -344,6 +344,33 @@ async function signedUrls(
 }
 
 /**
+ * The poster of each film's cut, where one is ready — read in one query
+ * (phase1601): the list asked once a film, and for a signed photo it then did
+ * not show.
+ */
+async function filmPosters(
+  films: readonly { id: string; assembly_id: string | null }[],
+): Promise<Map<string, string>> {
+  const ids = [...new Set(films.flatMap((f) => (f.assembly_id ? [f.assembly_id] : [])))];
+  if (ids.length === 0) return new Map();
+  const { data } = await createServiceClient()
+    .from('tour_assemblies')
+    .select('id,cf_stream_uid,status')
+    .in('id', ids);
+  const uidOf = new Map(
+    (data ?? []).flatMap((a) =>
+      a.cf_stream_uid && a.status === 'ready' ? [[a.id, a.cf_stream_uid] as const] : [],
+    ),
+  );
+  return new Map(
+    films.flatMap((f) => {
+      const uid = f.assembly_id ? uidOf.get(f.assembly_id) : undefined;
+      return uid ? [[f.id, streamPosterUrl(uid)] as const] : [];
+    }),
+  );
+}
+
+/**
  * The cut a Spotlight names (`assembly_id`), when it is ready: what its page
  * plays. Null until Percho has made one.
  */
@@ -405,24 +432,22 @@ export async function listFilms(agentId: string, everyone = false): Promise<Film
     ? await createServiceClient().from('agents').select('id,name').in('id', others)
     : { data: [] as { id: string; name: string }[] };
   const nameOf = new Map((names ?? []).map((a) => [a.id, a.name]));
-  const [media, places] = await Promise.all([
+  const [media, places, posters] = await Promise.all([
     loadMedia(films.map((f) => f.id)),
     loadCommunities(films.map((f) => f.community_id)),
+    filmPosters(films),
   ]);
-  // One cover per film: its first photo, else its first video's frame.
+  // One cover per film: its cut's poster, else its first photo, else its
+  // first video's frame.
   const firstPhoto = new Map<string, string>();
   const firstVideo = new Map<string, string>();
   for (const m of media) {
     if (m.status === 'uploading' || m.status === 'not_used') continue;
+    if (posters.has(m.film_id)) continue;
     if (m.storage_path && !firstPhoto.has(m.film_id)) firstPhoto.set(m.film_id, m.storage_path);
     if (m.cf_video_id && !firstVideo.has(m.film_id)) firstVideo.set(m.film_id, m.cf_video_id);
   }
   const urls = await signedUrls([...firstPhoto.values()]);
-  const posters = new Map(
-    (
-      await Promise.all(films.map(async (f) => [f.id, await filmVideo(f.assembly_id)] as const))
-    ).flatMap(([id, v]) => (v ? [[id, v.poster] as const] : [])),
-  );
 
   return films.flatMap((f) => {
     const c = places.get(f.community_id);

@@ -2,12 +2,13 @@
  * What a person waits for, timed on the phone (phase1054 — owner 2026-12-16:
  * 「要检测端到端 用户体验的延迟」). The server times its own handlers
  * (phase1053); the trip to the phone and the phone's own work are only seen
- * from here. Three waits, each a `timing` usage event:
+ * from here. Four waits, each a `timing` usage event:
  *
  *   request     every call to the API, from asked to fully received
  *   feed_ready  a cold start on the feed, from the app's code starting to the
  *               first card
  *   film_start  a card coming to the front, to its film's first frame
+ *   picture     a picture, from asked for to drawn (phase1601) — some of them
  */
 import { apiBase } from "../api/base";
 import { trackUsage } from "./track";
@@ -103,4 +104,37 @@ export function markFeedReady(): void {
 /** A film drew its first frame `ms` after its card came to the front. */
 export function markFilmStart(ms: number): void {
 	trackUsage({ type: "timing", what: "film_start", ms });
+}
+
+/**
+ * What a picture's wait is filed under, read off its address: the size our
+ * server cut it to (`photo/cover`, `photo/full`), a map mark's own file, or a
+ * file as it was stored.
+ */
+export function pictureKind(uri: string): string {
+	const cut = /\/api\/photo\/([A-Za-z]+)\//.exec(uri);
+	if (cut) return `photo/${cut[1]}`;
+	return uri.includes("/community-covers/marks/") ? "mark" : "original";
+}
+
+/** One picture in this many of a kind is filed: a map asks for seventy marks at once. */
+const PICTURES_ONE_IN = 4;
+/** And no more than this many of a kind a launch. */
+const PICTURES_MOST = 20;
+const picturesSeen = new Set<string>();
+const picturesOfKind = new Map<string, number>();
+
+/**
+ * A picture was drawn `ms` after it was asked for (`TimedImage`). Its first
+ * time this launch only: drawn again, it comes from the phone's own memory and
+ * nobody waits.
+ */
+export function markPicture(uri: string, ms: number): void {
+	if (picturesSeen.has(uri)) return;
+	picturesSeen.add(uri);
+	const kind = pictureKind(uri);
+	const n = picturesOfKind.get(kind) ?? 0;
+	picturesOfKind.set(kind, n + 1);
+	if (n % PICTURES_ONE_IN !== 0 || n / PICTURES_ONE_IN >= PICTURES_MOST) return;
+	trackUsage({ type: "timing", what: "picture", route: kind, ms });
 }

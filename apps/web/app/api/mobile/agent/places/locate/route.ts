@@ -14,6 +14,8 @@ import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
+// The app waits 20 s for an answer; nothing works on one for longer (phase1129).
+export const maxDuration = 20;
 
 /** Metro Atlanta, where every community so far is: roughly Cartersville to Griffin, Carrollton to Monroe. */
 const METRO = { low: { lat: 33.25, lng: -85.1 }, high: { lat: 34.6, lng: -83.6 } };

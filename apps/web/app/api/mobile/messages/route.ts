@@ -18,6 +18,9 @@ import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// A write is cut off at a minute (phase1601): with no limit, one waited 300 s
+// on a database that did not answer.
+export const maxDuration = 60;
 
 const rateLimited = rateLimiter(20);
 

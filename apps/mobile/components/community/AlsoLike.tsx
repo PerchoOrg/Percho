@@ -13,7 +13,7 @@
  * place qualifies.
  */
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { coverThirdUrl } from "../../lib/api/base";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
@@ -23,6 +23,7 @@ import { useFeedSession } from "../../state/feed-session";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
+import { TimedImage } from "../TimedImage";
 import { GAP, PAGE_PAD, parts } from "./ExploreParts";
 
 const NONE: readonly string[] = [];
@@ -93,7 +94,7 @@ export function AlsoLike({
 						accessibilityRole="button"
 						accessibilityLabel={`${c.name}, ${c.city}`}
 					>
-						<Image
+						<TimedImage
 							source={{ uri: coverThirdUrl(c.heroUrl) }}
 							style={[
 								styles.photo,

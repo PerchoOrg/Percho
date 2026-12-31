@@ -46,6 +46,7 @@ import { requireOptionalNativeModule } from "expo";
 import type * as NotificationsModule from "expo-notifications";
 import { Platform } from "react-native";
 import { apiBase } from "../api/base";
+import { readsAreOld } from "../one-ask";
 import { supabase } from "../supabase";
 import {
 	PUSH_CHANNEL_ID,
@@ -231,9 +232,14 @@ export async function routeNotifications(
 	try {
 		const N = await native();
 		if (!N) return () => {};
-		// A push that arrives with the app open shows as a banner.
+		// A push that arrives with the app open shows as a banner. What it
+		// tells of is on the server already: the lists the tabs keep are read
+		// again when next asked for, however lately they were read (phase1601).
 		N.setNotificationHandler({
-			handleNotification: async () => foregroundPush(Platform.OS),
+			handleNotification: async () => {
+				readsAreOld();
+				return foregroundPush(Platform.OS);
+			},
 		});
 		// On Android expo-notifications shows no data-only push while the app
 		// is open, and the server's are all that: the app shows it itself, and

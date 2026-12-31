@@ -74,9 +74,12 @@ describe('smallPhoto', () => {
     expect([...kept.keys()][0]).toMatch(/^cutPhoto-\["cover","a.jpg"/);
   });
 
-  it('does not keep a photo opened whole', async () => {
+  it('keeps a large one too, cut once', async () => {
+    const m = await sharp(await smallPhoto('full', 'a.jpg')).metadata();
+    expect([m.width, m.height]).toEqual([1200, 800]);
     await smallPhoto('full', 'a.jpg');
-    expect(kept.size).toBe(0);
+    expect(gets()).toBe(1);
+    expect(kept.size).toBe(1);
   });
 
   it('says there is no such photo, and that one is not an image, and keeps neither', async () => {

@@ -27,6 +27,9 @@ import { mobileEventsPayloadSchema } from '@/lib/zod/mobile-events';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
+// A write is cut off at a minute (phase1601): with no limit, one waited 300 s
+// on a database that did not answer.
+export const maxDuration = 60;
 
 const RATE_LIMIT_PER_MIN = 12;
 const rateLimited = rateLimiter(RATE_LIMIT_PER_MIN);
