@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 14:21 UTC — phase1602: Where is open to the whole country, Atlanta first
+
+**Objective**: his 「a」 on `/demos/where-v1` (the two metro areas with a tour as rows, not photographs), built in the app. The rule for what a choice brings he did not speak to; it is built as proposed, because without it a choice of Seattle or Dallas brings nothing.
+**What it is now**: Where opens on a field ("City, metro area or state"), Greater Atlanta and Greater Seattle as rows, eight of the largest other metro areas as cells, and "All metro areas" on a page by state. Greater Atlanta opens to today's parts, cities and "Close to work"; Greater Seattle to its 13 cities. A chosen city or metro area answers with its own card first, then its communities, or its filmed cities where it has no community; one with neither shows its card, "No community video tours in Dallas–Fort Worth yet." and "Ask us to make one". The map goes to what was chosen, with its mark and its card on the rail.
+**Actions**:
+- `packages/shared/src/finder.ts`: two new Where keys, `"Seattle|WA"` (`cityKey`) and `"Greater Seattle|greater-seattle-wa"` (`areaKey`), beside today's `"Suwanee"`, `"Suwanee|northeast"` and `"|north"`, which are unchanged. What stands before the bar is the label in every build, so an older app prints a new key right. A place may carry `level`, `area` and `state`; a city or a metro area is in the answer only when Where names it, so the list with nothing chosen is what it was.
+- App: `lib/search/where-places.ts` (what Where offers, pure), `lib/search/states.ts`, `components/search/WhereSheet.tsx`, `components/search/sheet-options.tsx` (the rows and cells moved out of `SearchSheet`), `Finder.tsx`, `lib/search/finder-answer.ts` (a city or metro area is read on the phone, communities by the server), `app/(tabs)/search.tsx`; the feed's search signals read the new keys.
+- Server: a basic city or metro area now sends its median price, and a metro area its Census name (`also`: "Miami" finds South Florida, "Tacoma" Greater Seattle), so no list of main cities is typed by hand. One read more on `/api/mobile/map/basic`: 234–251 ms against production. 102 of 105 basic metro areas have a price (not Cleveland, Dayton, Hudson Valley), 159 of 166 cities.
+**Decisions**:
+- Place and state names stay in English in every language, as on the cards. The lines around them have their rows in `lang-words/search.ts`.
+- Price reads a city's or a metro area's median. Home type, amenities and the rest gray out where nothing chosen can answer them.
+- The agent's Picks keep the old Where: a set of picks holds communities only.
+**Issues**: in the simulator against today's server, "All of Greater Atlanta" said 887 places and drew one. The live `/api/mobile/finder` does not know the new key yet and answered none. The branch's own `findCommunities` over production's pool answers 886 of 889, and the metro area's card makes 887. It has a test now. **The server has to be live before any OTA of this**; a phone with the new app and the old server would show an empty Atlanta.
+**Checks**: `pnpm check` part by part after merging main (1,867 app tests, 3,807 web tests, types, lint, unreachable). Walked in a simulator, in English and Chinese: Dallas, Greater Seattle, both together, Greater Atlanta, a state typed, a name with nothing, the page by state, a card opened from the list, the map after each. Not seen: Android, an agent's sign-in.
+**Next steps**: after the deploy, Greater Atlanta and a price on Dallas again in the simulator; then an OTA on his 「ota」.
+
 ## 2026-12-31 14:10 UTC — phase1605: Directions on a community's page and on a home's
 
 **Objective**: owner on `/demos/directions-v1` (phase1603): 「aa」, the icon on the name's band and the same icon after a home's address.
