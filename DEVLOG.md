@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 01:23 UTC — phase1564: every community page with facts stands under the three heads
+
+**Objective**: the end of the sorting of facts already made (entries of 2026-12-30, phase1564 and phase1564.1).
+
+**Actions**: `facts:tiers --missing --level=community` over 931 communities, none failed; then `community:profile <678 slugs> --apply` from a checkout level with main.
+
+**Resolution**: all 1,277 community pages that hold facts carry a head on every fact. 599 of them were sorted by the pipeline as it wrote the pages, without this run. Facts of communities now: 4,425 Perks, 3,671 Good to know, 973 Heads up. Two pages read back from production's API with their heads. 106 metro areas and 251 cities were done before.
+
+**Issues**: the job that was to write the pages again was stopped at its two hours, in a second pass over facts another session's batch (started before phase1564 was on main) was still finding. That pass was not needed: those facts are sorted when their pages are written. The pages were written by hand of the same command.
+
+**Remaining**: 327 communities of that batch have facts with no head and no facts on a page yet; the step that writes their pages sorts them, and the weekly job looks again.
+
 ## 2026-12-31 01:12 UTC — phase1574: one sale is enough for a community's own figures
 
 **Objective**: owner, shown that Crabapple Parc's card had Roswell's $660K as its "median price" because it had four sales in two years and five were asked for: 「只要有交易 就用真实的数据 4、5个也是真实的」.
