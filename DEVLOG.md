@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 00:03 UTC — phase1566.1: OTA of the green points on the Search map, to 1.3.0 and 1.2.0
+
+**Objective**: owner: 「ota」, to the question whether to send phase1566 to phones.
+
+**Actions**: phase1566 alone, 10 files, on the newest update of each version.
+
+| App version | Base | This update |
+|---|---|---|
+| 1.3.0 (44), `41f0fa0a` | `ota/1cdfbc13-d562-45fd-9a04-8d0e78a91d95` | `ota/f9d25ac4-5a3e-4532-bb1d-fafac4547cb1` |
+| 1.2.0 (36), `18e8bc6a` | `ota/787d0062-252a-42a4-a90d-9d092b95bd47` | `ota/4c00ddbb-dc95-49b9-81ae-b1d095145659` |
+
+**The two on the right are the bases for the next OTA.** Script and patch: `~/.config/percho/session-notes/basic-on-map-ota-2026-12-30/` (`run.sh`, `patch.diff`; the earlier updates' "not lost" checks are kept, phase1564's three heads among them).
+
+**Issues**:
+- While this was rehearsed on the old bases another session published phase1564 (the three heads). `run.sh` found another update live than the one it was built on and stopped before publishing. The patch was put on the new bases; the two share no file.
+- The patch from main did not fit in one place, `map-marks.tsx`: main has Android's `STATIC_MARK_TRACKS` and `COMMUNITY_PHOTO`, the bases have neither. The point uses `false`, which is what that constant is on iOS.
+
+**Resolution**: typecheck, 1,719 and 1,712 tests, fingerprint and the bundle's server checked before each publish. The patched 1.3.0 was walked in the simulator (Morrow's card, Alpharetta's streets, the country) before phase1564 came under it, not after. Not in it: phase1563 (crime by police).
+
+**Learnings**: where filmed communities stand close (downtown Alpharetta) their names print over each other at street zoom. The update before this one does the same; not touched.
+
 ## 2026-12-30 23:56 UTC — phase1568: the crime figures come from the FBI's yearly files, sixty-seven more forces have one, and a metro area has a Crime section
 
 **Objective**: owner, of the FBI's queue (ten requests, then two hours and more): 「这个如果是一个静态的数据，应该是有办法把它拿到的吧？」. He was right.
