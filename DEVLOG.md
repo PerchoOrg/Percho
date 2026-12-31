@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 12:54 UTC — phase1596.1: OTA of the one Price card, to 1.3.0 and 1.2.0
+
+**Actions**: phase1596's app part (25 files, one patch for both) laid on the newest update of each runtime, on the owner's 「好」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/fdd346cc-7486-447b-bb78-553ee67c3f45`, on `89724919`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/b7046e93-32e5-4623-9807-d0df58ba7a46`, on `5e91ffbb`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/price-card-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `files.txt` beside it is the list of files the patch may touch.
+
+**Mended to the bases**: no `CommunityBody.tsx` there, so `priceTrend` is handed over in `app/community/[slug].tsx`; no `lib/gesture/row-touch`, so the line has none (it is for the card's drawer, which is off); no Android status backing.
+
+**Checks of older work changed**, because this replaces what they asked for: the price slider's ends (the slider itself is still asked for: Compare has it), and a metro area's price by county, asked for in Compare now and not in its page's Price.
+
+**Checked**: a rehearsal on each first; typecheck, tests (1,782 and 1,775), fingerprint, the update expected live was live, production's address alone in the bundle; the update server gives both new ones out. The 1.3.0 bundle was walked in a simulator against production before it was published: Windward with a drag and the ZIP code, Alpharetta with a price typed, Greater Phoenix. Not seen: a real phone, the 1.2.0 bundle.
+
+**Remaining**, the owner's word: the insurance rate and the 1% upkeep on a home's page (the entry of phase1596).
+
 ## 2026-12-31 12:44 UTC — phase1596: one Price card on a community's, a city's and a metro area's page, with a price history a finger is drawn along and a calculator of three boxes
 
 **Objective**: the app's half of the owner's 「3a」. His first words: 「有些只有一个数字 有些是数字和每月支出和计算机 我想统一这一个部分 计算部分感觉有点太长了 你参考redfin做的更小巧一点」, then 「价格走势截图不好看也不好用 能不能做成可以拖拽的看历史的动态的价格走势？」
