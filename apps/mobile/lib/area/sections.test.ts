@@ -2,6 +2,7 @@ import type { AreaDetailDTO } from "@percho/shared/area";
 import { describe, expect, it } from "vitest";
 import {
 	areaCommute,
+	areaCrime,
 	areaPrice,
 	areaWeather,
 	areaWhere,
@@ -179,6 +180,32 @@ describe("a metro area's sections", () => {
 			["Fulton", "28 min"],
 		]);
 		expect(commute?.note).toBe("U.S. Census Bureau");
+	});
+
+	it("Crime: a dot a city, stacked where two would meet, and no city's name", () => {
+		const crime = {
+			year: 2025,
+			rates: [34, 40, 111, 167, 219, 732],
+			cities: 9,
+			against: "Georgia",
+			stateRate: 297,
+			usRate: 328,
+		};
+		const view = areaCrime({ ...area, crime });
+		expect(view?.dots.map((d) => d.level)).toEqual([0, 1, 0, 0, 0, 0]);
+		expect(view?.levels).toBe(2);
+		expect(view?.dots[5]?.x).toBeCloseTo(0.915);
+		expect(view?.ticks.map((t) => t.say)).toEqual([
+			"0",
+			"200",
+			"400",
+			"600",
+			"800",
+		]);
+		expect(view?.marks.map((m) => m.who)).toEqual(["Georgia", "U.S."]);
+		expect(view?.line).toBe("Each dot is a city. Half are at 111 or lower.");
+		expect(view?.note).toBe("6 of 9 cities have figures · source: FBI");
+		expect(areaCrime(area)).toBeNull();
 	});
 
 	it("Weather: the card's two figures, and the year January first", () => {

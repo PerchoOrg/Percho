@@ -65,6 +65,8 @@ export interface RowCommunity {
 	profile?: CommunityProfile;
 	photos?: readonly CommunityPhotoDTO[];
 	cityCrime?: CityCrime;
+	/** The force that serves it, over its address's city (phase1563). */
+	policeCrime?: CityCrime;
 }
 
 /** What the buyer has told Search: a budget, and where they work. */
@@ -307,8 +309,11 @@ export function numberSections(
 			rows: schools,
 		},
 		crimeSection(
-			communities.map((c) => ({ city: c.city ?? "", crime: c.cityCrime })),
-			(city) => [`all of ${city}`],
+			communities.map((c) => ({
+				city: c.policeCrime?.place ?? c.city ?? "",
+				crime: c.policeCrime ?? c.cityCrime,
+			})),
+			(city, crime) => [crime?.level === "county" ? city : `all of ${city}`],
 		),
 	].filter((s) => s.rows.length > 0);
 }
@@ -322,7 +327,7 @@ export function numberSections(
  */
 export function crimeSection(
 	places: readonly { city: string; crime?: CityCrime | undefined }[],
-	notes?: (city: string) => string[],
+	notes?: (city: string, crime?: CityCrime) => string[],
 ): CompareSection<never> {
 	const known = places.flatMap((p) => p.crime ?? []);
 	const [first] = known;
@@ -346,7 +351,9 @@ export function crimeSection(
 						: "per 100,000 people",
 				values: places.map((p) => p.crime?.rate),
 				show: whole,
-				...(notes ? { notes: (i) => notes(places[i]?.city ?? "") } : {}),
+				...(notes
+					? { notes: (i) => notes(places[i]?.city ?? "", places[i]?.crime) }
+					: {}),
 			}),
 		]),
 	};
