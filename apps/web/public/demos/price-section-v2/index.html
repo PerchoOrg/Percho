@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Explore 的 Price · 能用手指划的走势</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:19px;line-height:1.35;margin:0}
+.lead{margin:0;color:#4F5B55;max-width:760px}
+nav{position:sticky;top:0;z-index:5;background:#F3F5F3;margin:12px -16px 0;padding:10px 16px;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid #DDE2DF}
+nav button{flex:none;font:600 14px/1 inherit;font-family:inherit;padding:10px 13px;border-radius:18px;border:1px solid #CDD4D0;background:#fff;color:#111}
+nav button[aria-pressed=true]{background:#0E4534;border-color:#0E4534;color:#fff}
+.where{margin:14px 0 0;color:#4F5B55;font-size:14.5px}
+#options{display:flex;flex-wrap:wrap;gap:34px 30px;margin-top:18px;align-items:flex-start}
+.opt{width:357px;max-width:100%}
+.opt>p{margin:3px 0 10px;color:#4F5B55;font-size:14.5px;line-height:1.55;min-height:46px}
+.tall{color:#4F5B55;font-size:13.5px;margin:8px 2px 0}.tall b{color:#111}
+.scroll{overflow-x:auto;max-width:860px;margin-top:12px;border-radius:14px;box-shadow:0 0 0 1px #DDE2DF;background:#fff}
+table{border-collapse:collapse;width:100%;min-width:560px}
+td,th{text-align:left;padding:10px 12px;border-bottom:1px solid #DDE2DF;font-size:14.5px;line-height:1.5;color:#4F5B55;vertical-align:top}
+th{color:#111}tr:last-child>*{border-bottom:0}
+.after{margin-top:44px}.after p,.after li{color:#4F5B55;max-width:760px;margin:6px 0}.after b{color:#111}.after ul{padding-left:20px;margin:6px 0}
+
+/* the card, as the app draws it */
+.card{background:#fff;border:1px solid #E2E2E2;border-radius:16px;padding:0 14px 13px;line-height:normal;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.head{display:flex;align-items:center;gap:8px;padding:11px 0 8px}
+.badge{width:26px;height:26px;border-radius:13px;background:#E2EDE7;display:grid;place-items:center}
+.title{font-size:17px;font-weight:700}
+.amount{font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.2px}
+.line{font-size:13.5px;line-height:18px;color:#5E5E5E;margin-top:3px}
+.note{font-size:12px;line-height:16px;color:#737373;margin-top:8px}
+.bar{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin:7px 0}
+.leg{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:12px;line-height:16px;color:#5E5E5E}.leg b{color:#111;font-weight:600;margin-left:3px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:4px;margin-right:4px}
+.mo{border-top:1px solid #E2E2E2;margin-top:11px;padding-top:10px}
+.mr{display:flex;align-items:baseline;gap:6px;font-size:13.5px;color:#5E5E5E}.mt{font-size:20px;line-height:25px;font-weight:800;color:#0E4534}
+.row{display:flex;gap:7px;margin-top:10px}
+.cell{flex:1;min-width:0;border:1px solid #E2E2E2;border-radius:10px;padding:6px 9px;display:block;cursor:text;position:relative}.cell:focus-within{border-color:#0E4534}
+.cell small{display:block;font-size:11.5px;line-height:15px;color:#5E5E5E;white-space:nowrap}
+.cell input{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;outline:0;min-width:0;width:100%;font-size:16px;line-height:21px;height:21px;font-weight:700;display:block;-webkit-appearance:none}
+.cell svg{position:absolute;right:8px;bottom:10px}
+[hidden]{display:none!important}
+
+/* the trend */
+.tw{margin-top:10px}
+.read{display:flex;align-items:baseline;gap:6px;font-size:13px;line-height:22px;color:#5E5E5E;white-space:nowrap}.read .whose{color:#111;font-weight:600;font-size:13.5px}.read b{font-size:17px;font-weight:800;color:#111}.read .up{margin-left:auto;font-weight:700;color:#0E4534;font-size:14px}.read .up span{font-weight:400;color:#5E5E5E;font-size:13px}
+.plot{position:relative;margin:2px -14px 0;touch-action:pan-y;cursor:crosshair;outline:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot:focus-visible{box-shadow:inset 0 0 0 2px #5C9280;border-radius:8px}
+.hair{position:absolute;top:0;bottom:0;width:1px;background:#0E4534;opacity:0;pointer-events:none}
+.pin{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:7px;background:#0E4534;border:2.5px solid #fff;box-shadow:0 0 0 1px #0E4534;pointer-events:none}
+.held .hair{opacity:.55}
+.years{display:flex;justify-content:space-between;font-size:11.5px;line-height:15px;color:#737373;margin-top:3px}
+.keys{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;line-height:17px;color:#5E5E5E;margin-top:4px}.keys b{color:#111;font-weight:600;margin-left:3px}.keys i{display:inline-block;width:12px;height:0;border-top:2.5px solid #0E4534;border-radius:2px;margin-right:5px;vertical-align:3px}.keys i.o{border-top:2px dashed #9A9A9A}
+.chips{display:flex;gap:4px;margin-top:7px;background:#F2F2F2;border-radius:9px;padding:2px}
+.chips button{flex:1;font:600 12.5px/1 inherit;font-family:inherit;border:0;background:none;color:#5E5E5E;border-radius:7px;padding:6px 0;cursor:pointer;height:26px}
+.chips button[aria-pressed=true]{background:#fff;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.src{display:flex;gap:16px;font-size:13.5px;margin:9px 0 6px;border-bottom:1px solid #E2E2E2}
+.src button{font:600 13.5px/1 inherit;font-family:inherit;border:0;background:none;color:#737373;padding:5px 0 8px;margin-bottom:-1px;cursor:pointer;border-bottom:2px solid transparent}
+.src button[aria-pressed=true]{color:#0E4534;border-color:#0E4534}
+</style>
+</head>
+<body><main>
+<h1>Price 的走势：能用手指划</h1>
+<p class="lead">手指放在线上左右划，上面的价格和年月会跟着变，松手回到最新。电脑上用鼠标。数字都是真的：Zillow 每月的房价，和 FMLS 从 2012 年起的成交。点下面换一级看。我推荐 ③。</p>
+<nav id="places" aria-label="换一个地方"></nav>
+<p class="where" id="where"></p>
+<div id="options"></div>
+<section class="after">
+<h2>数据能不能实时</h2>
+<div class="scroll"><table>
+<tr><th>线</th><th>来源</th><th>多久更新</th><th>能回到</th><th>哪些地方有</th></tr>
+<tr><td><b>周边房价</b>（邮编、城市、都会区）</td><td>Zillow 公开文件，免费，页面上要写它的名字</td><td>每月一次，月中出上个月的</td><td>2000 年</td><td>几乎全部：社区 19,335 / 19,363，城市 245 / 254，都会区 105 / 107</td></tr>
+<tr><td><b>小区自己的成交</b></td><td>FMLS，我们已经在用</td><td>成交录进去就能读到，可以做到每天</td><td>2012 年</td><td>视频社区 829 / 884；基础卡约 3,075 个。两年里至少成交 10 套才画，太少会乱跳</td></tr>
+</table></div>
+<p>没有哪家能给每分钟都在变的房价：房子不是股票，要等成交。每天更新已经是最快的了。</p>
+<h2 style="margin-top:30px">说明</h2>
+<ul>
+<li>“小区自己的成交”每一点，是到那个月为止十二个月里成交价的中位数。按单个月或季度算会乱跳。画出来的线抹平了细小的抖动，手指读到的是真实数字。</li>
+<li>灰色虚线让都会区从同一个起点出发，看谁涨得多，不是都会区的价格。</li>
+<li>都会区和城市上面的价格来自别处（Realtor.com、FMLS 成交），和 Zillow 的数会差一点，所以平时这条线只写涨了多少，手指放上去才写价格。小区自己的成交和上面的价格是同一个来源，直接写出来。</li>
+<li>计算器先用上一版的 A，选别的也能配。城市和都会区原来那排小圆点，换成了这条线。</li>
+</ul>
+</section>
+</main>
+<script type="module">
+const PLACES=[{"label":"社区 · 视频卡","name":"Windward","price":900000,"tax":0.010200803212851406,"hoa":81,"amount":"$695K – $1.9M","line":"What homes here sold for · asking now about $1M","own":{"from":"2012-12","v":[365,364,366,375,375,368,366,378,379,378,379,379,381,390,390,379,381,395,395,420,425,420,432,435,435,442,435,448,454,455,455,449,439,439,437,437,439,439,440,450,445,449,462,456,470,473,475,472,472,467,467,467,464,460,460,460,459,459,456,460,460,460,465,465,467,475,482,510,510,510,513,515,520,515,517,520,518,512,512,499,500,500,501,501,501,506,501,500,501,499,504,528,535,535,520,525,540,553,563,570,582,585,591,598,635,650,680,700,700,702,708,710,734,750,775,800,780,810,810,835,845,840,845,860,845,860,860,848,870,883,895,898,886,886,875,876,870,856,875,875,864,862,865,875,862,862,864,870,886,900,878,876,876,875,876,878,938,925,930,928,912,875,900,910,898,920,910,899],"n":[129,132,140,145,153,164,163,164,163,160,157,155,155,152,143,137,128,120,123,140,139,135,133,129,131,132,136,138,140,138,143,138,142,151,157,161,167,169,168,165,172,178,178,166,162,158,154,159,152,146,148,152,147,149,155,155,158,156,156,154,158,162,161,164,171,167,156,163,161,164,160,154,152,153,154,152,156,154,158,156,153,144,147,151,149,148,145,139,127,124,122,126,133,147,157,159,165,168,176,179,183,185,182,169,169,163,153,149,141,134,126,122,119,109,109,112,106,104,104,101,99,98,95,90,89,99,99,96,93,90,89,87,90,92,93,96,98,88,83,81,82,83,79,81,79,79,84,84,84,88,93,94,92,91,94,95,98,99,95,98,98,99,102,97,92,89,85,84],"name":"Sold here"},"area":{"from":"2000-03","v":[256,257,259,260,262,263,265,266,268,269,270,271,273,274,275,276,277,279,281,282,284,285,286,287,288,288,288,289,289,290,290,290,291,292,293,293,294,295,295,296,297,298,299,300,300,300,301,302,303,305,306,308,309,311,313,315,317,318,320,322,323,324,326,328,330,333,335,338,340,341,343,345,345,346,347,348,351,353,355,357,359,361,362,363,364,365,367,368,369,369,369,369,369,368,366,364,362,361,360,360,358,356,353,350,347,344,341,338,336,333,328,325,322,321,321,321,321,320,318,317,318,320,323,325,324,322,318,316,314,313,313,313,312,311,311,310,310,309,308,308,308,308,308,308,309,310,311,311,310,310,311,311,312,314,315,318,321,324,327,329,331,333,336,339,342,345,347,349,352,355,357,359,361,363,365,367,368,369,371,374,377,380,382,384,385,387,389,391,392,393,395,398,399,401,403,405,407,408,409,410,411,414,417,419,421,423,425,425,426,426,426,427,428,430,432,434,436,437,438,439,440,441,441,441,441,442,443,444,446,447,448,448,447,447,447,447,448,449,451,453,455,456,456,455,456,458,461,465,470,475,481,488,495,504,515,526,536,544,551,559,568,579,592,607,625,644,661,674,681,681,677,673,671,669,667,667,669,672,676,683,690,698,704,711,716,721,724,728,733,740,747,749,749,749,749,749,749,749,748,747,747,748,749,748,747,745,746,747,748,749,748,747,745,743,741,738,737,737,737,737,736],"name":"ZIP 30005"},"base":{"from":"2000-03","v":[148,149,150,151,152,153,154,155,156,157,158,159,160,160,161,162,163,164,165,165,166,167,167,168,168,169,170,170,171,171,172,172,173,173,173,173,174,174,174,175,175,175,176,176,176,177,177,177,178,178,178,179,179,180,180,181,181,182,182,183,183,184,184,185,186,186,187,187,188,189,189,190,190,191,191,192,193,193,194,194,194,195,195,195,196,196,197,197,197,197,197,196,196,195,194,193,191,190,189,188,187,185,184,182,180,177,174,172,169,167,165,163,161,160,159,157,156,156,155,154,154,154,154,153,152,151,149,147,145,143,141,140,138,137,135,133,131,130,129,129,129,128,127,127,127,127,128,128,129,130,130,131,131,132,133,134,136,138,140,143,145,147,149,151,153,155,157,158,160,162,163,165,166,167,168,169,169,170,171,172,173,174,176,177,178,179,180,182,183,184,186,187,188,190,191,192,193,193,194,195,197,198,200,201,203,204,205,207,208,209,210,211,213,215,217,219,221,222,224,225,226,228,229,231,232,234,236,237,238,239,240,241,241,242,243,244,245,247,248,250,252,253,253,254,254,256,259,263,267,271,275,280,285,290,295,301,307,311,315,319,325,331,338,346,355,363,370,375,379,379,378,377,376,374,372,371,371,371,372,374,376,378,380,381,382,383,383,384,386,387,389,389,389,388,388,388,387,386,385,384,383,382,380,379,378,377,376,376,376,375,375,374,374,373,372,371,371,371,371,370,369],"name":"Metro Atlanta"}},{"label":"社区 · 基础卡，只成交过一套","name":"Cavender Creek","price":327000,"tax":0.0085,"hoa":200,"amount":"$327K","line":"1 home sold here in two years","area":{"from":"2000-03","v":[112,112,112,112,113,114,115,117,118,119,120,121,122,122,123,123,124,125,126,127,128,128,129,129,129,130,130,130,131,132,132,133,134,134,135,135,136,136,136,137,137,137,138,138,139,140,141,141,142,142,143,144,145,147,150,152,153,154,154,154,154,154,155,155,156,157,157,158,159,160,160,161,162,163,163,164,164,165,166,166,167,168,168,169,169,170,170,170,170,170,169,169,169,169,170,170,170,170,170,169,169,168,167,166,165,165,164,164,164,163,162,161,159,158,156,155,153,152,151,150,151,151,152,152,152,151,150,149,148,147,146,146,145,143,142,141,141,140,139,138,137,137,136,136,137,138,139,140,141,142,142,142,142,141,141,142,144,145,147,149,151,153,154,155,156,158,159,160,161,162,163,164,164,165,165,166,166,166,166,167,168,169,171,172,173,175,176,178,179,180,181,181,181,181,181,181,182,182,182,183,184,185,186,187,188,189,190,191,192,193,195,196,198,199,199,200,202,203,204,205,206,208,209,210,211,213,215,216,218,219,219,220,222,224,225,227,228,230,232,233,235,237,237,238,239,241,244,248,253,258,262,267,272,277,281,287,292,295,298,300,305,310,316,323,330,335,339,342,343,342,339,336,333,330,328,328,329,332,336,339,342,345,349,351,353,354,356,357,360,364,367,370,371,373,374,376,376,377,377,377,376,375,375,374,374,374,374,375,376,377,377,377,377,377,377,377,377,377,376,375,373],"name":"ZIP 30533"},"base":{"from":"2000-03","v":[148,149,150,151,152,153,154,155,156,157,158,159,160,160,161,162,163,164,165,165,166,167,167,168,168,169,170,170,171,171,172,172,173,173,173,173,174,174,174,175,175,175,176,176,176,177,177,177,178,178,178,179,179,180,180,181,181,182,182,183,183,184,184,185,186,186,187,187,188,189,189,190,190,191,191,192,193,193,194,194,194,195,195,195,196,196,197,197,197,197,197,196,196,195,194,193,191,190,189,188,187,185,184,182,180,177,174,172,169,167,165,163,161,160,159,157,156,156,155,154,154,154,154,153,152,151,149,147,145,143,141,140,138,137,135,133,131,130,129,129,129,128,127,127,127,127,128,128,129,130,130,131,131,132,133,134,136,138,140,143,145,147,149,151,153,155,157,158,160,162,163,165,166,167,168,169,169,170,171,172,173,174,176,177,178,179,180,182,183,184,186,187,188,190,191,192,193,193,194,195,197,198,200,201,203,204,205,207,208,209,210,211,213,215,217,219,221,222,224,225,226,228,229,231,232,234,236,237,238,239,240,241,241,242,243,244,245,247,248,250,252,253,253,254,254,256,259,263,267,271,275,280,285,290,295,301,307,311,315,319,325,331,338,346,355,363,370,375,379,379,378,377,376,374,372,371,371,371,372,374,376,378,380,381,382,383,383,384,386,387,389,389,389,388,388,388,387,386,385,384,383,382,380,379,378,377,376,376,376,375,375,374,374,373,372,371,371,371,371,370,369],"name":"Metro Atlanta"}},{"label":"城市","name":"Alpharetta","price":725000,"tax":0.0102,"hoa":0,"amount":"$725K","line":"median sale price · median rent $1,948 a month","area":{"from":"2000-03","v":[225,227,229,230,231,233,234,236,237,239,240,241,242,243,244,245,247,248,249,250,252,253,254,255,256,256,257,258,259,259,260,260,261,262,263,264,264,265,265,266,267,268,268,269,269,269,269,270,272,273,274,275,276,278,279,280,282,283,284,285,286,287,289,291,292,293,295,297,299,300,302,303,303,303,304,306,308,310,313,314,316,318,319,320,321,322,323,324,325,326,326,326,326,325,324,322,320,318,318,318,317,315,313,311,308,305,302,300,297,295,292,289,287,286,286,285,285,285,283,283,282,284,286,287,285,284,281,279,276,275,275,275,275,273,272,270,269,268,267,266,266,266,265,265,266,267,267,267,267,268,269,270,271,272,274,276,279,281,283,285,288,290,293,295,297,300,302,305,308,311,313,315,317,318,320,322,324,326,329,332,335,338,340,342,343,345,347,349,350,352,355,357,359,362,364,367,369,370,371,372,374,377,380,382,385,388,390,391,392,393,393,394,396,398,400,403,405,407,409,410,412,413,414,414,414,415,416,417,419,421,422,423,423,423,423,424,424,425,427,429,431,432,432,432,433,435,439,443,449,454,460,466,474,482,491,501,510,518,524,530,538,547,558,571,587,603,619,631,638,639,637,634,632,631,629,630,631,634,638,645,652,659,666,673,679,684,687,691,695,702,707,709,709,708,709,709,710,710,709,707,706,706,705,703,702,702,704,706,707,708,708,707,705,704,702,700,700,701,702,703,702],"name":"Alpharetta"},"base":{"from":"2000-03","v":[148,149,150,151,152,153,154,155,156,157,158,159,160,160,161,162,163,164,165,165,166,167,167,168,168,169,170,170,171,171,172,172,173,173,173,173,174,174,174,175,175,175,176,176,176,177,177,177,178,178,178,179,179,180,180,181,181,182,182,183,183,184,184,185,186,186,187,187,188,189,189,190,190,191,191,192,193,193,194,194,194,195,195,195,196,196,197,197,197,197,197,196,196,195,194,193,191,190,189,188,187,185,184,182,180,177,174,172,169,167,165,163,161,160,159,157,156,156,155,154,154,154,154,153,152,151,149,147,145,143,141,140,138,137,135,133,131,130,129,129,129,128,127,127,127,127,128,128,129,130,130,131,131,132,133,134,136,138,140,143,145,147,149,151,153,155,157,158,160,162,163,165,166,167,168,169,169,170,171,172,173,174,176,177,178,179,180,182,183,184,186,187,188,190,191,192,193,193,194,195,197,198,200,201,203,204,205,207,208,209,210,211,213,215,217,219,221,222,224,225,226,228,229,231,232,234,236,237,238,239,240,241,241,242,243,244,245,247,248,250,252,253,253,254,254,256,259,263,267,271,275,280,285,290,295,301,307,311,315,319,325,331,338,346,355,363,370,375,379,379,378,377,376,374,372,371,371,371,372,374,376,378,380,381,382,383,383,384,386,387,389,389,389,388,388,388,387,386,385,384,383,382,380,379,378,377,376,376,376,375,375,374,374,373,372,371,371,371,371,370,369],"name":"Metro Atlanta"}},{"label":"都会区 · 有各县数据","name":"Greater Atlanta","price":403000,"tax":0.0081,"hoa":0,"amount":"$403K","line":"median price · Realtor.com, November 2026","area":{"from":"2000-03","v":[148,149,150,151,152,153,154,155,156,157,158,159,160,160,161,162,163,164,165,165,166,167,167,168,168,169,170,170,171,171,172,172,173,173,173,173,174,174,174,175,175,175,176,176,176,177,177,177,178,178,178,179,179,180,180,181,181,182,182,183,183,184,184,185,186,186,187,187,188,189,189,190,190,191,191,192,193,193,194,194,194,195,195,195,196,196,197,197,197,197,197,196,196,195,194,193,191,190,189,188,187,185,184,182,180,177,174,172,169,167,165,163,161,160,159,157,156,156,155,154,154,154,154,153,152,151,149,147,145,143,141,140,138,137,135,133,131,130,129,129,129,128,127,127,127,127,128,128,129,130,130,131,131,132,133,134,136,138,140,143,145,147,149,151,153,155,157,158,160,162,163,165,166,167,168,169,169,170,171,172,173,174,176,177,178,179,180,182,183,184,186,187,188,190,191,192,193,193,194,195,197,198,200,201,203,204,205,207,208,209,210,211,213,215,217,219,221,222,224,225,226,228,229,231,232,234,236,237,238,239,240,241,241,242,243,244,245,247,248,250,252,253,253,254,254,256,259,263,267,271,275,280,285,290,295,301,307,311,315,319,325,331,338,346,355,363,370,375,379,379,378,377,376,374,372,371,371,371,372,374,376,378,380,381,382,383,383,384,386,387,389,389,389,388,388,388,387,386,385,384,383,382,380,379,378,377,376,376,376,375,375,374,374,373,372,371,371,371,371,370,369],"name":"Metro Atlanta"},"base":{"from":"2000-03","v":[121,122,123,123,124,125,126,127,127,128,129,130,130,131,132,133,133,134,135,136,137,137,138,139,139,140,141,142,143,144,144,145,146,147,148,149,150,151,151,152,153,155,156,157,158,159,160,161,162,163,165,166,168,170,172,173,175,176,178,179,181,182,184,186,188,190,192,194,195,197,198,199,201,202,203,204,205,206,206,207,207,207,207,207,207,207,207,207,206,206,205,204,203,202,201,200,199,197,196,194,193,191,189,187,185,183,182,180,179,178,176,175,174,173,172,171,171,171,171,171,171,171,171,171,170,169,168,167,166,165,164,164,163,162,161,160,160,159,158,158,158,157,157,157,157,158,158,158,159,160,160,161,161,162,163,164,165,166,167,169,170,171,172,173,174,175,176,177,178,179,180,181,181,182,183,183,184,184,185,186,187,188,189,189,190,191,193,194,195,196,197,198,199,200,201,201,202,203,204,205,206,207,208,209,210,211,213,214,214,215,216,217,219,220,221,222,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,239,240,241,241,243,244,246,247,249,250,251,251,252,253,256,260,263,267,271,275,278,283,287,292,297,300,302,304,306,310,314,319,326,332,337,342,344,345,343,342,341,340,339,338,338,339,341,343,344,346,347,348,349,349,350,351,352,354,355,356,356,356,357,357,358,358,359,360,359,359,358,357,357,357,357,357,358,359,360,360,361,361,361,360,361,361,361,361,361],"name":"U.S."}},{"label":"都会区 · 只有一个数字","name":"Greater Phoenix","price":476000,"tax":0.004,"hoa":0,"amount":"$476K","line":"median price · Realtor.com, November 2026","area":{"from":"2000-03","v":[142,143,144,145,146,146,147,148,148,149,150,151,151,152,153,153,154,154,155,156,156,157,157,158,158,159,160,160,161,162,162,163,164,164,165,166,166,167,168,168,169,170,171,172,173,174,174,175,176,177,179,181,183,186,188,191,194,197,201,206,211,217,224,232,242,252,262,271,279,285,287,291,295,301,304,305,305,303,300,298,296,293,291,289,288,288,288,287,285,283,280,277,273,268,264,259,253,246,241,236,230,223,217,211,204,196,189,185,181,178,174,171,168,166,164,161,160,160,160,160,158,158,157,156,154,152,150,148,146,144,142,140,139,137,136,134,133,133,133,133,133,134,135,136,137,139,141,144,147,151,155,158,161,163,166,168,171,174,177,180,183,187,189,192,194,195,197,199,201,202,203,203,203,203,204,204,204,205,205,206,207,208,210,211,213,215,217,219,221,223,225,227,229,230,231,232,233,234,235,236,237,238,239,241,242,244,245,247,248,249,251,252,254,255,257,258,260,262,264,265,268,269,271,273,274,275,277,278,280,281,282,283,283,284,286,288,290,292,295,298,302,305,307,309,311,313,318,323,329,335,341,347,354,362,373,384,395,405,413,420,427,433,440,448,458,468,479,488,492,490,484,476,468,460,452,446,442,441,441,443,445,448,450,453,454,455,455,456,457,459,460,460,460,459,458,457,456,456,455,453,451,449,447,446,444,442,441,440,441,441,442,442,442,441,440,438,437,437,436,436,435],"name":"Metro Phoenix"},"base":{"from":"2000-03","v":[121,122,123,123,124,125,126,127,127,128,129,130,130,131,132,133,133,134,135,136,137,137,138,139,139,140,141,142,143,144,144,145,146,147,148,149,150,151,151,152,153,155,156,157,158,159,160,161,162,163,165,166,168,170,172,173,175,176,178,179,181,182,184,186,188,190,192,194,195,197,198,199,201,202,203,204,205,206,206,207,207,207,207,207,207,207,207,207,206,206,205,204,203,202,201,200,199,197,196,194,193,191,189,187,185,183,182,180,179,178,176,175,174,173,172,171,171,171,171,171,171,171,171,171,170,169,168,167,166,165,164,164,163,162,161,160,160,159,158,158,158,157,157,157,157,158,158,158,159,160,160,161,161,162,163,164,165,166,167,169,170,171,172,173,174,175,176,177,178,179,180,181,181,182,183,183,184,184,185,186,187,188,189,189,190,191,193,194,195,196,197,198,199,200,201,201,202,203,204,205,206,207,208,209,210,211,213,214,214,215,216,217,219,220,221,222,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,239,240,241,241,243,244,246,247,249,250,251,251,252,253,256,260,263,267,271,275,278,283,287,292,297,300,302,304,306,310,314,319,326,332,337,342,344,345,343,342,341,340,339,338,338,339,341,343,344,346,347,348,349,349,350,351,352,354,355,356,356,356,357,357,358,358,359,360,359,359,358,357,357,357,357,357,358,359,360,360,361,361,361,360,361,361,361,361,361],"name":"U.S."}}];
+const END=[2026,11],COLORS=["#0E4534","#5C9280","#9DBDB0"],H={1:52,2:96,3:96},EDGE=14,N=241;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US"),tens=n=>usd(Math.round(n/10)*10);
+const short=n=>n>=999500?"$"+(n/1e6).toFixed(2).replace(/0$/,"").replace(/\.0$/,"")+"M":"$"+Math.round(n/1000)+"K";
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const MONTH=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monthsBack=k=>{const t=END[0]*12+END[1]-1-k;return`${MONTH[t%12]} ${Math.floor(t/12)}`};
+const pct=(a,b)=>{const n=Math.round((b/a-1)*100);return`${n<0?"−":"+"}${Math.abs(n)}%`};
+const TAG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E4534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></svg>';
+const PEN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E4534" stroke-width="2.2" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+let at=0,typing=null;
+const calc=PLACES.map(p=>({price:p.price,down:20,rate:7.21}));
+
+/* ── the trend ─────────────────────────────────────────────────────────── */
+class Trend{
+  constructor(el,p,kind){this.el=el;this.p=p;this.kind=kind;this.years=kind===1?10:5;this.src=kind===3&&p.own?"own":"area";
+    el.innerHTML=(kind===3&&p.own?`<div class="src"><button data-src="own">Sold here</button><button data-src="area">${p.area.name}</button></div>`:"")
+      +`<div class="read"></div><div class="plot" tabindex="0" role="slider" aria-label="Price history" aria-valuemin="0"><svg height="${H[kind]}" aria-hidden="true"></svg><div class="hair"></div><div class="pin"></div></div>${kind===1?'<div class="years"></div>':""}`
+      +(kind>1?`<div class="keys"></div><div class="chips">${[1,5,10,0].map(y=>`<button data-years="${y}">${y?y+"Y":"All"}</button>`).join("")}</div>`:"");
+    this.plot=$(".plot",el);this.svg=$("svg",el);
+    el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.src)this.src=b.dataset.src;else this.years=+b.dataset.years;this.show(true)});
+    const go=e=>{const r=this.plot.getBoundingClientRect();this.hold(Math.round(clamp((e.clientX-r.left-EDGE)/(r.width-2*EDGE),0,1)*(this.v.length-1)))};
+    this.plot.addEventListener("pointerdown",e=>{this.plot.setPointerCapture?.(e.pointerId);go(e)});
+    this.plot.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)go(e)});
+    for(const t of["pointerup","pointercancel","pointerleave","blur"])this.plot.addEventListener(t,e=>{if(t==="pointerup"&&e.pointerType==="mouse")return;this.hold(null)});
+    this.plot.addEventListener("keydown",e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-12,ArrowUp:12}[e.key];if(d){e.preventDefault();this.hold(clamp((this.held??this.v.length-1)+d,0,this.v.length-1))}});
+    this.show(false);}
+  /* the months in view, and the wider area's moved to start where this one does */
+  cut(){const l=this.p[this.src],n=this.years?Math.min(l.v.length,this.years*12+1):l.v.length;this.v=l.v.slice(-n);this.n=l.n?.slice(-n);
+    const b=this.p.base.v.slice(-n);this.b=this.kind>1&&b.length===n?b.map(x=>x/b[0]*this.v[0]):null;this.raw=b;
+    /* few sales a month make a community's line tremble: it is drawn smoothed, its ends as they are; what is read is the figure itself */
+    const W=[1,2,3,4,3,2,1],last=n-1;this.d=this.src!=="own"?this.v:this.v.map((x,i)=>{const k=Math.min(3,i,last-i);let s=0,w=0;for(let j=-k;j<=k;j++){s+=this.v[i+j]*W[j+3];w+=W[j+3]}return s/w});}
+  show(move){const from=this.drawn;this.cut();this.held=null;
+    $$("[data-years]",this.el).forEach(b=>b.setAttribute("aria-pressed",+b.dataset.years===this.years));$$("[data-src]",this.el).forEach(b=>b.setAttribute("aria-pressed",b.dataset.src===this.src));
+    const y=$(".years",this.el);if(y)y.innerHTML=`<span>${monthsBack(this.v.length-1)}</span><span>${monthsBack(0)}</span>`;
+    const to=this.shape();cancelAnimationFrame(this.raf);
+    if(!move||calm||!from){this.draw(to,!calm&&!move);this.say();return}
+    const t0=performance.now(),mix=(a,b,k)=>a.map((x,i)=>x+(b[i]-x)*k),step=t=>{const k=clamp((t-t0)/420,0,1),e=1-(1-k)**3;
+      this.draw({a:mix(from.a,to.a,e),b:to.b?mix(from.b??to.b,to.b,e):null});k<1?this.raf=requestAnimationFrame(step):this.say()};
+    this.say();this.raf=requestAnimationFrame(step);}
+  /* N heights from left to right: what one range is turned into another by */
+  shape(){const all=[...this.d,...(this.b??[])],lo=Math.min(...all),hi=Math.max(...all),h=H[this.kind],y=v=>8+(1-(v-lo)/(hi-lo||1))*(h-16);this.y=y;
+    const take=v=>Array.from({length:N},(_,i)=>{const x=i/(N-1)*(v.length-1),j=Math.floor(x);const k=x-j,b=v[j],c=v[j+1]??b,a=v[j-1]??b,e=v[j+2]??c;return y(b+.5*k*(c-a+k*(2*a-5*b+4*c-e+k*(3*(b-c)+e-a))))});return{a:take(this.d),b:this.b?take(this.b):null}}
+  wide(){return this.plot.clientWidth||355}
+  draw(s,first){this.drawn=s;const w=this.wide(),h=H[this.kind],X=i=>EDGE+i/(N-1)*(w-2*EDGE),d=q=>q.map((y,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${y.toFixed(1)}`).join("");
+    const id=`g${this.kind}`;this.svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
+    this.svg.innerHTML=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C9280" stop-opacity=".38"/><stop offset="1" stop-color="#5C9280" stop-opacity="0"/></linearGradient></defs><path d="${d(s.a)}L${X(N-1)},${h}L${X(0)},${h}Z" fill="url(#${id})"/>${s.b?`<path d="${d(s.b)}" fill="none" stroke="#9A9A9A" stroke-width="1.5" stroke-dasharray="4 4" stroke-linejoin="round"/>`:""}<path class="l" d="${d(s.a)}" fill="none" stroke="#0E4534" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>`;
+    if(first){const l=$(".l",this.svg);l.style.strokeDasharray=1;l.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900,easing:"cubic-bezier(.3,0,.2,1)"}).onfinish=()=>{l.style.strokeDasharray=""}}
+    this.pin();}
+  pin(){const i=this.held??this.v.length-1,x=EDGE+i/(this.v.length-1)*(this.wide()-2*EDGE);$(".pin",this.el).style.cssText=`left:${x}px;top:${this.y(this.d[i])}px`;$(".hair",this.el).style.left=x+"px"}
+  hold(i){this.held=i;this.plot.classList.toggle("held",i!==null);this.pin();this.say()}
+  say(){const last=this.v.length-1,i=this.held??last,l=this.p[this.src],v=this.v[i]*1000,when=monthsBack(last-i),up=pct(this.v[0],this.v[i]);
+    const since=this.held===null?(this.years===1?"in a year":this.years?`in ${this.years} years`:`since ${monthsBack(last).split(" ")[1]}`):`since ${monthsBack(last).split(" ")[1]}`;
+    const idle=this.held===null&&this.src==="area";
+    $(".read",this.el).innerHTML=`${idle?`<span class="whose">${l.name} home values</span>`:`<b>${short(v)}</b>${when}`}<span class="up">${up} <span>${since}</span></span>`;
+    const k=$(".keys",this.el);if(k)k.innerHTML=`${this.src==="own"?`<span><i></i>Median of ${this.n[i]} homes sold</span>`:""}${this.b?`<span><i class="o"></i>${this.p.base.name}<b>${pct(this.raw[0],this.raw[i])}</b></span>`:""}`;
+    this.plot.setAttribute("aria-valuemax",last);this.plot.setAttribute("aria-valuenow",i);this.plot.setAttribute("aria-valuetext",`${when}, ${short(v)}`)}
+}
+
+/* ── the month: the last page's A ──────────────────────────────────────── */
+const input=(k,label,mode="decimal")=>`<input data-in="${k}" inputmode="${mode}" autocomplete="off" aria-label="${label}">`;
+const month=p=>`<div class="mo"><div class="mr"><span class="mt" data-total></span>a month</div><div class="bar" data-bar></div><div class="leg" data-leg></div><div class="row">
+ <label class="cell" style="flex:1.2"><small>Home price</small>${input("price","Home price","numeric")}${PEN}</label><label class="cell"><small>Down · <span data-down></span></small>${input("down","Down payment")}${PEN}</label><label class="cell" style="flex:.9"><small>Rate</small>${input("rate","Interest rate")}${PEN}</label></div>`;
+const shown={price:s=>usd(s.price),down:s=>`${Number(s.down.toFixed(1))}%`,rate:s=>`${s.rate.toFixed(2)}%`},plain={price:s=>String(Math.round(s.price)),down:s=>String(Number(s.down.toFixed(1))),rate:s=>s.rate.toFixed(2)};
+function paint(){const p=PLACES[at],s=calc[at],loan=s.price*(1-s.down/100),r=s.rate/1200,m=Math.round(r?loan*r/(1-(1+r)**-360):loan/360),both=Math.round(s.price*(p.tax+.0035)/12),parts=[["Mortgage",m],["Tax & insurance",both],...(p.hoa?[["HOA",p.hoa]]:[])],sum=m+both+p.hoa;
+  $$("[data-total]").forEach(e=>e.textContent=`≈ ${tens(sum)}`);$$("[data-down]").forEach(e=>e.textContent=short(s.price*s.down/100));
+  $$("[data-bar]").forEach(e=>e.innerHTML=parts.map((x,i)=>`<i style="flex:${x[1]} 1 0;background:${COLORS[i]}"></i>`).join(""));
+  $$("[data-leg]").forEach(e=>e.innerHTML=parts.map((x,i)=>`<span><span class="dot" style="background:${COLORS[i]}"></span>${x[0]}<b>${tens(x[1])}</b></span>`).join(""));
+  $$("[data-pmi]").forEach(e=>e.hidden=s.down>=20);$$("[data-in]").forEach(e=>{if(e!==typing)e.value=shown[e.dataset.in](s)})}
+
+const OPTIONS=[
+ {id:"①",name:"矮的一条线",say:"固定看十年，没有按钮。手指一样能划。"},
+ {id:"②",name:"能选年份，和都会区比",say:"1 年、5 年、10 年、全部。灰虚线是都会区（或全美），看谁涨得多。"},
+ {id:"③",name:"再加小区自己的成交",say:"社区多一个切换：先看这个小区真实卖了多少，再看邮编。没有足够成交的地方，和 ② 一样。"}];
+function draw(){const p=PLACES[at];typing=null;
+  $("#where").textContent=`正在看：${p.name}（${p.label}）`;
+  $("#places").innerHTML=PLACES.map((q,i)=>`<button aria-pressed="${i===at}" data-at="${i}">${["社区","基础卡","城市","都会区","都会区 · 单数字"][i]}</button>`).join("");
+  $("#options").innerHTML=OPTIONS.map((o,i)=>`<section class="opt"><h2>${o.id} ${o.name}</h2><p>${o.say}</p><div class="card"><div class="head"><span class="badge">${TAG}</span><span class="title">Price</span></div><div class="amount">${p.amount}</div><div class="line">${p.line}</div><div class="tw"></div>${month(p)}<div class="note">30-year loan, tax${p.hoa?", insurance, HOA":", insurance"}. Trend: ${i===2&&p.own?"FMLS, Zillow":"Zillow"}.</div><div class="note" data-pmi hidden>Under 20% down, lenders add mortgage insurance. It is not in this figure.</div></div></div><div class="tall"></div></section>`).join("");
+  paint();$$(".tw").forEach((e,i)=>e.trend=new Trend(e,p,i+1));
+  $$(".card").forEach((c,i)=>$$(".tall")[i].innerHTML=`高 <b>${Math.round(c.getBoundingClientRect().height)}</b>；手机上现在是 ${[648,648,679,231,111][at]}`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-at]");if(b){at=+b.dataset.at;draw()}});
+document.addEventListener("focusin",e=>{const k=e.target.dataset?.in;if(k){typing=e.target;e.target.value=plain[k](calc[at]);setTimeout(()=>{if(typing===e.target)e.target.select()},0)}});
+document.addEventListener("focusout",e=>{if(e.target.dataset?.in){typing=null;paint()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset?.in)e.target.blur()});
+document.addEventListener("input",e=>{const k=e.target.dataset?.in,s=calc[at];if(!k)return;const n=Number(e.target.value.replace(/[^0-9.]/g,""))||0;
+  if(k==="price")s.price=clamp(n,0,2e7);else if(k==="rate")s.rate=clamp(n,0,20);else s.down=n>100?clamp(n/(s.price||1)*100,0,100):n;paint()});
+let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w){w=innerWidth;$$(".tw").forEach(e=>e.trend.show(false))}});
+draw();
+</script>
+</body></html>
