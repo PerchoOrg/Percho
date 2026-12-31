@@ -49,9 +49,8 @@ export function AlsoLike({
 		enabled: true,
 	});
 	const signals = useFeedSession((s) => s.signals);
-	const hiddenIds = useFeedSession((s) => s.hiddenIds);
 	const [batch, setBatch] = useState(0);
-	const ranked = alsoLike({ hereId, herePoint, pool, signals, hiddenIds });
+	const ranked = alsoLike({ hereId, herePoint, pool, signals });
 	if (ranked.length === 0) return null;
 	const places = batchOf(ranked, batch);
 

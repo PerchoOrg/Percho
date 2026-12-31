@@ -1,20 +1,18 @@
 /**
- * The two verdicts — the heart and the thumbs-down — as every screen gives
- * them (phase416): a feed card, an Explore page's hero, a row of the You tab's
- * RECENT. One place for the rules, so the three cannot drift:
+ * The heart, as every screen gives it (phase416): a feed card, an Explore
+ * page's hero, a row of the You tab's RECENT. One place for the rule, so the
+ * three cannot drift: a lit heart is always in Saved, and a like is always a
+ * save. A buyer who is not signed in is sent to sign in and nothing is recorded
+ * yet (`useSavedStore.toggle` hands back the old state); the save and the like
+ * are made once they are in (phase1191).
  *
- *   - A lit heart is always in Saved, and a like is always a save. A buyer
- *     who is not signed in is sent to sign in and nothing is recorded yet
- *     (`useSavedStore.toggle` hands back the old state); the save and the
- *     like are made once they are in (phase1191).
- *   - The thumbs-down wins over the heart (owner, 2026-11-28: 「有爱心的情况
- *     选择大拇指应该尊重大拇指 自动清除爱心」): disliking a liked place takes
- *     its heart and its save away.
- *   - A place has one verdict or none, never both.
+ * There is no thumbs-down beside it (phase1586): nothing in the app turns a
+ * place down. A Pass on an agent's list is an answer to the agent
+ * (`pick-verdict.ts`).
  *
- * The feed's own cards record through `recordSwipe` / `hide` instead of
- * `setVerdict` — they have the card, and its time on screen to weigh the
- * verdict by — and come here only for `clearLike`.
+ * The feed's own cards record through `recordLike` instead of `setLiked` — they
+ * have the card, and its time on screen to weigh the like by — and come here
+ * only for `clearLike`.
  */
 import type { RecentPlace } from "../lib/feed/recent";
 import { useFeedSession } from "./feed-session";
@@ -36,8 +34,7 @@ export function clearLike(id: string, kind: SavedKind): boolean {
 export function toggleLike(place: RecentPlace): boolean {
 	const saved = useSavedStore.getState();
 	const was = saved.isSaved(place.id);
-	const like = () =>
-		useFeedSession.getState().setVerdict(place, "right", Date.now());
+	const like = () => useFeedSession.getState().setLiked(place, Date.now());
 	const now = saved.toggle(place.id, place.kind, like);
 	if (now && !was) {
 		like();
@@ -45,20 +42,4 @@ export function toggleLike(place: RecentPlace): boolean {
 		useFeedSession.getState().bringBack(place.id);
 	}
 	return now;
-}
-
-/**
- * The thumbs-down, away from the deck: hide the place, or — tapped on a place
- * already hidden — take that back. Returns whether it is hidden now.
- */
-export function toggleDislike(place: RecentPlace): boolean {
-	const session = useFeedSession.getState();
-	if (session.hiddenIds.includes(place.id)) {
-		session.bringBack(place.id);
-		return false;
-	}
-	const saved = useSavedStore.getState();
-	if (saved.isSaved(place.id)) saved.toggle(place.id, place.kind);
-	session.setVerdict(place, "left", Date.now());
-	return true;
 }

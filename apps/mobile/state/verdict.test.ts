@@ -1,5 +1,5 @@
 /**
- * The heart and the thumbs-down, away from the deck. The saved store is a
+ * The heart, away from the deck. The saved store is a
  * stand-in here: its own contract — the sign-in gate, the server round trip —
  * is `saved.test.ts`'s.
  */
@@ -24,7 +24,7 @@ vi.mock("./saved", () => ({
 
 import { EMPTY_SIGNALS } from "../lib/feed/signals";
 import { useFeedSession } from "./feed-session";
-import { clearLike, toggleDislike, toggleLike } from "./verdict";
+import { clearLike, toggleLike } from "./verdict";
 
 const s = () => useFeedSession.getState();
 const place = {
@@ -42,7 +42,6 @@ beforeEach(() => {
 		seenIds: [],
 		recent: [],
 		swipedThisRun: [],
-		hiddenIds: [],
 	});
 });
 
@@ -66,44 +65,6 @@ describe("toggleLike", () => {
 		saved.signedIn = false;
 		expect(toggleLike(place)).toBe(false);
 		expect(s().signals).toBe(EMPTY_SIGNALS);
-	});
-
-	it("un-hides a place that was hidden", () => {
-		toggleDislike(place);
-		toggleLike(place);
-		expect(s().hiddenIds).toEqual([]);
-		expect(s().signals.passedCommunityIds).toEqual([]);
-		expect(s().signals.likedCommunityIds).toEqual(["c1"]);
-	});
-});
-
-describe("toggleDislike", () => {
-	it("hides the place", () => {
-		expect(toggleDislike(place)).toBe(true);
-		expect(s().hiddenIds).toEqual(["c1"]);
-		expect(s().recent[0]).toMatchObject({ id: "c1", verdict: "left" });
-	});
-
-	it("wins over the heart: the like and the save go", () => {
-		toggleLike(place);
-		toggleDislike(place);
-		expect(saved.ids.has("c1")).toBe(false);
-		expect(s().signals.likedCommunityIds).toEqual([]);
-		expect(s().signals.passedCommunityIds).toEqual(["c1"]);
-		expect(s().hiddenIds).toEqual(["c1"]);
-	});
-
-	it("takes the hide back on a second tap", () => {
-		toggleDislike(place);
-		expect(toggleDislike(place)).toBe(false);
-		expect(s().hiddenIds).toEqual([]);
-		expect(s().recent[0]?.verdict).toBeUndefined();
-	});
-
-	it("needs no account", () => {
-		saved.signedIn = false;
-		expect(toggleDislike(place)).toBe(true);
-		expect(s().hiddenIds).toEqual(["c1"]);
 	});
 });
 

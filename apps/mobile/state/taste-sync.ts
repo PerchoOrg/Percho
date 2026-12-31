@@ -40,9 +40,9 @@ export function localTaste(): TasteState {
 	return {
 		v: TASTE_VERSION,
 		signals: s.signals,
-		hiddenIds: s.hiddenIds,
 		recent: s.recent,
 		priorities: usePriorityStore.getState().weights,
+		downsVoid: true,
 	};
 }
 
@@ -87,7 +87,6 @@ function apply(taste: TasteState): void {
 	try {
 		useFeedSession.setState({
 			signals: taste.signals,
-			hiddenIds: taste.hiddenIds,
 			recent: taste.recent,
 		});
 		usePriorityStore.setState({ weights: taste.priorities });
@@ -134,13 +133,9 @@ function flush(): void {
 	void push(uid, localTaste()).catch(() => {});
 }
 
-// Changes to what is kept: the signals, the hidden places, RECENT, priorities.
+// Changes to what is kept: the signals, RECENT, priorities.
 useFeedSession.subscribe((s, prev) => {
-	if (
-		s.signals !== prev.signals ||
-		s.hiddenIds !== prev.hiddenIds ||
-		s.recent !== prev.recent
-	) {
+	if (s.signals !== prev.signals || s.recent !== prev.recent) {
 		schedulePush();
 	}
 });

@@ -17,8 +17,8 @@
  *
  * ── Who is scored for ──────────────────────────────────────────────────────
  *
- * A `Profile`: what the buyer did and said, as facts — which items they liked,
- * turned down or looked into, their city tallies, their answers WITH the
+ * A `Profile`: what the buyer did and said, as facts — which items they liked
+ * or looked into, their city tallies, their answers WITH the
  * matchers those answers stand for. It is what the phone sends the server, so
  * the server needs neither the phone's state nor its question bank.
  *
@@ -81,7 +81,7 @@ export type ScoreParts = Readonly<Record<ScorePart, number>>;
 
 /** A tally past this says no more. */
 const TALLY_CAP = 3;
-/** A thumbs-down, or a quick swipe past, counts half. */
+/** A quick swipe past counts half. */
 export const NEGATIVE_SHARE = 0.5;
 /** A city this close to a liked one shares some of its lift. */
 const NEIGHBOUR_MILES = 9;
@@ -467,19 +467,17 @@ export interface ProfileAnswer {
 // ─── The buyer ───────────────────────────────────────────────────────────────
 
 export interface Profile {
-	/** City tallies: likes and looks for, turn-downs and quick skips against. */
+	/** City tallies: likes and looks for, quick skips against. */
 	units: Readonly<Record<string, { right: number; left: number }>>;
 	/**
 	 * What each item the buyer reacted to is worth to their taste: 1 a like,
-	 * −0.5 a thumbs-down, a looked-into item between (−0.5 … 1).
+	 * a looked-into or quickly left item between (−0.5 … 1).
 	 */
 	weights: Readonly<Record<string, number>>;
 	/** Cities hearted on their own card. */
 	likedUnits: readonly string[];
 	/** Neighbourhoods hearted — their homes are the next step. */
 	likedPlaces: readonly string[];
-	/** Neighbourhoods turned down — their homes step back. */
-	downPlaces: readonly string[];
 	answers: readonly ProfileAnswer[];
 	/** Schools, Cost and Convenience as raised above neutral, 0 … 1. */
 	stated: { schools: number; cost: number; commute: number };
@@ -490,7 +488,6 @@ export const EMPTY_PROFILE: Profile = {
 	weights: {},
 	likedUnits: [],
 	likedPlaces: [],
-	downPlaces: [],
 	answers: [],
 	stated: { schools: 0, cost: 0, commute: 0 },
 };
@@ -589,7 +586,6 @@ export interface ScoreContext {
 	medians: { price?: number; sqft?: number; sqftPerBed?: number };
 	likedUnits: ReadonlySet<string>;
 	likedPlaces: ReadonlySet<string>;
-	downPlaces: ReadonlySet<string>;
 }
 
 function standing(
@@ -666,7 +662,6 @@ export function scoreContext(
 		medians,
 		likedUnits: new Set(profile.likedUnits),
 		likedPlaces: new Set(profile.likedPlaces),
-		downPlaces: new Set(profile.downPlaces),
 	};
 }
 
@@ -969,8 +964,6 @@ function levelPart(f: ItemFeatures, ctx: ScoreContext): number {
 		return f.unitId !== undefined && ctx.likedUnits.has(f.unitId) ? 1 : 0;
 	}
 	if (f.kind === "home") {
-		if (f.communityId !== undefined && ctx.downPlaces.has(f.communityId))
-			return -1;
 		if (f.communityId !== undefined && ctx.likedPlaces.has(f.communityId))
 			return 1;
 		return f.unitId !== undefined && ctx.likedUnits.has(f.unitId) ? 0.5 : 0;
@@ -1261,8 +1254,6 @@ export interface RankRequest {
   profile: Profile;
   /** Items the buyer has been shown: never dealt again here, but counted for explore. */
   seen: readonly string[];
-  /** Items the buyer turned down for good. */
-  hidden: readonly string[];
   /** How many of each kind to return. */
   limit: number;
   /** Which kinds to rank. Absent → all. */
@@ -1277,8 +1268,7 @@ export interface RankRequest {
  *
  * This is what lets the 10,000th home be dealt: every page is chosen from
  * everything, not read off a fixed list (`docs/design/recommendation.md` §9).
- * Nothing seen or hidden is returned; a neighbourhood turned down is not
- * dealt, and its homes sink (`level`).
+ * Nothing seen is returned.
  */
 export function rankCatalogue(
   items: readonly ItemFeatures[],
@@ -1287,14 +1277,12 @@ export function rankCatalogue(
 ): Record<ItemKind, string[]> {
   const ctx = scoreContext(request.profile, items, cities);
   const seen = new Set(request.seen);
-  const hidden = new Set(request.hidden);
-  const down = new Set(request.profile.downPlaces);
   const knows = knowsBuyer(request.profile);
   const out: Record<ItemKind, string[]> = { community: [], area: [], home: [] };
   for (const kind of request.kinds ?? (['community', 'area', 'home'] as const)) {
     const ranked: Ranked<ItemFeatures>[] = [];
     for (const f of items) {
-      if (f.kind !== kind || hidden.has(f.id) || down.has(f.id)) continue;
+      if (f.kind !== kind) continue;
       ranked.push({ item: f, features: f, total: scoreItem(f, ctx).total });
     }
     ranked.sort((a, b) => b.total - a.total);
