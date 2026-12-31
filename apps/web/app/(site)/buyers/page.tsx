@@ -200,7 +200,7 @@ export default async function BuyersPage() {
               },
               {
                 q: 'Which areas do you cover?',
-                a: 'Mostly the suburbs north of Atlanta, and more all the time. The app has every neighborhood and city. If yours is missing, search for it there and tap Request.',
+                a: 'All of Greater Atlanta, with cities and metro areas across the country. The app has every neighborhood and city. If yours is missing, search for it there and tap Request.',
               },
               {
                 q: 'Where do the numbers come from?',

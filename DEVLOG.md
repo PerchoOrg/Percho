@@ -29,6 +29,12 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:07 UTC — phase1623.1: the Buyers page says what Percho covers now
+
+**Objective**: "Which areas do you cover?" on `/buyers` still said "Mostly the suburbs north of Atlanta, and more all the time", against the Agents page's map. Owner's 「好的」 to the new words.
+**Actions**: `buyers/page.tsx`: "All of Greater Atlanta, with cities and metro areas across the country."; the two sentences after it are as they were.
+**Next steps**: the web's `/c/<slug>` pages still have "In its favor" and "Worth knowing", not the app's Perks, Good to know and Heads up. Told to the owner, not ordered.
+
 ## 2026-12-31 23:01 UTC — phase1624: Saved has Search's large pictures, one wide photograph a row; the App Store screenshots, fifth round (`/demos/store-screenshots-v11`); no OTA, nothing uploaded
 
 **Owner**, on v10's Saved picture: no photograph behind the phone, the same as the others; and why is it still two across? 「要用那种横屏那种 … 一行只有一个卡片的那种形式，其他的都没问题」.
