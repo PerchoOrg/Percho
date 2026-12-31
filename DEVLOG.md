@@ -29,6 +29,30 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 11:39 UTC — phase1592: the basic cards of a view of the map are found by where they are, not by reading all of them
+
+**Objective**: the owner: 「地图上拉近看不到基础卡那些地方了」. Zoomed in on the Search map, the small green dots of the places with a basic card were gone.
+
+**Found**:
+- `request_timings`, 11:24:36-11:26:27 UTC, one phone panning and zooming: `/api/mobile/map/basic` took 20-39 s a request, two of them 500; 59 of its 101 calls that hour were over 5 s. `/api/mobile/map`, the places with a film, answered in 15-90 ms, so those showed and the basic ones did not. The app drops an answer when a later request has begun, so while a finger moves a slow one is never drawn.
+- Each rest of the map read every basic community, 18,479 of them, and threw away all but those in view: `communities.lat` and `lng` are numeric, `cities` and `metro_areas` double precision, and Postgres hands a condition into the parts of a union only where the column is of one type in all of them. The night's batch had taken the communities from about 5,000 to 18,479, and the read with them.
+- That the pile-up is what slowed the rest of the database in those two minutes (messages, community, events were over 5 s too) is likely and not shown: other work was running.
+
+**Actions**: `20261231140000_basic_card_places_by_point.sql`: the view as it was, a community's point cast to double precision, an index over the two, and an `analyze` (an index over an expression has no statistics until then). No code and no app change.
+
+**Checks**: the old and the new against the live database in one block that ends in an error, so nothing was kept. Warm, by the width of the view in degrees:
+
+| view | was | is |
+|---|---|---|
+| 0.09 (a few neighborhoods) | 274 ms | 5 ms |
+| 0.20 | 265 ms | 48 ms |
+| 0.40 | 263 ms | 74 ms |
+| 0.90 (metro Atlanta) | 272 ms | 178 ms |
+
+**Decisions**: the casts alone were tried first and gained nothing: the condition went down, but every photo row was still walked.
+
+**Remaining**: a view of the whole metro area still sorts the 13,700 communities in it to bring back 150. A typed search reads the same view by its letters and is as it was.
+
 ## 2026-12-31 11:36 UTC — phase1590: the phone's feed asks at once for what it asked for in turn
 
 **Objective**: the owner's 「查feed变慢的原因」, then 「做」 to the first of two steps: the server alone, no update of the app, the same cards. And 「你说的是左上角的地点链接吗？我感觉没人会用 … 我们可以干掉它」.
