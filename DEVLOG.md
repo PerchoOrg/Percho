@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 03:34 UTC — phase1585: nothing is written over the buttons of a basic card
+
+**Objective**: owner, 「基础卡底部的按钮上方不要写任何文字 包括价格 人口等等」.
+
+**Actions**: the line over "Ask us to make a video tour" / "Make it yourself" is gone at all three levels: "Sold for …" and "Asking …" (community), the city's first fact, "… people, the 4th largest metro area in the U.S." (metro area). `coverCard` (`apps/web/lib/basic-cards/card.ts`) sends no `subtitles`; `communityLines` and `areaSizeLine` had no other reader and are deleted with their translations. The app no longer draws a line on a photograph (`CommunityFace.tsx`), whatever a server sends.
+
+**Decisions**:
+- Taken out on the server, so the phones as they are lose it with the deploy, with no OTA.
+- Kept: the place label at the top left, the round buttons with their words, and the photograph's credit, which is UNDER the buttons (Google asks for it).
+- A city's and a metro area's card asks the database one question fewer each (their Facts, read for this line alone).
+
+**Remaining**: "across Windward" (phase1578) was in this line. The card of a part of a larger community no longer says that its figures are the larger one's; its Explore page still does. On a screen too short for the block above the card, the name still stands on the photograph: it is said nowhere else there.
+
 ## 2026-12-31 03:19 UTC — phase1584: a place tapped by name opens, though it was hidden once
 
 **Objective**: owner, 「搜索windward 点击windward但是打开的是caravelle at windward park」.

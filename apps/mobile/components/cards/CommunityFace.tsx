@@ -548,14 +548,13 @@ export function CommunityFace({
 	}, []);
 	const words = useSubtitles(
 		card.videoUrl,
-		card.subtitles ?? NO_WORDS,
-		// A photograph's line is a whole one, and is not cut to the width.
-		still ? 0 : wordRoom,
+		// Nothing is written over a photograph's buttons (phase1585).
+		still ? NO_WORDS : (card.subtitles ?? NO_WORDS),
+		wordRoom,
 	);
 	const subtitles = useMemo(
-		// Nor is it anybody's speech: it shows with subtitles off.
-		() => (nameAbove && (subtitlesOn || still) && !lines ? words : []),
-		[nameAbove, subtitlesOn, still, lines, words],
+		() => (nameAbove && subtitlesOn && !lines ? words : []),
+		[nameAbove, subtitlesOn, lines, words],
 	);
 	/**
 	 * The tag and the name are drawn on the film only where the block above
@@ -1129,22 +1128,15 @@ export function CommunityFace({
 						// wrap.
 						// Between two spoken lines the place is empty.
 						<View style={styles.subtitleBox} pointerEvents="none">
-							{still ? (
-								// Written for the card, in full: up to two lines.
-								<Text style={styles.subtitle} numberOfLines={2}>
-									{subtitle?.text ?? ""}
-								</Text>
-							) : (
-								<NativeText
-									style={styles.subtitle}
-									numberOfLines={1}
-									adjustsFontSizeToFit
-									minimumFontScale={SUBTITLE_MIN_SCALE}
-									accessibilityLiveRegion="polite"
-								>
-									{subtitle?.text ?? ""}
-								</NativeText>
-							)}
+							<NativeText
+								style={styles.subtitle}
+								numberOfLines={1}
+								adjustsFontSizeToFit
+								minimumFontScale={SUBTITLE_MIN_SCALE}
+								accessibilityLiveRegion="polite"
+							>
+								{subtitle?.text ?? ""}
+							</NativeText>
 						</View>
 					) : nameOnFilm ? (
 						<View style={styles.tagRow}>

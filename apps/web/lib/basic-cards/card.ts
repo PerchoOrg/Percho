@@ -1,16 +1,16 @@
 /**
  * What a basic card says — the card of a place with no film (phase1554; owner
  * 2026-12-30: 「不要视频 就一张最好的照片当封面就行」, after the photographs had
- * played as a film does for a day). One photograph fills it, with its label,
- * one line and who took it, in the shapes the phone already reads for a film.
+ * played as a film does for a day). One photograph fills it, with its label and
+ * who took it, in the shapes the phone already reads for a film. Nothing is
+ * written over its buttons (phase1585; owner: 「基础卡底部的按钮上方不要写任何文字
+ * 包括价格 人口等等」): the figures stand in the block above the card.
  * PURE; the reads are `read.ts`.
  */
 import { type SoldFacts, soldHomeFacts } from '@/lib/communities/profile-build';
 import { wholeOf } from '@/lib/fmls-stats/facts';
 import type { StoredCommunityProfile } from '@/lib/zod/community-profile';
 import type { CityFundamentals } from '@percho/shared/city';
-import type { HomeAmenity } from '@percho/shared/community-profile';
-import { usdShort } from '@percho/shared/money';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import type { Kind } from './photos';
 
@@ -45,13 +45,11 @@ export interface Cover {
   /** The cover alone. A list, because the phones out there read one. */
   stills: string[];
   tourSegments: Array<{ name: string; endFraction: number; distance?: string }>;
-  subtitles: FilmSubtitle[];
   frameCredits: FilmSubtitle[];
 }
 
-/** The cover where a film would be: its label, its line and its credit are there from end to end. */
-export function coverCard(cover: Still, line: string | undefined): Cover {
-  const whole = { from: 0, to: 1 };
+/** The cover where a film would be: its label and its credit are there from end to end. */
+export function coverCard(cover: Still): Cover {
   return {
     stills: [cover.url],
     tourSegments: [
@@ -61,65 +59,10 @@ export function coverCard(cover: Still, line: string | undefined): Cover {
         ...(cover.distance ? { distance: cover.distance } : {}),
       },
     ],
-    subtitles: line ? [{ ...whole, text: line }] : [],
     frameCredits: cover.credit
-      ? [{ ...whole, text: `${cover.credit.of}: ${cover.credit.name}` }]
+      ? [{ from: 0, to: 1, text: `${cover.credit.of}: ${cover.credit.name}` }]
       : [],
   };
-}
-
-const AMENITY_WORD: Record<HomeAmenity, string> = {
-  pool: 'pool',
-  tennis: 'tennis',
-  pickleball: 'pickleball',
-  clubhouse: 'clubhouse',
-  golf: 'golf',
-  lake: 'lake',
-  gated: 'gated entry',
-  playground: 'playground',
-  trails: 'trails',
-  dogpark: 'dog park',
-  fitness: 'fitness center',
-};
-
-/** "Pool, tennis, clubhouse, pickleball": a plain list, which the phone puts in the buyer's language. */
-function listed(words: readonly string[]): string {
-  const said = words.join(', ');
-  return said.charAt(0).toUpperCase() + said.slice(1);
-}
-
-const upTo = (lo: string, hi: string) => (lo === hi ? lo : `${lo} to ${hi}`);
-
-/**
- * A community's lines: what its homes sold for, what it shares, how large the
- * homes are and when they were built. All of it counted from its own sales
- * (`community_home_facts`); a figure it does not have leaves its line out. The
- * card says the first.
- */
-export function communityLines(
-  sold: Pick<StoredCommunityProfile, 'homeFacts' | 'priceRange' | 'salesOf'>,
-): string[] {
-  const { homeFacts: homes, priceRange: price } = sold;
-  const lines: string[] = [];
-  if (price) {
-    const range = upTo(usdShort(price.lo), usdShort(price.hi));
-    const across = sold.salesOf ? ` across ${sold.salesOf}` : '';
-    lines.push(`${price.basis === 'sold' ? 'Sold for' : 'Asking'} ${range}${across}`);
-  }
-  const shared = (homes?.amenities ?? []).slice(0, 4).map((a) => AMENITY_WORD[a]);
-  if (shared.length > 0) lines.push(listed(shared));
-  if (homes?.beds) {
-    const beds = `${upTo(String(homes.beds.lo), String(homes.beds.hi))} bedrooms`;
-    const size = homes.sqft
-      ? `, about ${(Math.round(homes.sqft.mid / 100) * 100).toLocaleString('en-US')} sq ft`
-      : '';
-    lines.push(`${beds}${size}`);
-  }
-  if (homes?.built) {
-    const { lo, hi } = homes.built;
-    lines.push(lo === hi ? `Built in ${lo}` : `Built ${lo} to ${hi}`);
-  }
-  return lines;
 }
 
 /** A row of `community_home_facts`, as much of it as a card and a page read. */
@@ -180,19 +123,6 @@ export function withSold(
     ...(facts.price ? { priceRange: facts.price } : {}),
     ...(whole ? { salesOf: whole } : {}),
   };
-}
-
-const ordinal = (n: number) => {
-  const tens = n % 100;
-  const end = tens > 10 && tens < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
-  return `${n}${end}`;
-};
-
-/** "20.1M people, the largest metro area in the U.S." */
-export function areaSizeLine(people: string, rank: number | null): string {
-  if (rank === null) return `${people} people`;
-  const place = rank === 1 ? 'largest' : `${ordinal(rank)} largest`;
-  return `${people} people, the ${place} metro area in the U.S.`;
 }
 
 /** The fundamentals of a city nobody has researched: every section of its page is then left out. */
