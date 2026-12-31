@@ -1085,6 +1085,14 @@ def unpin_files(pairs: list[tuple[Path, list[list[float]]]]) -> tuple[list[int],
     return json.loads(proc.stdout.strip().splitlines()[-1]), None
 
 
+def pins_note(asked: int, removed: int, error: str | None) -> dict[str, Any]:
+    """What a photo's meta says of its pins. `pins_left` only when one is still
+    there: the plan does not show such a photo (`pinsLeftOn`). PURE."""
+    left = asked - removed
+    return {"pins_removed": removed, **({"pins_left": left} if left > 0 else {}),
+            **({"pins_error": error} if error else {})}
+
+
 def text_to_remove(row: dict[str, Any], source: str) -> list[list[float]]:
     """The tagger's boxes of words laid over this photo, when they can be taken
     out of the file being enhanced — as `pins_to_remove`. PURE."""
@@ -1248,10 +1256,9 @@ def process_enhance_job(table: str, rows: list[dict[str, Any]]) -> None:
         ]
         pinned = [(i, pins) for i, pins in pinned if pins and dests[i].exists()]
         removed, unpin_error = unpin_files([(dests[i], pins) for i, pins in pinned])
-        for (i, _), n in zip(pinned, removed):
-            metas[i] = {**metas[i], "pins_removed": n,
-                        **({"pins_error": unpin_error} if unpin_error else {})}
-            print(f"[enhance {table}/{ok_rows[i]['id']}] pins removed: {n}"
+        for (i, pins), n in zip(pinned, removed):
+            metas[i] = {**metas[i], **pins_note(len(pins), n, unpin_error)}
+            print(f"[enhance {table}/{ok_rows[i]['id']}] pins removed: {n} of {len(pins)}"
                   f"{' — ' + unpin_error if unpin_error else ''}", flush=True)
 
         worded = [

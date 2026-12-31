@@ -159,6 +159,10 @@ describe('a film’s photographs, enlarged once it has chosen them', () => {
         enhanced_meta: { width: 2048, height: 1366, text_removed: { skipped: 'too large' } },
       },
       cropped: { enhanced_status: 'approved', enhanced_meta: { width: 2048, height: 700 } },
+      pinned: {
+        enhanced_status: 'approved',
+        enhanced_meta: { width: 2048, height: 1366, pins_removed: 1, pins_left: 1 },
+      },
       pool: doubled(),
     };
     const t = table(
@@ -166,7 +170,7 @@ describe('a film’s photographs, enlarged once it has chosen them', () => {
       (row) => outcome[row.id] ?? {},
     );
     const { unfit } = await enlargeShown(t.sb, Object.keys(outcome), t.clock);
-    expect(unfit).toEqual(['broken', 'flyer', 'cropped']);
+    expect(unfit).toEqual(['broken', 'flyer', 'cropped', 'pinned']);
   });
 
   it('keeps a photo with words on it that a person approved, as the plan does', async () => {
