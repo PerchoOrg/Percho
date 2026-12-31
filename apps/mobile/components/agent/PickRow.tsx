@@ -27,6 +27,7 @@ import {
 	pickStatus,
 	pickSummary,
 } from "../../lib/agent/picks";
+import { coverWideUrl } from "../../lib/api/base";
 import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { type SwipeAction, SwipeRow } from "../messages/SwipeRow";
@@ -83,7 +84,7 @@ export function PickRow({
 							<View style={styles.cover}>
 								{m.cover ? (
 									<Image
-										source={{ uri: m.cover }}
+										source={{ uri: coverWideUrl(m.cover) }}
 										style={StyleSheet.absoluteFill}
 									/>
 								) : null}

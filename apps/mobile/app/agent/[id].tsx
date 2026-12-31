@@ -69,7 +69,7 @@ export default function SpotlightScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const me = useAgentStore((s) => s.agent);
-	const reload = useAgentStore((s) => s.load);
+	const reload = useAgentStore((s) => s.reload);
 	const [film, setFilm] = useState<FilmDetail | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState<

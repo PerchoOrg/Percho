@@ -8,12 +8,16 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { listThreads } from "../lib/messages/api";
+import { oneAsk } from "../lib/one-ask";
 
 interface MessagesState {
 	/** Whose answer `threads` is. */
 	userId: string | null;
 	threads: BuyerThread[];
+	/** Read them. Asked again before it has answered, it is the same read. */
 	load: (userId: string) => Promise<void>;
+	/** Read them anew: after one was sent. */
+	reload: (userId: string) => Promise<void>;
 	/** This conversation is open: nothing in it is unread. */
 	read: (threadId: string) => void;
 	clear: () => void;
@@ -24,7 +28,8 @@ export const useMessagesStore = create<MessagesState>()(
 		(set, get) => ({
 			userId: null,
 			threads: [],
-			load: async (userId) => {
+			load: oneAsk((userId) => get().reload(userId)),
+			reload: async (userId) => {
 				// Another account's messages are never shown, even for a moment.
 				if (get().userId !== userId) set({ userId, threads: [] });
 				const r = await listThreads();

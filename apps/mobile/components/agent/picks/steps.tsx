@@ -44,7 +44,7 @@ import {
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
 import { ago, initials, pickTags } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
-import { coverCardUrl } from "../../../lib/api/base";
+import { coverCardUrl, coverWideUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -570,7 +570,11 @@ export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 		<View style={s.tray}>
 			<View style={s.trayCovers}>
 				{chosen.slice(0, 7).map((p) => (
-					<Image key={p.id} source={{ uri: p.cover }} style={s.trayCover} />
+					<Image
+						key={p.id}
+						source={{ uri: coverWideUrl(p.cover) }}
+						style={s.trayCover}
+					/>
 				))}
 			</View>
 			<Text style={s.trayCount}>
@@ -628,7 +632,10 @@ export function StepName({
 				return (
 					<View key={p.id} style={s.why}>
 						<View style={s.whyHead}>
-							<Image source={{ uri: p.cover }} style={s.whyCover} />
+							<Image
+								source={{ uri: coverWideUrl(p.cover) }}
+								style={s.whyCover}
+							/>
 							<Text style={[ui.rowTitle, s.whyName]} numberOfLines={1}>
 								{p.name}
 							</Text>

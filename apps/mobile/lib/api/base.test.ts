@@ -8,6 +8,9 @@ import {
 	communityAroundUrl,
 	communityDetailUrl,
 	coverCardUrl,
+	coverMarkUrl,
+	coverThirdUrl,
+	coverWideUrl,
 	feedPoolUrl,
 	filmUrl,
 	mapUrl,
@@ -21,6 +24,26 @@ describe("coverCardUrl", () => {
 				"https://x.supabase.co/storage/v1/object/public/community-covers/a-1/b.jpg",
 			),
 		).toMatch(/\/api\/photo\/cover\/a-1\/b\.jpg$/);
+	});
+	it("asks for the size of the place it is drawn in", () => {
+		const u =
+			"https://x.supabase.co/storage/v1/object/public/community-covers/a-1/b.jpg";
+		expect(coverWideUrl(u)).toMatch(/\/api\/photo\/coverWide\/a-1\/b\.jpg$/);
+		expect(coverThirdUrl(u)).toMatch(/\/api\/photo\/coverThird\/a-1\/b\.jpg$/);
+		// Cut already: it stays as it is.
+		expect(coverWideUrl(coverCardUrl(u))).toBe(coverCardUrl(u));
+	});
+	it("has a mark on the map beside the cover", () => {
+		expect(
+			coverMarkUrl(
+				"https://x.supabase.co/storage/v1/object/public/community-covers/a-1/b.jpg",
+			),
+		).toBe(
+			"https://x.supabase.co/storage/v1/object/public/community-covers/marks/a-1/b.jpg",
+		);
+		expect(coverMarkUrl("https://v.net/a/thumb.jpg")).toBe(
+			"https://v.net/a/thumb.jpg",
+		);
 	});
 	it("leaves any other picture as it is", () => {
 		const u =
@@ -71,6 +94,15 @@ describe("the listings flag on listing-bearing requests", () => {
 		).toBe("edinburgh");
 		expect(params().has("city")).toBe(false);
 		expect(params().has("community")).toBe(false);
+	});
+
+	it("asks for the homes without the places only when told to", () => {
+		const places = (p?: { places: boolean }) =>
+			new URL(
+				feedPoolUrl({ stage: 4, offset: 0, limit: 12, ...p }),
+			).searchParams.get("places");
+		expect(places({ places: false })).toBe("0");
+		expect(places()).toBeNull();
 	});
 
 	it("asks for the pool without what is drawn over each film", () => {

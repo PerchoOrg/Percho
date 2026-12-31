@@ -25,6 +25,7 @@ import {
 	listClients,
 	listFilms,
 } from "../lib/agent/api";
+import { oneAsk } from "../lib/one-ask";
 
 interface AgentState {
 	/** Whose answer `agent` and `films` are. */
@@ -35,7 +36,10 @@ interface AgentState {
 	/** Who waits first (phase1137). */
 	clients: Client[];
 	picks: PickListItem[];
+	/** Read it all. Asked again before it has answered, it is the same read. */
 	load: (userId: string) => Promise<void>;
+	/** Read it all anew: after something was changed. */
+	reload: (userId: string) => Promise<void>;
 	/** Read the clients and their lists again — after one is made, changed or deleted. */
 	loadPicks: () => Promise<void>;
 	/** This client's page is open: nothing of theirs is unread. */
@@ -57,7 +61,8 @@ export const useAgentStore = create<AgentState>()(
 	persist(
 		(set, get) => ({
 			...NOTHING,
-			load: async (userId) => {
+			load: oneAsk((userId) => get().reload(userId)),
+			reload: async (userId) => {
 				// Another account's answer is never shown, even for a moment.
 				if (get().userId !== userId) {
 					set({ ...NOTHING, userId });
