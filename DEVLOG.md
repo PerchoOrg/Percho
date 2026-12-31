@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:15 UTC — phase1624.1: the ten store screenshots are on the 1.4.0 draft; the update to phones waits for another session's work
+
+**Owner**, on `/demos/store-screenshots-v11`: the pictures are right and can be used. The update waits: another session is taking Download video out, and both go to phones together.
+
+**Actions**: both sizes uploaded to version 1.4.0 (`~/.asc-tools/shots-140.mjs`, sources `~/.local/share/percho-store-shots/v7-140/out/v11/`), each file's checksum read back and equal, in order. 1.3.0's own twenty are untouched. 1.4.0 is still PREPARE_FOR_SUBMISSION; nothing submitted, no OTA.
+
+**Found**: the store description still says agents can "download videos ready to share on Instagram Reels, Facebook, WeChat, and other social platforms". It has to go with the feature, before the submission.
+
+**Next steps**, in this order, once the removal is on main: one OTA (the removal, Saved's large pictures, phase1617.2's spellings), or a new build if the removal touches native code; the description's sentence; the submission on 「提交」.
+
 ## 2026-12-31 23:07 UTC — phase1623.1: the Buyers page says what Percho covers now
 
 **Objective**: "Which areas do you cover?" on `/buyers` still said "Mostly the suburbs north of Atlanta, and more all the time", against the Agents page's map. Owner's 「好的」 to the new words.
