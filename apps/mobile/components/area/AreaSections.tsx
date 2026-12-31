@@ -9,12 +9,13 @@
  * a buyer who taps nothing has been shown it. The forms are the ones on
  * `/demos/explore-city-area-v2`, Crime's on `/demos/area-crime-v1`. What each says is `lib/area/sections.ts`.
  *
- * A city's name in Where to live opens its page where it has one: the way on
- * from an area is to its cities.
+ * Where to live is a row of photographs a part (phase1579, "A" on
+ * `/demos/area-cities-row-v1`), as Communities is on a city's page: the way on
+ * from an area is to its cities, and a photograph opens the city's card.
  */
 import type { AreaDetailDTO } from "@percho/shared/area";
 import { useMemo, useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Path, Rect, Text as SvgText } from "react-native-svg";
 import {
 	type AreaCrimeView,
@@ -32,58 +33,74 @@ import {
 } from "../../lib/area/sections";
 import { smoothPath } from "../../lib/community/sections";
 import type { SectionIcon } from "../../lib/community/sections";
+import { useRowTouch } from "../../lib/gesture/row-touch";
 import { openPlace } from "../../lib/place/open-card";
-import { colors, explore, radii } from "../../theme/tokens";
+import { colors, explore } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { BarRows, Caption, Figures, RulerLine } from "../charts/SectionMarks";
 import {
 	Card,
 	Chips,
+	PAD,
 	sectionStyles as shared,
 } from "../community/ExploreSections";
+
+const Gap = () => <View style={styles.gap} />;
+
+/**
+ * A part's cities, sideways. A list and not the `Strip` the other sections
+ * have: Greater Atlanta's five rows hold 65 photographs, and only the ones
+ * near the screen are fetched. The card opens in a deck of its row, so a
+ * swipe there goes on to the next city of the same part.
+ */
+function CityRow({
+	cards,
+}: { cards: AreaWhereView["parts"][number]["cards"] }) {
+	const rowTouch = useRowTouch();
+	const paths = cards.map((c) => `/city/${c.slug}`);
+	return (
+		<FlatList
+			horizontal
+			data={cards}
+			keyExtractor={(c) => c.slug}
+			showsHorizontalScrollIndicator={false}
+			style={[shared.strip, styles.row]}
+			contentContainerStyle={styles.rowInner}
+			ItemSeparatorComponent={Gap}
+			initialNumToRender={5}
+			windowSize={3}
+			renderItem={({ item: c }) => (
+				<Pressable
+					style={({ pressed }) => [shared.photo, pressed && styles.pressed]}
+					onPress={() => void openPlace(paths, `/city/${c.slug}`, "feed")}
+					accessibilityRole="link"
+				>
+					{c.photo ? (
+						<Image source={{ uri: c.photo }} style={shared.photoImage} />
+					) : (
+						<View style={shared.photoImage} />
+					)}
+					<Text style={shared.photoName} numberOfLines={2}>
+						{c.name}
+					</Text>
+					{!!c.price && <Text style={styles.cityPrice}>{c.price}</Text>}
+				</Pressable>
+			)}
+			{...rowTouch}
+		/>
+	);
+}
 
 function WhereSection({ view }: { view: AreaWhereView }) {
 	return (
 		<Card icon="map" title="Where to live" corner={view.corner}>
 			{view.parts.map((p, i) => (
 				<View key={p.name} style={[styles.part, i > 0 && styles.partNext]}>
-					<View style={styles.partHead}>
-						{!!p.photo && (
-							<Image source={{ uri: p.photo }} style={styles.partPhoto} />
-						)}
-						<View style={styles.partWords}>
-							<Text style={styles.partName}>{p.name}</Text>
-							{!!p.knownFor && (
-								<Text style={styles.partKnown}>{p.knownFor}</Text>
-							)}
-						</View>
-					</View>
-					<View style={shared.chips}>
-						{p.cities.map((c) => {
-							const { slug } = c;
-							return (
-								<Pressable
-									key={c.name}
-									style={({ pressed }) => [
-										shared.chip,
-										styles.city,
-										pressed && styles.pressed,
-									]}
-									onPress={() =>
-										slug && void openPlace([], `/city/${slug}`, "feed")
-									}
-									disabled={!slug}
-									accessibilityRole={slug ? "link" : "text"}
-								>
-									<Text style={[shared.chipText, !slug && styles.cityQuiet]}>
-										{c.name}
-									</Text>
-									{!!c.price && <Text style={styles.cityPrice}>{c.price}</Text>}
-								</Pressable>
-							);
-						})}
-					</View>
+					<Text style={styles.partName}>{p.name}</Text>
+					{!!p.knownFor && <Text style={styles.partKnown}>{p.knownFor}</Text>}
+					{p.cards.length > 0 && <CityRow cards={p.cards} />}
+					{!!p.rest && <Text style={styles.rest}>{p.rest}</Text>}
 				</View>
 			))}
 		</Card>
@@ -355,8 +372,6 @@ export function AreaSections({ data }: { data: AreaDetailDTO }) {
 	);
 }
 
-const PHOTO = 58;
-
 const styles = StyleSheet.create({
 	pressed: { opacity: 0.6 },
 	part: { paddingBottom: 12 },
@@ -365,14 +380,6 @@ const styles = StyleSheet.create({
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
 	},
-	partHead: { flexDirection: "row", alignItems: "center", gap: 10 },
-	partPhoto: {
-		width: PHOTO,
-		height: PHOTO,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-	},
-	partWords: { flex: 1, minWidth: 0 },
 	partName: {
 		...textStyles.footnote,
 		fontSize: 15,
@@ -387,18 +394,23 @@ const styles = StyleSheet.create({
 		color: colors.ink2,
 		marginTop: 1,
 	},
-	city: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		gap: 5,
-		borderRadius: radii.pill,
-	},
-	cityQuiet: { color: colors.ink3 },
+	row: { marginTop: 10 },
+	rowInner: { paddingHorizontal: PAD },
+	gap: { width: 8 },
+	// As a community's in a city's row (`CitySections.tsx`).
 	cityPrice: {
 		...textStyles.note,
 		fontSize: 12.5,
+		lineHeight: 16,
 		fontWeight: "700",
 		color: colors.accent,
+	},
+	rest: {
+		...textStyles.note,
+		fontSize: 12.5,
+		lineHeight: 17,
+		color: colors.ink3,
+		marginTop: 9,
 	},
 	bars: { marginTop: 10 },
 	// The ends' ticks are as wide as this on either side of the line.

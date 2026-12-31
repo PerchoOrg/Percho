@@ -16,7 +16,7 @@
  * shows its figure one step finer — by county, by month — where the page had
  * that behind a tile's sheet (phase1467). A section with nothing is null.
  */
-import type { AreaDetailDTO } from "@percho/shared/area";
+import type { AreaCityCard, AreaDetailDTO } from "@percho/shared/area";
 import { usdShort } from "@percho/shared/money";
 import { type Ruler, type WorkFigure, ruler } from "../city/sections";
 
@@ -67,9 +67,10 @@ export interface AreaWhereView {
 	parts: {
 		name: string;
 		knownFor: string;
-		photo?: string;
-		/** A city with a page on Percho has its `slug`, and its price where known. */
-		cities: { name: string; slug?: string; price?: string }[];
+		/** The row of photographs: the part's cities that have a card to open. */
+		cards: AreaCityCard[];
+		/** The named cities that have none: "Also here: Burien, Lake Forest Park". */
+		rest?: string;
 	}[];
 }
 
@@ -81,16 +82,22 @@ export function areaWhere(d: Area): AreaWhereView | null {
 		parts.flatMap((p) => p.cities).filter((c) => c.slug).length;
 	return {
 		...(filmed > 1 ? { corner: `${filmed} cities with a video tour` } : {}),
-		parts: parts.map((p) => ({
-			name: p.name,
-			knownFor: p.knownFor,
-			...(p.photo ? { photo: p.photo } : {}),
-			cities: p.cities.map((c) => ({
-				name: c.name,
-				...(c.slug ? { slug: c.slug } : {}),
-				...(c.mid ? { price: usdShort(c.mid) } : {}),
-			})),
-		})),
+		parts: parts.map((p) => {
+			const cards = p.cards ?? [];
+			const shown = new Set(cards.map((c) => c.name.toLowerCase()));
+			const rest = p.cities
+				.filter((c) => !shown.has(c.name.toLowerCase()))
+				.map((c) => c.name)
+				.join(", ");
+			return {
+				name: p.name,
+				knownFor: p.knownFor,
+				cards,
+				...(rest
+					? { rest: cards.length > 0 ? `Also here: ${rest}` : rest }
+					: {}),
+			};
+		}),
 	};
 }
 

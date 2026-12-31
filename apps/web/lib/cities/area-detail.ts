@@ -28,18 +28,22 @@ import { headOf } from '@/lib/communities/plain-facts';
 import { fetchAreaReviews } from '@/lib/communities/reviews';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
+import { cityCardPrice } from '@/lib/feed/glance';
 import { photoCredits } from '@/lib/feed/photo-credits';
 import { fillSegmentPoints } from '@/lib/feed/segment-points';
 import { type TourSegment, tourSegments } from '@/lib/feed/tour-segments';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import { haversineMiles } from '@/lib/geo/distance';
+import { photoSizedUrl } from '@/lib/photos/sizes';
 import {
   type TypedClient,
   createUncachedAnonClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
+import { cityProfileSchema } from '@/lib/zod/city-profile';
 import {
   AREA_FACT_GROUPS,
+  type AreaCityCard,
   type AreaDetailDTO,
   type AreaFactGroup,
   type AreaPart,
@@ -54,6 +58,7 @@ import {
 } from './area-figures';
 import { areaLinks } from './area-links';
 import { type AreaPart as ResearchedPart, parseAreaResearch } from './area-research';
+import { type PlacedCity, cityNamed, partRows } from './area-rows';
 import { cityPriceById } from './detail';
 import { areaViolentCrime } from './links';
 import { readAreaWork } from './work';
@@ -277,15 +282,9 @@ export function areaParts(
   /** By city slug: its middle sale and its cover, where it has them (phase1551). */
   of: { mid?: ReadonlyMap<string, number>; photo?: ReadonlyMap<string, string> } = {},
 ): AreaPart[] {
-  const key = (name: string) => name.trim().toLowerCase();
-  const states = [area.state, ...area.states.filter((s) => s !== area.state)];
-  const slugOf = (name: string): string | undefined =>
-    states
-      .map((state) => cities.find((c) => c.state === state && key(c.name) === key(name))?.slug)
-      .find((slug) => slug !== undefined);
   return parts.map((p) => {
     const named = p.cities.map((name) => {
-      const slug = slugOf(name);
+      const slug = cityNamed(name, area, cities)?.slug;
       const mid = slug ? of.mid?.get(slug) : undefined;
       return { name, ...(slug ? { slug } : {}), ...(mid ? { mid } : {}) };
     });
@@ -306,52 +305,130 @@ async function researchedParts(service: TypedClient, runId: string): Promise<Res
   return parseAreaResearch((data as { area?: unknown } | null)?.area).parts;
 }
 
+/** A city of an area as its page reads it: an active one, with a film. */
+interface FilmedCity extends PlacedCity {
+  id: string;
+  geo_unit_id: string | null;
+}
+
+interface PartCities {
+  /** By city slug: its middle sale and its cover, for an app from before the rows. */
+  mid: Map<string, number>;
+  photo: Map<string, string>;
+  /** By city slug: what its place in a row shows. */
+  cards: Map<string, AreaCityCard>;
+}
+
 /**
- * What a part's cities are shown with (phase1551): each one's middle sale —
- * the figure on its own card — and its cover, or the poster of its film where
- * it has no cover (the cities around Seattle). Never throws: a part without
- * them is the part as it was.
+ * What the parts' cities are shown with (phase1551, 1578): each one's price as
+ * its card prints it, and its picture — the film's first photograph, or a
+ * basic card's cover. The photograph and not a frame of the film: Redmond's
+ * opens with a figure written over it. Never throws: a part without them is
+ * the part as research names it.
  */
 async function partCities(
   service: ReturnType<typeof createUncachedServiceClient>,
-  cities: ReadonlyArray<{ id: string; slug: string; geo_unit_id: string | null }>,
-): Promise<{ mid: Map<string, number>; photo: Map<string, string> }> {
-  const mid = new Map<string, number>();
-  const photo = new Map<string, string>();
-  if (cities.length === 0) return { mid, photo };
+  filmed: readonly FilmedCity[],
+  basics: ReadonlyArray<PlacedCity & { id: string }>,
+): Promise<PartCities> {
+  const out: PartCities = { mid: new Map(), photo: new Map(), cards: new Map() };
+  if (filmed.length + basics.length === 0) return out;
   try {
-    const units = cities.flatMap((c) => (c.geo_unit_id ? [c.geo_unit_id] : []));
-    const [prices, heroes, films] = await Promise.all([
+    const ids = filmed.map((c) => c.id);
+    const units = filmed.flatMap((c) => (c.geo_unit_id ? [c.geo_unit_id] : []));
+    const [prices, heroes, films, stills] = await Promise.all([
       cityPriceById(service),
       service.from('city_geo_units').select('id, hero_storage_path').in('id', units),
       service
         .from('city_tour_assemblies')
-        .select('city_id, cf_stream_uid')
-        .in(
-          'city_id',
-          cities.map((c) => c.id),
-        )
+        .select('city_id, cf_stream_uid, opening:ordered_clips->0->>photo_id')
+        .in('city_id', ids)
         .eq('status', 'ready')
         .not('cf_stream_uid', 'is', null)
         .order('created_at', { ascending: false }),
+      readStills(
+        service,
+        'city',
+        basics.map((c) => c.id),
+      ),
     ]);
-    const hero = new Map((heroes.data ?? []).map((u) => [u.id, u.hero_storage_path]));
-    const poster = new Map<string, string>();
+    const film = new Map<string, { uid: string; opening: string | null }>();
     for (const f of films.data ?? []) {
-      if (f.cf_stream_uid && !poster.has(f.city_id)) poster.set(f.city_id, f.cf_stream_uid);
+      if (f.cf_stream_uid && !film.has(f.city_id)) {
+        film.set(f.city_id, { uid: f.cf_stream_uid, opening: f.opening });
+      }
     }
-    for (const c of cities) {
+    // A city whose sales are not counted has the census figure on its card.
+    const unpriced = ids.filter((id) => !prices.has(id));
+    const [pictures, census] = await Promise.all([
+      service
+        .from('poi_photos')
+        .select('id, storage_path, enhanced_path, enhanced_at')
+        .in(
+          'id',
+          [...film.values()].flatMap((f) => (f.opening ? [f.opening] : [])),
+        ),
+      unpriced.length > 0
+        ? service.from('cities').select('id, compare:profile->compare').in('id', unpriced)
+        : null,
+    ]);
+    const picture = new Map(
+      (pictures.data ?? []).flatMap((p) => {
+        const path = p.enhanced_path ?? p.storage_path;
+        const at = p.enhanced_path ? p.enhanced_at : null;
+        return path ? [[p.id, photoSizedUrl(path, 'square', at)] as const] : [];
+      }),
+    );
+    const compare = new Map(
+      (census?.data ?? []).map((c) => [
+        c.id,
+        cityProfileSchema.shape.compare.safeParse(c.compare).data ?? null,
+      ]),
+    );
+    const hero = new Map((heroes.data ?? []).map((u) => [u.id, u.hero_storage_path]));
+    const card = (city: PlacedCity & { id: string }, photo: string | undefined) => {
+      const price = cityCardPrice(prices.get(city.id), compare.get(city.id) ?? null);
+      out.cards.set(city.slug, {
+        slug: city.slug,
+        name: city.name,
+        ...(photo ? { photo } : {}),
+        ...(price ? { price } : {}),
+      });
+    };
+    for (const c of filmed) {
       const price = prices.get(c.id);
-      if (price) mid.set(c.slug, price.mid);
+      if (price) out.mid.set(c.slug, price.mid);
       const path = c.geo_unit_id ? hero.get(c.geo_unit_id) : null;
-      const uid = poster.get(c.id);
-      if (path) photo.set(c.slug, publicCoverImageUrl(path));
-      else if (uid) photo.set(c.slug, streamPosterUrl(uid));
+      const its = film.get(c.id);
+      const poster = its ? streamPosterUrl(its.uid) : undefined;
+      const cover = path ? publicCoverImageUrl(path) : poster;
+      if (cover) out.photo.set(c.slug, cover);
+      card(c, (its?.opening ? picture.get(its.opening) : undefined) ?? poster);
     }
+    for (const c of basics) card(c, stills.get(c.id)?.[0]?.thumbUrl);
   } catch (err) {
     console.warn('[area] part cities unavailable', err);
   }
-  return { mid, photo };
+  return out;
+}
+
+/** The cities with a basic card in these states; none when they cannot be read. */
+async function basicCities(
+  service: ReturnType<typeof createUncachedServiceClient>,
+  states: readonly string[],
+): Promise<Array<PlacedCity & { id: string }>> {
+  const { data, error } = await service
+    .from('basic_card_places')
+    .select('place_id, slug, name, state, county, lat, lng')
+    .eq('level', 'city')
+    .in('state', states);
+  if (error) {
+    console.warn('[area] basic cities unavailable', error);
+    return [];
+  }
+  return data.flatMap(({ place_id: id, slug, name, state, county, lat, lng }) =>
+    id && slug && name && state ? [{ id, slug, name, state, county, lat, lng }] : [],
+  );
 }
 
 /**
@@ -387,6 +464,16 @@ export async function fetchAreaDetail(
   const area = onShow ?? (basic ? await read(true) : null);
   if (!area) return null;
 
+  const states = area.states.length > 0 ? area.states : [area.state];
+  const activeCities = anon
+    .from('cities')
+    .select('id, slug, name, state, county, lat, lng, geo_unit_id')
+    .eq('status', 'active')
+    .in('state', states)
+    .then((read) => read);
+  // An area with no film has no parts, and asks for no city's basic card.
+  const cityBasics = basic ? Promise.resolve([]) : basicCities(service, states);
+
   // None of these needs the film's reads or each other's, so they run beside
   // them, as a city's do (phase1552).
   const reading = Promise.all([
@@ -402,8 +489,9 @@ export async function fetchAreaDetail(
       console.warn('[area] reviews unavailable', err);
       return null;
     }),
-    anon.from('cities').select(CITY_COLUMNS).eq('status', 'active'),
+    activeCities,
   ]);
+  const card = readAreaCard(area.page_data);
 
   let film: AreaFilm | null = null;
   let parts: AreaPart[] = [];
@@ -437,24 +525,31 @@ export async function fetchAreaDetail(
     if (row) {
       // The parts the film itself was written from, so the page and the film name the same ones.
       const researched = await researchedParts(service, row.run_id);
-      const names = [...new Set(researched.flatMap((p) => p.cities))];
-      const { data: cities } =
-        names.length > 0
-          ? await anon
-              .from('cities')
-              .select('id, slug, name, state, geo_unit_id')
-              .eq('status', 'active')
-              .in('state', area.states.length > 0 ? area.states : [area.state])
-              .in('name', names)
-          : { data: [] };
-      parts = areaParts(researched, area, cities ?? [], await partCities(service, cities ?? []));
+      const [{ data: cities }, basics] = await Promise.all([activeCities, cityBasics]);
+      const filmed = cities ?? [];
+      const bySlug = new Map(filmed.map((c) => [c.slug, c]));
+      const rows = partRows<FilmedCity | (PlacedCity & { id: string })>(
+        researched.map((p) =>
+          p.cities.flatMap((name) => cityNamed(name, area, [...filmed, ...basics]) ?? []),
+        ),
+        areaCitySlugs(area, card?.counties, filmed).flatMap((slug) => bySlug.get(slug) ?? []),
+      );
+      const inRows = new Set(rows.flat().map((c) => c.slug));
+      const shown = await partCities(
+        service,
+        filmed.filter((c) => inRows.has(c.slug)),
+        basics.filter((c) => inRows.has(c.slug)),
+      );
+      parts = areaParts(researched, area, filmed, shown).map((part, i) => ({
+        ...part,
+        cards: (rows[i] ?? []).flatMap((c) => shown.cards.get(c.slug) ?? []),
+      }));
     }
   } catch (err) {
     // The page is worth showing without its film or its parts.
     console.warn('[area] film unavailable', err);
   }
 
-  const card = readAreaCard(area.page_data);
   const [facts, reviews, { data: cities, error: citiesError }] = await reading;
   const detail = card ? areaFigureDetail(card) : undefined;
   const work = readAreaWork(area.page_data);
