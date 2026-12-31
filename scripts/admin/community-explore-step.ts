@@ -39,6 +39,7 @@ import { type CityLimits, cityToCarry } from '../../apps/web/lib/communities/cit
 import {
   type CoverPhotoTags,
   type CoverShot,
+  coverStands,
   isImportedCover,
   pickCoverPhotoId,
 } from '../../apps/web/lib/communities/cover-pick.js';
@@ -84,18 +85,8 @@ export async function coverFromPhoto(
   return { path };
 }
 
-/** The shots of a run, and the one `pickCoverPhotoId` takes for the cover. */
-export async function coverPick(
-  sb: SupabaseClient,
-  runId: string,
-): Promise<{ shots: CoverShot[]; pick: string | null }> {
-  const { data: runRow } = await sb
-    .from('community_tour_runs')
-    .select('step_results')
-    .eq('id', runId)
-    .single();
-  const shots =
-    (runRow?.step_results as { photos?: { shots?: CoverShot[] } } | undefined)?.photos?.shots ?? [];
+/** The one of a film's shots `pickCoverPhotoId` takes for the cover. */
+async function pickOf(sb: SupabaseClient, shots: readonly CoverShot[]): Promise<string | null> {
   const ids = shots
     .filter((s) => s.bucket === 'amenities')
     .map((s) => s.photo_id)
@@ -110,7 +101,76 @@ export async function coverPick(
       });
     }
   }
-  return { shots, pick: pickCoverPhotoId(shots, (id) => tags.get(id)) };
+  return pickCoverPhotoId(shots, (id) => tags.get(id));
+}
+
+/** The shots of a run, and the one taken for the cover. */
+export async function coverPick(
+  sb: SupabaseClient,
+  runId: string,
+): Promise<{ shots: CoverShot[]; pick: string | null }> {
+  const { data: runRow } = await sb
+    .from('community_tour_runs')
+    .select('step_results')
+    .eq('id', runId)
+    .single();
+  const shots =
+    (runRow?.step_results as { photos?: { shots?: CoverShot[] } } | undefined)?.photos?.shots ?? [];
+  return { shots, pick: await pickOf(sb, shots) };
+}
+
+/**
+ * Whether a cover is a photograph of this film. A cover is a copy, and a file
+ * and its copy have the same fingerprint in Storage.
+ */
+export async function coverInFilm(
+  sb: SupabaseClient,
+  cover: string,
+  film: readonly CoverShot[],
+): Promise<boolean> {
+  const ids = film.map((s) => s.photo_id).filter((id): id is string => Boolean(id));
+  const { data } = await sb.from('poi_photos').select('storage_path, enhanced_path').in('id', ids);
+  const files = (data ?? [])
+    .flatMap((p) => [p.enhanced_path, p.storage_path])
+    .filter((f): f is string => Boolean(f));
+  const print = async (bucket: string, path: string) =>
+    (await sb.storage.from(bucket).info(path)).data?.etag;
+  const [own, ...theirs] = await Promise.all([
+    print('community-covers', cover),
+    ...files.map((f) => print('listing-photos', f)),
+  ]);
+  return coverStands(own, theirs);
+}
+
+/**
+ * The cover follows the film (phase1588): once a community's film is on show,
+ * a cover that is none of its photographs is chosen again from them. Until
+ * then the copy of a photograph that was refused, or taken out of the film for
+ * showing another place, stayed on the community's card. Returns what was
+ * done, or null when the cover stands.
+ */
+export async function coverFollowsFilm(
+  sb: SupabaseClient,
+  communityId: string,
+  film: readonly CoverShot[],
+): Promise<string | null> {
+  const { data: c } = await sb
+    .from('communities')
+    .select('cover_storage_path')
+    .eq('id', communityId)
+    .single();
+  const cover = c?.cover_storage_path as string | null | undefined;
+  if (!cover || (await coverInFilm(sb, cover, film))) return null;
+  const pick = await pickOf(sb, film);
+  if (!pick) return null;
+  const copied = await coverFromPhoto(sb, communityId, pick);
+  if ('error' in copied) return copied.error;
+  const { error } = await sb
+    .from('communities')
+    .update({ cover_storage_path: copied.path })
+    .eq('id', communityId)
+    .eq('cover_storage_path', cover);
+  return error ? error.message : `${cover} -> ${copied.path}`;
 }
 
 /**

@@ -266,6 +266,15 @@ const BRAND_LOGO_START =
 const PLAN_START =
   /^(an? |the )?([\w'-]+ ){0,3}(map|site ?plan|master ?plan|plat)\b|^(an? |the )?(information(al)?|trail|park|wayfinding|directory) (sign|board|kiosk)\b.*\bmap\b/i;
 /**
+ * A drawing of a place, however like a photograph. The tagger is told that an
+ * architect's rendering is no photograph, and still gave "Architectural
+ * rendering of a modern townhome community courtyard" 0.95: it played in Echo
+ * Park's film as the community itself (phase1588). A drawing whose file is
+ * named as one never gets this far (`picture-file.ts`).
+ */
+const DRAWING =
+  /\brenderings?\b|^(an? |the )?([\w'-]+ ){0,5}(drawing|illustration|sketch) (of|for|showing|depicting)\b/i;
+/**
  * A place seen from a car seat: Crabapple Middle School's two photos were a
  * dashboard and a traffic cone through the windscreen ("captured from a car"),
  * and both played in Heritage at Roswell's re-make (phase825).
@@ -293,12 +302,12 @@ const PARKING_START = /^(an? |the )?(empty |large |paved )?parking (lot|area|gar
  */
 const AD_IN_FRAME = /\b(movie poster|film poster|advertisement|advertising|billboard)s?\b/i;
 export const EDITORIAL_DROP_REASON =
-  'food, a business interior, a pet, a logo, a flyer, a map, an advert, a parking lot, a building site, a view from a car or a figure of a child — nothing for a buyer';
+  'food, a business interior, a pet, a logo, a flyer, a map, a drawing, an advert, a parking lot, a building site, a view from a car or a figure of a child — nothing for a buyer';
 
 /**
  * What is no picture of a place, whatever it is a picture of: a pet, a logo, a
- * flyer, a map, an advert, a parking lot, a building site, a view from a car,
- * a figure of a child. PURE.
+ * flyer, a map, a drawing, an advert, a parking lot, a building site, a view
+ * from a car, a figure of a child. PURE.
  *
  * A community film is held to this and no more (phase1063.19). Until then it
  * was held to `isEditorialReject`, which also drops every photo the tagger
@@ -313,7 +322,7 @@ export const EDITORIAL_DROP_REASON =
  * (2026-11-29) and the page's tiles (phase727) — each time as an exception.
  */
 export const NO_PICTURE_DROP_REASON =
-  'a pet, a logo, a flyer, a map, an advert, a parking lot, a building site, a view from a car or a figure of a child — no picture of the place';
+  'a pet, a logo, a flyer, a map, a drawing, an advert, a parking lot, a building site, a view from a car or a figure of a child — no picture of the place';
 export function isNoPicture(tags: { description?: string }) {
   return (
     // A dog by its word in the description, only for a photo the tagger has not
@@ -324,6 +333,7 @@ export function isNoPicture(tags: { description?: string }) {
     GRAPHIC_START.test((tags.description ?? '').trim()) ||
     BRAND_LOGO_START.test((tags.description ?? '').trim()) ||
     PLAN_START.test((tags.description ?? '').trim()) ||
+    DRAWING.test((tags.description ?? '').trim()) ||
     FROM_A_CAR.test(tags.description ?? '') ||
     CHILD_FIGURE.test(tags.description ?? '') ||
     BUILDING_SITE.test(tags.description ?? '') ||

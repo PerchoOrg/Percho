@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CoverPhotoTags, isImportedCover, pickCoverPhotoId } from './cover-pick';
+import { type CoverPhotoTags, coverStands, isImportedCover, pickCoverPhotoId } from './cover-pick';
 
 const own = (photo_id: string, label: string) => ({ photo_id, bucket: 'amenities', label });
 
@@ -82,6 +82,12 @@ describe('pickCoverPhotoId', () => {
     ).toBe('sign');
     expect(pick([], {})).toBeNull();
   });
+
+  it('falls back to a shot of its own before the town the film opens on', () => {
+    const town = { photo_id: 'town', bucket: 'outdoor', label: 'Decatur' };
+    expect(pick([town, own('row', 'New Talley Station Neighborhood')], {})).toBe('row');
+    expect(pick([town], {})).toBe('town');
+  });
 });
 
 describe('isImportedCover', () => {
@@ -89,5 +95,19 @@ describe('isImportedCover', () => {
     expect(isImportedCover('nextdoor/chestnut-hill-2.jpg')).toBe(true);
     expect(isImportedCover('b7ff8a76-9d18-4e61-a82e-504b2d8d1d68/1f2e.jpg')).toBe(false);
     expect(isImportedCover(null)).toBe(false);
+  });
+});
+
+describe('coverStands', () => {
+  it('holds while the photograph it copies is in the film', () => {
+    expect(coverStands('"a"', ['"b"', '"a"'])).toBe(true);
+  });
+
+  it('falls once that photograph has left the film', () => {
+    expect(coverStands('"a"', ['"b"', undefined])).toBe(false);
+  });
+
+  it('is left alone when its own file could not be read', () => {
+    expect(coverStands(undefined, ['"b"', undefined])).toBe(true);
   });
 });
