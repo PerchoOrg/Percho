@@ -27,7 +27,7 @@ county by county, the weather month by month, useful links, and reviews.
 - App: sign in with Apple or with email. Google is no longer offered in the app; an account made with it gets in with "Forgot password?". With the next version of the app
 - App: if a page cannot be shown, it now says so with a "Try again" button instead of closing the app, and we are told what went wrong. With the next version of the app
 - App: in Search, choosing a place outside Greater Atlanta drops a drive to work in Atlanta. In Chinese, a neighborhood's home sizes and bedrooms no longer run into each other. With the next version of the app
-- A shared neighborhood link now says what the page has (schools, home prices, what is nearby) and nothing about who lives there. There now without an update
+- A shared neighborhood link now says two things that place has, from its own Perks ("Paddle and fish without a lakefront home. Launch your own boat at a gated ramp."), and nothing about who lives there. There now without an update; links already sent keep the card they had
 - Website: a page of our own for a link that leads nowhere, our icon in the browser tab, and a neighborhood's homes fit narrow phones. There now without an update
 - Admin: the Dashboard has "App errors, last 14 days"
 - App: every page now leads up a level. A home's page has its neighborhood in a row under the address, a neighborhood's page has its city, and a city's page has its metro area, each with a photo; tap it to see that place. The neighborhood's name is no longer at the very top of a home's page. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again

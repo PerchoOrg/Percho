@@ -7,6 +7,7 @@ import { fetchBrowseCardsByCommunitySlug } from '@/lib/feed/browse-cards';
 import { linkForCard } from '@/lib/feed/link-for-card';
 import { LISTINGS_ON_WEB } from '@/lib/listings/listings-on-web';
 import { sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
+import { communityShareLine } from '@/lib/share/community-line';
 import { createClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -39,7 +40,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!place) return { title: 'Neighborhood not found' };
   return sharedPageMetadata({
     title: `${place.name} · ${place.city}, ${place.state}`,
-    description: `Watch the tour of ${place.name} in ${place.city}, ${place.state}, with its schools, home prices and what is nearby.`,
+    description: communityShareLine({
+      name: place.name,
+      where: `${place.city}, ${place.state}`,
+      facts: place.profile?.facts,
+      hasFilm: true,
+    }),
     path: `/c/${place.slug}`,
     image: place.heroUrl ?? null,
     origin: siteOrigin(),

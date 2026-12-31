@@ -31,7 +31,9 @@ import {
   streamPosterUrl,
 } from '@/lib/feed/vertical-videos';
 import { sharedPageMetadata, siteOrigin, watchCta } from '@/lib/share/app-links';
+import { communityShareLine } from '@/lib/share/community-line';
 import { createClient, createUncachedServiceClient } from '@/lib/supabase/server';
+import { communityFactsSchema } from '@/lib/zod/community-profile';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -74,7 +76,7 @@ const getCommunity = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data: community } = await supabase
     .from('communities')
-    .select('id, name, slug, city, state, status')
+    .select('id, name, slug, city, state, status, facts:profile->facts')
     .eq('slug', slug)
     .maybeSingle();
   if (!community || community.status !== 'active') return null;
@@ -107,10 +109,12 @@ export async function generateMetadata({
     title: spotlightBy
       ? `${community.name} — a Neighborhood Spotlight by ${spotlightBy.name}`
       : `${community.name} · ${where}`,
-    // Never `communities.description`: Nextdoor's old text, which says who
-    // lives there ("family-friendly", "young families") — what our own Fair
-    // Housing page says we do not write (phase1614).
-    description: `${filmUid ? 'Watch the tour of' : 'See'} ${community.name} in ${where}, with its schools, home prices and what is nearby.`,
+    description: communityShareLine({
+      name: community.name,
+      where,
+      facts: communityFactsSchema.safeParse(community.facts).data,
+      hasFilm: !!filmUid,
+    }),
     path: `/watch/c/${community.slug}`,
     image: filmUid ? streamPosterUrl(filmUid) : hit.photo,
     origin: siteOrigin(),

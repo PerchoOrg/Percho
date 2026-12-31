@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 20:35 UTC — phase1615: a shared community's link card says its first two Perks
+
+**Objective**: the owner, on phase1614.3's before and after: 「我觉得之前的这个版本好」, and asked where the old text came from. It was Nextdoor's (`communities.description`, imported 2026-07-15/16), never checked: of the 889 filmed communities 462 had one, 380 of those say who lives there, 407 judge the place ("peaceful", "upscale"), 19 do neither. What he missed was that it said what the place has; the line that replaced it said the same of every place. Put to him: the place's own first two Perks. 「好啊，按照你说的这个版本做。」
+**Actions**: `lib/share/community-line.ts` (+ test), used by `/watch/c/<slug>` (what the app shares) and `/c/<slug>` (the site's page, whose line a search engine reads too). From `profile.facts` by `factTiers`, so the card has the page's words in the page's order. Never a Good to know or a Heads up.
+**Findings**: 726 of the 889 say two, 129 say one, 34 have none and keep "Watch the tour of … with its schools, home prices and what is nearby." The longest is 91 characters. 51 name children's activities ("Kids can swim for the Dolphins"): what the place has, as on its page, so they stay. 50 spell "neighbourhood" or "neighbours" as the fact itself does, on the page and in the app too; not mended here, since translations are found by the English line.
+**Known**: a chat app draws the card when the link is sent, so cards already sent keep the old text. iMessage shows the title and picture alone. Cities (their tagline) and metro areas (their figures) are as they were.
+**Next steps**: his word on the British spellings in the Facts.
+
 ## 2026-12-31 20:09 UTC — phase1614.9: OTA of You → Recent → a city, to 1.3.0 and 1.2.0
 
 **Actions**: one line of `app/(tabs)/you.tsx`, as main has it (`recentHref` is given a page's address by `unitHref(unitInPool(…))`, not a bare slug), laid on phase1607.6's updates, on the owner's 「然后需要 OTA 可以」.
