@@ -86,6 +86,29 @@ describe('swapMarked (phase1287)', () => {
     expect(out.held).toEqual([]);
   });
 
+  // Holly Springs v3, 2026-12-30: the look came first, and the photo swapped in for
+  // a refused one was a competitor's.
+  it('swaps what was refused first, and looks at what it put in its place', async () => {
+    const asked: string[] = [];
+    const out = await swapMarked(
+      lines,
+      pool,
+      (ids) => {
+        asked.push(...ids);
+        return marks('aaaaaaaa-3')(ids);
+      },
+      new Set(['aaaaaaaa-1']),
+    );
+    expect(out.lines[0]?.shots).toEqual([{ photo: 'aaaaaaaa-2', label: 'Park' }]);
+    expect(out.swapped).toEqual([
+      { from: 'aaaaaaaa-1', to: 'aaaaaaaa-3' },
+      { from: 'aaaaaaaa-3', to: 'aaaaaaaa-2' },
+    ]);
+    // The refused one is no competitor's, and is not looked at.
+    expect(out.marked).toEqual(['aaaaaaaa-3']);
+    expect(asked).toEqual(['aaaaaaaa-3', 'bbbbbbbb-1', 'cccccccc-1', 'aaaaaaaa-2']);
+  });
+
   it('says a line it cannot mend: the plan then stops on the refused photo', async () => {
     const one = [{ say: 'The square.', shots: [{ photo: 'cccccccc-1' }] }];
     const out = await swapMarked(one, pool, marks('cccccccc-1'));

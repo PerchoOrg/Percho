@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 00:30 UTC — phase1570: Homes.com's mark is looked for on every picture, whatever brought it, and on what is put in a refused one's place
+
+**Objective**: Holly Springs' new film, made on 2026-12-30, played a school's photograph with the competitor's mark in its corner. Owner 2026-12-17: 「如果是不要用 有竞争关系」.
+
+**Actions**: the look (`stamp-mark.ts`) had four holes, each closed in the pipeline, for a community, a city and a metro area alike:
+- Only Google's pictures were looked at. A listing, a community's site and a school's own site carry the mark too (Reserve at South River, Art Foundry, Sandtown Middle School). `stampedOf` (`lib/poi/stamped-photos.ts`) now reads every source but a person's own upload, eight files at once, and asks again for one that did not come.
+- A picture was looked at only once it stood in a plan. `tagPoiPhoto` looks at each file it has in hand anyway, before the model is asked: marked, it is refused for every film and page and costs nothing.
+- A community's plan offers the writer a wider pool than its first cut, and that pool was not looked at ("Found, not mended", 2026-W52). `planFilm` looks at it until nothing marked is left.
+- A city's plan looked first and put another picture in a refused one's place afterwards, unlooked at: Holly Springs. `swapMarked` (`lib/review/city-swap.ts`) now swaps what was refused first and looks at what stands then, swapped-in ones included; what `refilled` puts in is looked at too. `swapRejectedPhotos` (the first picture the place held, whatever it was) is gone with its tests: the best usable one of the place takes the shot.
+- The look itself passed over a faint mark on a bright ground: `AT_HOME`, a match in the mark's own place counts 0.03 more.
+
+`same` entries for `plan.rules` v2, `city.film.rules` v5 and `area.film.rules` v8: no part comes out otherwise but for the marked picture.
+
+**Checked**: every picture on show read (13,106, whatever brought it): five carry the mark, 0.288 to 0.82 in its own place, where no other scores above 0.255; one false alarm in all (stickers on a restaurant's door, 0.341). A trial copy of Red Oak Ridge's run planned with the new code: both marked photographs of Loganville Elementary refused at the wide look, seventeen shots as before; the trial's rows deleted. Typecheck, lint, 3,707 web tests and 1,777 mobile tests; one timing test (`rank.test.ts`, 400 ms) failed under the render load and passes alone.
+
+**Issues**: a line whose place has no usable picture left now stops a city's plan ("lack their photo"), where before it played an unfit one.
+
+**Next steps**: the films that play the five are being changed with the older films' pictures (Art Foundry, Cannon Gate, Lee's Crossing, Lakeside Preserve, Parkview Estates, Sandtown Falls, Briar Creek, Holly Springs). The fifth is in an agent's own Spotlight (Park Meadows), which is the agent's to change.
+
 ## 2026-12-31 00:06 UTC — phase1569: the lilac cast goes to the owner before any film is cut again for it
 
 **Objective**: outdoor pictures enlarged before phase1565 carry a slight lilac cast. I had begun to cut the films on show again for it; the owner stopped that.

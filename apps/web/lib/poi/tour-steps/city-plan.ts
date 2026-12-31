@@ -18,7 +18,6 @@ import {
   type FilmShot,
   buildCityFilm,
   onlyMadeSeedance,
-  swapRejectedPhotos,
 } from '@/lib/cities/film';
 import { pipelineWrote } from '@/lib/cities/film-draft';
 import { directCityFilm } from '@/lib/cities/motion';
@@ -201,20 +200,6 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     );
   }
 
-  // No photo with Homes.com's mark in its corner, a competitor's (owner
-  // 2026-12-17: 「如果是不要用 有竞争关系」): refused everywhere, and another of the
-  // place plays, stored in the script as a rejected photo's swap is below. A
-  // community's plan has looked since phase1060; until phase1287 this did not,
-  // and twenty-two were on show in sixteen cities' films.
-  const clean = await withoutStamped(sb, run, city.name, profile.film.lines, rows);
-  if (clean.marked.length > 0) {
-    profile = { film: { ...profile.film, lines: clean.lines } };
-    await storeScript(sb, run, script.from, profile.film);
-    for (const r of rows)
-      if (clean.marked.includes(r.id))
-        Object.assign(r, { status: 'rejected', rejection_reason: STAMP_REFUSAL });
-  }
-
   // Only the photos the script names can have a clip worth knowing about.
   const refs = profile.film.lines.flatMap((l) => l.shots.map((s) => s.photo));
   const named = rows.filter((r) => refs.some((ref) => r.id === ref || r.id.startsWith(ref)));
@@ -256,14 +241,22 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
     })(),
   }));
 
-  // A photo rejected since the script was written (a board's "Not this
-  // place") gives way to another of the same place, stored in the script so
-  // the board, the cut and the next plan agree (phase1049). A hand-written
-  // script is still told.
-  const swaps = written
-    ? swapRejectedPhotos(profile.film.lines, photos)
-    : { lines: profile.film.lines, swapped: [] };
-  if (swaps.swapped.length > 0) {
+  // What gives way to the best other photo of its place, stored in the script so
+  // the board, the cut and the next plan agree: one rejected since the script
+  // was written (a board's "Not this place", phase1049; a hand-written script is
+  // still told), and one with Homes.com's mark in its corner, a competitor's
+  // (owner 2026-12-17: 「如果是不要用 有竞争关系」), which is refused everywhere. A
+  // community's plan has looked since phase1060; until phase1287 this did not,
+  // and twenty-two were on show in sixteen cities' films.
+  const mend = async (lines: typeof profile.film.lines, refused: ReadonlySet<string>) => {
+    const out = await mended(sb, run, city.name, lines, rows, refused);
+    for (const p of photos)
+      if (out.marked.includes(p.id)) p.rejected = `rejected everywhere (${STAMP_REFUSAL})`;
+    return out;
+  };
+  const rejected = written ? photos.filter((p) => p.rejected).map((p) => p.id) : [];
+  const swaps = await mend(profile.film.lines, new Set(rejected));
+  if (swaps.swapped.length + swaps.dropped.length > 0) {
     profile = { film: { ...profile.film, lines: swaps.lines } };
     await storeScript(sb, run, script.from, profile.film);
   }
@@ -274,9 +267,17 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   }
 
   let film = buildCityFilm({ profile, photos });
+  const competitors = (ids: readonly string[]) =>
+    ids.map((id) => `${id.slice(0, 8)} is a competitor's photo — refused, not shown`);
   film.warnings.push(
-    ...clean.marked.map((id) => `${id.slice(0, 8)} is a competitor's photo — refused, not shown`),
-    ...swaps.swapped,
+    ...competitors(swaps.marked),
+    ...swaps.swapped.map(
+      ({ from, to }) =>
+        `${from.slice(0, 8)} is refused — plays ${to.slice(0, 8)} of the same place`,
+    ),
+    ...swaps.dropped.map(
+      (id) => `${id.slice(0, 8)} is refused — left out, nothing of the place to play`,
+    ),
   );
   if (film.problems.length > 0) {
     // Owner 2026-11-15: "最好是全部都有对应的照片". A line without its photo is
@@ -323,7 +324,10 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
       for (const photo of trimmed.dropped) gone.add(photo);
       pool ??= await readCityPhotoPool(sb, run.entity_id, city.name, {}, run.scope);
       const { lines, put } = refilled(profile.film.lines, trimmed.lines, pool, gone);
-      profile = { film: { ...profile.film, lines: onlyMadeSeedance(lines, photos) } };
+      const { lines: clean, marked } = await mend(lines, new Set());
+      for (const id of marked) gone.add(id);
+      said.push(...competitors(marked));
+      profile = { film: { ...profile.film, lines: onlyMadeSeedance(clean, photos) } };
       await storeScript(sb, run, script.from, profile.film);
       film = buildCityFilm({ profile, photos });
       said.push(
@@ -397,30 +401,28 @@ export async function planCityFilm(sb: TourDb, run: RunRow): Promise<CityPlan> {
   };
 }
 
-/** The script's lines with no photo carrying a competitor's mark, and the ones refused for it. */
-async function withoutStamped<L extends { shots: Array<{ photo: string }> } & { say: string }>(
+/**
+ * The script's lines without the photos `refused` and without any carrying a
+ * competitor's mark (`swapMarked`), which is refused for good.
+ */
+async function mended<L extends { shots: Array<{ photo: string }> } & { say: string }>(
   sb: TourDb,
   run: RunRow,
   cityName: string,
   lines: L[],
   rows: ReadonlyArray<{ id: string }>,
-): Promise<{ lines: L[]; marked: string[] }> {
-  const markedAmong = async (ids: string[]) => {
-    const { data } = await sb
-      .from('poi_photos')
-      .select('id, storage_path')
-      .eq('source', 'google_places')
-      .in('id', ids);
-    return stampedOf(sb, data ?? []);
-  };
-  const shown = rows.filter((r) =>
-    lines.some((l) => l.shots.some((s) => r.id.startsWith(s.photo))),
-  );
-  if ((await markedAmong(shown.map((r) => r.id))).length === 0) return { lines, marked: [] };
+  refused: ReadonlySet<string>,
+) {
+  const markedAmong = (ids: string[]) => stampedOf(sb, ids);
+  const shown = rows
+    .map((r) => r.id)
+    .filter((id) => lines.some((l) => l.shots.some((s) => id.startsWith(s.photo))));
+  if (!shown.some((id) => refused.has(id)) && (await markedAmong(shown)).length === 0)
+    return { lines, swapped: [], dropped: [], held: [], marked: [] };
   const pool = await readCityPhotoPool(sb, run.entity_id, cityName, undefined, run.scope);
-  const out = await swapMarked<L['shots'][number], L>(lines, pool, markedAmong);
+  const out = await swapMarked<L['shots'][number], L>(lines, pool, markedAmong, refused);
   await refuseStamped(sb, out.marked);
-  return { lines: out.lines, marked: out.marked };
+  return out;
 }
 
 /** The Curator sends ~230 tokens a photo back; this keeps a batch well inside its limit. */

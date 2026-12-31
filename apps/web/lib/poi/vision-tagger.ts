@@ -341,7 +341,7 @@ export async function tagPoiPhoto(
   opts: { again?: boolean } = {},
 ): Promise<{
   ok: boolean;
-  skipped?: 'already_tagged' | 'no_key';
+  skipped?: 'already_tagged' | 'no_key' | 'competitor_mark';
   error?: string;
 }> {
   if (!process.env.GEMINI_API_KEY) {
@@ -352,7 +352,7 @@ export async function tagPoiPhoto(
 
   const { data: photo, error: photoErr } = await admin
     .from('poi_photos')
-    .select('id, poi_id, storage_path, tagged_at')
+    .select('id, poi_id, source, storage_path, tagged_at')
     .eq('id', poiPhotoId)
     .maybeSingle();
   if (photoErr || !photo) {
@@ -392,6 +392,16 @@ export async function tagPoiPhoto(
     return { ok: false, error: 'download_failed' };
   }
   const buffer = Buffer.from(await blob.arrayBuffer());
+  // Homes.com's mark in its corner: refused for every film and page, and not
+  // asked about (phase1570). An upload is its uploader's to show.
+  if (photo.source !== 'agent_upload') {
+    const { hasStampMark } = await import('./stamp-mark');
+    if (await hasStampMark(buffer)) {
+      const { refuseStamped } = await import('./stamped-photos');
+      await refuseStamped(admin, [photo.id]);
+      return { ok: true, skipped: 'competitor_mark' };
+    }
+  }
   const imageBase64 = buffer.toString('base64');
 
   // Call the model.

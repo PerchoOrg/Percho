@@ -3,7 +3,7 @@
  * (phase1441, phase1445, phase1449). One module, read where the area's photographs
  * are POOLED (`photo-pool.ts`) — so the writer is offered none of them, and no
  * step that puts another photograph in a refused one's place (`refilled`,
- * `swapMarked`, `swapRejectedPhotos`) can bring one in. Until phase1449 the
+ * `swapMarked`) can bring one in. Until phase1449 the
  * rule stood only where the writer was offered photographs, and a send-back
  * on Greater Atlanta's last picture was answered with a food hall's corridor
  * full of people. Owner 2026-12-29: 「最后一张照片还是有人」.

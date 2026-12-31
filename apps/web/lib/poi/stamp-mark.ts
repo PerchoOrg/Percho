@@ -19,6 +19,13 @@
  * those contributors and 250 others: every other photo scored 0.24 or less,
  * the marked ones 0.29–0.9; the unmarked photos of the same contributors
  * scored under 0.2.
+ *
+ * On the 13,106 photos on show (2026-12-31): five carried it. One of them, a
+ * school with a bright kerb behind the mark, scored 0.289 and had been passed
+ * over, while chance took a balcony's railing to 0.286 (and the stickers on one
+ * restaurant's door to 0.341). What parts them is WHERE: a chance match falls
+ * anywhere, the mark sits in its own place, and there no unmarked photo scored
+ * more than 0.255. A match there counts a little more (`AT_HOME`, phase1570).
  */
 import sharp from 'sharp';
 import template from './stamp-mark-template.json';
@@ -31,6 +38,9 @@ const WIDTHS = [1100, 1170, 1240, 1310, 1380];
 /** The local mean taken out before matching: (2·6+1)² px. */
 const BLUR_R = 6;
 export const STAMP_MIN_SCORE = 0.3;
+/** Added to a match in the mark's own place: its own size, `HOME_PX` either way. */
+const AT_HOME = 0.03;
+const HOME_PX = 2;
 
 const tz = template.values;
 const tNorm = Math.sqrt(tz.reduce((s, v) => s + v * v, 0));
@@ -67,7 +77,7 @@ async function cornerDetail(bytes: Uint8Array, width: number): Promise<Float32Ar
   return out;
 }
 
-/** How closely the photo's lower-right corner matches the mark, -1..1. */
+/** How closely the photo's lower-right corner matches the mark, -1..1, and `AT_HOME` more in its place. */
 export async function stampScore(bytes: Uint8Array): Promise<number> {
   const { width: tw, height: th, left, top } = template;
   let best = -1;
@@ -93,7 +103,8 @@ export async function stampScore(bytes: Uint8Array): Promise<number> {
             norm += v * v;
           }
         }
-        const score = dot / (Math.sqrt(norm) * tNorm + 1e-9);
+        const home = width === AT_WIDTH && Math.abs(ox) <= HOME_PX && Math.abs(oy) <= HOME_PX;
+        const score = dot / (Math.sqrt(norm) * tNorm + 1e-9) + (home ? AT_HOME : 0);
         if (score > best) best = score;
       }
     }

@@ -16,7 +16,7 @@ import { keepCityShots } from '../../review/keep-city';
 import { growShots, keepShots } from '../../review/keep-shots';
 import { chainsToSay } from '../chains';
 import { PICTURE_RULE, STRONG_PICTURE_SCORE } from '../picture-rule';
-import { stampedOf } from '../stamped-photos';
+import { refuseStamped, stampedOf } from '../stamped-photos';
 import type { PlaceFact } from '../tour-orchestrator/insights';
 import { roomForLines } from '../tour-orchestrator/line-room';
 import type { StandingScript } from '../tour-orchestrator/narration';
@@ -534,7 +534,7 @@ async function planFilm(
   }
 
   const liveOpener = await liveOpenerOf(sb, run);
-  // Google photos found to carry a stock photo's mark (`hasStampMark`).
+  // Photos found to carry a competitor's mark (`hasStampMark`).
   const stamped = new Set<string>();
   const compute = (ids: string[], roomy = false) =>
     computeFinalShots(
@@ -550,6 +550,21 @@ async function planFilm(
     );
   let cutPoiIds = cut();
   let computed = await compute(cutPoiIds);
+  // Every photo, the owner's own approvals too (phase1060): the mark is
+  // Homes.com's, a competitor's — 「如果是不要用 有竞争关系」. Refused for good, as
+  // a city's plan does.
+  const foundStamped = async () => {
+    const shown = (computed.shots as Array<{ photo_id?: string }>).flatMap(
+      (sh) => sh.photo_id ?? [],
+    );
+    const marked = await stampedOf(
+      sb,
+      shown.filter((id) => !stamped.has(id)),
+    );
+    await refuseStamped(sb, marked);
+    for (const id of marked) stamped.add(id);
+    return marked.length > 0;
+  };
   // Shops are a garnish, never the filler — see `commercialAllowance`. Known
   // only once the cut is: the allowance follows the film's other shots.
   {
@@ -572,39 +587,15 @@ async function planFilm(
   // photos, and three passes ended on one of them in Harlow's plan. Until
   // none is found, eight passes at most.
   //
-  // A Google photo in the cut is also looked at for a stock photo's mark
-  // (phase1052) — only once it is in the cut, as the Curator's tags are, since
-  // it means reading the file.
+  // A photo in the cut is also looked at for a stock photo's mark (phase1052)
+  // — only once it is in the cut, as the Curator's tags are, since it means
+  // reading the file.
   //
   // And a cut short of its surroundings is filled (phase1055,
   // `fillSurroundings`): a place that gave no shot hands its slot on, and the
   // cut takes more places while there are any.
   for (let pass = 0; pass < 14; pass++) {
-    const ids = (computed.shots as Array<{ photo_id?: string }>)
-      .map((sh) => sh.photo_id)
-      .filter((id): id is string => Boolean(id));
-    const { data: tagged } = (await sb
-      .from('poi_photos')
-      .select('id, source, status, reviewed_by, ai_tags, curator_tags, storage_path')
-      .in('id', ids)) as {
-      data: Array<{
-        id: string;
-        source: string | null;
-        status: string | null;
-        reviewed_by: string | null;
-        ai_tags: { description?: string; tags?: string[] } | null;
-        curator_tags: unknown;
-        storage_path: string | null;
-      }> | null;
-    };
-    // Every Google photo, the owner's own approvals too (phase1060): the mark
-    // is Homes.com's, a competitor's — 「如果是不要用 有竞争关系」.
-    const marked = await stampedOf(
-      sb,
-      (tagged ?? []).filter((p) => p.source === 'google_places' && !stamped.has(p.id)),
-    );
-    for (const id of marked) stamped.add(id);
-    if (marked.length === 0) {
+    if (!(await foundStamped())) {
       const cutShots = computed.shots as Array<{ poi_id?: string | null; bucket?: string | null }>;
       const fill = fillSurroundings({ shots: cutShots, cutPoiIds, bucketOf, placeBudget });
       if (!fill) break;
@@ -670,7 +661,12 @@ async function planFilm(
   if (telling && opts.fill) {
     cutPoiIds = [...new Set([...cutPoiIds, ...plannedShots(run).map((sh) => sh.poi_id)])];
   }
-  if (telling) computed = await compute(cutPoiIds, true);
+  // Looked at for the mark like the cut's own: the writer may take any of them.
+  if (telling) {
+    do {
+      computed = await compute(cutPoiIds, true);
+    } while (await foundStamped());
+  }
   // No film without the community in it (owner 2026-11-22). The rule was the
   // batch's to remember and nothing enforced it: Halcyon Garden Homes' own
   // shots were a shopping centre's page banners, and with those gone the cut
