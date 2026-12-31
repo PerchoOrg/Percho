@@ -24,14 +24,24 @@ export function parseFinderAnswer(body: unknown): ReadonlySet<string> | null {
 	return new Set(found.filter((id): id is string => typeof id === "string"));
 }
 
-/** The places that pass: the server's answer when there is one, else the phone's own. */
+/**
+ * The places that pass: the server's answer when there is one, else the phone's
+ * own. The server answers of communities; a city or a metro area itself is read
+ * here always (phase1602).
+ */
 export function foundAmong<P extends FinderPlace>(
 	places: readonly P[],
 	filters: FinderFilters,
 	kind: FinderKind,
 	answered: ReadonlySet<string> | null,
 ): P[] {
-	return answered
-		? places.filter((p) => answered.has(p.id))
-		: findPlaces(places, filters, kind);
+	if (!answered) return findPlaces(places, filters, kind);
+	return [
+		...findPlaces(
+			places.filter((p) => p.level),
+			filters,
+			kind,
+		),
+		...places.filter((p) => !p.level && answered.has(p.id)),
+	];
 }

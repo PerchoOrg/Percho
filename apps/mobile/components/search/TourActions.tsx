@@ -50,12 +50,17 @@ import { Text } from "../Text";
  * Sends one request. A signed-out user is taken to sign in instead and
  * nothing is sent — they tap again when they are back.
  */
-function useSendRequest(q: string, onRequested: () => void) {
+function useSendRequest(
+	q: string,
+	onRequested: () => void,
+	onSignIn?: () => void,
+) {
 	const session = useAuthStore((s) => s.session);
 	const [sending, setSending] = useState(false);
 	/** False (and on the way to `/auth`) when there is no account yet. */
 	const signedIn = () => {
 		if (session) return true;
+		onSignIn?.();
 		router.push("/auth");
 		return false;
 	};
@@ -82,6 +87,7 @@ export function TourActions({
 	onPlacePin,
 	requested,
 	onRequested,
+	onSignIn,
 }: {
 	/** What is asked for, as it is sent. */
 	query: string;
@@ -94,11 +100,13 @@ export function TourActions({
 	onPlacePin?: () => void;
 	requested: boolean;
 	onRequested: () => void;
+	/** On the way to sign in: puts away a sheet, which the sign-in would open under. */
+	onSignIn?: () => void;
 }) {
 	const q = query.trim();
 	const session = useAuthStore((s) => s.session);
 	const isAgent = useIsAgent();
-	const { sending, send, signedIn } = useSendRequest(q, onRequested);
+	const { sending, send, signedIn } = useSendRequest(q, onRequested, onSignIn);
 
 	const ask = () => {
 		if (where || city || !onPlacePin) void send(where);

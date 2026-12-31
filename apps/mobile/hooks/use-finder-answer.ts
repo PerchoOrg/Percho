@@ -2,7 +2,8 @@
  * Asks the server which communities pass the finder's conditions (phase780)
  * — see `lib/search/finder-answer.ts`.
  *
- * Null until it answers, when nothing is chosen (everything passes), and
+ * Null until it answers, when nothing is chosen (everything passes), when
+ * Where names a metro area the server cannot place a community in, and
  * when it cannot be reached: the caller then reads the conditions itself.
  * An answer is kept for the session, so going back to conditions already
  * asked is instant.
@@ -11,6 +12,7 @@ import {
 	type FinderFilters,
 	type FinderKind,
 	finderQuery,
+	serverReads,
 } from "@percho/shared/finder";
 import { useEffect, useState } from "react";
 import { finderUrl } from "../lib/api/base";
@@ -26,7 +28,9 @@ export function useFinderAnswer(
 	kind: FinderKind,
 	stage: number,
 ): ReadonlySet<string> | null {
-	const conditions = finderQuery(filters, kind);
+	const conditions = serverReads(filters.where)
+		? finderQuery(filters, kind)
+		: "";
 	const query = conditions ? `${conditions}&stage=${stage}` : "";
 	const [, setAnswered] = useState(0);
 

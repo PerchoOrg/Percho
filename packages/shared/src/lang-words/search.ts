@@ -28,6 +28,15 @@ export const SEARCH: Readonly<Record<string, Said>> = {
   // Where
   'Type a city': ['输入城市名', '도시 이름 입력', 'Escribe una ciudad', 'Nhập tên thành phố'],
   'No city by that name has a film yet.': ['叫这个名字的城市还没有片子。', '그 이름의 도시는 아직 영상이 없어요.', 'Aún no hay video de una ciudad con ese nombre.', 'Chưa có phim về thành phố tên đó.'],
+  // The whole country (phase1602)
+  'City, metro area or state': ['城市、都会区或州', '도시, 광역권 또는 주', 'Ciudad, área metropolitana o estado', 'Thành phố, vùng đô thị hoặc bang'],
+  'More metro areas': ['更多都会区', '다른 광역권', 'Más áreas metropolitanas', 'Vùng đô thị khác'],
+  'All metro areas': ['所有都会区', '모든 광역권', 'Todas las áreas metropolitanas', 'Tất cả vùng đô thị'],
+  'Metro areas': ['都会区', '광역권', 'Áreas metropolitanas', 'Vùng đô thị'],
+  'Every part of the country, by state': ['全国各地，按州排列', '전국 각지, 주별로', 'Todo el país, por estado', 'Khắp cả nước, theo bang'],
+  'Part of {s}': ['{s} 的一部分', '{s}의 일부', 'Parte de {s}', 'Một phần của {s}'],
+  'Nothing by that name yet.': ['还没有叫这个名字的地方。', '아직 그 이름의 장소가 없어요.', 'Aún no hay nada con ese nombre.', 'Chưa có nơi nào tên đó.'],
+  'No community video tours in {x} yet.': ['{x} 还没有小区的视频导览。', '{x}에는 아직 커뮤니티 투어 영상이 없어요.', 'Aún no hay videos de comunidades en {x}.', 'Chưa có video về khu dân cư nào ở {x}.'],
   'All of it': ['全部', '전체', 'Todo', 'Tất cả'],
   'All of {t}': ['{t}全部', '{t} 전체', 'Todo {t}', 'Toàn bộ {t}'],
   '{s} area': ['{s} 一带', '{s} 일대', 'Zona de {s}', 'Khu {s}'],

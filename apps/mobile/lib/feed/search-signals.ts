@@ -28,7 +28,6 @@ import {
 	groupsOn,
 	misses,
 } from "@percho/shared/finder";
-import { regionOf } from "@percho/shared/regions";
 import { fold } from "../search/typed";
 import type { CommunityCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
@@ -57,9 +56,11 @@ export function searchNarrows(search: SearchSignals | undefined): boolean {
 	);
 }
 
-const finderPlace = (card: CommunityCardV3): FinderPlace => ({
+const finderPlace = (card: CommunityCardV3, area?: string): FinderPlace => ({
 	id: card.id,
 	city: card.city,
+	...(card.state ? { state: card.state } : {}),
+	...(area ? { area } : {}),
 	features: communityFeatures(card),
 	...(card.priceRange ? { priceRange: card.priceRange } : {}),
 });
@@ -71,9 +72,11 @@ const finderPlace = (card: CommunityCardV3): FinderPlace => ({
 export function searchMisses(
 	card: CommunityCardV3,
 	search: SearchSignals | undefined,
+	/** The metro area its city is in (`areaOfUnit`). */
+	area?: string,
 ): number {
 	if (!searchNarrows(search) || search === undefined) return 0;
-	const place = finderPlace(card);
+	const place = finderPlace(card, area);
 	const kindMiss =
 		search.kind !== "all" &&
 		findPlaces([place], NO_FILTERS, search.kind).length === 0;
@@ -83,23 +86,30 @@ export function searchMisses(
 /**
  * A city's film against the finder: only Where is about a city — its prices,
  * homes and dues are not any one community's. A city is in Where when it is
- * named there, alone or on a side of town (phase1095), or its part of the
- * metro is.
+ * named there, alone, with its state or on a side of town (phase1095), or its
+ * part of the metro or its metro area is.
  */
 export function citySearchMisses(
 	unit: GeoUnit,
 	search: SearchSignals | undefined,
+	area?: string,
 ): number {
 	const where = search?.filters.where ?? [];
 	if (where.length === 0) return 0;
-	const part = regionOf(areaFeatures(unit));
-	const named = where.some((key) => {
-		const bar = key.indexOf("|");
-		if (bar === -1) return key === unit.name;
-		if (bar > 0) return key.slice(0, bar) === unit.name;
-		return part !== undefined && key.slice(1) === part;
-	});
-	return named ? 0 : 1;
+	const place: FinderPlace = {
+		id: unit.id,
+		city: unit.name,
+		state: unit.state,
+		...(area ? { area } : {}),
+		features: areaFeatures(unit),
+	};
+	const asked = { ...NO_FILTERS, where };
+	// Of a part or a metro area it is one of the places in it, as a community is;
+	// named, it is the city itself, whichever side of town was asked for.
+	return Math.min(
+		misses(place, asked),
+		misses({ ...place, level: "city" }, asked),
+	);
 }
 
 /** Shorter than this, a search names too much to say anything. */

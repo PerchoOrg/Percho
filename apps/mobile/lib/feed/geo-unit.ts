@@ -62,6 +62,8 @@ export interface GeoUnit {
 	areaSlug?: string;
 	/** With `areaSlug`: the slugs of its cities' pages, nearest its centre first (phase1523). */
 	citySlugs?: readonly string[];
+	/** With `areaSlug`: its Census Bureau name, which names its main cities (phase1602). */
+	also?: string;
 	/**
 	 * The label of a card of photographs — the community card's
 	 * `tourSegments`, same shape. A film's come with its subtitles (phase1593).
