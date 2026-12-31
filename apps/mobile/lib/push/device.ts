@@ -33,6 +33,7 @@ import { requireOptionalNativeModule } from "expo";
 import type * as NotificationsModule from "expo-notifications";
 import { Platform } from "react-native";
 import { apiBase } from "../api/base";
+import { readsAreOld } from "../one-ask";
 import { supabase } from "../supabase";
 import { type PushHref, apnsEnvironment, notificationHref } from "./rules";
 
@@ -175,13 +176,19 @@ export async function routeNotifications(
 		const N = await native();
 		if (!N) return () => {};
 		// A push that arrives with the app open shows as a banner, quietly.
+		// What it tells of is on the server already: the lists the tabs keep
+		// are read again when next asked for, however lately they were read
+		// (phase1601).
 		N.setNotificationHandler({
-			handleNotification: async () => ({
-				shouldShowBanner: true,
-				shouldShowList: true,
-				shouldPlaySound: false,
-				shouldSetBadge: false,
-			}),
+			handleNotification: async () => {
+				readsAreOld();
+				return {
+					shouldShowBanner: true,
+					shouldShowList: true,
+					shouldPlaySound: false,
+					shouldSetBadge: false,
+				};
+			},
 		});
 		const open = (r: NotificationsModule.NotificationResponse | null) => {
 			if (!r) return;

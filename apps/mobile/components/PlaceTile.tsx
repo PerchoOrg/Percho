@@ -20,7 +20,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import {
-	Image,
 	Pressable,
 	type StyleProp,
 	StyleSheet,
@@ -33,6 +32,7 @@ import { colors, redline } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { SaveGlyph } from "./SaveGlyph";
 import { Text } from "./Text";
+import { TimedImage } from "./TimedImage";
 
 /**
  * A place with its words on its photograph (phase1095): the name, and under
@@ -94,7 +94,10 @@ export function PhotoTile({
 				]}
 			>
 				{!!imageUrl && (
-					<Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
+					<TimedImage
+						source={{ uri: imageUrl }}
+						style={StyleSheet.absoluteFill}
+					/>
 				)}
 				<LinearGradient
 					colors={[colors.cardGradFrom, colors.cardGradTo]}

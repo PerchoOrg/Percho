@@ -14,6 +14,7 @@ import type {
 } from "@percho/shared/messages";
 import { apiBase } from "../api/base";
 import type { SentMedia } from "../messages/media";
+import { readsAreOld } from "../one-ask";
 import { supabase } from "../supabase";
 
 export type AgentCard = {
@@ -203,6 +204,10 @@ export async function apiCall<T>(
 		return { ok: true, data: json as T };
 	} catch {
 		return { ok: false, status: 0, error: "offline" };
+	} finally {
+		// A write may have changed the lists the tabs keep, answered or not:
+		// they are read again when next asked for (`oneAsk`, phase1601).
+		if (init?.method && init.method !== "GET") readsAreOld();
 	}
 }
 

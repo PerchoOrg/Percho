@@ -12,7 +12,6 @@
 import { useState } from "react";
 import {
 	FlatList,
-	Image,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
 	Pressable,
@@ -25,6 +24,7 @@ import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { photoCaption } from "../../lib/community/photos";
 import { explore, fonts } from "../../theme/tokens";
 import { Text } from "../Text";
+import { TimedImage } from "../TimedImage";
 
 export interface PhotoViewerProps {
 	photos: readonly CommunityPhotoDTO[];
@@ -84,7 +84,7 @@ export function PhotoViewer({
 				scrollEventThrottle={32}
 				renderItem={({ item }) => (
 					<View style={[styles.slide, { width }]}>
-						<Image
+						<TimedImage
 							source={{ uri: item.url }}
 							style={{ width, height: height * 0.72 }}
 							resizeMode="contain"

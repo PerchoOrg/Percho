@@ -162,11 +162,12 @@ export interface FinderOpenEvent extends UsageBase {
 
 /**
  * A wait, as the phone saw it (phase1054) — see `timing.ts`. `route` and
- * `status` are a request's; `status` 0 is no answer at all.
+ * `status` are a request's; `status` 0 is no answer at all. A picture's
+ * `route` is what kind of picture it was (`pictureKind`).
  */
 export interface TimingEvent extends UsageBase {
 	type: "timing";
-	what: "request" | "feed_ready" | "film_start";
+	what: "request" | "feed_ready" | "film_start" | "picture";
 	ms: number;
 	route?: string;
 	status?: number;
