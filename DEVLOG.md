@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 16:02 UTC — phase1605.2: OTA of Directions, to 1.3.0 and 1.2.0
+
+**Actions**: phase1605's app part (9 files, one patch for both) laid on the newest update of each runtime, on the owner's 「ota」 to 「要我现在把它更新到手机上（1.3.0 和 1.2.0 两个版本，只带导航这一项）吗？」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/8774914f-ce16-4113-a39a-18454cf7b585`, on `d30b42ff`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/223b24a9-f7bd-439f-b805-d1408f36dec0`, on `b60875d4`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/directions-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both; `files.txt` is the 9 files. Every earlier "not lost" check is kept, phase1601's among them. phase1602 (Where) and phase1604 (Search on the map) are on main and not in it; their session was told to lay them on these.
+**Mended to the bases**: `NameBand` there has no `onLayout` (Android's); the rest took main's patch as it was.
+**Seen before it went**: both rehearsals (fingerprint, `tsc`, 1,813 and 1,806 tests, production server only). Both bundles, freshly installed in a simulator (iPhone 17 Pro, iOS 26.5): the feed opens, Windward's band has the mark, its menu opens and Apple Maps comes up, 47 Rustin Ridge has the mark after its address.
+**Not seen**: a real phone with the update.
+
 ## 2026-12-31 14:35 UTC — phase1605.1: where Directions ends, written and looked at; a far one is held against the boundary; the feed's hour used up
 
 **Objective**: the first writing of the end points (phase1605), a look at them, and what the look found.
