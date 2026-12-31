@@ -282,6 +282,14 @@ export const cityProfileSchema = z.object({
 });
 export type CityProfile = z.infer<typeof cityProfileSchema>;
 
+/** What a city's card reads of its profile (`CityFilm.place`, phase1590). */
+export const cardCityProfileSchema = cityProfileSchema.pick({
+  compare: true,
+  education: true,
+  gettingAround: true,
+  locationNote: true,
+});
+
 /** A stored profile, or null when the column is empty or no longer fits. */
 export function parseCityProfile(raw: unknown): CityProfile | null {
   const parsed = cityProfileSchema.safeParse(raw);

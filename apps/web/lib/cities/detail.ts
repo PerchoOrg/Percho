@@ -35,7 +35,7 @@ import {
   createUncachedAnonClient,
   createUncachedServiceClient,
 } from '@/lib/supabase/server';
-import { parseCityProfile } from '@/lib/zod/city-profile';
+import { cardCityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile';
 import type { CityDetailDTO, CityFilmCredits, CityFundamentals } from '@percho/shared/city';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { readFoundLinks } from '../communities/found-links';
@@ -203,7 +203,10 @@ export async function fetchCityFilms(
   const films = new Map<string, CityFilm>();
   const active = supabase
     .from('cities')
-    .select('id, slug, geo_unit_id, name, state, county, lat, lng, profile, page_data')
+    // Of the profile and the page's data, only what `place` below is made of (phase1590).
+    .select(
+      'id, slug, geo_unit_id, name, state, county, lat, lng, compare:profile->compare, education:profile->education, gettingAround:profile->gettingAround, locationNote:profile->locationNote, schools:page_data->schools, schoolSites:page_data->places->schoolSites',
+    )
     .eq('status', 'active')
     .not('geo_unit_id', 'is', null);
   // Each city's newest ready cut and no other (phase1590): every ready one was
@@ -243,8 +246,11 @@ export async function fetchCityFilms(
         county: city.county,
         lat: city.lat,
         lng: city.lng,
-        profile: parseCityProfile(city.profile),
-        schools: citySchools(city.slug, city.page_data),
+        profile: cardCityProfileSchema.safeParse(city).data ?? null,
+        schools: citySchools(city.slug, {
+          schools: city.schools,
+          places: { schoolSites: city.schoolSites },
+        }),
         ...(prices.has(city.id) ? { price: prices.get(city.id) } : {}),
         people: cityPeople(city.slug)?.people,
       },

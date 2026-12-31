@@ -148,8 +148,8 @@ describe('fetchVerticalVideos', () => {
       ],
     });
     const videos = await fetchVerticalVideos(client);
-    expect(ins.filter(([table]) => table === 'tour_assemblies')).toEqual([
-      ['tour_assemblies', 'id', ['new', 'spotlight']],
+    expect(ins.filter(([table]) => table === 'community_cut_shots')).toEqual([
+      ['community_cut_shots', 'id', ['new', 'spotlight']],
     ]);
     expect([...videos.byCommunity]).toEqual([
       ['a', 'new'],
@@ -183,7 +183,7 @@ describe('fetchVerticalVideos', () => {
     });
     const cuts = await fetchFilmCuts(client);
     expect(filmedCommunityIds(cuts)).toEqual(['a', 'b']);
-    expect(read).not.toContain('tour_assemblies');
+    expect(read).not.toContain('community_cut_shots');
     const videos = await fetchVerticalVideos(client, undefined, Promise.resolve(cuts));
     expect([...videos.byCommunity.keys()]).toEqual(['a', 'b']);
   });
@@ -191,7 +191,7 @@ describe('fetchVerticalVideos', () => {
   it("joins the places' categories for a page, never for every film (phase1590)", async () => {
     const tables = {
       community_cuts_in_use: [{ ...row('a', 'film'), id: '1' }],
-      tour_assemblies: [
+      community_cut_shots: [
         {
           id: '1',
           ordered_clips: [{ poi_id: 'p', poi_name: 'Park', duration_s: 4 }],

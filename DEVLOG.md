@@ -65,13 +65,14 @@ rotation, not on the way in.
 
 **Actions**:
 - `20261231123000_cuts_in_use.sql` (pushed before this): views `community_cuts_in_use` and `city_cuts_in_use`, for the service role alone.
+- `20261231150000_community_cut_shots.sql`, after the first of it was live: a shot goes to the feed without the pipeline's own fields (what was asked of the engine, what is said over it, how it is framed), half of all the feed read. And of a city's profile and page data only what its card is made of.
 - `fetchFilmCuts` is a step of its own: it names the filmed communities, so the route reads their rows, homes and Spotlights' agents beside the shot lists.
 - `CARD_COLUMNS` reads the card's parts of a profile (`cardProfileSchema`; a test holds the two together).
 - The points and categories of places are gone from the feed: `fillSegmentPoints` is deleted, the category is joined for a page only.
 - `/api/health` asks for what a phone asks for. It asked for stage 0, which has no communities. **`feed_ms` before and after this are two different measures.**
 - `fetchVerticalVideoCommunityIds` no longer reads every shot list for a list of ids.
 
-**Checks**: the old route and the new one run on the same data in seven ways of asking (the phone's, stage 0, a city, a community, a page without `videosOnly`, the dev sampler, a place there is not): the same cards in the same order with the same contents, but for `poiId`, `bucket`, `lat` and `lng` of a film's places. On the Mac 2.6–2.8 s → 1.1–1.2 s, 75 requests → 38, 29.7 MB from the database → 21.2, the answer 8.0 MB → 7.0. Not run: a request with listings, which needs a session outside the server; the app sends `listings=0`. Typecheck, lint, tests, unreachable files.
+**Checks**: the old route and the new one run on the same data in seven ways of asking (the phone's, stage 0, a city, a community, a page without `videosOnly`, the dev sampler, a place there is not): the same cards in the same order with the same contents, but for `poiId`, `bucket`, `lat` and `lng` of a film's places. On the Mac 2.6–2.8 s → 1.0–1.1 s, 75 requests → 38, 29.7 MB from the database → 11.8, the processor 890 ms → 355, the answer 8.0 MB → 7.0. Live after the first part, asked past the CDN: 3.4–4.1 s to the first byte → 2.3–3.2, with a batch of films being made. Not run: a request with listings, which needs a session outside the server; the app sends `listings=0`. Typecheck, lint, tests, unreachable files.
 
 **Decisions**:
 - The label at the top left keeps the place's name. On a city's card a tap opened the map on the place; it opens it on the city now, as a community's has since phase812. The way to tap it goes with the app's next update.
