@@ -74,7 +74,7 @@ const getCommunity = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data: community } = await supabase
     .from('communities')
-    .select('id, name, slug, city, state, description, status')
+    .select('id, name, slug, city, state, status')
     .eq('slug', slug)
     .maybeSingle();
   if (!community || community.status !== 'active') return null;
@@ -107,11 +107,10 @@ export async function generateMetadata({
     title: spotlightBy
       ? `${community.name} — a Neighborhood Spotlight by ${spotlightBy.name}`
       : `${community.name} · ${where}`,
-    description:
-      community.description?.trim() ||
-      (filmUid
-        ? `Watch ${community.name}'s neighborhood film on Percho.`
-        : `See ${community.name} on Percho.`),
+    // Never `communities.description`: Nextdoor's old text, which says who
+    // lives there ("family-friendly", "young families") — what our own Fair
+    // Housing page says we do not write (phase1614).
+    description: `${filmUid ? 'Watch the tour of' : 'See'} ${community.name} in ${where}, with its schools, home prices and what is nearby.`,
     path: `/watch/c/${community.slug}`,
     image: filmUid ? streamPosterUrl(filmUid) : hit.photo,
     origin: siteOrigin(),

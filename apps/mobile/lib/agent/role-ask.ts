@@ -14,8 +14,8 @@
  * agent" — a row on the first question card, on the You tab signed out and at
  * the foot of sign-in (`state/role-ask.ts`, `startAgent`) — is owed an
  * account, then the card, and has no way into the app until both are done; a
- * kill half-way opens on the unfinished step. Back on the account's page
- * takes the tap back.
+ * kill half-way opens on the unfinished step. Back on the account's page and
+ * the × on the card's (phase1614) take the tap back.
  *
  * A buyer is owed nothing: no sign-up page since phase1083 (owner
  * 2026-12-20, 「全部按照推荐的做」 on `/demos/app-subtraction-v1`), and they
