@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Picks 链接：谁打开的，怎么进 App</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F4F2;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 0 80px}
+.txt{padding:0 16px;max-width:820px}
+h1{font-size:26px;line-height:1.35;margin:0 0 10px}
+.txt h2{font-size:21px;line-height:1.4;margin:0 0 8px}
+.txt p,.txt li{font-size:16px;line-height:1.7;color:#333;margin:0 0 8px}
+.txt ul{margin:0;padding-left:20px}
+section{margin-top:34px;border-top:2px solid #111;padding-top:18px}
+.row{display:flex;gap:20px;overflow-x:auto;padding:10px 16px 14px;align-items:flex-start;scroll-snap-type:x proximity}
+.col{flex:0 0 auto;width:375px;max-width:calc(100vw - 40px);scroll-snap-align:center}
+.lbl{font-size:16px;font-weight:700;margin:0 4px 8px;color:#0E4534}
+.cap{font-size:15px;line-height:1.65;color:#444;margin:10px 4px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #DDD;margin:10px 0}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid #E5E5E5;font-size:15px;line-height:1.6}
+th{font-size:14px;color:#5E5E5E;font-weight:600;border-top:0}
+td:first-child{width:32%;font-weight:600}
+.askb{background:#fff;border:1px solid #DDD;border-radius:14px;padding:16px 18px;margin:0 16px;max-width:790px}
+.askb p{font-size:16px;line-height:1.7;margin:6px 0}
+
+.dev{position:relative;height:720px;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D9D9D9,0 8px 26px rgba(0,0,0,.12);display:flex;flex-direction:column;font-size:15px;line-height:1.4}
+.dev p,.dev h2,.dev h3,.dev h4{margin:0}
+.st{flex:0 0 40px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0 32px;font-size:15px}
+.st i{width:24px;height:11px;border:1.3px solid #888;border-radius:4px;background:linear-gradient(90deg,#111 70%,#fff 70%);background-clip:content-box;padding:1.5px}
+.nav{flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 16px}
+.nav.line{border-bottom:1px solid #E5E5E5}
+.bk{width:34px;height:34px;border-radius:17px;background:#F2F2F2;color:#0E4534;font-size:25px;line-height:29px;text-align:center;flex:0 0 auto}
+.dots{margin-left:auto;font-weight:800;letter-spacing:1px;font-size:18px}
+.step{margin-left:auto;color:#737373;font-size:14px}
+.face{flex:0 0 auto;border-radius:50%;background:#D9E3DE;color:#0E4534;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.gn{flex:1;min-width:0}.gn b{display:block;font-size:16px;line-height:1.25}.gn small{display:block;font-size:13px;color:#5E5E5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad{flex:1;min-height:0;padding:0 18px;overflow:hidden}
+.pad h2{font-size:24px;line-height:1.2;margin:4px 0 12px}
+.pad h3{font-size:23px;line-height:1.2;margin:12px 0 8px}
+.note{font-size:15.5px;line-height:1.5;margin-bottom:14px!important}
+.ag{display:flex;gap:10px;align-items:center}
+.ask1{margin:0 14px 14px;padding:13px 14px;border-radius:16px;background:#F2F2F2}
+.ask1 b{font-size:16px}
+.two{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;display:block;text-align:center;background:#0E4534;color:#fff;border:1.5px solid #0E4534;border-radius:13px;padding:10px 6px;font-size:15px;font-weight:600;white-space:nowrap}
+.btn.o{background:#fff;color:#0E4534}.btn.w{margin-top:10px}
+.pc{border:1px solid #E2E2E2;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.im{height:178px;background:#ddd center/cover;position:relative}
+.play{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:20px;padding:7px 13px;font-size:14px;font-weight:600}
+.pb{padding:11px 12px 12px}.pb h4{font-size:18px}.pb p{font-size:13px;color:#5E5E5E}
+.ch{display:flex;gap:6px;margin-top:10px}.ch u{flex:1;text-decoration:none;text-align:center;border:1.5px solid #E2E2E2;border-radius:13px;padding:6px 0;font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap}
+.ch u.on{border-color:#B3261E;background:#FCEDEC;color:#B3261E}
+.talk{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px;overflow:hidden}
+.tm{text-align:center;color:#737373;font-size:12.5px}
+.lst{align-self:flex-start;width:262px;border:1px solid #E2E2E2;border-radius:16px;padding:12px}.lst.r{align-self:flex-end}
+.lst b{font-size:15px;line-height:1.3;display:block}.lst small{font-size:13px;color:#5E5E5E}
+.cvs{display:flex;gap:7px;margin-top:9px}
+.cv{position:relative;width:44px;height:44px;border-radius:9px;background:#ddd center/cover;flex:0 0 auto}
+.h{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:10px;background:#fff;color:#B3261E;font-style:normal;font-size:12px;line-height:19px;text-align:center;box-shadow:0 0 0 1px #E2E2E2}
+.open{display:block;text-align:center;background:#F2F2F2;color:#0E4534;font-weight:600;font-size:14px;border-radius:20px;padding:8px;margin-top:11px}
+.me,.th{max-width:262px;border-radius:18px;padding:8px 13px;font-size:15.5px;line-height:1.35}
+.me{align-self:flex-end;background:#0E4534;color:#fff}.th{align-self:flex-start;background:#F2F2F2}
+.sent{align-self:flex-end;font-size:12.5px;color:#737373}
+.sys{font-size:13.5px;color:#5E5E5E;text-align:center;padding:2px 10px}.sys b{color:#0E4534}
+.cmp{flex:0 0 74px;display:flex;gap:9px;padding:6px 14px 24px;align-items:center}
+.plus{width:42px;height:42px;border-radius:21px;background:#F2F2F2;font-size:25px;line-height:39px;text-align:center}
+.fld{flex:1;height:42px;border:1px solid #DDD;border-radius:21px;color:#737373;line-height:40px;padding:0 15px}
+.srch{height:48px;border-radius:14px;background:#F2F2F2;display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 14px;font-size:17px;color:#737373}
+.srch u{text-decoration:none;width:35px;height:35px;border-radius:10px;background:#E2EDE7;color:#0E4534;font-weight:600;font-size:21px;line-height:33px;text-align:center}
+.any{display:flex;gap:12px;align-items:center;border:1px solid #E2E2E2;border-radius:14px;padding:12px;margin-top:12px}
+.any .ic{width:38px;height:38px;border-radius:19px;background:#F2F2F2;color:#0E4534;text-align:center;line-height:38px;font-size:17px;flex:0 0 auto}
+.any b{display:block;font-size:16px}.any small{font-size:13px;color:#5E5E5E}.any i,.cl i{margin-left:auto;font-style:normal;color:#999;font-size:20px}
+.sec{font-size:14px;color:#5E5E5E;font-weight:600;margin:18px 0 4px!important}
+.cl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EDEDED;font-size:16px}
+.tick{margin-left:auto;width:22px;height:22px;border-radius:11px;border:1.5px solid #C9C9C9}
+.cl.p i{margin-left:0}.nw{width:9px;height:9px;border-radius:5px;background:#0E4534;flex:0 0 auto}
+.sub{font-size:14px;color:#5E5E5E}.big{font-size:17px;font-weight:700;margin:14px 0 4px!important}.more{font-size:14px;color:#5E5E5E;padding:11px 0}
+.bar{display:flex;align-items:center;gap:11px;padding:7px 0}.bar b{font-size:15.5px}.bar .n{margin-left:auto;font-weight:600}
+.wx{flex:0 0 50px;display:flex;align-items:center;gap:10px;background:#EDEDED;margin-top:-1px;padding:0 16px;font-size:18px;font-weight:600}
+.wx div{flex:1;min-width:0;text-align:center}.wx b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wx small{display:block;font-size:11px;color:#777;font-weight:400}
+.saf{flex:0 0 46px;padding:3px 16px}.saf span{display:block;background:#EFEFEF;border-radius:12px;height:38px;line-height:38px;text-align:center;font-size:15px}
+.wh{flex:0 0 60px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid #E2E2E2}
+.pill{border:1.5px solid #0E4534;color:#0E4534;border-radius:20px;padding:4px 11px;font-size:13.5px;font-weight:600}.pill.f{background:#0E4534;color:#fff}
+.have{flex:0 0 auto;text-align:center;font-size:14px;color:#5E5E5E;padding:9px 10px;border-bottom:1px solid #EDEDED}.have b{color:#0E4534}
+.web{padding-top:14px}.web h3{margin-top:10px}
+.box{border:1px solid #E2E2E2;border-radius:16px;padding:14px;margin-bottom:14px}.box h4{font-size:18px}.box p{font-size:14px;color:#5E5E5E;margin-top:3px}
+.in{display:block;background:#F2F2F2;border-radius:12px;padding:11px 12px;margin-top:11px;font-size:14.5px;color:#737373;white-space:nowrap;overflow:hidden}
+.done{display:block;background:#E2EDE7;color:#0E4534;font-weight:600;text-align:center;border-radius:12px;padding:11px;margin-top:11px}
+.get{border-top:1px solid #E5E5E5;margin-top:14px;padding-top:13px}.get b{font-size:16.5px}.get .q{text-align:center;font-size:13px;margin-top:8px}
+.dim{opacity:.35}
+.msg{margin:14px 14px 0;padding:13px 14px;border-radius:16px;background:#E2EDE7}.msg b{font-size:16px;color:#0E4534}.msg p{font-size:14px;color:#5E5E5E;margin-top:2px}
+.up{margin-top:-122px}
+.hint{display:none}@media (max-width:1100px){.txt .hint{display:block;font-size:14px;color:#5E5E5E;margin:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 30px;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+.sheet>b{font-size:19px}.sheet p{font-size:15px;color:#444;margin:5px 0 4px}.gr{width:38px;height:4px;border-radius:2px;background:#C4C4C4;margin:0 auto 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="txt">
+<h1>Picks 链接：谁打开的，多人怎么算，怎么进 App</h1>
+<p>比名字、看谁先打开，都是猜。改成两条：<b>问打开的人一次</b>，<b>每个人的选择分开算</b>。</p>
+<p>图里的 agent 和客户都是编的。Lily 是 agent 叫的名字，Qing Chen 是她的账号名。</p>
+</div>
+
+<section>
+<div class="txt"><h2>1　谁打开的：在 App 里问一次</h2><p class="hint">手机图可以左右滑。</p></div>
+<div class="row">
+<div class="col"><div class="lbl">买家第一次在 App 里打开</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="nav"><span class="bk">‹</span></div>
+<div class="ask1"><b>Grace made this for Lily. Is that you?</b><div class="two"><span class="btn">Yes, I’m Lily</span><span class="btn o">No, someone else</span></div></div>
+<div class="pad"><div class="ag"><span class="face" style="width:42px;height:42px;font-size:15px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div></div>
+<h3>Lily, 4 communities I’d love to show you</h3><p class="note">Hi Lily,<br>I went through these with what you told me in mind…</p><div class="pc"><div class="im" style="background-image:url(/demos/picks-who-opened-v1/c1.jpg)"><span class="play">▶ Explore this neighborhood</span></div><div class="pb"><h4>Ashbury</h4><p>Alpharetta, GA</p><div class="ch"><u class="">♥<br>Like</u><u>?<br>Maybe</u><u>✕<br>Not for us</u><u>✎<br>Note</u></div></div></div></div></div><p class="cap">顶上只问一句，不回答也能看、能选。点 Yes，清单就接到 Lily 名下。点 No，填一个自己的名字，另算一位客户。</p></div>
+<div class="col"><div class="lbl">买家：和 agent 的对话</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="nav line"><span class="bk">‹</span><span class="face" style="width:34px;height:34px;font-size:12px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div><span class="dots">···</span></div>
+<div class="talk"><div class="tm">Dec 31 · 3:22 PM</div>
+<div class="lst"><b>Lily, 4 communities I’d love to show you</b><small>4 communities</small><div class="cvs"><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c1.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c2.jpg)"></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c3.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c4.jpg)"></span></div><span class="open">Open</span></div>
+<div class="me">My shortlist: ♥ Ashbury, ♥ Apalachee Farms. Not for us: Art Foundry</div>
+<div class="th">Great picks. Saturday at 10?</div>
+<div class="tm">Jan 3 · 11:05 AM</div>
+<div class="lst"><b>Lily, 3 more near Ashbury</b><small>3 communities</small><div class="cvs"><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c2.jpg)"></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c4.jpg)"></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c3.jpg)"></span></div><span class="open">Open</span></div></div>
+<div class="cmp"><span class="plus">+</span><span class="fld">Message Grace</span></div></div><p class="cap">清单、发出的 shortlist、消息都在一处。下一份清单直接进来，手机会响，不再走链接，也不再问。</p></div>
+<div class="col"><div class="lbl">Agent：看到的 Lily</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="nav line"><span class="bk">‹</span><span class="face" style="width:34px;height:34px;font-size:12px">L</span><div class="gn"><b>Lily</b><small>Qing Chen in the app</small></div><span class="dots">···</span></div>
+<div class="talk"><div class="tm">Dec 31 · 3:22 PM</div>
+<div class="lst r"><b>Lily, 4 communities I’d love to show you</b><small>4 communities · Opened</small><div class="cvs"><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c1.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c2.jpg)"></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c3.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c4.jpg)"></span></div></div>
+<div class="sys">Lily opened it in the app, as Qing Chen. <b>Not Lily?</b></div>
+<div class="th">My shortlist: ♥ Ashbury, ♥ Apalachee Farms. Not for us: Art Foundry</div>
+<div class="me">Great picks. Saturday at 10?</div><div class="sent">Sent</div></div>
+<div class="cmp"><span class="plus">+</span><span class="fld">Message Lily</span></div></div><p class="cap">名字还是 agent 自己起的，下面写着账号名。认错了，点 Not Lily? 就分开。</p></div>
+</div>
+<div class="txt">
+<ul>
+<li>只有 agent 起的名字和账号名对不上时才问。对得上，或者以前接过，都不问。</li>
+<li>点了 Yes，agent 那边的 Not delivered 就没了，之前写的消息送到，两边可以直接聊。</li>
+<li>之前写的消息只给点了 “Yes, I’m Lily” 的人。第二个人也说自己是 Lily，要 agent 确认。</li>
+</ul>
+</div>
+</section>
+
+<section>
+<div class="txt"><h2>2　一家人、转发、群发：每人一份选择</h2>
+<p>现在同一个链接只有一份选择：后点的盖掉先点的，写给 agent 的备注别人也看得到。</p></div>
+<div class="row">
+<div class="col"><div class="lbl">Agent：第一步多一个选项</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="nav"><span class="bk">‹</span><span class="step">1 of 4</span></div>
+<div class="pad"><h2>Who are these picks for?</h2><div class="srch"><span>Client’s name</span><u>+</u></div>
+<div class="any"><span class="ic">⛓</span><div><b>Anyone with the link</b><small>For a group chat or a post. No name on it.</small></div><i>›</i></div>
+<p class="sec">Recent clients</p>
+<div class="cl"><span class="face" style="width:38px;height:38px;font-size:14px">L</span><b>Lily</b><span class="tick"></span></div><div class="cl"><span class="face" style="width:38px;height:38px;font-size:14px">D</span><b>Daniel</b><span class="tick"></span></div><div class="cl"><span class="face" style="width:38px;height:38px;font-size:14px">E</span><b>Emma & Josh</b><span class="tick"></span></div><div class="cl"><span class="face" style="width:38px;height:38px;font-size:14px">M</span><b>Mei</b><span class="tick"></span></div></div></div><p class="cap">发到群里选 Anyone with the link。标题和信里不写名字，也不会问“你是 Lily 吗”。</p></div>
+<div class="col"><div class="lbl">群里的人：在网页上发送</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="wx"><span>✕</span><div><b>4 communities I’d love to show you</b><small>www.percho.co</small></div><span>···</span></div><div class="wh"><span class="face" style="width:38px;height:38px;font-size:14px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div><span class="pill ">Message</span><span class="pill ">Email</span></div>
+<div class="pad web"><div class="pc"><div class="im" style="background-image:url(/demos/picks-who-opened-v1/c3.jpg)"><span class="play">▶ Explore this neighborhood</span></div><div class="pb"><h4>Apalachee Farms</h4><p>Dacula, GA</p><div class="ch"><u class="on">♥<br>Like</u><u>?<br>Maybe</u><u>✕<br>Not for us</u><u>✎<br>Note</u></div></div></div>
+<div class="box"><h4>Your shortlist</h4><p>2 liked · 1 maybe · 1 not for us</p><span class="in">Your name, so Grace knows who it’s from</span><span class="btn w">Send my shortlist to Grace</span></div>
+<div class="box"><h4>Follow these 4 communities</h4><p>Get an email when a home lists.</p></div></div></div><p class="cap">每个人只看到自己点的。发送时填名字，agent 才知道是谁。发给一个人的清单，名字已经填好，可以改。</p></div>
+<div class="col"><div class="lbl">Agent：一份群发的结果</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="nav"><span class="bk">‹</span><span class="dots">···</span></div>
+<div class="pad"><h2>4 communities I’d love to show you</h2><p class="sub">Anyone with the link · sent Dec 31</p>
+<p class="big">9 looked · 3 sent a shortlist</p>
+<div class="cl p"><span class="face" style="width:38px;height:38px;font-size:14px">A</span><div class="gn"><b>Amy</b><small>♥ Ashbury, Apalachee Farms · 1 note</small></div><span class="nw"></span><i>›</i></div><div class="cl p"><span class="face" style="width:38px;height:38px;font-size:14px">K</span><div class="gn"><b>Kevin</b><small>♥ Ashbury · ? Rosewood Lake</small></div><span class="nw"></span><i>›</i></div><div class="cl p"><span class="face" style="width:38px;height:38px;font-size:14px">S</span><div class="gn"><b>Sofia</b><small>✕ all 4 · Too far</small></div><i>›</i></div>
+<p class="more">6 more looked and gave no name.</p>
+<p class="sec">What they liked</p>
+<div class="bar"><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c1.jpg)"></span><b>Ashbury</b><span class="n">♥ 2</span></div><div class="bar"><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c3.jpg)"></span><b>Apalachee Farms</b><span class="n">♥ 1</span></div><div class="bar"><span class="cv" style="background-image:url(/demos/picks-who-opened-v1/c2.jpg)"></span><b>Rosewood Lake</b><span class="n">♥ 0</span></div></div></div><p class="cap">发过 shortlist 的人各是一位新客户。只看没选的只算人数。</p></div>
+</div>
+<div class="txt">
+<table>
+<tr><th>情况</th><th>怎么算</th></tr>
+<tr><td>一个人，手机和 iPad</td><td>App 里是同一个账号，算一个人。网页上先分开，都用 Lily 发送就合成一个。</td></tr>
+<tr><td>夫妻一起看</td><td>各选各的。先生点 No，填 Tom。agent 在 Lily 的清单下看到 Lily 和 Tom 两份选择。</td></tr>
+<tr><td>转给朋友</td><td>朋友另算一位新客户，标明来自 Lily 的链接。看不到 Lily 的选择、备注和私信。</td></tr>
+<tr><td>发到群里</td><td>每人一份。填了名字的成为新客户。两个同名的不自动合并，agent 可以手动合。</td></tr>
+</table>
+</div>
+</section>
+
+<section>
+<div class="txt"><h2>3　进 App：不挡路，该出现时才出现</h2>
+<p>影片、数据、在售房、选择、发送，在网页上全都能用，不弹窗。App 只在四个地方出现：</p></div>
+<div class="row">
+<div class="col"><div class="lbl">① 已经有 App：顶上一行小字</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="wx"><span>✕</span><div><b>Lily, 4 communities I’d love to…</b><small>www.percho.co</small></div><span>···</span></div><div class="wh"><span class="face" style="width:38px;height:38px;font-size:14px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div><span class="pill ">Message</span><span class="pill ">Email</span></div>
+<div class="have">Have the Percho app? <b>Open this list in it ›</b></div>
+<div class="pad web"><div style="margin-top:14px"><span class="face" style="width:58px;height:58px;font-size:21px">GP</span></div><h3>Lily, 4 communities I’d love to show you</h3><p class="note">Hi Lily,<br>I went through these with what you told me in mind…</p><div class="pc"><div class="im" style="background-image:url(/demos/picks-who-opened-v1/c1.jpg)"><span class="play">▶ Explore this neighborhood</span></div><div class="pb"><h4>Ashbury</h4><p>Alpharetta, GA</p><div class="ch"><u class="">♥<br>Like</u><u>?<br>Maybe</u><u>✕<br>Not for us</u><u>✎<br>Note</u></div></div></div></div></div><p class="cap">只在微信这类自带浏览器里出现。微信可能不让直接跳，那就指给他看右上角 ··· → Open in Safari。在短信里点链接，有 App 会直接进去，不用提示。</p></div>
+<div class="col"><div class="lbl">② agent 发了消息</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="wx"><span>✕</span><div><b>Lily, 4 communities I’d love to…</b><small>www.percho.co</small></div><span>···</span></div><div class="wh"><span class="face" style="width:38px;height:38px;font-size:14px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div><span class="pill ">Message</span><span class="pill ">Email</span></div>
+<div class="msg"><b>Grace sent you a message</b><p>Read it and reply in the Percho app.</p><div class="two"><span class="btn">I have the app</span><span class="btn o">Get the app</span></div></div>
+<div class="pad web"><div><span class="face" style="width:58px;height:58px;font-size:21px">GP</span></div><h3>Lily, 4 communities I’d love to show you</h3><p class="note">Hi Lily,<br>I went through these with what you told me in mind…</p><div class="pc"><div class="im" style="background-image:url(/demos/picks-who-opened-v1/c1.jpg)"><span class="play">▶ Explore this neighborhood</span></div><div class="pb"><h4>Ashbury</h4><p>Alpharetta, GA</p><div class="ch"><u class="">♥<br>Like</u><u>?<br>Maybe</u><u>✕<br>Not for us</u><u>✎<br>Note</u></div></div></div></div></div><p class="cap">agent 点 Invite，或者写了消息，打开链接就看到这条。现在它只通向 App Store；再点一次链接，在微信里还是网页，已经有 App 的人也进不去。改成两个按钮，各走各的路。</p></div>
+<div class="col"><div class="lbl">③ 刚发完 shortlist</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="saf"><span>percho.co</span></div><div class="wh"><span class="face" style="width:38px;height:38px;font-size:14px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div><span class="pill ">Message</span><span class="pill ">Email</span></div>
+<div class="pad web"><div class="up"><div class="pc"><div class="im" style="background-image:url(/demos/picks-who-opened-v1/c4.jpg)"><span class="play">▶ Explore this neighborhood</span></div><div class="pb"><h4>Art Foundry</h4><p>Atlanta, GA</p><div class="ch"><u class="">♥<br>Like</u><u>?<br>Maybe</u><u>✕<br>Not for us</u><u>✎<br>Note</u></div></div></div></div>
+<div class="box"><h4>Your shortlist</h4><p>2 liked · 1 maybe · 1 not for us</p><span class="done">✓ Sent to Grace</span>
+<div class="get"><b>See Grace’s answer in the app</b><p>Messages, new homes in these communities and everything you liked, in one place.</p><span class="btn w">Get the Percho app</span><p class="q">This link keeps working without it.</p></div></div></div></div><p class="cap">这时他在等回复，App 正好有用。这是最主要的下载机会。</p></div>
+<div class="col"><div class="lbl">④ 想和 agent 说话</div><div class="dev "><div class="st"><b>9:41</b><i></i></div><div class="saf"><span>percho.co</span></div><div class="wh"><span class="face" style="width:38px;height:38px;font-size:14px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div><span class="pill f">Message</span><span class="pill ">Email</span></div>
+<div class="pad web dim"><div style="margin-top:14px"><span class="face" style="width:58px;height:58px;font-size:21px">GP</span></div><h3>Lily, 4 communities I’d love to show you</h3><p class="note">Hi Lily,<br>I went through these with what you told me in mind…</p><div class="pc"><div class="im" style="background-image:url(/demos/picks-who-opened-v1/c1.jpg)"><span class="play">▶ Explore this neighborhood</span></div><div class="pb"><h4>Ashbury</h4><p>Alpharetta, GA</p><div class="ch"><u class="">♥<br>Like</u><u>?<br>Maybe</u><u>✕<br>Not for us</u><u>✎<br>Note</u></div></div></div></div>
+<div class="sheet"><div class="gr"></div><b>Message Grace</b><p>Messages with Grace are in the Percho app, so you both keep them in one place.</p><span class="btn w">Get the Percho app</span><span class="btn w o">Email Grace instead</span></div></div><p class="cap">对话只在 App 里，所以在这里请他下载。不想装，可以发邮件。</p></div>
+</div>
+<div class="txt">
+<ul>
+<li>从这些按钮进 App，网页上选过的会带过去。刚装好的，回到这个链接再点一次就行。</li>
+<li>安卓版还没上架，安卓手机上四处都不出现。</li>
+</ul>
+</div>
+</section>
+
+<section>
+<div class="askb"><p><b>怎么回复</b></p><p>三块都行，回「做」。要改哪一块，说号码：1 问一次，2 每人一份，3 进 App 的四个地方。</p></div>
+</section>
+</div>
+</body>
+</html>

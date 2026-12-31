@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:42 UTC — phase1629: who opened a Community Picks link, several people on one link, and the ways into the app, drawn (`/demos/picks-who-opened-v1`); nothing is built
+
+**Owner**, after an agent sent him a list by link: no "Send my shortlist", nothing said the app could open it, and the list is not in his conversation with that agent; 「review 一下这个 process，告诉我你的判断和方案」. On my first plan: is there a better way than comparing names; one link read by several people or sent to a group must be designed; the page must not read as if only the app can show it, and must take the chance to offer the app at the right moments. Then a second agent's test: a message to a client by name, Invite, and the client still cannot write back.
+
+**Found** (code and the production rows, read only):
+- "Send my shortlist" and Maybe are drawn only for a list with a `brief`: the 6 made by script. None of the 7 sent lists agents made in the app has them, and on those no heart or note is told to the agent (`notify-community-picks.ts` looks at `answered_at` alone).
+- `claimPick` joins a list to the conversation only when `samePerson` finds the account's first name in the client's. What an agent calls a client is often not the account's name; 11 of 17 accounts have no name at all.
+- Answers are one a list (`community_pick_reactions`, by list and community): on a link two people open, the later answer replaces the earlier, and each reads the other's notes.
+- The second test: that list had been opened on the web alone, in WeChat, never in the app. The invitation sends the same link, WeChat keeps it, and the page's band leads only to the App Store: someone who has the app goes round in a circle.
+
+**The design** (three numbered parts on the page): (1) the app asks the person once, "Grace made this for Lily. Is that you?", only when the names differ; (2) answers are kept by person, a list can be for "Anyone with the link", and a name is given when a shortlist is sent from the web; (3) the page does everything without the app, which shows in four places: a line at the top in browsers that keep links to themselves, the agent's message, after a shortlist is sent, and Message.
+**Decisions**: not the phone number or email as the key: the agent would have to have it, and 2 of the 3 Apple accounts hide their address. Not the first to open: a forwarded link would give the agent's messages to somebody else.
+**Reverses, if he says yes**: phase1063's two answers on an agent's own list; part of phase1063.7 (no way into the app from `/p`), by his own words today.
+**Not known**: whether WeChat lets `x-safari-https:` through (phase704, never confirmed on a phone); the page falls back to pointing at ··· → Open in Safari.
+**Next steps**: his word. It needs a table for answers by person (nothing dropped) and an app update for parts 1 and 2; the web half of 3 can go first.
+
 ## 2026-12-31 23:41 UTC — phase1628: a neighborhood's web page says what the app's page says
 
 **Objective**: owner, told that `/c/<slug>` still said "In its favor / Worth knowing" and that a client sees it when an agent shares a link: 「那你肯定得把它做一下呀，先修它。」
