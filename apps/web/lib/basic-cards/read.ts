@@ -12,19 +12,17 @@
  * the view and the photographs are closed to everyone else. What leaves here
  * is what the card shows.
  */
-import { areaFactGroups, areaUnitId } from '@/lib/cities/area-detail';
+import { areaUnitId } from '@/lib/cities/area-detail';
 import { areaFigureCells, readAreaCard } from '@/lib/cities/area-figures';
 import { cityPriceById } from '@/lib/cities/detail';
-import { fetchCityFacts } from '@/lib/cities/facts';
-import { cityPeople, peopleShort } from '@/lib/cities/population';
-import { readFactsOf } from '@/lib/communities/facts-store';
+import { cityPeople } from '@/lib/cities/population';
 import { type PoolCommunityDTO, fetchHomesForSale } from '@/lib/feed/community-pool';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
 import { cityGlance, communityGlance } from '@/lib/feed/glance';
 import { cityUnitId } from '@/lib/feed/pool-focus';
 import type { TypedClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
-import { NO_FUNDAMENTALS, areaSizeLine, communityLines, coverCard, withSold } from './card';
+import { NO_FUNDAMENTALS, coverCard, withSold } from './card';
 import { oneACommunity } from './found';
 import { type BasicLevel, basicPlace, readSold, readStills } from './stills';
 
@@ -80,7 +78,7 @@ async function communityCards(sb: TypedClient, ids: readonly string[]): Promise<
         ...(profile?.homeFacts ? { homeFacts: profile.homeFacts } : {}),
         ...(profile?.priceRange ? { priceRange: profile.priceRange } : {}),
         ...(forSale ? { homesForSale: forSale } : {}),
-        ...coverCard(cover, communityLines(profile ?? {})[0]),
+        ...coverCard(cover),
       },
     ];
   });
@@ -114,10 +112,9 @@ async function communitiesOf(
 }
 
 async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> {
-  const [row, stills, facts, prices] = await Promise.all([
+  const [row, stills, prices] = await Promise.all([
     sb.from('cities').select('slug, name, state, county, lat, lng').eq('id', id).single(),
     readStills(sb, 'city', [id]),
-    fetchCityFacts(sb, id),
     cityPriceById(sb, id),
   ]);
   if (row.error) throw new Error(`basic city: ${row.error.message}`);
@@ -144,19 +141,14 @@ async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
     sampleCommunityNames: [],
     stats: {},
     ...(within.length > 0 ? { basicCommunities: within.length } : {}),
-    ...coverCard(cover, facts?.good[0]?.line),
+    ...coverCard(cover),
   };
 }
 
 async function areaCard(sb: TypedClient, id: string): Promise<BasicUnit | null> {
-  const [row, stills, facts] = await Promise.all([
-    sb
-      .from('metro_areas')
-      .select('slug, name, state, lat, lng, population, population_rank, page_data')
-      .eq('id', id)
-      .single(),
+  const [row, stills] = await Promise.all([
+    sb.from('metro_areas').select('slug, name, state, lat, lng, page_data').eq('id', id).single(),
     readStills(sb, 'area', [id]),
-    readFactsOf(sb, 'area', id).then(areaFactGroups),
   ]);
   if (row.error) throw new Error(`basic area: ${row.error.message}`);
   const a = row.data;
@@ -178,12 +170,7 @@ async function areaCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
     communityCount: 0,
     sampleCommunityNames: [],
     stats: {},
-    ...coverCard(
-      cover,
-      a.population
-        ? areaSizeLine(peopleShort(a.population), a.population_rank)
-        : facts.flatMap((g) => g.good)[0]?.line,
-    ),
+    ...coverCard(cover),
   };
 }
 

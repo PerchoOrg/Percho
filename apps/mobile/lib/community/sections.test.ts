@@ -226,7 +226,6 @@ describe("priceSection", () => {
 			"What homes across Windward sold for",
 			"What homes across St. Ives are asking",
 			"across Windward",
-			"Sold for $350K to $513K across Windward",
 			"Suwanee's median price",
 			"typical home value",
 		]) {
