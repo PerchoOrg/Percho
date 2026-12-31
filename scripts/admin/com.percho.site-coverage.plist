@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.percho.site-coverage</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
+    <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/build-site-coverage.ts</string>
+    <string>--apply</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/apocalypsee/Workspace/Percho/apps/web</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+  <!-- Every night, local time, after com.percho.fmls-stats and com.percho.prune-films, so it counts
+       what they left. A run missed while the Mac slept fires on wake. -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>5</integer><key>Minute</key><integer>12</integer></dict>
+  <key>StandardOutPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-site-coverage.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/apocalypsee/Library/Logs/percho-site-coverage.log</string>
+</dict>
+</plist>

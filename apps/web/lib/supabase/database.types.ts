@@ -5715,6 +5715,39 @@ export type Database = {
         }
         Relationships: []
       }
+      site_coverage: {
+        Row: {
+          areas: number
+          cities: number
+          facts: number
+          id: boolean
+          made_at: string
+          map: string
+          neighborhoods: number
+          tours: number
+        }
+        Insert: {
+          areas: number
+          cities: number
+          facts: number
+          id?: boolean
+          made_at?: string
+          map: string
+          neighborhoods: number
+          tours: number
+        }
+        Update: {
+          areas?: number
+          cities?: number
+          facts?: number
+          id?: boolean
+          made_at?: string
+          map?: string
+          neighborhoods?: number
+          tours?: number
+        }
+        Relationships: []
+      }
       site_views: {
         Row: {
           at: string

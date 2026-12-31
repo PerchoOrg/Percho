@@ -87,6 +87,10 @@ const SERVICES: Record<string, Service> = {
     without: '“Share video” in the app waits for ever.',
     fresh: true,
   },
+  'site-coverage': {
+    what: 'Counts what Percho covers and draws the map of it for the Agents page, every night.',
+    without: 'The numbers and the map on percho.co stop growing.',
+  },
   spotlights: {
     what: 'Cuts the Spotlights agents hand in.',
     without: 'A Spotlight handed in stays uncut.',
