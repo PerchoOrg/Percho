@@ -5864,6 +5864,14 @@ export type Database = {
         }
         Relationships: []
       }
+      community_cut_shots: {
+        Row: {
+          cues: Json | null
+          id: string | null
+          ordered_clips: Json | null
+        }
+        Relationships: []
+      }
       community_cuts_in_use: {
         Row: {
           agent_film_id: string | null
