@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 03:19 UTC — phase1584: a place tapped by name opens, though it was hidden once
+
+**Objective**: owner, 「搜索windward 点击windward但是打开的是caravelle at windward park」.
+
+**Found**: a card hidden with the thumbs-down leaves a deck when its screen comes to the front (`feed.tsx`, phase415), so that one hidden on an Explore page is gone on the way back. expo-router runs a screen's first focus callback a render late (`useOptionalNavigation`), when the deck of a list is already dealt: the place just tapped was taken out as it opened, and the next of the list stood in front. "windward" lists Windward, then Caravelle at Windward Park. The same from Recent, which opens through `openPlace` too. Saved and "You may also like" never list a hidden place.
+
+**Actions**: `hiddenSinceOpen` (`lib/feed/hidden.ts`, tested): a list's deck loses only what was hidden after it opened. The feed and a place's own deck are as before; they are dealt without the hidden.
+
+**Decisions**: the other hidden places of the list stay in its deck too. The list shows them, and `place-deck.ts` already says a list opens a hidden place.
+
+**Checked**: `pnpm check`. In a simulator of its own, the 1.3.0 build against production, the same phone data with the old bundle and the new: Windward hidden on Recent and tapped opens Caravelle at Windward Park before, Windward after, and Windward still on the way back from its Explore page. Walked from Recent, not from the Search box: each search there writes to `search_log`.
+
+**Remaining**: that Windward is hidden on the owner's phone is inferred from this, not read. On phones with the next OTA, which waits for his word.
+
 ## 2026-12-31 03:16 UTC — The older films' wrong pictures: done, 311 films cut again; and photographers' names our own step takes out go to the owner (phase1583, `/demos/painted-names-v1`)
 
 **Objective**: the end of what phase1555 put on a page. Owner 2026-12-30: 「你来审核就行」, so every change was judged here, applied, cut again and looked at; and 「是管线里缺少的步骤吗 如果是记得在管线里改好」 for what let them in.

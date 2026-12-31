@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FeedPool } from "./generate-feed";
 import { generateFeed } from "./generate-feed";
-import { withoutHidden } from "./hidden";
+import { hiddenSinceOpen, withoutHidden } from "./hidden";
 import { EMPTY_SIGNALS } from "./signals";
 
 const unit = (slug: string) => ({
@@ -63,5 +63,25 @@ describe("withoutHidden", () => {
 		expect(cards.length).toBeGreaterThan(0);
 		expect(cards.map((c) => c.id)).not.toContain("c2");
 		expect(cards.map((c) => c.id)).not.toContain("area-city:duluth-ga");
+	});
+});
+
+describe("hiddenSinceOpen", () => {
+	it("keeps a place hidden long ago in the list it was tapped in", () => {
+		expect([...hiddenSinceOpen(["windward"], new Set(["windward"]))]).toEqual(
+			[],
+		);
+	});
+
+	it("takes out what was hidden after the list opened", () => {
+		const gone = hiddenSinceOpen(
+			["windward", "caravelle"],
+			new Set(["windward"]),
+		);
+		expect([...gone]).toEqual(["caravelle"]);
+	});
+
+	it("takes every hidden card out of a deck dealt without them", () => {
+		expect([...hiddenSinceOpen(["c1", "c2"], new Set())]).toEqual(["c1", "c2"]);
 	});
 });
