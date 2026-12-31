@@ -13,16 +13,11 @@ import { type ShelfEntry, linesOf } from "./shelves";
 
 export type SavedSort = "saved" | "priceUp" | "priceDown" | "city";
 
-/** As the menu says them, and as the button does once one is chosen. */
-export const SORTS: readonly {
-	value: SavedSort;
-	label: string;
-	button: string;
-}[] = [
-	{ value: "saved", label: "Recently saved", button: "Sort" },
-	{ value: "priceUp", label: "Price, low to high", button: "Price ↑" },
-	{ value: "priceDown", label: "Price, high to low", button: "Price ↓" },
-	{ value: "city", label: "City, A to Z", button: "City" },
+export const SORTS: readonly { value: SavedSort; label: string }[] = [
+	{ value: "saved", label: "Recently saved" },
+	{ value: "priceUp", label: "Price, low to high" },
+	{ value: "priceDown", label: "Price, high to low" },
+	{ value: "city", label: "City, A to Z" },
 ];
 
 const TIMES: Record<string, number> = { K: 1_000, M: 1_000_000 };

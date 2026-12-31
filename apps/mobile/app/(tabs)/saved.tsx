@@ -76,6 +76,7 @@ import {
 	ScrollView,
 	StyleSheet,
 	View,
+	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
@@ -158,8 +159,12 @@ const FAN = [
 	},
 ] as const;
 
+/** What the title's row keeps from its buttons: its edges, the gap, a title still read. */
+const BESIDE_BTNS = 20 + 64 + 8 + 20;
+
 export default function SavedTab() {
 	const insets = useSafeAreaInsets();
+	const { width } = useWindowDimensions();
 	const allItems = useSavedStore((s) => s.items);
 	// The communities-only build (`lib/listings-in-app.ts`) shows no homes. A
 	// home saved by an earlier build stays on the account; it is only not
@@ -665,21 +670,18 @@ export default function SavedTab() {
 				>
 					Saved
 				</Text>
-				<View style={styles.hdrBtns}>
+				<View style={[styles.hdrBtns, { maxWidth: width - BESIDE_BTNS }]}>
 					{/* What the shortlist shows, and in what order. Words, not glyphs:
-					    a word is its own label, and says what is chosen. */}
+					    a word is its own label. Filter says what it is narrowed to; the
+					    order can be read off the tiles, and three buttons beside the
+					    title have no room for its words. */}
 					{headButton(
 						"filter",
 						filter === "all" ? "Filter" : FILTER_LABEL[filter],
 						filter !== "all",
 						"Filter saved items",
 					)}
-					{headButton(
-						"sort",
-						SORTS.find((o) => o.value === sort)?.button ?? "Sort",
-						sort !== "saved",
-						"Sort saved items",
-					)}
+					{headButton("sort", "Sort", sort !== "saved", "Sort saved items")}
 					{canSelect && (
 						<Pressable
 							style={[styles.iconBtn, selecting && styles.iconBtnOn]}
@@ -841,7 +843,7 @@ const styles = StyleSheet.create({
 	},
 	title: { ...textStyles.title1, color: colors.ink },
 	/** The title gives way first, then Filter: a button's word is read whole. */
-	titleByBtns: { flexShrink: 100, minWidth: 70 },
+	titleByBtns: { flexShrink: 1 },
 	/** The gap the Filter's own row left over the grid. */
 	hdrOverGrid: { marginBottom: 14 },
 	hdrBtns: {
@@ -849,7 +851,6 @@ const styles = StyleSheet.create({
 		gap: 6,
 		paddingBottom: 3,
 		marginLeft: 8,
-		flexShrink: 1,
 	},
 	iconBtn: {
 		minHeight: 34,
