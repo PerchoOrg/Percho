@@ -304,6 +304,7 @@ export default function CommunityWhyScreen() {
 						name={data.name}
 						{...(place ? { place } : {})}
 						{...(profile?.age ? { mark: <AgeMark age={profile.age} /> } : {})}
+						{...(data.visit ? { go: { name: data.name, ...data.visit } } : {})}
 						{...(LISTINGS_IN_APP || homesOn
 							? {
 									deck: (

@@ -48,6 +48,7 @@ import { dedupeLabels } from '@/lib/communities/labels';
 import { type CommunityPhotoDTO, fetchCommunityPhotos } from '@/lib/communities/photos';
 import { type PoliceCrime, fetchPolice, policeCrimeOf } from '@/lib/communities/police';
 import { type CommunityReviewsDTO, fetchCommunityReviews } from '@/lib/communities/reviews';
+import { fetchVisit } from '@/lib/communities/visit';
 import { fetchPoiCounts } from '@/lib/feed/community-pool';
 import { communityGlance } from '@/lib/feed/glance';
 import type { TourSegment } from '@/lib/feed/tour-segments';
@@ -131,6 +132,11 @@ export interface CommunityDetailDTO {
    * view places a save by it (phase386). Absent when the row has no point.
    */
   center?: { lat: number; lng: number };
+  /**
+   * Where Directions takes a buyer (phase1605, `visit.ts`): a street its homes
+   * stand on, which `center` need not be. Absent where none of its own is known.
+   */
+  visit?: { lat: number; lng: number };
   /**
    * The community's video, chosen by the SAME priority the feed card uses
    * (`fetchVerticalVideos`): its ready assembled tour on Cloudflare Stream
@@ -312,7 +318,7 @@ export async function fetchCommunityDetail(
   if (!row) return null;
   // Counts of real places, fetched here too so this page cannot show WEAKER
   // facts than the tile the user tapped to reach it.
-  const [poiCounts, videos, reviews, stored, basic, police, priceTrend] = await Promise.all([
+  const [poiCounts, videos, reviews, stored, basic, police, visit, priceTrend] = await Promise.all([
     fetchPoiCounts(supabase, [row.id]),
     // Uncached, so a re-cut film reaches this page — see `fetchVerticalVideos`.
     fetchVerticalVideos(createUncachedServiceClient(), { communityIds: [row.id] }),
@@ -320,6 +326,7 @@ export async function fetchCommunityDetail(
     fetchCommunityProfile(row.id),
     opts.basic ? readBasic(row.id) : { stills: [], sold: null },
     fetchPolice(row.id),
+    fetchVisit(row.id),
     opts.basic
       ? fetchPriceTrend(createUncachedServiceClient(), [
           communityPlace(row.id),
@@ -386,6 +393,7 @@ export async function fetchCommunityDetail(
     policeCrime?.level === 'city' && policeCrime.place === row.city ? policeCrime : undefined;
   return {
     ...detail,
+    ...(visit ? { visit } : {}),
     ...(firstStill ? { heroUrl: firstStill.url } : {}),
     ...(reviews ? { reviews } : {}),
     ...(profile ? { profile } : {}),

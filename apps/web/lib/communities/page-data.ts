@@ -25,7 +25,14 @@ import { BATCH_IDS, readAllPages } from '../supabase/paginate';
 // biome-ignore lint/suspicious/noExplicitAny: used by the scripts' untyped client
 type Db = SupabaseClient<any>;
 
-export const PAGE_DATA_KINDS = ['safety', 'values', 'highway', 'commute', 'police'] as const;
+export const PAGE_DATA_KINDS = [
+  'safety',
+  'values',
+  'highway',
+  'commute',
+  'police',
+  'visit',
+] as const;
 export type PageDataKind = (typeof PAGE_DATA_KINDS)[number];
 
 export interface PageData<T> {

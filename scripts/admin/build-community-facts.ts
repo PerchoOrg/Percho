@@ -35,6 +35,7 @@
  *   pnpm --filter @percho/web community:facts            # read, build, print
  *   pnpm --filter @percho/web community:facts --apply    # …and write
  *   pnpm --filter @percho/web community:facts --apply --profiles
+ *   pnpm --filter @percho/web community:facts --apply --only-visits   # where Directions ends, nothing else
  *   pnpm --filter @percho/web community:facts --fields   # is each field asked for in the feed, and filled?
  *
  * DRY RUN BY DEFAULT. Scheduled weekly by `com.percho.community-facts.plist`
@@ -49,6 +50,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { openPageData } from '../../apps/web/lib/communities/page-data.js';
+import { type Visit, visitPoint } from '../../apps/web/lib/communities/visit.js';
 import type { PerchoCommunity } from '../../apps/web/lib/fmls-stats/build.js';
 import {
   FACTS_SELECT,
@@ -56,12 +59,15 @@ import {
   HOME_FEATURES,
   buildHomeFacts,
   cityPrices,
+  salesByCommunity,
 } from '../../apps/web/lib/fmls-stats/facts.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
 const APPLY = process.argv.includes('--apply');
 const PROFILES = process.argv.includes('--profiles');
+/** Write where Directions takes a buyer (phase1605) and leave every figure as it is. */
+const ONLY_VISITS = process.argv.includes('--only-visits');
 /** Print, for each field `FACTS_SELECT` asks for, whether the feed has it and how often it is filled. */
 const FIELDS = process.argv.includes('--fields');
 /** The live feed has ~28,000 Active residential rows; the test dataset ~1,200 rows in all. */
@@ -284,10 +290,35 @@ async function main() {
       .join(', ')}.`,
   );
 
+  // Where Directions takes a buyer (phase1605): from the same rows, closed and
+  // for sale, of the communities that have their own.
+  const homes = salesByCommunity({
+    closed: [...closed, ...active],
+    communities,
+    aliases,
+    neighbours,
+  });
+  const visits: Record<string, Visit> = {};
+  for (const c of communities) {
+    const visit = visitPoint(homes.get(c.id) ?? []);
+    if (visit) visits[c.slug] = visit;
+  }
+  const nowhere = communities.filter((c) => filmed.has(c.id) && !visits[c.slug]);
+  console.error(
+    `[community-facts] ${Object.keys(visits).length} communities to drive to; of the ${filmed.size} filmed, ${nowhere.length} without: ${nowhere.map((c) => c.slug).join(', ')}`,
+  );
+
   if (!APPLY) {
     console.error('[community-facts] dry run — pass --apply to write.');
     return;
   }
+  const driveTo = await openPageData<Visit>(sb, 'visit');
+  for (const slug of Object.keys(driveTo.communities))
+    if (!visits[slug]) delete driveTo.communities[slug];
+  Object.assign(driveTo.communities, visits);
+  const saved = await driveTo.save();
+  console.error(`[community-facts] visits: ${saved.written} written, ${saved.removed} removed.`);
+  if (ONLY_VISITS) return;
   const window_from = windows[0]?.from ?? '';
   const window_to = now.toISOString().slice(0, 10);
   const rows = facts.map((f) => ({
