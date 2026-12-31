@@ -62,6 +62,7 @@ import {
   filmedAsCity,
 } from '../../apps/web/lib/poi/tour-steps/scope';
 import { openBoard } from '../../apps/web/lib/review/boards';
+import { coverFollowsFilm } from './community-explore-step';
 import { translateLines } from './translate-new';
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -86,6 +87,8 @@ const [command, ...rest] = argv.filter(
 );
 
 interface Clip {
+  photo_id?: string;
+  label?: string;
   poi_id?: string;
   poi_name?: string;
   bucket?: string;
@@ -795,7 +798,7 @@ async function live(slugs: string[]) {
   // steps below that look at a city's page are a city's alone.
   let incomplete = false;
   for (const slug of slugs) {
-    const { live: onShow, pending } = await filmsOf(slug);
+    const { place, live: onShow, pending } = await filmsOf(slug);
     // Asked again for a cut that is on show already: only its page is looked at.
     const again = !!assemblyArg && onShow?.id === assemblyArg;
     if (!pending && !again) {
@@ -826,6 +829,10 @@ async function live(slugs: string[]) {
           ? `${slug}: on show — ${pending.id.slice(0, 8)}`
           : `${slug}: FAILED — ${after.live?.id.slice(0, 8)} is on show, not ${pending.id.slice(0, 8)}`,
       );
+      if (scope.kind === 'community') {
+        const cover = await coverFollowsFilm(sb, place.id, pending.ordered_clips ?? []);
+        if (cover) console.log(`${slug}: cover chosen again — ${cover}`);
+      }
     } else console.log(`${slug}: on show already — ${onShow?.id.slice(0, 8)}`);
     // Its page's lines in the other languages: facts asked for while it was off show have none.
     if (scope.kind === 'area') translateLines([slug], 'area');

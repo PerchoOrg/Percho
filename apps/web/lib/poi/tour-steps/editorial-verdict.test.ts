@@ -83,6 +83,24 @@ describe("initialVerdict — a community film's rule (phase1063.19)", () => {
     ).toBe(false);
     expect(isNoPicture({ description: 'A golden retriever sitting in a dog park.' })).toBe(true);
   });
+
+  it('drops a drawing of a place, and keeps a mural and a drawing room (phase1588)', () => {
+    for (const description of [
+      'Architectural rendering of a modern townhome community courtyard with residents walking and a central lawn.',
+      'Street view of a row of brick townhomes under a clear blue sky, likely an architectural rendering.',
+      'Architectural survey drawing of the 1957 Telephone Exchange Building in Braselton, GA.',
+      'A vintage postcard illustration of the Metropolitan Center in downtown Seattle.',
+    ]) {
+      expect(isNoPicture({ description })).toBe(true);
+    }
+    for (const description of [
+      "A mural on a building wall in Virginia-Highland, featuring 'Welcome to the VaHi' text and a tree illustration.",
+      'Elegant, furnished historical drawing room at the Swan House, featuring mint green walls and a fireplace.',
+      'An interior shot of an art class in progress, with canvases and painting supplies.',
+    ]) {
+      expect(isNoPicture({ description })).toBe(false);
+    }
+  });
 });
 
 describe('initialVerdict — the editorial rejects', () => {

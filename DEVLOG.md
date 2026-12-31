@@ -29,6 +29,36 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 04:53 UTC — phase1588: a community's cover follows its film, and a drawing is no photograph; and the last look at the older films
+
+**Objective**: the end of the older films, on the owner's 「你来审核就行」; and 「是管线里缺少的步骤吗 如果是记得在管线里改好」 for what the look brought up.
+
+**Films**: the $8 question of phase1583's entry was not asked. The Mac's own text reading, the agents' captions, the place each home stands at and the eye did it free.
+- 18 cut again (17 communities, Atlanta), each changed shot looked at in the finished cut: 23 photographs replaced, 9 kept under the name of the place they show, one line of Riverbrooke's put right ("Riverbrooke’s got its own fenced dog park": it is the county's, 0.6 mile off, and a picture under the wrong name had put it there).
+- 50 names in 38 films put right in the cut's own data, without a render.
+- With phase1583's that is **325 films on show cut again** (299 communities, 26 cities), and 78 names put right without a render.
+- 29 more covers chosen again since phase1583's 86, 115 in all. The last fifteen by eye: Red Oak Park's was Marietta Square, New Talley Station's downtown Decatur, Waterhaven's an architect's drawing.
+
+**Library**: 28 pictures refused, none on show. 157 marked `ai_tags.elsewhere`, which keeps them from being planned as the community's own; they were not moved to the place they show, where they would spread into other films.
+
+**Pipeline**:
+- **A cover follows the film** (`coverFollowsFilm`, called by `film-review live`). A cover is a copy of a photograph, made once; when that photograph was refused or left the film, the copy stayed on the community's card. Now, once a film is on show, a cover that is none of its photographs is chosen again from them. They are told by the file's fingerprint in Storage (`info().etag`), the same for a file and its copy. A city's and a metro area's card reads its picture from the film itself, so there is nothing to do there.
+- **With no shot fit for a cover, the first of the community's own is taken**, and the film's first only where it has none. It had been the film's first, whatever it showed.
+- **A picture described as a drawing is not shown** (`DRAWING` in `isNoPicture`): films of all three levels, the page's tiles and the Photos wall. Only the file's name had told it. A `same` entry under the three plan tracks.
+
+**Checked**:
+- The drawing rule on all 13,010 pictures on show: one caught, a drawing, in Roswell's inner preview record, which no buyer sees. On 11,793 descriptions kept here: 86 caught, each read, all drawings; 43 of them passed as photographs until now, 25 scored 0.8 and more.
+- The cover rule on the 31 communities whose cover was in doubt: the two it changed are the two shots chosen by eye.
+- `pnpm check`.
+
+**Issues**:
+- A picture with "AI-generated content" written in its corner still passes, and the step that takes words out would paint that out. The step has to read the words first; that waits with the painted names, for the owner's number.
+- The homes' update of 19:17 PST missed 23 homes on the source's rate limit; the next run takes them up. The daily list of films to make failed once, 04:24 PST, on the database's time limit; a dry run tonight worked.
+
+**Learnings**: a told line can say what only a wrong picture showed: when the picture goes, read its line. Phase numbers were taken twice while this was being written (1586, 1587).
+
+**Next steps**, the owner's: a number each for `/demos/lilac-review-v1` and `/demos/painted-names-v1`; the two homes of Vickery Lake.
+
 ## 2026-12-31 04:21 UTC — phase1586.1: OTA of the thumbs-down gone and the answers on Picks kept, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「好」 to: change it by the plan, merge once the tests pass, and OTA to 1.3.0 and 1.2.0.

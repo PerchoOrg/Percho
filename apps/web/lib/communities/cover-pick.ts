@@ -9,8 +9,9 @@
  *
  * So: one of the community's own shots, and the place rather than the way in
  * — water, a green, the pool, the clubhouse — before a sign, a street or a
- * row of homes. No people close up, no interiors. When nothing qualifies the
- * first shot stands, as before.
+ * row of homes. No people close up, no interiors. When nothing qualifies, the
+ * first of its own shots; the film's first only where it has none of its own
+ * (New Talley Station's cover was downtown Decatur, phase1588).
  *
  * Pure: the caller hands over the shots and each photo's tags.
  */
@@ -53,6 +54,17 @@ export function isImportedCover(path: string | null | undefined): boolean {
   return Boolean(path?.startsWith('nextdoor/'));
 }
 
+/**
+ * Whether a cover is still a photograph of the film: the fingerprint of its
+ * file is one of theirs. A cover whose own file could not be read stands.
+ */
+export function coverStands(
+  cover: string | null | undefined,
+  film: readonly (string | null | undefined)[],
+): boolean {
+  return !cover || film.includes(cover);
+}
+
 export function pickCoverPhotoId(
   shots: readonly CoverShot[],
   tagsOf: (photoId: string) => CoverPhotoTags | undefined,
@@ -69,5 +81,7 @@ export function pickCoverPhotoId(
       best = { id: shot.photo_id, rank, weight };
     }
   }
-  return best?.id ?? shots.find((s) => s.photo_id)?.photo_id ?? null;
+  if (best) return best.id;
+  const shown = shots.filter((s) => s.photo_id);
+  return (shown.find((s) => s.bucket === 'amenities') ?? shown[0])?.photo_id ?? null;
 }
