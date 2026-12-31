@@ -42,10 +42,15 @@ export interface SearchCity {
 	posterUrl?: string;
 	lat?: number;
 	lng?: number;
+	/** Its median price, from the list of them all (phase1602); not from a search. */
+	price?: number;
 }
 
 /** A metro area (phase1554); tapping it opens its card, `/area/[slug]`. */
-export type SearchArea = Omit<SearchCity, "county">;
+export type SearchArea = Omit<SearchCity, "county"> & {
+	/** Its Census Bureau name, which names its main cities; as `price`. */
+	also?: string;
+};
 
 /** A school (phase410); tapping it flies the map to it. */
 export interface SearchSchool {
@@ -160,7 +165,7 @@ function parseCommunity(v: unknown): SearchCommunity | null {
 	};
 }
 
-function parseCity(v: unknown): SearchCity | null {
+function parseCity(v: unknown): (SearchCity & SearchArea) | null {
 	if (!v || typeof v !== "object") return null;
 	const o = v as Record<string, unknown>;
 	const slug = str(o.slug);
@@ -174,6 +179,8 @@ function parseCity(v: unknown): SearchCity | null {
 		posterUrl: str(o.posterUrl),
 		lat: num(o.lat),
 		lng: num(o.lng),
+		price: num(o.price),
+		also: str(o.also),
 	};
 }
 

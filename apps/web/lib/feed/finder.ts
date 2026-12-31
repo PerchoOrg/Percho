@@ -25,6 +25,7 @@ export function findCommunities(
   const places = communities.map((c) => ({
     id: c.id,
     city: c.city,
+    state: c.state,
     features: communityItem(c),
     ...(c.priceRange ? { priceRange: c.priceRange } : {}),
   }));

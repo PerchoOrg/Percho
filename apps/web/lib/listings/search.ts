@@ -122,10 +122,15 @@ export interface SearchCityDTO {
   posterUrl: string;
   lat?: number;
   lng?: number;
+  /** The median price; only from `mapBasic` (phase1602). */
+  price?: number;
 }
 
 /** A metro area — what `/area/[slug]` opens (phase1554). */
-export type SearchAreaDTO = Omit<SearchCityDTO, 'county'>;
+export type SearchAreaDTO = Omit<SearchCityDTO, 'county'> & {
+  /** Its Census Bureau name, which names its main cities; only from `mapBasic` (phase1602). */
+  also?: string;
+};
 
 /** A school (phase410); the app flies the map to it at street zoom. */
 export interface SearchSchoolDTO {
@@ -289,9 +294,12 @@ const basicCity = (c: BasicFound): SearchCityDTO => ({
   ...(c.county ? { county: c.county } : {}),
   posterUrl: c.photo,
   ...(coord(c.lat, c.lng) ?? {}),
+  ...(c.price ? { price: c.price } : {}),
 });
-const basicArea = ({ county: _county, ...a }: BasicFound): SearchAreaDTO =>
-  basicCity({ ...a, county: null });
+const basicArea = ({ county: _county, ...a }: BasicFound): SearchAreaDTO => ({
+  ...basicCity({ ...a, county: null }),
+  ...(a.also ? { also: a.also } : {}),
+});
 const basicCommunity = (c: BasicFound): SearchCommunityDTO => ({
   id: c.id,
   slug: c.slug,

@@ -1,5 +1,10 @@
 import type { WorkPlace } from "@percho/shared/community-profile";
-import { type FinderPlace, nearPlaces } from "@percho/shared/finder";
+import {
+	type FinderPlace,
+	NO_FILTERS,
+	findPlaces,
+	nearPlaces,
+} from "@percho/shared/finder";
 /**
  * The Search tab's list (phase742): the conditions in one row, and the
  * communities that pass — many to a screen instead of one film at a time.
@@ -22,37 +27,50 @@ import { type FinderPlace, nearPlaces } from "@percho/shared/finder";
  *
  * Order: the caller's — the score's, best match first, once the buyer has
  * said or liked anything; the pool's own before that.
+ *
+ * Phase1602: a city or a metro area chosen in Where is the first tile, its own
+ * card behind it (owner, 2026-12-31: 「整体要open to all」, and "A" off
+ * `/demos/where-v1`). Most of the country has that card and nothing in it yet;
+ * the list then says so, with the way to ask for one.
  */
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { coverCardUrl } from "../../lib/api/base";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
-import { communityLines } from "../../lib/place/lines";
+import { KIND_WORD, communityLines } from "../../lib/place/lines";
 import { foundAmong } from "../../lib/search/finder-answer";
+import { stateName } from "../../lib/search/states";
+import type { PlaceEntry, WherePlaces } from "../../lib/search/where-places";
 import { useFinderStore } from "../../state/finder";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { PhotoTile, PlaceTag } from "../PlaceTile";
 import { Text } from "../Text";
 import { FinderSlots } from "./FinderSlots";
+import { TourActions } from "./TourActions";
 
 /** A community with what the finder reads off it. */
 export interface FinderEntry extends FinderPlace {
+	level?: undefined;
 	card: CommunityCardV3;
 }
+/** What a list holds: communities, and the city or metro area Where names. */
+export type FoundEntry = FinderEntry | PlaceEntry;
 
 const GUTTER = 16;
 const GAP = 10;
 
 export function Finder({
 	entries,
+	where,
 	answered,
 	topInset,
 	bottomInset,
 	onOpen,
 }: {
-	/** Every filmed community, best match first. */
-	entries: readonly FinderEntry[];
+	/** Every metro area and city Where offers, then every filmed community, best match first. */
+	entries: readonly FoundEntry[];
+	where: WherePlaces;
 	/**
 	 * Which of them pass the conditions, as the server found (phase780); null
 	 * until it answers or when it cannot be reached — then read here.
@@ -62,7 +80,7 @@ export function Finder({
 	topInset: number;
 	bottomInset: number;
 	/** A tile tapped: the whole result, and which of it. */
-	onOpen: (result: readonly CommunityCardV3[], index: number) => void;
+	onOpen: (result: readonly FoundEntry[], index: number) => void;
 }) {
 	const filters = useFinderStore((s) => s.filters);
 	const tiles = useFinderStore((s) => s.tiles);
@@ -77,12 +95,19 @@ export function Finder({
 		[found.length, entries, filters],
 	);
 	const shown = found.length > 0 ? found : near;
-	const cards = useMemo(() => shown.map((e) => e.card), [shown]);
+	/** The one place chosen, when nothing in it has a video tour. */
+	const alone = useMemo(() => {
+		if (filters.where.length === 0) return null;
+		const there = findPlaces(entries, { ...NO_FILTERS, where: filters.where });
+		return there.length === 1 && there[0]?.level ? there[0] : null;
+	}, [entries, filters.where]);
+	/** The place last asked about, by its key. */
+	const [requested, setRequested] = useState<string | null>(null);
 	const big = tiles === "big";
 
 	return (
 		<View style={[styles.fill, { paddingTop: topInset }]}>
-			<FinderSlots places={entries} />
+			<FinderSlots places={entries} where={where} />
 
 			{found.length === 0 && (
 				<Text style={styles.none}>
@@ -104,14 +129,37 @@ export function Finder({
 					styles.grid,
 					{ paddingBottom: bottomInset + 16 },
 				]}
-				renderItem={({ item, index }) => (
-					<Tile
-						entry={item}
-						big={big}
-						work={filters.commute?.to}
-						onPress={() => onOpen(cards, index)}
-					/>
-				)}
+				renderItem={({ item, index }) =>
+					item.level ? (
+						<OwnTile
+							entry={item}
+							big={big}
+							onPress={() => onOpen(shown, index)}
+						/>
+					) : (
+						<Tile
+							entry={item}
+							big={big}
+							work={filters.commute?.to}
+							onPress={() => onOpen(shown, index)}
+						/>
+					)
+				}
+				ListFooterComponent={
+					alone && found.length > 0 ? (
+						<View style={styles.alone}>
+							<Text style={styles.aloneTxt}>
+								{`No community video tours in ${alone.name} yet.`}
+							</Text>
+							<TourActions
+								query={`${alone.name}, ${stateName(alone.state)}`}
+								city
+								requested={requested === alone.key}
+								onRequested={() => setRequested(alone.key)}
+							/>
+						</View>
+					) : null
+				}
 			/>
 		</View>
 	);
@@ -164,6 +212,34 @@ function Tile({
 	);
 }
 
+/** A city or a metro area itself, on its photograph. */
+function OwnTile({
+	entry,
+	big,
+	onPress,
+}: { entry: PlaceEntry; big: boolean; onPress: () => void }) {
+	const { lines } = entry;
+	const metro = entry.level === "area";
+	const word = metro ? "Metro area" : KIND_WORD.area;
+	const state = stateName(entry.state);
+	return (
+		<PhotoTile
+			style={big ? styles.tileBig : styles.tile}
+			{...(entry.imageUrl ? { imageUrl: entry.imageUrl } : {})}
+			name={lines.name}
+			{...(lines.price ? { price: lines.price } : {})}
+			small={metro && lines.price ? "" : state}
+			big={metro ? state : lines.where}
+			size={big ? "big" : "small"}
+			corner={<PlaceTag word={word} />}
+			onPress={onPress}
+			accessibilityLabel={[lines.name, word, state, lines.price]
+				.filter(Boolean)
+				.join(", ")}
+		/>
+	);
+}
+
 const styles = StyleSheet.create({
 	fill: { ...StyleSheet.absoluteFill, backgroundColor: colors.surface },
 	none: {
@@ -172,6 +248,13 @@ const styles = StyleSheet.create({
 		color: colors.ink2,
 		paddingHorizontal: GUTTER,
 		paddingBottom: 8,
+	},
+	alone: { gap: 12, paddingTop: 20, paddingHorizontal: 24 },
+	aloneTxt: {
+		...textStyles.footnote,
+		fontSize: 15,
+		color: colors.ink2,
+		textAlign: "center",
 	},
 	list: { flex: 1 },
 	grid: { paddingHorizontal: GUTTER, rowGap: GAP },

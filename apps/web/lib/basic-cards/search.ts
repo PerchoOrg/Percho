@@ -7,6 +7,7 @@
  * `q` is `mobileSearchQuerySchema`'s output — `[a-z0-9 -]`, so it is safe in a
  * filter.
  */
+import { cityPriceById } from '@/lib/cities/detail';
 import { nameLike } from '@/lib/listings/place-match';
 import type { TypedClient } from '@/lib/supabase/server';
 import { fuzzyMatches } from '@percho/shared/fuzzy-name';
@@ -24,6 +25,10 @@ export interface BasicFound {
   lng: number | null;
   /** The first of its photographs. */
   photo: string;
+  /** Its median price, dollars; only of the ones read whole (`basicCitiesAndAreas`). */
+  price?: number;
+  /** A metro area's main cities, as the Census Bureau names it: "Miami" is South Florida. */
+  also?: string;
 }
 export type BasicMatches = Record<BasicLevel, BasicFound[]>;
 
@@ -177,21 +182,56 @@ export async function basicInBounds(
   return found(sb, 'community', data, films, MAP_LIMIT);
 }
 
-/** Every city and metro area with a basic card, the largest first (phase1566): few enough to send whole. */
+/** A metro area's median price and its Census Bureau name, by its id. */
+async function areaWords(sb: TypedClient) {
+  const { data, error } = await sb
+    .from('metro_areas')
+    .select('id, census_name, price:page_data->card->price->value');
+  if (error) {
+    // Extra to a place's name and photograph, as a city's price is.
+    console.warn('[basic map] area prices unavailable', error.message);
+    return new Map<string, { price?: number; also?: string }>();
+  }
+  return new Map(
+    data.map((r) => [
+      r.id,
+      {
+        ...(typeof r.price === 'number' ? { price: r.price } : {}),
+        ...(r.census_name ? { also: r.census_name } : {}),
+      },
+    ]),
+  );
+}
+
+/**
+ * Every city and metro area with a basic card, the largest first (phase1566):
+ * few enough to send whole. With what Search's Where finds and narrows them by
+ * (phase1602): the median price, and a metro area's main cities.
+ */
 export async function basicCitiesAndAreas(
   sb: TypedClient,
 ): Promise<Pick<BasicMatches, 'city' | 'area'>> {
-  const { data, error } = await sb
-    .from('basic_card_places')
-    .select(COLUMNS)
-    .in('level', ['city', 'area'])
-    .order('size', { ascending: false, nullsFirst: false });
+  const [{ data, error }, prices, words] = await Promise.all([
+    sb
+      .from('basic_card_places')
+      .select(COLUMNS)
+      .in('level', ['city', 'area'])
+      .order('size', { ascending: false, nullsFirst: false }),
+    cityPriceById(sb),
+    areaWords(sb),
+  ]);
   if (error) throw new Error(`basic map: ${error.message}`);
   const [city, area] = await Promise.all([
     found(sb, 'city', data, [], data.length),
     found(sb, 'area', data, [], data.length),
   ]);
-  return { city, area };
+  return {
+    city: city.map((c) => {
+      const price = prices.get(c.id)?.mid;
+      return price === undefined ? c : { ...c, price };
+    }),
+    area: area.map((a) => ({ ...a, ...words.get(a.id) })),
+  };
 }
 
 /** The pages of these communities that have a basic card, by id: Search opens them rather than asks for them. */

@@ -81,6 +81,8 @@ export interface GeoUnitDTO {
    * page, nearest its centre first — the deck its card's "Cities" opens.
    */
   citySlugs?: string[];
+  /** With `areaSlug` (phase1602): its Census Bureau name — "Tacoma" is Greater Seattle. */
+  also?: string;
   /** The place line and figures the phone prints under a filmed city's card (phase378). */
   glance?: PlaceGlance;
   communityCount: number;

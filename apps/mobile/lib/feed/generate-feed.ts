@@ -27,6 +27,7 @@ import {
 } from "@percho/shared/recommend";
 import { isRegion } from "@percho/shared/regions";
 import type { DimKey } from "@percho/shared/types";
+import { areaOfUnit } from "../search/where-places";
 import type {
 	CommunityCardV3,
 	DoorPhoto,
@@ -197,8 +198,10 @@ function rankGeoUnits(
 	units: readonly GeoUnit[],
 	score: ScoreContext,
 	signals: SignalState,
+	areas: FeedPool["areas"],
 	search?: SearchSignals,
 ): GeoUnit[] {
+	const areaOf = areaOfUnit(areas);
 	const conditions = conditionsOf(signals.answers);
 	const penalty = missPenalty(strengthOf(signals.answers));
 	const total = new Map(
@@ -208,7 +211,7 @@ function rankGeoUnits(
 				u.id,
 				scorePlace(f, score).total -
 					penalty * standingOf(f, conditions).misses -
-					SEARCH_MISS * citySearchMisses(u, search) +
+					SEARCH_MISS * citySearchMisses(u, search, areaOf(u.id)) +
 					citySearched(u, search?.queries),
 			];
 		}),
@@ -250,8 +253,10 @@ function rankCommunities(
 	score: ScoreContext,
 	seen: ReadonlySet<string>,
 	knows: boolean,
+	areas: FeedPool["areas"],
 	search?: SearchSignals,
 ): CommunityCardV3[] {
+	const areaOf = areaOfUnit(areas);
 	// What the opening questions asked of a place, and how hard (`opening.ts`).
 	const conditions = conditionsOf(signals.answers);
 	const strength = strengthOf(signals.answers);
@@ -268,7 +273,7 @@ function rankCommunities(
 					scorePlace(features, score).total +
 					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE -
 					penalty * standingOf(features, conditions).misses -
-					SEARCH_MISS * searchMisses(item, search) +
+					SEARCH_MISS * searchMisses(item, search, areaOf(item.geoUnitId)) +
 					lift(item),
 			};
 		}),
@@ -695,6 +700,7 @@ export function lightHouseQuestion(
 				score,
 				new Set(),
 				false,
+				pool.areas,
 			),
 			listingRanked: rankListings(pool, signals, score),
 			knows: false,
@@ -1711,7 +1717,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		pool,
 		seen,
 		level,
-		geoRanked: rankGeoUnits(geoUnits, score, signals, input.search),
+		geoRanked: rankGeoUnits(geoUnits, score, signals, pool.areas, input.search),
 		areas: pool.areas ?? [],
 		communityRanked: rankCommunities(
 			pool.communities,
@@ -1719,6 +1725,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 			score,
 			seen,
 			knows,
+			pool.areas,
 			input.search,
 		),
 		listingRanked: rankListings(pool, signals, score),
@@ -1866,10 +1873,11 @@ export function rerankTail(
 		score,
 		seen,
 		knowsBuyer(signals, score),
+		pool.areas,
 		opts.search,
 	).forEach((c, i) => rankOf.set(c.id, i));
-	rankGeoUnits(pool.geoUnits, score, signals, opts.search).forEach((u, i) =>
-		rankOf.set(`area-${u.id}`, i),
+	rankGeoUnits(pool.geoUnits, score, signals, pool.areas, opts.search).forEach(
+		(u, i) => rankOf.set(`area-${u.id}`, i),
 	);
 
 	const next = [...deck];
