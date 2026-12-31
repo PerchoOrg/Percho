@@ -19,7 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
-- App: Saved reads all its places in one go, where it had asked for each of them one by one every time the app opened. Comes with the next update of the app
+- App: Saved reads all its places in one go, where it had asked for each of them one by one every time the app opened. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: a city's and a metro area's page open faster when somebody has just looked at them. There now without an update
 - App: opening the app moves about a quarter of the data it did, and opening it in Chinese, Korean, Spanish or Vietnamese no longer downloads the whole language first: each page brings its own words. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: the name of the place at the top left of a video is a label only; tapping it no longer opens the map. On phones with the same update
