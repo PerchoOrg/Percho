@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:35 UTC — phase1621: the App Store screenshots, third round: one community whole in the Community Picks picture with the others small beside it; Search ends the content part (`/demos/store-screenshots-v9`); nothing uploaded
+
+**Owner**, on v8: Search to the end of the first part. The Community Picks pictures show only a video and a name: one community has to be there whole, its tour and Like, Not for us, Note and the other small buttons, and two or three others smaller, layered, on the same picture, without getting in the way of the main one; more demos.
+
+**Actions**: three ways, all from the client's real page captured whole at a phone's width. Windward is whole down to the client's note in each. A, three others small at the side, each lying on the one before; B, three others behind, stepping back; C, one behind on each side. A hand of cards fanned behind was drawn and dropped: only slivers of the photographs showed. `picks9.py` and `build9.py` beside the last round's, in `~/.local/share/percho-store-shots/v7-140/`.
+
+**Decisions**: A is advised: the others can be told apart by photograph, name and price. In all three the main phone shows about a fifth more of the page than a real screen does, so the whole community fits; the picture runs off the foot, where that is not seen.
+
+**Next steps**: his letter; a real Spotlight for 8 (asked in phase1620, not answered); Messages taken again on another day, since it says "Today 1:47 PM" under a clock of 9:41; then both sizes, and the upload on his OK.
+
 ## 2026-12-31 22:31 UTC — phase1618.4: the Agents page demo with the face lower on the film and Vivian's name at the right (`/demos/agents-coverage-v4`); nothing on the site is changed
 
 **Owner**, on `/demos/agents-coverage-v3`: the face is too near the top, lower it a little and think it over; the map, the figures and Vivian's words may stay, her name at the right in place of the left.
