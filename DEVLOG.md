@@ -39,7 +39,8 @@ rotation, not on the way in.
 **Issues**: my fault. I ran `community:facts` six times and more within the hour, about 900 requests each, and by 14:31 UTC the feed's 5,000 of the hour were gone, until 15:31. The refresh of the homes for sale is due at 15:17 and needs nearly all of an hour's. Until 15:31 an address looked up in the app answers without the house itself. The filmed communities' correction was therefore written from the homes already read, not from another read.
 **So it does not happen again**: `community:facts` asks what is left of the hour and rests by `batchWait`, as the photograph batch does. A look at a rule is run over one saved read, not a read each time.
 **Checked**: `pnpm check` part by part. In a simulator, from the page to the pin with the real points: Windward and 47 Rustin Ridge (Apple Maps), Waterside in Peachtree Corners (Google Maps on the web, which shows a point as its numbers), the menu in Chinese. In Apple Maps: Windward, Piedmont Heights, West End and The Cascades each stand on a street of houses. "Peachtree Corners, GA" with "39 homes for sale" and the disc is 11 pt too wide for a 402 pt phone, so the disc and the button go to the next line together. Not seen: Google Maps' own app, an Android phone, Korean, Spanish, Vietnamese.
-**Next steps**: see that the refresh ran, and run it again after 15:31 if it did not; the communities without a film; an app update on his word.
+**The refresh** (15:55 UTC): the 15:17 run was refused at its first request and changed nothing. Run again by its own job at 15:32, on the new hour: 4,816 updated, 4 withdrawn, 9 brought in, none failed.
+**Next steps**: the communities without a film; an app update on his word.
 
 ## 2026-12-31 14:21 UTC — phase1602: Where is open to the whole country, Atlanta first
 
