@@ -43,13 +43,8 @@
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import type { InsightTheme } from "@percho/shared/insights";
-import {
-	Redirect,
-	router,
-	useFocusEffect,
-	useLocalSearchParams,
-} from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
 	Pressable,
 	ScrollView,
@@ -124,7 +119,6 @@ import { buildRoomGroups } from "../../lib/listing/rooms";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
 import { openPlace } from "../../lib/place/open-card";
-import { useAuthStore } from "../../state/auth";
 import { useEventQueue } from "../../state/event-queue";
 import { useFunnelStore } from "../../state/funnel";
 import { useInsightAffinity } from "../../state/insight-affinity";
@@ -190,18 +184,6 @@ function ListingExploreScreen() {
 	const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 	const [moreOpen, setMoreOpen] = useState(false);
 	const [tourOpen, setTourOpen] = useState(false);
-	// "Request a tour" while signed out goes to sign in first; back on this
-	// page signed in, the sheet opens by itself — it had to be tapped again
-	// (phase1191). On focus, not on the session: the sheet is a Modal, and
-	// the sign-in page is still leaving when the session arrives.
-	const tourAfterSignIn = useRef(false);
-	useFocusEffect(
-		useCallback(() => {
-			if (!tourAfterSignIn.current) return;
-			tourAfterSignIn.current = false;
-			if (useAuthStore.getState().session) setTourOpen(true);
-		}, []),
-	);
 
 	// Not drawn yet: the page bar alone over the message, so there is a way
 	// back before the home's own title bar (phase915).
@@ -528,13 +510,8 @@ function ListingExploreScreen() {
 				bottomInset={insets.bottom}
 				onTour={() => {
 					enqueue(buildDockActionEvent(ctx(), { action: "tour" }));
-					// Same gate as saving: a tour request is contact, and the
-					// sheet prefills from the account.
-					if (!useAuthStore.getState().session) {
-						tourAfterSignIn.current = true;
-						router.push("/auth");
-						return;
-					}
+					// No account asked for (phase1614): the sheet takes a name and an
+					// email, which is all an agent needs to answer.
 					setTourOpen(true);
 				}}
 			/>

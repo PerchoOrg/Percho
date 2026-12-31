@@ -18,11 +18,17 @@
  * DB. agent_id is derived from listing_id, never from the request body, which
  * forecloses cross-listing pollution even if the schema later opens up.
  *
+ * A home with no Percho agent goes to the agent the buyer is with
+ * (`lib/leads/agent-for.ts`): by the session, when the app sends one, or by
+ * the list it opened last.
+ *
  * Email notification is fire-and-forget via a Postgres AFTER INSERT trigger
  * that calls the `notify-lead` Edge Function — this route just
  * lands the row and returns. Idempotency lives in the Edge Function.
  */
 
+import { mobileUser } from '@/lib/agent-films/server';
+import { agentForBuyer } from '@/lib/leads/agent-for';
 import { createServiceClient } from '@/lib/supabase/server';
 import { LeadCreate } from '@/lib/zod/leads';
 import { NextResponse } from 'next/server';
@@ -71,22 +77,32 @@ export async function POST(req: Request) {
       agentId = listing.agent_id;
     } else {
       // External listing (`listings_owner_chk`: source set, agent_id null) —
-      // no Percho agent owns it, but `leads.agent_id` is NOT NULL and the
-      // inquiry still needs a human. Route it to the platform: the oldest
-      // is_admin agent (the owner's account). This is the mobile tour CTA's
-      // path for the phase166 demo inventory.
-      const admin = await supabase
-        .from('agents')
-        .select('id')
-        .eq('is_admin', true)
-        .order('created_at', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      if (admin.error || !admin.data) {
-        console.error('[leads] no admin agent for external listing', admin.error?.message);
-        return NextResponse.json({ error: 'internal' }, { status: 500 });
+      // no Percho agent owns it: it is the agent's the buyer is with.
+      let theirs: string | null = null;
+      try {
+        theirs = await agentForBuyer(await mobileUser(req), parsed.data.pick_code ?? null);
+      } catch (err) {
+        // The request must still reach somebody: Percho has it below.
+        console.error('[leads] the buyer’s agent', err instanceof Error ? err.message : err);
       }
-      agentId = (admin.data as { id: string }).id;
+      if (theirs) {
+        agentId = theirs;
+      } else {
+        // Nobody yet, and `leads.agent_id` is NOT NULL: the platform has it,
+        // the oldest is_admin agent (the owner's account).
+        const admin = await supabase
+          .from('agents')
+          .select('id')
+          .eq('is_admin', true)
+          .order('created_at', { ascending: true })
+          .limit(1)
+          .maybeSingle();
+        if (admin.error || !admin.data) {
+          console.error('[leads] no admin agent for external listing', admin.error?.message);
+          return NextResponse.json({ error: 'internal' }, { status: 500 });
+        }
+        agentId = (admin.data as { id: string }).id;
+      }
     }
   } else if (parsed.data.community_id) {
     // Community-targeted lead: agent_id from communities.created_by.

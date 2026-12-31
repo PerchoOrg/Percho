@@ -17,8 +17,9 @@
 //
 // Email payload: English only (CLAUDE.md §1 — no _zh, no WeChat). Subject
 // template "New inquiry · {address}", body has buyer name + email + phone +
-// message, CTA links to /admin/leads/{lead.id} (the agent dashboard went in
-// phase816). A lead on a community names the community instead of an address.
+// message. For Percho's own account the CTA links to /admin/leads/{lead.id}
+// (the agent dashboard went in phase816); any other agent cannot open that
+// page, and answers by replying: the buyer is the email's reply-to. A lead on a community names the community instead of an address.
 // Plain-text + minimal HTML.
 //
 // Required environment (set via `supabase secrets set` before deploy):
@@ -58,7 +59,13 @@ type Lead = {
 
 /** What the lead is about, as the email names it: a home's address or a community. */
 type Subject = { title: string; where: string };
-type Agent = { id: string; name: string; email: string };
+type Agent = { id: string; name: string; email: string; is_admin: boolean };
+
+/** For an agent with no admin page: what the request is, and how to answer it. */
+const howToAnswer = (lead: Lead) =>
+  `They asked for this in the Percho app, and you are the agent they are with there. ${
+    lead.email ? `Reply to this email to write to ${lead.name}.` : 'Call them to answer.'
+  }`;
 
 function buildEmail(lead: Lead, about: Subject, agent: Agent) {
   const subject = `New inquiry · ${about.title}`;
@@ -79,7 +86,7 @@ function buildEmail(lead: Lead, about: Subject, agent: Agent) {
     '',
     lead.message ? `Message:\n${lead.message}` : '(No message)',
     '',
-    `Open the lead: ${ctaUrl}`,
+    agent.is_admin ? `Open the lead: ${ctaUrl}` : howToAnswer(lead),
     '',
     '— Percho',
   ].join('\n');
@@ -94,7 +101,11 @@ function buildEmail(lead: Lead, about: Subject, agent: Agent) {
 ${lead.email ? `<p>Email: <a href="mailto:${esc(lead.email)}">${esc(lead.email)}</a></p>` : ''}
 ${lead.phone ? `<p>Phone: ${esc(lead.phone)}</p>` : ''}
 ${lead.message ? `<p style="background:#f4f4f4;padding:12px;border-radius:6px;white-space:pre-wrap">${esc(lead.message)}</p>` : ''}
-<p><a href="${esc(ctaUrl)}" style="display:inline-block;background:#c9a86a;color:#111;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600">Open the lead</a></p>
+${
+  agent.is_admin
+    ? `<p><a href="${esc(ctaUrl)}" style="display:inline-block;background:#c9a86a;color:#111;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:600">Open the lead</a></p>`
+    : `<p>${esc(howToAnswer(lead))}</p>`
+}
 <p style="color:#666;font-size:12px">— Percho</p>
 </body></html>`;
 
@@ -165,7 +176,7 @@ Deno.serve(async (req: Request) => {
   }
   const { data: agent } = await supabase
     .from('agents')
-    .select('id, name, email')
+    .select('id, name, email, is_admin')
     .eq('id', lead.agent_id)
     .maybeSingle<Agent>();
 

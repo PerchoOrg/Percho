@@ -23,7 +23,7 @@ export const metadata = {
  */
 export default function TermsPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Terms of Service" updated="December 22, 2026">
+    <LegalLayout eyebrow="Legal" title="Terms of Service" updated="December 31, 2026">
       <p>
         These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of the Percho iOS
         app, percho.co and related services (together, the &ldquo;Service&rdquo;) operated by
@@ -105,7 +105,8 @@ export default function TermsPage() {
       <h2>7. Tour requests and messages</h2>
       <p>
         When you request a tour of a home, we forward your name, contact details and message to the
-        agent responsible for that home. You can also write to an agent in the app; the agent sees
+        agent you are with in the app or, if there is none, to an agent who can show you the home.
+        You can also write to an agent in the app; the agent sees
         your name and what you write. The contact button on an agent&apos;s own card opens your
         phone or mail app instead. Percho is not a party to any conversation or transaction that
         follows, and does not guarantee that an agent will respond.

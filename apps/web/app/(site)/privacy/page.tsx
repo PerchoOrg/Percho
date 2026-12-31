@@ -30,7 +30,7 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 30, 2026">
+    <LegalLayout eyebrow="Legal" title="Privacy Policy" updated="December 31, 2026">
       <p>
         This Privacy Policy describes how Percho, Inc. (&ldquo;Percho&rdquo;, &ldquo;we&rdquo;,
         &ldquo;us&rdquo;) collects, uses, and shares information when you use the Percho iOS app,
@@ -104,7 +104,9 @@ export default function PrivacyPage() {
         <li>
           <strong>Tour requests</strong> — when you ask for a tour of a home in the app, you give us
           your name, email address, an optional phone number and a message. We forward these to the
-          agent responsible for that home and keep a copy so we can follow up.
+          agent you are with in the app — the one who sent you a list or who you write to. If there
+          is none, Percho receives them and may pass them to an agent who can show you the home. We
+          keep a copy so we can follow up.
         </li>
         <li>
           <strong>Messages with an agent</strong> — what you and an agent write to each other in the
@@ -156,8 +158,8 @@ export default function PrivacyPage() {
         video delivery (Cloudflare), email (Resend), sign-in (Apple and Google), notifications
         (Apple), finding an address you type into Search (Google Maps) and app updates (Expo); (b)
         AI service providers that process photos, video and voice recordings to make tours — Google,
-        and video models reached through OpenRouter; (c) the agent for a home, when you request a
-        tour of it, and an agent you write to; (d) law enforcement when required by valid legal
+        and video models reached through OpenRouter; (c) the agent you are with, or one who can
+        show you the home, when you request a tour, and an agent you write to; (d) law enforcement when required by valid legal
         process. We do not sell personal information, and we do not share it with advertisers or
         data brokers.
       </p>

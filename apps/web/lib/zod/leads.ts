@@ -9,6 +9,7 @@
  * community leads land with the community's `created_by` agent.
  */
 import { z } from 'zod';
+import { pickClaimSchema } from './community-picks';
 
 // Loose phone match: 7+ digits, allows +, spaces, dashes, parens. Mirrors the
 // client-side regex in LeadModal so client and server agree on the format.
@@ -25,6 +26,9 @@ export const LeadCreate = z
     // Free-form provenance tag (e.g. "listing-page", utm). Bounded to keep
     // the analytics column from filling with 64KB blobs.
     source: z.string().trim().max(120).nullable().optional(),
+    // The Community Picks list the phone opened last: whose agent a buyer who
+    // is not signed in is with (`lib/leads/agent-for.ts`).
+    pick_code: pickClaimSchema.shape.code.nullable().optional(),
   })
   .refine((d) => Boolean(d.email) || Boolean(d.phone), {
     message: 'email or phone required',
