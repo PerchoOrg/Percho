@@ -196,7 +196,7 @@ async function main() {
       const read = sb
         .from('communities')
         .select(
-          'id, slug, name, builder, city, county, lat, lng, residents_count, attributes, nextdoor_url, website, profile',
+          'id, slug, name, builder, city, county, state, lat, lng, residents_count, attributes, nextdoor_url, website, profile',
         )
         .eq('status', 'active');
       return (ALL ? read : read.in('slug', SLUGS)).order('id').range(from, to);

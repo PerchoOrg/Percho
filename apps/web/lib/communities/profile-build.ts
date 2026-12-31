@@ -70,6 +70,8 @@ export interface BuildCommunity {
   residents_count: string | number | null;
   attributes: string[] | null;
   nextdoor_url: string | null;
+  /** "GA". Absent is Georgia, where every community was until phase1614. */
+  state?: string | null;
   website: string | null;
   /**
    * Schools the community's own place list names (`community_pois`), which is
@@ -894,6 +896,8 @@ function profileLinks(
   const links: NonNullable<Profile['links']> = [];
   const county = countyPages(key(c.county), found?.counties.get(key(c.county)));
   const ofCity = found?.cities.get(key(c.city));
+  const state = c.state ?? 'GA';
+  const inState = state === 'GA' ? 'Georgia' : state;
   if (c.website?.startsWith('https://'))
     links.push({
       group: 'Community',
@@ -911,16 +915,16 @@ function profileLinks(
     links.push({
       group: 'Community',
       label: 'Nextdoor',
-      url: `https://nextdoor.com/city/${placeSlug(c.city)}--ga/`,
+      url: `https://nextdoor.com/city/${placeSlug(c.city)}--${state.toLowerCase()}/`,
     });
   const name = c.name?.trim();
   if (name) {
-    const where = [name, c.city, 'GA'].filter(Boolean).join(', ');
+    const where = [name, c.city, state].filter(Boolean).join(', ');
     const q = encodeURIComponent;
     links.push({
       group: 'Community',
       label: 'Reddit',
-      url: `https://www.reddit.com/search/?q=${q(`"${name}" ${c.city ?? 'Georgia'}`)}`,
+      url: `https://www.reddit.com/search/?q=${q(`"${name}" ${c.city ?? inState}`)}`,
     });
     links.push({
       group: 'Community',
@@ -930,7 +934,7 @@ function profileLinks(
     links.push({
       group: 'Community',
       label: 'YouTube',
-      url: `https://www.youtube.com/results?search_query=${q(`${name} ${c.city ?? ''} GA`.replace(/\s+/g, ' '))}`,
+      url: `https://www.youtube.com/results?search_query=${q(`${name} ${c.city ?? ''} ${state}`.replace(/\s+/g, ' '))}`,
     });
     // Where a neighbourhood's own talk lives when it is not on Nextdoor, and
     // what has been written about it (owner 2026-12-02: the page is a resource
@@ -943,9 +947,9 @@ function profileLinks(
     links.push({
       group: 'Community',
       label: 'Local news',
-      url: `https://news.google.com/search?q=${q(`"${name}" ${c.city ?? 'Georgia'}`)}`,
+      url: `https://news.google.com/search?q=${q(`"${name}" ${c.city ?? inState}`)}`,
     });
-    const zillowSlug = `${name} ${c.city ?? ''} GA`
+    const zillowSlug = `${name} ${c.city ?? ''} ${state}`
       .replace(/[^A-Za-z0-9 ]+/g, ' ')
       .trim()
       .replace(/\s+/g, '-');

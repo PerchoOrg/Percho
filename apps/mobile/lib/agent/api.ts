@@ -244,10 +244,23 @@ export const placeFromPoints = (points: { lat: number; lng: number }[]) =>
 export const AREA_RADIUS_M = { small: 250, medium: 500, large: 1000 } as const;
 export type AreaSize = keyof typeof AREA_RADIUS_M;
 
-/** Where Google puts a typed name (phase448). */
-export const locatePlace = (q: string) =>
-	call<{ at: { lat: number; lng: number; label: string } | null }>(
-		`/places/locate?q=${encodeURIComponent(q)}`,
+/**
+ * Where Google puts a typed name (phase448): in the city typed beside it, or
+ * near where the photos were taken (phase1614). `city`: the answer is the
+ * city's own point.
+ */
+export const locatePlace = (
+	q: string,
+	where: { city: string } | { near: { lat: number; lng: number } },
+) =>
+	call<{
+		at: { lat: number; lng: number; label: string; city?: boolean } | null;
+	}>(
+		`/places/locate?q=${encodeURIComponent(q)}&${
+			"near" in where
+				? `near=${where.near.lat},${where.near.lng}`
+				: `city=${encodeURIComponent(where.city)}`
+		}`,
 	);
 
 /** The community a name, a pin and a size describe, or null for a new place (phase448). */

@@ -19,6 +19,7 @@ import {
 } from '@/lib/agent-films/rules';
 import { listFilms, requireAgent } from '@/lib/agent-films/server';
 import { platOutline } from '@/lib/communities/county-plats';
+import { stateAt } from '@/lib/geo/state-at';
 import { timed } from '@/lib/site-health/timed';
 import { createServiceClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils/slug';
@@ -76,6 +77,14 @@ export const POST = timed('/api/mobile/agent/films', 'POST', async function POST
     if (same) {
       communityId = same;
     } else {
+      let state: string | null;
+      try {
+        state = await stateAt(lat, lng);
+      } catch (err) {
+        console.error('[mobile/agent/films] state', err instanceof Error ? err.message : err);
+        return NextResponse.json({ error: 'lookup_failed' }, { status: 500 });
+      }
+      if (!state) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
       // The random tail keeps two agents' "Brookstone" apart until Percho
       // reviews them; the slug is renamed with the community if it goes live.
       const slug = `${slugify(name, { fallback: 'neighborhood' }).slice(0, 56)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -95,7 +104,7 @@ export const POST = timed('/api/mobile/agent/films', 'POST', async function POST
           slug,
           lat,
           lng,
-          state: 'GA',
+          state,
           kind: 'subdivision',
           // So the next agent's photos taken there match it (phase448).
           ...outline,
