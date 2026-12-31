@@ -20,6 +20,7 @@
 import type { CityDetailDTO } from './city';
 import type { CommunityFact } from './community-profile';
 import type { GlanceCell } from './glance';
+import type { InLang } from './lang-served';
 import type { FilmSubtitle } from './subtitles';
 
 /** The groups of an area's Facts, in the page's order, with the heading each is printed under. */
@@ -175,6 +176,8 @@ export interface AreaDetailDTO {
   tourSegments: Array<{ name: string; endFraction: number }>;
   subtitles?: FilmSubtitle[];
   frameCredits?: FilmSubtitle[];
+  /** The page's lines and its film's subtitles in the language asked for (phase1593). */
+  inLang?: InLang;
   /** The card's four figures, with who says each. */
   figures: Array<GlanceCell & { source: string }>;
   /** Only the groups that have a fact. */

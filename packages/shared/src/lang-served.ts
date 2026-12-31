@@ -1,49 +1,46 @@
 /**
- * What the server adds to the app in one language (phase1123):
- * `GET /api/mobile/lang/<lang>`. The lines the app was not built with — a
- * city's history, an event — and every film's subtitles, by the film's id.
+ * What the server says in the buyer's language: the lines the app was not
+ * built with (a city's history, an event) and a film's subtitles.
+ *
+ * A page's answer carries its own (`?lang=`, phase1593). Until then the app
+ * asked for every page's and every film's at once, `GET /api/mobile/lang/<lang>`:
+ * 8 to 10 MB at each launch by the end of 2026. An app from before still does.
  */
+import type { Lang } from './lang';
 import type { FilmSubtitle } from './subtitles';
 
-export interface LangServed {
+/** An answer in one language, beside its English. */
+export interface InLang {
+  lang: Exclude<Lang, 'en'>;
   /** English line, as `plain` (`lang-tx.ts`) writes it → the same line in this language. */
+  words?: Record<string, string>;
+  /** Its film's subtitles. Absent while the film has none in this language: its English is shown. */
+  subtitles?: FilmSubtitle[];
+}
+
+/**
+ * What a card draws over one film (`GET /api/mobile/film/<uid>`, phase1593):
+ * asked for as the film is about to play. All of every film's in the feed's
+ * answer was 5 of its 7 MB.
+ */
+export interface FilmWords {
+  /** One entry a place, for the bar and the label at the top left. */
+  segments: { name: string; endFraction: number; distance?: string }[];
+  subtitles: FilmSubtitle[];
+  /** Who took each Google photo, timed as the subtitles are. */
+  frameCredits: FilmSubtitle[];
+  inLang?: InLang;
+}
+
+/** `GET /api/mobile/lang/<lang>`. */
+export interface LangServed {
+  /** As `InLang.words`, of every page. */
   words: Record<string, string>;
   /** Film id → its subtitles, each [from, to, text] in fractions of the film. */
   films: Record<string, [from: number, to: number, text: string][]>;
 }
 
-const record = (x: unknown): Record<string, unknown> | null =>
-  typeof x === 'object' && x !== null && !Array.isArray(x) ? (x as Record<string, unknown>) : null;
-
-/** The answer as the app keeps it; a line or a film it cannot read is left out. */
-export function parseServed(
-  body: unknown,
-): { words: Record<string, string>; films: Record<string, FilmSubtitle[]> } | null {
-  const b = record(body);
-  const words = record(b?.words);
-  const films = record(b?.films);
-  if (!words || !films) return null;
-  const out: Record<string, FilmSubtitle[]> = {};
-  for (const [uid, lines] of Object.entries(films)) {
-    if (!Array.isArray(lines)) continue;
-    const read = lines.flatMap((l: unknown) => {
-      if (!Array.isArray(l)) return [];
-      const [from, to, text] = l as unknown[];
-      return typeof from === 'number' && typeof to === 'number' && typeof text === 'string'
-        ? [{ from, to, text }]
-        : [];
-    });
-    if (read.length > 0) out[uid] = read;
-  }
-  return {
-    words: Object.fromEntries(
-      Object.entries(words).filter((e): e is [string, string] => typeof e[1] === 'string'),
-    ),
-    films: out,
-  };
-}
-
-/** A film's id off its address — "…/<uid>/manifest/video.m3u8" — the key of `films`. */
+/** A film's id off its address — "…/<uid>/manifest/video.m3u8". */
 export function filmUid(videoUrl: string | undefined): string | null {
   return videoUrl?.match(/\/([0-9a-f]{32})\//)?.[1] ?? null;
 }

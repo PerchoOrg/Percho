@@ -15,6 +15,7 @@
  * Trailing slashes are stripped here so callers can always write `${apiBase()}/api/...`.
  */
 import Constants from "expo-constants";
+import { useLangStore } from "../../state/lang";
 import { LISTINGS_IN_APP } from "../listings-in-app";
 
 const PRODUCTION = "https://www.percho.co";
@@ -51,9 +52,21 @@ export function finderUrl(query: string): string {
 	return `${apiBase()}/api/mobile/finder?${query}`;
 }
 
+/**
+ * An answer with its lines in the buyer's language beside its English
+ * (`inLang`, phase1593). In English the address is as it was.
+ */
+function inTheirLanguage(url: string): string {
+	const { lang } = useLangStore.getState();
+	if (lang === "en") return url;
+	return `${url}${url.includes("?") ? "&" : "?"}lang=${lang}`;
+}
+
 /** `/api/mobile/community/<id-or-slug>` — the community detail endpoint. */
 export function communityDetailUrl(idOrSlug: string): string {
-	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}`,
+	);
 }
 
 /**
@@ -61,7 +74,9 @@ export function communityDetailUrl(idOrSlug: string): string {
  * (phase663). `film=1` (phase714): the kinds hold the film's own places too.
  */
 export function communityAroundUrl(idOrSlug: string): string {
-	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around?film=1`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around?film=1`,
+	);
 }
 
 /**
@@ -78,22 +93,28 @@ export function coverCardUrl(heroUrl: string): string {
 
 /** `/api/mobile/city/<slug>` — a city's Explore page. */
 export function cityDetailUrl(slug: string): string {
-	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`,
+	);
 }
 
 /** `/api/mobile/area/<slug>` — a metro area's page (phase1461; `AreaDetailDTO`). */
 export function areaDetailUrl(slug: string): string {
-	return `${apiBase()}/api/mobile/area/${encodeURIComponent(slug)}`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/area/${encodeURIComponent(slug)}`,
+	);
 }
 
 /** `/api/mobile/city/<slug>/around` — the same page after a city's film (phase714). */
 export function cityAroundUrl(slug: string): string {
-	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`,
+	);
 }
 
-/** `/api/mobile/lang/<lang>` — the films' subtitles and the server's lines in it (phase1123). */
-export function langUrl(lang: string): string {
-	return `${apiBase()}/api/mobile/lang/${lang}`;
+/** `/api/mobile/film/<uid>` — what a card draws over one film (phase1593, `FilmWords`). */
+export function filmUrl(uid: string): string {
+	return inTheirLanguage(`${apiBase()}/api/mobile/film/${uid}`);
 }
 
 /** `/api/mobile/feed` — the stage-aware pool endpoint (spec-v3 §1.7). */
@@ -140,6 +161,9 @@ export function feedPoolUrl(params: {
 	if (params.videosOnly) q.set("videosOnly", "1");
 	if (params.videoFirst) q.set("videoFirst", "1");
 	if (params.focus) q.set(params.focus.kind, params.focus.id);
+	// What is drawn over a film is asked for as it comes up (`filmUrl`): every
+	// film's was 5 of this answer's 7 MB (phase1593).
+	q.set("words", "0");
 	if (!listings) q.set("listings", "0");
 	return `${apiBase()}/api/mobile/feed?${q.toString()}`;
 }

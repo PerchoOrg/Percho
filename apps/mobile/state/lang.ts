@@ -7,7 +7,6 @@
  * language on. Without either — the tests — it is English.
  */
 import type { Lang } from "@percho/shared/lang";
-import type { Served } from "@percho/shared/lang-tx";
 import { create } from "zustand";
 
 interface LangState {
@@ -15,19 +14,11 @@ interface LangState {
 	chosen: Lang | null;
 	/** What is drawn. */
 	lang: Lang;
-	/** The lines the server adds for `lang` (`lib/lang/served.ts`). */
-	served: Served | null;
 	choose: (lang: Lang) => void;
 }
 
 export const useLangStore = create<LangState>()((set) => ({
 	chosen: null,
 	lang: "en",
-	served: null,
-	choose: (lang) =>
-		set((s) => ({
-			chosen: lang,
-			lang,
-			...(lang === s.lang ? {} : { served: null }),
-		})),
+	choose: (lang) => set({ chosen: lang, lang }),
 }));

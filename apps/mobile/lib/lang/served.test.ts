@@ -1,70 +1,64 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { tx } from "@percho/shared/lang-tx";
+import { afterEach, describe, expect, it } from "vitest";
 import { useLangStore } from "../../state/lang";
-import { useTranslatedFilms } from "./films";
-import { loadServed } from "./served";
+import { clearJsonCache, loadJson, peekJson } from "../net/json-cache";
+import { keepWords, servedIn } from "./served";
 
-const UID = "a976813a113f0233156c57d503fbfe25";
-const body = {
-	words: { "City incorporation": "建市" },
-	films: { [UID]: [[0, 0.1, "穿过石门和花坛"]] },
-};
-const answer = (b: unknown) =>
-	vi.fn(async () => new Response(JSON.stringify(b)));
+/** As `components/Text.tsx` draws a line. */
+const say = (line: string) => tx(line, "zh", servedIn("zh"));
+
+const inLang = (lang: string, words: unknown) => ({ inLang: { lang, words } });
 
 describe("what the server adds for a language", () => {
-	beforeEach(async () => {
-		await AsyncStorage.removeItem("percho-v3:lang:zh:v1");
-		useLangStore.setState({
-			chosen: null,
-			lang: "zh",
-			served: null,
-		});
-		useTranslatedFilms.setState({ films: {} });
-	});
-	afterEach(() => {
-		vi.unstubAllGlobals();
-		useLangStore.setState({
-			chosen: null,
-			lang: "en",
-			served: null,
-		});
+	afterEach(clearJsonCache);
+
+	it("is used once a page's answer has brought it, though the line was drawn before", () => {
+		const line = "A mill stood here until 1912";
+		expect(say(line)).toBe(line);
+		keepWords(inLang("zh", { [line]: "这里曾有一座磨坊" }));
+		expect(say(line)).toBe("这里曾有一座磨坊");
 	});
 
-	it("is asked for, used and kept", async () => {
-		vi.stubGlobal("fetch", answer(body));
-		await loadServed("zh");
-		expect(useLangStore.getState().served).toEqual(body.words);
-		expect(useTranslatedFilms.getState().films[UID]?.[0]?.text).toBe(
-			"穿过石门和花坛",
+	it("is added to, page after page", () => {
+		keepWords(inLang("zh", { "The first page": "第一页" }));
+		const held = servedIn("zh");
+		keepWords(inLang("zh", { "The second page": "第二页" }));
+		// The same object: no line of the app is drawn again for a page read ahead.
+		expect(servedIn("zh")).toBe(held);
+		expect(say("The first page")).toBe("第一页");
+		expect(say("The second page")).toBe("第二页");
+	});
+
+	it("is its own language's, whatever the buyer's is when it arrives", () => {
+		keepWords(inLang("ko", { "A line in Korean": "한국어 줄" }));
+		expect(say("A line in Korean")).toBe("A line in Korean");
+		expect(tx("A line in Korean", "ko", servedIn("ko"))).toBe("한국어 줄");
+	});
+
+	it("is nothing in an answer without it, or one that cannot be read", () => {
+		for (const answer of [
+			null,
+			{},
+			"no",
+			{ inLang: null },
+			inLang("fr", { "A French line": "x" }),
+			inLang("zh", undefined),
+			inLang("zh", { "A bad line": 3 }),
+		])
+			expect(() => keepWords(answer)).not.toThrow();
+		expect(say("A bad line")).toBe("A bad line");
+	});
+
+	it("is there before the page is given its data", async () => {
+		const read = async () =>
+			new Response(
+				JSON.stringify(inLang("zh", { "Read ahead of need": "提前读好" })),
+			);
+		const seen = loadJson("u", () => 0, read).then(() =>
+			say("Read ahead of need"),
 		);
-		// The next launch has it with no network.
-		useLangStore.setState({ served: null });
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(async () => {
-				throw new Error("offline");
-			}),
-		);
-		await loadServed("zh");
-		expect(useLangStore.getState().served).toEqual(body.words);
-	});
-
-	it("is not asked for in English", async () => {
-		const fetched = answer(body);
-		vi.stubGlobal("fetch", fetched);
-		await loadServed("en");
-		expect(fetched).not.toHaveBeenCalled();
-	});
-
-	it("is dropped when the buyer has changed the language meanwhile", async () => {
-		vi.stubGlobal("fetch", answer(body));
-		const loading = loadServed("zh");
-		useLangStore.getState().choose("ko");
-		await loading;
-		expect(useLangStore.getState().lang).toBe("ko");
-		expect(useLangStore.getState().served).toBeNull();
-		expect(useTranslatedFilms.getState().films).toEqual({});
+		expect(await seen).toBe("提前读好");
+		expect(peekJson("u", () => 0)).toBeDefined();
 	});
 });
 

@@ -294,21 +294,18 @@ export interface CommunityCardV3 {
 	 * amenities), absent when unknown. Since phase174 these entries also drive
 	 * the card's place LABEL, not just the bar — the render worker used to burn
 	 * that label into the film and no longer does.
+	 *
+	 * Since phase1593 a film's are not here: they come with its subtitles as
+	 * its card is mounted (`useFilmWords`). A card of photographs has its one.
 	 */
 	tourSegments?: readonly {
 		name: string;
 		endFraction: number;
 		distance?: string;
-		/** Where the place is, when known: the label opens the map on it (phase596). */
-		lat?: number;
-		lng?: number;
 	}[];
-	/**
-	 * The narrator's words, a phrase at a time (phase990) — drawn in the
-	 * card's lower left in place of the name. Absent for a film with none.
-	 */
-	subtitles?: readonly FilmSubtitle[];
-	/** Who took each Google photo, credited on the frame's lower right (phase1067). */
+	/** What its film shows of its own, a golf course or a lake: the score's (`filmTags`, phase1593). */
+	filmTags?: readonly string[];
+	/** Whose the photograph is, on the frame's lower right (phase1067). A film's come with its subtitles. */
 	frameCredits?: readonly FilmSubtitle[];
 	/**
 	 * The place line and figures printed above the card (phase378) — worded

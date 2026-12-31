@@ -180,6 +180,7 @@ import Animated, {
 } from "react-native-reanimated";
 import type { CardDrawer } from "../../hooks/use-card-drawer";
 import { useCommunityAround } from "../../hooks/use-community-around";
+import { useFilmWords } from "../../hooks/use-film-words";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
 import { awayDistance } from "../../lib/community/explore";
@@ -193,7 +194,6 @@ import {
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
-	placeTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
 import type { TourPlace } from "../../lib/place/tour-ask";
@@ -234,6 +234,8 @@ import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 const PROGRESS_H = 3;
 /** Where an open city page's window onto its film begins, down the film. */
 const CITY_WINDOW_TOP = 0.14;
+/** A film whose places are not known, or not yet: a plain bar. */
+const NO_SEGMENTS: NonNullable<CommunityCardV3["tourSegments"]> = [];
 /** A film with no Google photo credits nothing; one array, so the memo holds. */
 const NO_CREDITS: readonly FilmSubtitle[] = [];
 /** Between dashes. Wide enough to separate, narrow enough to still read as
@@ -448,7 +450,9 @@ export function CommunityFace({
 	/** 0..1 playback position, written by `CardVideo` off the UI thread. */
 	const progress = useSharedValue(0);
 	const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
-	const segments = card.tourSegments ?? [];
+	/** What is drawn over the film, asked for as the card is mounted. */
+	const film = useFilmWords(card.videoUrl);
+	const segments = film?.segments ?? card.tourSegments ?? NO_SEGMENTS;
 	const plays = !!card.videoUrl;
 	/** A place with no film: one photograph, and nothing that plays (phase1557). */
 	const still = !plays && !!card.stills;
@@ -546,12 +550,7 @@ export function CommunityFace({
 		const { width } = e.nativeEvent.layout;
 		if (width > 0) setWordRoom(width);
 	}, []);
-	const words = useSubtitles(
-		card.videoUrl,
-		// Nothing is written over a photograph's buttons (phase1585).
-		still ? NO_WORDS : (card.subtitles ?? NO_WORDS),
-		wordRoom,
-	);
+	const words = useSubtitles(film?.subtitles ?? NO_WORDS, film?.said, wordRoom);
 	const subtitles = useMemo(
 		() => (nameAbove && subtitlesOn && !lines ? words : []),
 		[nameAbove, subtitlesOn, lines, words],
@@ -594,7 +593,7 @@ export function CommunityFace({
 	 * Who took the Google photo on screen (phase1067), read off `progress` as
 	 * the phrase is — always, whatever the subtitles setting.
 	 */
-	const credits = card.frameCredits ?? NO_CREDITS;
+	const credits = film?.credits ?? card.frameCredits ?? NO_CREDITS;
 	const creditBounds = useMemo(
 		() => credits.flatMap((c) => [c.from, c.to]),
 		[credits],
@@ -951,22 +950,10 @@ export function CommunityFace({
 					{/* One line, the distance first (phase581; owner: 「左上角的
 					    距离number放到location前面 一行就够」). Leading, it is
 					    always whole, and a long name is what gets cut. */}
-					{/* In the deck the label is a way to the map, on the place the
-					    film is showing (phase596; owner: 「点了跳到地图上那个公园」).
-					    The feed answers the tap — it owns the router. */}
-					<Pressable
-						disabled={!tapSlot}
-						onTouchStart={arm(placeTapTarget(placeIndex))}
-						accessibilityRole={tapSlot ? "link" : "text"}
-						accessibilityLabel={
-							tapSlot ? `Show ${place.name} on the map` : place.name
-						}
-						hitSlop={8}
-						style={({ pressed }) => [
-							styles.placePill,
-							pressed && styles.ctaPressed,
-						]}
-					>
+					{/* A tap opened the map on the place until phase1593 (owner,
+					    2026-12-31: 「我感觉没人会用 … 我们可以干掉它」); one here
+					    is the film's now, as anywhere else on it. */}
+					<View style={styles.placePill} pointerEvents="none">
 						<PinIcon />
 						{!!awayDistance(place.distance) && (
 							<>
@@ -977,7 +964,7 @@ export function CommunityFace({
 						<Text style={styles.placeName} numberOfLines={1}>
 							{place.name}
 						</Text>
-					</Pressable>
+					</View>
 				</View>
 			)}
 

@@ -89,20 +89,6 @@ export const DECK_TAP_TARGET = "deck";
 export const DRAWER_TAP_TARGET = "drawer";
 
 /**
- * The place label at a film card's top left (phase596): a tap opens the map
- * on the place the film is showing. The label changes as the film plays, so
- * the target carries WHICH place — its index in the card's `tourSegments`.
- */
-const PLACE_TAP_PREFIX = "place:";
-export const placeTapTarget = (index: number) => `${PLACE_TAP_PREFIX}${index}`;
-/** The index a place target carries, or null for any other target. */
-export function placeTapIndex(target: string): number | null {
-	if (!target.startsWith(PLACE_TAP_PREFIX)) return null;
-	const digits = target.slice(PLACE_TAP_PREFIX.length);
-	return /^\d+$/.test(digits) ? Number(digits) : null;
-}
-
-/**
  * The page after a community's film (phase663). `AROUND_PAGE` arms any touch
  * on the page so a stray tap is not read as "pause"; the others are its
  * controls, which the feed answers through `state/around.ts`.

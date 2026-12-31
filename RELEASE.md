@@ -19,11 +19,12 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: opening the app moves about a quarter of the data it did, and opening it in Chinese, Korean, Spanish or Vietnamese no longer downloads the whole language first: each page brings its own words. Comes with the next update of the app
+- App: the name of the place at the top left of a video is a label only; tapping it no longer opens the map
 - 33 video tours have a photo replaced that had carried a photographer's name or another company's mark. Photos with such a mark are no longer used in any tour or on any page
 - Two homes for sale in Vickery Lake were listed under Vickery, the neighborhood next to it. They are now under Vickery Lake, and Vickery's own prices and sales no longer count its homes
 - App: zooming in on the Search map shows the small green dots of the neighborhoods without a video again. They had stopped coming up while the map was being moved. There now without an update
 - App: the feed opens faster. It had been getting slower as video tours were added; the cards and their order are the same. There now without an update
-- App: the name of a place at the top left of a city's video no longer jumps to that place on the map; a tap opens the map on the city. The name stays
 
 ### 2026-12-30
 - App: 46 neighborhoods' cards showed their photo with white or black bands. The bands are gone, there now without an update

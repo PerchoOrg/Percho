@@ -28,3 +28,11 @@ describe('parseFeedPoolQuery — the focus params (phase404)', () => {
     expect(q).toMatchObject({ stage: 4, offset: 0, limit: 12, videosOnly: true });
   });
 });
+
+describe("parseFeedPoolQuery — the films' words (phase1593)", () => {
+  it('are sent unless told not to: an app from before does not say', () => {
+    expect(at('?stage=4&videosOnly=1').words).toBe(true);
+    expect(at('?words=no').words).toBe(true);
+    expect(at('?words=0').words).toBe(false);
+  });
+});

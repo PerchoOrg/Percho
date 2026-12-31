@@ -2,7 +2,7 @@
  * Mobile city detail endpoint — the destination of the city card's Explore
  * link (phase327).
  *
- *   GET /api/mobile/city/<slug>
+ *   GET /api/mobile/city/<slug>[?lang=<zh|ko|es|vi>]
  *   → 200 CityDetailDTO | 400 { error } | 404 { error } | 500 { error }
  *
  * What a city page carries, and why it has no safety figure, lives in
@@ -10,6 +10,8 @@
  */
 
 import { fetchCityDetail } from '@/lib/cities/detail';
+import { withInLang } from '@/lib/lang/in-lang';
+import { cityLines } from '@/lib/lang/lines';
 import { timed } from '@/lib/site-health/timed';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
@@ -27,7 +29,7 @@ const slugSchema = z
 export const GET = timed(
   '/api/mobile/city/[slug]',
   'GET',
-  async function GET(_req: Request, ctx: { params: Promise<{ slug: string }> }) {
+  async function GET(req: Request, ctx: { params: Promise<{ slug: string }> }) {
     const parsed = slugSchema.safeParse((await ctx.params).slug);
     if (!parsed.success) {
       return NextResponse.json({ error: 'a city slug is required' }, { status: 400 });
@@ -36,7 +38,7 @@ export const GET = timed(
     try {
       const detail = await fetchCityDetail(parsed.data, { basic: true });
       if (!detail) return NextResponse.json({ error: 'city not found' }, { status: 404 });
-      return NextResponse.json(detail);
+      return NextResponse.json(await withInLang(req, detail, cityLines));
     } catch (err) {
       const message = err instanceof Error ? err.message : 'unknown error';
       return NextResponse.json({ error: message }, { status: 500 });
