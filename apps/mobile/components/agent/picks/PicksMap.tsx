@@ -29,10 +29,11 @@ import type { PickTile } from "../../../lib/agent/api";
 import { coverCardUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
 import type { MapRegion } from "../../../lib/schools/school-pins";
+import { LOOKS } from "../../../lib/search/map-looks";
 import {
-	clearOfTicks,
 	clusterAt,
 	clusterPlaces,
+	countsBeside,
 	nameOver,
 	namesThatFit,
 	nearestTo,
@@ -47,9 +48,9 @@ import { MapRail, type MapRailCard } from "../../search/MapRail";
 import { ViewSwitch } from "../../search/ViewSwitch";
 import {
 	CITY_DELTA,
-	CommunityMark,
 	CountMark,
 	MARK_TAP_RADIUS_PX,
+	PlaceMark,
 	bandDelta,
 } from "../../search/map-marks";
 
@@ -62,8 +63,7 @@ const RAIL_CLEARANCE = 118;
 /** The cards are drawn all at once: past this many, the ones nearest the middle. */
 const RAIL_MAX = 40;
 const FLY_MS = 500;
-/** Half a photograph; and how far outside a name a tap is still for it. */
-const PHOTO_R = 13;
+/** How far outside a name a tap is still for it. */
 const NAME_REACH = 4;
 
 export function PicksMap({
@@ -132,7 +132,7 @@ export function PicksMap({
 		() =>
 			apart
 				? []
-				: clearOfTicks(
+				: countsBeside(
 						clusterPlaces(
 							drawn.filter((p) => !picked.includes(p)),
 							region,
@@ -191,7 +191,7 @@ export function PicksMap({
 			// On a photograph, on a name, else near one: a name written beside its
 			// photograph can end nearer to another.
 			const id =
-				clusterAt(marks, at, region, size, PHOTO_R)?.id ??
+				clusterAt(marks, at, region, size, LOOKS.community.r)?.id ??
 				nameOver(
 					names,
 					{ lat: at.latitude, lng: at.longitude },
@@ -242,7 +242,8 @@ export function PicksMap({
 					/>
 				))}
 				{marks.map((p) => (
-					<CommunityMark
+					<PlaceMark
+						look="community"
 						key={p.id}
 						identifier={p.id}
 						coordinate={{ latitude: p.lat, longitude: p.lng }}

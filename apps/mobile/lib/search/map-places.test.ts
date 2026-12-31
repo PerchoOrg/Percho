@@ -1,20 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { LOOKS, type LookName, nameOff } from "./map-looks";
 import {
 	HOLD_AREA,
-	clearOfTicks,
 	clusterAt,
 	clusterPlaces,
+	countsBeside,
 	nameOver,
 	namesThatFit,
 	nearestTo,
-	offName,
 	parseMapPlaces,
 	placesInView,
 	regionAround,
 	regionHolding,
-	runsInto,
 	standingApart,
-	underNearestCount,
 	zoomRegionFor,
 } from "./map-places";
 
@@ -53,74 +51,6 @@ describe("parseMapPlaces", () => {
 		]);
 		expect(parseMapPlaces(null)).toEqual([]);
 		expect(parseMapPlaces({ places: "no" })).toEqual([]);
-	});
-});
-
-describe("a name that opens (phase1468)", () => {
-	// 400 × 800 pt over 0.2° × 0.4°: 2000 pt a degree each way.
-	const region = {
-		latitude: 34,
-		longitude: -84,
-		latitudeDelta: 0.4,
-		longitudeDelta: 0.2,
-	};
-	const pt = 1 / 2000;
-	const at = { name: "Peachtree Corners", lat: 34, lng: -84 };
-	const off = (right: number, below: number) =>
-		offName(
-			at,
-			{ latitude: 34 - below * pt, longitude: -84 + right * pt },
-			region,
-			SIZE,
-		);
-
-	it("takes a tap anywhere along the name, and says how far the others fell", () => {
-		expect(off(0, 0)).toBe(0);
-		expect(off(80, 5)).toBe(0);
-		expect(off(-80, -5)).toBe(0);
-		expect(off(0, 31)).toBeCloseTo(20);
-		expect(off(120, 0)).toBeGreaterThan(20);
-	});
-
-	it("is written under the count nearest its middle, clear of that place's own name", () => {
-		const count = (right: number, name?: string) => ({
-			key: `${right}`,
-			lat: 34,
-			lng: -84 + right * pt,
-			count: name ? 1 : 9,
-			spanLat: 0,
-			spanLng: 0,
-			...(name ? { name } : {}),
-		});
-		const under = (
-			clusters: ReturnType<typeof count>[],
-			named: boolean,
-		): { right: number; below: number } => {
-			const to = underNearestCount(at, clusters, region, SIZE, named);
-			return {
-				right: Math.round((to.lng + 84) / pt),
-				below: Math.round((34 - to.lat) / pt),
-			};
-		};
-		expect(under([count(40), count(-60)], true)).toEqual({
-			right: 40,
-			below: 24,
-		});
-		expect(under([count(10, "Seattle")], false).below).toBe(24);
-		expect(under([count(10, "Seattle")], true).below).toBe(40);
-		// None near: its own point.
-		expect(under([count(90)], true)).toEqual({ right: 0, below: 0 });
-	});
-
-	it("knows when a grey name would run into it", () => {
-		const lake = (right: number, below: number) => ({
-			name: "Berkeley Lake",
-			lat: 34 - below * pt,
-			lng: -84 + right * pt,
-		});
-		expect(runsInto(lake(80, 0), at, region, SIZE)).toBe(true);
-		expect(runsInto(lake(200, 0), at, region, SIZE)).toBe(false);
-		expect(runsInto(lake(0, 30), at, region, SIZE)).toBe(false);
 	});
 
 	it("keeps what a city's card says, when the server sends it", () => {
@@ -279,19 +209,18 @@ describe("Send picks' map (phase1132)", () => {
 		const count = at("n", 34, -84);
 		const far = at("m", 34.05, -84);
 		// 0.005° is 20 pt: the tick is over the count's right half.
-		const [a, b] = clearOfTicks(
-			[count, far],
-			[{ lat: 34, lng: -83.995 }],
-			REGION,
-			SIZE,
-		);
+		const mark = [{ lat: 34, lng: -83.995 }];
+		const [a, b] = countsBeside([count, far], mark, REGION, SIZE);
 		expect(a?.lng).toBeCloseTo(-84.003, 4);
 		expect(b).toBe(far);
+		// Further from a metro area's photograph, which is larger.
+		const [c] = countsBeside([count], mark, REGION, SIZE, LOOKS.area.r);
+		expect(c?.lng).toBeCloseTo(-84.00475, 5);
 	});
 
 	/** Each name written, and its side: "a below". */
 	const names = (
-		list: (ReturnType<typeof at> & { as?: "school" | "point" })[],
+		list: (ReturnType<typeof at> & { as?: LookName | "school" | "county" })[],
 		opts: Parameters<typeof namesThatFit>[3] = {},
 	) =>
 		[...namesThatFit(list, REGION, SIZE, opts)].map(
@@ -360,7 +289,61 @@ describe("Send picks' map (phase1132)", () => {
 		const asked = by("a", 0, 0, "Windsor Downs");
 		const near = by("b", -60, 12, "Pleasant Wood");
 		expect(names([asked, near])).toEqual(["a right", "b below"]);
-		expect(names([asked, near], { always: 1 })).toEqual(["a below", "b left"]);
+		// Shut in on every side: named all the same, where it covers least.
+		const shut = [
+			by("n", 0, -24, ""),
+			by("e", 30, 0, ""),
+			by("w", -30, 0, ""),
+			by("s", 0, 34, ""),
+		];
+		expect(names([asked, ...shut])).toEqual([]);
+		expect(names([asked, ...shut], { always: 1 })).toEqual(["a below"]);
+	});
+
+	it("writes every level by the one rule, each in its own size", () => {
+		const looks = Object.keys(LOOKS) as LookName[];
+		for (const as of looks) {
+			const one = { ...by("a", 0, 0, "Norcross"), as };
+			const { r, pad, line } = LOOKS[as];
+			const written = namesThatFit([one], REGION, SIZE).get("a");
+			expect(written?.side).toBe("below");
+			expect(Math.round((written?.box.b ?? 0) - (written?.box.t ?? 0))).toBe(
+				line - 2,
+			);
+			// Its name starts off the mark, and its box holds the mark.
+			expect(nameOff(as, "above")).toBeGreaterThanOrEqual(r);
+			expect(pad).toBeGreaterThan(r * 2);
+			// A mark under it moves the name to its right.
+			const under = by("u", 0, r + 20, "");
+			expect(names([one, under])).toEqual(["a right"]);
+		}
+		// The same name takes more room the higher the level.
+		const wide = (as: LookName) => {
+			const box = namesThatFit(
+				[{ ...by("a", 0, 0, "Norcross"), as }],
+				REGION,
+				SIZE,
+			).get("a")?.box;
+			return (box?.r ?? 0) - (box?.l ?? 0);
+		};
+		expect(wide("area")).toBeGreaterThan(wide("city"));
+		expect(wide("city")).toBeGreaterThan(wide("community"));
+		expect(wide("community")).toBeGreaterThan(wide("basicCommunity"));
+	});
+
+	it("writes a county's name in the middle of it, and only where all the rest leave room", () => {
+		const cobb = { ...by("cobb", 0, 0, "Cobb"), as: "county" as const };
+		const dot = (right: number) => ({
+			...by("d", right, 0, ""),
+			as: "basicCity" as const,
+		});
+		expect(names([dot(60), cobb])).toEqual(["cobb below"]);
+		expect(names([dot(20), cobb])).toEqual([]);
+		// It is in no name's way.
+		expect(names([cobb, by("a", 0, -20, "Avalon")])).toEqual([
+			"cobb below",
+			"a right",
+		]);
 	});
 
 	it("always names the one whose card is up, and no other for it unless it is in the way", () => {
@@ -404,7 +387,10 @@ describe("Send picks' map (phase1132)", () => {
 			...by("clear", 0, 60, "Milton High"),
 			as: "school" as const,
 		};
-		const point = { ...by("point", 60, 62, "Oak Hill"), as: "point" as const };
+		const point = {
+			...by("point", 60, 62, "Oak Hill"),
+			as: "basicCommunity" as const,
+		};
 		const list = [film, school, clear, point];
 		expect(names(list)).toEqual(["film below", "clear right"]);
 		const written = namesThatFit(list, REGION, SIZE);

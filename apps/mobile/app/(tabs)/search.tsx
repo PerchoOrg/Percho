@@ -98,7 +98,7 @@ import { hasLink } from "@percho/shared/lookup";
  *   metro  (Δlat > 0.30)  county lines + names, and a green mark where
  *                         Percho has films (a tap flies in to it). A county
  *                         takes no tap (phase1083).
- *   city   (≤ 0.30)       + city name labels, community photo dots. Content comes
+ *   city   (≤ 0.30)       + the cities, community photo dots. Content comes
  *                         from `/api/mobile/map` — the viewport query,
  *                         re-asked when a pan/zoom settles (`useMapContent`).
  *   homes  (≤ 0.12)       + the homes, each AS its price chip — no icon
@@ -107,16 +107,24 @@ import { hasLink } from "@percho/shared/lookup";
  *   street (≤ 0.06)       + community names and schools — the schools in a
  *                         neutral colour unless the Schools lens is on.
  *
- * A name is written where there is room for it (phase1573; owner, 2026-12-30:
+ * ── Every level is drawn by one rule (phase1577) ────────────────────────────
+ * Owner, 2026-12-30: 「你在考虑下area和city 还有那些基本卡 所有的需要统一考虑」. A
+ * metro area, a city and a community are the same mark in three sizes: a round
+ * photograph where there is a film, a small green dot where there is none
+ * (`lib/search/map-looks.ts`), in a typed search as on the map. A filmed city
+ * was a white label until then, which lay over the photographs around it, and
+ * one with no film had louder letters than the filmed.
+ *
+ * A name is in small letters and written where there is room for it (phase1573;
  * A1 of `/demos/map-names-v1`): under its mark, else right of it, left, above,
  * else not until the buyer goes in. The films' come first, then the schools',
- * then the green points'; the one whose card is up has its name always.
+ * those with no film and the counties'; a filmed city's, a filmed area's and
+ * that of the one whose card is up are there always. Capitals are a county's.
  *
  * ── The places with no film are small green points (phase1566) ─────────────
  * Owner, 2026-12-30: 「有没有办法在地图上也能显示基本卡 … 又不要污染了其他视频卡」,
  * then A of the four on `/demos/map-basic-v1`. Communities from the homes'
- * band, cities from the city band with their name, metro areas while the map
- * shows counts. Never a photograph: there are thirteen of them to one film,
+ * band, cities from the city band, metro areas while the map shows counts. Never a photograph: there are thirteen of them to one film,
  * and many share a landmark's. They lie under every film's mark and keep clear
  * of it (`lib/search/basic-marks.ts`); the counts are of films alone; a card
  * comes on the row only when its point is tapped, and the row is theirs only
@@ -189,11 +197,10 @@ import { hasLink } from "@percho/shared/lookup";
  * ── Cities and metro areas open (phase1468) ─────────────────────────────────
  * Owner, 2026-12-29: 「点放大后击不了城市或者都会区」. A filmed city was one of
  * the green dots, and once a tap had flown in to it there was only its name,
- * which took no tap. Now, as a community's mark does, its name brings its card
- * up on the rail and the card opens it: a filmed city's, from the city band in;
- * a metro area's (`pool.areas`, those on show) while the map shows counts,
- * under the count nearest its middle. A city with no film has nothing to open,
- * and stays a grey name.
+ * which took no tap. Now, as a community's does, its mark brings its card up on
+ * the rail and the card opens it: a filmed city's, from the city band in; a
+ * metro area's (`pool.areas`, those on show) while the map shows counts, which
+ * stand aside of it. A city with no card is not drawn: Apple's map has its name.
  *
  * ── No lens chips (phase411) ────────────────────────────────────────────────
  * From phase196 a chip row under the search pill recoloured the map by one
@@ -253,13 +260,11 @@ import {
 	ViewSwitch,
 } from "../../components/search/ViewSwitch";
 import {
-	BasicMark,
 	CITY_DELTA,
-	CommunityMark,
 	CountMark,
 	MARK_LABEL_DELTA,
 	MARK_TAP_RADIUS_PX,
-	PlaceNameMark,
+	PlaceMark,
 	PointMark,
 	markStyles,
 	withAlpha,
@@ -314,26 +319,30 @@ import {
 } from "../../lib/search/answer";
 import {
 	ROOM_HOMES,
+	ROOM_PLACES,
 	ROOM_STREET,
 	pointAt,
 	pointsWithRoom,
 } from "../../lib/search/basic-marks";
 import { foundAmong } from "../../lib/search/finder-answer";
 import {
-	HOLD_AREA,
-	NAME_LINE,
+	LOOKS,
+	type Level,
 	NAME_LINES,
-	type WrittenName,
+	type PlaceLook,
+	isFilm,
+	lookOf,
+} from "../../lib/search/map-looks";
+import {
+	HOLD_AREA,
 	clusterAt,
 	clusterPlaces,
+	countsBeside,
 	nameOver,
 	namesThatFit,
-	offName,
 	placesInView,
 	regionHolding,
-	runsInto,
 	standingApart,
-	underNearestCount,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
 import type { SearchCommunity } from "../../lib/search/search-dto";
@@ -386,17 +395,14 @@ function tapLog(what: string, detail?: unknown): void {
 /** How far outside its label a name still takes the tap, in screen points.
  *  Little: past it, the tap is for the photograph beside it. */
 const NAME_REACH_PX = 4;
-/** Half a photograph, and half a school's or a point's dot. */
-const PHOTO_R = 13;
+/** Half a school's dot, or that of a community with no film. */
 const SMALL_DOT_R = 6;
-const NO_NAMES: ReadonlyMap<string, WrittenName> = new Map();
 
 /** A place a search answers with: its card, and its mark where it has a point. */
 type FoundPlace = {
 	path: string;
 	at: Point | null;
 	card: Omit<MapRailCard, "path">;
-	/** Drawn as a community's photograph; a city is drawn by its name. */
 	community?: { id: string; slug: string; name: string; heroUrl?: string };
 	/** A metro area, which its row says in place of "City". */
 	metro?: true;
@@ -405,23 +411,18 @@ type FoundPlace = {
 	near?: { under?: string; away?: string };
 };
 
-/** A name on the map that opens, with its card on the rail (phase1468). */
-type OpenName = {
+/** A place on the map that opens, with its card on the rail (phase1468). */
+type OpenPlace = {
 	path: string;
 	name: string;
 	lat: number;
 	lng: number;
+	look: PlaceLook;
 	card: Omit<MapRailCard, "path">;
 };
 
 /** Most cards of places with no film in the row, where a view has no film. */
 const BASIC_ROW = 20;
-
-/** A place with a basic card, as its point on the map (phase1566). */
-type BasicPoint = OpenName & {
-	/** A city or a metro area: its name is always written. */
-	place: boolean;
-};
 
 /** Landing spans for the `?focusLat=` deep link — the feed header's Map
  *  button on a community / home card (owner, 2026-09-14: land on the card's
@@ -1071,37 +1072,15 @@ export default function SearchTab() {
 		// One tap reaches several wires: after the one that flew in to a green
 		// dot, the rest are that same tap, on a map that has moved.
 		if (tap && Date.now() - lastPlaceZoom.current < 800) return;
-		const name = tap && nameAt(tap);
-		if (name) {
-			pressMark(name.path);
-			return;
-		}
-		// A name written beside its photograph can end nearer to another one.
-		const photos = (shown?.communities ?? []).flatMap((c) => pointOf(c) ?? []);
-		const written =
-			tap && !clusterAt(photos, tap, region, mapSize, PHOTO_R)
-				? nameOver(
-						names,
-						{ lat: tap.latitude, lng: tap.longitude },
-						region,
-						mapSize,
-						NAME_REACH_PX,
-					)
-				: undefined;
-		if (written?.startsWith("/community/")) {
-			pressMark(written);
+		const films = searching || cityBand ? (shown?.communities ?? []) : [];
+		const on = tap && markUnder(tap, films);
+		if (on) {
+			pressMark(on);
 			return;
 		}
 		const basic = tap && pointAt(openPoints, filmPoints, tap, region, mapSize);
 		if (basic) {
 			pressMark(basic.path);
-			return;
-		}
-		// Among a search's marks a count may stand beside a photograph: there the
-		// nearer of the two has the tap (below).
-		if (tap && !searching && zoomToPlace(tap)) return;
-		if (!shown || !(searching || cityBand)) {
-			tapLog("ignored", { marks: !!shown, searching, cityBand });
 			return;
 		}
 		if (!tap) {
@@ -1122,7 +1101,7 @@ export default function SearchTab() {
 		// points: right of it and below it. Logged for every tap — it is the
 		// measurement of how far the mark is drawn from its point.
 		let off: { slug: string; right: number; below: number } | undefined;
-		for (const c of shown.communities) {
+		for (const c of films) {
 			if (c.lat === undefined || c.lng === undefined) continue;
 			const right = Math.round(
 				((tap.longitude - c.lng) / region.longitudeDelta) * mapSize.w,
@@ -1139,33 +1118,35 @@ export default function SearchTab() {
 		const consider = (path: string, d: number, within: number) => {
 			if (d <= within && (!best || d < best.d)) best = { path, d };
 		};
-		for (const c of shown.communities) {
+		for (const p of openPlaces) {
+			consider(p.path, px(p.lat, p.lng), MARK_TAP_RADIUS_PX);
+		}
+		for (const c of films) {
 			if (c.lat === undefined || c.lng === undefined) continue;
 			consider(`/community/${c.slug}`, px(c.lat, c.lng), MARK_TAP_RADIUS_PX);
 		}
 		if (searching || homesBand) {
-			for (const l of shown.listings) {
+			for (const l of shown?.listings ?? []) {
 				if (l.lat === undefined || l.lng === undefined) continue;
 				consider(`/listing/${l.id}`, px(l.lat, l.lng), MARK_TAP_RADIUS_PX);
 			}
 		}
-		if (searching) {
-			const count = clusterAt(placeClusters, tap, region, mapSize);
-			if (count && (!best || px(count.lat, count.lng) < best.d)) {
-				zoomToPlace(tap);
-				return;
-			}
+		// A count beside a photograph: the nearer of the two has the tap.
+		const count = clusterAt(placeClusters, tap, region, mapSize);
+		if (count && (!best || px(count.lat, count.lng) < best.d)) {
+			zoomToPlace(tap);
+			return;
 		}
 		if (!best) {
 			// What the nearest mark was, and how far: a tap that opens nothing
 			// is either far from every mark or measured against the wrong map.
 			let nearest = Number.POSITIVE_INFINITY;
-			for (const c of shown.communities) {
+			for (const c of films) {
 				if (c.lat === undefined || c.lng === undefined) continue;
 				nearest = Math.min(nearest, px(c.lat, c.lng));
 			}
 			tapLog("no mark in reach", {
-				communities: shown.communities.length,
+				communities: films.length,
 				nearestPt: Math.round(nearest),
 				radiusPt: MARK_TAP_RADIUS_PX,
 				latDelta: region.latitudeDelta,
@@ -1229,19 +1210,55 @@ export default function SearchTab() {
 	const livePlaces = useMapPlaces();
 	const placeClusters = useMemo(() => {
 		if (searching) return foundMarks.groups;
-		return cityBand ? [] : clusterPlaces(livePlaces, region, mapSize);
-	}, [searching, foundMarks, cityBand, region, mapSize, livePlaces]);
+		if (cityBand) return [];
+		return countsBeside(
+			clusterPlaces(livePlaces, region, mapSize),
+			(pool.areas ?? []).flatMap((u) => (u.areaSlug ? [u.centroid] : [])),
+			region,
+			mapSize,
+			LOOKS.area.r,
+		);
+	}, [
+		searching,
+		foundMarks,
+		cityBand,
+		region,
+		mapSize,
+		livePlaces,
+		pool.areas,
+	]);
+	/** The counties' names go once the map is about its content. */
+	const countiesNamed =
+		!homesBand && region.latitudeDelta <= COUNTY_NAME_MAX_DELTA;
 	const placesNamed =
 		!searching && region.latitudeDelta > COUNTY_NAME_MAX_DELTA;
 
-	/** The names that open, where they are written: filmed cities from the city
-	 *  band in, metro areas while the map shows counts. */
-	const openNames = useMemo((): OpenName[] => {
-		// A search's own cities, wherever it found them.
+	/** Whether a place has a film, by its path; all do until the list of them is here. */
+	const filmed = useMemo(() => {
+		const paths = new Set([
+			...livePlaces.map((p) => `/${p.kind}/${p.slug}`),
+			...pool.communities.map((c) => `/community/${c.slug}`),
+			...(pool.areas ?? []).map((u) => `/area/${u.areaSlug}`),
+		]);
+		return (path: string) => livePlaces.length === 0 || paths.has(path);
+	}, [livePlaces, pool.communities, pool.areas]);
+	const lookAt = (level: Level, path: string) => lookOf(level, filmed(path));
+
+	/** The filmed cities, from the city band in, and the filmed metro areas while
+	 *  the map shows counts; over a search the cities and areas it found. */
+	const openPlaces = useMemo((): OpenPlace[] => {
 		if (searching) {
 			return foundPlaces.flatMap((f) =>
 				f.at && f.card.kind === "area"
-					? [{ ...f.at, path: f.path, name: f.card.lines.name, card: f.card }]
+					? [
+							{
+								...f.at,
+								path: f.path,
+								name: f.card.lines.name,
+								look: lookOf(f.metro ? "area" : "city", filmed(f.path)),
+								card: f.card,
+							},
+						]
 					: [],
 			);
 		}
@@ -1251,13 +1268,8 @@ export default function SearchTab() {
 					? {
 							path: `/area/${u.areaSlug}`,
 							name: u.name,
-							...underNearestCount(
-								u.centroid,
-								placeClusters,
-								region,
-								mapSize,
-								placesNamed,
-							),
+							...u.centroid,
+							look: "area" as const,
 							card: {
 								kind: "metro" as const,
 								lines: {
@@ -1283,6 +1295,7 @@ export default function SearchTab() {
 				name: p.name,
 				lat: p.lat,
 				lng: p.lng,
+				look: "city" as const,
 				card: {
 					kind: "area" as const,
 					lines: cityLines({
@@ -1298,19 +1311,40 @@ export default function SearchTab() {
 	}, [
 		searching,
 		foundPlaces,
+		filmed,
 		cityBand,
 		pool.areas,
 		pool.geoUnits,
 		livePlaces,
-		placeClusters,
-		placesNamed,
 		region,
-		mapSize,
 	]);
 
-	/** The name a tap fell on. It lies over the marks, so there it comes first. */
-	const nameAt = (tap: LatLng): OpenName | undefined =>
-		openNames.find((n) => offName(n, tap, region, mapSize) <= NAME_REACH_PX);
+	/** What lies under the finger: a mark, the larger over the smaller as they
+	 *  are drawn, else a name. One written beside its photograph can end nearer
+	 *  to another one. */
+	const markUnder = (
+		tap: LatLng,
+		films: readonly { slug: string; lat?: number; lng?: number }[],
+	): string | undefined => {
+		const place = openPlaces.find((p) =>
+			clusterAt([p], tap, region, mapSize, LOOKS[p.look].r),
+		);
+		if (place) return place.path;
+		const photo = clusterAt(
+			films.flatMap((c) => {
+				const at = pointOf(c);
+				return at ? [{ ...at, path: `/community/${c.slug}` }] : [];
+			}),
+			tap,
+			region,
+			mapSize,
+			LOOKS.community.r,
+		);
+		if (photo) return photo.path;
+		const at = { lat: tap.latitude, lng: tap.longitude };
+		const name = nameOver(names, at, region, mapSize, NAME_REACH_PX);
+		return name?.startsWith("/") ? name : undefined;
+	};
 
 	/** A tap on a live-place mark flies in to it (phase536) — true when one
 	 *  was hit, so the tap is not read as anything else. `claimTap`'s window
@@ -1424,34 +1458,6 @@ export default function SearchTab() {
 		return () => clearTimeout(t);
 	}, [focusLat, focusLng, focusKind, mapReady]);
 
-	/** The names of in-view cities with no film: geography, no tap. Drawn in
-	 *  the city band and put away at street zoom, where the marks' own words
-	 *  take over. A filmed city's is in `openNames`, and has the room where the
-	 *  two would run together. */
-	const cityLabels = useMemo(() => {
-		if (!cityBand || marksLabelled) return [];
-		const latPad = (region.latitudeDelta / 2) * 1.1;
-		const lngPad = (region.longitudeDelta / 2) * 1.1;
-		const filmed = new Set(livePlaces.map((p) => p.slug));
-		return pool.geoUnits.filter(
-			(u) =>
-				!(u.citySlug && filmed.has(u.citySlug)) &&
-				!openNames.some((n) =>
-					runsInto({ name: u.name, ...u.centroid }, n, region, mapSize),
-				) &&
-				Math.abs(u.centroid.lat - region.latitude) <= latPad &&
-				Math.abs(u.centroid.lng - region.longitude) <= lngPad,
-		);
-	}, [
-		cityBand,
-		marksLabelled,
-		region,
-		mapSize,
-		pool.geoUnits,
-		livePlaces,
-		openNames,
-	]);
-
 	/** What the marks draw from: a typed question shows what IT found, and
 	 *  browsing shows the viewport feed. */
 	const mapFeed = useMemo(() => {
@@ -1481,64 +1487,41 @@ export default function SearchTab() {
 	/** Where the films' own marks stand: a point keeps clear of them, and a tap between is theirs. */
 	const filmPoints = useMemo((): Point[] => {
 		const marks = cityBand ? (shown?.communities ?? []) : placeClusters;
-		return marks.flatMap((m) => pointOf(m) ?? []);
-	}, [cityBand, shown, placeClusters]);
-	const basicPoints = useMemo((): BasicPoint[] => {
+		return [...marks.flatMap((m) => pointOf(m) ?? []), ...openPlaces];
+	}, [cityBand, shown, placeClusters, openPlaces]);
+	const basicPoints = useMemo((): OpenPlace[] => {
 		if (!basicOn) return [];
-		const room = marksLabelled ? ROOM_STREET : ROOM_HOMES;
-		// Cities and metro areas by name, where the filmed ones' names are: a
-		// city's is put away at street zoom, as every city's is.
-		const named: OpenName[] = [];
-		for (const p of cityBand
-			? marksLabelled
-				? []
-				: basicNames.cities
-			: basicNames.areas) {
-			const at = pointOf(p);
-			if (!at) continue;
-			const name: OpenName = {
-				path: `/${cityBand ? "city" : "area"}/${p.slug}`,
-				name: p.name,
-				...at,
-				card: {
-					kind: cityBand ? "area" : "metro",
-					lines: cityBand ? cityLines(p) : { ...cityLines(p), where: p.state },
-					...(p.posterUrl ? { thumbUrl: p.posterUrl } : {}),
+		const level = cityBand ? "city" : "area";
+		const places = pointsWithRoom(
+			(cityBand ? basicNames.cities : basicNames.areas).flatMap(
+				(p): OpenPlace[] => {
+					const at = pointOf(p);
+					if (!at || placesInView([at], region, 1.1).length === 0) return [];
+					return [
+						{
+							path: `/${level}/${p.slug}`,
+							name: p.name,
+							...at,
+							look: lookOf(level, false),
+							card: {
+								kind: cityBand ? "area" : "metro",
+								lines: cityBand
+									? cityLines(p)
+									: { ...cityLines(p), where: p.state },
+								...(p.posterUrl ? { thumbUrl: p.posterUrl } : {}),
+							},
+						},
+					];
 				},
-			};
-			if (placesInView([name], region, 1.1).length > 0) named.push(name);
-		}
-		const labels = openNames.map((n) => ({
-			id: n.path,
-			name: n.name,
-			lat: n.lat,
-			lng: n.lng,
-			as: "label" as const,
-		}));
-		// A metro area stands clear of the counts; a city is written where it is,
-		// under the photographs around it.
-		const clear = cityBand
-			? named
-			: pointsWithRoom(
-					named,
-					filmPoints,
-					[],
-					region,
-					mapSize,
-					ROOM_STREET,
-					tappedBasic,
-				);
-		const written = namesThatFit(
-			[
-				...labels,
-				...clear.map((p) => ({ ...p, id: p.path, as: "place" as const })),
-			],
+			),
+			filmPoints,
+			schoolPins,
 			region,
 			mapSize,
-			{ always: labels.length, nameless: false },
+			ROOM_PLACES,
+			tappedBasic,
 		);
-		const places = clear.filter((p) => written.has(p.path));
-		if (!homesBand) return places.map((p) => ({ ...p, place: true }));
+		if (!homesBand) return places;
 		const communities = pointsWithRoom(
 			(basicHere.result?.communities ?? []).flatMap((c) => {
 				const at = pointOf(c);
@@ -1547,6 +1530,7 @@ export default function SearchTab() {
 							path: `/community/${c.slug}`,
 							name: c.name,
 							...at,
+							look: "basicCommunity" as const,
 							card: {
 								kind: "community" as const,
 								lines: communityLines(c),
@@ -1559,13 +1543,10 @@ export default function SearchTab() {
 			schoolPins,
 			region,
 			mapSize,
-			room,
+			marksLabelled ? ROOM_STREET : ROOM_HOMES,
 			tappedBasic,
 		);
-		return [
-			...places.map((p) => ({ ...p, place: true })),
-			...communities.map((p) => ({ ...p, place: false })),
-		];
+		return [...places, ...communities];
 	}, [
 		basicOn,
 		cityBand,
@@ -1574,30 +1555,18 @@ export default function SearchTab() {
 		basicNames,
 		basicHere.result,
 		filmPoints,
-		openNames,
 		schoolPins,
 		region,
 		mapSize,
 		tappedBasic,
 	]);
 
-	/** The names of cities that open nothing: none a point has already, clear of the rest. */
-	const plainCityLabels = cityLabels.filter(
-		(u) =>
-			!basicPoints.some(
-				(p) =>
-					p.path === `/city/${u.id.slice("city:".length)}` ||
-					(p.place &&
-						runsInto({ name: u.name, ...u.centroid }, p, region, mapSize)),
-			),
-	);
-
 	// ── The preview rail ──────────────────────────────────────────────────────
 	// The marks in view, as cards. The viewport feed reads 20% past each edge;
 	// a card for a mark that is off the glass would be a card for nothing.
 	const filmCards = useMemo((): MapRailCard[] => {
 		if (searching) return [];
-		const named = placesInView(openNames, region).map(
+		const named = placesInView(openPlaces, region).map(
 			(n): MapRailCard => ({ path: n.path, ...n.card }),
 		);
 		const feed = mapFeed;
@@ -1632,7 +1601,7 @@ export default function SearchTab() {
 					}),
 				),
 		];
-	}, [mapFeed, searching, cityBand, homesBand, region, filmedById, openNames]);
+	}, [mapFeed, searching, cityBand, homesBand, region, filmedById, openPlaces]);
 	/**
 	 * The films' cards, with that of a place with no film before them once its
 	 * point is tapped. Where the view has no film at all the row is of the
@@ -1640,7 +1609,7 @@ export default function SearchTab() {
 	 */
 	const railCards = useMemo((): MapRailCard[] => {
 		const here = placesInView(basicPoints, region);
-		const cardOf = (p: OpenName): MapRailCard => ({ path: p.path, ...p.card });
+		const cardOf = (p: OpenPlace): MapRailCard => ({ path: p.path, ...p.card });
 		const tapped = here.find((p) => p.path === tappedBasic);
 		const noFilm =
 			filmCards.length === 0 &&
@@ -1676,54 +1645,59 @@ export default function SearchTab() {
 
 	/**
 	 * The names written on the map, each on the side of its mark there is room
-	 * for (phase1573; owner, 2026-12-30: A1 of `/demos/map-names-v1`). The
-	 * filmed communities' first; a school's, then a point's, where those leave
-	 * room. At street zoom, and over a typed search at any: a search shows what
-	 * it found. By the path of the place, or a school's id.
+	 * for (phase1573; owner, 2026-12-30: A1 of `/demos/map-names-v1`), by one
+	 * rule for every level (phase1577). The filmed areas' and cities' always,
+	 * then the filmed communities', the schools', those of places with no film
+	 * and last the counties', each where the ones before it leave room. A
+	 * community's or a school's at street zoom, and over a typed search at any:
+	 * a search shows what it found. By the path of the place, a school's id, a
+	 * count's key.
 	 */
 	const names = useMemo(() => {
-		if (!searching && !marksLabelled) return NO_NAMES;
-		// Drawn whatever is under them: the places a search asked for, and the
-		// names that open.
+		const named = searching || marksLabelled;
+		// Named whatever is under them: the places a search asked for, and the
+		// filmed cities and areas.
 		const asked = searching
 			? [
 					...(unmet?.kind === "known" ? [{ ...unmet.place, id: "asked" }] : []),
 					...(unmet?.kind === "several" ? unmet.candidates : []),
-					// A school's name is beside its dot: only the dot is kept clear. A
-					// count has none.
+					// A school's name is beside its dot: only the dot is kept clear.
 					...(hits?.schools ?? []).map((x) => ({ ...x, name: "" })),
-					...foundMarks.groups.map((g) => ({ ...g, id: g.key, name: "" })),
 				]
 			: [];
-		const labels = searching
-			? foundPlaces.flatMap((f) =>
-					f.at && !f.community
-						? [{ ...f.at, path: f.path, name: f.card.lines.name }]
-						: [],
-				)
-			: openNames;
 		const always = [
 			...asked.flatMap((p) => {
 				const at = pointOf(p);
 				return at ? [{ id: p.id, name: p.name, ...at }] : [];
 			}),
-			...labels.map((n) => ({
-				id: n.path,
-				name: n.name,
-				lat: n.lat,
-				lng: n.lng,
-				as: "label" as const,
-			})),
+			...openPlaces.map((p) => ({ ...p, id: p.path, as: p.look })),
 		];
 		return namesThatFit(
 			[
 				...always,
-				...(shown?.communities ?? []).flatMap((c) => {
-					const at = pointOf(c);
-					return at
-						? [{ id: `/community/${c.slug}`, name: c.name, ...at }]
-						: [];
-				}),
+				...placeClusters.map((c) => ({
+					id: c.key,
+					name: placesNamed ? (c.name ?? "") : "",
+					lat: c.lat,
+					lng: c.lng,
+					as: "count" as const,
+				})),
+				...(searching || cityBand ? (shown?.communities ?? []) : []).flatMap(
+					(c) => {
+						const at = pointOf(c);
+						const id = `/community/${c.slug}`;
+						return at
+							? [
+									{
+										id,
+										name: named ? c.name : "",
+										...at,
+										as: lookOf("community", filmed(id)),
+									},
+								]
+							: [];
+					},
+				),
 				...schoolPins.map((x) => ({
 					id: x.id,
 					name: schoolsLabelled ? shortSchoolName(x.name) : "",
@@ -1733,10 +1707,20 @@ export default function SearchTab() {
 				})),
 				...basicPoints.map((p) => ({
 					id: p.path,
-					name: p.name,
+					name:
+						named || p.look !== "basicCommunity" || p.path === upCard
+							? p.name
+							: "",
 					lat: p.lat,
 					lng: p.lng,
-					as: "point" as const,
+					as: p.look,
+				})),
+				...(countiesNamed ? areaData.shapes : []).map((c) => ({
+					id: c.key,
+					name: c.name,
+					lat: c.centre[1],
+					lng: c.centre[0],
+					as: "county" as const,
 				})),
 			],
 			region,
@@ -1746,15 +1730,19 @@ export default function SearchTab() {
 	}, [
 		searching,
 		marksLabelled,
+		cityBand,
 		unmet,
 		hits,
-		foundPlaces,
-		foundMarks,
-		openNames,
+		openPlaces,
+		placeClusters,
+		placesNamed,
 		shown,
+		filmed,
 		schoolPins,
 		schoolsLabelled,
 		basicPoints,
+		countiesNamed,
+		areaData.shapes,
 		region,
 		mapSize,
 		upCard,
@@ -2194,63 +2182,43 @@ export default function SearchTab() {
 										}
 									/>
 								))}
-							{/* County and city NAMES — geography, not controls. The county
-					    names retire once the houses band starts (the map is about
-					    its content by then) and the city labels once the marks put
-					    their own words on. */}
-							{!homesBand && region.latitudeDelta <= COUNTY_NAME_MAX_DELTA
-								? areaData.shapes.map((shape) => (
-										<Marker
-											key={`cn-${shape.key}`}
-											coordinate={{
-												latitude: shape.centre[1],
-												longitude: shape.centre[0],
-											}}
-											tracksViewChanges={STATIC_MARK_TRACKS}
-										>
-											<Text style={styles.countyName}>{shape.name}</Text>
-										</Marker>
-									))
-								: null}
+							{/* County NAMES — geography, not controls, where the rest
+					    leaves room. */}
+							{areaData.shapes
+								.filter((shape) => names.has(shape.key))
+								.map((shape) => (
+									<Marker
+										key={`cn-${shape.key}`}
+										coordinate={{
+											latitude: shape.centre[1],
+											longitude: shape.centre[0],
+										}}
+										tracksViewChanges={STATIC_MARK_TRACKS}
+									>
+										<Text style={styles.countyName}>{shape.name}</Text>
+									</Marker>
+								))}
 							{placeClusters.map((p) => (
 								<CountMark
-									// Count and naming are in the key: a mark that does not track
-									// its view would keep a stale drawing if either changed in place.
-									key={`pl-${p.key}-${p.count}-${placesNamed}`}
+									// The count is in the key: a mark that does not track its
+									// view would keep a stale one if it changed in place.
+									key={`pl-${p.key}-${p.count}`}
 									cluster={p}
-									named={placesNamed}
+									side={names.get(p.key)?.side}
 								/>
 							))}
-							{plainCityLabels.map((u) => (
-								<Marker
-									key={`cl-${u.id}`}
-									coordinate={{
-										latitude: u.centroid.lat,
-										longitude: u.centroid.lng,
-									}}
-									tracksViewChanges={STATIC_MARK_TRACKS}
-								>
-									<Text style={styles.cityLabel}>{u.name}</Text>
-								</Marker>
-							))}
-							{openPoints.map((p) => (
-								<BasicMark
+							{[...openPoints, ...openPlaces].map((p) => (
+								<PlaceMark
 									key={p.path}
 									coordinate={{ latitude: p.lat, longitude: p.lng }}
 									name={p.name}
-									labelled={p.place || names.has(p.path)}
-									place={p.place}
+									look={p.look}
+									{...(isFilm(p.look) && p.card.thumbUrl
+										? { heroUrl: p.card.thumbUrl }
+										: {})}
+									side={names.get(p.path)?.side}
 									active={upCard === p.path}
 									onPress={() => claimPress(p.path)}
-								/>
-							))}
-							{openNames.map((n) => (
-								<PlaceNameMark
-									key={n.path}
-									coordinate={{ latitude: n.lat, longitude: n.lng }}
-									name={n.name}
-									active={upCard === n.path}
-									onPress={() => claimPress(n.path)}
 								/>
 							))}
 							{/* Places with no film that were asked for, or may have been. */}
@@ -2265,6 +2233,7 @@ export default function SearchTab() {
 										longitude: unmet.place.lng,
 									}}
 									name={unmet.place.name}
+									side={names.get("asked")?.side}
 								/>
 							) : null}
 							{candidates.map((c) =>
@@ -2274,6 +2243,7 @@ export default function SearchTab() {
 										key={`cand-${c.id}-${c.id === pick}`}
 										coordinate={{ latitude: c.lat, longitude: c.lng }}
 										name={c.name}
+										side={names.get(c.id)?.side}
 										solid={c.id === pick}
 										onPress={() => setPick(c.id)}
 									/>
@@ -2366,11 +2336,12 @@ export default function SearchTab() {
 							{searching || cityBand
 								? shown?.communities.map((c) =>
 										c.lat !== undefined && c.lng !== undefined ? (
-											<CommunityMark
+											<PlaceMark
 												key={`c-${c.id}`}
 												identifier={`community:${c.slug}`}
 												coordinate={{ latitude: c.lat, longitude: c.lng }}
 												name={c.name}
+												look={lookAt("community", `/community/${c.slug}`)}
 												{...(c.heroUrl ? { heroUrl: c.heroUrl } : {})}
 												side={names.get(`/community/${c.slug}`)?.side}
 												active={upCard === `/community/${c.slug}`}
@@ -2825,10 +2796,10 @@ function HomePin({
  */
 const PLACE_DOT = 16;
 const PLACE_LABEL_GAP = 2;
-/** Three lines of `communityName`: the longest place in a live film is 46
+/** Three lines of a community's name: the longest place in a live film is 46
  *  characters, and a name is never cut (owner, 2026-12-03: 「名字在地图里总被
  *  cut」 — it was two lines in a box too short for them). */
-const PLACE_LABEL_H = NAME_LINE * NAME_LINES;
+const PLACE_LABEL_H = LOOKS.community.line * NAME_LINES;
 const PLACE_LABEL_W = 168;
 const PLACE_COL_H = PLACE_DOT + PLACE_LABEL_GAP + PLACE_LABEL_H;
 const PLACE_ANCHOR = { x: 0.5, y: PLACE_DOT / 2 / PLACE_COL_H };
@@ -2849,7 +2820,10 @@ function PlacePin({ coordinate, name }: { coordinate: LatLng; name: string }) {
 			<View style={markStyles.markWrap} accessibilityLabel={name}>
 				<View style={styles.placePinDot} />
 				<View style={styles.placePinLabelBox}>
-					<Text style={markStyles.communityName} numberOfLines={3}>
+					<Text
+						style={[markStyles.name, styles.placePinName]}
+						numberOfLines={3}
+					>
 						{name}
 					</Text>
 				</View>
@@ -2947,6 +2921,10 @@ const styles = StyleSheet.create({
 		marginTop: PLACE_LABEL_GAP,
 		alignItems: "center",
 	},
+	placePinName: {
+		fontSize: LOOKS.community.size,
+		lineHeight: LOOKS.community.line,
+	},
 	placePinDot: {
 		width: PLACE_DOT,
 		height: PLACE_DOT,
@@ -2959,7 +2937,7 @@ const styles = StyleSheet.create({
 		shadowRadius: 2,
 		shadowOffset: { width: 0, height: 1 },
 	},
-	// ── Geography labels: county and city names, never controls ───────────────
+	// ── Geography labels: the counties' names, never controls ─────────────────
 	countyName: {
 		...textStyles.caption,
 		fontSize: 12,
@@ -2967,14 +2945,6 @@ const styles = StyleSheet.create({
 		letterSpacing: 1.2,
 		textTransform: "uppercase",
 		color: withAlpha(colors.ink, 0.55),
-	},
-	cityLabel: {
-		...textStyles.caption,
-		fontSize: 12.5,
-		fontWeight: "700",
-		color: withAlpha(colors.ink, 0.78),
-		textShadowColor: withAlpha(colors.surface, 0.8),
-		textShadowRadius: 2,
 	},
 	mapWrap: { flex: 1, backgroundColor: colors.surface2 },
 	mapFill: { flex: 1 },

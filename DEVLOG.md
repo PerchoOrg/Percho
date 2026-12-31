@@ -29,6 +29,33 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 01:41 UTC — phase1577: a metro area, a city and a community are one mark in three sizes on the map, with a film or without
+
+**Objective**: owner, asked whether phase1573's names should go to phones: 「你在考虑下area和city 还有那些基本卡 所有的需要统一考虑」.
+
+**What was there**: five ways of writing on one map. A filmed city or metro area was a white label in green capitals, lying over the photographs around it (Peachtree Corners' under Berkeley Lake's); a city with no film had near-black capitals, louder than the filmed ones; communities had phase1573's small letters; counts and counties two more. A typed search drew a community with no film as if it had one.
+
+**Actions**:
+- `lib/search/map-looks.ts` (new, tested): the table of sizes, and the geometry of a mark's box. Shape says whether there is a film (a photograph in a green ring, or a green dot), size says the level. A film's name is in ink, one without in grey, all in small letters; capitals are a county's only.
+- `map-marks.tsx`: `PlaceMark` takes the place of `CommunityMark`, `BasicMark` and `PlaceNameMark`. Counts and asked-for points hang their names the same way.
+- `map-places.ts`: `namesThatFit` places every name on the map in one pass: filmed areas and cities, counts, filmed communities, schools, places with no film, counties. A filmed city or area is always named, on the side that covers least. `countsBeside` (was `clearOfTicks`) moves the counts off a metro area's photograph. `offName`, `runsInto` and `underNearestCount` are gone.
+- `search.tsx`: a tap goes to the mark under the finger, the larger first, then to a name, then to the nearest. A typed search draws a place by whether it has a film.
+
+**Decisions**:
+- No white label: it was phase1468's way to be read over photographs, and he had turned down white boxes behind names (2026-09-14).
+- The grey name of a city with neither film nor card is no longer drawn: two were left (Big Canoe, Fripp Island).
+- A city with no film whose dot would touch a film's photograph waits until the buyer goes in (East Point at the city zoom). Its name used to be written there all the same.
+
+**Issues**: a count's box made smaller cut its number ("30" read as "3"); seen on Send picks' map, and the dot now has its own width.
+
+**Checked**: typecheck, lint, unreachable files; mobile 1,837 tests, web 3,714, shared. On the iPhone simulator, signed out: the country, the state, the opening frame, the city and street zooms, Seattle, the south side, three typed searches, Send picks' map on a throwaway page. Taps on a city's photograph, on two city names and on a city's and an area's dot each brought up the right card.
+
+**Not checked**: Android, where only the boxes' arithmetic is tested. Send picks signed in as an agent.
+
+**Remaining**: Apple's own label for a city can lie under ours (Riverdale); the map library has no way to turn it off. At the state zoom two counts beside Greater Atlanta's photograph touch.
+
+**Next steps**: not on phones. It goes with phase1573 on his 「ota」.
+
 ## 2026-12-31 01:27 UTC — phase1575: a metro area's cities as a row of photographs, drawn two ways (`/demos/area-cities-row-v1`); nothing in the app changed
 
 **Objective**: owner: 「metro area 住在哪一片 下面的city可以用图片一排 点击可以跳转去city card？ 给我demo」.

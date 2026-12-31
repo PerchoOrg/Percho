@@ -26,6 +26,8 @@ interface Room {
 /** From the homes' band, a few; at street zoom, nearly all. */
 export const ROOM_HOMES: Room = { each: 44, film: 40 };
 export const ROOM_STREET: Room = { each: 22, film: 30 };
+/** A city or a metro area, of which there are fewer and whose name is for finding the way: nearer to a film's. */
+export const ROOM_PLACES: Room = { each: 28, film: 25 };
 /** From a school's dot, which is out at street zoom. */
 const CLEAR_SCHOOL = 18;
 
