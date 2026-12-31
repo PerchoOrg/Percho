@@ -21,10 +21,18 @@ export function refreshDeckMedia(
 	const units = new Map(
 		[...pool.geoUnits, ...(pool.areas ?? [])].map((u) => [u.id, u]),
 	);
-	const changed = (
-		a: { videoUrl?: string | undefined; heroUrl?: string | undefined },
-		b: { videoUrl?: string | undefined; heroUrl?: string | undefined },
-	) => a.videoUrl !== b.videoUrl || a.heroUrl !== b.heroUrl;
+	type Media = {
+		videoUrl?: string | undefined;
+		heroUrl?: string | undefined;
+		stills?: readonly string[] | undefined;
+	};
+	// A basic card is asked for by itself, and the pool's row of the same city
+	// is an older drawing with a stock picture: only a film takes its place
+	// (phase1566).
+	const changed = (a: Media, b: Media) =>
+		a.stills && !b.videoUrl
+			? false
+			: a.videoUrl !== b.videoUrl || a.heroUrl !== b.heroUrl;
 
 	let moved = false;
 	const next = deck.map((card): FeedCardV3 => {
