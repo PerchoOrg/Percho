@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 02:42 UTC — phase1580: a picture refused for the name it was filed under is still offered under its own
+
+**Objective**: his standing order on the older films (「是管线里缺少的步骤吗 如果是记得在管线里改好」). Tidying the library after them, Milton High's own pictures turned out to be offered to no community.
+
+**Found**: the plan keeps one row of each picture, whatever the table holds, and the largest speaks for it, refused or not (`oneCopyPerPicture`). A reviewer's "Not this place" says that the name is wrong, not the picture. So refusing Milton High's portico under Northwestern Middle's name kept it out under Milton High's in 17 communities' plans, Marietta's welcome center in 5, Milton's library in 12, the Azalea Park boardwalk in 13.
+
+**Actions**: `shots.ts`: a "Not this place" refusal no longer speaks for the picture. It still keeps out every copy filed under the same name. `computeFinalShots` counts a community's own listings as one name. `plan.rules` v2 has a `same` entry; four tests.
+
+**Decisions**: the first version compared the place alone and let six pictures back that are not the community's: a river filed under both of Rowan Walk's own listings and refused under one, Cumming's town center under Southbrooke's and Arden on Lanier's. Hence one name for a community's own listings.
+
+**Checked**: the rule before and after on the 674 communities that have such a refusal, nothing written: four pictures come back, all looked at and right; none is lost. `pnpm check`.
+
+**Not in cities**: a city's pool compares only the pictures it may use (`lib/cities/photo-pool.ts`), so a refused copy never spoke there.
+
+**Next steps**: films on show are not planned again for it; it holds for the next plan.
+
 ## 2026-12-31 02:32 UTC — phase1578.1: OTA of the words that say whose sales a community's figures are, to 1.3.0 and 1.2.0
 
 **Objective**: the owner's 「好」, to the question whether the Explore page's words and the card line's translations should go to phones.
