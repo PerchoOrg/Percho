@@ -56,6 +56,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
+import { UpRow } from "../../components/UpRow";
 import { TourButtons } from "../../components/cards/TourButtons";
 import { CityBody } from "../../components/city/CityBody";
 import { NameBand } from "../../components/community/NameBand";
@@ -247,11 +248,12 @@ export default function CityScreen() {
 				/>
 
 				<View style={styles.body}>
-					{/* The name, then the county with the way into the city's own deck
-					    (phase404.3) — its neighbourhoods. */}
+					{/* The name, then the way into the city's own deck (phase404.3),
+					    its neighbourhoods. The county stands there only where the
+					    row under it has no metro area to name (phase1612). */}
 					<NameBand
 						name={data.name}
-						{...(where ? { place: where } : {})}
+						{...(where && !data.area ? { place: where } : {})}
 						{...(data.geoUnitId
 							? {
 									deck: (
@@ -266,6 +268,12 @@ export default function CityScreen() {
 								}
 							: {})}
 					/>
+
+					{data.area && (
+						<View style={styles.tour}>
+							<UpRow kind="area" {...data.area} />
+						</View>
+					)}
 
 					{!videoUrl && (
 						<View style={styles.tour}>

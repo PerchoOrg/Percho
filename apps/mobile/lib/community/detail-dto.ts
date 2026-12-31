@@ -90,6 +90,8 @@ export interface CommunityDetailDTO {
 	name: string;
 	city: string;
 	state: string;
+	/** Its city's page (phase1612); absent where it has none, and on an older API. */
+	cityPage?: { slug: string; photo?: string };
 	/** Absent when the row has no cover photo — the map's dots reach every
 	 *  active community, photo or not, and the hero shows the initial. */
 	heroUrl?: string;
