@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>分享：只发链接</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#111;font:400 16px/1.65 -apple-system,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;padding:32px 20px 80px;-webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:30px;line-height:1.25;letter-spacing:-.01em;margin-bottom:8px}
+h2{font-size:23px;line-height:1.35;margin:64px 0 4px}
+p{color:#5b5b5b;max-width:680px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:22px;align-items:start}
+.row.three{grid-template-columns:repeat(3,1fr);max-width:880px}
+.ph{border:1px solid #dcdcdc;border-radius:26px;overflow:hidden;background:#fff;aspect-ratio:402/874}
+.ph img,.ph video{width:100%;height:100%;display:block;object-fit:cover;object-position:top}
+figcaption{margin-top:12px;font-size:15px;line-height:1.55;color:#5b5b5b} figcaption b{display:block;color:#111;font-size:16px}
+.msg{padding:26% 7% 0;display:flex;flex-direction:column;align-items:flex-start;background:#fff}
+.bub{width:84%;background:#e9e9eb;border-radius:18px;overflow:hidden}
+.bub img{height:auto;aspect-ratio:1/1.1;object-position:center}
+.bub div{padding:10px 13px 11px;font-size:14px;line-height:1.35;color:#111;font-weight:600}
+.bub span{display:block;color:#737373;font-weight:400;font-size:12.5px;margin-top:2px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.go a{display:block;background:#0E4534;color:#fff;text-decoration:none;font-weight:600;border-radius:14px;padding:13px 20px}
+.go a+a{background:#fff;color:#0E4534;box-shadow:inset 0 0 0 1.5px #0E4534}
+@media(max-width:860px){.row,.row.three{grid-template-columns:1fr 1fr;gap:26px 14px}.ph{border-radius:20px}}
+@media(max-width:400px){.bub div{font-size:13px}}
+</style>
+</head>
+<body><div class="wrap">
+<h1>分享：只发链接，不再有下载</h1>
+<p>都是现在线上的真实画面，用 agent 的测试账号截的。</p>
+
+<h2>一个社区：发链接</h2>
+<div class="row">
+<figure><div class="ph"><video src="/demos/share-link-v1/share.mp4" poster="/demos/share-link-v1/sheet.jpg" autoplay muted loop playsinline></video></div><figcaption><b>1. 点视频右上角的箭头</b>直接出手机自己的分享面板，选微信、Messages 或拷贝链接。原来的 Send link / Download video 那一层没有了。</figcaption></figure>
+<figure><div class="ph msg"><div class="bub"><img src="/demos/share-link-v1/card.jpg" alt="链接卡片：Windward 的封面图"><div>Windward · Alpharetta, GA<span>percho.co</span></div></div></div><figcaption><b>2. 对方收到一张卡片</b>封面图加社区名字。这一格是照链接的真实封面和标题画的，其余都是截图。</figcaption></figure>
+<figure><div class="ph"><img src="/demos/share-link-v1/page.jpg" alt="链接打开的网页，左上角是 Percho 的 logo"></div><figcaption><b>3. 点开就是网页，视频自动播放</b>不用装 App。logo 在左上角，下面写着是谁分享的。</figcaption></figure>
+<figure><div class="ph"><img src="/demos/share-link-v1/end.jpg" alt="视频播完后的页面"></div><figcaption><b>4. 播完</b>社区、分享的人，再请他去下载 App。</figcaption></figure>
+</div>
+
+<h2>几个社区：发 Community Picks</h2>
+<p>只有 agent 能发。在 Agent 页点 ＋，选好社区，发出去的也是一个链接。</p>
+<div class="row three">
+<figure><div class="ph"><img src="/demos/share-link-v1/picks1.jpg" alt="Community Picks 的网页"></div><figcaption><b>一个链接，几个社区</b>每个都有视频、数字和 agent 写的话。</figcaption></figure>
+<figure><div class="ph"><img src="/demos/share-link-v1/picks2.jpg" alt="播放时 logo 在左上角，字幕靠下"></div><figcaption><b>刚改好的两处</b>logo 从正中间移到左上角；字幕往下移，停在进度条上面。</figcaption></figure>
+</div>
+
+<h2>在你手机上试</h2>
+<p>两个都是线上的真页面，可以直接转发到微信里点开看。</p>
+<div class="go"><a href="https://www.percho.co/watch/c/windward?agent=royxue812">你分享的 Windward</a><a href="https://www.percho.co/p/xtd33zuqty">一份 Community Picks</a></div>
+</div></body></html>

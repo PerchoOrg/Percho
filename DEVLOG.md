@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 23:44 UTC — phase1627.1: how a tour is shared now, shown (`/demos/share-link-v1`)
+
+**Owner**: 「给我一个 demo … 新的 share link 是怎么 share 的」.
+**Actions**: one page: the share arrow filmed in the app (signed in as the demo agent, against production after phase1627), the link's card, the page it opens in Safari on a phone without the app, its last page, and a Community Picks list with the logo and subtitles as they are now. Two live links to try.
+**Checked**: the agent's arrow opens the system sheet with the link alone; the shared page plays by itself, muted, in Safari and with WeChat's browser name (there its button says "Open in Safari to open the Percho app"). Not seen in WeChat itself on a phone.
+**Learnings**: the simulator's Messages keeps a message sent but draws no bubble: the card on the page is drawn from the link's own picture and title, and says so.
+
 ## 2026-12-31 23:42 UTC — phase1629: who opened a Community Picks link, several people on one link, and the ways into the app, drawn (`/demos/picks-who-opened-v1`); nothing is built
 
 **Owner**, after an agent sent him a list by link: no "Send my shortlist", nothing said the app could open it, and the list is not in his conversation with that agent; 「review 一下这个 process，告诉我你的判断和方案」. On my first plan: is there a better way than comparing names; one link read by several people or sent to a group must be designed; the page must not read as if only the app can show it, and must take the chance to offer the app at the right moments. Then a second agent's test: a message to a client by name, Invite, and the client still cannot write back.
