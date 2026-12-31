@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:51 UTC — phase1622: the App Store screenshots, fourth round: Community Picks with its phone in the middle and two small ones on it, and Saved (`/demos/store-screenshots-v10`); nothing uploaded
+
+**Owner**, on v9: the others are right. In Community Picks the whole one is not to be at the left but in the middle, large, as in the other pictures; on it two more, one over the other on a slant, each covering about half of the next, only the tour, the name and the figures; they may hide part of the main one, not all. And Saved in the last part, with the look of wide photographs.
+
+**Actions**: ten pictures, the most a set may have.
+- Community Picks: the client's page captured again 533 points wide, which is 2 px a point in the phone, so a community fits from its tour to the client's note in a phone of the same size and place as the rest. Three ways to lay the two small ones: up to the right, the same tilted, down to the right.
+- Saved: the app's own screen, six places saved on the demo agent's account for their wide views. Two ways: plain, and with one of those photographs across the picture.
+- `~/.local/share/percho-store-shots/v7-140/`: `picks10.py`, `build10.py`, `mk10.py` (this page).
+
+**Decisions**: up to the right is advised, because the name and the figures of the one behind stay in sight. Saved comes before Compare, which starts from it. The app's Saved has one layout, two upright tiles a row; a wide one is not built and was not drawn as if it were.
+
+**Learnings**: a community's cover may be a Google visitor's photograph. The app credits it over the tour and the cover carries no name, so for a store picture each cover was held against its tour's `frameCredits`: Bridgemill's is one and Martin's Landing's was not found, and both were left out.
+
+**Next steps**: his letters; a real Spotlight for 8 (asked, not answered); Messages taken again on another day ("Today 1:47 PM" under a clock of 9:41); then both sizes, and the upload on his OK.
+
 ## 2026-12-31 22:41 UTC — phase1618.5: the Agents page demo with one type scale, the map and numbers larger, and Vivian's words in a section of their own (`/demos/agents-coverage-v5`); nothing on the site is changed
 
 **Objective**: owner on v4: the words of "Find the neighborhoods you sell" are small and light, Vivian's words under it dark and large and out of tune with it (move them out if need be), the map and numbers a little larger, and the type of the whole page gone over for size and weight.
