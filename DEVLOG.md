@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2026-12-31 22:24 UTC — phase1618.2: the coverage map's layout A in light colors, its heading on one line; the hero's Spotlight with the agent's face (`/demos/agents-coverage-v3`); nothing on the site is changed
+
+**Owner**, on phase1618.1's demo: layout A in light colors, and "Find the neighborhoods you sell." on one line. Then, on the hero of the demo: the play mark stands over the film the whole time and it cannot be paused; a Spotlight should have the agent's face at the upper right all through; and under it "Emily Carter's Spotlight" in place of "An example Neighborhood Spotlight. It ends on the agent's card."
+
+**Found**: the play mark was the demo's own fault: the page's scripts are taken out when it is copied, and I had started the film by an attribute. percho.co itself pauses, plays and hides the mark (driven today). The face is missing on percho.co too: a real Spotlight has it burned in (`scripts/render-worker/portrait.py`: 24% of the width, 3% from the right) until the closing card; `spotlight.mp4` was cut without.
+
+**Actions**:
+- The demo's frames play, stop and sound as `TourFrame.tsx` has them; the Picks phone scrolls, plays its covers and takes answers again.
+- Emily's face over the film, 23% of its width, in the corner itself (the app's sits lower, under its buttons, which the site has not); it leaves at 19.5 s, when her card comes. A still picture, where a real one speaks. "Emily Carter's Spotlight" is the caption alone, no longer said over the film as well.
+- the same block with its colors as variables, light and dark, so the two are one layout: the page's own grey behind, the counties white, green figures, black names. The heading is sized to its room (`min(26px, 5.75vw)` on a phone, `min(36px, 3.15vw)` beside the map) and never breaks; read at 320, 375, 390, 430, 820, 1024 and 1280 wide. The switch at the foot has the page as it is, the light one and the dark one.
+
+**Not run**: `pnpm check` (no `node_modules` in this worktree; one static page and this entry).
+**Known**: at 320 px wide percho.co itself runs 29 px over (the Picks text and phone); not touched here.
+**Next steps**: his yes, then the build as in phase1618.1.
+
 ## 2026-12-31 22:06 UTC — phase1619: the App Store screenshots planned again: whole screens on a pale green ground, content first, agents second (`/demos/store-screenshots-v7`); nothing uploaded
 
 **Owner**, on v6: 「这十张截图好像不完全是截图，应该拼凑的一些模块」; the user aimed at is the agent, 「把内容排第一。把 agent 的使用排第二，然后剩下一些边边角角放在后边」; 「背景纯墨绿色有一点太深了」; look at how well-made apps do it and bring him a plan.
