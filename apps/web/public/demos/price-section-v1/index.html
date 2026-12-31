@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Explore 的 Price · 四个方案</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1200px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:19px;line-height:1.35;margin:0}
+.lead{margin:0;color:#4F5B55;max-width:760px}
+nav{position:sticky;top:0;z-index:5;background:#F3F5F3;margin:12px -16px 0;padding:10px 16px;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid #DDE2DF}
+nav button{flex:none;font:600 14px/1 inherit;font-family:inherit;padding:10px 13px;border-radius:18px;border:1px solid #CDD4D0;background:#fff;color:#111}
+nav button[aria-pressed=true]{background:#0E4534;border-color:#0E4534;color:#fff}
+.where{margin:14px 0 0;color:#4F5B55;font-size:14.5px}
+#options{display:flex;flex-wrap:wrap;gap:34px 30px;margin-top:18px;align-items:flex-start}
+.opt{width:357px;max-width:100%}
+.opt>p{margin:3px 0 10px;color:#4F5B55;font-size:14.5px;line-height:1.55;min-height:46px}
+.tall{color:#4F5B55;font-size:13.5px;margin:8px 2px 0}.tall b{color:#111}
+table{border-collapse:collapse;width:100%;max-width:760px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px #DDE2DF;margin-top:12px}
+td,th{text-align:left;padding:10px 12px;border-bottom:1px solid #DDE2DF;font-size:14.5px;line-height:1.5;color:#4F5B55;vertical-align:top}
+th{color:#111}tr:last-child>*{border-bottom:0}
+.after{margin-top:44px}.after p,.after li{color:#4F5B55;max-width:760px;margin:6px 0}.after b{color:#111}.after ul{padding-left:20px;margin:6px 0}
+
+/* the card, as the app draws it */
+.card{background:#fff;border:1px solid #E2E2E2;border-radius:16px;padding:0 14px 13px;line-height:normal;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.head{display:flex;align-items:center;gap:8px;padding:11px 0 8px}
+.badge{width:26px;height:26px;border-radius:13px;background:#E2EDE7;display:grid;place-items:center}
+.title{font-size:17px;font-weight:700}.corner{flex:1;text-align:right;font-size:12.5px;color:#737373}
+.amount{font-size:24px;line-height:30px;font-weight:800;letter-spacing:-.2px}
+.line{font-size:13.5px;line-height:18px;color:#5E5E5E;margin-top:3px}
+.note{font-size:12px;line-height:16px;color:#737373;margin-top:8px}
+.bar{display:flex;gap:2px;height:6px;border-radius:3px;overflow:hidden;margin:7px 0}.bar i{min-width:0}
+.leg{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:12px;line-height:16px;color:#5E5E5E}.leg b{color:#111;font-weight:600;margin-left:3px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:4px;margin-right:4px}
+input,select{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;outline:0;border-radius:0;min-width:0;-webkit-appearance:none;appearance:none}
+.box:focus-within,.cell:focus-within{border-color:#0E4534!important}
+
+/* the upper half, one row under the figure */
+.tr{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12.5px;line-height:18px;color:#5E5E5E;white-space:nowrap}.tr svg{flex:none}.tr b{color:#0E4534;font-weight:800;font-size:14px}
+.mini{margin-top:10px}.mini .rl{position:relative;height:14px;margin:0 7px}.mini .rl u{position:absolute;left:0;right:0;top:6px;height:2px;background:#E2E2E2}
+.rl em{position:absolute;top:3.5px;width:7px;height:7px;margin-left:-3.5px;border-radius:4px;background:#C9C9C9}.rl q{quotes:none;position:absolute;top:0;width:14px;height:14px;margin-left:-7px;border-radius:7px;background:#0E4534}
+.mini .en{display:flex;justify-content:space-between;font-size:12px;line-height:16px;color:#737373;margin-top:3px}.mini .en b{color:#111;font-weight:600}
+.mo{border-top:1px solid #E2E2E2;margin-top:12px;padding-top:11px}
+.mr{display:flex;align-items:baseline;gap:6px;font-size:13.5px;color:#5E5E5E}.mt{font-size:20px;line-height:25px;font-weight:800;color:#0E4534}
+
+/* A and D: three boxes in a row */
+.row{display:flex;gap:7px;margin-top:10px}
+.cell{flex:1;min-width:0;border:1px solid #E2E2E2;border-radius:10px;padding:6px 9px 6px;display:block;cursor:text;position:relative}
+.cell small{display:block;font-size:11.5px;line-height:15px;color:#5E5E5E;white-space:nowrap}
+.cell input,.cell select{width:100%;font-size:16px;line-height:21px;height:21px;font-weight:700;display:block}
+.cell svg{position:absolute;right:8px;bottom:10px}
+.cell.on{border-color:#0E4534;background:#F1F6F3}
+/* B: Redfin's rows and two by two */
+.rows{margin-top:4px}.rows div{display:flex;align-items:center;font-size:14px;line-height:26px;color:#5E5E5E}.rows b{margin-left:auto;color:#111;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+/* C: a sentence */
+.say{font-size:14.5px;line-height:27px;color:#5E5E5E;margin-top:1px}
+.say input{font-size:16px;font-weight:700;color:#0E4534;border-bottom:1.5px dashed #5C9280;line-height:20px;height:22px;text-align:center}
+/* today's calculator */
+.trend{display:flex;align-items:center;gap:12px;background:#F2F2F2;border-radius:12px;padding:9px 12px;margin-top:11px}.trend svg{flex:none}
+.trend .c{font-size:16px;font-weight:800;color:#0E4534}.trend .s{font-size:13px;color:#5E5E5E;margin-left:5px}.trend p{font-size:12px;line-height:16px;color:#5E5E5E;margin:1px 0 0}
+.big{height:92px;margin:8px 6px 0;position:relative}.big u{position:absolute;left:0;right:0;top:45px;height:2px;background:#E2E2E2}.big .rl{position:absolute;left:0;right:0;top:39px;height:14px}.big .rl u{display:none}
+.big p{position:absolute;top:0;margin:0;font-size:12.5px;line-height:16px;transform:translateX(-50%);text-align:center;white-space:nowrap}.big p b{display:block;color:#0E4534;font-size:14px}
+.big div.e{position:absolute;top:58px;font-size:12px;line-height:15px;color:#737373}.big div.e b{color:#111;display:block}
+.capt{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#0E4534;margin:14px 0 6px}
+.res{background:#E2EDE7;border-radius:14px;padding:11px 12px 12px}.res .mt{font-size:27px;line-height:32px}.res .bar{height:10px;border-radius:5px;margin:9px 0 8px}.res .leg{font-size:13px;gap:3px 12px}
+.ask{margin-top:10px}.ah{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#5E5E5E}.ah span{display:flex;gap:6px}
+.box{border:1px solid #E2E2E2;border-radius:10px;height:34px;padding:0 8px;font-size:16px;font-weight:700;color:#111;text-align:right}
+.ends{display:flex;justify-content:space-between;font-size:11.5px;line-height:14px;color:#737373}
+input[type=range]{display:block;width:100%;height:40px;background:none;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(#0E4534,#0E4534) 0/var(--p) 100% no-repeat #E2E2E2}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:14px;background:#fff;border:1px solid #E2E2E2;box-shadow:0 2px 3px rgba(0,0,0,.22)}
+.one{margin-top:2px;height:40px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<h1>Explore 的 Price：四个方案</h1>
+<p class="lead">框里的数字都能点开改，滑杆能拖，月供会跟着变。数字是 2026-12-31 线上的真实数据。点下面换一级看，四个方案会一起换。我推荐 A。</p>
+<nav id="places" aria-label="换一个地方"></nav>
+<p class="where" id="where"></p>
+<div id="options"></div>
+<section class="after">
+<h2>放在一起比（数字是高度，pt）</h2>
+<table id="cmp"></table>
+<h2 style="margin-top:30px">四个方案都一样的地方</h2>
+<ul>
+<li>社区、城市、都会区，视频卡和基础卡，都用同一张卡：价格，一行走势或对比，月供。</li>
+<li>都会区也有月供，税率用当地的（Phoenix 0.40%，不是默认的 0.85%）。</li>
+<li>没有县的数据时，不再写 "by county"。只成交过一套时，写明 "1 home sold here"。</li>
+<li>保险先按现在的算法（房价的 0.35% 一年），这个数偏低与否还要核实。</li>
+</ul>
+</section>
+</main>
+<script type="module">
+const PLACES=[{"label": "社区 · 视频卡", "price": 900000, "tax": 0.010200803212851406, "hoa": 81, "amount": "$695K – $1.9M", "lo": 695000, "hi": 1900000, "sold": true, "trend": {"values": [414000, 432000, 447000, 453000, 467000, 559000, 686000, 714000, 759000, 756000, 747000], "change": "+60%", "since": "since 2020", "area": "ZIP 30005", "base": "+43%"}, "name": "Windward", "line": "What homes here sold for · asking now about $1M", "was": "What homes here sold for · asking now about $1M"}, {"label": "社区 · 基础卡，只成交过一套", "price": 327000, "tax": 0.0085, "hoa": 200, "amount": "$327K", "lo": 160000, "hi": 490000, "sold": false, "trend": {"values": [183444, 195964, 211037, 227010, 246381, 300362, 342415, 351980, 378292, 378500, 380327], "change": "+54%", "since": "since 2020", "area": "Dahlonega", "base": "+43%"}, "name": "Cavender Creek", "line": "1 home sold here in two years", "was": "What homes here sold for"}, {"label": "城市", "name": "Alpharetta", "price": 725000, "tax": 0.0102, "hoa": 0, "amount": "$725K", "lo": 360000, "hi": 1090000, "sold": false, "city": true, "line": "median sale price · median rent $1,948 a month", "was": "median sale price · median rent $1,948 a month", "ruler": {"dots": [0.0, 2.2, 2.8, 4.0, 4.4, 6.2, 6.5, 7.1, 7.1, 7.3, 7.3, 7.5, 7.8, 8.0, 8.0, 9.8, 10.2, 10.6, 10.6, 10.6, 11.1, 11.5, 11.5, 12.4, 12.4, 12.9, 13.3, 14.2, 14.6, 15.0, 15.0, 15.1, 15.5, 16.3, 16.4, 16.9, 18.2, 18.6, 18.6, 19.1, 19.8, 21.7, 21.7, 22.6, 22.6, 22.9, 24.0, 25.4, 26.4, 27.0, 30.7, 32.8, 34.5, 38.2, 40.8, 43.9, 44.8, 45.5, 47.8, 48.4, 100.0], "own": 43.9, "lo": ["$230K", "Riverdale"], "hi": ["$1.4M", "Milton"], "n": 61, "unit": "cities"}, "wasNote": "Median sale price in each of 61 cities of Greater Atlanta"}, {"label": "都会区 · 有各县数据", "name": "Greater Atlanta", "price": 403000, "tax": 0.0081, "hoa": 0, "amount": "$403K", "lo": 200000, "hi": 600000, "sold": false, "metro": true, "line": "median price · Realtor.com, November 2026", "was": "median price · Realtor.com, November 2026", "ruler": {"dots": [0.0, 14.5, 18.1, 18.8, 20.0, 23.4, 26.3, 27.5, 28.2, 31.3, 32.5, 33.8, 47.8, 48.8, 54.4, 59.3, 71.3, 75.1, 100.0], "own": 38.3, "lo": ["$250K", "Clayton"], "hi": ["$649K", "Forsyth"], "n": 19, "unit": "counties"}, "wasNote": "A dot is a county"}, {"label": "都会区 · 只有一个数字", "name": "Greater Phoenix", "price": 476000, "tax": 0.004, "hoa": 0, "amount": "$476K", "lo": 240000, "hi": 710000, "sold": false, "metro": true, "line": "median price · Realtor.com, November 2026", "was": "median price · Realtor.com, November 2026"}];
+const RATES={30:7.21,15:6.59};
+const COLORS=["#0E4534","#5C9280","#9DBDB0","#CBDBD2"];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US"),tens=n=>usd(Math.round(n/10)*10);
+const short=n=>n>=999500?"$"+(n/1e6).toFixed(1).replace(".0","")+"M":"$"+Math.round(n/1000)+"K";
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+const TAG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0E4534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><path d="M7 7h.01"/></svg>';
+const PEN='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0E4534" stroke-width="2.2" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+const states=PLACES.map(p=>({price:p.price,down:20,years:30,own:null,tab:"price"}));
+let at=0,typing=null;
+const P=()=>PLACES[at],X=()=>states[at],rate=(years=30)=>X().own??RATES[years];
+
+/* only B can choose the loan: the others are 30 years, as they say */
+function month(years){const s=X(),p=P(),loan=s.price*(1-s.down/100),r=rate(years)/1200,n=years*12;
+  const m=Math.round(r?loan*r/(1-(1+r)**-n):loan/n),tax=Math.round(s.price*p.tax/12),both=Math.round(s.price*(p.tax+.0035)/12);
+  return{m,both,tax,ins:both-tax,hoa:p.hoa,total:m+both+p.hoa}}
+
+/* a smooth line, as the app draws it */
+function spark(v,w,h){const lo=Math.min(...v),hi=Math.max(...v),q=v.map((x,i)=>[i/(v.length-1)*w,h-3-(x-lo)/(hi-lo)*(h-6)]);
+  const d=q.map((c,i)=>{if(!i)return`M${c}`;const b=q[i-1],a=q[i-2]??b,e=q[i+1]??c;return`C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c}`}).join("");
+  return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}L${w},${h}L0,${h}Z" fill="#CBDBD2"/><path d="${d}" fill="none" stroke="#0E4534" stroke-width="2" stroke-linecap="round"/></svg>`}
+const dots=r=>`<div class="rl"><u></u>${r.dots.map(d=>`<em style="left:${d}%"></em>`).join("")}<q style="left:${r.own}%"></q></div>`;
+const head=c=>`<div class="head"><span class="badge">${TAG}</span><span class="title">Price</span>${c?`<span class="corner">${c}</span>`:""}</div>`;
+
+/* the upper half of A–D */
+function top(p){const r=p.ruler,t=p.trend;return`${head()}<div class="amount">${p.amount}</div><div class="line">${p.line}</div>`
+  +(t?`<div class="tr">${spark(t.values,46,20)}<span>${t.area} <b>${t.change}</b> ${t.since} · metro ${t.base}</span></div>`:"")
+  +(r?`<div class="mini">${dots(r)}<div class="en"><span><b>${r.lo[0]}</b> ${r.lo[1]}</span><span>${r.n} ${r.unit}</span><span>${r.hi[1]} <b>${r.hi[0]}</b></span></div></div>`:"")}
+
+const input=(k,label,cls="",mode="decimal")=>`<input class="${cls}" data-in="${k}" inputmode="${mode}" autocomplete="off" aria-label="${label}">`;
+const bar=()=>`<div class="bar" data-bar></div>`,legend=()=>`<div class="leg" data-leg></div>`;
+const total=(more="")=>`<div class="mr"><span class="mt" data-out="total"></span>a month${more}</div>`;
+const pmi=()=>`<div class="note" data-pmi hidden>Under 20% down, lenders add mortgage insurance. It is not in this figure.</div>`;
+const foot=p=>`<div class="note">30-year loan. Tax${p.hoa?", insurance and HOA":" and insurance"} filled in.</div>${pmi()}`;
+const cells=(tabs)=>`<div class="row">
+ <label class="cell" style="flex:1.2" ${tabs?'data-tab="price"':""}><small>Home price</small>${input("price","Home price","","numeric")}${PEN}</label>
+ <label class="cell" ${tabs?'data-tab="down"':""}><small>Down · <span data-out="downK"></span></small>${input("down","Down payment")}${PEN}</label>
+ <label class="cell" style="flex:.9" ${tabs?'data-tab="rate"':""}><small>Rate</small>${input("rate","Interest rate")}${PEN}</label></div>`;
+
+const OPTIONS=[
+{id:"现在",say:"三条滑杆各占一段。都会区没有月供。",draw(p){const t=p.trend,r=p.ruler;return`${head(p.metro?"by county":"")}<div class="amount">${p.amount}</div><div class="line">${p.was}</div>`
+ +(t?`<div class="trend">${spark(t.values,92,34)}<div><span class="c">${t.change}</span><span class="s">${t.since}</span><p>${t.area} home values · Metro Atlanta ${t.base}</p></div></div>`:"")
+ +(r?`<div class="big"><p style="left:${r.own}%"><b>${p.amount}</b>${p.metro?"the whole area":p.name}</p><u></u>${dots(r)}<div class="e" style="left:0"><b>${r.lo[0]}</b>${r.lo[1]}</div><div class="e" style="right:0;text-align:right"><b>${r.hi[0]}</b>${r.hi[1]}</div></div><div class="note" style="margin-top:4px">${p.wasNote}</div>`:"")
+ +(p.metro?"":`<div class="capt">Monthly payment</div><div class="res">${total()}${bar()}${legend()}</div>
+ <div class="ask"><div class="ah">Home price${input("price","Home price","box","numeric")}</div><input type="range" data-range="price" aria-label="Home price">${p.sold?`<div class="ends"><span>${short(p.lo)} lowest sold</span><span>highest ${short(p.hi)}</span></div>`:""}</div>
+ <div class="ask"><div class="ah">Down payment<span>${input("down","Down payment, percent","box")}${input("downUsd","Down payment, dollars","box","numeric")}</span></div><input type="range" data-range="down" aria-label="Down payment"></div>
+ <div class="ask"><div class="ah">Interest rate${input("rate","Interest rate","box")}</div><input type="range" data-range="rate" aria-label="Interest rate"></div>
+ <div class="note">30-year loan. Tax${p.hoa?", insurance and HOA are":" and insurance are"} filled in for ${p.name}.</div>${p.city?`<div class="note">A community's HOA is on its own page.</div>`:""}${pmi()}`)}},
+{id:"A",name:"三个方框一排",say:"点框直接打字，没有滑杆。首付填 20 就是 20%，填 150000 就是 $150,000。",good:"看得见也改得到，三级都不高",bad:"不能拖",draw:p=>`${top(p)}<div class="mo">${total()}${bar()}${legend()}${cells()}${foot(p)}</div>`},
+{id:"B",name:"Redfin 的样子",say:"每一项费用一行，税和保险分开；四个方框两排，多一个 15 年贷款可选。",good:"费用最清楚，能选 15 年",bad:"比 A 高不少",draw:p=>`${top(p)}<div class="mo">${total()}${bar()}<div class="rows" data-rows></div><div class="two">
+ <label class="cell"><small>Home price</small>${input("price","Home price","","numeric")}${PEN}</label><label class="cell"><small>Down payment · <span data-out="downK"></span></small>${input("down","Down payment")}${PEN}</label>
+ <label class="cell" style="cursor:pointer"><small>Loan type</small><select data-years aria-label="Loan type"><option value="30">30-yr fixed</option><option value="15">15-yr fixed</option></select>${PEN}</label><label class="cell"><small>Interest rate</small>${input("rate","Interest rate")}${PEN}</label></div>${pmi()}</div>`},
+{id:"C",name:"一句话",say:"没有方框，数字写在一句话里，带虚线的点一下就能改。",good:"最矮，读起来像人话",bad:"不如方框明显，有人会不知道能改",draw:p=>`${top(p)}<div class="mo">${total(" · 30-year loan")}<div class="say">for ${input("price","Home price","","numeric")} with ${input("down","Down payment")} down at ${input("rate","Interest rate")}</div>${bar()}${legend()}${pmi()}</div>`},
+{id:"D",name:"三个方框，共用一条滑杆",say:"点哪个框，下面那条滑杆就管哪个；再点一次同一个框，可以打字。",good:"还能拖，只占一条滑杆的高度",bad:"要多学一步，比 A 高一点",draw:p=>`${top(p)}<div class="mo">${total()}${bar()}${legend()}${cells(true)}<div class="one"><input type="range" data-range="tab" aria-label="Slider"></div>${foot(p).replace('class="note"','class="note" style="margin-top:2px"')}</div>`},
+];
+
+const shown={price:()=>usd(X().price),down:()=>`${Number(X().down.toFixed(1))}%`,downUsd:()=>usd(X().price*X().down/100),rate:y=>`${rate(y).toFixed(2)}%`};
+const plain={price:()=>String(Math.round(X().price)),down:()=>String(Number(X().down.toFixed(1))),downUsd:()=>String(Math.round(X().price*X().down/100)),rate:y=>rate(y).toFixed(2)};
+const SPAN={price:p=>[p.lo,p.hi,1000],down:()=>[0,50,1],rate:()=>[4,10,.01]};
+const kind=el=>el.dataset.range==="tab"?X().tab:el.dataset.range;
+function set(k,n){const s=X();
+  if(k==="price")s.price=clamp(n,0,2e7);
+  else if(k==="downUsd"||(k==="down"&&n>100))s.down=s.price?clamp(n/s.price*100,0,100):0;
+  else if(k==="down")s.down=clamp(n,0,100);
+  else s.own=clamp(n,0,20)}
+
+const yearsOf=e=>$("[data-years]",e.closest(".card"))?X().years:30;
+function paint(){$$("#options .card").forEach(card=>{const all=s=>$$(s,card),years=$("[data-years]",card)?X().years:30,m=month(years),hoa=m.hoa>0;
+  const parts=[["Mortgage",m.m],["Tax & insurance",m.both],...(hoa?[["HOA",m.hoa]]:[])];
+  const rows=[["Principal & interest",m.m],["Property tax",m.tax],["Home insurance",m.ins],...(hoa?[["HOA dues",m.hoa]]:[])];
+  all("[data-out=total]").forEach(e=>e.textContent=`≈ ${tens(m.total)}`);
+  all("[data-out=downK]").forEach(e=>e.textContent=short(X().price*X().down/100));
+  all("[data-bar]").forEach(e=>e.innerHTML=($("[data-rows]",card)?rows:parts).map((x,i)=>`<i style="flex:${x[1]} 1 0;background:${COLORS[i]}"></i>`).join(""));
+  all("[data-leg]").forEach(e=>e.innerHTML=parts.map((x,i)=>`<span><span class="dot" style="background:${COLORS[i]}"></span>${x[0]}<b>${tens(x[1])}</b></span>`).join(""));
+  all("[data-rows]").forEach(e=>e.innerHTML=rows.map((x,i)=>`<div><span class="dot" style="background:${COLORS[i]};margin-right:7px"></span>${x[0]}<b>${tens(x[1])}</b></div>`).join(""));
+  all("[data-pmi]").forEach(e=>e.hidden=X().down>=20);
+  all("[data-in]").forEach(e=>{if(e!==typing)e.value=shown[e.dataset.in](years);if(!e.closest(".cell"))e.style.width=`calc(${Math.max(3,e.value.length)}ch + ${e.classList.contains("box")?20:4}px)`});
+  all("[data-years]").forEach(e=>e.value=years);
+  all("[data-tab]").forEach(e=>e.classList.toggle("on",e.dataset.tab===X().tab));
+  all("[data-range]").forEach(e=>{const k=kind(e),[lo,hi,step]=SPAN[k](P()),v=k==="price"?X().price:k==="down"?X().down:rate(years);e.min=lo;e.max=hi;e.step=step;e.value=v;e.style.setProperty("--p",clamp((v-lo)/(hi-lo),0,1)*100+"%")});
+})}
+function heights(){return $$(".card").map(c=>Math.round(c.getBoundingClientRect().height))}
+function draw(){const p=P();typing=null;
+  $("#where").textContent=`正在看：${p.name}（${p.label}）`;
+  $("#places").innerHTML=PLACES.map((q,i)=>`<button aria-pressed="${i===at}" data-at="${i}">${["社区","基础卡","城市","都会区","都会区 · 单数字"][i]}</button>`).join("");
+  $("#options").innerHTML=OPTIONS.map(o=>`<section class="opt"><h2>${o.name?`${o.id} · ${o.name}`:o.id}</h2><p>${o.say}</p><div class="card">${o.draw(p)}</div><div class="tall"></div></section>`).join("");
+  paint();const h=heights();$$(".tall").forEach((e,i)=>e.innerHTML=i?`高 <b>${h[i]}</b>，现在 ${h[0]}`:`高 <b>${h[0]}</b>`);
+}
+function compare(){const keep=at,all=PLACES.map((_,i)=>{at=i;draw();return heights()});at=keep;draw();
+  $("#cmp").innerHTML=`<tr><th></th><th>社区</th><th>城市</th><th>都会区（Phoenix）</th><th>好处</th><th>代价</th></tr>`+OPTIONS.map((o,i)=>`<tr><th style="white-space:nowrap">${o.id}</th>${[0,2,4].map(k=>`<td>${all[k][i]}</td>`).join("")}<td>${o.good??"能拖能打字"}</td><td>${o.bad??"太长，三级不一样"}</td></tr>`).join("")}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-at]");if(b){at=+b.dataset.at;draw();b.scrollIntoView?.({block:"nearest",inline:"center"})}});
+document.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-tab]");if(t&&t.dataset.tab!==X().tab){t.dataset.hold="1";X().tab=t.dataset.tab;paint()}});
+document.addEventListener("mousedown",e=>{if(e.target.closest("[data-hold]"))e.preventDefault()});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-hold]");if(t){e.preventDefault();delete t.dataset.hold;document.activeElement?.blur()}},true);
+document.addEventListener("focusin",e=>{const k=e.target.dataset?.in;if(k){typing=e.target;e.target.value=plain[k](yearsOf(e.target));const t=e.target.closest("[data-tab]");if(t&&t.dataset.tab!==X().tab){X().tab=t.dataset.tab;paint()}setTimeout(()=>{if(typing===e.target)e.target.select()},0)}});
+document.addEventListener("focusout",e=>{if(e.target.dataset?.in){typing=null;paint()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset?.in)e.target.blur()});
+document.addEventListener("input",e=>{const d=e.target.dataset;
+  if(d.in){const n=Number(e.target.value.replace(/[^0-9.]/g,""));set(d.in,Number.isFinite(n)?n:0);paint()}
+  else if(d.range){set(kind(e.target),+e.target.value);paint()}
+  else if("years" in d){X().years=+e.target.value;paint()}});
+compare();
+</script>
+</body></html>
