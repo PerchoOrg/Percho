@@ -36,6 +36,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { type CityLimits, cityToCarry } from '../../apps/web/lib/communities/city-of-point.js';
+import { storeMark } from '../../apps/web/lib/communities/cover-mark.js';
 import {
   type CoverPhotoTags,
   type CoverShot,
@@ -61,7 +62,7 @@ function script(name: string, args: string[]): { ok: boolean; tail: string } {
   };
 }
 
-/** Copy one photo, byte for byte, into the public covers bucket; its new path. */
+/** Copy one photo, byte for byte, into the public covers bucket, its map mark beside it; its new path. */
 export async function coverFromPhoto(
   sb: SupabaseClient,
   communityId: string,
@@ -82,6 +83,9 @@ export async function coverFromPhoto(
     contentType: blob.type || `image/${ext === 'jpg' ? 'jpeg' : ext}`,
   });
   if (up) return { error: `upload failed: ${up.message}` };
+  // The map does without it, a little later.
+  const noMark = await storeMark(sb, path, await blob.arrayBuffer());
+  if (noMark) console.warn(`no map mark for ${path}: ${noMark}`);
   return { path };
 }
 
