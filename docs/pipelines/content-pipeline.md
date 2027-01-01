@@ -105,10 +105,10 @@ a reading, not a tie: facts asked again later change no film (§11 rule 1), and
 which films tell a fact that has since gone is a read of what the lines kept.
 
 A **home** is not in the table: nothing of a home is made by a model.
-`refresh-fmls-listings.ts` brings the Active homes of filmed communities in
-four times a day, the phone plays their photographs, and a weekly job
-(`build-community-facts.ts`) counts them into a community's and a city's
-figures.
+`refresh-fmls-listings.ts` brings the homes of filmed communities in, for sale
+and under contract, every five minutes, the phone plays the photographs of
+those for sale, and a weekly job (`build-community-facts.ts`) counts them into
+a community's and a city's figures and into what Search finds a community by.
 
 ## Versions and stamps
 
