@@ -8,8 +8,8 @@
  * conversation and what they liked are then waiting: an app got from the
  * store knows nothing of the page it was got from.
  *
- * Email and password alone. Apple on the web needs setting up at Apple first,
- * and the app has no Google (phase1614).
+ * Email and password alone. Apple on the web needs setting up at Apple first;
+ * Google was left out while the app had none (phase1614; back in phase1644).
  *
  * It is offered, never asked for: "Not now" puts it away for this list, and
  * everything on the page works without it.

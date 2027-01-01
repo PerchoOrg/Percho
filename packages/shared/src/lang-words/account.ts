@@ -136,6 +136,18 @@ export const ACCOUNT: Readonly<Record<string, Said>> = {
     '¿Olvidaste tu contraseña?',
     'Quên mật khẩu?',
   ],
+  'Sign in with Google': [
+    '用 Google 登录',
+    'Google로 로그인',
+    'Iniciar sesión con Google',
+    'Đăng nhập bằng Google',
+  ],
+  'Continue with Google': [
+    '用 Google 继续',
+    'Google로 계속하기',
+    'Continuar con Google',
+    'Tiếp tục với Google',
+  ],
   // Sign-in opened by a heart (phase1514): what it is keeping.
   'Save {s}': ['收藏 {s}', '{s} 저장', 'Guardar {s}', 'Lưu {s}'],
   'Create an account to keep it on any device.': [
