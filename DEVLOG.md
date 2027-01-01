@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 09:10 UTC — phase1650.1: the five-minute refresh is running
+
+**Actions**: main `54fa18b5a` pulled into the reference worktree, `com.percho.fmls-refresh` loaded again with its new schedule.
+**First full pass** (09:04 to 09:08 UTC): 4,340 homes updated, 499 taken down (498 expired, 1 withdrawn), 23 brought in, 25 not (18 may not show their address, 7 have no photo), 0 failed. Most of the four minutes is our own writes, one home at a time, and 1,391 photos measured.
+**Changes only**: a pass with nothing of ours in it takes one second. Over a six-hour window, writing nothing: 4,147 rows changed in the feed, 39 of them live homes of ours, 21 s.
+**Pending homes, counted**: in our 889 communities FMLS has 4,183 homes active and 851 pending or under contract that may be shown; we hold under 180 of the latter. 40 communities have only such homes. They come in with the filter on homes.
+
 ## 2027-01-01 09:03 UTC — phase1650: the homes for sale follow FMLS every five minutes, by their changes
 
 **Objective**: the owner, 2027-01-01: 「你需要实时更新，肯定是 … 如果能做增量的话 … performance 可能会好一些」. The first step of the plan in phase1648: a filter on homes is worth no more than the homes are fresh.

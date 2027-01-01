@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- Homes for sale now follow FMLS within about five minutes: a new price, a home that sold or came off the market, a new home. It used to take up to six hours. This morning 499 homes whose listings had ended with the year were taken down. There now without an update
 - App, for agents: "Anyone with the link" is gone from the first step of sending Community Picks. You always say who the picks are for; whoever has the link can still open it. Links already sent keep working. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 
 ### 2026-12-31
