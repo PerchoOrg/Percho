@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: a message shows in the other person's open conversation the moment it is sent. It could take up to ten seconds. Comes with the next update of the app
+- App: someone who scans an agent's QR code and has no name on their account is asked for it once, so the agent sees who it is and not "A buyer". Comes with the next update of the app
 - App: the phone asks about notifications the first time you open a message someone sent you. If they are off, the list of messages says so, with a button to turn them on. Comes with the next update of the app
 - App: the phone button over a conversation is drawn whole. The bottom of it was cut off, and so was the edge of a few other icons, such as the check on a chosen answer. Comes with the next update of the app
 - App: if you signed in with Apple or Google last time, that button is at the top of the sign-in page. Signing in another way could start a second account, with your messages left in the first. The page also says less. On phones now in every version from 1.1.2 to 1.3.0

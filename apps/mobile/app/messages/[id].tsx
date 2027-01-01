@@ -22,6 +22,7 @@ import {
 } from "../../components/messages/ThreadPage";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useConversation } from "../../hooks/use-conversation";
+import { useThreadMoves } from "../../hooks/use-thread-moves";
 import type { Result } from "../../lib/agent/api";
 import { callAgent, emailAgent } from "../../lib/agent/contact";
 import { actOnThread, getThread, sendMessage } from "../../lib/messages/api";
@@ -88,6 +89,7 @@ function Thread({ id }: { id: string }) {
 		return sendMessage({ id: messageId, agentId: agent.id, body });
 	};
 	const c = useConversation({ fetch, post, onPage });
+	useThreadMoves(id, c.reload);
 	const agent: MessageAgent | null = c.page?.agent ?? kept?.agent ?? null;
 	const page = c.page;
 

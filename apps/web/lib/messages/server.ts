@@ -35,7 +35,7 @@ import type {
 import { homeExists, messageHomes } from './homes';
 import { mediaCount, ownPath, shownMedia } from './media';
 import { toAgent, toBuyer } from './notice';
-import { type Side, accountEmail, afterwards, deliver } from './notify';
+import { type Side, accountEmail, afterwards, deliver, tellOpen } from './notify';
 import {
   type ClientGroup,
   type ThreadMessage,
@@ -441,6 +441,7 @@ export async function sendAsBuyer(
   });
   if (saved === 'taken') return { result: 'not_found' };
   if (saved === 'new') {
+    tellOpen(thread.id);
     afterwards('to agent', async () => {
       const place = input.communityId
         ? (await db().from('communities').select('name').eq('id', input.communityId).maybeSingle())
@@ -670,6 +671,7 @@ export async function sendAsAgent(
   });
   if (saved === 'taken') return 'not_found';
   const buyerId = thread?.buyer_id;
+  if (saved === 'new' && thread) tellOpen(thread.id);
   if (saved === 'new' && thread && buyerId && !input.quiet) {
     afterwards('to buyer', async () =>
       deliver({

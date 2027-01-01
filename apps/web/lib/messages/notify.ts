@@ -13,6 +13,7 @@ import type { PushMessage } from '@/lib/push/payload';
 import { closeSenders, pushSendersFromEnv, reaches, sendPush } from '@/lib/push/senders';
 import { siteOrigin } from '@/lib/share/app-links';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
+import { THREAD_MOVED, threadTopic } from '@percho/shared/messages';
 import { waitUntil } from '@vercel/functions';
 import { type Mail, type Notice, picksToBuyer, plainMail } from './notice';
 import { SHORTLIST, shortlistWords } from './rules';
@@ -129,6 +130,17 @@ export function afterwards(what: string, work: () => Promise<void>): void {
   );
 }
 
+/**
+ * Calls whoever has this conversation on their screen to read it again, now
+ * (phase1659; owner, 2027-01-01: 「发送后 tia那边没有立刻显示」). Without it the
+ * phone finds out when it next asks, every ten seconds.
+ */
+export function tellOpen(threadId: string): void {
+  afterwards('open', async () => {
+    await db().channel(threadTopic(threadId)).httpSend(THREAD_MOVED, {});
+  });
+}
+
 /** The address of a buyer's account. */
 export async function accountEmail(userId: string): Promise<string | null> {
   const { data, error } = await db().auth.admin.getUserById(userId);
@@ -157,6 +169,7 @@ export function tellOfPicks(p: {
     if (error) throw new Error(`agent_threads: ${error.message}`);
     const buyerId = thread?.buyer_id;
     if (!thread?.agents || !buyerId || thread.buyer_blocked_at || thread.agent_blocked_at) return;
+    tellOpen(p.threadId);
     const { error: keepError } = await db()
       .from('community_pick_buyers')
       .upsert(
@@ -217,6 +230,7 @@ export function tellOfAnswers(p: {
           question: SHORTLIST,
         });
       if (saveError) console.error('[messages] shortlist', saveError.message);
+      else tellOpen(p.threadId);
     }
     if (p.later) return;
     const count = (v: MailAnswer['verdict']) => p.answers.filter((a) => a.verdict === v).length;

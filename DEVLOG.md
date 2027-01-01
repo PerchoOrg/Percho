@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 23:49 UTC — phase1659: a message shows on the other phone the moment it is sent, and an agent's new client has a name
+
+**Objective**: the owner, trying the QR code with a client: 「发送后 tia那边没有立刻显示 要退出到消息列表才看到」, 「我这边名字一直显示a buyer 不对」.
+**Found**, in production's request times:
+- The open conversation was read again every ten seconds and by nothing else. His message was saved at 23:32:50.9; the client's phone had asked 0.3 s before, and they left the page at 23:33:00.1, half a second before it would ask again.
+- The client's account has no name. Signing up with an email asks for none (10 of 17 accounts have none), and the page behind an agent's code connected whoever was signed in without asking. `app/ask.tsx` and a Community Picks link do ask.
+**Actions**:
+- `tellOpen` (`lib/messages/notify.ts`): when a message, a list or a shortlist is saved, the server calls on the conversation's own Supabase Realtime channel. `hooks/use-thread-moves.ts` listens on both sides' pages and reads the conversation again. The call carries no words and no names. The ten-second asking stays for a phone the call does not reach.
+- `messages/with/[slug]`: an account with no name is asked "What should Qiao call you?" before it is connected. Once: it is the account's name from then on.
+**Decisions**:
+- Not a shorter wait: three seconds would still be seen, and every ask is four reads and a write. Not the push either: a phone with notifications off gets none.
+- Read only while the page is on the screen and the app in front, because reading marks it read.
+- One listener for as long as the page is there, and not by focus: a channel left and joined again at once hears nothing.
+- The agent is never shown the client's email in place of a name.
+**Checks**: types, lint, 1,979 + 3,954 tests, the unreachable scan. The call reached two listeners in 0.05–0.16 s, five of five, and no other conversation's. In a muted simulator of my own, signed in as the demo client: the question, the name kept, the conversation opened, and messages of the demo agent on the screen.
+**Risks**: two copies of one conversation open at once (a notification tapped while in it) share the channel; when the upper one closes, the lower one is back to the ten seconds. With Apple, the name comes just after the session, so the question may be drawn for a moment before the page goes on by itself.
+**Next steps**: 「ota」 for the app's half. Connections made before this keep "A buyer" until that client gives a name.
+
 ## 2027-01-01 23:48 UTC — phase1657.3: the phone asks about notifications at the first message opened, and the list says when they are off; OTA of the sign-in page
 
 **Objective**: the owner: 「ota / 做 / 留google账号」, to phase1657.2's three: send the sign-in page to phones, build `/demos/notices-on-v1`, and keep the client's email account when her two are joined. This entry is the first two.
