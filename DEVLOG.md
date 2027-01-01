@@ -44,7 +44,10 @@ rotation, not on the way in.
 - `agent/clients/[id].tsx` marks a client read under the key they have now as well; one who had just joined kept the dot for up to 30 s.
 **Decisions**: no thread for somebody without an account: a letter to them has no reader. The dot hangs on the list.
 **Checks**: two simulators with this branch's app against this branch's server, on new accounts: one agent, two buyers with accounts, two without. All six, signed in and out; the cold start frame by frame (no flash of another page).
-**Not seen**: Android (no emulator on this Mac now, and the keyboard code is new there); a real phone; a push; the last change to `agent/clients/[id].tsx` on a screen.
+- On production after the merge (`75da9a8e4`), two more people without an account on one link: each shortlist new to the agent, read once the client's page is opened and new for the other still; both signed in, and the claim names the conversation, which holds the shortlist at the time it was sent, read for one and unread for the other.
+- A client who joined while the agent's list was on the screen: the dot goes as soon as their page is closed.
+**Not seen**: Android (no emulator on this Mac now, and the keyboard code is new there); a real phone; a push.
+**Test data**: removed: 17 lists, 7 saved picks, 5 conversations, 6 accounts, 2 simulators. Nothing uploaded.
 **Issues**: biome run with `--write` from the repo root takes the root's rules and reformats both apps. Run it inside the app. Undone before anything was committed.
 **Also**: phase1645 and phase1644.2 stood in the wrong order below, and main's `devlog-order` test was red for it. Put right.
 **Put to him**: "Anyone with the link" on step 1. No list in production uses it (0 of 17), it opens like any other link, and only leaves out the name. I advise taking it out; nothing is changed until he says so.
