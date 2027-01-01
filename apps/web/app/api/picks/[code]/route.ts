@@ -7,8 +7,8 @@
  *   ?browser=<the app's own id>&me=<the browser its link was handed on from>
  *   → 200 { page: PickPage, mine?: { id, draft } } | 404 | 429
  *
- * The page is this person's (phase1636): their own list behind the link, with
- * nobody else's answers on it.
+ * The page is this person's (phase1636): their own list behind the link, and
+ * what the others on it said, apart (`others`).
  *
  * `mine` when the bearer token is the agent's who made the list: the app then
  * shows it as a preview and records nothing (phase1122).

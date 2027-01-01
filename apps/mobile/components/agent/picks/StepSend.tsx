@@ -1,10 +1,9 @@
 /**
- * Send to several people (phase1636, `/demos/picks-who-opened-v2` part 4; owner,
- * 2026-12-31: 「他想要去分享给多个人…每个人他的选项选择应该是单独的，要单独记录、单独
- * 呈现…不能混在一起，不能 override」). Each has a list of their own. Those in the
- * app get theirs with one button; the others by a link each, or by one link for
- * all of them, where each taps their own name. A name opens that person's
- * letter.
+ * Send to several people (phase1636). Owner, 2026-12-31: 「发送的时候只有一个链接…
+ * 都可以去做一些操作，同时他们之间也能看到互相的操作，它是一个累积的过程，所以不用在这层
+ * 分开」. Those in the app get the list with one button, the others by one link
+ * where each taps their own name, and everybody sees who picked what. A name
+ * opens that person's letter.
  */
 import {
 	ActivityIndicator,
@@ -58,7 +57,8 @@ export function StepSend({
 }) {
 	const waiting = inApp.filter((c) => !sent.includes(c));
 	const owed = byLink.filter((c) => !sent.includes(c));
-	const maybe = [...(owed.length > 1 ? [LINK] : []), ...owed].filter(
+	const oneLink = byLink.length > 1;
+	const maybe = (oneLink ? [LINK] : owed).filter(
 		(c) => unsure[c] && !sent.includes(c),
 	);
 	const person = (c: string, i: number, right: React.ReactNode) => (
@@ -108,7 +108,7 @@ export function StepSend({
 		<>
 			<Question
 				title={`Send to ${inApp.length + byLink.length} people`}
-				line="Each gets a list of their own. What one picks, the others never see. Tap a name to change your note."
+				line="They share one list, and everyone sees who picked what. Tap a name to change your note."
 			/>
 			{inApp.length > 0 ? (
 				<>
@@ -141,18 +141,16 @@ export function StepSend({
 			{byLink.length > 0 ? (
 				<>
 					<Text style={ui.label}>By link</Text>
-					{byLink.length > 1 ? (
+					{oneLink ? (
 						<View style={s.one}>
 							<View style={ui.rowText}>
 								<Text style={ui.rowTitle}>One link for them all</Text>
-								<Text style={ui.rowSub}>
-									For a group chat. Each taps their own name.
-								</Text>
+								<Text style={ui.rowSub}>Each taps their own name.</Text>
 							</View>
 							{link(LINK)}
 						</View>
 					) : null}
-					{byLink.map((c, i) => person(c, i, link(c)))}
+					{byLink.map((c, i) => person(c, i, oneLink ? null : link(c)))}
 				</>
 			) : null}
 			{/* iOS says of some real shares that the sheet was only closed

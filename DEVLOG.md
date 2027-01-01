@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 02:52 UTC — phase1636.2: one link is one shared list: everybody on it sees who liked what and who wrote what
+
+**Owner**, of phase1636.1 before it reached phones: 「如果是同一份链接有多个人点，不要 override，可以去累计。比如说，点赞就可以有一个、两个、三个，然后 notes 也可以去累计」; then 「如果不是刻意的去发给两个人，就还是用同一个 link，然后所有人都可以在同一个 link 上看到其他人的这个输入 … 就先按这样作为一个默认的形态 … 看到谁谁谁点赞，谁谁谁点赞，以及谁谁谁说了什么话」. To the session beside this one, which passed it on word for word: 「发送的时候只有一个链接 … 他们之间也能看到互相的操作，它是一个累积的过程，所以不用在这层分开 … 后期我们可以再加一个 Group Chat 的这种功能，但现在先不用加」.
+**What it is now**: each person still has a row of their own in `community_picks`; nothing changed in the database. Everybody under one link (`rootOf`) is shown to each other. This takes back phase1636.1's "what one picks, the others never see", on a single client's link that somebody else opened too.
+**Server** (live with this push): `everyoneOn(link)` in `lib/picks/people.ts`, one query, read beside the page's first ones; `page.others`; `GET /api/picks/<code>/others` for a page come back to (60 a minute). No list's id goes out. `claimName`: what was done under a name somebody gave stays that one's when the same phone is handed on; only what was done before any name goes along.
+**Web page**: under each place "♥ 3 Mei, Tom, Nina" and the notes by name; a line under the letter says everybody with the link sees it; a link for anyone keeps the first answer and then asks the name, once, with "Not now". Who gave no name is counted, and "Someone" in a note. Five languages.
+**App** (not on phones): the same on the client's screen (`components/picks/Everybody.tsx`) and on the agent's, where it replaces the grid: totals, the people in a row, each place with who said what. `PeopleGrid.tsx` is gone. Sending to several: one button for those in the app, one link for all the others.
+**Decided**: a choice "One list together / A list each" was built on the send step and taken out again on his second word. To keep two apart the agent sends twice; lists made without a link stay apart as they were. First names as written, no "and 2 others": the same in every language.
+**Checked**: `pnpm check` (mobile 1,935, web 3,903). Against the branch's server and the live database, with people made for it: the web page in English and Chinese (a link for anyone, one for two names, a client's own link opened by a second person, a phone handed on); in a simulator of my own (muted) the client's screen signed in and signed out, answers, the name after the first, "Send my shortlist", a page come back to after another person's answer; the agent's send step, one link shared, and the result. Two lists sent apart do not see each other.
+**Not checked**: a real phone; Android; a real push.
+**Known**: (1) notes are seen by everybody with the link, so one link posted to clients who do not know each other shows them each other's picks; the page and the send step both say so. (2) On app versions before the OTA, somebody signed out sends no id, so on a link for anyone each tap is another unnamed person; nothing is lost, the count is too high.
+**Learned**: Metro keeps the value of `EXPO_PUBLIC_API_BASE` in its cache: a bundle built for a local server can come out pointing at production, with no error. Build with `--reset-cache` and look for the address in the bundle. And run biome from `apps/web`, not the root: the root's settings write tabs.
+**Next steps**: the patch in `picks-by-person-ota-2026-12-31` is rebuilt on `ota/cccc37cf…` (1.3.0) and `ota/f2c30fad…` (1.2.0), or whatever is newest then, rehearsed, and published on his word.
+
 ## 2027-01-01 02:38 UTC — phase1642.1: OTA of where a swipe goes on, homes for sale first and the north first, to 1.3.0 and 1.2.0
 
 **Actions**: phases 1639, 1641 and 1642 (31 files, one patch for both), on the owner's 「ota」 to my question naming these three.

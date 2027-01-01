@@ -11,7 +11,8 @@
  * (phase1173).
  *
  * The page is its reader's (phase1636): one link may be read by several, and
- * each has their own list and sees nobody else's answers (`lib/picks/who.ts`).
+ * each answers for themselves (`lib/picks/who.ts`) and sees under each place
+ * what the others said, by name (owner, 2026-12-31: 「互相也可以看到」).
  * They are known by the cookie their first visit left, or by `?me=` where the
  * link was handed on from another browser of theirs.
  *

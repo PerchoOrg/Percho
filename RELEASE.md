@@ -19,11 +19,11 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
-- App, for agents: send Community Picks to several people at once. Type their names with commas between them and each becomes a client with a list of their own. Clients who use the app get it in the app; for the others there is one link for a group chat, where each taps their own name, or a link each. "Anyone with the link" is for a post. With the next update of the app
-- App, for agents: one page shows who picked what, a column a person, with their notes under it. What one person picks, the others never see. With the next update of the app
+- App, for agents: send Community Picks to several people at once. Type their names with commas between them and each becomes a client. They share one list: clients who use the app get it in the app, and there is one link for all the others, where each taps their own name. Everyone sees who picked what. To keep two people apart, send to each on their own. "Anyone with the link" is for a post. With the next update of the app
+- App, for agents: one page shows what everyone said, place by place: who liked it, who is not sure, who passed, and each note under its writer's name. With the next update of the app
 - App, for agents: a client's page says who joined from the link you sent, with "Not Lily?" for when it was somebody else. With the next update of the app
 - App, for agents: your own code and link, under ＋ on the Agent tab. A client points their camera at it and is connected with you. With the next update of the app
-- App: an agent's list asks who is looking when it was sent to several people, and ends with "Send my shortlist". The shortlist is in your conversation with the agent, beside the list. With the next update of the app
+- App: on an agent's list you see what the others on it picked and wrote, each by name, and it adds up as they answer. It asks who you are, so the others know which picks are yours, and ends with "Send my shortlist". The shortlist is in your conversation with the agent, beside the list. With the next update of the app
 - App: what an agent wrote to you before you had an account is there once you sign in: open their list and tap "A message for you". With the next update of the app
 - App: a conversation says when notifications are off, with a button to turn them on. With the next update of the app
 - App: neighborhoods and cities with homes for sale now come before those without, in the feed, in Search, in a city's own neighborhoods and under "You may also like". Nothing is hidden: the others come after. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
@@ -34,7 +34,7 @@ county by county, the weather month by month, useful links, and reviews.
 - App: a city's card says which metro area it is in, not its county. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - Community Picks page: every list now ends with "Send my shortlist", with Maybe beside Like and Not for us, and the agent hears of it at once. There now without an update
 - Community Picks page: opened in WeChat or another chat app, it offers to open the list in the Percho app, or to get the app; "Continue on the web" goes on as before. There now without an update
-- Community Picks page: a link passed on to somebody else no longer mixes two people's answers. The second person is asked who they are and has a list of their own. There now without an update
+- Community Picks page: everyone who opens the same link shares one list. Likes add up, and each like and note carries the name of whoever gave it; nobody's answers replace another's. The page says so at the top. There now without an update
 - Opening an agent's list in the app while signed in connects you with that agent: the list is in your conversation with them. There now without an update
 - App: the feed picks up where you left it. Close the app on a tour and it opens on that tour again, with new places after it. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: someone new to the feed sees cities near them first, and the ones where the most homes are sold; until now cities came in alphabetical order, and someone in Atlanta was shown Seattle on the fifth card. Once you like a place, "near" means near that place. The app does not ask for your location. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again

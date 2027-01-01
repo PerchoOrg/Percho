@@ -37,10 +37,10 @@
  *      掉」). A link for a client with the app is on the list's own page.
  *
  *      For several people (phase1636) the step says who gets theirs how
- *      (`StepSend`): one button for those in the app, a link each for the
- *      others or one link for all of them, where each taps their own name. A
- *      name opens that person's letter. Every list, and the link, is made in
- *      one go at the first thing sent or previewed. It ends on the page that
+ *      (`StepSend`): one button for those in the app, one link for all the
+ *      others, where each taps their own name; everybody sees what the rest
+ *      said. A name opens that person's letter. Every list, and the link, is
+ *      made in one go at the first thing sent or previewed. It ends on the page that
  *      shows who picked what, as a link for anyone does.
  *
  * Opened from a client's page (phase1172), it starts on step 2 with the client

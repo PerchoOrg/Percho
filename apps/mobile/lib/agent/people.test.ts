@@ -1,12 +1,7 @@
+import { placeSaid } from "@percho/shared/picks";
 import { describe, expect, it } from "vitest";
 import type { PickDetail, PickListItem, PickPerson } from "./api";
-import {
-	notOpened,
-	notesOf,
-	ownLists,
-	peopleOf,
-	peopleSummary,
-} from "./people";
+import { ownLists, peopleOf, peopleSummary, saidBy, totals } from "./people";
 
 const person = (patch: Partial<PickPerson>): PickPerson => ({
 	id: "x",
@@ -97,37 +92,46 @@ describe("the people of a list", () => {
 		expect(people[0]?.answers.a?.answer).toBe("maybe");
 	});
 
-	it("say who wrote what, and why a place was passed", () => {
-		const notes = notesOf(
+	it("are put together place by place, each under their name", () => {
+		const said = (
+			placeId: string,
+			answer: "like" | "maybe" | "pass" | null,
+			note: string | null = null,
+			passReason: string | null = null,
+		) => ({ placeId, answer, passReason, note });
+		const people = peopleOf(
 			pick({
 				persons: [
+					person({ id: "1", answers: [said("a", "like", "Pool?")] }),
+					person({ id: "2", name: null, answers: [said("a", "like")] }),
 					person({
+						id: "3",
+						name: "Tom",
+						// The last is a place taken off the list since.
 						answers: [
-							{
-								placeId: "a",
-								answer: "pass",
-								passReason: "Too far",
-								note: null,
-							},
-							{ placeId: "b", answer: "like", passReason: null, note: "HOA?" },
+							said("a", "pass", null, "Too far"),
+							said("b", null, "HOA?"),
+							said("z", "like"),
 						],
 					}),
 				],
 			}),
 		);
-		expect(notes.map((n) => [n.who.label, n.place, n.reason, n.note])).toEqual([
-			["Lily", "Ashbury", "Too far", null],
-			["Lily", "Art Foundry", null, "HOA?"],
-		]);
-	});
-
-	it("name those it has not reached", () => {
-		const people = peopleOf(
-			pick({
-				persons: [person({}), person({ name: "Mei", openedAt: null })],
-			}),
-		);
-		expect(notOpened(people)).toEqual(["Mei"]);
+		expect(placeSaid(saidBy(people), "a")).toEqual({
+			like: { count: 2, names: ["Lily"] },
+			maybe: { count: 0, names: [] },
+			pass: { count: 1, names: ["Tom"] },
+			notes: [
+				{ name: "Lily", reason: null, note: "Pool?" },
+				{ name: "Tom", reason: "Too far", note: null },
+			],
+		});
+		expect(placeSaid(saidBy(people), "c")).toBeNull();
+		expect(totals(people, ["a", "b"])).toEqual({
+			liked: 2,
+			maybe: 0,
+			notes: 2,
+		});
 	});
 });
 

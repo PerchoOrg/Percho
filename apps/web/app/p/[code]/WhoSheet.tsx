@@ -6,7 +6,8 @@
  * client's link that somebody has answered on already, whether this is them.
  * Anybody else types their name and has a list of their own.
  *
- * It can be passed by: looking asks nothing. The first answer asks again.
+ * It can be passed by: looking asks nothing. The first answer asks again; on a
+ * link for anyone, with no names on it, that is the one time it asks.
  */
 import type { PickWho } from '@/lib/picks/server';
 import { useState } from 'react';
@@ -135,7 +136,7 @@ export function WhoSheet({
             className="mt-2 min-h-[48px] w-full text-[16px] font-semibold"
             style={{ color: GREEN }}
           >
-            {w.justLooking}
+            {names.length === 0 ? w.notNow : w.justLooking}
           </button>
         </>
       )}

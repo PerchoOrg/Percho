@@ -3,13 +3,15 @@
  * and writes of `./who.ts`'s rules. Everything a client does on a page or in
  * the app is written to the list this finds, or makes, for them.
  *
- * Owner, 2026-12-31: 「要单独记录、单独呈现。不能混在一起，不能 override」; and of
- * the account behind a list, 「不再比对名字」 — whoever opens it in the app is
- * connected, and the agent can say it is not them (`partList`).
+ * Owner, 2026-12-31: 「不能混在一起，不能 override」; and of the account behind a
+ * list, 「不再比对名字」 — whoever opens it in the app is connected, and the agent
+ * can say it is not them (`partList`). Later that day: everybody on one link
+ * sees what the others said, each under their name (`everyoneOn`; 「所有人都可以
+ * 在同一个 link 上看到其他人的这个输入」). Lists made apart share no link.
  */
 import type { Database } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
-import { letterTitle } from '@percho/shared/picks';
+import { type PersonSaid, letterTitle } from '@percho/shared/picks';
 import { pickCode } from './rules';
 import {
   NO_NAME,
@@ -126,6 +128,40 @@ export async function standingAt(
   const lists = await under(link, v);
   const at = standingOf(link, lists, whoIs(v));
   return { at, names: at.kind === 'ask' || at.kind === 'mine' ? namesOf(link, lists) : [] };
+}
+
+/** Somebody on a link, by their own list, and what they said of its places. */
+export type OnLink = PersonSaid & { id: string };
+
+/** Everybody on this link, the reader too, in the order they came. Those who said nothing are left out. */
+export async function everyoneOn(link: PickRow): Promise<OnLink[]> {
+  const root = rootOf(link);
+  const { data, error } = await db()
+    .from('community_picks')
+    .select(
+      'id, client_name, unnamed, community_pick_reactions(community_id, verdict, pass_reason, note), community_pick_city_reactions(city_id, verdict, pass_reason, note)',
+    )
+    .or(`id.eq.${root},from_id.eq.${root}`)
+    .order('created_at')
+    .order('id')
+    .limit(200);
+  if (error) throw new Error(`community_picks everyone: ${error.message}`);
+  return (data ?? []).flatMap((l) => {
+    const answers = [
+      ...l.community_pick_city_reactions.map(({ city_id, ...r }) => ({ placeId: city_id, ...r })),
+      ...l.community_pick_reactions.map(({ community_id, ...r }) => ({
+        placeId: community_id,
+        ...r,
+      })),
+    ].flatMap(({ placeId, verdict, pass_reason, note }) => {
+      const answer: PersonSaid['answers'][number]['answer'] =
+        verdict === 'like' || verdict === 'maybe' || verdict === 'pass' ? verdict : null;
+      return answer || note ? [{ placeId, answer, passReason: pass_reason, note }] : [];
+    });
+    return answers.length > 0
+      ? [{ id: l.id, name: l.unnamed ? null : l.client_name, answers }]
+      : [];
+  });
 }
 
 /** One list, drawing another code if the first is taken. `mine`: the list this person has made already. */
@@ -401,8 +437,9 @@ async function join(list: HeldRow, v: Visitor): Promise<HeldRow> {
 
 /**
  * A person says who they are: one of the link's names, or one they type. It is
- * theirs from then on, and what this browser did under another name goes with
- * them. 'taken' when another account has that name.
+ * theirs from then on. What this browser did before anybody said who it was
+ * goes with them; what it did under a name somebody gave stays that one's
+ * (owner, 2026-12-31: 「不要 override」). 'taken' when another account has it.
  */
 export async function claimName(
   link: HeldRow,
@@ -412,6 +449,8 @@ export async function claimName(
   const lists = await under(link, v);
   const at = standingOf(link, lists, whoIs(v));
   const mine = at.kind === 'mine' ? at.list : null;
+  /** They said who they were before: it is somebody else who says it now. */
+  const said = mine !== null && !mine.unnamed && mine.id !== link.id;
   const wanted = 'id' in say ? say.id : sameFreeName(namesOf(link, lists), say.name);
   const list = wanted
     ? (link.shared ? lists : [link]).find((l) => l.id === wanted && !(link.shared && l.self_made))
@@ -420,7 +459,7 @@ export async function claimName(
   if (list && mine?.id === list.id) return mine;
   if (list?.holder && v.user && list.holder !== v.user.id) return 'taken';
   const typed = 'name' in say ? say.name : null;
-  if (!list && typed !== null && mine?.self_made) {
+  if (!list && typed !== null && mine?.self_made && mine.unnamed) {
     const named = { client_name: typed, unnamed: false };
     const { error } = await db().from('community_picks').update(named).eq('id', mine.id);
     if (error) throw new Error(`community_picks name: ${error.message}`);
@@ -437,7 +476,7 @@ export async function claimName(
       ? await take(list, v)
       : await join(list, v);
   if (!own) return 'taken';
-  if (mine && alone && !(await hasAnswers(own.id))) {
+  if (mine && alone && !said && !(await hasAnswers(own.id))) {
     await moveAnswers(mine, own);
     if (mine.self_made) await drop(mine.id);
     else await release(mine.id);

@@ -6,7 +6,8 @@
  * already, whether this is them. Anybody else types their name and has a list
  * of their own.
  *
- * It can be passed by: looking asks nothing. The first answer asks again.
+ * It can be passed by: looking asks nothing. The first answer asks again; on a
+ * link for anyone, with no names on it, that is the one time it asks.
  */
 import { useState } from "react";
 import {
@@ -93,8 +94,8 @@ export function WhoSheet({
 						) : (
 							<>
 								<Text style={styles.line}>
-									Tap your name. What you pick is kept apart from everyone
-									else’s.
+									Say who you are, so everyone on this list knows who picked
+									what.
 								</Text>
 								<View style={styles.rows}>
 									{typing && names.length > 0
@@ -146,7 +147,9 @@ export function WhoSheet({
 									onPress={onClose}
 									accessibilityRole="button"
 								>
-									<Text style={styles.lookingTxt}>Just looking</Text>
+									<Text style={styles.lookingTxt}>
+										{names.length === 0 ? "Not now" : "Just looking"}
+									</Text>
 								</Pressable>
 							</>
 						)}

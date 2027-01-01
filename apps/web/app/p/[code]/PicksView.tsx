@@ -17,7 +17,13 @@ import type { PickPageHome, PickPagePlace } from '@/lib/picks/server';
 import { type PhoneBrowser, phoneBrowser } from '@/lib/share/phone';
 import { fmlsNumberLabel } from '@percho/shared/fmls';
 import type { Lang } from '@percho/shared/lang';
-import { PASS_REASONS, type PassReason, answerSender } from '@percho/shared/picks';
+import {
+  PASS_REASONS,
+  type PassReason,
+  type PersonSaid,
+  answerSender,
+  placeSaid,
+} from '@percho/shared/picks';
 import {
   type ReactNode,
   createContext,
@@ -121,6 +127,16 @@ const AskWho = createContext<(answer: Unsaid) => boolean>(() => false);
  */
 const Previewing = createContext(false);
 
+/**
+ * The others on this link and what they said, and the reader's own name (owner,
+ * 2026-12-31: 「所有人都可以在同一个 link 上看到其他人的这个输入…看到谁谁谁点赞，以及谁谁谁
+ * 说了什么话」). Each place's card draws its own (`Everybody`).
+ */
+const OnThisLink = createContext<{ others: readonly PersonSaid[]; name: string | null }>({
+  others: [],
+  name: null,
+});
+
 /** The page's words (`./words.ts`). */
 const PageWords = createContext<Words>(WORDS.en);
 
@@ -211,10 +227,40 @@ export function PicksView({
   const sayWho = async (say: { id: string } | { name: string }) => {
     const status = await postFor(page.code, 'who', say);
     if (status !== 200) return status === 409 ? ('taken' as const) : ('failed' as const);
+    if (name === null && !asks && 'name' in say) {
+      // The list was theirs already, and has a name now.
+      setName(say.name);
+      setSheet(null);
+      return 'ok' as const;
+    }
     if (asking) await post(page.code, asking.path, asking.body);
     window.location.replace(asMine());
     return 'ok' as const;
   };
+
+  const [name, setName] = useState(who.name);
+  // On a link for anyone the first answer asks nothing and is kept; then, once
+  // a visit, their name, for the others to know whose it is.
+  const askedName = useRef(false);
+  const askName = () => {
+    if (preview || asks || name !== null || askedName.current) return;
+    askedName.current = true;
+    setSheet('who');
+  };
+
+  // Come back to after a while, it has what the others said since.
+  const [others, setOthers] = useState(page.others);
+  useEffect(() => {
+    const onShow = () => {
+      if (document.visibilityState !== 'visible') return;
+      void fetch(`/api/picks/${page.code}/others?browser=${browserId()}`)
+        .then(async (r) => r.ok && setOthers(((await r.json()) as typeof page).others))
+        .catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [page.code]);
+  const onThisLink = useMemo(() => ({ others, name }), [others, name]);
 
   const { agent } = page;
   const communities = page.places.filter((p) => p.kind === 'community').length;
@@ -244,222 +290,228 @@ export function PicksView({
     <Previewing.Provider value={preview}>
       <PageWords.Provider value={w}>
         <AskWho.Provider value={askWho}>
-          {/* Korean breaks between words, not inside one. */}
-          <main
-            lang={HTML_LANG[lang]}
-            className={`min-h-[100dvh] bg-white text-[#111] ${lang === 'ko' ? 'break-keep' : ''}`}
-          >
-            {preview ? (
-              <p
-                className="bg-[#E2EDE7] px-4 py-2 text-center text-[13px] font-semibold"
-                style={{ color: GREEN }}
-              >
-                Preview: the page {page.clientName} sees. Nothing you tap here is saved.
-              </p>
-            ) : null}
-            <header className="sticky top-0 z-10 border-b border-[#E2E2E2] bg-white/95 backdrop-blur">
-              {/* The buttons take a line of their own where a language's words leave the name no room. */}
-              <div className="mx-auto flex max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
-                <Face agent={agent} size={40} />
-                <div className="min-w-[96px] flex-1">
-                  <p className="truncate text-[15px] font-semibold leading-tight">{agent.name}</p>
-                  {agent.brokerage ? (
-                    <p className="truncate text-[12px] text-[#5E5E5E]">{agent.brokerage}</p>
+          <OnThisLink.Provider value={onThisLink}>
+            {/* Korean breaks between words, not inside one. */}
+            <main
+              lang={HTML_LANG[lang]}
+              className={`min-h-[100dvh] bg-white text-[#111] ${lang === 'ko' ? 'break-keep' : ''}`}
+            >
+              {preview ? (
+                <p
+                  className="bg-[#E2EDE7] px-4 py-2 text-center text-[13px] font-semibold"
+                  style={{ color: GREEN }}
+                >
+                  Preview: the page {page.clientName} sees. Nothing you tap here is saved.
+                </p>
+              ) : null}
+              <header className="sticky top-0 z-10 border-b border-[#E2E2E2] bg-white/95 backdrop-blur">
+                {/* The buttons take a line of their own where a language's words leave the name no room. */}
+                <div className="mx-auto flex max-w-[560px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+                  <Face agent={agent} size={40} />
+                  <div className="min-w-[96px] flex-1">
+                    <p className="truncate text-[15px] font-semibold leading-tight">{agent.name}</p>
+                    {agent.brokerage ? (
+                      <p className="truncate text-[12px] text-[#5E5E5E]">{agent.brokerage}</p>
+                    ) : null}
+                  </div>
+                  {/* Passed by once, the app is offered here and no longer over the page. */}
+                  {phone !== 'none' && sheet !== 'app' ? (
+                    <button
+                      type="button"
+                      onClick={door.get}
+                      className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white"
+                      style={{ background: GREEN }}
+                    >
+                      {w.getApp}
+                    </button>
                   ) : null}
+                  <div className="flex gap-1.5">
+                    {agent.phone ? (
+                      <>
+                        <Pill href={`sms:${agent.phone}`}>{w.text}</Pill>
+                        <Pill href={`tel:${agent.phone}`}>{w.call}</Pill>
+                      </>
+                    ) : null}
+                    <Pill href={`mailto:${agent.email}`}>{w.email}</Pill>
+                  </div>
                 </div>
-                {/* Passed by once, the app is offered here and no longer over the page. */}
-                {phone !== 'none' && sheet !== 'app' ? (
-                  <button
-                    type="button"
-                    onClick={door.get}
-                    className="shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-semibold text-white"
-                    style={{ background: GREEN }}
-                  >
-                    {w.getApp}
-                  </button>
-                ) : null}
-                <div className="flex gap-1.5">
-                  {agent.phone ? (
-                    <>
-                      <Pill href={`sms:${agent.phone}`}>{w.text}</Pill>
-                      <Pill href={`tel:${agent.phone}`}>{w.call}</Pill>
-                    </>
-                  ) : null}
-                  <Pill href={`mailto:${agent.email}`}>{w.email}</Pill>
-                </div>
-              </div>
-            </header>
+              </header>
 
-            <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
-              {/* The agent has written to this client in the app, where the page does
+              <div className="mx-auto max-w-[560px] px-4 pb-16 pt-4">
+                {/* The agent has written to this client in the app, where the page does
               not carry a conversation (phase1173; owner, 2026-12-22: 「网页不负责对话
               要对话需要下载」, and 「要」 to this band): that there is a message, and
               where the app is. Nothing of what was written. */}
-              {page.messageWaiting && phone !== 'none' ? (
-                <a
-                  href="/app?s=picks-message"
-                  className="mb-5 flex items-center gap-3 rounded-2xl bg-[#E2EDE7] py-3 pl-3.5 pr-3"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span
-                      className="block text-[15px] font-semibold leading-tight"
-                      style={{ color: GREEN }}
-                    >
-                      {w.messageWaiting(agentFirst)}
-                    </span>
-                    <span className="mt-1 block text-[13px] leading-snug text-[#5E5E5E]">
-                      {w.messageHow}
-                    </span>
-                  </span>
-                  <span
-                    className="shrink-0 rounded-full px-3.5 py-2 text-[15px] font-semibold text-white"
-                    style={{ background: GREEN }}
+                {page.messageWaiting && phone !== 'none' ? (
+                  <a
+                    href="/app?s=picks-message"
+                    className="mb-5 flex items-center gap-3 rounded-2xl bg-[#E2EDE7] py-3 pl-3.5 pr-3"
                   >
-                    {w.getApp}
-                  </span>
-                </a>
-              ) : null}
-
-              {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
-            诚意一些」): their picture, the title, the note in their words. */}
-              <Face agent={agent} size={64} />
-              <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
-                {page.title}
-              </h1>
-              {page.note ? (
-                <p className="mt-3 whitespace-pre-line text-[16px] leading-[1.55]">{page.note}</p>
-              ) : null}
-              {page.criteria.length > 0 ? (
-                <p className="mt-3 text-[13px] text-[#5E5E5E]">{page.criteria.join(' · ')}</p>
-              ) : null}
-
-              {/* Where the picks are, all on one map (phase1063); a number is its card's. */}
-              {hasMap ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!mapOpen) void send('event', { kind: 'map' });
-                      setMapOpen((o) => !o);
-                    }}
-                    aria-expanded={mapOpen}
-                    className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-xl border-[1.5px] text-[15px] font-semibold"
-                    style={{ color: GREEN, borderColor: GREEN }}
-                  >
-                    {w.seeMap(points.length)} {mapOpen ? '▾' : '›'}
-                  </button>
-                  {mapOpen ? (
-                    <div className="mt-2 h-[340px] overflow-hidden rounded-2xl border border-[#E2E2E2]">
-                      <PicksMap
-                        token={MAPKIT_TOKEN}
-                        points={points}
-                        anchor={page.anchor}
-                        outlines={page.cityLimits}
-                        failedLine={w.mapFailed}
-                      />
-                    </div>
-                  ) : null}
-                </>
-              ) : null}
-
-              {/* What this buyer asked that no card answers (phase1063.13), in the page's language. */}
-              {page.blocks.map((block) => (
-                <FactsBlock key={block.title.en} block={block} />
-              ))}
-
-              <div className="mt-5 space-y-5">
-                {page.places.map((place, i) => (
-                  <PlaceCard
-                    key={place.id}
-                    code={page.code}
-                    lang={lang}
-                    place={place}
-                    number={hasMap && place.at ? i + 1 : null}
-                    agent={agent}
-                    mark={page.mark}
-                    homesAre={page.homesAre}
-                    homesFit={page.homesFit}
-                    onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
-                    onAnswer={() => setUnsent(true)}
-                  />
-                ))}
-              </div>
-
-              {/* On every list since phase1636 (owner, 2026-12-31: 「没有看到这个 Send
-              Short List 的这个选项」); a buyer's own page alone had it before. */}
-              <SendAnswers
-                agentFirst={agentFirst}
-                verdicts={Object.values(verdicts)}
-                unsent={unsent}
-                sentBefore={page.answersSentBefore}
-                name={who.name}
-                asksName={!preview && who.name === null && who.is !== 'ask'}
-                onNotMe={preview || who.is === 'ask' ? null : () => setSheet('who')}
-                onSend={async (name) => {
-                  if (askWho({ path: 'answer', body: {} })) return null;
-                  const ok = await send('answer', name ? { name } : {});
-                  if (ok) setUnsent(false);
-                  return ok;
-                }}
-                after={
-                  phone === 'none' ? null : (
-                    <div className="mt-4 border-t border-[#E2E2E2] pt-4">
-                      <h3 className="text-[17px] font-bold leading-tight">
-                        {w.answerInApp(agentFirst)}
-                      </h3>
-                      <p className="mt-1 text-[14px] leading-[1.45] text-[#5E5E5E]">
-                        {w.answerLine}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={phone === 'inapp' ? door.open : door.get}
-                        className="mt-3 w-full rounded-xl py-3 text-[16px] font-semibold text-white"
-                        style={{ background: GREEN }}
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className="block text-[15px] font-semibold leading-tight"
+                        style={{ color: GREEN }}
                       >
-                        {phone === 'inapp' ? w.openApp : w.getFree}
-                      </button>
-                      <p className="mt-2 text-center text-[13px] text-[#5E5E5E]">{w.linkKeeps}</p>
-                    </div>
-                  )
-                }
-              />
+                        {w.messageWaiting(agentFirst)}
+                      </span>
+                      <span className="mt-1 block text-[13px] leading-snug text-[#5E5E5E]">
+                        {w.messageHow}
+                      </span>
+                    </span>
+                    <span
+                      className="shrink-0 rounded-full px-3.5 py-2 text-[15px] font-semibold text-white"
+                      style={{ background: GREEN }}
+                    >
+                      {w.getApp}
+                    </span>
+                  </a>
+                ) : null}
 
-              {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
-              {communities > 0 ? (
-                <Follow
-                  code={page.code}
-                  count={communities}
+                {/* A letter from the agent (phase893; owner: 「title 和note再想想更显得
+            诚意一些」): their picture, the title, the note in their words. */}
+                <Face agent={agent} size={64} />
+                <h1 className="mt-3 text-[24px] font-bold leading-tight [text-wrap:balance]">
+                  {page.title}
+                </h1>
+                {page.note ? (
+                  <p className="mt-3 whitespace-pre-line text-[16px] leading-[1.55]">{page.note}</p>
+                ) : null}
+                {page.criteria.length > 0 ? (
+                  <p className="mt-3 text-[13px] text-[#5E5E5E]">{page.criteria.join(' · ')}</p>
+                ) : null}
+
+                <p className="mt-3 text-[13px] leading-[1.45] text-[#5E5E5E]">{w.everyoneSees}</p>
+
+                {/* Where the picks are, all on one map (phase1063); a number is its card's. */}
+                {hasMap ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!mapOpen) void send('event', { kind: 'map' });
+                        setMapOpen((o) => !o);
+                      }}
+                      aria-expanded={mapOpen}
+                      className="mt-4 flex min-h-[48px] w-full items-center justify-center rounded-xl border-[1.5px] text-[15px] font-semibold"
+                      style={{ color: GREEN, borderColor: GREEN }}
+                    >
+                      {w.seeMap(points.length)} {mapOpen ? '▾' : '›'}
+                    </button>
+                    {mapOpen ? (
+                      <div className="mt-2 h-[340px] overflow-hidden rounded-2xl border border-[#E2E2E2]">
+                        <PicksMap
+                          token={MAPKIT_TOKEN}
+                          points={points}
+                          anchor={page.anchor}
+                          outlines={page.cityLimits}
+                          failedLine={w.mapFailed}
+                        />
+                      </div>
+                    ) : null}
+                  </>
+                ) : null}
+
+                {/* What this buyer asked that no card answers (phase1063.13), in the page's language. */}
+                {page.blocks.map((block) => (
+                  <FactsBlock key={block.title.en} block={block} />
+                ))}
+
+                <div className="mt-5 space-y-5">
+                  {page.places.map((place, i) => (
+                    <PlaceCard
+                      key={place.id}
+                      code={page.code}
+                      lang={lang}
+                      place={place}
+                      number={hasMap && place.at ? i + 1 : null}
+                      agent={agent}
+                      mark={page.mark}
+                      homesAre={page.homesAre}
+                      homesFit={page.homesFit}
+                      onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
+                      onAnswer={() => setUnsent(true)}
+                      onKept={askName}
+                    />
+                  ))}
+                </div>
+
+                {/* On every list since phase1636 (owner, 2026-12-31: 「没有看到这个 Send
+              Short List 的这个选项」); a buyer's own page alone had it before. */}
+                <SendAnswers
                   agentFirst={agentFirst}
-                  fit={page.homesFit}
+                  verdicts={Object.values(verdicts)}
+                  unsent={unsent}
+                  sentBefore={page.answersSentBefore}
+                  name={name}
+                  asksName={!preview && name === null && who.is !== 'ask'}
+                  onNotMe={preview || who.is === 'ask' ? null : () => setSheet('who')}
+                  onSend={async (said) => {
+                    if (askWho({ path: 'answer', body: {} })) return null;
+                    const ok = await send('answer', said ? { name: said } : {});
+                    if (ok) setUnsent(false);
+                    if (ok && said) setName(said);
+                    return ok;
+                  }}
+                  after={
+                    phone === 'none' ? null : (
+                      <div className="mt-4 border-t border-[#E2E2E2] pt-4">
+                        <h3 className="text-[17px] font-bold leading-tight">
+                          {w.answerInApp(agentFirst)}
+                        </h3>
+                        <p className="mt-1 text-[14px] leading-[1.45] text-[#5E5E5E]">
+                          {w.answerLine}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={phone === 'inapp' ? door.open : door.get}
+                          className="mt-3 w-full rounded-xl py-3 text-[16px] font-semibold text-white"
+                          style={{ background: GREEN }}
+                        >
+                          {phone === 'inapp' ? w.openApp : w.getFree}
+                        </button>
+                        <p className="mt-2 text-center text-[13px] text-[#5E5E5E]">{w.linkKeeps}</p>
+                      </div>
+                    )
+                  }
                 />
-              ) : null}
 
-              <FmlsDisclosure variant="results" className="mt-8" />
-            </div>
-          </main>
-          {door.guide ? (
-            <DotsGuide w={w} onSkip={goOnHere} />
-          ) : sheet === 'app' ? (
-            <AppSheet
-              w={w}
-              agentFirst={agentFirst}
-              communities={communities}
-              cities={cities}
-              phone={phone}
-              door={door}
-              onSkip={goOnHere}
-            />
-          ) : sheet === 'who' ? (
-            <WhoSheet
-              w={w}
-              names={who.names.filter((n) => n.name !== who.name)}
-              onSay={sayWho}
-              onClose={() => {
-                setAsking(null);
-                setSheet(null);
-              }}
-            />
-          ) : null}
+                {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
+                {communities > 0 ? (
+                  <Follow
+                    code={page.code}
+                    count={communities}
+                    agentFirst={agentFirst}
+                    fit={page.homesFit}
+                  />
+                ) : null}
+
+                <FmlsDisclosure variant="results" className="mt-8" />
+              </div>
+            </main>
+            {door.guide ? (
+              <DotsGuide w={w} onSkip={goOnHere} />
+            ) : sheet === 'app' ? (
+              <AppSheet
+                w={w}
+                agentFirst={agentFirst}
+                communities={communities}
+                cities={cities}
+                phone={phone}
+                door={door}
+                onSkip={goOnHere}
+              />
+            ) : sheet === 'who' ? (
+              <WhoSheet
+                w={w}
+                names={who.names.filter((n) => n.name !== name)}
+                onSay={sayWho}
+                onClose={() => {
+                  setAsking(null);
+                  setSheet(null);
+                }}
+              />
+            ) : null}
+          </OnThisLink.Provider>
         </AskWho.Provider>
       </PageWords.Provider>
     </Previewing.Provider>
@@ -552,6 +604,7 @@ function PlaceCard({
   homesFit,
   onVerdict,
   onAnswer,
+  onKept,
 }: {
   code: string;
   lang: Lang;
@@ -565,6 +618,8 @@ function PlaceCard({
   onVerdict: (v: Verdict) => void;
   /** An answer of any kind was given: what was sent to the agent is no longer all of it. */
   onAnswer: () => void;
+  /** The server has one of this card's answers. */
+  onKept: () => void;
 }) {
   const [playing, setPlaying] = useState(false);
   const [homesOpen, setHomesOpen] = useState(false);
@@ -655,7 +710,10 @@ function PlaceCard({
         ...(reason && kept.current.verdict === 'pass' ? {} : { verdict: v }),
       }),
     );
-    if (went === 'sent') kept.current = { ...kept.current, verdict: v, passReason: why };
+    if (went === 'sent') {
+      kept.current = { ...kept.current, verdict: v, passReason: why };
+      if (v !== null) onKept();
+    }
     if (went !== 'failed') return;
     show(kept.current.verdict, kept.current.passReason);
     setNotSent(true);
@@ -671,7 +729,10 @@ function PlaceCard({
     setNotSent(false);
     onAnswer();
     const went = await sendNote(() => send('react', { communityId: place.id, note: text || null }));
-    if (went === 'sent') kept.current = { ...kept.current, note: text };
+    if (went === 'sent') {
+      kept.current = { ...kept.current, note: text };
+      if (text) onKept();
+    }
     if (went !== 'failed') return;
     // The words stay in the box, to be sent again.
     setSaved(kept.current.note);
@@ -896,10 +957,63 @@ function PlaceCard({
 
         {notSent ? <p className="mt-2 text-[13px] text-[#B3261E]">{w.sendFailed}</p> : null}
 
+        <Everybody placeId={place.id} verdict={verdict} />
+
         {/* What the app shows after the film (phase923), at the card's foot (phase926). */}
         <PlaceExplore code={code} placeId={place.id} w={w} />
       </div>
     </article>
+  );
+}
+
+const GIVEN = {
+  like: { icon: <HeartIcon filled />, color: 'text-[#B3261E]' },
+  maybe: { icon: <QuestionIcon />, color: 'text-[#0E4534]' },
+  pass: { icon: <CrossIcon />, color: 'text-[#111]' },
+} as const;
+
+/**
+ * Who liked this place, who may, who not, and what each wrote: nothing until
+ * somebody else on the link has said something of it. The reader is counted
+ * among them; their own note is in their own box above.
+ */
+function Everybody({ placeId, verdict }: { placeId: string; verdict: Verdict }) {
+  const w = useContext(PageWords);
+  const { others, name } = useContext(OnThisLink);
+  const theirs = placeSaid(others, placeId);
+  if (!theirs) return null;
+  const mine = { placeId, answer: verdict, passReason: null, note: null };
+  const all = placeSaid([{ name, answers: [mine] }, ...others], placeId) ?? theirs;
+  return (
+    <div className="mt-3 space-y-2 border-t border-[#E2E2E2] pt-3 text-[15px] leading-[1.4]">
+      {(['like', 'maybe', 'pass'] as const).map((a) =>
+        all[a].count > 0 ? (
+          <p key={a} className="flex items-start gap-2.5">
+            <span
+              className={`flex shrink-0 items-center gap-1 font-bold tabular-nums [&>svg]:h-[18px] [&>svg]:w-[18px] ${GIVEN[a].color}`}
+            >
+              {GIVEN[a].icon}
+              <span className="sr-only">{w[a]}</span>
+              {all[a].count}
+            </span>
+            <span>{all[a].names.join(', ')}</span>
+          </p>
+        ) : null,
+      )}
+      {theirs.notes.map((n, i) => {
+        const why = passReasonOf(n.reason);
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: two people may go by one name, and write the same
+          <div key={i} className="rounded-lg bg-[#F2F2F2] px-3 py-2">
+            <p className="text-[13px] text-[#5E5E5E]">
+              <span className="font-bold text-[#111]">{n.name ?? w.someone}</span>
+              {why ? ` · ${w.passReason[why]}` : null}
+            </p>
+            {n.note ? <p>{n.note}</p> : null}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

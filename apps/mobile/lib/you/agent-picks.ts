@@ -5,6 +5,7 @@
  */
 import type { CommunityFacts } from "@percho/shared/community-profile";
 import type { Lang } from "@percho/shared/lang";
+import type { PersonSaid } from "@percho/shared/picks";
 import type { SpokenLine } from "@percho/shared/subtitle-lines";
 import type { Result } from "../agent/api";
 import { apiBase } from "../api/base";
@@ -162,6 +163,8 @@ export type BuyerPickPage =
 			answersSentBefore: boolean;
 			/** The agent wrote to them before they had an account, and it is not opened yet (phase1636). */
 			messageWaiting: boolean;
+			/** What the others on the link said, each under their name (owner, 2026-12-31); absent from an older server. */
+			others?: PersonSaid[];
 	  };
 
 /** The signed-in agent made this list: what sharing it from its preview needs. */
@@ -191,6 +194,17 @@ export async function getPickPage(
 	} catch {
 		return { ok: false, status: 0, error: "network" };
 	}
+}
+
+/** What the others on the link have said by now, for a page that is open already; null when it did not come. */
+export async function getOthers(code: string): Promise<PersonSaid[] | null> {
+	const [token, browser] = await Promise.all([sessionToken(), readerId()]);
+	const res = await fetch(
+		`${apiBase()}/api/picks/${encodeURIComponent(code)}/others?${new URLSearchParams({ browser })}`,
+		token ? { headers: { Authorization: `Bearer ${token}` } } : {},
+	).catch(() => null);
+	if (!res?.ok) return null;
+	return ((await res.json()) as { others: PersonSaid[] }).others;
 }
 
 /** What a list's own routes are told. */

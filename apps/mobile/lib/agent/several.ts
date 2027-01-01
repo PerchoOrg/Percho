@@ -1,8 +1,10 @@
 /**
  * Picks for more than one person (phase1636; owner, 2026-12-31: 「用逗号分开每个人，
- * 然后我们自动识别每个人的名字，然后自动创建多个 clients」, and of several on one
- * list: 「每个人他的选项选择应该是单独的，要单独记录、单独呈现」). What is typed in
- * step 1 as clients, and which lists a draft still has to make. Pure.
+ * 然后我们自动识别每个人的名字，然后自动创建多个 clients」). They are on one link
+ * together and see what the others said (later that day: 「发送的时候只有一个链接…
+ * 他们之间也能看到互相的操作，它是一个累积的过程，所以不用在这层分开」). To keep two
+ * apart, the agent sends twice. What is typed in step 1 as clients, and which
+ * lists a draft still has to make. Pure.
  */
 import { clientNames } from "@percho/shared/picks";
 

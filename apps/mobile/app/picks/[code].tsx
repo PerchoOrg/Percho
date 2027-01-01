@@ -4,12 +4,15 @@ import {
 	PASS_REASONS,
 	PASS_REASON_WORDS,
 	type PassReason,
+	type PersonSaid,
 	answerSender,
+	placeSaid,
 } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
+	AppState,
 	Image,
 	Keyboard,
 	KeyboardAvoidingView,
@@ -73,7 +76,9 @@ import {
  * the agent wrote to them before they had an account waits over the page,
  * closed, for the link may have reached somebody else. Maybe and "Your
  * shortlist" are on every list since (owner: 「没有看到这个 Send Short List 的这个
- * 选项」).
+ * 选项」). Under each place is what the others on the link said of it, by name
+ * (owner, later that day: 「所有人都可以在同一个 link 上看到其他人的这个输入」), read
+ * again when the app is come back to.
  *
  * Under the agent's name are Message, Call and Email (phase1137): a message is
  * written in the app, and stays in one conversation with the lists sent there.
@@ -92,6 +97,7 @@ import { ui } from "../../components/agent/picks/flow-ui";
 import { FactsInCard } from "../../components/community/Facts";
 import { androidMap } from "../../components/map/android";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
+import { Everybody } from "../../components/picks/Everybody";
 import { type SayWho, WhoSheet } from "../../components/picks/WhoSheet";
 import { FactsBlock } from "../../components/you/FactsBlock";
 import {
@@ -124,6 +130,7 @@ import {
 	type PickWho,
 	answerPick,
 	claimPick,
+	getOthers,
 	getPickPage,
 	openWaiting,
 	sayWho,
@@ -180,6 +187,10 @@ export default function BuyerPicksScreen() {
 	const [waiting, setWaiting] = useState(false);
 	/** Counts the readings: a list read again as somebody else's has cards of its own. */
 	const [reading, setReading] = useState(0);
+	/** What the others on the link said. */
+	const [others, setOthers] = useState<readonly PersonSaid[]>([]);
+	/** Their name was asked for after an answer, which is done once. */
+	const askedName = useRef(false);
 
 	/** The page on the screen was read with no account. */
 	const readSignedOut = useRef(false);
@@ -191,6 +202,7 @@ export default function BuyerPicksScreen() {
 		}
 		const { page, mine } = r.data;
 		setPage(page);
+		if (!page.closed) setOthers(page.others ?? []);
 		setReading((n) => n + 1);
 		setMine(mine ?? null);
 		if (page.closed || asked === "1" || mine) return;
@@ -213,6 +225,15 @@ export default function BuyerPicksScreen() {
 	useEffect(() => {
 		if (code) void read();
 	}, [code, read]);
+	useEffect(() => {
+		const sub = AppState.addEventListener("change", (state) => {
+			if (!code || state !== "active") return;
+			void getOthers(code).then((now) => {
+				if (now) setOthers(now);
+			});
+		});
+		return () => sub.remove();
+	}, [code]);
 
 	// Opened signed in — from the link (phase931) or after signing in here — the
 	// list is the buyer's, in their conversation with the agent. The server
@@ -246,11 +267,24 @@ export default function BuyerPicksScreen() {
 	const said = async (say: SayWho) => {
 		const came = await sayWho(code, say);
 		if (came !== "ok") return came;
+		if (who?.is !== "ask" && who?.name === null && "name" in say) {
+			// The list was theirs already, and has a name now.
+			setWho({ ...who, is: "mine", name: say.name });
+			setWhoOpen(false);
+			return came;
+		}
 		if (asking) await answerPick(code, asking.path, asking.body);
 		setAsking(null);
 		await read();
 		setWhoOpen(false);
 		return came;
+	};
+	/** A link for anyone keeps the first answer and then asks whose it is, for the others to know. */
+	const askName = () => {
+		if (preview || who?.is === "ask" || who?.name !== null) return;
+		if (askedName.current) return;
+		askedName.current = true;
+		setWhoOpen(true);
 	};
 	/** The agent's earlier message: their conversation, once they have an account. */
 	const openMessage = async () => {
@@ -399,6 +433,9 @@ export default function BuyerPicksScreen() {
 							{page.criteria.length > 0 ? (
 								<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
 							) : null}
+							<Text style={styles.criteria}>
+								Everyone with this link sees what the others pick and write.
+							</Text>
 							{hasMap ? (
 								<>
 									<Pressable
@@ -451,6 +488,9 @@ export default function BuyerPicksScreen() {
 											setVerdicts((all) => ({ ...all, [p.id]: v }))
 										}
 										onAnswer={() => setUnsent(true)}
+										onKept={askName}
+										others={others}
+										reader={preview ? null : (who?.name ?? null)}
 										scrollOn={scrollOn}
 									/>
 								</View>
@@ -676,6 +716,9 @@ function PlaceCard({
 	homesFit,
 	onVerdict,
 	onAnswer,
+	onKept,
+	others,
+	reader,
 	scrollOn,
 }: {
 	code: string;
@@ -696,6 +739,11 @@ function PlaceCard({
 	onVerdict: (v: BuyerVerdict | null) => void;
 	/** An answer of any kind was given: what was sent to the agent is no longer all of it. */
 	onAnswer: () => void;
+	/** The server has one of this card's answers. */
+	onKept: () => void;
+	/** What the others on the link said, and the reader's own name. */
+	others: readonly PersonSaid[];
+	reader: string | null;
 	/** Scrolls the page on by this much (Android, a note being written). */
 	scrollOn: (by: number) => void;
 }) {
@@ -748,6 +796,7 @@ function PlaceCard({
 		}
 		if (went !== "sent") return;
 		kept.current = { ...kept.current, verdict: v, passReason: why };
+		if (v !== null) onKept();
 		const userId = useAuthStore.getState().session?.user.id;
 		if (!preview && userId) void takeAnswer(userId, code, place, v);
 	};
@@ -800,13 +849,29 @@ function PlaceCard({
 		setNotSent(false);
 		onAnswer();
 		const went = await sendNote(() => tell("react", body));
-		if (went === "sent") kept.current = { ...kept.current, note: text };
+		if (went === "sent") {
+			kept.current = { ...kept.current, note: text };
+			if (text) onKept();
+		}
 		if (went !== "failed") return;
 		// The words stay in the box, to be sent again.
 		setSaved(kept.current.note);
 		setWriting(true);
 		setNotSent(true);
 	};
+
+	// Nothing until somebody else has said something of this place; then the
+	// reader is counted among them.
+	const theirs = placeSaid(others, place.id);
+	const mine = {
+		placeId: place.id,
+		answer: verdict,
+		passReason: null,
+		note: null,
+	};
+	const all =
+		theirs &&
+		placeSaid([{ name: reader, answers: [mine] }, ...others], place.id);
 
 	return (
 		<View style={styles.card}>
@@ -1042,7 +1107,7 @@ function PlaceCard({
 							style={styles.noteInput}
 							value={note}
 							onChangeText={setNote}
-							placeholder={`A note for ${agent.name.split(" ")[0] ?? agent.name}`}
+							placeholder={`A note about ${place.name}`}
 							placeholderTextColor={colors.ink3}
 							multiline
 							maxLength={1000}
@@ -1063,6 +1128,11 @@ function PlaceCard({
 					<Text style={styles.failed}>
 						That didn’t go through. Please try again.
 					</Text>
+				) : null}
+				{all && theirs ? (
+					<View style={styles.everybody}>
+						<Everybody said={all} notes={theirs.notes} />
+					</View>
 				) : null}
 
 				{/* Its card in the app, and behind that its own page: the film's
@@ -1501,6 +1571,12 @@ const styles = StyleSheet.create({
 	sentTxt: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
 	dim: { opacity: 0.4 },
 	failed: { ...textStyles.footnote, color: redline.saved, marginTop: 8 },
+	everybody: {
+		marginTop: 14,
+		paddingTop: 12,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
 	choicePass: { borderColor: colors.ink, backgroundColor: colors.surface2 },
 	choiceNote: { borderColor: colors.accent },
 	choiceGlyph: { fontSize: 19, color: colors.ink },

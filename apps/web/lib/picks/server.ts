@@ -38,6 +38,7 @@ import { type Lang, isLang } from '@percho/shared/lang';
 import {
   PASS_REASONS,
   PASS_REASON_WORDS,
+  type PersonSaid,
   letterNote,
   letterTitle,
   linkTitle,
@@ -45,11 +46,14 @@ import {
 import { type PickExplore, shapeExplore } from './explore';
 import type { MailAnswer } from './mail';
 import {
+  type HeldRow,
+  type OnLink,
   PICK_COLUMNS,
   type PickRow,
   type Visitor,
   claim,
   claimName,
+  everyoneOn,
   handOn,
   insertPick,
   openByCode,
@@ -69,7 +73,7 @@ import {
   withAdded,
 } from './rules';
 import { sayExplore } from './say';
-import { ANYONE, type NameToClaim, namesWords } from './who';
+import { ANYONE, type NameToClaim, type Standing, namesWords } from './who';
 
 type ReactionRow = Database['public']['Tables']['community_pick_reactions']['Row'];
 
@@ -1461,6 +1465,8 @@ export type PickPage =
        */
       messageWaiting: boolean;
       places: PickPagePlace[];
+      /** What the others on this link said, each under their name (`everyoneOn`). */
+      others: PersonSaid[];
       /** Percho's mark over the films (phase932) — off when the agent has paid it away. */
       mark: boolean;
     };
@@ -1483,7 +1489,7 @@ export async function pickPage(code: string, visitor: Visitor = {}): Promise<Pic
   const link = await pickByCode(code);
   if (!link) return null;
   const db = createUncachedServiceClient();
-  const [{ data: agentRow }, { at, names }] = await Promise.all([
+  const [{ data: agentRow }, { at, names }, everyone] = await Promise.all([
     db
       .from('agents')
       .select(
@@ -1492,6 +1498,7 @@ export async function pickPage(code: string, visitor: Visitor = {}): Promise<Pic
       .eq('id', link.agent_id)
       .maybeSingle(),
     standingAt(link, visitor),
+    link.closed_at ? [] : everyoneOn(link),
   ]);
   if (!agentRow) return null;
   if (link.closed_at) {
@@ -1592,8 +1599,23 @@ export async function pickPage(code: string, visitor: Visitor = {}): Promise<Pic
     messageWaiting:
       own !== null && !own.unnamed && (await hasWaiting(own.agent_id, own.client_name)),
     places,
+    others: othersOf(everyone, at),
     mark: !agentRow.watermark_off,
   };
+}
+
+/** All of them but the reader, and no list's id. */
+const othersOf = (everyone: readonly OnLink[], at: Standing<HeldRow>): PersonSaid[] =>
+  everyone
+    .filter((p) => !('list' in at) || p.id !== at.list.id)
+    .map(({ name, answers }) => ({ name, answers }));
+
+/** What the others have said by now, for a page that is open already; null when the link is not. */
+export async function othersAt(code: string, visitor: Visitor): Promise<PersonSaid[] | null> {
+  const link = await openByCode(code);
+  if (!link) return null;
+  const [{ at }, everyone] = await Promise.all([standingAt(link, visitor), everyoneOn(link)]);
+  return othersOf(everyone, at);
 }
 
 /** The stream uid of the agent's live Spotlight of each of these communities. */

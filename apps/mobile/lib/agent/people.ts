@@ -1,13 +1,22 @@
 /**
  * The people of one list (phase1636): those a link for several was made for and
  * those who opened it, or a client and whoever else opened their link. Each
- * with their own answers, side by side on the list's page. Pure.
+ * with their own answers, which the list's page puts together place by place
+ * (owner, 2026-12-31: 「看到谁谁谁点赞…以及谁谁谁说了什么话 这样比单独对每个人去维护这么
+ * 一个清单更有意义」). Pure.
  */
-import { greetingName, placesWords } from "@percho/shared/picks";
+import {
+	type PersonSaid,
+	greetingName,
+	placesWords,
+} from "@percho/shared/picks";
 import type { PickDetail, PickListItem, PickPerson } from "./api";
 import { ago } from "./picks";
 
 type Answer = Omit<PickPerson["answers"][number], "placeId">;
+
+/** What somebody is called until they say their name. */
+const SOMEONE = "Someone";
 
 export type Person = {
 	/** Their own list, which opens their page. */
@@ -16,6 +25,8 @@ export type Person = {
 	label: string;
 	answers: Record<string, Answer>;
 	openedAt: string | null;
+	/** When they sent their shortlist. */
+	answeredAt: string | null;
 	/** Somebody with a page: they have a name, or an account. */
 	opens: boolean;
 };
@@ -24,7 +35,13 @@ export type Person = {
 export function peopleOf(
 	pick: Pick<
 		PickDetail,
-		"id" | "clientName" | "shared" | "openedAt" | "places" | "persons"
+		| "id"
+		| "clientName"
+		| "shared"
+		| "openedAt"
+		| "answeredAt"
+		| "places"
+		| "persons"
 	>,
 ): Person[] {
 	const own: Person[] = pick.shared
@@ -34,6 +51,7 @@ export function peopleOf(
 					id: pick.id,
 					label: greetingName(pick.clientName),
 					openedAt: pick.openedAt,
+					answeredAt: pick.answeredAt ?? null,
 					opens: true,
 					answers: Object.fromEntries(
 						pick.places.flatMap(({ id, reaction: r }) =>
@@ -57,8 +75,9 @@ export function peopleOf(
 		...own,
 		...(pick.persons ?? []).map((p) => ({
 			id: p.id,
-			label: p.name === null ? "Someone" : greetingName(p.name),
+			label: p.name === null ? SOMEONE : greetingName(p.name),
 			openedAt: p.openedAt,
+			answeredAt: p.answeredAt,
 			opens: p.name !== null || p.inApp,
 			answers: Object.fromEntries(
 				p.answers.map(({ placeId, ...a }) => [placeId, a]),
@@ -67,22 +86,30 @@ export function peopleOf(
 	];
 }
 
-/** What they wrote, place by place, with why a place was passed. */
-export function notesOf(pick: Parameters<typeof peopleOf>[0]) {
-	return peopleOf(pick).flatMap((who) =>
-		pick.places.flatMap((p) => {
-			const a = who.answers[p.id];
-			const reason = a?.answer === "pass" ? a.passReason : null;
-			return a && (a.note || reason)
-				? [{ who, place: p.name, note: a.note, reason }]
-				: [];
-		}),
-	);
-}
+/** Each with what they said, as a place's card puts them together (`placeSaid`). */
+export const saidBy = (people: readonly Person[]): PersonSaid[] =>
+	people.map((who) => ({
+		name: who.label === SOMEONE ? null : who.label,
+		answers: Object.entries(who.answers).map(([placeId, a]) => ({
+			placeId,
+			...a,
+		})),
+	}));
 
-/** Of a link's people, those it has not reached yet: "Not opened yet: Mei and Tom". */
-export const notOpened = (people: readonly Person[]) =>
-	people.filter((p) => p.openedAt === null).map((p) => p.label);
+/** Everybody's answers on a list's places, counted: one liked by three is three. */
+export function totals(
+	people: readonly Person[],
+	placeIds: readonly string[],
+): { liked: number; maybe: number; notes: number } {
+	const all = people.flatMap((who) =>
+		placeIds.flatMap((id) => who.answers[id] ?? []),
+	);
+	return {
+		liked: all.filter((a) => a.answer === "like").length,
+		maybe: all.filter((a) => a.answer === "maybe").length,
+		notes: all.filter((a) => a.note).length,
+	};
+}
 
 /** Where a link for several stands: "2 of 3 sent a shortlist". */
 export function peopleSummary(p: PickListItem, now = Date.now()): string {

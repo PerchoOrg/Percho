@@ -113,6 +113,56 @@ export function linkTitle(communities: number, cities = 0): string {
 	return `${places.charAt(0).toUpperCase()}${places.slice(1)} I'd love to show you`;
 }
 
+/** One person on a link, and what they said of its places (phase1636). Null until they say their name. */
+export type PersonSaid = {
+	name: string | null;
+	answers: readonly {
+		placeId: string;
+		answer: "like" | "maybe" | "pass" | null;
+		/** Why a place was passed. */
+		passReason: string | null;
+		note: string | null;
+	}[];
+};
+
+/** How many gave an answer, and those of them who have said their name. */
+export type Gave = { count: number; names: string[] };
+
+export type PlaceSaid = Record<"like" | "maybe" | "pass", Gave> & {
+	notes: { name: string | null; reason: string | null; note: string | null }[];
+};
+
+/**
+ * What everybody on a link said of one place, put together and still each
+ * their own (owner, 2026-12-31: 「不要 override 可以去累计」, 「看到谁谁谁点赞…以及
+ * 谁谁谁说了什么话」). Null when nobody has said anything of it.
+ */
+export function placeSaid(
+	people: readonly PersonSaid[],
+	placeId: string,
+): PlaceSaid | null {
+	const here = people.flatMap(({ name, answers }) => {
+		const a = answers.find((x) => x.placeId === placeId);
+		const reason = a?.answer === "pass" ? a.passReason : null;
+		return a && (a.answer || a.note)
+			? [{ name: name && greetingName(name), answer: a.answer, reason, note: a.note }]
+			: [];
+	});
+	if (here.length === 0) return null;
+	const gave = (answer: "like" | "maybe" | "pass"): Gave => {
+		const who = here.filter((x) => x.answer === answer);
+		return { count: who.length, names: who.flatMap((x) => x.name ?? []) };
+	};
+	return {
+		like: gave("like"),
+		maybe: gave("maybe"),
+		pass: gave("pass"),
+		notes: here
+			.filter((x) => x.note || x.reason)
+			.map(({ name, reason, note }) => ({ name, reason, note })),
+	};
+}
+
 /**
  * The clients typed in one field (phase1636; owner, 2026-12-31: 「用逗号分开每个人，
  * 然后我们自动识别每个人的名字」): a comma, a semicolon or a line between two

@@ -1,10 +1,12 @@
 import {
+  type PersonSaid,
   clientNames,
   greetingName,
   letterNote,
   letterTitle,
   linkTitle,
   picksName,
+  placeSaid,
   placesWords,
 } from '@percho/shared/picks';
 import { describe, expect, it } from 'vitest';
@@ -36,7 +38,11 @@ describe('letterTitle / letterNote', () => {
 describe('picksName', () => {
   it('names the picks after the clients, the conditions in brackets', () => {
     expect(
-      picksName(['Lily & Tom Chen'], { where: ['Suwanee'], price: ['to750'], kinds: [] }),
+      picksName(['Lily & Tom Chen'], {
+        where: ['Suwanee'],
+        price: ['to750'],
+        kinds: [],
+      }),
     ).toBe('Community picks for Lily & Tom (Suwanee, $500K – $750K)');
     expect(
       picksName(['Lily & Tom Chen', 'Marcus Reed'], {
@@ -101,5 +107,46 @@ describe('a link for several people (phase1636)', () => {
     ]);
     expect(clientNames(' Lily ,, lily,\n Mei  Wong ')).toEqual(['Lily', 'Mei Wong']);
     expect(clientNames('  ')).toEqual([]);
+  });
+});
+
+describe('what everybody on a link said of one place', () => {
+  const said = (placeId: string, over: Partial<PersonSaid['answers'][number]>) => ({
+    placeId,
+    answer: null,
+    passReason: null,
+    note: null,
+    ...over,
+  });
+  const people: PersonSaid[] = [
+    {
+      name: 'Lily Chen',
+      answers: [said('a', { answer: 'like', note: 'Near my sister.' })],
+    },
+    {
+      name: null,
+      answers: [said('a', { answer: 'like' }), said('b', { note: 'Schools?' })],
+    },
+    {
+      name: 'Tom',
+      answers: [said('a', { answer: 'pass', passReason: 'price' })],
+    },
+  ];
+
+  it('adds up, each by their first name; who has not said theirs is counted', () => {
+    expect(placeSaid(people, 'a')).toEqual({
+      like: { count: 2, names: ['Lily'] },
+      maybe: { count: 0, names: [] },
+      pass: { count: 1, names: ['Tom'] },
+      notes: [
+        { name: 'Lily', reason: null, note: 'Near my sister.' },
+        { name: 'Tom', reason: 'price', note: null },
+      ],
+    });
+  });
+
+  it('has a note with no answer, and is null where nobody said anything', () => {
+    expect(placeSaid(people, 'b')?.notes).toEqual([{ name: null, reason: null, note: 'Schools?' }]);
+    expect(placeSaid(people, 'c')).toBeNull();
   });
 });

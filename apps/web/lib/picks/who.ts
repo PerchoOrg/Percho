@@ -1,8 +1,8 @@
 /**
  * Whose list a link opens (phase1636), pure; the reads and writes are
- * `./people.ts`. Owner, 2026-12-31: 「每个人他的选项选择应该是单独的，要单独记录、
- * 单独呈现。不能混在一起，不能 override」, and 「每个人可以自己打开之后 去 claim 自己的
- * 名字」.
+ * `./people.ts`. Owner, 2026-12-31: 「每个人他的选项选择应该是单独的…不能混在一起，
+ * 不能 override」, and 「每个人可以自己打开之后 去 claim 自己的名字」. What each said is
+ * shown to everybody on the link, under their name (`everyoneOn`).
  *
  * A person is known by their account, or by the browser they came with. A link
  * made for one client is theirs who answers first; anybody after them says who

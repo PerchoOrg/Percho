@@ -16,12 +16,15 @@
  *     answer, their note, the homes they opened, and the agent's own line.
  *   · At the foot: Edit and Share link; Close and Delete behind "…".
  *
- * A link for several people, or for anyone, is a grid instead of figures and
- * cards (phase1636, `PeopleGrid`): a row a place, a column a person. A client's
- * own list that somebody else opened too has both.
+ * Where more than one person is on the link, its figures are everybody's, and
+ * each card says who liked the place, who not, and what each wrote (phase1636,
+ * `Everybody`; owner, 2026-12-31: 「看到谁谁谁点赞，谁谁谁点赞，以及谁谁谁说了什么话」).
+ * A row of its people says who has opened it and who has sent a shortlist; a
+ * name opens that person's page.
  *
  * Read again each time it is shown.
  */
+import { placeSaid } from "@percho/shared/picks";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -37,8 +40,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NewBadge } from "../../../components/agent/picks/NewBadge";
-import { PeopleGrid } from "../../../components/agent/picks/PeopleGrid";
 import { PageBar } from "../../../components/page-bar/PageBar";
+import { Everybody } from "../../../components/picks/Everybody";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
 	usePageCollapse,
@@ -50,10 +53,12 @@ import {
 	updatePick,
 } from "../../../lib/agent/api";
 import {
+	type Person,
 	linkName,
-	notOpened,
 	peopleOf,
 	peopleSummary,
+	saidBy,
+	totals,
 } from "../../../lib/agent/people";
 import { askToClose, askToDelete } from "../../../lib/agent/pick-ask";
 import {
@@ -65,7 +70,6 @@ import {
 	pickStatus,
 	sendText,
 } from "../../../lib/agent/picks";
-import { peopleWords } from "../../../lib/agent/several";
 import { shareOut } from "../../../lib/agent/share-out";
 import { coverWideUrl } from "../../../lib/api/base";
 import { useAgentStore } from "../../../state/agent";
@@ -191,7 +195,13 @@ export default function PickScreen() {
 
 	const status = pickStatus(pick);
 	const people = peopleOf(pick);
-	const waiting = pick.shared ? notOpened(people) : [];
+	/** More than one person is on it, or may be: everything is everybody's. */
+	const many = pick.shared || people.length > 1;
+	const byPerson = saidBy(people);
+	const all = totals(
+		people,
+		pick.places.map((p) => p.id),
+	);
 	const freshNames = [
 		...new Set(
 			pick.fresh.map(
@@ -228,19 +238,6 @@ export default function PickScreen() {
 						</View>
 						<Text style={styles.picksName}>{pick.clientName}</Text>
 						<Text style={styles.sub}>{peopleSummary(pick)}</Text>
-						{people.length > 0 ? (
-							<PeopleGrid pick={pick} />
-						) : (
-							<Text style={styles.nobody}>
-								Whoever opens the link and answers is here, each in a column of
-								their own.
-							</Text>
-						)}
-						{waiting.length > 0 && people.length > waiting.length ? (
-							<Text style={styles.follows}>
-								Not opened yet: {peopleWords(waiting)}
-							</Text>
-						) : null}
 					</>
 				) : (
 					<>
@@ -269,29 +266,24 @@ export default function PickScreen() {
 								? ` · opened ${ago(pick.openedAt)}`
 								: " · not opened yet"}
 						</Text>
-
-						<View style={styles.stats}>
-							<Stat value={`${pick.liked}`} label="liked" tone="like" />
-							<Stat
-								value={`${pick.watched} of ${pick.communities + (pick.cities ?? 0)}`}
-								label="tours watched"
-							/>
-							<Stat
-								value={`${pick.notes}`}
-								label={pick.notes === 1 ? "note" : "notes"}
-							/>
-						</View>
-						{/* Others opened this client's link: each answers for themselves. */}
-						{people.length > 1 ? (
-							<>
-								<Text style={styles.section}>
-									{people.length} people opened this link
-								</Text>
-								<PeopleGrid pick={pick} />
-							</>
-						) : null}
 					</>
 				)}
+				<View style={styles.stats}>
+					<Stat value={`${all.liked}`} label="liked" tone="like" />
+					{many ? (
+						<Stat value={`${all.maybe}`} label="maybe" />
+					) : (
+						<Stat
+							value={`${pick.watched} of ${pick.communities + (pick.cities ?? 0)}`}
+							label="tours watched"
+						/>
+					)}
+					<Stat
+						value={`${all.notes}`}
+						label={all.notes === 1 ? "note" : "notes"}
+					/>
+				</View>
+				{many ? <People people={people} /> : null}
 
 				{pick.fresh.length > 0 ? (
 					<Pressable
@@ -343,9 +335,10 @@ export default function PickScreen() {
 					</Text>
 				) : null}
 
-				{pick.shared ? null : <Text style={styles.section}>Communities</Text>}
-				{(pick.shared ? [] : pick.places).map((p) => {
+				<Text style={styles.section}>Communities</Text>
+				{pick.places.map((p) => {
 					const r = p.reaction;
+					const everybody = many ? placeSaid(byPerson, p.id) : null;
 					// A maybe and a pass's reason come from a buyer's own page (phase1063).
 					const said = r?.answer ?? r?.verdict;
 					const answer =
@@ -390,12 +383,23 @@ export default function PickScreen() {
 									>
 										{figuresLine(p.price, p.facts)}
 									</Text>
-									<Text style={[styles.answer, answer.style]}>
-										{answer.text}
-									</Text>
+									{many ? (
+										everybody ? null : (
+											<Text style={[styles.answer, styles.unseen]}>
+												No answers yet
+											</Text>
+										)
+									) : (
+										<Text style={[styles.answer, answer.style]}>
+											{answer.text}
+										</Text>
+									)}
 								</View>
 							</View>
-							{r?.note ? <Text style={styles.quote}>“{r.note}”</Text> : null}
+							{everybody ? <Everybody said={everybody} /> : null}
+							{r?.note && !many ? (
+								<Text style={styles.quote}>“{r.note}”</Text>
+							) : null}
 							{(r?.openedHomes ?? []).map((h) =>
 								h.address ? (
 									<Text key={h.id} style={styles.opened}>
@@ -431,6 +435,54 @@ export default function PickScreen() {
 				</Pressable>
 			</View>
 		</View>
+	);
+}
+
+/** Everybody on the link, and how far each is; a name opens their page. */
+function People({ people }: { people: readonly Person[] }) {
+	if (people.length === 0)
+		return (
+			<Text style={styles.nobody}>
+				Whoever opens the link and answers is here, by name.
+			</Text>
+		);
+	return (
+		<ScrollView
+			horizontal
+			showsHorizontalScrollIndicator={false}
+			style={styles.people}
+			contentContainerStyle={styles.peopleRow}
+		>
+			{people.map((who) => {
+				const at = who.answeredAt
+					? "Sent a shortlist"
+					: who.openedAt
+						? "Opened"
+						: "Not opened yet";
+				return (
+					<Pressable
+						key={who.id}
+						style={({ pressed }) => [styles.person, pressed && styles.down]}
+						onPress={() =>
+							router.push({
+								pathname: "/agent/clients/[id]",
+								params: { id: who.id },
+							})
+						}
+						disabled={!who.opens}
+						accessibilityRole="button"
+					>
+						<View style={styles.small}>
+							<Text style={styles.smallTxt}>{initials(who.label)}</Text>
+						</View>
+						<View>
+							<Text style={styles.personName}>{who.label}</Text>
+							<Text style={styles.personAt}>{at}</Text>
+						</View>
+					</Pressable>
+				);
+			})}
+		</ScrollView>
 	);
 }
 
@@ -501,7 +553,32 @@ const styles = StyleSheet.create({
 		marginTop: 8,
 	},
 	linkTitle: { marginTop: 0, flexShrink: 1 },
-	nobody: { ...textStyles.body, color: colors.ink2, marginTop: 20 },
+	nobody: { ...textStyles.body, color: colors.ink2, marginTop: 16 },
+	/** To the screen's edges, past the page's own margin. */
+	people: { marginTop: 14, marginHorizontal: -20 },
+	peopleRow: { paddingHorizontal: 20, gap: 8 },
+	person: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 9,
+		borderWidth: StyleSheet.hairlineWidth,
+		borderColor: colors.border,
+		borderRadius: radii.tile,
+		paddingLeft: 9,
+		paddingRight: 14,
+		paddingVertical: 8,
+	},
+	small: {
+		width: 32,
+		height: 32,
+		borderRadius: 16,
+		backgroundColor: explore.posBg,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	smallTxt: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
+	personName: { ...textStyles.headline, fontSize: 15, color: colors.ink },
+	personAt: { ...textStyles.footnote, fontSize: 12.5, color: colors.ink2 },
 	picksName: {
 		...textStyles.headline,
 		fontWeight: "500",

@@ -137,7 +137,7 @@ export function StepClients({
 		<>
 			<Question
 				title="Who are these picks for?"
-				line="Several people? Put a comma between their names. Each gets a list of their own."
+				line="Several people? Put a comma between their names. They share one list."
 			/>
 			<View style={s.search}>
 				<SearchIcon />
