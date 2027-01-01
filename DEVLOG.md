@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 19:22 UTC — phase1652.9: demo of the kind's colour on the card's own outline
+
+**Objective**: the owner, on the card under the Search map: 「这底下的边框不明显，要不要把整个那个大框变成边框变变个颜色呀？你再看看，给我个 demo。」
+**Found**: the photo's edge is a community's `#0E4534` at 2.5 pt, beside a black outline; that green reads as black in a thin line. The same place's ring on the map is `colors.pos` (`#1B7A4D`) and reads as green. So a recoloured outline has to take the map's green, or it would look black again.
+**Actions**: `/demos/card-colours-v2`, on the owner's own screenshot of the map, at the app's numbers. No app code.
+- A: every card's outline in its kind's colour, 3 pt on the card in front, 1.5 on the others. B: only the card in front, the others keep the grey hairline. In both, the photo's edge goes and the chosen mark on the map takes the same colour, larger, in place of black.
+- C: a strip of colour down the card's left side. D: the kind as the feed's small filled tag. Outlines as they are.
+- The results list has no outline: in A and B its photo keeps the edge, in the map's green.
+**Decisions**: I recommend A: it is what was asked for, and each card still shows its kind before it is read.
+**Checks**: 15 switch combinations at 440 wide, the page at 390 and 1440: no sideways scroll, no error.
+**Next steps**: wait for a letter. Then `PlaceRow.tsx`, `MapRail.tsx`, `map-marks.tsx`; to phones by an OTA on the owner's word.
+
 ## 2027-01-01 18:46 UTC — phase1654: the app takes a new version by itself
 
 **Objective**: the owner: 「这个 OTA 感觉你很难让用户去退出两次，然后获得这个更新。有没有什么别的方法」, then 「这个 feature 太重要了 … 一定要做，现在就做 … 无缝的升级，不用用户去干预」.
