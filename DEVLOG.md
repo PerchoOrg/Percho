@@ -108,7 +108,7 @@ rotation, not on the way in.
 - `/p` subtitles: 44 px over the foot, was 76. An iPhone's bar is about 31 high. Chrome's controls are 72 high, so there the line goes up to 76 while the pointer moves or the film is paused.
 
 **Checked**: `pnpm check` parts; the picks page in Safari on an iPhone simulator, controls up and away; Chrome's own menu has no download item (its button is `display: none`, desktop and Android).
-**Learnings**: Cloudflare answers "ok" to a delete at once, but its edge serves the file for some time after: 2 of 1,404 were gone after 2 minutes, 49 after 5. Count the public addresses, not the API's answers.
+**Learnings** (put right in phase1630.1): after a delete, Cloudflare's address goes on answering 302 for hours, but the file behind it is gone. Follow the address, do not count the 302s. Checked that way at 2027-01-01 00:05 UTC: of the 1,404 films, 1,403 answer 404 and one still comes from an edge copy, its source deleted.
 **Still open**: 1,497 finished files with Percho's mark in Storage, `ai-videos/share-cuts/`, public to whoever knows the address (the app never showed it): his word to delete. The stream itself can be recorded or ripped by someone who means to; only signed URLs would stop that. An iPhone's own full screen, on a picks page, shows the film without the logo.
 
 ## 2026-12-31 23:25 UTC — phase1626: the Buyers page is the App Store's buyer pictures, with the tour playing in the first of them
