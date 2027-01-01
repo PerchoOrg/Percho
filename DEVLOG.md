@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 23:54 UTC — phase1658.1: OTA of the whole phone icon, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1658 and the sign-in page together. The sign-in page had gone out at 23:43 UTC from another session (phase1657.3), so this is the icon alone.
+**Published**, phase1658's two files alone, each on the newest update of its runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/4cc05721-1ecd-411e-8244-dfca953e8c2b`, on `d5635cf3`.
+- 1.2.0 (36, `18e8bc6a`): `ota/421e065d-11f2-4836-a90e-618b528e5c8c`, on `b6535092`.
+- 1.1.4 (33, `8aeb975e`): `ota/3c5b25c0-dd59-42a1-94b8-dfac526b320d`, on `0b055240`.
+- 1.1.3 (27, `d4a72525`): `ota/909c8b05-6dc9-4b54-9303-0f6d43e55cf6`, on `7bdb9613`.
+- 1.1.2 (25, `e762540b`): `ota/e9cc8aac-5bdc-4840-8981-328376596ee9`, on `c1c074ee`.
+**Left out**: phase1657.3 (notifications) and phase1659 (messages at once). His word on either was not given here; both sessions have these five tags.
+**Checks**: all five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,969 / 1,962 / 1,962 / 1,961 / 1,961 tests, the last two with the known `question-frames` failure. The trees of 1.3.0 and 1.2.0 run in a muted simulator, removed since: the feed and a community's page. Afterwards the update server, asked as a phone of each version, gave the new update, and its file is the one built here, byte for byte.
+**Not checked**: a real phone. The conversation's bar itself was looked at in phase1658, on main's code; the two files are the same here.
+**Kit**: `~/.config/percho/session-notes/phone-icon-ota-2027-01-01/`: `pub.sh <version>`, `ask.py`, which now compares what a phone is handed with the file built.
+**Next steps**: 「ota」 for phase1657.3 and phase1659, one after the other.
+
 ## 2027-01-01 23:49 UTC — phase1659: a message shows on the other phone the moment it is sent, and an agent's new client has a name
 
 **Objective**: the owner, trying the QR code with a client: 「发送后 tia那边没有立刻显示 要退出到消息列表才看到」, 「我这边名字一直显示a buyer 不对」.
