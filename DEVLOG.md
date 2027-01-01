@@ -43,11 +43,12 @@ rotation, not on the way in.
 **Found while retesting**
 - A list shared alone and then joined by a second client kept its link (the fix), but that person was not among the names on the new link. They get a list under it too (`listsToLeave`).
 - **Production cannot send mail.** Vercel's `RESEND_FROM_EMAIL` is from June and on the old domain; Resend answers 403 "domain is not verified" to every one. Messages' mails (to an agent or a client with no phone to push to) and the shortlist's at-once mail have not gone out from there; the shortlist's comes up to half an hour later from the Mac's notifier, whose own address is right. Not touched: his word first.
+- The Mac's half-hourly notifier (`com.percho.picks-notify`) is one process that has run since 2026-12-29 19:24 PST, so it has none of this week's changes to its mails and pushes, this one's included, until it is started again. Not restarted: asked with the other.
 **Checks**: typecheck, lint, unreachable, web 3,920 and mobile 1,949 tests. On the branch's server, then on production: 11 server checks, all as they should be but for the resend on production, where the first mail had failed and the mark was rightly put back. In a simulator against the branch's server: each app finding above, but for the two below. The web page in Chrome.
 **Not seen**: an answer that fails after the name in the app (seen on the web); a real phone; a push; Android; the other four languages' new lines on a screen.
 **By design**: a signed-out person who taps a client's name still joins that client's list (the same person on another device); a typed name never reaches the app of somebody who named themselves, only a tap on their row does.
 **Test data**: removed, from both servers: lists, saved picks, four accounts, one lead, two letters, the simulator. Jamie Rivera's list and the demo accounts are as found.
-**Next steps**: his word on the mail address, and on the build. Build 45's runtime must never get an update holding `lib/auth.ts` (no Google package in it).
+**Next steps**: his word on the mail address, on the notifier's restart, and on the build. Build 45's runtime must never get an update holding `lib/auth.ts` (no Google package in it).
 
 ## 2027-01-01 05:38 UTC — phase1645: a QA pass on main before 1.4.0's last build (nothing changed)
 
