@@ -4,12 +4,13 @@
  * bold — and a home's FMLS number under them. The Saved tab's List, a typed
  * search's answers and the cards under the Search map all draw this one.
  *
- * A square photograph is too small for the kind's tag, so on Search, where
- * kinds are mixed, the word leads the second line: "Community · Suwanee, GA",
- * and the photograph has an edge in the kind's colour, as its mark on the map
- * has. The words are black and grey, the price too: with the kind's word in
- * colour beside a green price one card had three (owner, 2027-01-01: 「同一个
- * 卡片上的颜色太杂乱了」, then C of `/demos/card-colours-v1`: 「颜色放到照片边上」).
+ * A square photograph is too small for the kind's tag, so where kinds are
+ * mixed the word leads the second line: "Community · Suwanee, GA", and the
+ * photograph has an edge in the kind's colour, as its mark on the map has. The
+ * words are black and grey, the price too: with the kind's word in colour
+ * beside a green price one card had three (owner, 2027-01-01: 「同一个卡片上的
+ * 颜色太杂乱了」, then C of `/demos/card-colours-v1`: 「颜色放到照片边上」).
+ * On Search the card's own outline has the colour instead (`KindOutline`).
  * The Saved list draws the grid's tile on its side instead (phase961, owner:
  * 「saved list 和grid保持文字一致格式」): a 4:3 photograph with the tag on it.
  */
@@ -24,7 +25,7 @@ import {
 } from "react-native";
 import { coverWideUrl } from "../lib/api/base";
 import { type PlaceLines, figuresLine } from "../lib/place/lines";
-import { type KindWord, colors, kindFill } from "../theme/tokens";
+import { type KindWord, colors, kindLine } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { Figures } from "./PlaceTile";
 import { Text } from "./Text";
@@ -34,7 +35,7 @@ export function PlaceRow({
 	lines,
 	corner,
 	kindWord,
-	kind = kindWord && isKind(kindWord) ? kindWord : undefined,
+	edge = true,
 	foot,
 	right,
 	rule = false,
@@ -53,8 +54,8 @@ export function PlaceRow({
 	corner?: ReactNode;
 	/** "Community" / "City" / "Home" — only where kinds are mixed. */
 	kindWord?: string;
-	/** The photograph's edge, where other words stand in the kind's place. */
-	kind?: KindWord | undefined;
+	/** False where the card round the row has the kind's colour. */
+	edge?: boolean;
 	/** A home's FMLS number. */
 	foot?: string;
 	/** The selection tick, when selecting. */
@@ -67,6 +68,7 @@ export function PlaceRow({
 	accessibilityRole?: "button" | "checkbox";
 	accessibilityState?: { checked: boolean };
 }) {
+	const kind = edge && kindWord && isKind(kindWord) ? kindWord : undefined;
 	return (
 		<Pressable
 			style={[styles.row, rule && styles.rule, dim && styles.dim, style]}
@@ -87,7 +89,7 @@ export function PlaceRow({
 				style={[
 					styles.thumb,
 					!!corner && styles.thumbWide,
-					kind && [styles.edge, { borderColor: kindFill[kind] }],
+					kind && [styles.edge, { borderColor: kindLine[kind] }],
 				]}
 			>
 				{!!imageUrl && (
@@ -124,7 +126,7 @@ export function PlaceRow({
 }
 
 /** Not "1.2 mi away", which stands there too. */
-const isKind = (word: string): word is KindWord => word in kindFill;
+const isKind = (word: string): word is KindWord => word in kindLine;
 
 const styles = StyleSheet.create({
 	row: {

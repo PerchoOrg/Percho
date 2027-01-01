@@ -402,7 +402,7 @@ import { useFunnelStore } from "../../state/funnel";
 import { loadLiveHomes } from "../../state/live-homes";
 import { usePriorityStore } from "../../state/priorities";
 import { useSearchHistory } from "../../state/search-history";
-import { colors, radii } from "../../theme/tokens";
+import { colors, kindLine, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /** The homes' own band, inside the city's (`map-marks.tsx`). */
@@ -2115,12 +2115,13 @@ export default function SearchTab() {
 		return {
 			key: f.path,
 			path: f.path,
+			kind,
 			node: (
 				<PlaceRow
 					{...(f.card.thumbUrl ? { imageUrl: f.card.thumbUrl } : {})}
 					lines={f.card.lines}
-					kind={kind}
 					kindWord={f.near?.away ?? kind}
+					edge={false}
 					onPress={() => navigateTo(f.path)}
 				/>
 			),
@@ -2137,11 +2138,13 @@ export default function SearchTab() {
 			const image = lookupImage(lookup);
 			items.push({
 				key: "address",
+				kind: "Home",
 				node: (
 					<PlaceRow
 						{...(image ? { imageUrl: image } : {})}
 						lines={lookupRowLines(lookup)}
 						kindWord="Home"
+						edge={false}
 						{...(foot ? { foot } : {})}
 						onPress={() =>
 							navigateTo(`/lookup/result?q=${encodeURIComponent(query)}`)
@@ -2263,11 +2266,13 @@ export default function SearchTab() {
 			const foot = fmlsNumberLabel(l.mlsNumber);
 			items.push({
 				key: `l-${l.id}`,
+				kind: "Home",
 				node: (
 					<PlaceRow
 						{...(l.coverUrl ? { imageUrl: l.coverUrl } : {})}
 						lines={homeLines(l)}
 						kindWord="Home"
+						edge={false}
 						{...(foot ? { foot } : {})}
 						onPress={() => {
 							remember();
@@ -3093,7 +3098,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 3,
 		overflow: "hidden",
 	},
-	homePriceOn: { backgroundColor: colors.ink },
+	homePriceOn: { backgroundColor: kindLine.Home },
 	// ── Geography labels: the counties' names, never controls ─────────────────
 	countyName: {
 		...textStyles.caption,
