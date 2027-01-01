@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 05:26 UTC — phase1644: Google sign-in is back in the app
+
+**Objective**: the owner: 「登录页的Google选项怎么没了？加回来」. It went in phase1614.6 on his 「我们现在只 target Apple，不需要支持 Google」 and left phones with phase1614.10's OTA. His newer word stands. The website's `/login` never lost its button.
+**Actions**: what phase1614.6 took out of `apps/mobile` is as it was: the package (16.2.0), its plugin with the url scheme, `GoogleButton`, the G, `signInWithGoogle`, and the button in both places it stood: under Apple on the sign-in page, and in the sheet that asks a signed-out buyer to sign in before a message goes. A failure files why, as Apple's does since phase1614 (`canceled`, `google <code>`, `server <code>`). The rest of phase1614.6 is untouched.
+**Left out**: "Keep this list" after a shortlist (phase1643) has Apple and "Use email", as it was drawn; "Use email" opens the sign-in page, which has Google.
+**Checks**: `pnpm check` (web 3,909 tests). The OTA rehearsed on both phone versions, not published: on `ota/f276ccf7…` (1.3.0, `41f0fa0a`) and `ota/e9c6d022…` (1.2.0, `18e8bc6a`), 1,926 and 1,919 tests, production server only. Those builds never lost the native package, so an update is enough. The 1.3.0 code in a simulator of my own (muted, since deleted): "Continue with Google" on Create account and on Sign in, Google's own page ("to continue to Percho"), Cancel with no error; the same from a message to an agent, which was not sent.
+**Not seen**: a sign-in carried through to the end (it takes a person's Google account); a real phone; Android.
+**Known**:
+- TestFlight's 1.4.0 (45) was built without the package: no update can give it Google. Main's iOS fingerprint is now `aa7a6504…`; the last build before 「提交」, which was coming anyway, will have it. **Never send an update that holds `lib/auth.ts` to 45's runtime (`7bf95f1c…`)**: the import alone would break it.
+- The 1.4.0 draft's notes for the reviewer say Google sign-in is gone: change them when that build is attached.
+**Next steps**: his word for the OTA. Kit: `~/.config/percho/session-notes/google-back-ota-2026-12-31/`, `W44=<worktree> W36=<worktree> bash go.sh live`; its script turns the "no Google" check of the earlier ones round, so model the next OTA on this one.
+
 ## 2027-01-01 04:38 UTC — phase1643.2: OTA of a list that stays with its client, to 1.3.0 and 1.2.0
 
 **Actions**: phase1643.1's app half (18 files, one patch for both), on the owner's 「ota」 to my question naming this update and both versions.

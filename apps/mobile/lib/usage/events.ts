@@ -129,8 +129,7 @@ export interface TutorialEndEvent extends UsageBase {
 
 export interface AuthEvent extends UsageBase {
 	type: "auth";
-	/** `google` too from builds before phase1614. */
-	method: "apple" | "password";
+	method: "apple" | "google" | "password";
 	/** The form the screen was on: `signIn`, `signUp` or `reset`. */
 	mode: string;
 	ok: boolean;
