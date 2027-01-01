@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 18:23 UTC — phase1652.8: OTA of the photo's edge and the word on every result, to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「好」, asked whether to send phase1652.6–1652.7 to phones.
+**Published**, narrow, on the newest update of each runtime:
+- 1.3.0 build 44 (`41f0fa0a`): `ota/d9f77c91-bbba-4c86-8409-d60a37fe4919`, on `3360709a`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/1d0d39e5-492d-4cf8-81e1-d17e9d34bf2f`, on `2a40820b`.
+These two are the bases of the next OTA.
+**What is in it**: four files under `apps/mobile` (`search.tsx`, `PlaceRow.tsx`, `PlaceTile.tsx`, `lib/place/lines.ts`), the same lines as on main.
+**Checks**: both rehearsed first: fingerprints right, `tsc`, 1,940 and 1,933 tests, every "not lost" check but the coloured word this replaces, production server only. Afterwards the update server, asked as a phone of each version, named the new update.
+**Kit**: `~/.config/percho/session-notes/kind-edge-ota-2027-01-01/`.
+
 ## 2027-01-01 17:58 UTC — phase1653: Search and Community Picks filter the homes for sale
 
 **Objective**: the owner's 「做」 on `/demos/search-live-v2`: every condition is asked of each home active or pending now, and what shows is the communities those homes are in. Search and the agent's Community Picks together.
