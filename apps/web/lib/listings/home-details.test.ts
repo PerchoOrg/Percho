@@ -83,6 +83,27 @@ describe('homeDetailsFromReso', () => {
     expect(homeDetailsFromReso({ ...ROW, AssociationYN: false }).hoa).toEqual({ none: true });
   });
 
+  it('takes the second fee only where the first is empty, and never adds them', () => {
+    const second = { AssociationFee2: 90, AssociationFee2Frequency: 'Monthly' };
+    expect(homeDetailsFromReso({ ...ROW, ...second }).hoa?.annualUsd).toBe(2200);
+    expect(homeDetailsFromReso({ ...ROW, ...second, AssociationFee: 0 }).hoa?.annualUsd).toBe(1080);
+    expect(homeDetailsFromReso({ ...ROW, ...second, AssociationYN: false }).hoa).toEqual({
+      none: true,
+    });
+  });
+
+  it('says what kind of home it is, and when its community is 55+', () => {
+    const kind = (PropertySubType: string) => homeDetailsFromReso({ PropertySubType }).kind;
+    expect(kind('Single Family Residence')).toBe('house');
+    expect(kind('Townhouse')).toBe('townhome');
+    expect(kind('Condominium')).toBe('condo');
+    expect(kind('Mobile Home')).toBeUndefined();
+    const special = (values: string[]) =>
+      homeDetailsFromReso({ FMLS_SpecialCircumstances: values }).activeAdult;
+    expect(special(['Sold As/Is', 'Active Adult Community'])).toBe(true);
+    expect(special(['None'])).toBeUndefined();
+  });
+
   it('leaves the fee out when its frequency is not one it knows', () => {
     expect(
       homeDetailsFromReso({ ...ROW, AssociationFeeFrequency: 'Seasonal' }).hoa?.annualUsd,

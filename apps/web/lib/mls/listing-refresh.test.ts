@@ -1,6 +1,11 @@
 import { fmlsStatusLabel } from '@percho/shared/fmls';
 import { describe, expect, it } from 'vitest';
-import { type BridgeListingRow, decideRefresh, feedFieldsFromBridge } from './listing-refresh';
+import {
+  type BridgeListingRow,
+  decideRefresh,
+  feedFieldsFromBridge,
+  heldStatus,
+} from './listing-refresh';
 
 const row = (over: Partial<BridgeListingRow> = {}): BridgeListingRow => ({
   ListingKey: 'abc123',
@@ -96,10 +101,31 @@ describe('feedFieldsFromBridge', () => {
     expect(f.lot_size).toBe('0.42 acres');
   });
 
+  it('adds the two finished areas where the total is empty', () => {
+    const empty = { LivingArea: null, BuildingAreaTotal: 0 };
+    const areas = { AboveGradeFinishedArea: 2900, BelowGradeFinishedArea: 800 };
+    expect(feedFieldsFromBridge(row({ ...empty, ...areas }), null).sqft).toBe(3700);
+    expect(feedFieldsFromBridge(row({ ...areas }), null).sqft).toBe(4200);
+    expect(feedFieldsFromBridge(row(empty), null).sqft).toBeNull();
+  });
+
   it('carries no address or position — a refresh never moves a listing', () => {
     const f = feedFieldsFromBridge(row(), null);
     for (const k of ['address', 'city', 'state', 'zip', 'lat', 'lng']) {
       expect(f).not.toHaveProperty(k);
     }
+  });
+});
+
+describe('heldStatus', () => {
+  it('holds a home under contract apart until it is for sale', () => {
+    expect(heldStatus(null, 'Pending')).toBe('pending');
+    expect(heldStatus('pending', 'Active Under Contract')).toBe('pending');
+    expect(heldStatus('pending', 'Active')).toBe('active');
+    expect(heldStatus(null, 'Active')).toBe('active');
+  });
+
+  it('leaves a home already for sale here as it was when it goes under contract', () => {
+    expect(heldStatus('active', 'Pending')).toBe('active');
   });
 });

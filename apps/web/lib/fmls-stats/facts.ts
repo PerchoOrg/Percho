@@ -229,7 +229,8 @@ const MIN_PREFIX = 6;
 /** Under this a price is a lot, a parking space or a typo — as in `build.ts`. */
 export const MIN_PRICE = 20_000;
 
-const KIND: Record<string, HomeKind> = {
+/** FMLS's `PropertySubType` → what a buyer calls it. */
+export const KIND: Record<string, HomeKind> = {
   'Single Family Residence': 'house',
   Townhouse: 'townhome',
   Condominium: 'condo',
