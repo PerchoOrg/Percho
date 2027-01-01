@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 04:38 UTC — phase1643.2: OTA of a list that stays with its client, to 1.3.0 and 1.2.0
+
+**Actions**: phase1643.1's app half (18 files, one patch for both), on the owner's 「ota」 to my question naming this update and both versions.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/f276ccf7-1be2-4d2e-8038-d6e6f2d8f84a`, on `88eb3b83`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/e9c6d022-56d4-4db2-9484-dd1a43ac186a`, on `4ca21db8`.
+- **NEXT BASES: these two tags.** Kit: `~/.config/percho/session-notes/picks-list-stays-ota-2026-12-31/` (`mkpatch.sh` lays a commit's app half on each base file by file, `resolve.py` its conflicts, `mkrun.py` makes the script from the newest one, `go.sh dry|live` runs both versions at once, each in a worktree of its own: `W44=`, `W36=`). Every earlier "not lost" check is kept.
+- Left out, as they are Android's: the keyboard, `resizeMethod` and map lines around the changed ones in the list's page, `auth.tsx` and `Inbox.tsx`. Nothing else differs from main in the files sent.
+**Checks**: fingerprints, `tsc`, 1,926 and 1,919 tests, production server only, at the rehearsal and again at publishing. Expo's server answers both runtimes with these updates. The 1.3.0 code was walked in a simulator against the live server before it went out: who it is, two likes, the shortlist, both tabs with no account, an account made there, the same tabs after, a second list answered as somebody else.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen; Apple's sign-in; WeChat; Android (this update is for iPhones).
+
 ## 2027-01-01 04:25 UTC — phase1643.1: a list stays with its client: on the phone without an account, and in an account made on the web page or in the app
 
 **Owner**: 「可以」 to the drawing, and 「应该也允许在网页里完成注册 这杨就可以save了 之后可以用来做登陆 我们能在网页里做吗？」. While it was being built, from his own phone in WeChat: 「需要两个吗 直接说打开app行不 然后如果没有app就自动转到app store？」; of the letter, 「这个措辞你再改改 我感觉agent不会一个一个都留言 不要overcommit」; and, first to open a list made for one client, 「我打开这个网页链接这个页面我也没法认证自己是不是…？」.
