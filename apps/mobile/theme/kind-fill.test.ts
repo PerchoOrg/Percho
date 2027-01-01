@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { KIND_WORD } from "../lib/place/lines";
-import { colors, kindFill } from "./tokens";
+import { colors, kindFill, kindLine } from "./tokens";
 
 /** WCAG relative luminance of a `#RRGGBB`. */
 function luminance(hex: string): number {
@@ -23,6 +23,15 @@ describe("the kind tag's colours (phase1652)", () => {
 	it("keeps its white word readable on each", () => {
 		for (const fill of Object.values(kindFill)) {
 			expect(1.05 / (luminance(fill) + 0.05)).toBeGreaterThan(7);
+		}
+	});
+
+	it("draws a community's line in the map's green, which does not read as black", () => {
+		expect(kindLine).toEqual({ ...kindFill, Community: colors.pos });
+		const ink = luminance(colors.ink) + 0.05;
+		for (const line of Object.values(kindLine)) {
+			expect((luminance(line) + 0.05) / ink).toBeGreaterThan(1.7);
+			expect(1.05 / (luminance(line) + 0.05)).toBeGreaterThan(4.5);
 		}
 	});
 });
