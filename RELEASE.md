@@ -19,15 +19,15 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
-- App, for agents: "Anyone with the link" is gone from the first step of sending Community Picks. You always say who the picks are for; whoever has the link can still open it. Links already sent keep working. With the next version of the app
+- App, for agents: "Anyone with the link" is gone from the first step of sending Community Picks. You always say who the picks are for; whoever has the link can still open it. Links already sent keep working. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 
 ### 2026-12-31
 - Community Picks, for agents: a shortlist from a client who has no account yet shows as new, with a dot by their name and on the Agent tab. It used to arrive without a sign. There now without an update
 - Community Picks: a shortlist you sent before you had an account is in your conversation with the agent once you sign in. There now without an update
-- App: an agent's list opened from a link has a way back: Back, or a swipe from the left edge, goes to Messages. With the next version of the app
-- App: the keyboard no longer covers the note you are writing on an agent's list, nor its Save button, and saving takes one tap. The same where an agent writes a note to a client. With the next version of the app
-- App: "Message" on an agent's list opens the conversation you already have with them. It used to open an empty one. With the next version of the app
-- App, for agents: after sending picks to clients who use the app, the page says they were sent. It could still say "Draft". With the next version of the app
+- App: an agent's list opened from a link has a way back: Back, or a swipe from the left edge, goes to Messages. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
+- App: the keyboard no longer covers the note you are writing on an agent's list, nor its Save button, and saving takes one tap. The same where an agent writes a note to a client. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
+- App: "Message" on an agent's list opens the conversation you already have with them. It used to open an empty one. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
+- App, for agents: after sending picks to clients who use the app, the page says they were sent. It could still say "Draft". On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - Messages and Community Picks: someone whose phone gets no notifications is told by email again, right when a message or a list arrives. Those emails had not been going out; a shortlist's came up to half an hour late. There now without an update
 - Community Picks: two people with the same name are two clients now. Someone who wrote a client's name on your link could be taken for that client and see what you had written to them. There now without an update
 - Community Picks page: several things are mended. A second person can sign in on the same phone; likes given on another device come along when you sign in; "in your budget" is gone where no budget was given; "Use another account" is there when the page shows somebody else's email. There now without an update

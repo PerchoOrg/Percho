@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 08:34 UTC — phase1647.1: OTA of Community Picks' way back to Messages, to 1.3.0 and 1.2.0
+
+**Actions**: the app halves of phase1646 and phase1647 (21 files, one patch for both), on the owner's 「ota」 to my question naming both changes and both versions.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/92067094-b8fc-4b5b-8019-3bd38be466d6`, on `a69cbfe9`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/5559dde2-0e73-491c-8bd3-74016caed441`, on `1a1960b5`.
+- **NEXT BASES: these two tags.** Kit: `~/.config/percho/session-notes/picks-back-ota-2027-01-01/` (`mkrun.py`, `go.sh dry|live`, `W44=`, `W36=`). Every earlier "not lost" check is kept but the three that kept phase1646 out.
+**Decisions**: `picks/[code].tsx` is main's without Android's map and picture settings, which the bases do not have. `lib/you/note-box.ts` came along: the keyboard hook reads it on the iPhone too now.
+**Checks**: fingerprints, `tsc`, 1,938 and 1,931 tests, production server only, at the rehearsal and at publishing. Before it went out both versions' code was walked in simulators against production: opened cold from a link, a note written and saved in one tap with the button over the keyboard, the edge swipe to Messages. On 1.3.0's, Message to the conversation there is; on 1.2.0's, step 1 without the link for anyone, and a send to two app clients, whose page says Active. Asked as a phone asks, Expo's server answers both with these updates.
+**Not seen**: a real phone; the 1.2.0 code in 1.2.0's own build (it ran in 1.3.0's).
+**Test data**: removed (6 lists, 3 accounts, 2 simulators).
+**Next steps**: 1.4.0's last build, on his word. Android: see the note box with the shared keyboard code before its release.
+
 ## 2027-01-01 08:21 UTC — phase1647: "Anyone with the link" is out of Send picks
 
 **Objective**: owner, 2026-12-31: 「Anyone with the link 这个 option 是不是有一点儿 confuse？…我们有没有必要去有这么一个 option？」; on my answer (take it out), 「拿掉」.
