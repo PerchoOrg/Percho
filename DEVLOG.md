@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 23:56 UTC — phase1657.4: one client's two accounts are one
+
+**Objective**: the owner: 「留google账号」, to phase1657.2's question. Production data only; no code.
+**Found on the way**: the email account had a conversation with the same agent by then, begun at 23:32 UTC from their link. So there were two of one person, and a plain move of `buyer_id` would have met the unique rule on agent and buyer.
+**Actions**, in one transaction, every row count held to what was read a minute before:
+- The older conversation's four messages went into the one in use, and the emptied one was deleted, as the app itself joins two (`adoptWaiting`). It keeps the earlier start and the name the agent knew them by.
+- Three saved communities (the account's id is in `device_id` too), two reviews waiting for approval, the agent's name, phone and link name, and their taste (`mergeTaste`, the app's own) are with the email account.
+- The Apple sign-in's row in `auth.identities` points at the email account, so either way in opens the same one.
+- The emptied account is out of use (`banned_until`), not deleted. Its events stay under it.
+
+Untouched: password, email, `is_admin`, `is_reviewer`, the registered phone.
+**Checks**: first on three made-up accounts of my own in the same database, removed since: joined, looked at through the live API as they would see it, undone, looked at again, the same as before. Then the real two, read back.
+**Not checked**: a real "Continue with Apple" into the joined account. It was read in GoTrue's source that Apple's `sub` alone finds the account; only the person can try it.
+**Kit**, for the next such person: `~/.config/percho/session-notes/one-account-merge-2027-01-01/`: `merge.mts <from> <to> <dir>` writes `before.json`, `apply.sql` and `undo.sql` and changes nothing itself; `rehearse.mjs`. It stops where both saved or reviewed one place. Their own `undo.sql` is kept there.
+**Next steps**: 「ota」 for phase1657.3. Phase1659 waits for the same word; whichever is first tells the other, and the bases are phase1658.1's.
+
 ## 2027-01-01 23:54 UTC — phase1658.1: OTA of the whole phone icon, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1658 and the sign-in page together. The sign-in page had gone out at 23:43 UTC from another session (phase1657.3), so this is the icon alone.
