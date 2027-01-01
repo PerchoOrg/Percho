@@ -46,6 +46,12 @@ export const LOOKS: Record<LookName, Look> = LOOK;
 export type PlaceLook = Exclude<LookName, "count">;
 export type Level = "area" | "city" | "community";
 
+/**
+ * The mark whose card is up: as much larger, in a ring this wide of its own
+ * colour, on a rim of white. All of it inside the pad.
+ */
+export const UP = { more: 3, ring: 4, rim: 2 } as const;
+
 const BASIC = {
 	area: "basicArea",
 	city: "basicCity",
