@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>搜索和筛选，重新设计</title>
+<link rel="stylesheet" href="/demos/agent-first-screen-v2/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:25px;line-height:1.3;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 8px}
+.lead{margin:0 0 16px;color:#3F4A45;max-width:720px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.pick button{font:600 14px/1 -apple-system,"PingFang SC",sans-serif;padding:11px 14px;border-radius:18px;border:1px solid #CDD4D0;background:#fff;color:#111;cursor:pointer}
+.pick button[aria-pressed=true]{background:#0E4534;border-color:#0E4534;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:14px}
+.side{flex:1;min-width:280px;max-width:480px}
+.side ol{margin:0 0 24px;padding-left:20px}.side li{margin:0 0 10px;color:#3F4A45}.side b{color:#111}
+.side table{border-collapse:collapse;width:100%;margin:0 0 24px;font-size:15px;line-height:1.5}
+.side th,.side td{text-align:left;vertical-align:top;padding:9px 0;border-top:1px solid #D9DFDC;color:#3F4A45;font-weight:400}.side th{width:104px;color:#111;font-weight:600}
+.note{font-size:14px;color:#5E6863;margin:0}
+
+.phone{position:relative;width:390px;max-width:calc(100vw - 32px);height:min(800px,calc(100vh - 40px));min-height:620px;border-radius:34px;overflow:hidden;border:1px solid #D5DBD8;background:#fff;line-height:1.25;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.phone button,.phone input{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left}
+.phone button{cursor:pointer}.phone input{outline:none;user-select:text;-webkit-user-select:text}
+.phone svg{display:block;flex:none}
+.scroll{overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.scroll::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+#map{position:absolute;inset:0;z-index:0;background:#E8ECE9}
+#map .leaflet-control-zoom{display:none}#map .leaflet-control-attribution{font-size:10px}
+.nm{background:none;border:0;box-shadow:none;padding:0;font:600 12px/1.1 -apple-system,sans-serif;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}.nm::before{display:none}
+
+/* the top: a box for the place, a button for the rest, one row of pills */
+.top{position:absolute;z-index:2;left:0;right:0;top:0;padding:18px 0 10px;background:#fff}
+.mapv.search .top{background:none}
+.l1{display:flex;gap:8px;padding:0 16px}
+.box{flex:1;min-width:0;height:46px;border-radius:23px;background:#F2F2F2!important;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px!important;font-size:16px!important}
+.box span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#737373}.box.has span{color:#111;font-weight:600}
+.box i{width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+.fb{flex:none;height:46px;border-radius:23px;background:#F2F2F2!important;padding:0 15px!important;font-weight:600!important;font-size:16px;display:flex;align-items:center;gap:7px}
+.mapv.search .box,.mapv.search .fb{background:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.hs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:9px 16px 3px}
+.pill{flex:none;height:36px;border-radius:18px;border:1px solid #DADADA;background:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;white-space:nowrap}
+.pill button{height:34px;padding:0 14px}.pill.on{background:#0E4534!important;border-color:#0E4534;color:#fff;font-weight:600}
+.pill.on .w{padding-right:4px}.pill .x{padding:0 11px 0 5px;display:flex;align-items:center}
+.mapv.search .pill{box-shadow:0 2px 6px rgba(0,0,0,.12)}.mapv.search .pill:not(.on){border-color:transparent}
+
+.results{position:absolute;inset:0;overflow-y:auto;z-index:1;background:#fff}
+.mapv .results{display:none}
+.sum{font-size:14px;color:#5E5E5E;padding:2px 16px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 96px}
+.tile{position:relative;isolation:isolate;height:232px;border-radius:14px;overflow:hidden;background:#DDE2DF}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile::after{content:"";position:absolute;inset:42% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.tile p{position:absolute;left:10px;right:10px;bottom:9px;z-index:1;margin:0;color:#fff;font-size:13px;line-height:1.35}
+.tile p>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile p b{font-size:16px;font-weight:600}.tile p strong{font-weight:600}
+.tile em{position:absolute;z-index:1;right:8px;top:8px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.22);font-style:normal;color:#fff;text-align:center;line-height:24px;font-weight:700}
+.tile.on{box-shadow:0 0 0 3px #0E4534}.tile.on em{background:#0E4534}
+.none{grid-column:1/-1;font-size:15px;color:#5E5E5E;line-height:1.45;padding:4px 0 12px}
+.sw{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:26px;height:46px;border-radius:23px;padding:0 20px!important;background:#0E4534!important;color:#fff!important;font-weight:600!important;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,.28);white-space:nowrap}
+.card{position:absolute;z-index:2;left:16px;right:16px;bottom:86px;display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;box-shadow:0 3px 14px rgba(0,0,0,.2)}
+.card img{width:76px;height:76px;border-radius:10px;object-fit:cover;background:#DDE2DF}
+.card div{flex:1;min-width:0}.card b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card span{display:block;font-size:14px;color:#5E5E5E;margin-top:3px}
+.card .add{flex:none;width:34px;height:34px;border-radius:17px;border:2px solid #0E4534;color:#0E4534;text-align:center;font-weight:700}.card .add.on{background:#0E4534;color:#fff}
+
+.pt{font:700 26px/1.2 ui-serif,"New York",Georgia,serif;padding:4px 16px 0}
+.pl{font-size:15px;color:#5E5E5E;padding:5px 16px 12px;line-height:1.35}
+.tray{position:absolute;z-index:3;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid #E2E2E2;display:flex;align-items:center;gap:10px;padding:0 16px 14px}
+.tray div{display:flex;gap:5px;flex:1}.tray img{width:38px;height:38px;border-radius:8px;object-fit:cover}
+.tray span{font-size:15px;color:#5E5E5E}.tray button{height:46px;border-radius:23px;background:#0E4534;color:#fff;font-weight:600;padding:0 20px}
+.tr .sw{bottom:98px}.tr .card{bottom:156px}
+
+/* what opens */
+.dim{position:absolute;z-index:5;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:absolute;z-index:6;left:0;right:0;bottom:0;max-height:calc(100% - 46px);background:#fff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(103%);transition:transform .24s ease}
+.sheet.tall{height:calc(100% - 46px)}.sheet.full{height:100%;max-height:100%;border-radius:0}
+.open .dim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.hd{flex:none;display:flex;align-items:center;height:54px;padding:0 6px 0 20px;font-size:18px;font-weight:700}.hd span{flex:1}.hd button{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.tall .hd{border-bottom:1px solid #E8E8E8}
+.body{flex:1;padding:0 20px 20px}
+.sec{padding:20px 0;border-bottom:1px solid #EAEAEA}.sec:last-child{border:0}.sec h3{font-size:17px;font-weight:700;margin:0 0 12px}.sec h4{font-size:15px;font-weight:500;color:#3A3A3A;margin:16px 0 8px}.sec h3+h4{margin-top:0}
+.foot{flex:none;display:flex;gap:16px;align-items:center;padding:10px 20px 24px;background:#fff}.tall .foot{border-top:1px solid #E8E8E8}
+.foot .cl{font-weight:600;font-size:16px}.foot .cl:disabled{color:#BDBDBD}
+.go{flex:1;height:50px;border-radius:25px;background:#0E4534!important;color:#fff!important;font-weight:600!important;text-align:center!important;font-size:16px;white-space:nowrap}
+.wrap{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:40px;border-radius:20px;border:1px solid #D6D6D6!important;padding:0 15px!important;font-size:15px!important;white-space:nowrap}
+.opt.on{background:#0E4534;border-color:#0E4534!important;color:#fff;font-weight:600}.opt:disabled,.seg button:disabled{color:#C4C4C4;cursor:default}
+.seg{display:flex;height:44px;background:#F2F2F2;border-radius:12px;padding:3px}.seg button{flex:1;text-align:center;font-size:15px;border-radius:9px}.seg .on{background:#0E4534;color:#fff;font-weight:600}.seg .any.on{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.mm{display:flex;align-items:center;gap:10px;margin-bottom:6px}.mm label{flex:1;min-width:0;height:54px;border:1px solid #D6D6D6;border-radius:12px;padding:7px 12px 0;display:block}.mm small{display:block;font-size:12px;color:#5E5E5E}.mm input{width:100%;font-size:17px!important;font-weight:600!important;height:24px}.mm input::placeholder{color:#111;font-weight:600}
+.mm label:focus-within{border-color:#0E4534;box-shadow:inset 0 0 0 1px #0E4534}
+.sl{position:relative;height:44px;margin:0 14px;touch-action:none}
+.sl .tk{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:#E2E2E2}.sl .fl{position:absolute;top:20px;height:4px;background:#0E4534}
+.sl .th{position:absolute;top:8px;width:28px;height:28px;margin-left:-14px;border-radius:14px;background:#fff;border:1px solid #DADADA;box-shadow:0 1px 5px rgba(0,0,0,.22);cursor:grab}
+
+/* the place page */
+.sb{flex:none;display:flex;align-items:center;gap:4px;padding:16px 16px 8px 4px}.sb>button{width:40px;height:46px;display:flex;align-items:center;justify-content:center}
+.sb label{flex:1;min-width:0;height:46px;border-radius:23px;background:#F2F2F2;display:flex;align-items:center;gap:8px;padding:0 14px}.sb input{flex:1;min-width:0;font-size:16px!important}.sb input::placeholder{color:#737373}
+.lst{display:flex;width:100%;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid #EDEDED!important}
+.lst div{flex:1;min-width:0}.lst b{display:block;font-size:16px;font-weight:600}.lst span{font-size:14px;color:#5E5E5E}
+.grp{font-size:15px;font-weight:600;padding:18px 0 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>搜索和筛选，重新设计</h1>
+<p class="lead">手机可以点，里面是真实数据。地点在搜索框里选，其他条件在一排按钮和一个 Filters 里选。买家搜索和经纪人的 Community Picks 完全一样。</p>
+<div class="pick" id="modes"><button data-m="search" aria-pressed="true">买家搜索</button><button data-m="picks" aria-pressed="false">经纪人 Community Picks</button></div>
+<div class="pick" id="tries"><button data-t="1">试：North Atlanta，$800K–$1.2M，4 房以上</button><button data-t="2">试：Gated，有 Pool</button><button data-t="0">清空</button></div>
+<div class="row">
+<div class="phone mapv search" id="ph"></div>
+<div class="side">
+<h2>改了什么</h2>
+<ol>
+<li><b>没有 Where 按钮了。</b>点搜索框就选地点，选好的地点写在框里，点 × 去掉。</li>
+<li><b>小箭头去掉了。</b>按钮上只有字。点 Price，只打开价格这一小块。</li>
+<li><b>按钮和标签合成一排。</b>选了价格，Price 就变成绿色的 “$800K–$1.2M ×”，并排到最前面。Filters 里选的也会出现在这一排。</li>
+<li><b>选地点只有一屏。</b>7 个大区，12 个城市，点了就选中。其他城市、社区、学区、别的都会区，打字就有。上班通勤移到了 Filters 里。</li>
+<li><b>价格可以直接打数字。</b>打 $815,000 就按 $815,000 算，也可以拖。</li>
+</ol>
+<h2>别人怎么做</h2>
+<table>
+<tr><th>Zillow</th><td>地点都在搜索框里加，一次最多 5 个。</td></tr>
+<tr><th>Redfin</th><td>筛选是一张长页，从上到下：价格、房间、卫浴、房型。</td></tr>
+<tr><th>Realtor.com</th><td>搜索框里是城市。下面一排：Filters、Price、Bed/Bath、Property type，没有箭头。</td></tr>
+<tr><th>Trulia、Compass</th><td>搜索框加一个 Filters 按钮，上面写着用了几个条件。</td></tr>
+<tr><th>Homes.com</th><td>搜索框里是城市，旁边一个筛选图标。</td></tr>
+</table>
+<h2>怎么算符合</h2>
+<ol>
+<li><b>有数字的，一分不差。</b>价格、房间、卫浴、面积、地块、年份、HOA，都看每一套现在在卖或 pending 的房子。有一套全部符合，小区就出现。</li>
+<li><b>小区的特征，放松。</b>Gated、Pool、Golf 这些，四分之一的挂牌写了，或者我们查到的资料里有，就算有。原来要一半。</li>
+</ol>
+<p class="note">房源是 2026 年 12 月 31 日晚上 7:17（太平洋时间）读到的，这一页不会自己更新。房型在这一页是按房屋风格推算的。</p>
+</div>
+</div>
+</main>
+<script src="/demos/agent-first-screen-v2/leaflet.js"></script>
+<script src="/demos/search-live-v2/data.js"></script>
+<script>
+const {C,H,A}=window.D,HOST=/percho\.co$/.test(location.hostname)?"":"https://www.percho.co";
+const cover=(i)=>/^https?:/.test(i)?i:HOST+"/api/photo/cover/"+i;
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const svg=(d,s=18,c="currentColor",w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={glass:svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',19,"#111",2.2),sliders:svg('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',19),x:(s=14,c)=>svg('<path d="M5 5l14 14M19 5L5 19"/>',s,c,2.6),back:svg('<path d="M15 5l-7 7 7 7"/>',22)};
+const PART={north:"North Atlanta",northeast:"Northeast Atlanta",northwest:"Northwest Atlanta",intown:"Intown Atlanta",east:"East of Atlanta",south:"South of Atlanta",west:"West of Atlanta"};
+const SHORT={north:"North",northeast:"Northeast",northwest:"Northwest",intown:"Intown",east:"East",south:"South",west:"West"};
+const WORK={downtown:"Downtown Atlanta",buckhead:"Buckhead",perimeter:"Perimeter",airport:"Airport"};
+const KIND=["House","Townhome","Condo"],KINDS=["Houses","Townhomes","Condos"];
+const FEAT=[["Bedroom on main",1],["Basement",2],["3-car garage",4]];
+const AM={gated:"Gated",pool:"Pool",clubhouse:"Clubhouse",tennis:"Tennis",pickleball:"Pickleball",playground:"Playground",fitness:"Fitness center",dogpark:"Dog park",golf:"Golf",lake:"Lake",trails:"Near trails"};
+const GR=[[2,"Great"],[1,"Excellent"],[0,"Top-rated"]];
+const LOT={0.25:"1/4 acre",0.5:"1/2 acre",1:"1 acre"};
+const STATE={};"AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC Washington D.C.,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming".split(",").forEach((x)=>STATE[x.slice(0,2)]=x.slice(3));
+const STEPS=[];for(let v=100;v<=1000;v+=25)STEPS.push(v);for(let v=1050;v<=2000;v+=50)STEPS.push(v);for(let v=2250;v<=3000;v+=250)STEPS.push(v);
+const LAST=STEPS.length-1,MAX=5,NEWYEAR=2026;
+const usd=(k,d=3)=>k<999.5?`$${+k.toFixed(d>1?1:0)}K`:`$${+(k/1000).toFixed(d)}M`;
+const HC=C.map(()=>[]);for(const h of H)HC[h[0]].push(h);
+const count=(f)=>{const m=new Map();for(const c of C){const k=f(c);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))};
+const CITIES=count((c)=>c.c+"|"+c.s),DIST=count((c)=>c.d).map((x)=>x[0]),PARTS=Object.keys(PART);
+// A city is in a part as a whole: in every part that holds a third of its communities. The
+// City of Atlanta is on all sides of itself and stays by the point; a community is always in its own.
+const partsOf={};{const by={};for(const c of C)((by["c:"+c.c+"|"+c.s]??=[])).push(c);
+ for(const k in by){const l=by[k],ps=k==="c:Atlanta|GA"?[]:PARTS.filter((p)=>l.filter((c)=>c.r===p).length*3>=l.length);for(const c of l)c.rs=[...new Set([c.r,...ps])];partsOf[k]=new Set(ps)}}
+const EMPTY=()=>({where:[],lo:null,hi:null,beds:null,baths:null,kinds:[],sqft:null,lot:null,year:null,hoa:null,feat:[],am:[],nw:false,grade:null,work:null,max:null});
+const S={mode:"search",view:"map",F:EMPTY(),sheet:null,typed:"",picked:[],at:null,shown:40};
+
+// ── the rule. Numbers: one home for sale meets every one of them. The place: its community.
+const asksHome=(F)=>F.lo!==null||F.hi!==null||F.kinds.length||F.beds||F.baths||F.sqft||F.lot||F.year||F.hoa||F.feat.length||F.nw;
+const inIt=(c,k)=>k[0]==="p"?c.rs.includes(k.slice(2)):k[0]==="c"?k==="c:"+c.c+"|"+c.s:k[0]==="d"?k.slice(2)===c.d:false;
+const placeOk=(c,F)=>(!F.where.length||F.where.some((k)=>inIt(c,k)))&&(F.max===null||!F.work||(c.w[F.work]!==undefined&&c.w[F.work]<=F.max))&&F.am.every((a)=>a==="gated"||c.a.includes(a))&&(F.grade===null||c.g<=F.grade);
+const homeOk=(h,c,F,gate)=>(F.lo===null||h[1]>=F.lo)&&(F.hi===null||h[1]<=F.hi)&&(!F.kinds.length||F.kinds.includes(h[6]))&&(!F.beds||h[2]>=F.beds)&&(!F.baths||h[9]>=F.baths)&&(!F.sqft||h[3]>=F.sqft)&&(!F.lot||h[4]>=F.lot)&&(!F.year||h[5]>=F.year)&&(!F.hoa||(h[7]>=0?h[7]<=F.hoa:(c.o.h??1e9)<=F.hoa))&&F.feat.every((f)=>h[8]&f)&&(!F.nw||h[5]>=NEWYEAR)&&(!gate||c.a.includes("gated")||h[8]&8);
+function find(F){
+ const gate=F.am.includes("gated"),asks=asksHome(F),out=[];
+ C.forEach((c,i)=>{if(!placeOk(c,F))return;const fit=HC[i].filter((h)=>homeOk(h,c,F,gate)).length;
+  if(asks?fit:(!gate||c.a.includes("gated")||fit))out.push({i,c,fit})});
+ return out.sort((a,b)=>b.fit-a.fit||(a.c.n<b.c.n?-1:1));
+}
+const left=(patch)=>find({...S.F,...patch}).length;
+
+// ── words
+const dl=(d)=>/\bschools?\b/i.test(d)?d:d+" Schools";
+const areaOf=(k)=>A.find((a)=>a.k===k.slice(2));
+const label=(k)=>k[0]==="p"?PART[k.slice(2)]:k[0]==="c"?k.slice(2).split("|")[0]:k[0]==="d"?dl(k.slice(2)):areaOf(k).n;
+const money=(F)=>F.lo!==null&&F.hi!==null?`${usd(F.lo)}–${usd(F.hi)}`:F.lo!==null?`${usd(F.lo)} and up`:F.hi!==null?`Up to ${usd(F.hi)}`:"";
+// The row: what is set, each with its way off, then the three anyone asks first.
+function pills(){
+ const F=S.F,o=[],add=(t,open,off)=>o.push({t,open,off});
+ const price=F.lo!==null||F.hi!==null,bb=F.beds||F.baths;
+ if(price)add(money(F),"price",{lo:null,hi:null});
+ if(bb)add([F.beds&&`${F.beds}+ beds`,F.baths&&`${F.baths}+ baths`].filter(Boolean).join(", "),"rooms",{beds:null,baths:null});
+ if(F.kinds.length)add(F.kinds.map((k)=>KINDS[k]).join(", "),"kinds",{kinds:[]});
+ if(F.sqft)add(`${F.sqft.toLocaleString("en-US")}+ sq ft`,"all",{sqft:null});
+ if(F.lot)add(`${LOT[F.lot]}+`,"all",{lot:null});
+ if(F.year)add(`Built since ${F.year}`,"all",{year:null});
+ if(F.hoa)add(`HOA up to $${F.hoa}`,"all",{hoa:null});
+ F.feat.forEach((f)=>add(FEAT.find((x)=>x[1]===f)[0],"all",{feat:F.feat.filter((x)=>x!==f)}));
+ F.am.forEach((a)=>add(AM[a],"all",{am:F.am.filter((x)=>x!==a)}));
+ if(F.nw)add("New construction","all",{nw:false});
+ if(F.grade!==null)add(`${GR.find((g)=>g[0]===F.grade)[1]} schools`,"all",{grade:null});
+ if(F.work)add(`${F.max} min to ${WORK[F.work]}`,"all",{work:null,max:null});
+ const set=o.length;
+ if(!price)add("Price","price");if(!bb)add("Beds & baths","rooms");if(!F.kinds.length)add("Home type","kinds");
+ return{o,set};
+}
+const range=(hs)=>{if(!hs.length)return"";const p=hs.map((h)=>h[1]),a=usd(Math.min(...p),1),b=usd(Math.max(...p),1);return a===b?a:`${a}–${b}`};
+function homesLine(r){
+ const all=HC[r.i],F=S.F;
+ if(asksHome(F)||(F.am.includes("gated")&&r.fit&&r.fit<all.length))return`${r.fit} of ${all.length} ${all.length===1?"home fits":"homes fit"}`;
+ if(!all.length)return"None for sale now";
+ const p=all.filter((h)=>h[8]&16).length,n=all.length-p;
+ return(n?`${n} for sale`:"")+(p?(n?" · ":"")+`${p} pending`:"");
+}
+const placeLine=(c)=>S.F.work&&c.w[S.F.work]!==undefined?`${c.w[S.F.work]} min`:c.c;
+const plural=(n,w,ws)=>`${n.toLocaleString("en-US")} ${n===1?w:ws}`;
+const outside=()=>S.F.where.filter((k)=>k[0]==="a").map(areaOf);
+
+// ── the screen
+const ph=document.getElementById("ph");
+ph.innerHTML='<div id="map"></div><div class="results scroll"></div><div class="top"></div><div id="float"></div><div class="dim" data-act="close"></div><div class="sheet"></div>';
+const [mapEl,resEl,topEl,floatEl,,sheetEl]=ph.children;
+const map=L.map(mapEl,{zoomControl:false,preferCanvas:true}).setView([33.95,-84.3],9);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
+const dots=L.layerGroup().addTo(map),names=L.layerGroup().addTo(map);
+let R=[];
+function drawDots(){
+ dots.clearLayers();
+ for(const r of R){const on=S.at===r.i||S.picked.includes(r.i);
+  L.circleMarker(r.c.x,{radius:on?11:8,color:"#fff",weight:2,fillColor:on?"#C4661F":"#0E4534",fillOpacity:1}).on("click",(e)=>{L.DomEvent.stop(e);S.at=r.i;drawDots();drawFloat()}).addTo(dots)}
+ drawNames();
+}
+function drawNames(){
+ names.clearLayers();const b=map.getBounds(),v=R.filter((r)=>b.contains(r.c.x));if(v.length>45&&map.getZoom()<13)return;
+ const taken=[];for(const r of v){const p=map.latLngToContainerPoint(r.c.x),w=r.c.n.length*6.6,box=[p.x-w/2,p.y+8,p.x+w/2,p.y+24];if(taken.some((t)=>box[0]<t[2]&&box[2]>t[0]&&box[1]<t[3]&&box[3]>t[1]))continue;taken.push(box);
+  L.tooltip({permanent:true,direction:"bottom",offset:[0,6],className:"nm",interactive:false}).setLatLng(r.c.x).setContent(esc(r.c.n)).addTo(names)}
+}
+map.on("moveend",drawNames);map.on("click",()=>{if(S.at!==null){S.at=null;drawDots();drawFloat()}});
+const mid=(pts)=>{if(pts.length<12)return pts;const q=(i,f)=>{const a=pts.map((x)=>x[i]).sort((x,y)=>x-y);return a[Math.round(f*(a.length-1))]};return[[q(0,.04),q(1,.04)],[q(0,.96),q(1,.96)]]};
+function fit(){const pts=R.map((r)=>r.c.x).filter((x)=>x[0]>33&&x[0]<34.9);if(pts.length)map.fitBounds(L.latLngBounds(mid(pts)),{paddingTopLeft:[28,topEl.offsetHeight+16],paddingBottomRight:[28,90],maxZoom:13,animate:false})}
+function drawTop(){
+ const{o,set}=pills(),w=S.F.where;
+ topEl.innerHTML=(S.mode==="picks"?`<div class="pt">Choose communities</div><div class="pl">Pick up to ${MAX}. Your client gets a video tour of each, with the homes for sale in your price range.</div>`:"")
+ +`<div class="l1"><button class="box${w.length?" has":""}" data-open="where">${I.glass}<span>${w.length?esc(w.map(label).join(", ")):"City, community, school"}</span>${w.length?`<i data-act="nowhere" aria-label="Clear the place">${I.x(13,"#5E5E5E")}</i>`:""}</button><button class="fb" data-open="all">${I.sliders}Filters${set?` · ${set}`:""}</button></div>`
+ +`<div class="hs">${o.map((p,i)=>p.off?`<div class="pill on"><button class="w" data-open="${p.open}">${esc(p.t)}</button><button class="x" data-off="${i}" aria-label="Remove ${esc(p.t)}">${I.x(11)}</button></div>`:`<div class="pill"><button data-open="${p.open}">${p.t}</button></div>`).join("")}</div>`;
+ resEl.style.paddingTop=topEl.offsetHeight+"px";
+}
+const tile=(r)=>{const on=S.picked.includes(r.i),rg=range(HC[r.i]);return`<button class="tile${on?" on":""}" data-tile="${r.i}"><img loading="lazy" src="${cover(r.c.i)}" alt="">${S.mode==="picks"?`<em>${on?"✓":""}</em>`:""}<p><b>${esc(r.c.n)}</b><span>${rg?`<strong>${rg}</strong> · `:""}${esc(placeLine(r.c))}</span><span>${homesLine(r)}</span></p></button>`};
+function drawList(){
+ const out=outside();
+ resEl.innerHTML=`<div class="sum">${R.length?`${plural(R.length,"community","communities")} · ${plural(R.reduce((n,r)=>n+r.fit,0),"home","homes")}`:""}</div><div class="grid">${out.map((a)=>`<div class="tile"><img src="${cover(a.i)}" alt=""><p><b>${esc(a.n)}</b><span>${STATE[a.s]||a.s}</span></p></div><div class="none">No communities in ${esc(a.n)} yet.</div>`).join("")}${R.slice(0,S.shown).map(tile).join("")}${!R.length&&!out.length?`<div class="none">No home for sale fits all of it. Take one off above.</div>`:""}</div>`;
+}
+resEl.addEventListener("scroll",()=>{if(S.shown<R.length&&resEl.scrollTop+resEl.clientHeight>resEl.scrollHeight-700){S.shown+=40;resEl.querySelector(".grid").insertAdjacentHTML("beforeend",R.slice(S.shown-40,S.shown).map(tile).join(""))}});
+function drawFloat(){
+ const r=S.view==="map"&&S.at!==null?R.find((x)=>x.i===S.at):null,tray=S.mode==="picks"&&S.picked.length;
+ ph.classList.toggle("tr",!!tray);
+ floatEl.innerHTML=(r?`<div class="card"><img src="${cover(r.c.i)}" alt=""><div><b>${esc(r.c.n)}</b><span>${[range(HC[r.i]),placeLine(r.c)].filter(Boolean).join(" · ")}</span><span>${homesLine(r)}</span></div>${S.mode==="picks"?`<button class="add${S.picked.includes(r.i)?" on":""}" data-tile="${r.i}">${S.picked.includes(r.i)?"✓":"＋"}</button>`:""}</div>`:"")
+ +`<button class="sw" data-act="view">${S.view==="map"?(R.length?`List · ${R.length.toLocaleString("en-US")}`:"List"):"Map"}</button>`
+ +(tray?`<div class="tray"><div>${S.picked.slice(0,5).map((i)=>`<img src="${cover(C[i].i)}" alt="">`).join("")}</div><span>${S.picked.length} of ${MAX}</span><button>Continue</button></div>`:"");
+}
+function drawAll(move){
+ R=find(S.F);S.shown=40;if(S.at!==null&&!R.some((r)=>r.i===S.at))S.at=null;
+ ph.className=`phone ${S.view==="map"?"mapv":"list"} ${S.mode}${S.sheet?" open":""}`;
+ drawTop();drawList();resEl.scrollTop=0;drawFloat();if(move)fit();drawDots();
+}
+
+// ── what opens: a small sheet for one question, one long page for all of them, a page for the place
+const act=(o)=>esc(JSON.stringify(o)).replace(/'/g,"&#39;");
+const opt=(t,o,on,n=1)=>`<button class="opt${on?" on":""}" data-set='${act(o)}'${!on&&n===0?" disabled":""}>${t}</button>`;
+const seg=(g,vals,fmt)=>`<div class="seg">${[null,...vals].map((v)=>{const on=S.F[g]===v;return`<button class="${v===null?"any ":""}${on?"on":""}" data-set='${act({one:[g,v]})}'${!on&&v!==null&&left({[g]:v})===0?" disabled":""}>${v===null?"Any":fmt(v)}</button>`}).join("")}</div>`;
+const many=(g,v,t)=>opt(t,{many:[g,v]},S.F[g].includes(v),left({[g]:g==="kinds"?[v]:[...new Set([...S.F[g],v])]}));
+const num=(k)=>k===null?"":"$"+Math.round(k*1000).toLocaleString("en-US");
+const Price=()=>`<div class="mm"><label><small>Min</small><input id="lo" inputmode="numeric" autocomplete="off" placeholder="No min" value="${num(S.F.lo)}"></label><span>–</span><label><small>Max</small><input id="hi" inputmode="numeric" autocomplete="off" placeholder="No max" value="${num(S.F.hi)}"></label></div><div class="sl" id="sl"><div class="tk"></div><div class="fl"></div><div class="th"></div><div class="th"></div></div>`;
+const Rooms=()=>`<h4>Bedrooms</h4>${seg("beds",[2,3,4,5,6],(v)=>v+"+")}<h4>Bathrooms</h4>${seg("baths",[2,3,4,5],(v)=>v+"+")}`;
+const Kinds=()=>`<div class="wrap">${KIND.map((t,k)=>many("kinds",k,t)).join("")}</div>`;
+const sec=(t,b)=>`<div class="sec">${t?`<h3>${t}</h3>`:""}${b}</div>`;
+const SMALL={price:["Price",Price],rooms:["Beds & baths",()=>Rooms().replace("<h4>",'<h4 style="margin-top:0">')],kinds:["Home type",Kinds]};
+const All=()=>sec("Price",Price())+sec("Beds & baths",Rooms())+sec("Home type",Kinds())
+ +sec("Size and age",`<h4>Square feet</h4>${seg("sqft",[2000,2500,3000,4000],(v)=>v.toLocaleString("en-US")+"+")}<h4>Lot size</h4>${seg("lot",[0.25,0.5,1],(v)=>LOT[v]+"+")}<h4>Built since</h4>${seg("year",[2000,2010,2020],(v)=>v)}`)
+ +sec("The home has",`<div class="wrap">${FEAT.map((f)=>many("feat",f[1],f[0])).join("")}</div>`)
+ +sec("The community has",`<div class="wrap">${Object.keys(AM).map((a)=>many("am",a,AM[a])).join("")}${opt("New construction",{nw:1},S.F.nw,left({nw:true}))}</div>`)
+ +sec("HOA fee a month, at most",seg("hoa",[100,200,300],(v)=>"$"+v))
+ +sec("School rating",seg("grade",GR.map((g)=>g[0]),(v)=>GR.find((g)=>g[0]===v)[1]))
+ +sec("Rush-hour drive to work",`<div class="wrap">${Object.keys(WORK).map((w)=>opt(WORK[w],{work:w},S.F.work===w)).join("")}</div>${S.F.work?`<h4>At most</h4><div class="seg">${[30,45,60,75].map((m)=>`<button class="${S.F.max===m?"on":""}" data-set='${act({max:m})}'${S.F.max!==m&&left({max:m})===0?" disabled":""}>${m} min</button>`).join("")}</div>`:""}`);
+const has=(k)=>S.F.where.includes(k);
+function places(){
+ const top=CITIES.slice(0,12).map((x)=>"c:"+x[0]),other=S.F.where.filter((k)=>k[0]!=="p"&&!top.includes(k)),o=(k)=>opt(k[0]==="p"?SHORT[k.slice(2)]:esc(label(k)),{w:k},has(k),left({where:[k]}));
+ return(other.length?`<div class="wrap" style="padding-top:12px">${other.map(o).join("")}</div>`:"")
+ +`<div class="grp">Parts of Atlanta</div><div class="wrap">${PARTS.map((p)=>o("p:"+p)).join("")}</div><div class="grp">Cities</div><div class="wrap">${top.map(o).join("")}</div>`;
+}
+function hits(q){
+ const l=q.toLowerCase(),rk=(n)=>{n=n.toLowerCase();return n.startsWith(l)?0:(" "+n).includes(" "+l)?1:9},rows=[];
+ for(const p of PARTS)rows.push([rk(PART[p]),"p:"+p,PART[p],"Part of Atlanta"]);
+ for(const[k]of CITIES){const[n,s]=k.split("|");rows.push([rk(n),"c:"+k,n,`City · ${STATE[s]||s}`])}
+ for(const d of DIST)rows.push([rk(dl(d))+.2,"d:"+d,dl(d),"School district"]);
+ for(const a of A)rows.push([Math.min(rk(a.n.replace(/^Greater /,"")),rk(a.n),rk(STATE[a.s]||"")+.5)+.3,"a:"+a.k,a.n,`Metro area · ${STATE[a.s]||a.s}`]);
+ C.forEach((c,i)=>rows.push([rk(c.n)+.4,"",c.n,`Community · ${c.c}`,i]));
+ const f=rows.filter((r)=>r[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,20);
+ return f.length?f.map((r)=>`<button class="lst" ${r[1]?`data-set='${act({w:r[1]})}'`:`data-goto="${r[4]}"`}><div><b>${esc(r[2])}</b><span>${esc(r[3])}</span></div>${r[1]&&has(r[1])?svg('<path d="M5 12l5 5 9-10"/>',20,"#0E4534",2.6):""}</button>`).join(""):`<div class="grp" style="font-weight:400;color:#5E5E5E">Nothing by that name yet.</div>`;
+}
+const goWords=()=>{const n=find(S.F).length;return n?`Show ${plural(n,"community","communities")}`:outside().length?`Show ${outside()[0].n}`:"No home fits all of it"};
+function drawSheet(keep){
+ const k=S.sheet,old=sheetEl.querySelector(".body"),top=keep&&old?old.scrollTop:0;
+ const clear=k==="where"?S.F.where.length:k==="all"?pills().set:k==="price"?S.F.lo!==null||S.F.hi!==null:k==="rooms"?S.F.beds||S.F.baths:S.F.kinds.length;
+ sheetEl.className="sheet"+(k==="all"?" tall":k==="where"?" full":"");
+ sheetEl.innerHTML=(k==="where"?`<div class="sb"><button data-act="close" aria-label="Back">${I.back}</button><label>${I.glass}<input id="f" placeholder="City, community, school" autocomplete="off" value="${esc(S.typed)}"></label></div>`:`<div class="hd"><span>${k==="all"?"Filters":SMALL[k][0]}</span><button data-act="close" aria-label="Close">${I.x(18)}</button></div>`)
+ +`<div class="body scroll">${k==="where"?`<div id="in">${S.typed.trim()?hits(S.typed.trim()):places()}</div>`:k==="all"?All():SMALL[k][1]()}</div>`
+ +`<div class="foot"><button class="cl" data-act="clear"${clear?"":" disabled"}>${k==="all"?"Clear all":"Clear"}</button><button class="go" data-act="close">${goWords()}</button></div>`;
+ sheetEl.querySelector(".body").scrollTop=top;
+ if(document.getElementById("sl"))slider();
+}
+const stop=(k,d)=>{if(k===null)return d;let i=0;while(i<LAST&&STEPS[i+1]<=k)i++;return i};
+function slider(){
+ const el=document.getElementById("sl"),[,fl,a,b]=el.children,lo=document.getElementById("lo"),hi=document.getElementById("hi");let held=null;
+ const line=()=>{const x=stop(S.F.lo,0)/LAST*100,y=stop(S.F.hi,LAST)/LAST*100;a.style.left=x+"%";b.style.left=y+"%";fl.style.left=x+"%";fl.style.width=y-x+"%";sheetEl.querySelector(".go").textContent=goWords();sheetEl.querySelector(".cl").disabled=S.sheet==="price"?S.F.lo===null&&S.F.hi===null:!pills().set};
+ const at=(e)=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(LAST,Math.round((e.clientX-r.left)/r.width*LAST)))};
+ const move=(e)=>{if(!held)return;const v=at(e),x=stop(S.F.lo,0),y=stop(S.F.hi,LAST);if(held==="lo"){const n=Math.min(v,y-1);S.F.lo=n<=0?null:STEPS[n]}else{const n=Math.max(v,x+1);S.F.hi=n>=LAST?null:STEPS[n]}lo.value=num(S.F.lo);hi.value=num(S.F.hi);line()};
+ el.onpointerdown=(e)=>{const v=at(e),x=stop(S.F.lo,0),y=stop(S.F.hi,LAST);held=Math.abs(v-x)<Math.abs(v-y)||(x===y&&v<x)?"lo":"hi";el.setPointerCapture(e.pointerId);move(e)};
+ el.onpointermove=move;el.onpointerup=el.onpointercancel=()=>{if(held){held=null;drawAll()}};
+ // Typed to the dollar, and held to it.
+ for(const[i,k]of[[lo,"lo"],[hi,"hi"]]){
+  i.oninput=()=>{const d=i.value.replace(/\D/g,"").slice(0,9);i.value=d?"$"+(+d).toLocaleString("en-US"):"";S.F[k]=+d?+d/1000:null;line()};
+  i.onchange=()=>{if(S.F.lo!==null&&S.F.hi!==null&&S.F.lo>S.F.hi){[S.F.lo,S.F.hi]=[S.F.hi,S.F.lo];lo.value=num(S.F.lo);hi.value=num(S.F.hi);line()}drawAll()}}
+ line();
+}
+function set(o){
+ const F=S.F;
+ if(o.w){const k=o.w,inside=partsOf[k];
+  if(has(k))F.where=F.where.filter((x)=>x!==k);
+  // A city of a part already chosen is that city alone; a whole part takes the place of its cities.
+  else F.where=[...F.where.filter((x)=>!(x[0]==="p"&&inside?.has(x.slice(2)))&&!(k[0]==="p"&&partsOf[x]?.has(k.slice(2)))),k];
+  S.typed=""}
+ if(o.work){if(F.work===o.work){F.work=null;F.max=null}else{F.work=o.work;F.max??=45}}
+ if(o.max)F.max=o.max;
+ if(o.one)F[o.one[0]]=o.one[1];
+ if(o.many){const[g,v]=o.many;F[g]=F[g].includes(v)?F[g].filter((x)=>x!==v):[...F[g],v]}
+ if(o.nw)F.nw=!F.nw;
+}
+ph.addEventListener("click",(e)=>{
+ const b=e.target.closest("[data-act],[data-open],[data-off],[data-tile],[data-set],[data-goto]");if(!b)return;const d=b.dataset;
+ if(d.act==="nowhere"){S.F.where=[];return drawAll(true)}
+ if(d.act==="clear"){const k=S.sheet,E=EMPTY();Object.assign(S.F,k==="where"?{where:[]}:k==="price"?{lo:null,hi:null}:k==="rooms"?{beds:null,baths:null}:k==="kinds"?{kinds:[]}:{...E,where:S.F.where});drawAll();return drawSheet(true)}
+ if(d.act==="close"){S.sheet=null;S.typed="";document.activeElement?.blur();return drawAll(true)}
+ if(d.act==="view"){S.view=S.view==="map"?"list":"map";drawAll();if(S.view==="map"){map.invalidateSize();fit()}return}
+ if(d.open){S.sheet=d.open;S.typed="";drawSheet();ph.classList.add("open");if(d.open==="where"&&matchMedia("(hover:hover)").matches)document.getElementById("f").focus({preventScroll:true});return}
+ if(d.off!==undefined){Object.assign(S.F,pills().o[d.off].off);return drawAll(true)}
+ if(d.set){set(JSON.parse(d.set));drawAll();return drawSheet(true)}
+ if(d.goto!==undefined){const i=+d.goto;S.sheet=null;S.typed="";if(!R.some((r)=>r.i===i))S.F=EMPTY();S.view="map";S.at=i;drawAll();map.invalidateSize();map.setView(C[i].x,14,{animate:false});return drawDots()}
+ if(d.tile!==undefined&&S.mode==="picks"){const i=+d.tile;S.picked=S.picked.includes(i)?S.picked.filter((x)=>x!==i):S.picked.length<MAX?[...S.picked,i]:S.picked;
+  const t=resEl.querySelector(`.tile[data-tile="${i}"]`);if(t)t.outerHTML=tile(R.find((r)=>r.i===i));drawFloat();drawDots()}
+});
+ph.addEventListener("input",(e)=>{if(e.target.id==="f"){S.typed=e.target.value;const q=S.typed.trim();document.getElementById("in").innerHTML=q?hits(q):places()}});
+document.getElementById("modes").addEventListener("click",(e)=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;S.view=S.mode==="picks"?"list":"map";S.sheet=null;S.at=null;document.querySelectorAll("#modes button").forEach((x)=>x.setAttribute("aria-pressed",x===b));drawAll();if(S.view==="map"){map.invalidateSize();fit()}});
+document.getElementById("tries").addEventListener("click",(e)=>{const b=e.target.closest("button");if(!b)return;S.F=EMPTY();if(b.dataset.t==="1")Object.assign(S.F,{where:["p:north"],lo:800,hi:1200,beds:4});if(b.dataset.t==="2")Object.assign(S.F,{am:["gated","pool"]});S.sheet=null;drawAll(true)});
+drawAll(true);
+</script>
+</body>
+</html>

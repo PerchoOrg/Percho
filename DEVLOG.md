@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 08:58 UTC — phase1649: the search box holds the place, one row of pills holds the rest (demo)
+
+**Objective**: the owner on phase1648's demo (2027-01-01): what has a number must be exact and miss nothing; features may be looser, so that no community is lost to them; real time, by changes alone if that can be done; and the row Where / Price / Home type / More, its small arrows and the page for choosing a place are odd and complicated: look at Redfin and Zillow, then design it again.
+**What others do** (their own App Store pictures of December 2026; Zillow's 2022 notice of searching five places): the place is always in the search box, nobody has a "Where" button. Realtor.com has Filters, Price, Bed/Bath, Property type in one row with no arrows; Trulia and Compass one Filters button with its number; Homes.com an icon; Redfin's filters are one long page from price down. Zillow's, Redfin's and Realtor.com's own sites turned my browser away, so their live screens were not seen.
+**Actions**: `apps/web/public/demos/search-live-v2/` (`index.html`, `data.js`). No app or server code is changed.
+**Decisions, in the demo**:
+- The box opens one page: seven parts, twelve cities, and typing for every other city, community, school district and metro area. What is chosen is written in the box.
+- One row under it: what is set (green, each with its way off) and then Price, Beds & baths, Home type. Each opens a small sheet of its own. Filters opens one long page of everything. Search and Picks have the same.
+- Bathrooms are new: every other app has them, and each home for sale carries its number. Price can be typed to the dollar. Drive to work moved from Where to Filters.
+- A city tapped inside a part already chosen is that city alone.
+- Features at a quarter of the listings, where the app asks half, or a sourced fact: pool 592 to 627 communities, gated 139 to 166, golf 54 to 63, pickleball 104 to 215, near trails 216 to 471. Of the communities between a fifth and a half, our sourced facts name golf for 16 of 17 and a pool for 24 of 37. "Any one home for sale says so" was tried and left out, but for Gated: it adds 73 communities with tennis and 119 with a playground on one listing's word.
+**Checks**: headless Chrome at 1100 and 390; 207 mixes of price, bedrooms, bathrooms, home type and size against the homes counted one by one, none differ.
+**Next steps**: his word on the screens. The feed by changes alone is begun.
+
 ## 2027-01-01 08:41 UTC — phase1648: a demo of Search and Community Picks by the homes for sale now
 
 **Objective**: the owner's review of the filters. First (2026-12-31): Greater Seattle out of Where, a way to choose places that holds as they grow, what is chosen in plain sight, and no community missed that may fit. Then his rule for it (2027-01-01): 「每次做 filtering 的时候，就是对房子在做 filtering，然后 … 显示这些 community」, on homes active or pending now, with the community's price range read from them, one demo of it all, and the same in the agent's Picks.
