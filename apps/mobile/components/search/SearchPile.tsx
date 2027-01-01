@@ -8,15 +8,18 @@
  */
 import { type ReactNode, useEffect, useRef } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { colors, radii } from "../../theme/tokens";
+import { type KindWord, colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
+import { KindOutline } from "./KindOutline";
 
 export interface PileItem {
 	key: string;
 	node: ReactNode;
 	/** The place on the map it is the card of. */
 	path?: string;
+	/** What it is, which its outline has the colour of. */
+	kind?: KindWord;
 	/** Words on the page, not a card. */
 	bare?: boolean;
 }
@@ -70,16 +73,15 @@ export function SearchPile({
 				{items.map((i) => (
 					<View
 						key={i.key}
-						style={
-							i.bare
-								? null
-								: [styles.card, !!i.path && i.path === up && styles.cardUp]
-						}
+						style={i.bare ? null : styles.card}
 						onLayout={(e) => {
 							if (i.path) tops.current.set(i.path, e.nativeEvent.layout.y);
 						}}
 					>
 						{i.node}
+						{i.bare ? null : (
+							<KindOutline kind={i.kind} up={!!i.path && i.path === up} />
+						)}
 					</View>
 				))}
 			</ScrollView>
@@ -151,13 +153,11 @@ const styles = StyleSheet.create({
 	list: { flex: 1 },
 	items: { gap: GAP, paddingHorizontal: 12, paddingBottom: 16 },
 	card: {
-		paddingHorizontal: 12,
+		paddingHorizontal: 13,
+		paddingVertical: 1,
 		backgroundColor: colors.surface,
 		borderRadius: radii.tile,
-		borderWidth: 1,
-		borderColor: colors.border,
 	},
-	cardUp: { borderColor: colors.ink },
 	none: { gap: 10, paddingVertical: 12 },
 	head: { flexDirection: "row", alignItems: "center", gap: 10 },
 	words: { flex: 1 },
