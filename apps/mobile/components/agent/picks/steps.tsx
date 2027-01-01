@@ -28,8 +28,7 @@ import { type FinderFilters, groupsOn } from "@percho/shared/finder";
 import {
 	askingRange,
 	findByHomes,
-	homesThatFit,
-	homesWords,
+	homesWordsOf,
 } from "@percho/shared/finder-homes";
 import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
@@ -397,20 +396,12 @@ export function StepCommunities({
 		if (tile.kind === "city" || !place)
 			return tile.price ? { price: tile.price } : {};
 		const live = homes?.get(tile.id);
-		const all = live?.homes ?? [];
-		const asking = askingRange(all);
+		const asking = askingRange(live?.homes ?? []);
 		const work = filters.commute?.to;
 		const rush = work && place.features.rush?.[work];
 		return {
 			...(asking ? { price: rangeShort(asking) } : {}),
-			...(homes
-				? {
-						foot: homesWords(
-							{ homes: all, fit: homesThatFit(place, live, filters) ?? [] },
-							filters,
-						),
-					}
-				: {}),
+			...(homes ? { foot: homesWordsOf(place, live, filters) } : {}),
 			...(rush !== undefined ? { minutes: `${rush} min` } : {}),
 		};
 	};
@@ -507,6 +498,7 @@ export function StepCommunities({
 					<PicksMap
 						places={found ?? []}
 						asked={JSON.stringify(filters)}
+						count={narrowed ? found?.length : undefined}
 						chosen={chosen}
 						full={full}
 						saysOf={saysOf}

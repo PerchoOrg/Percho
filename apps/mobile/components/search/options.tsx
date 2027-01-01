@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-import { Text } from "../Text";
+import { Text, useTx } from "../Text";
 
 export interface Option {
 	key: string;
@@ -27,16 +27,25 @@ export function Segments({
 	options: readonly Option[];
 	any?: { on: boolean; onPress: () => void };
 }) {
+	// "Cualquiera" needs more than one part's share of the line.
+	const long = useTx()("Any").length > 6;
 	return (
 		<View style={styles.line}>
 			{any && (
 				<Pressable
-					style={[styles.part, any.on && styles.any]}
+					style={[styles.part, long && styles.long, any.on && styles.any]}
 					onPress={any.onPress}
 					accessibilityRole="button"
 					accessibilityState={{ selected: any.on }}
 				>
-					<Text style={styles.txt}>Any</Text>
+					<Text
+						style={styles.txt}
+						numberOfLines={1}
+						adjustsFontSizeToFit
+						minimumFontScale={0.8}
+					>
+						Any
+					</Text>
 				</Pressable>
 			)}
 			{options.map((o) => {
@@ -107,6 +116,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	long: { flex: 1.5 },
 	on: { backgroundColor: colors.accent },
 	any: {
 		backgroundColor: colors.surface,

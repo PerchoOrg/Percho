@@ -11,6 +11,7 @@ import {
 	askingRange,
 	findByHomes,
 	homesWords,
+	homesWordsOf,
 	leavesAny,
 	parseLiveHomes,
 	schoolsOf,
@@ -175,6 +176,15 @@ describe("what a place says of its homes", () => {
 		expect(homesWords({ homes: [], fit: [] }, NO_FILTERS)).toBe(
 			"None for sale now",
 		);
+		// Looked up by name, and not in the part asked for: what it has.
+		const at = place("a", "Milton", {}, 34.1, -84.3);
+		const here = { has: [], homes };
+		expect(homesWordsOf(at, here, ask({ bedsMin: 4 }))).toBe(
+			"3 of 3 homes fit",
+		);
+		expect(
+			homesWordsOf(at, here, ask({ bedsMin: 4, where: ["Suwanee|GA"] })),
+		).toBe("2 for sale · 1 pending");
 		expect(askingRange(homes)).toEqual({ lo: 600_000, hi: 600_000 });
 		expect(askingRange([])).toBeNull();
 	});

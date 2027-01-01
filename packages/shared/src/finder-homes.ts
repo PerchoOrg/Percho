@@ -35,6 +35,7 @@ import {
 import {
 	type FinderFilters,
 	type FinderPlace,
+	NO_FILTERS,
 	districtKey,
 	isHighKey,
 	whereHas,
@@ -378,6 +379,19 @@ export function homesWords(
 			.filter(Boolean)
 			.join(" · ") || "None for sale now"
 	);
+}
+
+/** `homesWords` for a community by itself, looked up or ticked: one outside what is set says what it has. */
+export function homesWordsOf(
+	p: FinderPlace,
+	live: LivePlace | undefined,
+	f: FinderFilters,
+): string {
+	const homes = live?.homes ?? [];
+	const fit = homesThatFit(p, live, f);
+	return fit
+		? homesWords({ homes, fit }, f)
+		: homesWords({ homes, fit: homes }, NO_FILTERS);
 }
 
 // ─── As it is sent ───────────────────────────────────────────────────────────

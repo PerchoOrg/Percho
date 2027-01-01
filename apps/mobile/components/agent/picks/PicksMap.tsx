@@ -69,6 +69,7 @@ const NAME_REACH = 4;
 export function PicksMap({
 	places,
 	asked,
+	count,
 	chosen,
 	full,
 	saysOf,
@@ -82,6 +83,8 @@ export function PicksMap({
 	places: readonly PickTile[];
 	/** What was asked for: the map moves when this changes, not as a home sells. */
 	asked: string;
+	/** How many pass, on the List button, once something is asked. */
+	count?: number | undefined;
 	/** What is picked, passing or not. */
 	chosen: readonly PickTile[];
 	/** As many are picked as can be. */
@@ -299,6 +302,7 @@ export function PicksMap({
 
 			<ViewSwitch
 				to="list"
+				{...(count ? { count } : {})}
 				bottom={cards.length > 0 ? RAIL_CLEARANCE : SWITCH_FOOT}
 				onPress={onList}
 			/>

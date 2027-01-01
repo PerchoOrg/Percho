@@ -3,8 +3,7 @@ import {
 	type Found,
 	askingRange,
 	findByHomes,
-	homesThatFit,
-	homesWords,
+	homesWordsOf,
 	withParts,
 } from "@percho/shared/finder-homes";
 import { fmlsNumberLabel } from "@percho/shared/fmls";
@@ -660,17 +659,13 @@ export default function SearchTab() {
 			const lines = communityLines(entry?.card ?? c);
 			if (!entry || !liveHomes) return lines;
 			const live = liveHomes.get(c.id);
-			const homes = live?.homes ?? [];
-			const asking = askingRange(homes);
+			const asking = askingRange(live?.homes ?? []);
 			return {
 				name: lines.name,
 				where: lines.where,
 				...(asking ? { price: rangeShort(asking) } : {}),
 				figures: [
-					homesWords(
-						{ homes, fit: homesThatFit(entry, live, finderFilters) ?? homes },
-						finderFilters,
-					),
+					homesWordsOf(entry, live, finderFilters),
 				],
 			};
 		},
@@ -2755,8 +2750,8 @@ export default function SearchTab() {
 							typed={query}
 							onType={type}
 							onBack={closeSearch}
-							onSubmit={() => {
-								if (words.length >= MIN_QUERY_LEN) searchFor(query);
+							onSubmit={(typed) => {
+								if (typed.trim().length >= MIN_QUERY_LEN) searchFor(typed);
 							}}
 							onFocus={() => setFocused(true)}
 							onBlur={() => setFocused(false)}

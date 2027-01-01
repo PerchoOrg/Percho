@@ -166,8 +166,9 @@ export function PlaceField({
 	typed: string;
 	onType: (typed: string) => void;
 	onBack: () => void;
-	/** The keyboard's Search; without it the key only puts the keyboard away. */
-	onSubmit?: () => void;
+	/** The keyboard's Search, with the words as they stood when it was pressed;
+	 *  without it the key only puts the keyboard away. */
+	onSubmit?: (typed: string) => void;
 	onFocus?: () => void;
 	onBlur?: () => void;
 	busy?: boolean;
@@ -195,7 +196,7 @@ export function PlaceField({
 					autoCorrect={false}
 					autoCapitalize="words"
 					returnKeyType={onSubmit ? "search" : "done"}
-					onSubmitEditing={onSubmit}
+					onSubmitEditing={(e) => onSubmit?.(e.nativeEvent.text)}
 					onFocus={onFocus}
 					onBlur={onBlur}
 				/>
