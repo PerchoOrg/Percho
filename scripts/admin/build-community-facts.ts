@@ -19,6 +19,12 @@
  * the filmed communities, which carries the figures into `communities.profile`
  * — the only place the apps read them from.
  *
+ * What Search finds a community by (phase1651) is worked out here too, looser
+ * than its page's amenities: a quarter of its listings, or its own facts. The
+ * facts of a filmed community are read by Codex, on the plan, when they are
+ * newer than the last time and speak of something its listings do not name
+ * (`apps/web/lib/fmls-stats/search-amenities.ts`).
+ *
  * The unfilmed communities' rows stay in the table and go on no page
  * (phase780): the name rules (`facts.ts`) were checked against the filmed ones, and
  * over all 22,734 they hand some small complexes a whole neighbourhood's
@@ -50,6 +56,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { toSort } from '../../apps/web/lib/communities/fact-sections.js';
+import { type FactRow, newestAnswer } from '../../apps/web/lib/communities/facts-store.js';
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import { type Visit, visitPoint } from '../../apps/web/lib/communities/visit.js';
 import type { PerchoCommunity } from '../../apps/web/lib/fmls-stats/build.js';
@@ -57,10 +65,17 @@ import {
   FACTS_SELECT,
   type FactsRow,
   HOME_FEATURES,
+  type HomeFacts,
   buildHomeFacts,
   cityPrices,
   salesByCommunity,
 } from '../../apps/web/lib/fmls-stats/facts.js';
+import {
+  type Shares,
+  askShares,
+  searchAmenities,
+  toAsk,
+} from '../../apps/web/lib/fmls-stats/search-amenities.js';
 import { haversineMeters } from '../../apps/web/lib/geo/distance.js';
 import type { GeoJsonPolygonLike } from '../../apps/web/lib/geo/point-in-polygon.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
@@ -87,6 +102,8 @@ const ACTIVE_PRICE_EDGES = [0, 250_000, 350_000, 450_000, 600_000, 900_000, 10_0
 const WRITE_ROWS = 200;
 /** An end point this near the community's own is not held against its boundary. */
 const NEAR_M = 400;
+/** Codex runs at once, as `fact-sections.ts` has. */
+const ASK_AT_ONCE = 8;
 
 // Fill missing vars from .env.local (run from apps/web, as the usage says).
 for (const p of ['../../.env.local', '.env.local']) {
@@ -175,6 +192,89 @@ async function fields() {
       `[community-facts] ${name}: ${has === 0 ? 'NOT IN THE FEED' : `filled on ${values.length} of ${rows.length}`}${types.length ? ` (${types.join(', ')})` : ''}`,
     );
   }
+}
+
+/**
+ * What the filmed communities' own facts say they share, for what their
+ * listings name too seldom. Asked where the facts are newer than the last
+ * ask or speak of something not asked about yet; an ask that fails keeps
+ * what was known, and is made again next week.
+ */
+async function sharesOfFacts(
+  places: { id: string; slug: string; name: string }[],
+  homes: ReadonlyMap<string, HomeFacts>,
+): Promise<Map<string, string[]>> {
+  const rows = await readAllPages<FactRow & { community_id: string }>((from, to) =>
+    sb
+      .from('community_facts')
+      .select('*')
+      .is('left_out', null)
+      .not('plain_line', 'is', null)
+      .order('community_id')
+      .order('answer')
+      .order('side')
+      .order('place')
+      .range(from, to),
+  );
+  const byPlace = new Map<string, FactRow[]>();
+  for (const r of rows) {
+    const own = byPlace.get(r.community_id);
+    if (own) own.push(r);
+    else byPlace.set(r.community_id, [r]);
+  }
+  const cities = new Map(
+    (
+      await readByIds<{ id: string; city: string | null; state: string | null }>(
+        places.map((p) => p.id),
+        (ids, from, to) =>
+          sb
+            .from('communities')
+            .select('id, city, state')
+            .in('id', ids)
+            .order('id')
+            .range(from, to),
+      )
+    ).map((c) => [c.id, c]),
+  );
+  const kept = await openPageData<Shares>(sb, 'shares');
+  const queue = places.flatMap((place) => {
+    const newest = newestAnswer(byPlace.get(place.id) ?? []);
+    const answer = newest[0]?.answer;
+    const own = homes.get(place.id);
+    const said = toSort(newest);
+    const asked = toAsk(own?.amenityShare ?? {}, own?.sales ?? 0, said);
+    const was = kept.communities[place.slug];
+    const known = was?.answer === answer && asked.every((a) => was?.asked.includes(a));
+    return answer && asked.length > 0 && !known ? [{ place, answer, asked, said }] : [];
+  });
+  const toDo = queue.length;
+  let failed = 0;
+  await Promise.all(
+    Array.from({ length: ASK_AT_ONCE }, async () => {
+      for (let q = queue.shift(); q; q = queue.shift()) {
+        const { city = null, state = null } = cities.get(q.place.id) ?? {};
+        try {
+          const has = await askShares({ ...q.place, city, state }, q.asked, q.said);
+          kept.communities[q.place.slug] = { answer: q.answer, asked: q.asked, has };
+        } catch (e) {
+          failed += 1;
+          console.error(
+            `[community-facts] shares of ${q.place.slug}: ${e instanceof Error ? e.message : e}`,
+          );
+        }
+      }
+    }),
+  );
+  const saved = await kept.save();
+  console.error(
+    `[community-facts] what the facts say is shared: ${toDo} asked, ${failed} failed, ${saved.written} written.`,
+  );
+  return new Map(
+    places.flatMap((p) => {
+      const was = kept.communities[p.slug];
+      return was ? [[p.id, was.has] as const] : [];
+    }),
+  );
 }
 
 async function main() {
@@ -370,6 +470,10 @@ async function main() {
   const saved = await driveTo.save();
   console.error(`[community-facts] visits: ${saved.written} written, ${saved.removed} removed.`);
   if (ONLY_VISITS) return;
+  const shares = await sharesOfFacts(
+    communities.filter((c) => filmed.has(c.id)),
+    new Map(facts.map((f) => [f.communityId, f])),
+  );
   const window_from = windows[0]?.from ?? '';
   const window_to = now.toISOString().slice(0, 10);
   const rows = facts.map((f) => ({
@@ -383,6 +487,7 @@ async function main() {
     lot_acres: f.lotAcres,
     dues_monthly: f.duesMonthly,
     amenity_share: f.amenityShare,
+    search_amenities: searchAmenities(f.amenityShare, f.sales, shares.get(f.communityId)),
     beds: f.beds,
     feature_share: f.featureShare,
     price: f.price,

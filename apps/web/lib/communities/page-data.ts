@@ -32,6 +32,7 @@ export const PAGE_DATA_KINDS = [
   'commute',
   'police',
   'visit',
+  'shares',
 ] as const;
 export type PageDataKind = (typeof PAGE_DATA_KINDS)[number];
 

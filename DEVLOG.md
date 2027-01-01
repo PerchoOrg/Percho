@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 16:16 UTC — phase1651.1: the looser amenities are the weekly job's work, not one count
+
+**Objective**: the owner: 「要确保这不是一次性的，计算，在每天更新房子的管线里也要确保我们现在做的所有工作都可以持续的被维护」. What is a home's (kind, HOA, area, 55+, under contract) is written by the five-minute refresh. What is a community's had been counted once, for the demo, with 24 corrections made by hand.
+**Actions**:
+- `lib/fmls-stats/search-amenities.ts`: what Search finds a community by. A quarter of two years' listings name it (half where there are under four), or its own sourced facts say it has one. Ten amenities; the clubhouse and the trails are out (441 of 451 with a clubhouse have a pool; 471 of 889 are near a trail).
+- `build-community-facts.ts`, weekly, writes it to `community_home_facts.search_amenities` (migration `20270101170000`). It reads a filmed community's facts with Codex, on the plan, only where they speak of something the listings do not name and are newer than the last ask; what was asked and answered is kept (`community_page_data` kind 'shares'). A failed ask keeps what was known.
+- 'adult' (55+) is counted beside the amenities, from the seller's circumstances field. No page prints it.
+- `homeTraits` in `home-details.ts`: one level, a pool of its own, new, a garage for three, gated by its own listing. The demo's data is built with it, and the app is to use the same.
+**Tried first, nothing written**: 322 of 889 communities had something to ask, 131 said yes to something. Against the corrections made by hand: gated, all 6 asked agree and 4 more are right (Twin Lakes, Windward, The Georgian, Fripp Island); pool, 4 of 5, and the other 12 are named by a quarter of their listings already. One fault: ponds that only take stormwater were read as lakes; the wording now says they are not.
+**Decisions**: the profile and the page are untouched: a page still names what half its listings name. The weekly rhythm is the figures' own, two years of sales move little in a week.
+**Demo**: `/demos/search-live-v2`, same address: a high school can be searched by name (a home's own, so a community two schools serve shows by the right homes); One level, Private pool and 55+ are new; New construction is under "The home has"; Near trails and Clubhouse are gone. "Bedroom on main" and the HOA row stay as they were, his word.
+
 ## 2027-01-01 16:13 UTC — phase1652.1: the kind tag's top on the name's top, and six more sets of colours (demo)
 
 **Objective**: the owner on `/demos/kind-tags-v1`: size A is right, but its top edge has to be level with the top edge on the right, 「不然显得有点乱」; a colour for each kind is good; more sets of colours, and they must go with the app's look.

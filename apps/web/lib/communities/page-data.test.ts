@@ -28,7 +28,15 @@ describe('what a save of a community’s page data writes', () => {
     expect(changesSince(before, now)).toEqual({ write: [], remove: [] });
   });
 
-  it('knows the four kinds the page is computed from', () => {
-    expect(PAGE_DATA_KINDS).toEqual(['safety', 'values', 'highway', 'commute', 'police', 'visit']);
+  it('knows every kind the page is computed from', () => {
+    expect(PAGE_DATA_KINDS).toEqual([
+      'safety',
+      'values',
+      'highway',
+      'commute',
+      'police',
+      'visit',
+      'shares',
+    ]);
   });
 });

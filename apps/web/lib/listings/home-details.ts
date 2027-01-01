@@ -22,7 +22,7 @@
  */
 import { z } from 'zod';
 // Relative, not `@/`: the admin scripts import this file outside Next's alias.
-import { KIND } from '../fmls-stats/facts';
+import { KIND, NO_BASEMENT } from '../fmls-stats/facts';
 
 const count = z.number().int().nonnegative();
 const list = z.array(z.string().min(1)).min(1);
@@ -370,4 +370,39 @@ export function homeHighlights(home: HomeDetails): string[] {
   add(home.fireplaces !== undefined, 'Fireplace');
   add(garage === 2, '2-car garage');
   return out.slice(0, MAX_HIGHLIGHTS);
+}
+
+/** What a home is asked for in Filters, beside its numbers and its kind (phase1651). */
+export const HOME_TRAITS = [
+  'mainBedroom',
+  'oneLevel',
+  'basement',
+  'garage3',
+  'ownPool',
+  'new',
+  'gated',
+] as const;
+export type HomeTrait = (typeof HOME_TRAITS)[number];
+
+/** The ones a home has, by what its listing says now. */
+export function homeTraits(home: HomeDetails): HomeTrait[] {
+  const f = home.features ?? {};
+  const has: Record<HomeTrait, boolean> = {
+    mainBedroom: (home.levels?.main?.beds ?? 0) >= 1,
+    oneLevel: f.stories?.length === 1 && /^one$/i.test(f.stories[0] ?? ''),
+    basement: f.basement?.some((v) => !NO_BASEMENT.test(v)) ?? false,
+    garage3: (home.garageSpaces ?? 0) >= 3,
+    // A condo's listing ticks the building's pool as its own, and a house's may
+    // tick the community's: one is the house's where the listing says private,
+    // or describes a pool and names none that is shared.
+    ownPool:
+      home.kind === 'house' &&
+      (home.privatePool === true ||
+        (f.pool !== undefined && !home.communityFeatures?.some((v) => /^pool/i.test(v)))),
+    new:
+      f.condition?.some((v) => /^(new construction|under construction|to be built)$/i.test(v)) ??
+      false,
+    gated: home.communityFeatures?.some((v) => /gated/i.test(v)) ?? false,
+  };
+  return HOME_TRAITS.filter((t) => has[t]);
 }
