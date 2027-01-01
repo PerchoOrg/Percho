@@ -102,10 +102,11 @@ Rules:
 
 ## 4. Score
 
-Per buyer, per film, 0–100. Starting weights, to be tuned from the log.
+Per buyer, per film. Starting weights, to be tuned from the log.
 
-Price, place and schools carry two thirds; a place's character (tags,
-answers) is a tie-breaker (phase486; owner, 2026-11-30: 「最后用户决定去哪买租
+Price, place and schools lead. A place's tags are a tie-breaker; the answers
+to the trade-offs add up since phase1635 (below), together under price and
+under place (phase486; owner, 2026-11-30: 「最后用户决定去哪买租
 价格影响很大 还有别的因素 剩余的包括community都是次要的」, 「价格 学区 位置等等都
 是重要考虑因素」). Schools are read from the likes too — the owner chose this
 ("B") over Schools-raised-only, told of the fair-housing caution that had kept
@@ -118,10 +119,17 @@ it there: the grade follows the buyer's own likes, never who lives anywhere.
 | schools | 14 | the school grade against the liked places' (at or above → full, each letter below −0.4); plus, when Schools is raised, the grade on its own scale |
 | stated | 8 | Cost and Convenience as raised, against the film's own figures |
 | tags | 7 | shared place tags |
-| answers | 8 | matches the chosen side of answered questions |
+| answers | 24 | the trade-offs answered, 4 each up to six; a place on the other side loses as much, one on neither side gets nothing |
 | level | 10 | a community of a liked city; a home of a liked community |
 | film | 5 | new, or finished by most who start it |
 | co-like (later) | up to 15 | "liked by people who liked yours" — §8 phase C |
+
+**Answers add up** (phase1635; owner, 2026-12-31: 「答案可以累加，就是你喜欢的
+东西越多，那当然这个可以累加了」). Until then the part was 8 wide and one answer
+filled it: a place that met one of five answers stood level with one that met
+all five. A buyer's kind of home is not in this sum: it is a condition, as the
+budget is (`condition` in `content.ts`, `conditionsOf` in `opening.ts`), and is
+asked first, then schools (`turn`); the rest by what each would change.
 
 A hand-written additive table, not a trained model: there is no data to train
 on, and the FMLS agreement (§3.7 in the signed text) forbids using Licensed

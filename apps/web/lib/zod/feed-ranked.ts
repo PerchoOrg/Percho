@@ -21,9 +21,9 @@ const placeMatch = z.discriminatedUnion('field', [
   z.object({ field: z.literal('priceNear'), value: z.number().positive().max(1e9).optional() }),
   z.object({ field: z.literal('corridor'), value: z.string().trim().min(1).max(20).optional() }),
   z.object({
-    field: z.enum(['minutes', 'cityDrive', 'built', 'dues']),
+    field: z.enum(['minutes', 'cityDrive', 'built', 'dues', 'homeSqft']),
     op: z.enum(['lte', 'gte']),
-    value: z.number().min(0).max(3000),
+    value: z.number().min(0).max(10_000),
   }),
   z.object({ field: z.enum(['tag', 'notTag']), tag: z.string().trim().min(1).max(40) }),
   z.object({
