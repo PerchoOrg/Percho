@@ -1307,7 +1307,7 @@ describe("metro areas — `pool.areas`", () => {
 	const metroIds = (cards: readonly FeedCardV3[]) =>
 		cards.flatMap((c) => (c.kind === "area" && c.unit.areaSlug ? [c.id] : []));
 
-	it("deals an area before the first of its cities, one to a geo slot (phase1636)", () => {
+	it("deals an area before the first of its cities, one to a geo slot (phase1637)", () => {
 		const { cards } = films(16);
 		const geo = cards.filter((c) => c.kind === "area").map((c) => c.id);
 		expect(geo.slice(0, 4)).toEqual([
@@ -1417,7 +1417,7 @@ describe("metro areas — `pool.areas`", () => {
 	});
 });
 
-// ─── near, and much sold (phase1636) ─────────────────────────────────────────
+// ─── near, and much sold (phase1637) ─────────────────────────────────────────
 
 describe("the order of the cities", () => {
 	const at = {
@@ -1499,7 +1499,7 @@ describe("the order of the cities", () => {
 	});
 });
 
-// ─── the card the app was left on (phase1636) ────────────────────────────────
+// ─── the card the app was left on (phase1637) ────────────────────────────────
 
 describe("openOn", () => {
 	const filmed: GeoUnit = {

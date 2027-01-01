@@ -1,6 +1,6 @@
 /**
  * How much of a market a city is, 0–1: what the phone orders the filmed cities
- * by, beside how near they are (phase1636; owner, 2026-12-31: 「要考虑一定的
+ * by, beside how near they are (phase1637; owner, 2026-12-31: 「要考虑一定的
  * 热度」). Until then a buyer who had shown nothing got them by the alphabet.
  *
  * It is the homes sold there in two years (`city_home_facts`) against

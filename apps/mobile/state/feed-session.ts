@@ -76,7 +76,7 @@ interface FeedSessionState {
 	swipedThisRun: readonly string[];
 	/**
 	 * The place whose card is in front in the feed, kept so that the app opens
-	 * on it again after it was closed (phase1636, `openOn` in
+	 * on it again after it was closed (phase1637, `openOn` in
 	 * `lib/feed/generate-feed.ts`). None while a question is in front: a
 	 * question has its own places in the deck.
 	 */

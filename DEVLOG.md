@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 00:42 UTC — phase1637: the feed opens on the card it was left on, and its cities come near and much sold first
+
+**Owner**, asking what order the feed deals in and where it starts after the app was closed; told that cities came by the alphabet for someone new, and that a closed app starts a new deck: 「按照你建议的」 to both changes, and 「要考虑一定的热度」.
+**1 · where it was left.** `state/feed-session.ts` keeps `frontId`, the place in front in the feed itself (not on a place's own page or a list; none while a question is in front). The first deck of a run is dealt with `openOn` (`lib/feed/generate-feed.ts`): that card takes the deck's first place, the rest is dealt as ever. Passed over when the pool no longer holds it. A deck dealt again later in the run (a scope chosen) does not go back to it. Kept on the phone, like what was seen; "Reset preferences" clears it.
+**2 · the cities.** To the score each city now brings up to 10 for being near and 8 for how much is sold there (`standing`).
+- *Sold*: `heat`, 0–1, on a filmed city's unit from `/api/mobile/feed` (`lib/feed/city-heat.ts`): two years of sales (`city_home_facts`, already read by the route) against Atlanta's, square root. Greater Seattle has no counted sales: its people × 0.021, the middle ratio of 39 Georgia cities.
+- *Near*: full within 10 miles, nothing past 100, from the places with a heart; from the phone only while there are none. The phone is placed by its network: `middleware.ts` puts `x-percho-near` on the feed's answer, a tenth of a degree, out of Vercel's `x-vercel-ip-*`. Nobody is asked for a location, nothing is stored on the server, no request is added. The app keeps it with the pool for the next cold open.
+- *A metro area* is dealt just before the first of its cities, no longer all of them before any city.
+**Tried and changed**: near from the phone whatever was liked: someone in Atlanta who liked Bellevue went on being dealt Atlanta. Heat as a logarithm: Riverdale (692 sold) came before Alpharetta (3,398).
+**What it deals now**, on the live pool, someone new: in Atlanta Greater Atlanta, Atlanta, Marietta, Decatur, Smyrna (Greater Seattle was the fifth card); in Suwanee Atlanta, Cumming, Lawrenceville, Alpharetta; in Bellevue Greater Seattle, Seattle, Bellevue; far from both, or unknown, the most sold: Atlanta, then Seattle.
+**Checked**: `pnpm check`. On a preview, the header is each request's own on a CDN hit (a probe's clock moved on every HIT), and 89 cities carry `heat`. In a simulator (iPhone 17, production, muted): left on Ashborough Village, closed, opened again on it, nothing seen came back.
+**Left alone**: the communities' order. For someone new they are spread by city and price, and the first is the first by id, not the most sold.
+**Issue, not this phase's**: production had not built since `dc32e70d7` (phase1636's columns; three deployments in error): `agent_threads` rows had `joined_at` in their type and not in the query. `THREAD_COLUMNS` in `lib/messages/server.ts` asks for it now, the same line as on phase1636's own branch.
+**Next steps**: JavaScript and the server; phones get it by an OTA, on his word. Until then the server's two additions are read by nobody.
+
 ## 2027-01-01 00:30 UTC — phase1635: the answers to the feed's trade-off cards add up; a buyer is asked house or townhome first; words on the cards that were not so
 
 **Owner**, after a review of the cards a buyer meets: 「那你为什么要删掉 Kitty 的这张？可以先问房型。答案可以累加，就是你喜欢的东西越多，那当然这个可以累加了。改掉上面不准的字儿」 ("Kitty" is the phone's hearing of Gated). The deck deals eight: why (4th card), budget (6th, buyers), then a trade-off every 4th card from the 11th.

@@ -85,7 +85,7 @@ export interface GeoUnitDTO {
   also?: string;
   /** The place line and figures the phone prints under a filmed city's card (phase378). */
   glance?: PlaceGlance;
-  /** With a city's film (phase1636): how much of a market it is, 0–1 (`city-heat.ts`). */
+  /** With a city's film (phase1637): how much of a market it is, 0–1 (`city-heat.ts`). */
   heat?: number;
   communityCount: number;
   sampleCommunityNames: string[];

@@ -244,7 +244,7 @@ describe("recordShown — a card came to the front (phase822)", () => {
 		expect(s().recent[0]?.verdict).toBe("right");
 	});
 
-	it("keeps the feed's own card in front for the next open (phase1636)", () => {
+	it("keeps the feed's own card in front for the next open (phase1637)", () => {
 		s().recordShown(listing("l1"), 1_000, true);
 		expect(s().frontId).toBe("l1");
 		// A card of a place's own page is not where the feed was left.

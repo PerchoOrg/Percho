@@ -94,7 +94,7 @@ export interface FeedPool {
 	 */
 	areas?: readonly GeoUnit[];
 	/**
-	 * About where the phone is, by its network (phase1636): the cities near it
+	 * About where the phone is, by its network (phase1637): the cities near it
 	 * are dealt first. Absent when the server could not tell.
 	 */
 	near?: { lat: number; lng: number } | undefined;
@@ -166,7 +166,7 @@ export interface GenerateFeedInput {
 	search?: SearchSignals;
 	/**
 	 * The id of the card the deck opens on: the one in front when the app was
-	 * last left (phase1636, `frontId` in `state/feed-session.ts`), seen or not.
+	 * last left (phase1637, `frontId` in `state/feed-session.ts`), seen or not.
 	 * It takes the deck's first place and the rest is dealt as ever. Passed
 	 * over when the pool no longer holds it.
 	 */
@@ -203,7 +203,7 @@ function firstUnseen<T>(
 }
 
 /**
- * What a city brings beside the buyer's taste (phase1636): up to 10 for being
+ * What a city brings beside the buyer's taste (phase1637): up to 10 for being
  * near and 8 for being a market (`GeoUnit.heat`). Owner, 2026-12-31:
  * 「按照你建议的」 to near first and much sold, 「要考虑一定的热度」; until then a
  * buyer who had shown nothing was dealt the cities by the alphabet.
@@ -1417,7 +1417,7 @@ function pickMetroArea(ctx: FillContext): FeedCardV3 | null {
 
 /**
  * The best city not yet dealt, its metro area first: the wider frame, one to a
- * slot. An area's turn is its first city's (phase1636) — every area used to
+ * slot. An area's turn is its first city's (phase1637) — every area used to
  * come before any city, and a buyer in Atlanta met Greater Seattle on the
  * fifth card. One with none of its cities here comes after them all.
  */
