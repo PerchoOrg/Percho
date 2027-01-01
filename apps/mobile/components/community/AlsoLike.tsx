@@ -95,10 +95,11 @@ export function AlsoLike({
 							]}
 							resizeMode="cover"
 						/>
-						{/* One line: a long name gives size, not letters. */}
+						{/* A long name takes a second line: on one, "Polo Golf &
+						    Country Club" was too small to read (phase1645). */}
 						<Text
 							style={styles.name}
-							numberOfLines={1}
+							numberOfLines={2}
 							adjustsFontSizeToFit
 							minimumFontScale={0.75}
 						>

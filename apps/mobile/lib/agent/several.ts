@@ -94,6 +94,8 @@ type Made = {
 	/** The lists made, by client; the link's under `LINK`. */
 	lists: Readonly<Record<string, string>>;
 	sent: readonly string[];
+	/** Whose share sheet closed without saying whether the link went. */
+	unsure: readonly string[];
 };
 
 /** More than one person has a link for all of them beside their own lists; so has "anyone". */
@@ -102,15 +104,32 @@ export const hasLink = (d: Pick<Made, "clients">) => d.clients.length !== 1;
 /**
  * Lists made for a draft that it is no longer for: of a client taken out, and
  * all of them when one client became several, or the other way, before anything
- * was sent. A list that was sent is its client's and stays.
+ * was sent. A list that was sent is its client's and stays, and so does one
+ * that may have been (phase1645): its link would open on nothing.
  */
 export function listsToDrop(d: Made): string[] {
 	const names = Object.keys(d.lists);
-	if (d.sent.length === 0 && names.length > 0 && LINK in d.lists !== hasLink(d))
+	const out = [...d.sent, ...d.unsure];
+	if (
+		names.length > 0 &&
+		LINK in d.lists !== hasLink(d) &&
+		!names.some((n) => out.includes(n))
+	)
 		return names;
 	return names.filter(
-		(n) => n !== LINK && !d.clients.includes(n) && !d.sent.includes(n),
+		(n) => n !== LINK && !d.clients.includes(n) && !out.includes(n),
 	);
+}
+
+/**
+ * Clients whose list was made for them alone, and may have been sent, in a
+ * draft that is now for several (phase1645). That list stays theirs; the draft
+ * lets go of it, and they get another under the link, where each taps their
+ * own name: without one, theirs is not there to tap.
+ */
+export function listsToLeave(d: Made): string[] {
+	if (!hasLink(d) || LINK in d.lists) return [];
+	return d.clients.filter((c) => c in d.lists && d.unsure.includes(c));
 }
 
 /** "Lily and Daniel", "Lily, Daniel and Mei", "Lily, Daniel and 3 more". */

@@ -152,6 +152,8 @@ export type BuyerPickPage =
 			homesAre?: "budget" | "brief";
 			/** The homes answer more than a price (phase1127); absent from an older server. */
 			homesFit?: boolean;
+			/** The agent named no budget (phase1645): every home for sale is here; absent from an older server. */
+			homesAny?: boolean;
 			/** Tables of facts written for this buyer; absent from an older server. */
 			blocks?: {
 				title: { en: string };

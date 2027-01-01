@@ -78,6 +78,8 @@ export interface PicksDraft {
 	 */
 	lists: Record<string, string>;
 	sent: string[];
+	/** Whose share sheet closed without saying whether the link went (phase1179). */
+	unsure: string[];
 	updatedAt: string;
 }
 
@@ -103,6 +105,7 @@ const EMPTY: Omit<PicksDraft, "id" | "userId" | "updatedAt"> = {
 	chat: null,
 	lists: {},
 	sent: [],
+	unsure: [],
 };
 
 /** Unfinished picks kept beside the ones in hand, at most; the oldest go first. */
@@ -214,7 +217,10 @@ export const usePicksDraft = create<DraftState>()(
 				return {
 					...current,
 					...raw,
-					kept: raw.kept ?? [],
+					kept: (raw.kept ?? []).map((k) => ({
+						...k,
+						unsure: k.unsure ?? [],
+					})),
 					draft: {
 						...draft,
 						// One kept from before phase1172 has no id, and was opened from no page.
@@ -225,6 +231,7 @@ export const usePicksDraft = create<DraftState>()(
 						kind: "all",
 						langs: draft.langs ?? {},
 						threads: draft.threads ?? {},
+						unsure: draft.unsure ?? [],
 					},
 				};
 			},

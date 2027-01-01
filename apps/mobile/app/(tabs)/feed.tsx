@@ -663,7 +663,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		...(RANKED_HOMES ? { ranked: rankedRequest } : {}),
 	});
 	// Gone on from the place the page was opened on: no longer its pool alone.
-	const pool = (wentOn.length > 0 ? wholePool() : null) ?? ownPool;
+	const goneOn = wentOn.length > 0;
+	const pool = (goneOn ? wholePool() : null) ?? ownPool;
 
 	// A place's page is the same visit to the app, not another one.
 	useEffect(() => {
@@ -911,8 +912,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const s = useFeedSession.getState();
 		const current = deckRef.current;
 		if (focus) {
-			// A list is dealt whole.
-			if (focus.kind === "list") return;
+			// A list is dealt whole, and so is a place gone on to: past it is the
+			// end page, not what else the phone's whole pool holds (phase1645).
+			if (focus.kind === "list" || goneOn) return;
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
 			const more = focusDeck(
@@ -941,7 +943,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		setDeck((d) => [...d, ...result.cards]);
 
 		setEngineExhausted(result.exhausted);
-	}, [stage, focus]);
+	}, [stage, focus, goneOn]);
 
 	/**
 	 * A shared link opened the app here (phase337, owner: "跳转到app的explore页面
@@ -2113,12 +2115,13 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}
 				const around = poolAround(poolRef.current, top, testHomesRef.current);
 				const place = placeWithin(top, around);
-				// Its cities or its communities are the next card already.
+				// Its cities or its communities are the next card already — not where
+				// the next card is of somewhere else (Greater Seattle's, phase1645).
 				if (
 					place &&
 					place.kind !== "community" &&
 					focus?.kind === "list" &&
-					placeList(focus.id).next !== undefined &&
+					placeList(focus.id).next?.away === false &&
 					activeIndex === 0
 				) {
 					pager.current?.page(1);
@@ -2272,6 +2275,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		// which says where to go on to (phase1639; it was greyed until then).
 		const homes = homesDeck ? deck.filter((c) => c.kind === "listing") : [];
 		const at = card?.kind === "listing" ? homes.indexOf(card) + 1 : 0;
+		// Of all there are for sale, not of those read so far (phase1645).
+		const homesKnown =
+			pool.communities.find((c) => c.slug === focus?.id)?.homesForSale ?? 0;
 		const deckHome =
 			homesDeck && card?.kind === "listing"
 				? {
@@ -2280,7 +2286,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						onBack: backOrFeed,
 						next: {
 							at,
-							of: homes.length,
+							of: exhausted ? homes.length : Math.max(homes.length, homesKnown),
 							onPress: () => pager.current?.page(1),
 						},
 					}
@@ -2333,8 +2339,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// The pool is in but the deck has not been composed from it yet — still
 	// loading as far as the buyer is concerned (see `composedPoolReady`).
 	const composing = composedPoolReady !== poolReady;
+	// A place whose cards are not read yet has not ended: with nothing in its
+	// deck the server has to say so itself (phase1645; no connection read
+	// "That’s all 0 homes for sale in here").
+	const unread = focus !== undefined && deck.length === 0 && !exhausted;
 	const showExhausted =
-		atEnd && (engineExhausted || exhausted) && !loading && !composing;
+		atEnd &&
+		(engineExhausted || exhausted) &&
+		!loading &&
+		!composing &&
+		!unread;
 
 	/**
 	 * Tell the launch animation the feed is ready (`lib/splash-gate.ts`). It

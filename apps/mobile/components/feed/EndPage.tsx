@@ -5,7 +5,10 @@
  * 建议来做」 off `/demos/swipe-goes-on-v2`.
  *
  * It comes in from the right as the next card would. A swipe on goes to the
- * large one; a swipe back, to the last card.
+ * large one; a swipe back, to the last card. A community opens as a page of its
+ * own over this one, which has to be here to come back to: it goes back to its
+ * place as that page comes in, and is not turned away (phase1645; it left an
+ * empty screen behind).
  */
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -56,6 +59,7 @@ export function EndPage({
 	const { height, width } = useWindowDimensions();
 	const x = useSharedValue(0);
 	const goesOn = first !== undefined;
+	const opensOver = first?.card.kind === "community";
 	const turned = (step: 1 | -1) => {
 		if (step === -1) onPrev();
 		else if (first) onNext(first);
@@ -71,6 +75,11 @@ export function EndPage({
 			const back = e.translationX > TURN || e.velocityX > FLICK;
 			if (!back && !(on && goesOn)) {
 				x.value = withSpring(0, { damping: 30, stiffness: 300 });
+				return;
+			}
+			if (!back && opensOver) {
+				x.value = withSpring(0, { damping: 30, stiffness: 300 });
+				runOnJS(turned)(1);
 				return;
 			}
 			x.value = withTiming(

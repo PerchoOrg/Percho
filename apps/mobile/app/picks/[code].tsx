@@ -115,6 +115,7 @@ import {
 import { updatePick } from "../../lib/agent/api";
 import { callAgent, contactAgent, emailAgent } from "../../lib/agent/contact";
 import {
+	type HomesSaid,
 	dollars,
 	figureParts,
 	homeSpecs,
@@ -227,7 +228,7 @@ export default function BuyerPicksScreen() {
 		readSignedOut.current = !userId;
 		if (userId) {
 			for (const p of page.places) {
-				void takeAnswer(userId, page.code, p, p.reaction.verdict);
+				void takeAnswer(userId, page.code, p, p.reaction.verdict, true);
 			}
 			// A new home in budget here comes to the phone first (phase945).
 			void askForPush();
@@ -288,9 +289,15 @@ export default function BuyerPicksScreen() {
 		setWhoOpen(true);
 		return true;
 	};
+	/** Who they said they are, while what they had answered is still to get there. */
+	const heard = useRef<string | null>(null);
+	/** The agent is not to be written to, by a block in their conversation. */
+	const [off, setOff] = useState(false);
 	/** Said who they are: what they had just answered goes on their list, and the page is theirs. */
 	const said = async (say: SayWho) => {
-		const came = await sayWho(code, say);
+		const called = JSON.stringify(say);
+		// Tried again for the answer alone: a name said twice is a second person's.
+		const came = heard.current === called ? "ok" : await sayWho(code, say);
 		if (came !== "ok") return came;
 		if (who?.is !== "ask" && who?.name === null && "name" in say) {
 			// The list was theirs already, and has a name now.
@@ -298,7 +305,15 @@ export default function BuyerPicksScreen() {
 			setWhoOpen(false);
 			return came;
 		}
-		if (asking) await answerPick(code, asking.path, asking.body);
+		if (asking) {
+			const status = await answerPick(code, asking.path, asking.body);
+			if (status === 403) setOff(true);
+			else if (status !== 200) {
+				heard.current = called;
+				return "failed";
+			}
+		}
+		heard.current = null;
 		setAsking(null);
 		await read();
 		setWhoOpen(false);
@@ -362,6 +377,7 @@ export default function BuyerPicksScreen() {
 			setAsking({ path, body });
 			setWhoOpen(true);
 		}
+		if (status === 403) setOff(true);
 		return status === 200;
 	};
 	/** From the preview: the client's own link; sharing a draft makes it Active (phase921). */
@@ -503,7 +519,13 @@ export default function BuyerPicksScreen() {
 									number={hasMap && p.at ? i + 1 : null}
 									agent={page.agent}
 									fit={fit}
-									homesFit={page.homesFit ?? fit}
+									homesSaid={
+										(page.homesFit ?? fit)
+											? "fit"
+											: page.homesAny
+												? "any"
+												: "budget"
+									}
 									onVerdict={(v) =>
 										setVerdicts((all) => ({ ...all, [p.id]: v }))
 									}
@@ -523,6 +545,7 @@ export default function BuyerPicksScreen() {
 							verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
 							unsent={unsent}
 							sentBefore={page.answersSentBefore}
+							messagesOff={off}
 							name={preview ? null : (who?.name ?? null)}
 							asksName={
 								!preview &&
@@ -747,7 +770,7 @@ function PlaceCard({
 	number,
 	agent,
 	fit,
-	homesFit,
+	homesSaid,
 	onVerdict,
 	onAnswer,
 	onKept,
@@ -767,8 +790,8 @@ function PlaceCard({
 	agent: Agent;
 	/** A page made for one buyer: a Maybe, reasons, the homes that fit. */
 	fit: boolean;
-	/** The homes answer more than a price: "that fit", not "in your budget". */
-	homesFit: boolean;
+	/** What the homes answer: more than a price, "that fit"; a price; or nothing. */
+	homesSaid: HomesSaid;
 	onVerdict: (v: BuyerVerdict | null) => void;
 	/** An answer of any kind was given: what was sent to the agent is no longer all of it. */
 	onAnswer: () => void;
@@ -963,15 +986,17 @@ function PlaceCard({
 							adjustsFontSizeToFit
 							minimumFontScale={0.8}
 						>
-							{homesButtonLabel(homes.length, freshCount, homesFit)}{" "}
+							{homesButtonLabel(homes.length, freshCount, homesSaid)}{" "}
 							{homesOpen ? "▾" : "›"}
 						</Text>
 					</Pressable>
 				) : (
 					<Text style={styles.homesNone}>
-						{homesFit
+						{homesSaid === "fit"
 							? "No homes for sale that fit right now"
-							: "No homes for sale in your budget right now"}
+							: homesSaid === "any"
+								? "No homes for sale right now"
+								: "No homes for sale in your budget right now"}
 					</Text>
 				)}
 				{homesOpen
@@ -1030,10 +1055,12 @@ function PlaceCard({
 							</Pressable>
 						))
 					: null}
-				{homesOpen && outside > 0 ? (
+				{homesOpen && outside > 0 && homesSaid !== "any" ? (
 					<Text style={styles.homesNone}>
 						{outside} more for sale here{" "}
-						{homesFit ? "outside your search" : "outside your budget"}
+						{homesSaid === "fit"
+							? "outside your search"
+							: "outside your budget"}
 					</Text>
 				) : null}
 
@@ -1230,6 +1257,7 @@ function SendAnswers({
 	verdicts,
 	unsent,
 	sentBefore,
+	messagesOff,
 	name,
 	asksName,
 	onNotMe,
@@ -1240,6 +1268,7 @@ function SendAnswers({
 	verdicts: (BuyerVerdict | null)[];
 	unsent: boolean;
 	sentBefore: boolean;
+	messagesOff: boolean;
 	/** Who the answers are from, as the agent knows them; null until they have said. */
 	name: string | null;
 	/** A link for anyone: their name goes with the shortlist, or the agent cannot tell whose it is. */
@@ -1313,7 +1342,11 @@ function SendAnswers({
 					</Text>
 				</Pressable>
 			)}
-			{state === "failed" ? (
+			{messagesOff ? (
+				<Text style={styles.failed}>
+					Messages are off in this conversation.
+				</Text>
+			) : state === "failed" ? (
 				<Text style={styles.failed}>
 					That didn’t go through. Please try again.
 				</Text>

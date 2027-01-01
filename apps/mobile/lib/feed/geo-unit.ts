@@ -53,6 +53,8 @@ export interface GeoUnit {
 	basicCommunities?: number;
 	/** The slug of the city's page, `/city/<slug>` — present with the film. */
 	citySlug?: string;
+	/** With a city's card of photographs: the metro area it is in (phase1645). */
+	areaName?: string;
 	/**
 	 * The slug of a METRO AREA's page, `/area/<slug>` (phase1461). Only a unit
 	 * of level "area" has it, and such a unit never has `citySlug`: it comes in

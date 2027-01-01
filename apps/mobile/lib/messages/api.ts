@@ -61,19 +61,19 @@ export async function listAgents(): Promise<FoundAgent[] | null> {
 	}
 }
 
-/** Whose code or link it is (phase1636), for anyone; null when it is nobody's, or could not be read. */
+/** Whose code or link it is (phase1636), for anyone: "none" when it is nobody's, "failed" when it could not be read. */
 export async function agentToConnect(
 	slug: string,
-): Promise<AgentToConnect | null> {
+): Promise<AgentToConnect | "none" | "failed"> {
 	try {
 		const res = await fetch(
 			`${apiBase()}/api/mobile/messages/with/${encodeURIComponent(slug)}`,
 		);
-		if (!res.ok) return null;
+		if (!res.ok) return res.status === 404 ? "none" : "failed";
 		const json = (await res.json()) as { agent?: AgentToConnect };
-		return json.agent ?? null;
+		return json.agent ?? "none";
 	} catch {
-		return null;
+		return "failed";
 	}
 }
 
