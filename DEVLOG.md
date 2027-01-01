@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 08:41 UTC — phase1648: a demo of Search and Community Picks by the homes for sale now
+
+**Objective**: the owner's review of the filters. First (2026-12-31): Greater Seattle out of Where, a way to choose places that holds as they grow, what is chosen in plain sight, and no community missed that may fit. Then his rule for it (2027-01-01): 「每次做 filtering 的时候，就是对房子在做 filtering，然后 … 显示这些 community」, on homes active or pending now, with the community's price range read from them, one demo of it all, and the same in the agent's Picks.
+**Actions**: `apps/web/public/demos/search-live-v1/` (`index.html`, `data.js`). A demo only: no app or server code is changed. The data is 889 communities and 4,837 homes as the 19:17 PST refresh left them, as figures alone: no address, no MLS number.
+**What today's rule does, measured on those homes** (`packages/shared/src/finder.ts`: price against the 10th-90th percentile of two years' sales, the rest against the middle sale):
+- $800K-$1.2M: 261 shown, 110 of them with nothing for sale that fits, 33 missed that have one. With 3,000 sq ft: 161 shown, 74 with nothing, 59 missed.
+- In 249 of the 772 communities with a home for sale, the homes' range runs more than 10% past the range printed on the card. 116 of the 889 have none for sale.
+- Gated needs half the listings to say so, so a community with one gated section never gets it: 139 have it, 50 more have a home for sale whose own listing says gated. Pool stands (the owner: half the listings is enough, a club's pool is a pool too); about 17 whose sourced facts name one lack it. Golf is wrong on Butner Estates. "Trails" is FMLS's "Near Trails/Greenway".
+- A part of Atlanta is cut by the point, so it splits cities: Northeast holds 23 of Suwanee's 36.
+**Decisions, in the demo**:
+- A community shows when ONE home for sale or pending meets everything asked of a home; what is asked of a place (where, commute, amenities, schools) is asked of the community. Gated is either.
+- The tile says the range of all its homes now and "2 of 8 homes fit".
+- Conditions are chips under the box, each with its own way off. Where, Price, Home type and More are four tabs of one sheet.
+- Where is one page: a field, seven parts, twelve cities, close to work. Other cities and other metro areas are found by typing.
+- A part takes its cities whole: a city is in every part that holds a third of its communities (the City of Atlanta stays by the point).
+**Checks**: headless Chrome at 1100 and 390 wide, every flow of both screens; 32 mixes of price, bedrooms and home type against the homes counted one by one, none differ.
+**Not measured**: how many pending homes FMLS has that we do not. The refresh brings in new Active ones only, and the feed's hour was kept for it.
+**Assumptions**: home type is read from the style in the demo; the real one needs FMLS's PropertySubType stored.
+**Next steps**: his word on the demo and on the plan (the feed every few minutes, the filter on homes at the server, then the screens). This replaces two earlier rulings for the range on a card: 2026-12-07 (sold first, asking where none) and 2026-12-21 (the middle of homes sold).
+
 ## 2027-01-01 08:34 UTC — phase1647.1: OTA of Community Picks' way back to Messages, to 1.3.0 and 1.2.0
 
 **Actions**: the app halves of phase1646 and phase1647 (21 files, one patch for both), on the owner's 「ota」 to my question naming both changes and both versions.

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>搜索：按现在在卖的房子找小区</title>
+<link rel="stylesheet" href="/demos/agent-first-screen-v2/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:25px;line-height:1.3;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 6px}
+.lead{margin:0 0 16px;color:#3F4A45;max-width:720px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.pick button{font:600 14px/1 -apple-system,"PingFang SC",sans-serif;padding:11px 14px;border-radius:18px;border:1px solid #CDD4D0;background:#fff;color:#111;cursor:pointer}
+.pick button[aria-pressed=true]{background:#0E4534;border-color:#0E4534;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:14px}
+.side{flex:1;min-width:280px;max-width:470px}
+.side ol{margin:0 0 22px;padding-left:20px}.side li{margin:0 0 10px;color:#3F4A45}.side li b{color:#111}
+.cmp{background:#fff;border:1px solid #D9DFDC;border-radius:14px;padding:16px 18px;margin:0 0 22px}
+.cmp p{margin:0;color:#3F4A45}.cmp b{color:#111}
+.note{font-size:14px;color:#5E6863;margin:0}
+
+.phone{position:relative;width:390px;max-width:calc(100vw - 32px);height:min(800px,calc(100vh - 40px));min-height:620px;border-radius:34px;overflow:hidden;border:1px solid #D5DBD8;background:#fff;line-height:1.25;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.phone button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.scroll{overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.scroll::-webkit-scrollbar,.hs::-webkit-scrollbar{display:none}
+.hs{display:flex;overflow-x:auto;scrollbar-width:none}
+#map{position:absolute;inset:0;z-index:0;background:#E8ECE9}
+#map .leaflet-control-zoom{display:none}#map .leaflet-control-attribution{font-size:10px}
+.nm{background:none;border:0;box-shadow:none;padding:0;font:600 12px/1.1 -apple-system,sans-serif;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}.nm::before{display:none}
+.top{position:absolute;z-index:2;left:0;right:0;top:0;padding-top:18px}
+.list .top,.picks .top{background:#fff}
+.box{height:46px;border-radius:23px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.14);display:flex;align-items:center;padding:0 16px;color:#737373;font-size:17px;margin:0 16px}
+.btns{display:flex;gap:5px;padding:10px 14px 0}
+.btns button{flex:none;height:36px;padding:0 10px;border:1px solid #E2E2E2;border-radius:18px;font-size:15px;font-weight:500;background:#fff}
+.mapv .btns button{border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btns i{font-style:normal;font-size:11px;color:#5E5E5E;margin-left:3px}
+.chips{display:flex;align-items:center;padding:8px 0 0}
+.chips .hs{flex:1;gap:6px;padding:2px 8px 4px 16px;margin-right:6px}
+.chip{flex:none;display:flex;align-items:center;height:34px;border-radius:17px;background:#0E4534;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.chip button{height:34px}.chip .w{padding-left:12px}.chip .x{width:30px;text-align:center;font-size:15px;opacity:.85}
+.mapv .chip{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.clr{flex:none;height:34px;padding:0 16px 0 6px!important;font-size:15px;font-weight:600;color:#0E4534!important}
+.mapv .clr{background:#fff;border-radius:17px;padding:0 12px!important;margin-right:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.sum{font-size:14px;color:#5E5E5E;padding:10px 16px 8px}
+.results{position:absolute;inset:0;overflow-y:auto;z-index:1;background:#fff}
+.mapv .results{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 96px}
+.tile{position:relative;isolation:isolate;height:232px;border-radius:14px;overflow:hidden;background:#DDE2DF}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile::after{content:"";position:absolute;inset:42% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.tile p{position:absolute;left:10px;right:10px;bottom:9px;z-index:1;margin:0;color:#fff;font-size:13px;line-height:1.35}
+.tile p>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile p b{font-size:16px;font-weight:600}.tile p strong{font-weight:600}
+.tile em{position:absolute;z-index:1;right:8px;top:8px;width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.22);font-style:normal;color:#fff;text-align:center;line-height:24px;font-weight:700}
+.tile.on{box-shadow:0 0 0 3px #0E4534}.tile.on em{background:#0E4534}
+.none{grid-column:1/-1;font-size:15px;color:#5E5E5E;line-height:1.45;padding:4px 0 12px}
+.sw{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:26px;height:46px;border-radius:23px;padding:0 22px!important;background:#0E4534!important;color:#fff!important;font-weight:600;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,.28);white-space:nowrap}
+.card{position:absolute;z-index:2;left:16px;right:16px;bottom:86px;display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px;box-shadow:0 3px 14px rgba(0,0,0,.2)}
+.card img{width:76px;height:76px;border-radius:10px;object-fit:cover;background:#DDE2DF}
+.card div{flex:1;min-width:0}.card b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card span{display:block;font-size:14px;color:#5E5E5E;margin-top:3px}
+.card .add{flex:none;width:34px;height:34px;border-radius:17px;border:2px solid #0E4534;color:#0E4534;text-align:center;font-weight:700}.card .add.on{background:#0E4534;color:#fff}
+
+/* Community Picks */
+.pt{font:700 26px/1.2 ui-serif,"New York",Georgia,serif;padding:4px 16px 0}
+.pl{font-size:15px;color:#5E5E5E;padding:5px 16px 10px;line-height:1.35}
+.prow{display:flex;gap:8px;padding:0 16px}
+.prow input{flex:1;min-width:0;height:46px;border:0;border-radius:23px;background:#F2F2F2;padding:0 16px;font:17px -apple-system,sans-serif;outline:none}
+.prow button{flex:none;height:46px;border-radius:23px;border:1px solid #E2E2E2;padding:0 16px;font-weight:600;font-size:16px}
+.tray{position:absolute;z-index:3;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid #E2E2E2;display:flex;align-items:center;gap:10px;padding:0 16px 14px}
+.tray div{display:flex;gap:5px;flex:1}.tray img{width:38px;height:38px;border-radius:8px;object-fit:cover}
+.tray span{font-size:15px;color:#5E5E5E}.tray button{height:46px;border-radius:23px;background:#0E4534;color:#fff;font-weight:600;padding:0 20px}
+.tr .sw{bottom:98px}.tr .card{bottom:156px}
+
+/* the one sheet */
+.dim{position:absolute;z-index:5;inset:0;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet{position:absolute;z-index:6;left:0;right:0;bottom:0;top:46px;background:#fff;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(103%);transition:transform .26s ease}
+.open .dim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:#C9C9C9;margin:8px auto 4px;flex:none}
+.tabs{display:flex;flex:none;border-bottom:1px solid #E2E2E2;padding:0 8px}
+.tabs button{flex:1;height:48px;text-align:center;font-size:16px;font-weight:500;color:#5E5E5E;position:relative;white-space:nowrap}
+.tabs .on{color:#111;font-weight:700}.tabs .on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:2px;background:#0E4534}
+.tabs .set::before{content:"";display:inline-block;width:7px;height:7px;border-radius:4px;background:#0E4534;margin-right:5px;vertical-align:2px}
+.body{flex:1;padding:14px 20px 24px}
+.field{width:100%;height:46px;border:0;border-radius:12px;background:#F2F2F2;padding:0 12px;font:17px -apple-system,sans-serif;color:#111;outline:none}
+.field::placeholder,.prow input::placeholder{color:#737373}
+.g{font-size:19px;font-weight:700;padding:20px 0 8px}.body>.g:first-child{padding-top:4px}
+.qn{font-size:14px;color:#5E5E5E;padding:12px 0 6px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cells.three{grid-template-columns:1fr 1fr 1fr}.cells.one{grid-template-columns:1fr}.cells.three .cell{font-size:14px!important;padding:0 3px!important}
+.cell{min-height:44px;border:1px solid #E2E2E2!important;border-radius:10px;text-align:center!important;font-size:15px!important;padding:0 6px!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cell.big{height:58px;text-align:left!important;padding:0 12px!important;font-weight:600!important}
+.cell.big small{display:block;font-weight:400;font-size:13px;color:#5E5E5E;margin-top:3px;overflow:hidden;text-overflow:ellipsis}
+.cell.in{border-color:#0E4534!important;color:#0E4534;font-weight:600}
+.cell.on,.bar .on{background:#0E4534;border-color:#0E4534!important;color:#fff;font-weight:600}.cell.on small{color:#B9CEC5}
+.cell:disabled,.bar button:disabled{color:#C4C4C4;cursor:default}.cell:disabled small{color:#C4C4C4}
+.bar{display:flex;height:42px;border:1px solid #E2E2E2;border-radius:10px;overflow:hidden}.bar button{flex:1;text-align:center;font-size:15px}.bar button+button{border-left:1px solid #E2E2E2}
+.hit{display:flex;width:100%;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid #EDEDED!important}
+.hit div{flex:1}.hit b{display:block;font-size:16px;font-weight:600}.hit span{font-size:14px;color:#5E5E5E}
+.hit i{width:24px;height:24px;border-radius:12px;border:1.5px solid #D5D5D5;font-style:normal;color:#fff;text-align:center;line-height:21px;font-size:13px;font-weight:700}.hit.on i{background:#0E4534;border-color:#0E4534}
+.fig{font:700 28px/1.2 ui-serif,"New York",Georgia,serif;text-align:center;padding:26px 0 30px}
+.sl{position:relative;height:44px;margin:0 14px;touch-action:none}
+.sl .tk{position:absolute;left:0;right:0;top:20px;height:4px;border-radius:2px;background:#E2E2E2}.sl .fl{position:absolute;top:20px;height:4px;background:#0E4534}
+.sl .th{position:absolute;top:8px;width:28px;height:28px;margin-left:-14px;border-radius:14px;background:#fff;border:1px solid #DADADA;box-shadow:0 1px 5px rgba(0,0,0,.22);cursor:grab}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:#5E5E5E;padding:4px 0}
+.foot{flex:none;display:flex;gap:14px;align-items:center;border-top:1px solid #E2E2E2;padding:10px 20px 24px}
+.foot .cl{font-weight:600;font-size:16px;color:#0E4534}.foot .cl:disabled{color:#C4C4C4}
+.foot .go{flex:1;height:52px;border-radius:26px;background:#0E4534;color:#fff;font-weight:600;text-align:center;font-size:15px;white-space:nowrap}.foot .go.no{background:#8FA39B}
+</style>
+</head>
+<body>
+<main>
+<h1>搜索：按现在在卖的房子找小区</h1>
+<p class="lead">手机可以点，里面是真实数据：889 个小区，以及其中 4,837 套现在在卖或 pending 的房子。买家的搜索和经纪人的 Community Picks 用同一套筛选。</p>
+<div class="pick" id="modes"><button data-m="search" aria-pressed="true">买家搜索</button><button data-m="picks" aria-pressed="false">经纪人 Community Picks</button></div>
+<div class="pick" id="tries"><button data-t="1">试：$800K–$1.2M，4 房以上</button><button data-t="2">试：North Atlanta，Gated，有 Pool</button><button data-t="0">清空</button></div>
+<div class="row">
+<div class="phone mapv" id="ph"></div>
+<div class="side">
+<div class="cmp"><h2>同样的条件，现在的规则会怎样</h2><p id="cmp"></p></div>
+<h2>改了什么</h2>
+<ol>
+<li><b>按房子筛，再显示小区。</b>小区里有一套现在在卖或 pending 的房子同时符合价格、房间、面积等所有条件，它就出现；一套都没有就不出现。</li>
+<li><b>卡片写清楚有几套符合。</b>第二行是这个小区现在所有房子的价格范围，第三行是“2 of 8 homes fit”。</li>
+<li><b>选了什么，一直看得见。</b>每个条件是搜索框下面的一个绿色标签，点 × 去掉，点文字回去改。</li>
+<li><b>四类条件在一张面板里。</b>Where、Price、Home type、More 是上面的四个页签，不用关掉再打开。底部按钮一直写着还剩几个小区、几套房。</li>
+<li><b>选地方只有一页。</b>打字、7 个大区、12 个常见城市、上班通勤。其他城市靠打字。Seattle 和别的都会区不列出来，打字才有。</li>
+<li><b>选一个大区，就包括里面的整个城市。</b>这些城市会有绿框。Suwanee 这种跨两个大区的，选哪边都有。再点其中一个城市，就缩到这个城市。</li>
+</ol>
+<p class="note">房源是 2026 年 12 月 31 日晚上 7:17（太平洋时间）读到的，这一页不会自己更新。独栋、townhome、condo 在这一页是按房屋风格推算的，正式版用 FMLS 的房型。</p>
+</div>
+</div>
+</main>
+<script src="/demos/agent-first-screen-v2/leaflet.js"></script>
+<script src="/demos/search-live-v1/data.js"></script>
+<script>
+const {C,H,A}=window.D,HOST=/percho\.co$/.test(location.hostname)?"":"https://www.percho.co";
+const cover=(i)=>/^https?:/.test(i)?i:HOST+"/api/photo/cover/"+i;
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const PART={north:"North Atlanta",northwest:"Northwest Atlanta",northeast:"Northeast Atlanta",intown:"Intown Atlanta",south:"South of Atlanta",east:"East of Atlanta",west:"West of Atlanta"};
+const WORK={downtown:"Downtown Atlanta",buckhead:"Buckhead",perimeter:"Perimeter",airport:"Airport"};
+const KIND=["House","Townhome","Condo"],KINDS=["Houses","Townhomes","Condos"],OK=["house","townhome","condo"];
+const FEAT=[["Bedroom on main",1,"mainBedroom"],["Basement",2,"basement"],["3-car garage",4,"garage3"]];
+const AM={gated:"Gated",golf:"Golf",lake:"Lake",pool:"Pool",tennis:"Tennis",pickleball:"Pickleball",clubhouse:"Clubhouse",playground:"Playground",fitness:"Fitness center",trails:"Near trails",dogpark:"Dog park"};
+const GR=[[2,"Great"],[1,"Excellent"],[0,"Top-rated"]];
+const LOT={0.25:"1/4 acre",0.33:"1/3 acre",0.5:"1/2 acre",1:"1 acre"};
+const STATE={GA:"Georgia"};"AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC Washington D.C.,FL Florida,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming".split(",").forEach((x)=>STATE[x.slice(0,2)]=x.slice(3));
+const STEPS=[];for(let v=100;v<=1000;v+=25)STEPS.push(v);for(let v=1050;v<=2000;v+=50)STEPS.push(v);for(let v=2250;v<=3000;v+=250)STEPS.push(v);
+const LAST=STEPS.length-1,MAX=5,NEWYEAR=2026;
+const usd=(k,d=2)=>k<1000?`$${k}K`:`$${+(k/1000).toFixed(d)}M`;
+const HC=C.map(()=>[]);for(const h of H)HC[h[0]].push(h);
+const count=(f)=>{const m=new Map();for(const c of C){const k=f(c);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))};
+const CITIES=count((c)=>c.c+"|"+c.s),DIST=count((c)=>c.d),PARTS=Object.keys(PART);
+const inPart=(p)=>{const l=count((c)=>c.r===p?c.c:null);return l.slice(0,3).map((x)=>x[0]).join(", ")};
+// A city is in a part as a whole: in every part that holds a third of its communities. The
+// City of Atlanta is on all sides of itself and stays by the point; a community is always in its own.
+const partsOf={};{const by={};for(const c of C)((by["c:"+c.c+"|"+c.s]??=[])).push(c);
+ for(const k in by){const l=by[k],ps=k==="c:Atlanta|GA"?[]:PARTS.filter((p)=>l.filter((c)=>c.r===p).length*3>=l.length);for(const c of l)c.rs=[...new Set([c.r,...ps])];partsOf[k]=new Set(ps)}}
+const EMPTY=()=>({where:[],work:null,max:null,lo:0,hi:LAST,kinds:[],beds:null,sqft:null,lot:null,year:null,hoa:null,feat:[],am:[],nw:false,dist:[],grade:null});
+const S={mode:"search",view:"map",F:EMPTY(),open:false,tab:"where",typed:"",dtyped:"",q:"",picked:[],at:null,shown:40};
+
+// ── the rule: a home passes everything asked of a home, its community everything asked of a place
+const priced=(F)=>F.lo>0||F.hi<LAST;
+const asksHome=(F)=>priced(F)||F.kinds.length||F.beds||F.sqft||F.lot||F.year||F.hoa||F.feat.length||F.nw;
+const there=(c,F)=>!F.where.length||F.where.some((k)=>(k[0]==="p"&&c.rs.includes(k.slice(2)))||k==="c:"+c.c+"|"+c.s);
+const placeOk=(c,F)=>there(c,F)&&(F.max===null||!F.work||(c.w[F.work]!==undefined&&c.w[F.work]<=F.max))&&F.am.every((a)=>a==="gated"||c.a.includes(a))&&(!F.dist.length||F.dist.includes(c.d))&&(F.grade===null||c.g<=F.grade);
+const homeOk=(h,c,F,gate)=>(F.lo===0||h[1]>=STEPS[F.lo])&&(F.hi===LAST||h[1]<=STEPS[F.hi])&&(!F.kinds.length||F.kinds.includes(h[6]))&&(!F.beds||h[2]>=F.beds)&&(!F.sqft||h[3]>=F.sqft)&&(!F.lot||h[4]>=F.lot)&&(!F.year||h[5]>=F.year)&&(!F.hoa||(h[7]>=0?h[7]<=F.hoa:(c.o.h??1e9)<=F.hoa))&&F.feat.every((f)=>h[8]&f)&&(!F.nw||h[5]>=NEWYEAR)&&(!gate||c.a.includes("gated")||h[8]&8);
+function find(F){
+ const gate=F.am.includes("gated"),asks=asksHome(F),out=[];
+ C.forEach((c,i)=>{if(!placeOk(c,F))return;const fit=HC[i].filter((h)=>homeOk(h,c,F,gate));
+  if(asks?fit.length:(!gate||c.a.includes("gated")||fit.length))out.push({i,c,fit:fit.length,homes:fit})});
+ return out.sort((a,b)=>b.fit-a.fit||(a.c.n<b.c.n?-1:1));
+}
+// ── as the phone answers today: sold prices, and the middle sale
+function today(F){
+ return C.flatMap((c,i)=>{const o=c.o;
+  const ok=placeOk({...c,a:o.a,rs:[c.r]},F)&&(!F.am.includes("gated")||o.a.includes("gated"))&&(!priced(F)||(o.p&&(F.lo===0||o.p[1]>=STEPS[F.lo])&&(F.hi===LAST||o.p[0]<=STEPS[F.hi])))&&(!F.kinds.length||F.kinds.some((k)=>o.k.includes(OK[k])))&&(!F.beds||o.b>=F.beds)&&(!F.sqft||o.q>=F.sqft)&&(!F.lot||o.l>=F.lot)&&(!F.year||o.y>=F.year)&&(!F.hoa||(o.h!==null&&o.h<=F.hoa))&&F.feat.every((f)=>o.f.includes(FEAT.find((x)=>x[1]===f)[2]))&&(!F.nw||c.nw);
+  return ok?[i]:[]});
+}
+const left=(patch)=>find({...S.F,...patch}).length;
+
+// ── words
+const label=(k)=>k[0]==="p"?PART[k.slice(2)]:k[0]==="c"?k.slice(2).split("|")[0]:A.find((a)=>a.k===k.slice(2)).n;
+const money=(F)=>{const a=F.lo>0?usd(STEPS[F.lo]):null,b=F.hi<LAST?usd(STEPS[F.hi]):null;return a&&b?`${a}–${b}`:a?`${a} and up`:b?`Up to ${b}`:"Any price"};
+function chips(){
+ const F=S.F,o=[],add=(t,tab,patch)=>o.push({t,tab,patch});
+ F.where.forEach((k)=>add(label(k),"where",{where:F.where.filter((x)=>x!==k)}));
+ if(F.work)add(F.max?`${F.max} min to ${WORK[F.work]}`:`To ${WORK[F.work]}`,"where",{work:null,max:null});
+ if(priced(F))add(money(F),"price",{lo:0,hi:LAST});
+ F.kinds.forEach((k)=>add(KINDS[k],"kinds",{kinds:F.kinds.filter((x)=>x!==k)}));
+ if(F.beds)add(`${F.beds}+ beds`,"more",{beds:null});
+ if(F.sqft)add(`${F.sqft.toLocaleString("en-US")}+ sq ft`,"more",{sqft:null});
+ if(F.lot)add(`${LOT[F.lot]}+`,"more",{lot:null});
+ if(F.year)add(`Built since ${F.year}`,"more",{year:null});
+ F.feat.forEach((f)=>add(FEAT.find((x)=>x[1]===f)[0],"more",{feat:F.feat.filter((x)=>x!==f)}));
+ if(F.hoa)add(`HOA up to $${F.hoa}`,"more",{hoa:null});
+ F.am.forEach((a)=>add(AM[a],"more",{am:F.am.filter((x)=>x!==a)}));
+ if(F.nw)add("New construction","more",{nw:false});
+ F.dist.forEach((d)=>add(dl(d),"more",{dist:F.dist.filter((x)=>x!==d)}));
+ if(F.grade!==null)add(`Schools: ${GR.find((g)=>g[0]===F.grade)[1]}${F.grade?" or better":""}`,"more",{grade:null});
+ return o;
+}
+const dl=(d)=>/\bschools?\b/i.test(d)?d:d+" Schools",dlShort=(d)=>d.replace(/ (Public )?Schools?$/i,"");
+const range=(hs)=>{if(!hs.length)return"";const p=hs.map((h)=>h[1]),a=Math.min(...p),b=Math.max(...p);return usd(a,1)===usd(b,1)?usd(a,1):`${usd(a,1)}–${usd(b,1)}`};
+function homesLine(r){
+ const all=HC[r.i],F=S.F;
+ if(asksHome(F)||(F.am.includes("gated")&&r.fit<all.length&&r.fit))return`${r.fit} of ${all.length} ${all.length===1?"home fits":"homes fit"}`;
+ if(!all.length)return"None for sale now";
+ const p=all.filter((h)=>h[8]&16).length,n=all.length-p;
+ return(n?`${n} for sale`:"")+(p?(n?" · ":"")+`${p} pending`:"");
+}
+const placeLine=(c)=>S.F.work&&c.w[S.F.work]!==undefined?`${c.w[S.F.work]} min`:c.c;
+const plural=(n,w,ws)=>`${n.toLocaleString("en-US")} ${n===1?w:ws}`;
+const sumWords=(R)=>`${plural(R.length,"community","communities")} · ${plural(R.reduce((n,r)=>n+r.fit,0),"home","homes")}`;
+const outside=()=>S.F.where.filter((k)=>k[0]==="a").map((k)=>A.find((a)=>a.k===k.slice(2)));
+
+// ── the screen
+const ph=document.getElementById("ph");
+ph.innerHTML='<div id="map"></div><div class="results scroll"></div><div class="top"></div><div id="float"></div><div class="dim" data-act="close"></div><div class="sheet"></div>';
+const [mapEl,resEl,topEl,floatEl,,sheetEl]=ph.children;
+const map=L.map(mapEl,{zoomControl:false,preferCanvas:true}).setView([33.95,-84.3],9);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
+const dots=L.layerGroup().addTo(map),names=L.layerGroup().addTo(map);
+let R=[];
+function visible(){const q=S.mode==="picks"?S.q.trim().toLowerCase():"";return q?R.filter((r)=>r.c.n.toLowerCase().includes(q)||r.c.c.toLowerCase().startsWith(q)):R}
+function drawDots(){
+ dots.clearLayers();
+ for(const r of visible()){const on=S.at===r.i||S.picked.includes(r.i);
+  L.circleMarker(r.c.x,{radius:on?11:8,color:"#fff",weight:2,fillColor:on?"#C4661F":"#0E4534",fillOpacity:1}).on("click",(e)=>{L.DomEvent.stop(e);S.at=r.i;drawDots();drawFloat()}).addTo(dots)}
+ drawNames();
+}
+function drawNames(){
+ names.clearLayers();const b=map.getBounds(),v=visible().filter((r)=>b.contains(r.c.x));if(v.length>45&&map.getZoom()<13)return;
+ const taken=[];for(const r of v){const p=map.latLngToContainerPoint(r.c.x),w=r.c.n.length*6.6;const box=[p.x-w/2,p.y+8,p.x+w/2,p.y+24];if(taken.some((t)=>box[0]<t[2]&&box[2]>t[0]&&box[1]<t[3]&&box[3]>t[1]))continue;taken.push(box);
+  L.tooltip({permanent:true,direction:"bottom",offset:[0,6],className:"nm",interactive:false}).setLatLng(r.c.x).setContent(esc(r.c.n)).addTo(names)}
+}
+map.on("moveend",drawNames);map.on("click",()=>{if(S.at!==null){S.at=null;drawDots();drawFloat()}});
+const mid=(pts)=>{if(pts.length<12)return pts;const q=(i,f)=>{const a=pts.map((x)=>x[i]).sort((x,y)=>x-y);return a[Math.round(f*(a.length-1))]};return[[q(0,.04),q(1,.04)],[q(0,.96),q(1,.96)]]};
+function fit(){const v=visible();if(!v.length)return;const pts=v.map((r)=>r.c.x).filter((x)=>x[0]>33&&x[0]<34.9);if(pts.length)map.fitBounds(L.latLngBounds(mid(pts)),{paddingTopLeft:[28,S.mode==="picks"?210:160],paddingBottomRight:[28,90],maxZoom:13,animate:false})}
+function drawTop(){
+ const ch=chips(),line=ch.length?`<div class="chips"><div class="hs">${ch.map((c,i)=>`<div class="chip"><button class="w" data-chip="${i}">${esc(c.t)}</button><button class="x" data-off="${i}" aria-label="Remove">✕</button></div>`).join("")}</div><button class="clr" data-act="clear">Clear</button></div>`:"";
+ const keep=topEl.querySelector(".chips .hs")?.scrollLeft||0;
+ if(S.mode==="search")topEl.innerHTML=`<div class="box">City, community, home, school</div><div class="btns">${[["where","Where"],["price","Price"],["kinds","Home type"],["more","More"]].map(([k,t])=>`<button data-open="${k}">${t}<i>▾</i></button>`).join("")}</div>${line}`;
+ else{const foc=document.activeElement?.id==="pq";
+  topEl.innerHTML=`<div class="pt">Choose communities</div><div class="pl">Pick up to ${MAX}. Your client gets a video tour of each, with the homes for sale in your price range.</div><div class="prow"><input id="pq" placeholder="City or community" autocomplete="off" value="${esc(S.q)}"><button data-open="where">Filters${ch.length?` · ${ch.length}`:""}</button></div>${line}`;
+  if(foc){const e=document.getElementById("pq");e.focus();e.setSelectionRange(99,99)}}
+ const hs=topEl.querySelector(".chips .hs");if(hs)hs.scrollLeft=keep;
+ if(S.view==="map"){topEl.style.background=S.mode==="picks"?"#fff":"none";topEl.style.paddingBottom=S.mode==="picks"?"10px":"0"}else{topEl.style.background="#fff";topEl.style.paddingBottom="2px"}
+ resEl.style.paddingTop=topEl.offsetHeight+"px";
+}
+const tile=(r)=>{const on=S.picked.includes(r.i),rg=range(HC[r.i]);return`<button class="tile${on?" on":""}" data-tile="${r.i}"><img loading="lazy" src="${cover(r.c.i)}" alt="">${S.mode==="picks"?`<em>${on?"✓":""}</em>`:""}<p><b>${esc(r.c.n)}</b><span>${rg?`<strong>${rg}</strong> · `:""}${esc(placeLine(r.c))}</span><span>${homesLine(r)}</span></p></button>`};
+function drawList(){
+ const v=visible(),out=outside();
+ resEl.innerHTML=`<div class="sum">${v.length?sumWords(v):""}</div><div class="grid">${out.map((a)=>`<div class="tile"><img src="${cover(a.i)}" alt=""><p><b>${esc(a.n)}</b><span>${STATE[a.s]||a.s}</span></p></div><div class="none">No communities in ${esc(a.n)} yet.</div>`).join("")}${v.slice(0,S.shown).map(tile).join("")}${!v.length&&!out.length?`<div class="none">No home for sale fits all of it. Take one off above.</div>`:""}</div>`;
+}
+resEl.addEventListener("scroll",()=>{if(S.shown<visible().length&&resEl.scrollTop+resEl.clientHeight>resEl.scrollHeight-700){S.shown+=40;const g=resEl.querySelector(".grid"),v=visible();g.insertAdjacentHTML("beforeend",v.slice(S.shown-40,S.shown).map(tile).join(""))}});
+function drawFloat(){
+ const r=S.view==="map"&&S.at!==null?R.find((x)=>x.i===S.at):null,v=visible(),tray=S.mode==="picks"&&S.picked.length;
+ ph.classList.toggle("tr",!!tray);
+ floatEl.innerHTML=(r?`<div class="card"><img src="${cover(r.c.i)}" alt=""><div><b>${esc(r.c.n)}</b><span>${[range(HC[r.i]),placeLine(r.c)].filter(Boolean).join(" · ")}</span><span>${homesLine(r)}</span></div>${S.mode==="picks"?`<button class="add${S.picked.includes(r.i)?" on":""}" data-tile="${r.i}">${S.picked.includes(r.i)?"✓":"＋"}</button>`:""}</div>`:"")
+ +`<button class="sw" data-act="view">${S.view==="map"?(v.length?`List · ${v.length.toLocaleString("en-US")}`:"List"):"Map"}</button>`
+ +(tray?`<div class="tray"><div>${S.picked.slice(0,5).map((i)=>`<img src="${cover(C[i].i)}" alt="">`).join("")}</div><span>${S.picked.length} of ${MAX}</span><button>Continue</button></div>`:"");
+}
+function drawAll(move){
+ R=find(S.F);S.shown=40;if(S.at!==null&&!R.some((r)=>r.i===S.at))S.at=null;
+ ph.className=`phone ${S.view==="map"?"mapv":"list"} ${S.mode}${S.open?" open":""}`;
+ drawTop();drawList();resEl.scrollTop=0;drawFloat();if(move)fit();drawDots();drawCmp();
+}
+function drawCmp(){
+ const F=S.F,el=document.getElementById("cmp");
+ if(!asksHome(F)&&!F.am.length){el.textContent="先选几个条件，这里会和手机上现在的规则对比。";return}
+ const now=today(F),mine=new Set(R.map((r)=>r.i)),was=new Set(now),empty=now.filter((i)=>!mine.has(i)).length,missed=R.filter((r)=>!was.has(r.i)).length;
+ el.innerHTML=`现在会出现 <b>${now.length}</b> 个小区。`+(asksHome(F)?`其中 <b>${empty}</b> 个，现在没有一套房符合。另外漏掉了 <b>${missed}</b> 个有房符合的。`:`漏掉了 <b>${missed}</b> 个。`)+`<br>新规则出现 <b>${R.length}</b> 个${asksHome(F)?"，每个都至少有一套符合":""}。`;
+}
+
+// ── the sheet
+const cell=(t,act,on,n,cls="")=>`<button class="cell ${cls}${on?" on":""}" data-set='${act}'${!on&&n===0?" disabled":""}>${t}</button>`;
+const act=(o)=>esc(JSON.stringify(o)).replace(/'/g,"&#39;");
+const has=(k)=>S.F.where.includes(k);
+const covered=(k)=>!has(k)&&!!partsOf[k]&&[...partsOf[k]].some((p)=>has("p:"+p));
+const whereCell=(k,t,cls)=>cell(t,act({w:k}),has(k),has(k)||covered(k)?1:left({where:[k]}),cls+(covered(k)?" in":""));
+function whereTab(){
+ const q=S.typed.trim();
+ return`<input class="field" id="f" placeholder="City, metro area or state" autocomplete="off" value="${esc(S.typed)}"><div id="in">${q?hits(q):whereRest()}</div>`;
+}
+function whereRest(){
+ const top=CITIES.slice(0,12).map((x)=>"c:"+x[0]),other=S.F.where.filter((k)=>k[0]!=="p"&&!top.includes(k));
+ return(other.length?`<div class="cells" style="padding-top:10px">${other.map((k)=>whereCell(k,esc(label(k)),"")).join("")}</div>`:"")
+ +`<div class="g">Parts of Atlanta</div><div class="cells">${PARTS.map((p)=>whereCell("p:"+p,`${PART[p]}<small>${esc(inPart(p))}</small>`,"big")).join("")}</div>`
+ +`<div class="g">Cities</div><div class="cells three">${top.map((k)=>whereCell(k,esc(label(k)),"")).join("")}</div>`
+ +`<div class="g">Close to work</div><div class="cells">${Object.keys(WORK).map((w)=>cell(WORK[w],act({work:w}),S.F.work===w,1)).join("")}</div>`
+ +`<div class="qn">Rush-hour drive, at most</div><div class="bar">${[30,45,60,75].map((m)=>`<button class="${S.F.max===m?"on":""}" data-set='${act({max:m})}'${!S.F.work||(S.F.max!==m&&left({max:m})===0)?" disabled":""}>${m} min</button>`).join("")}</div>`;
+}
+function hits(q){
+ const l=q.toLowerCase(),rk=(n)=>{n=n.toLowerCase();return n.startsWith(l)?0:(" "+n).includes(" "+l)?1:9},rows=[];
+ for(const p of PARTS)rows.push([rk(PART[p]),"p:"+p,PART[p],"Part of Atlanta"]);
+ for(const [k]of CITIES){const [n,s]=k.split("|");rows.push([rk(n),"c:"+k,n,`City · ${STATE[s]||s}`])}
+ for(const a of A)rows.push([Math.min(rk(a.n.replace(/^Greater /,"")),rk(a.n),rk(STATE[a.s]||"")+.5,a.s.toLowerCase()===l?.5:9),"a:"+a.k,a.n,`Metro area · ${STATE[a.s]||a.s}`]);
+ const f=rows.filter((r)=>r[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,20);
+ return f.length?f.map((r)=>`<button class="hit${has(r[1])?" on":""}" data-set='${act({w:r[1]})}'><div><b>${esc(r[2])}</b><span>${esc(r[3])}</span></div><i>${has(r[1])?"✓":""}</i></button>`).join(""):`<div class="qn">Nothing by that name yet.</div>`;
+}
+const one=(g,vals,fmt)=>`<div class="bar">${vals.map((v)=>{const on=S.F[g]===v;return`<button class="${on?"on":""}" data-set='${act({one:[g,v]})}'${!on&&left({[g]:v})===0?" disabled":""}>${fmt(v)}</button>`}).join("")}</div>`;
+const many=(g,v,t)=>cell(t,act({many:[g,v]}),S.F[g].includes(v),left({[g]:[...new Set([...S.F[g],v])]}));
+const priceTab=()=>`<div class="fig" id="fig">${money(S.F)}</div><div class="sl" id="sl"><div class="tk"></div><div class="fl"></div><div class="th"></div><div class="th"></div></div><div class="ends"><span>$100K</span><span>$3M+</span></div>`;
+const kindsTab=()=>`<div class="cells one" style="padding-top:6px">${KIND.map((t,k)=>cell(t,act({many:["kinds",k]}),S.F.kinds.includes(k),left({kinds:[k]}))).join("")}</div>`;
+function districts(){
+ const q=S.dtyped.trim().toLowerCase(),on=S.F.dist,l=q?DIST.filter((d)=>dl(d[0]).toLowerCase().includes(q)).slice(0,8):[...on.map((d)=>[d]),...DIST.filter((d)=>!on.includes(d[0]))].slice(0,Math.max(6,on.length));
+ return l.length?`<div class="cells">${l.map(([d])=>cell(esc(dlShort(d)),act({many:["dist",d]}),on.includes(d),left({dist:[d]}))).join("")}</div>`:`<div class="qn">Nothing by that name yet.</div>`;
+}
+const moreTab=()=>`<div class="g">Home properties</div><div class="qn" style="padding-top:0">Bedrooms, at least</div>${one("beds",[3,4,5,6],(v)=>v)}<div class="qn">Square feet, at least</div>${one("sqft",[2000,2500,3000,4000],(v)=>v.toLocaleString("en-US"))}<div class="qn">Lot size, at least</div>${one("lot",[0.25,0.33,0.5,1],(v)=>LOT[v])}<div class="qn">Year built, since</div>${one("year",[2000,2010,2020],(v)=>v)}<div class="qn">The home has</div><div class="cells">${FEAT.map((f)=>many("feat",f[1],f[0])).join("")}</div><div class="qn">HOA fee a month, at most</div>${one("hoa",[100,200,300],(v)=>"$"+v)}
+<div class="g">Community features</div><div class="cells">${["gated","golf","lake"].map((a)=>many("am",a,AM[a])).join("")}${cell("New construction",act({nw:1}),S.F.nw,left({nw:true}))}</div><div class="qn">Amenities</div><div class="cells three">${["pool","tennis","pickleball","clubhouse","playground","fitness","trails","dogpark"].map((a)=>many("am",a,AM[a])).join("")}</div>
+<div class="g">School area</div><input class="field" id="df" placeholder="School district" autocomplete="off" value="${esc(S.dtyped)}"><div id="din" style="padding-top:8px">${districts()}</div><div class="qn">School rating, at least</div><div class="bar">${GR.map(([v,t])=>{const on=S.F.grade===v;return`<button class="${on?"on":""}" data-set='${act({one:["grade",v]})}'${!on&&left({grade:v})===0?" disabled":""}>${t}</button>`}).join("")}</div>`;
+const TABS={where:["Where",whereTab,(F)=>F.where.length||F.work],price:["Price",priceTab,(F)=>priced(F)],kinds:["Home type",kindsTab,(F)=>F.kinds.length],more:["More",moreTab,(F)=>F.beds||F.sqft||F.lot||F.year||F.hoa||F.feat.length||F.am.length||F.nw||F.dist.length||F.grade!==null]};
+function footWords(){const r=find(S.F);return r.length?`Show ${sumWords(r)}`:outside().length?`Show ${outside()[0].n}`:"No home for sale fits all of it"}
+function drawSheet(keep){
+ const old=sheetEl.querySelector(".body"),top=keep&&old?old.scrollTop:0,foc=document.activeElement?.id;
+ const any=chips().length;
+ sheetEl.innerHTML=`<div class="grab"></div><div class="tabs">${Object.entries(TABS).map(([k,[t,,set]])=>`<button class="${S.tab===k?"on ":""}${set(S.F)?"set":""}" data-tab="${k}">${t}</button>`).join("")}</div><div class="body scroll">${TABS[S.tab][1]()}</div><div class="foot"><button class="cl" data-act="clear"${any?"":" disabled"}>Clear</button><button class="go" data-act="close">${footWords()}</button></div>`;
+ sheetEl.querySelector(".body").scrollTop=top;
+ if(keep&&(foc==="f"||foc==="df")){const e=document.getElementById(foc);if(e){e.focus();e.setSelectionRange(99,99)}}
+ if(S.tab==="price")slider();
+}
+function slider(){
+ const el=document.getElementById("sl"),[,fl,a,b]=el.children;let held=null;
+ const put=()=>{const x=S.F.lo/LAST*100,y=S.F.hi/LAST*100;a.style.left=x+"%";b.style.left=y+"%";fl.style.left=x+"%";fl.style.width=y-x+"%";document.getElementById("fig").textContent=money(S.F);const go=sheetEl.querySelector(".go");go.textContent=footWords()};
+ const at=(e)=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(LAST,Math.round((e.clientX-r.left)/r.width*LAST)))};
+ el.onpointerdown=(e)=>{const v=at(e);held=Math.abs(v-S.F.lo)<Math.abs(v-S.F.hi)||(S.F.lo===S.F.hi&&v<S.F.lo)?"lo":"hi";el.setPointerCapture(e.pointerId);move(e)};
+ const move=(e)=>{if(!held)return;const v=at(e);if(held==="lo")S.F.lo=Math.min(v,S.F.hi-1);else S.F.hi=Math.max(v,S.F.lo+1);put()};
+ el.onpointermove=move;el.onpointerup=el.onpointercancel=()=>{if(held){held=null;drawAll();drawSheet(true)}};
+ put();
+}
+function set(o){
+ const F=S.F;
+ if(o.w){const k=o.w;
+  if(has(k))F.where=F.where.filter((x)=>x!==k);
+  // A city inside a part already chosen: down to that city.
+  else if(covered(k))F.where=[...F.where.filter((x)=>!(x[0]==="p"&&partsOf[k].has(x.slice(2)))),k];
+  // A whole part: its own cities go without saying.
+  else F.where=[...F.where.filter((x)=>!(k[0]==="p"&&partsOf[x]?.has(k.slice(2)))),k];
+  S.typed=""}
+ if(o.work){if(F.work===o.work){F.work=null;F.max=null}else{F.work=o.work;F.max??=45}}
+ if(o.max)F.max=F.max===o.max?null:o.max;
+ if(o.one){const[g,v]=o.one;F[g]=F[g]===v?null:v}
+ if(o.many){const[g,v]=o.many;F[g]=F[g].includes(v)?F[g].filter((x)=>x!==v):[...F[g],v];if(g==="dist")S.dtyped=""}
+ if(o.nw)F.nw=!F.nw;
+}
+ph.addEventListener("click",(e)=>{
+ const b=e.target.closest("[data-act],[data-open],[data-chip],[data-off],[data-tile],[data-tab],[data-set]");if(!b)return;const d=b.dataset;
+ if(d.act==="clear"){S.F=EMPTY();drawAll(true);if(S.open)drawSheet();return}
+ if(d.act==="close"){S.open=false;S.typed=S.dtyped="";drawAll(true);return}
+ if(d.act==="view"){S.view=S.view==="map"?"list":"map";drawAll();if(S.view==="map"){map.invalidateSize();fit()}return}
+ if(d.open){S.open=true;S.tab=d.open;S.typed=S.dtyped="";ph.classList.add("open");return drawSheet()}
+ if(d.tab){S.tab=d.tab;S.typed=S.dtyped="";return drawSheet()}
+ if(d.chip!==undefined){S.open=true;S.tab=chips()[d.chip].tab;ph.classList.add("open");return drawSheet()}
+ if(d.off!==undefined){Object.assign(S.F,chips()[d.off].patch);return drawAll(true)}
+ if(d.set){set(JSON.parse(d.set));drawAll();return drawSheet(true)}
+ if(d.tile!==undefined){const i=+d.tile;if(S.mode!=="picks")return;S.picked=S.picked.includes(i)?S.picked.filter((x)=>x!==i):S.picked.length<MAX?[...S.picked,i]:S.picked;
+  const t=resEl.querySelector(`.tile[data-tile="${i}"]`);if(t)t.outerHTML=tile(R.find((r)=>r.i===i));drawFloat();drawDots()}
+});
+ph.addEventListener("input",(e)=>{
+ if(e.target.id==="f"){S.typed=e.target.value;const q=S.typed.trim();document.getElementById("in").innerHTML=q?hits(q):whereRest()}
+ if(e.target.id==="df"){S.dtyped=e.target.value;document.getElementById("din").innerHTML=districts()}
+ if(e.target.id==="pq"){S.q=e.target.value;drawList();drawFloat();drawDots()}
+});
+const stopAt=(k)=>STEPS.indexOf(k);
+document.getElementById("modes").addEventListener("click",(e)=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;S.view=S.mode==="picks"?"list":"map";S.open=false;S.q="";S.at=null;document.querySelectorAll("#modes button").forEach((x)=>x.setAttribute("aria-pressed",x===b));drawAll();if(S.view==="map"){map.invalidateSize();fit()}});
+document.getElementById("tries").addEventListener("click",(e)=>{const b=e.target.closest("button");if(!b)return;S.F=EMPTY();if(b.dataset.t==="1")Object.assign(S.F,{lo:stopAt(800),hi:stopAt(1200),beds:4});if(b.dataset.t==="2")Object.assign(S.F,{where:["p:north"],am:["gated","pool"]});S.open=false;drawAll(true)});
+drawAll(true);
+</script>
+</body>
+</html>
