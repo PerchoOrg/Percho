@@ -12,24 +12,10 @@
  *
  * Relative imports only: `scripts/admin` loads this outside Next's alias.
  */
+import { SEARCH_AMENITIES, type SearchAmenity } from '@percho/shared/community-profile';
 import type { SectionAsk } from '../communities/fact-sections';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
 import type { Amenity } from './facts';
-
-/** In the order Filters lists them. A clubhouse goes with a pool and half of all places are near a trail: neither tells places apart. */
-export const SEARCH_AMENITIES = [
-  'gated',
-  'pool',
-  'tennis',
-  'pickleball',
-  'playground',
-  'golf',
-  'lake',
-  'fitness',
-  'dogpark',
-  'adult',
-] as const satisfies readonly Amenity[];
-export type SearchAmenity = (typeof SEARCH_AMENITIES)[number];
 
 /** Of two years' listings; under `MIN_LISTINGS` one agent's tick would be a quarter of them. */
 const SHARE = 0.25;

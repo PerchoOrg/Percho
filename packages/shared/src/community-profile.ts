@@ -78,6 +78,40 @@ export type HomeAmenity = (typeof HOME_AMENITIES)[number];
 export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
 export type HomeFeature = (typeof HOME_FEATURES)[number];
 /**
+ * What one home for sale is asked for in Filters, beside its numbers and its
+ * kind (phase1651), as `homeTraits` in the web app's `listings/home-details.ts`
+ * reads it off the listing. In this order: a home's are kept as bits.
+ */
+export const HOME_TRAITS = [
+  'mainBedroom',
+  'oneLevel',
+  'basement',
+  'garage3',
+  'ownPool',
+  'new',
+  'gated',
+] as const;
+export type HomeTrait = (typeof HOME_TRAITS)[number];
+/**
+ * What Filters find a community by (phase1651), in the order they list them:
+ * looser than what its page prints (`fmls-stats/search-amenities.ts`). A
+ * clubhouse goes with a pool and half of all places are near a trail: neither
+ * tells places apart.
+ */
+export const SEARCH_AMENITIES = [
+  'gated',
+  'pool',
+  'tennis',
+  'pickleball',
+  'playground',
+  'golf',
+  'lake',
+  'fitness',
+  'dogpark',
+  'adult',
+] as const;
+export type SearchAmenity = (typeof SEARCH_AMENITIES)[number];
+/**
  * The places of work Search's "Close to work" offers (phase1095) — the four
  * every city's page is measured to (`ANCHORS` in the web app's
  * `tour-steps/city-profile.ts`). Owner, 2026-12-21, on the drive to a

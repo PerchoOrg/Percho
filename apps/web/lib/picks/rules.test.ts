@@ -1,6 +1,9 @@
 import { pickBriefSchema } from '@/lib/zod/buyer-brief';
+import { highKey } from '@percho/shared/finder';
+import { traitBits } from '@percho/shared/finder-homes';
 import { describe, expect, it } from 'vitest';
 import {
+  type ListHome,
   asksMoreThanPrice,
   asksNothing,
   budgetWords,
@@ -63,6 +66,48 @@ describe('fitsList', () => {
     expect(asksNothing({ price: ['to750'] })).toBe(false);
     expect(asksNothing({ budget: { min: null, max: 900_000 } })).toBe(false);
     expect(asksNothing({ sqftMin: 2_000 })).toBe(false);
+  });
+
+  it('holds each home of a list chosen by the homes for sale to all of it (phase1653)', () => {
+    const live = {
+      price: 760_000,
+      beds: 3,
+      baths: 2.5,
+      sqft: 2_400,
+      acres: 0.2,
+      built: 2001,
+      kind: 'house' as const,
+      hoa: null,
+      traits: traitBits(['basement']),
+      pending: false,
+      high: null,
+    };
+    const listed = { ...home, live, of: { gated: false, dues: 90, county: 'Gwinnett' } };
+    const fits = (filters: Parameters<typeof homeFitsFilters>[1], h: ListHome = listed) =>
+      fitsList(h, { filters: { by: 'homes', ...filters }, brief: null });
+    expect(fits({})).toBe(true);
+    expect(fits({ bathsMin: 3 })).toBe(false);
+    expect(fits({ builtSince: 2000, traits: ['basement'], lotMin: null })).toBe(true);
+    expect(fits({ traits: ['basement', 'garage3'] })).toBe(false);
+    // Its own fee is not said: the usual one there stands for it.
+    expect(fits({ duesMax: 100 })).toBe(true);
+    expect(fits({ amenities: ['gated'] })).toBe(false);
+    // A list that named only a high school shows the homes of that school.
+    expect(fits({ where: [highKey('North Gwinnett High School', 'Gwinnett')] })).toBe(true);
+    expect(fits({ where: [highKey('Mill Creek High School', 'Gwinnett')] })).toBe(false);
+    expect(fits({ where: [highKey('Mill Creek High School', 'Gwinnett'), 'Suwanee|GA'] })).toBe(
+      true,
+    );
+    expect(fits({}, { ...listed, live: null })).toBe(false);
+    // The same conditions on a list from before ask three things of a home.
+    expect(
+      fitsList(listed, { filters: { builtSince: 2020, traits: ['garage3'] }, brief: null }),
+    ).toBe(true);
+    expect(asksMoreThanPrice({ by: 'homes', traits: ['new'] })).toBe(true);
+    expect(asksMoreThanPrice({ by: 'homes', budget: { min: null, max: 1 } })).toBe(false);
+    expect(asksMoreThanPrice({ traits: ['new'] })).toBe(false);
+    expect(asksNothing({ by: 'homes', amenities: ['pool'] })).toBe(true);
+    expect(asksNothing({ by: 'homes', kinds: ['house'] })).toBe(false);
   });
 
   it('goes by the brief alone on a buyer’s own page', () => {

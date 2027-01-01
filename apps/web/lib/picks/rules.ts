@@ -11,20 +11,25 @@
 import { randomBytes } from 'node:crypto';
 import type { PickBrief } from '@/lib/zod/buyer-brief';
 import {
-  FEATURE_OPTIONS,
   type FinderFilters,
   KIND_WORDS,
   LOT_MIN_OPTIONS,
+  NO_FILTERS,
   PRICE_BANDS,
   type PriceBand,
+  TRAIT_OPTIONS,
   WORK_LABEL,
   districtLabel,
+  highKey,
+  isHighKey,
   whereLabel,
   whereWords,
 } from '@percho/shared/finder';
+import { type HomeCommunity, type LiveHome, asksHome, homeFits } from '@percho/shared/finder-homes';
 import { gradeWord } from '@percho/shared/glance';
 import { budgetWords, listPriceWords } from '@percho/shared/picks';
 import { type BriefHome, homeFitsBrief } from '../buyer-briefs/page';
+import { schoolKey } from '../fmls-stats/facts';
 
 export { budgetWords };
 
@@ -39,19 +44,49 @@ export function inBudget(price: number | null, bands: readonly PriceBand[]): boo
   return PRICE_BANDS.some((b) => bands.includes(b.value) && price >= b.from && price < b.to);
 }
 
-/** The conditions a home for sale can answer itself; the rest are its community's. */
-export type HomeConditions = Partial<
-  Pick<FinderFilters, 'price' | 'budget' | 'bedsMin' | 'sqftMin'>
->;
-export type ListHome = BriefHome & { sqft: number | null };
+/**
+ * A list's conditions. `by: 'homes'` marks one chosen by the homes for sale
+ * (phase1653); in one from before it a home answers the price, the bedrooms
+ * and the size, and the rest were its community's.
+ */
+export type HomeConditions = Partial<FinderFilters> & { by?: 'homes' | undefined };
+export type ListHome = BriefHome & {
+  sqft: number | null;
+  /** As Filters read it, and what is usual where it is; none without a price. */
+  live?: LiveHome | null;
+  of?: HomeCommunity & { county: string | null };
+};
+
+/** The high school a list asks for that this home names, however its agent typed it. */
+function highAsked(home: ListHome, where: readonly string[]): string | null {
+  const school = schoolKey(home.high);
+  const county = home.of?.county;
+  if (!school || !county) return null;
+  return (
+    where.find(
+      (key) =>
+        isHighKey(key) &&
+        key === highKey(whereLabel(key), county) &&
+        schoolKey(whereLabel(key)) === school,
+    ) ?? null
+  );
+}
 
 /**
- * Whether a home for sale is one the list is about: its price, by the range or
- * by the bands of a list made before phase1127, and as many bedrooms and as
- * large as was asked (owner, 2026-12-21, told that a quarter of the homes for
- * sale where "at least 4 bedrooms" passes have fewer: 「其他的听你的建议」).
+ * Whether a home for sale is one the list is about: everything it asks of a
+ * home, by the rule its communities were chosen by. In a list from before
+ * phase1653: its price, by the range or by the bands of a list made before
+ * phase1127, and as many bedrooms and as large as was asked (owner, 2026-12-21,
+ * told that a quarter of the homes for sale where "at least 4 bedrooms" passes
+ * have fewer: 「其他的听你的建议」).
  */
 export function homeFitsFilters(home: ListHome, filters: HomeConditions): boolean {
+  if (filters.by === 'homes') {
+    const asked = { ...NO_FILTERS, ...filters };
+    return home.live && home.of
+      ? homeFits({ ...home.live, high: highAsked(home, asked.where) }, asked, home.of)
+      : false;
+  }
   if (!inBudget(home.price, filters.price ?? [])) return false;
   const { budget, bedsMin, sqftMin } = filters;
   if (budget && (budget.min !== null || budget.max !== null)) {
@@ -63,17 +98,27 @@ export function homeFitsFilters(home: ListHome, filters: HomeConditions): boolea
   return sqftMin == null || (home.sqft ?? 0) >= sqftMin;
 }
 
+/** Whether a list chosen by the homes for sale asks any of its homes but the price. */
+const asksOfHomes = (filters: HomeConditions): boolean => {
+  if (filters.by !== 'homes') return false;
+  const asked = { ...NO_FILTERS, ...filters, budget: null };
+  return (
+    asksHome(asked) ||
+    asked.amenities.includes('gated') ||
+    (asked.where.length > 0 && asked.where.every(isHighKey))
+  );
+};
+
 /** A list asks more of a home than its price, so "in your budget" does not say it. */
 export const asksMoreThanPrice = (filters: HomeConditions): boolean =>
-  filters.bedsMin != null || filters.sqftMin != null;
+  filters.bedsMin != null || filters.sqftMin != null || asksOfHomes(filters);
 
 /** A list asks nothing of a home, its price neither: there is no budget to be in (phase1645). */
-export const asksNothing = ({ price, budget, bedsMin, sqftMin }: HomeConditions): boolean =>
-  !price?.length &&
-  budget?.min == null &&
-  budget?.max == null &&
-  bedsMin == null &&
-  sqftMin == null;
+export const asksNothing = (filters: HomeConditions): boolean =>
+  !filters.price?.length &&
+  filters.budget?.min == null &&
+  filters.budget?.max == null &&
+  !asksMoreThanPrice(filters);
 
 /**
  * The homes a list shows and follows: those that fit its buyer's brief when it
@@ -129,6 +174,12 @@ export function defaultTitle(
   return budget.startsWith('$') ? `${where}, ${budget}` : `${where} ${budget}`;
 }
 
+/** A third of an acre was offered until phase1653, and lists hold it. */
+const LOT_WORDS: readonly { value: number; label: string }[] = [
+  ...LOT_MIN_OPTIONS,
+  { value: 0.33, label: '1/3 acre' },
+];
+
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
@@ -143,12 +194,17 @@ export function criteriaWords(filters: Partial<FinderFilters> | null): string[] 
   const budget = listPriceWords(filters ?? {});
   if (budget) words.push(capital(budget));
   if (filters?.bedsMin != null) words.push(`${filters.bedsMin}+ bedrooms`);
+  if (filters?.bathsMin != null) words.push(`${filters.bathsMin}+ bathrooms`);
   if (filters?.sqftMin != null) words.push(`${filters.sqftMin.toLocaleString('en-US')}+ sq ft`);
-  const lot = LOT_MIN_OPTIONS.find((o) => o.value === filters?.lotMin);
+  const lot = LOT_WORDS.find((o) => o.value === filters?.lotMin);
   if (lot) words.push(`${lot.label} lots or larger`);
   if (filters?.builtSince != null) words.push(`Built since ${filters.builtSince}`);
-  for (const f of FEATURE_OPTIONS) if (filters?.features?.includes(f.value)) words.push(f.label);
-  if (filters?.newHomes) words.push('New construction');
+  const traits: readonly string[] = [
+    ...(filters?.features ?? []),
+    ...(filters?.traits ?? []),
+    ...(filters?.newHomes ? ['new'] : []),
+  ];
+  for (const t of TRAIT_OPTIONS) if (traits.includes(t.value)) words.push(t.label);
   if (filters?.duesMax != null) words.push(`HOA at most $${filters.duesMax} a month`);
   for (const d of filters?.districts ?? []) words.push(districtLabel(d));
   const grade = typeof filters?.grade === 'number' ? gradeWord(filters.grade) : null;

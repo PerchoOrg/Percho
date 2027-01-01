@@ -20,6 +20,7 @@
  * The same object goes to the app as `ListingDetailDTO.home`
  * (`apps/mobile/lib/listing/detail-dto.ts` mirrors `HomeDetails` by hand).
  */
+import { HOME_TRAITS, type HomeTrait } from '@percho/shared/community-profile';
 import { z } from 'zod';
 // Relative, not `@/`: the admin scripts import this file outside Next's alias.
 import { KIND, NO_BASEMENT } from '../fmls-stats/facts';
@@ -371,18 +372,6 @@ export function homeHighlights(home: HomeDetails): string[] {
   add(garage === 2, '2-car garage');
   return out.slice(0, MAX_HIGHLIGHTS);
 }
-
-/** What a home is asked for in Filters, beside its numbers and its kind (phase1651). */
-export const HOME_TRAITS = [
-  'mainBedroom',
-  'oneLevel',
-  'basement',
-  'garage3',
-  'ownPool',
-  'new',
-  'gated',
-] as const;
-export type HomeTrait = (typeof HOME_TRAITS)[number];
 
 /** The ones a home has, by what its listing says now. */
 export function homeTraits(home: HomeDetails): HomeTrait[] {

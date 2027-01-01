@@ -41,11 +41,20 @@
  * (`FinderPlace.level`), in a result when Where names it. Most of the country
  * has a card and no community with a film yet: without its own card, choosing
  * Seattle found nothing.
+ *
+ * ── By the homes for sale (phase1653) ───────────────────────────────────────
+ * Owner, 2027-01-01: 「历史的成交有多大意义呢？我觉得还是得按照实时的」. Search and
+ * the agent's Picks now filter the homes themselves, in `finder-homes.ts`, and
+ * show the communities they are in. What is here beside the conditions and
+ * their words is the rule from before it: `/api/mobile/finder` answers the
+ * older apps by it, and lists of picks made before are held to it.
  */
 import type {
 	HomeAmenity,
 	HomeFeature,
 	HomeKind,
+	HomeTrait,
+	SearchAmenity,
 	WorkPlace,
 } from "./community-profile";
 import { SCHOOL_GRADES } from "./glance";
@@ -79,6 +88,11 @@ export interface FinderPlace {
 	 * Atlanta's communities go without: their point says it (`regionOf`).
 	 */
 	area?: string;
+	/**
+	 * The parts of Atlanta its city is in as a whole (`withParts`); a community
+	 * is in the one its own point is in whatever this says.
+	 */
+	parts?: readonly Region[];
 }
 
 /** When the homes were built, by the middle sale: the thirds the filmed places fall into. */
@@ -113,7 +127,9 @@ export interface FinderFilters {
 	 * Any of: a city by name ("Suwanee"), a city on one side of town
 	 * ("Suwanee|northeast" — a city two parts share is offered under each),
 	 * a whole part of the metro ("|north"), a city with its state
-	 * ("Seattle|WA"), or a metro area ("Greater Seattle|greater-seattle-wa").
+	 * ("Seattle|WA"), a metro area ("Greater Seattle|greater-seattle-wa"), and
+	 * since phase1653 a school district ("Forsyth County Schools|district") or a
+	 * high school with its county ("Walton High School|high:Cobb").
 	 * What stands before the bar is what a button says, in every build.
 	 */
 	where: readonly string[];
@@ -126,7 +142,7 @@ export interface FinderFilters {
 	/** Minutes to the highway, at most. */
 	minutes: number | null;
 	/** All of them. */
-	amenities: readonly HomeAmenity[];
+	amenities: readonly (HomeAmenity | SearchAmenity)[];
 	built: readonly BuiltBand[];
 	size: readonly SizeBand[];
 	dues: readonly DuesBand[];
@@ -154,6 +170,11 @@ export interface FinderFilters {
 	newHomes: boolean;
 	/** School districts, any of them (phase1096). */
 	districts: readonly string[];
+	// ── Of a home for sale, since phase1653 ──
+	/** Bathrooms, at least. */
+	bathsMin: number | null;
+	/** All of them. */
+	traits: readonly HomeTrait[];
 }
 
 export const NO_FILTERS: FinderFilters = {
@@ -176,6 +197,8 @@ export const NO_FILTERS: FinderFilters = {
 	features: [],
 	newHomes: false,
 	districts: [],
+	bathsMin: null,
+	traits: [],
 };
 
 export type FilterGroup = keyof FinderFilters;
@@ -203,6 +226,13 @@ export const cityKey = (city: string, state: string): string =>
 /** A Where key for a metro area: "Greater Seattle|greater-seattle-wa". */
 export const areaKey = (name: string, slug: string): string =>
 	`${name}|${slug}`;
+/** A Where key for a school district, by the name the state's list gives it. */
+export const districtKey = (district: string): string =>
+	`${districtLabel(district)}|district`;
+/** A Where key for a high school: its county tells it from others of its name. */
+export const highKey = (name: string, county: string): string =>
+	`${name}|high:${county}`;
+export const isHighKey = (key: string): boolean => key.includes("|high:");
 
 /** A Where key taken apart: its name, and what it says of where that is. */
 interface WhereKey {
@@ -210,6 +240,7 @@ interface WhereKey {
 	part?: Region;
 	state?: string;
 	area?: string;
+	district?: true;
 }
 /** A sheet asks a key of every place, for every option it draws. */
 const apart = new Map<string, WhereKey>();
@@ -226,7 +257,9 @@ function whereKey(key: string): WhereKey {
 				? { part: at }
 				: /^[A-Z]{2}$/.test(at)
 					? { state: at }
-					: { area: at }),
+					: at === "district"
+						? { district: true as const }
+						: { area: at }),
 	};
 	apart.set(key, read);
 	return read;
@@ -236,9 +269,18 @@ function whereKey(key: string): WhereKey {
 const sameCity = (a: string, b: string): boolean =>
 	a === b || (a.length === b.length && a.toLowerCase() === b.toLowerCase());
 
-/** Whether a place is what one Where key names. */
-function whereHas(p: FinderPlace, key: string): boolean {
-	const { name, part, state, area } = whereKey(key);
+/**
+ * Whether a place is what one Where key names. A high school's is asked of its
+ * homes (`finder-homes.ts`), and is never true here.
+ */
+export function whereHas(p: FinderPlace, key: string): boolean {
+	const { name, part, state, area, district } = whereKey(key);
+	if (district) {
+		return (
+			p.features.district !== undefined &&
+			districtLabel(p.features.district) === name
+		);
+	}
 	if (area) {
 		return (
 			p.area === area ||
@@ -249,22 +291,14 @@ function whereHas(p: FinderPlace, key: string): boolean {
 	if (part) {
 		// A part is its communities; a city on one side of town is still that city.
 		if (p.level) return named && regionOf(p.features) !== undefined;
-		return (name === "" || named) && regionOf(p.features) === part;
+		return (
+			(name === "" || named) &&
+			(regionOf(p.features) === part || (p.parts?.includes(part) ?? false))
+		);
 	}
 	return (
 		named && (state === undefined || p.state === undefined || p.state === state)
 	);
-}
-
-/**
- * Whether the server can read these: which metro area a community is in, it
- * knows of Atlanta's alone.
- */
-export function serverReads(where: readonly string[]): boolean {
-	return where.every((key) => {
-		const { area } = whereKey(key);
-		return area === undefined || area === ATLANTA_AREA;
-	});
 }
 
 /** What one Where key says on a button: the city, or the part. */
@@ -286,9 +320,12 @@ export const duesBand = (monthly: number): DuesBand =>
 /** A lot this large, by the middle sale, is a "big lot": a third of an acre. */
 const BIG_LOT_ACRES = 0.33;
 
+/** The groups only a home for sale answers. */
+type HomeGroup = "bathsMin" | "traits";
+
 /** One test per group; a group with nothing chosen passes everything. */
 const TESTS: {
-	[G in FilterGroup]: (
+	[G in Exclude<FilterGroup, HomeGroup>]: (
 		p: FinderPlace,
 		v: NonNullable<FinderFilters[G]>,
 	) => boolean;
@@ -307,8 +344,10 @@ const TESTS: {
 	grade: (p, v) => p.features.grade !== undefined && p.features.grade <= v,
 	minutes: (p, v) =>
 		p.features.minutes !== undefined && p.features.minutes <= v,
-	amenities: (p, v) =>
-		v.every((a) => p.features.amenities?.includes(a) ?? false),
+	amenities: (p, v) => {
+		const has: readonly string[] = p.features.amenities ?? [];
+		return v.every((a) => has.includes(a));
+	},
 	built: (p, v) =>
 		p.features.built !== undefined && v.includes(builtBand(p.features.built)),
 	size: (p, v) =>
@@ -347,7 +386,8 @@ const TESTS: {
 		p.features.district !== undefined && v.includes(p.features.district),
 };
 
-const GROUPS = Object.keys(TESTS) as FilterGroup[];
+const TESTED = Object.keys(TESTS) as Exclude<FilterGroup, HomeGroup>[];
+const GROUPS = Object.keys(NO_FILTERS) as FilterGroup[];
 
 /**
  * Whether a group narrows anything. Undefined is unset: conditions kept on a
@@ -369,7 +409,7 @@ export function groupsOn(filters: FinderFilters): FilterGroup[] {
 /** How many of the chosen groups a place fails. */
 export function misses(place: FinderPlace, filters: FinderFilters): number {
 	let n = 0;
-	for (const g of GROUPS) {
+	for (const g of TESTED) {
 		const v = filters[g];
 		if (!isSet(v)) continue;
 		// Each group's test takes its own group's value; the map above pairs them.
@@ -592,10 +632,20 @@ export function budgetWords(
 	const min = budget?.min ?? null;
 	const max = budget?.max ?? null;
 	if (min !== null && max !== null)
-		return `${usdPrice(min)}${dash}${usdPrice(max)}`;
-	if (min !== null) return `${usdPrice(min)} and up`;
-	if (max !== null) return `Up to ${usdPrice(max)}`;
+		return `${usdAsked(min)}${dash}${usdAsked(max)}`;
+	if (min !== null) return `${usdAsked(min)} and up`;
+	if (max !== null) return `Up to ${usdAsked(max)}`;
 	return none;
+}
+
+/**
+ * A price someone asked for, typed to the dollar since phase1653: closer than
+ * `usdPrice`, which would say $1,125,000 as "$1.13M".
+ */
+function usdAsked(value: number): string {
+	return value < 999_950
+		? `$${Number((value / 1_000).toFixed(1))}K`
+		: `$${Number((value / 1_000_000).toFixed(3))}M`;
 }
 
 export const KIND_WORDS: Record<HomeKind, string> = {
@@ -695,22 +745,28 @@ export function leftWith(
 	return findPlaces(places, { ...filters, ...patch }, kind).length;
 }
 
-/** Search's More, option by option (phase1095). */
+/** What Filters offer, option by option (phase1095; as of a home for sale since phase1653). */
 export const BEDS_MIN_OPTIONS = [
-	{ value: 3, label: "3" },
-	{ value: 4, label: "4" },
-	{ value: 5, label: "5" },
-	{ value: 6, label: "6" },
+	{ value: 2, label: "2+" },
+	{ value: 3, label: "3+" },
+	{ value: 4, label: "4+" },
+	{ value: 5, label: "5+" },
+	{ value: 6, label: "6+" },
+] as const;
+export const BATHS_MIN_OPTIONS = [
+	{ value: 2, label: "2+" },
+	{ value: 3, label: "3+" },
+	{ value: 4, label: "4+" },
+	{ value: 5, label: "5+" },
 ] as const;
 export const SQFT_MIN_OPTIONS = [
-	{ value: 2000, label: "2,000" },
-	{ value: 2500, label: "2,500" },
-	{ value: 3000, label: "3,000" },
-	{ value: 4000, label: "4,000" },
+	{ value: 2000, label: "2,000+" },
+	{ value: 2500, label: "2,500+" },
+	{ value: 3000, label: "3,000+" },
+	{ value: 4000, label: "4,000+" },
 ] as const;
 export const LOT_MIN_OPTIONS = [
 	{ value: 0.25, label: "1/4 acre" },
-	{ value: 0.33, label: "1/3 acre" },
 	{ value: 0.5, label: "1/2 acre" },
 	{ value: 1, label: "1 acre" },
 ] as const;
@@ -719,33 +775,33 @@ export const BUILT_SINCE_OPTIONS = [
 	{ value: 2010, label: "2010" },
 	{ value: 2020, label: "2020" },
 ] as const;
-export const FEATURE_OPTIONS: readonly { value: HomeFeature; label: string }[] =
-	[
-		{ value: "mainBedroom", label: "Bedroom on main" },
-		{ value: "basement", label: "Basement" },
-		{ value: "garage3", label: "3-car garage" },
-	];
-/** The kind of community: three of them are amenities the listings name. */
-export const COMMUNITY_KIND_OPTIONS: readonly {
-	value: HomeAmenity;
+/** What the home has. Whether it is behind a gate is asked with the community's. */
+export const TRAIT_OPTIONS: readonly {
+	value: Exclude<HomeTrait, "gated">;
+	label: string;
+}[] = [
+	{ value: "mainBedroom", label: "Bedroom on main" },
+	{ value: "oneLevel", label: "One level" },
+	{ value: "basement", label: "Basement" },
+	{ value: "garage3", label: "3-car garage" },
+	{ value: "ownPool", label: "Private pool" },
+	{ value: "new", label: "New construction" },
+];
+/** What the community has. */
+export const AMENITY_OPTIONS: readonly {
+	value: SearchAmenity;
 	label: string;
 }[] = [
 	{ value: "gated", label: "Gated" },
-	{ value: "golf", label: "Golf" },
-	{ value: "lake", label: "Lake" },
-];
-export const SEARCH_AMENITY_OPTIONS: readonly {
-	value: HomeAmenity;
-	label: string;
-}[] = [
 	{ value: "pool", label: "Pool" },
 	{ value: "tennis", label: "Tennis" },
 	{ value: "pickleball", label: "Pickleball" },
-	{ value: "clubhouse", label: "Clubhouse" },
 	{ value: "playground", label: "Playground" },
+	{ value: "golf", label: "Golf" },
+	{ value: "lake", label: "Lake" },
 	{ value: "fitness", label: "Fitness center" },
-	{ value: "trails", label: "Trails" },
 	{ value: "dogpark", label: "Dog park" },
+	{ value: "adult", label: "55+" },
 ];
 export const DUES_MAX_OPTIONS = [
 	{ value: 100, label: "$100" },

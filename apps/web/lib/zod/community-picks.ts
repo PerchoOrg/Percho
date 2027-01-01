@@ -12,6 +12,8 @@ import {
   HOME_AMENITIES,
   HOME_FEATURES,
   HOME_KINDS,
+  HOME_TRAITS,
+  SEARCH_AMENITIES,
   WORK_PLACES,
 } from '@percho/shared/community-profile';
 import { FINDER_KINDS, type FinderKind, PRICE_BANDS, type PriceBand } from '@percho/shared/finder';
@@ -23,12 +25,14 @@ import { z } from 'zod';
 const bands = PRICE_BANDS.map((b) => b.value) as [PriceBand, ...PriceBand[]];
 const kindKeys = FINDER_KINDS.map((k) => k.key) as [FinderKind, ...FinderKind[]];
 
+const amenities = [...new Set([...HOME_AMENITIES, ...SEARCH_AMENITIES])];
+
 const dollars = z.number().int().min(0).max(100_000_000);
 /** One number, or not asked. */
 const maybe = (n: z.ZodNumber) => n.nullable().default(null);
 
 export const pickFiltersSchema = z.object({
-  where: z.array(z.string().trim().min(1).max(60)).max(40).default([]),
+  where: z.array(z.string().trim().min(1).max(100)).max(40).default([]),
   price: z.array(z.enum(bands)).max(bands.length).default([]),
   kinds: z.array(z.enum(HOME_KINDS)).max(HOME_KINDS.length).default([]),
   grade: z
@@ -39,7 +43,10 @@ export const pickFiltersSchema = z.object({
     .nullable()
     .default(null),
   minutes: z.number().int().min(1).max(180).nullable().default(null),
-  amenities: z.array(z.enum(HOME_AMENITIES)).max(HOME_AMENITIES.length).default([]),
+  amenities: z
+    .array(z.custom<(typeof amenities)[number]>((v) => amenities.some((a) => a === v)))
+    .max(amenities.length)
+    .default([]),
   built: z
     .array(z.enum(['new', 'mid', 'old']))
     .max(3)
@@ -65,6 +72,14 @@ export const pickFiltersSchema = z.object({
   features: z.array(z.enum(HOME_FEATURES)).max(HOME_FEATURES.length).default([]),
   newHomes: z.boolean().default(false),
   districts: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
+  bathsMin: maybe(z.number().int().min(1).max(12)),
+  traits: z.array(z.enum(HOME_TRAITS)).max(HOME_TRAITS.length).default([]),
+  /**
+   * Chosen by the homes for sale (phase1653): each of the list's homes then
+   * meets every condition. Without it a list is held to what it was made by,
+   * the price, the bedrooms and the size.
+   */
+  by: z.literal('homes').optional(),
 });
 
 export type PickFilters = z.infer<typeof pickFiltersSchema>;

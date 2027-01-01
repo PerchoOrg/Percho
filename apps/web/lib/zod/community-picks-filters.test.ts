@@ -17,6 +17,10 @@ describe("the picks' conditions (phase1127)", () => {
       features: ['basement'],
       newHomes: true,
       districts: ['Forsyth County'],
+      amenities: ['trails', 'adult'],
+      bathsMin: 3,
+      traits: ['oneLevel', 'ownPool'],
+      by: 'homes',
     };
     expect(pickPreviewSchema.parse({ filters }).filters).toEqual(filters);
   });
@@ -31,5 +35,7 @@ describe("the picks' conditions (phase1127)", () => {
   it('refuses a value that is not one of the few', () => {
     const bad = { filters: { commute: { to: 'the moon', max: 30 } } };
     expect(pickPreviewSchema.safeParse(bad).success).toBe(false);
+    const shared = { filters: { amenities: ['moat'] } };
+    expect(pickPreviewSchema.safeParse(shared).success).toBe(false);
   });
 });
