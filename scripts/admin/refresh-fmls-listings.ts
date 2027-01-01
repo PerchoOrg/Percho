@@ -39,6 +39,18 @@
  *   - Move a listing to another community, or take one off its community.
  *   - Bring in a home outside a filmed community.
  *
+ * Two kinds of pass (phase1650; owner, 2027-01-01: 「你需要实时更新 … 如果能做
+ * 增量的话」). Until then every live home was read by itself, 4,800 requests
+ * of the feed's 5,000 an hour, four times a day.
+ *   - Everything: each live home, a hundred to a request, and every home for
+ *     sale in Atlanta to find the new ones. About a hundred requests.
+ *   - `--changes`: what the feed says changed since the last pass, and no
+ *     other row. A few requests. It reads everything instead when the last
+ *     such pass is six hours old (`apps/web/lib/mls/refresh-window.ts`).
+ * Where each left off is in `mls_sync_state`: `fmls_bridge` the last pass of
+ * either kind, `fmls_bridge_full` the last over everything. Changes that
+ * failed are read again by the next pass, a full pass in an hour.
+ *
  * Fail-safe: before any row is judged, the feed must look like the live
  * dataset (≥ MIN_LIVE_ACTIVE Active rows) — the token has fallen back to
  * FMLS's ~1,200-row test set before, where every live home reads as "gone".
@@ -51,6 +63,7 @@
  * BRIDGE_SERVER_TOKEN, BRIDGE_DATASET_ID):
  *   pnpm --filter @percho/web fmls:refresh
  *   pnpm --filter @percho/web fmls:refresh --apply
+ *   pnpm --filter @percho/web fmls:refresh --changes [--apply]
  *   pnpm --filter @percho/web fmls:refresh --community <slug> [--apply]
  *
  * `--community` brings in that one community's homes only (what is already
@@ -58,7 +71,7 @@
  * number and prints no address, price or remark.
  *
  * DRY RUN BY DEFAULT. Scheduled by `com.percho.fmls-refresh.plist` (beside
- * this file), which passes --apply:
+ * this file), every five minutes with --changes --apply:
  *   cp scripts/admin/com.percho.fmls-refresh.plist ~/Library/LaunchAgents/
  *   launchctl load ~/Library/LaunchAgents/com.percho.fmls-refresh.plist
  *   launchctl kickstart gui/$(id -u)/com.percho.fmls-refresh   # run now
@@ -91,12 +104,14 @@ import {
   placeFieldsFromBridge,
 } from '../../apps/web/lib/mls/community-homes.js';
 import { type BridgeListingRow, decideRefresh } from '../../apps/web/lib/mls/listing-refresh.js';
+import { FULL_EVERY_MS, changesFrom } from '../../apps/web/lib/mls/refresh-window.js';
 import { imageSizeOf } from '../../apps/web/lib/poi/image-size.js';
 import { readAllPages, readByIds } from '../../apps/web/lib/supabase/paginate.js';
 import { nextCandidate, slugify } from '../../apps/web/lib/utils/slug.js';
 
 const args = process.argv.slice(2);
 const APPLY = args.includes('--apply');
+const CHANGES = args.includes('--changes');
 const ONLY = args.includes('--community') ? args[args.indexOf('--community') + 1] : undefined;
 /** The live feed has ~39,000 Active rows; the test dataset ~1,200 rows in all. */
 const MIN_LIVE_ACTIVE = 10_000;
@@ -104,8 +119,12 @@ const MIN_LIVE_ACTIVE = 10_000;
 const WORKERS = 4;
 /** One request every 220 ms is 273 a minute, under the feed's 334. */
 const REQUEST_GAP_MS = 220;
-/** Active listings are read in price slices so no one read is very long. */
-const ACTIVE_PRICE_EDGES = [0, 250_000, 350_000, 450_000, 600_000, 900_000, 10_000_000_000];
+/** Listings read whole in one request: each carries its gallery, some 40 KB. */
+const KEYS_PER_READ = 100;
+/** `mls_sync_state` rows: the last pass of either kind, and the last over everything. */
+const STATE = { any: 'fmls_bridge', full: 'fmls_bridge_full' } as const;
+/** A full pass with a failure is made again this much later. */
+const RETRY_FULL_MS = 3_600_000;
 /** Photos measured at once — the feed's CDN, not its API. */
 const PHOTO_WORKERS = 12;
 /** A JPEG's size is in its first segments; this much is asked for before the whole file. */
@@ -165,18 +184,70 @@ interface FmlsListing {
   community_id: string | null;
 }
 
+const LISTING_COLUMNS =
+  'id, source_id, mls_number, price, status, city, remote_photos, bgm_path, community_id';
+
 function fmlsListings(): Promise<FmlsListing[]> {
   return readAllPages<FmlsListing>((from, to) =>
     sb
       .from('listings')
-      .select(
-        'id, source_id, mls_number, price, status, city, remote_photos, bgm_path, community_id',
-      )
+      .select(LISTING_COLUMNS)
       .eq('source', 'fmls_bridge')
       .not('source_id', 'is', null)
       .order('id')
       .range(from, to),
   );
+}
+
+/** The same, of these homes only. */
+function fmlsListingsOf(listingKeys: string[]): Promise<FmlsListing[]> {
+  return readByIds<FmlsListing>(listingKeys, (batch, from, to) =>
+    sb
+      .from('listings')
+      .select(LISTING_COLUMNS)
+      .eq('source', 'fmls_bridge')
+      .in('source_id', batch)
+      .order('id')
+      .range(from, to),
+  );
+}
+
+type Heard = Pick<FmlsListing, 'price' | 'city' | 'bgm_path' | 'community_id'>;
+
+/** What the live homes play and cost, for choosing a new home's music among them. */
+function liveHeard(): Promise<Heard[]> {
+  return readAllPages<Heard>((from, to) =>
+    sb
+      .from('listings')
+      .select('price, city, bgm_path, community_id')
+      .eq('source', 'fmls_bridge')
+      .eq('status', 'active')
+      .order('id')
+      .range(from, to),
+  );
+}
+
+/** From when to read changes; null: this pass reads everything. */
+async function passFrom(now: Date): Promise<Date | null> {
+  if (!CHANGES) return null;
+  const { data, error } = await sb
+    .from('mls_sync_state')
+    .select('source_system, last_modification_timestamp');
+  if (error) throw new Error(`mls_sync_state: ${error.message}`);
+  const at = (name: string) =>
+    data.find((d) => d.source_system === name)?.last_modification_timestamp ?? null;
+  return changesFrom({ readTo: at(STATE.any), fullAt: at(STATE.full) }, now);
+}
+
+async function savePass(rows: Record<string, string>): Promise<void> {
+  const { error } = await sb.from('mls_sync_state').upsert(
+    Object.entries(rows).map(([name, at]) => ({
+      source_system: name,
+      last_modification_timestamp: at,
+      updated_at: new Date().toISOString(),
+    })),
+  );
+  if (error) throw new Error(`mls_sync_state: ${error.message}`);
 }
 
 type Community = PerchoCommunity & { slug: string };
@@ -205,21 +276,20 @@ async function filmedCommunities(): Promise<Community[]> {
   return communities.sort((a, b) => (a.slug < b.slug ? -1 : 1));
 }
 
+/** Every Active home in the feed, by its bulk door. */
+const activeHomes = (): Promise<FactsRow[]> =>
+  bridge.replicateProperties<FactsRow>(
+    { raw: "StandardStatus eq 'Active' and PropertyType eq 'Residential'" },
+    FACTS_SELECT,
+    pace,
+  );
+
 /** ListingKey → the filmed community the feed files that Active home under. */
-async function homesForSale(communities: Community[]): Promise<Map<string, Community>> {
-  const active: FactsRow[] = [];
-  await pooled(ACTIVE_PRICE_EDGES.slice(0, -1), WORKERS, async (lo) => {
-    const hi = ACTIVE_PRICE_EDGES[ACTIVE_PRICE_EDGES.indexOf(lo) + 1];
-    active.push(
-      ...(await bridge.selectProperties<FactsRow>(
-        {
-          raw: `StandardStatus eq 'Active' and PropertyType eq 'Residential' and ListPrice ge ${lo} and ListPrice lt ${hi}`,
-        },
-        FACTS_SELECT,
-        pace,
-      )),
-    );
-  });
+function filed(
+  active: FactsRow[],
+  communities: Community[],
+  say: (line: string) => void,
+): Map<string, Community> {
   const names = JSON.parse(readFileSync(join(here, 'data/community-fmls-names.json'), 'utf8')) as {
     communities: Record<string, string[]>;
     neighbours: Record<string, string[]>;
@@ -238,7 +308,7 @@ async function homesForSale(communities: Community[]): Promise<Map<string, Commu
   for (const community of communities) {
     const rows = byCommunity.get(community.id) ?? [];
     const under = [...new Set(rows.map((r) => r.SubdivisionName?.trim() ?? ''))].sort();
-    console.log(
+    say(
       `  ${community.slug}: ${rows.length} for sale${rows.length > 0 ? ` — ${under.join(' | ')}` : ''}`,
     );
     if (ONLY && community.slug !== ONLY) continue;
@@ -289,12 +359,27 @@ async function bgmCandidates(): Promise<BgmCandidate[]> {
 const labelOf = (l: { mls_number: string | null; id?: string }) =>
   `#${l.mls_number ?? '?'}${l.id ? ` (${l.id.slice(0, 8)})` : ''}`;
 
+type ChangedRow = FactsRow & { StandardStatus: string | null; PropertyType: string | null };
+
 async function main() {
-  const stamp = new Date().toISOString();
-  const all = await fmlsListings();
+  const now = new Date();
+  const stamp = now.toISOString();
+  const from = await passFrom(now);
+  const changed = from
+    ? await bridge.selectProperties<ChangedRow>(
+        { raw: `BridgeModificationTimestamp gt ${from.toISOString()}` },
+        [...FACTS_SELECT, 'StandardStatus', 'PropertyType'],
+        pace,
+      )
+    : null;
+  const all = changed
+    ? await fmlsListingsOf(changed.map((r) => r.ListingKey))
+    : await fmlsListings();
   const live = all.filter((l) => l.status === 'active');
   const byKey = new Map(all.map((l) => [l.source_id, l]));
-  console.log(`[${stamp}] ${live.length} live FMLS listing(s)${APPLY ? '' : ' — DRY RUN'}`);
+  console.log(
+    `[${stamp}] ${changed ? `${changed.length} changed since ${from?.toISOString()}, ` : ''}${live.length} live FMLS listing(s)${APPLY ? '' : ' — DRY RUN'}`,
+  );
 
   const probe = await bridge.listProperties({ raw: "StandardStatus eq 'Active'" }, 1, 0);
   const activeInFeed = probe['@odata.count'] ?? 0;
@@ -304,24 +389,48 @@ async function main() {
     );
   }
 
-  const communities = await filmedCommunities();
-  console.log(`  ${communities.length} filmed communities:`);
-  const forSale = await homesForSale(communities);
   const liveKeys = new Set(live.map((l) => l.source_id));
+  const communities = await filmedCommunities();
+  let forSale = new Map<string, Community>();
+  if (changed) {
+    const fresh = changed.filter(
+      (r) =>
+        r.StandardStatus === 'Active' &&
+        r.PropertyType === 'Residential' &&
+        !liveKeys.has(r.ListingKey),
+    );
+    // Whose a home is depends on the homes around it, so one that may be a
+    // filmed community's is filed among every home for sale, as it would be
+    // in a full pass.
+    if (filed(fresh, communities, () => {}).size > 0) {
+      const keys = new Set(fresh.map((r) => r.ListingKey));
+      const among = filed(await activeHomes(), communities, () => {});
+      forSale = new Map([...among].filter(([k]) => keys.has(k)));
+    }
+  } else {
+    console.log(`  ${communities.length} filmed communities:`);
+    forSale = filed(await activeHomes(), communities, (line) => console.log(line));
+  }
   const incoming = [...forSale.keys()].filter((k) => !liveKeys.has(k));
 
   // Read everything before writing anything: the answers are judged together.
   let failed = 0;
   const read = new Map<string, BridgeListingRow | null>();
-  await pooled([...liveKeys, ...incoming], WORKERS, async (listingKey) => {
+  const wanted = [...liveKeys, ...incoming];
+  const batches: string[][] = [];
+  for (let i = 0; i < wanted.length; i += KEYS_PER_READ) {
+    batches.push(wanted.slice(i, i + KEYS_PER_READ));
+  }
+  await pooled(batches, WORKERS, async (batch) => {
     try {
       await pace();
-      const row = await bridge.getProperty(listingKey);
-      read.set(listingKey, row as unknown as BridgeListingRow | null);
+      const rows = (await bridge.getPropertiesByKeys(batch)) as unknown as BridgeListingRow[];
+      const byListingKey = new Map(rows.map((row) => [row.ListingKey, row]));
+      for (const listingKey of batch) read.set(listingKey, byListingKey.get(listingKey) ?? null);
     } catch (e) {
-      // This listing stays as it was; the next run reads it again.
-      console.error(`  ${listingKey}: FAILED — ${e instanceof Error ? e.message : e}`);
-      failed++;
+      // These listings stay as they were; the next run reads them again.
+      console.error(`  ${batch.length} listings: FAILED — ${e instanceof Error ? e.message : e}`);
+      failed += batch.length;
     }
   });
   const liveRead = live.filter((l) => read.has(l.source_id));
@@ -415,7 +524,8 @@ async function main() {
     allPrices.push(price);
     if (city) pricesByCity.set(city, [...(pricesByCity.get(city) ?? []), price]);
   };
-  for (const l of live) {
+  const playing = changed && incoming.length > 0 ? await liveHeard() : live;
+  for (const l of playing) {
     counted(l.city, l.price);
     if (l.bgm_path) heard(l.community_id, l.bgm_path);
   }
@@ -501,6 +611,17 @@ async function main() {
   console.log(
     `  done: ${updated} updated, ${withdrawn} withdrawn, ${added} brought in, ${skipped} not brought in, ${failed} failed`,
   );
+  if (APPLY && !ONLY) {
+    // Changes that failed are asked for again by the next pass. A full pass
+    // that left some homes unread is made again in an hour, not in five minutes:
+    // one row that can never be written must not have everything read all day.
+    if (!changed) {
+      const again = new Date(now.getTime() - FULL_EVERY_MS + RETRY_FULL_MS).toISOString();
+      await savePass({ [STATE.any]: stamp, [STATE.full]: failed > 0 ? again : stamp });
+    } else if (failed === 0) {
+      await savePass({ [STATE.any]: stamp });
+    }
+  }
   if (failed > 0) process.exit(1);
 }
 

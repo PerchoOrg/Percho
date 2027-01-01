@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 09:03 UTC — phase1650: the homes for sale follow FMLS every five minutes, by their changes
+
+**Objective**: the owner, 2027-01-01: 「你需要实时更新，肯定是 … 如果能做增量的话 … performance 可能会好一些」. The first step of the plan in phase1648: a filter on homes is worth no more than the homes are fresh.
+**What it was**: every live home read by itself, 4,834 requests of the feed's 5,000 an hour, eighteen minutes, four times a day; 8 to 11 of them refused each time.
+**Actions**:
+- `BridgeClient.getPropertiesByKeys`: a hundred whole listings in one request (0.3 s; the rows are the same, character for character, as read alone).
+- `refresh-fmls-listings.ts`: a full pass reads by hundreds, and finds new homes by the feed's bulk door. New `--changes`: only the rows FMLS changed since the last pass (`BridgeModificationTimestamp`; this dataset has no `ModificationTimestamp`, which the unused `sync-worker.ts` asks for). `lib/mls/refresh-window.ts` says from when, with ten minutes' overlap, and asks for a full pass every six hours for what the feed drops without a word.
+- Where a pass left off is in `mls_sync_state` (a table of 2026-07-04, never used).
+- `com.percho.fmls-refresh`: every 300 s with `--changes --apply`. launchd never runs two at once.
+- `feed-allowance.ts`: a batch no longer rests for two hours around each refresh; it had to when the refresh used the whole hour.
+**Measured**: a full pass, dry: 25 s and some 65 requests. In the whole feed 11 rows changed in 15 minutes, 3,129 in 6 hours, 4,914 in a day. **The dry run at 01:03 PST found 498 of our 4,839 live homes expired**: FMLS ended them at the turn of the year, hours before, and we still showed them.
+**Decisions**: a new home that may be a filmed community's is filed among every home for sale, as in a full pass: whose a home is depends on the homes around it. A full pass with a failure is made again in an hour, not in five minutes.
+**Not done, and why**: FMLS has 5,198 homes pending or under contract beside 24,112 active (18%); ours are under 4%, because a home already pending is never brought in. Bringing them in makes every "N homes for sale" count them, so that waits for the filter and its words (next step).
+**Checks**: typecheck, lint, 3,928 web and 1,951 mobile tests, unreachable files.
+
 ## 2027-01-01 08:58 UTC — phase1649: the search box holds the place, one row of pills holds the rest (demo)
 
 **Objective**: the owner on phase1648's demo (2027-01-01): what has a number must be exact and miss nothing; features may be looser, so that no community is lost to them; real time, by changes alone if that can be done; and the row Where / Price / Home type / More, its small arrows and the page for choosing a place are odd and complicated: look at Redfin and Zillow, then design it again.

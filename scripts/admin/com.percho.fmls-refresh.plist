@@ -8,6 +8,7 @@
   <array>
     <string>/Users/apocalypsee/Workspace/Percho/apps/web/node_modules/.bin/tsx</string>
     <string>/Users/apocalypsee/Workspace/Percho/scripts/admin/refresh-fmls-listings.ts</string>
+    <string>--changes</string>
     <string>--apply</string>
   </array>
   <key>WorkingDirectory</key>
@@ -17,14 +18,9 @@
     <key>PATH</key>
     <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
-  <!-- Every six hours, local time. A run missed while the Mac slept fires on wake. -->
-  <key>StartCalendarInterval</key>
-  <array>
-    <dict><key>Hour</key><integer>1</integer><key>Minute</key><integer>17</integer></dict>
-    <dict><key>Hour</key><integer>7</integer><key>Minute</key><integer>17</integer></dict>
-    <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>17</integer></dict>
-    <dict><key>Hour</key><integer>19</integer><key>Minute</key><integer>17</integer></dict>
-  </array>
+  <!-- Every five minutes. launchd never starts a pass while one is running. -->
+  <key>StartInterval</key>
+  <integer>300</integer>
   <key>StandardOutPath</key>
   <string>/Users/apocalypsee/Library/Logs/percho-fmls-refresh.log</string>
   <key>StandardErrorPath</key>
