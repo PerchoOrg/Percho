@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 23:05 UTC — phase1657.1: is one person with two accounts a real problem, and a second drawing with no new page
+
+**Objective**: the owner on `/demos/one-account-v1`, with a picture of its "One account now" page: 「从没见过这个页面 你再设计设计 我们遇到的是个例还是真问题 要不要解决 怎么解决」.
+**Found**, read from production, simulators and the demo and review accounts set apart:
+- One person of 17 accounts has two on one phone. They signed out and in again another way; nobody but they and the owner has signed in on a phone a second time.
+- It can grow: two of the three Apple accounts hide their address, and a hidden address can be matched with nothing.
+- What is not one case: the three messages the owner sent that day rang no phone. The other two readers, both agents on 1.3.0 that day or the day before, have no phone in `push_devices`; the mail reached them. "Notifications are off · Turn on" shows inside a conversation alone (`NoticesOff`). Whether they were asked and said no is not known.
+- Three phones tried to sign in (2026-12-13, 12-16, 12-23) and have no account since; the reason was not yet kept then (`why` is phase1614's). They may be Apple's reviewers.
+**The proposal**: merge that client's two accounts by hand. Put the way in a phone used last at the top of the sign-in page, same page, same buttons (`/demos/one-account-v2`, part 1); this moves Apple or Google above the form for who used it last, where his word of 2026-11-14 put both under it. Joining two accounts in the app waits for a second person; then it is an iOS alert and no page of ours (part 2).
+**Decisions**: "Welcome back" is dropped too: it leaves a name on the phone after signing out, for people who do not exist yet.
+**Checks**: the page in headless Chrome at 1680 and 390 wide; `pnpm check`. No app or server code.
+**Next steps**: his word on the hand merge and on part 1; a drawing for turning notifications on, if he wants one.
+
 ## 2027-01-01 22:51 UTC — phase1657: one person, one account (demo), and why a message brought no notification
 
 **Objective**: the owner wrote to a client who saw no notification: 「你查一查」. Then 「有没有办法把这两个邮箱关联到一个人」, and on a "last used" label: 「你去看看别人怎么做这部分的 … 要非常智能」, 「给我demo」.
