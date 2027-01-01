@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 01:11 UTC — phase1639: a place opened by itself leads on; a deck's end says what was finished and where to go next; homes for sale come first; the feed opens on a community and keeps to Greater Atlanta
+
+**Owner**: 「按照你的这个方案和建议来做啊，并且还有另外一个 … 如果有些用户他只想看有房子正在销售的小区，那我们应该有一个 filtering，对吧？或者说 … 那我们干脆先去把这些有 active listing 的小区和城市 … 放到最起码比其他没有的的这个优先级要高」. The plan is phase1638's entry and `/demos/swipe-goes-on-v2`; the advice was to open on a community with Greater Atlanta fifth.
+**Built** (the app only, no server change):
+- **The end of a deck** (`lib/place/whats-next.ts`, `components/feed/EndPage.tsx`): "That's all 11 communities in Milton", then three places to go, the first large; a swipe goes into it, and the deck after it mixes cities and communities. It slides in as the next card does. The homes deck's Next no longer greys out on the last home: it leads here. Never a home, and never "for now".
+- **A place opened by itself** (`lib/place/onward.ts`, `open-card.ts`) goes on into its city, or what is around it. Outside Greater Atlanta, Seattle included, it goes to Greater Atlanta. The line over the film says where; for a place at home once only (`ownNextDone`), for one elsewhere always.
+- **The feed** (`generate-feed.ts`): the first card is a community, Greater Atlanta the fifth (`OPENING_SLOT`); no other metro area and none of its cities unless a place is chosen in Search (`ownGround`).
+- **Homes for sale first** (`lib/feed/for-sale.ts`), communities and cities: unseen, then what was asked for, then those with homes for sale, then the score. Also a city's deck, Search's finder, "You may also like" and what follows a place. A place typed in Search stands with the first.
+- A city's card says the metro area it is in ("Milton, Greater Atlanta"), not its county.
+- The new lines in the five languages.
+**Figures** (live, 2026-12-31): 773 of 889 filmed communities have homes for sale (4,833 homes), 61 of 89 filmed cities. In a new buyer's feed the first community without one is card 858.
+**Decisions**: no filter; it would take away 116 of 889, and the order does that work already. Homes for sale stand above taste, so a like never lifts a community without one over one with one. The first community a new buyer sees is Butner Estates, by its id and nothing else; "near and most for sale" was tried and opened worse (a wooden park sign), so it is left for him to name one.
+**Checks**: four checks green. The rule run over all 981 live places and Denver: at least three cards follow each, no home among them, no Seattle card. In a simulator of my own (muted, production data, since deleted): a fresh install's first six cards; Milton to its end and on to Alpharetta; Denver to Greater Atlanta; Kingswood's two homes, by swipe and by Next, to Tuxedo Park; a community opened alone twice, the line shown once; the last two in Chinese too. Not seen: a real phone; Korean, Spanish and Vietnamese on a screen.
+**Left alone**: the row of communities on a city's own page keeps the server's order. In Chinese the homes deck still says "4 beds · 4 baths" in English; it did before this.
+**Next steps**: on phones only on his word. Bases and script are in phase1637.1's entry; that script's "WORK NOT MEANT FOR PHONES" line names `onward` and `for-sale.ts` and has to come out.
+
 ## 2027-01-01 01:07 UTC — phase1637.1: OTA of the feed's order, its cards' answers, Saved's large pictures and the American spellings, to 1.3.0 and 1.2.0
 
 **Owner**: no new build and no new version until every change in progress is done, 「但是，一点三点零和一点二点零是可以发 OTA 的，这个不影响」. phase1635 had his own 「对，你可以 OTA」 after its table of before and after.
