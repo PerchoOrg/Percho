@@ -42,6 +42,10 @@ import {
 	TextInput,
 	View,
 } from "react-native";
+import {
+	type BringUp,
+	useAboveKeyboard,
+} from "../../../hooks/use-above-keyboard";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
 import { initials, pickTags } from "../../../lib/agent/picks";
 import { meantClients } from "../../../lib/agent/several";
@@ -73,7 +77,9 @@ export const CLIENTS_MAX = 10;
  * 「在发送的时候应该要提示，用逗号分开每个人，然后我们自动识别每个人的名字」): each
  * name is a chip as soon as its comma is there. The clients stand in two
  * groups, for how picks reach them: in the app, or by a link the agent sends
- * once. "Anyone with the link" is a list for nobody in particular.
+ * once. "Anyone with the link", a list for nobody in particular, stood over
+ * them for a day (phase1647; owner, 2027-01-01: 「拿掉」): any link opens for
+ * whoever has it, and that one only left out the names.
  */
 export function StepClients({
 	known,
@@ -84,8 +90,6 @@ export function StepClients({
 	onAdd,
 	onToggle,
 	onSwap,
-	anyone,
-	onAnyone,
 }: {
 	known: readonly KnownClient[];
 	chosen: readonly string[];
@@ -100,8 +104,6 @@ export function StepClients({
 	onToggle: (name: string) => void;
 	/** The name typed was this known client. */
 	onSwap: (typed: string, known: string) => void;
-	anyone: boolean;
-	onAnyone: () => void;
 }) {
 	/** The ＋ was tapped on an empty box: it asks for the name. */
 	const [naming, setNaming] = useState(false);
@@ -220,24 +222,6 @@ export function StepClients({
 					</Pressable>
 				</View>
 			))}
-			{chosen.length === 0 && !q ? (
-				<Pressable
-					style={({ pressed }) => [
-						s.anyone,
-						anyone && s.anyoneOn,
-						pressed && s.down,
-					]}
-					onPress={onAnyone}
-					accessibilityRole="button"
-					accessibilityState={{ selected: anyone }}
-				>
-					<View style={ui.rowText}>
-						<Text style={ui.rowTitle}>Anyone with the link</Text>
-						<Text style={ui.rowSub}>For a group chat or a post.</Text>
-					</View>
-					{anyone ? <Tick on /> : <Text style={s.anyoneGo}>›</Text>}
-				</Pressable>
-			) : null}
 			{groups.map((g) => (
 				<View key={g.title}>
 					<Text style={ui.label}>{g.title}</Text>
@@ -682,12 +666,15 @@ export function StepName({
 	chosen,
 	reasons,
 	onReason,
+	bringUp,
 }: {
 	name: string;
 	onName: (n: string) => void;
 	chosen: readonly PickTile[];
 	reasons: Readonly<Record<string, string>>;
 	onReason: (id: string, text: string) => void;
+	/** Brings the note being written up over the keyboard and the button on it. */
+	bringUp: BringUp;
 }) {
 	/** Communities whose line is open for writing (owner: 「需要写再出现」). */
 	const [open, setOpen] = useState<readonly string[]>([]);
@@ -762,21 +749,46 @@ export function StepName({
 							) : null}
 						</View>
 						{writing ? (
-							<TextInput
-								style={s.reason}
-								value={text}
-								onChangeText={(t) => onReason(p.id, t)}
-								placeholder="Your note on why you picked it"
-								placeholderTextColor={colors.ink3}
-								multiline
-								autoFocus={text.length === 0}
-								maxLength={PICKS_REASON_MAX}
+							<NoteField
+								text={text}
+								onText={(t) => onReason(p.id, t)}
+								bringUp={bringUp}
 							/>
 						) : null}
 					</View>
 				);
 			})}
 		</>
+	);
+}
+
+/** The agent's own line on a place. */
+function NoteField({
+	text,
+	onText,
+	bringUp,
+}: {
+	text: string;
+	onText: (text: string) => void;
+	bringUp: BringUp;
+}) {
+	const [writing, setWriting] = useState(false);
+	const box = useAboveKeyboard(writing, bringUp);
+	return (
+		<View {...box}>
+			<TextInput
+				style={s.reason}
+				value={text}
+				onChangeText={onText}
+				onFocus={() => setWriting(true)}
+				onBlur={() => setWriting(false)}
+				placeholder="Your note on why you picked it"
+				placeholderTextColor={colors.ink3}
+				multiline
+				autoFocus={text.length === 0}
+				maxLength={PICKS_REASON_MAX}
+			/>
+		</View>
 	);
 }
 
@@ -807,7 +819,7 @@ function Face({ agent, size }: { agent: AgentCard | null; size: number }) {
 	);
 }
 
-/** The letter of one client, or of a link for anyone. */
+/** The letter of one client. */
 export function StepMessage({
 	agent,
 	title,
@@ -932,20 +944,6 @@ const s = StyleSheet.create({
 		fontWeight: "700",
 		color: colors.accent,
 	},
-	/** A list for nobody in particular: a card of its own over the clients. */
-	anyone: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		borderWidth: 1,
-		borderColor: colors.border,
-		borderRadius: radii.tile,
-		paddingHorizontal: 14,
-		paddingVertical: 12,
-		marginTop: 12,
-	},
-	anyoneOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
-	anyoneGo: { fontSize: 20, color: colors.ink3 },
 	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
 	chosen: {
 		flexDirection: "row",

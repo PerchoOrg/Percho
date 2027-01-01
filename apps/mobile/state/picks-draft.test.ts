@@ -61,6 +61,37 @@ describe("conditions kept from before phase1127", () => {
 			lotMin: 0.33,
 		});
 	});
+
+	it("of a link for anyone keep their places and ask who they are for", async () => {
+		const draft = {
+			...usePicksDraft.getState().draft,
+			userId: "u",
+			step: 4,
+			clients: [],
+			anyone: true,
+			ticked: ["a", "b"],
+			lists: { "": "link" },
+			unsure: [""],
+		};
+		await AsyncStorage.setItem(
+			"percho-v3:picks-draft:v1",
+			JSON.stringify({
+				state: { draft, kept: [draft, { ...draft, clients: ["Lily"] }] },
+				version: 0,
+			}),
+		);
+		await usePicksDraft.persist.rehydrate();
+		const s = usePicksDraft.getState();
+		for (const d of [s.draft, s.kept[0]])
+			expect(d).toMatchObject({
+				step: 1,
+				ticked: ["a", "b"],
+				lists: {},
+				unsure: [],
+			});
+		// Once somebody is chosen it goes on as any other.
+		expect(s.kept[1]?.step).toBe(4);
+	});
 });
 
 describe("beginning picks", () => {

@@ -66,7 +66,7 @@ beforeEach(() => {
 	vi.resetAllMocks();
 	signIn(null);
 	usePhonePicks.setState({ lists: [] });
-	api.claimPick.mockResolvedValue(200);
+	api.claimPick.mockResolvedValue({ status: 200, threadId: "t1" });
 	api.getPickPage.mockResolvedValue({ ok: true, data: { page: page() } });
 });
 
@@ -143,10 +143,10 @@ describe("the account that comes after", () => {
 	it("tries again when the server did not answer, and not for a closed list", async () => {
 		signIn("u1");
 		store().keep(page(), "2026-12-31T20:00:00Z");
-		api.claimPick.mockResolvedValue(0);
+		api.claimPick.mockResolvedValue({ status: 0, threadId: null });
 		await joinPhonePicks("u1");
 		expect(store().lists).toHaveLength(1);
-		api.claimPick.mockResolvedValue(404);
+		api.claimPick.mockResolvedValue({ status: 404, threadId: null });
 		await joinPhonePicks("u1");
 		expect(store().lists).toEqual([]);
 		expect(api.takeAnswer).not.toHaveBeenCalled();

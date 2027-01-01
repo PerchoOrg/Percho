@@ -268,15 +268,22 @@ export const sayWho = (
  * their conversation with the agent (phase1636). Where the link is another's
  * or offers names, they say who they are first and nothing is kept yet.
  * Signed out, nothing is sent. Answers with the status, 0 when nothing came
- * back: 404 is a list that is closed or gone.
+ * back: 404 is a list that is closed or gone. And with the conversation the
+ * list is in (phase1646), which an older server does not say.
  */
-export async function claimPick(code: string, me?: string): Promise<number> {
-	if (!(await sessionToken())) return 401;
+export async function claimPick(
+	code: string,
+	me?: string,
+): Promise<{ status: number; threadId: string | null }> {
+	if (!(await sessionToken())) return { status: 401, threadId: null };
 	const r = await post("/api/mobile/picks/claim", {
 		code,
 		...(me ? { me } : {}),
 	});
-	return r?.status ?? 0;
+	const { threadId } = (r?.ok ? await r.json().catch(() => ({})) : {}) as {
+		threadId?: string | null;
+	};
+	return { status: r?.status ?? 0, threadId: threadId ?? null };
 }
 
 /** Opens what the agent wrote before they had an account: the conversation it is in now. */

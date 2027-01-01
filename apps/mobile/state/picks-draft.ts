@@ -42,8 +42,6 @@ export interface PicksDraft {
 	/** The furthest step reached — the progress line opens any up to it. */
 	reached: DraftStep;
 	clients: string[];
-	/** One link for anyone, in place of clients (phase1636). */
-	anyone: boolean;
 	mode: "find" | "saved";
 	/** Saved picks this started from, or that the first send saved. */
 	savedId: string | null;
@@ -74,7 +72,7 @@ export interface PicksDraft {
 	chat: string | null;
 	/**
 	 * The list made for each client at their first send, by name; and, under
-	 * `LINK`, the one link for several or for anyone (phase1636).
+	 * `LINK`, the one link for several (phase1636).
 	 */
 	lists: Record<string, string>;
 	sent: string[];
@@ -87,7 +85,6 @@ const EMPTY: Omit<PicksDraft, "id" | "userId" | "updatedAt"> = {
 	step: 1,
 	reached: 1,
 	clients: [],
-	anyone: false,
 	mode: "find",
 	savedId: null,
 	filters: NO_FILTERS,
@@ -144,6 +141,16 @@ const fresh = (
 
 const sameName = (a: string, b: string) =>
 	a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * A draft the phone kept of a link for anyone, which can be chosen no more
+ * (phase1647): its communities stay, and who it is for is asked. A link it had
+ * made is a list of its own on Community Picks.
+ */
+const forNobody = (d: PicksDraft): Partial<PicksDraft> =>
+	"anyone" in d && d.anyone === true && d.clients.length === 0
+		? { step: 1, lists: {}, sent: [], unsure: [] }
+		: {};
 
 /** The picks in hand and the ones kept, as one list: what must not be lost. */
 const unfinished = (
@@ -220,18 +227,19 @@ export const usePicksDraft = create<DraftState>()(
 					kept: (raw.kept ?? []).map((k) => ({
 						...k,
 						unsure: k.unsure ?? [],
+						...forNobody(k),
 					})),
 					draft: {
 						...draft,
 						// One kept from before phase1172 has no id, and was opened from no page.
 						id: draft.id ?? makeUuid(),
 						chat: draft.chat ?? null,
-						anyone: draft.anyone ?? false,
 						filters: keptFilters(draft.filters, draft.kind),
 						kind: "all",
 						langs: draft.langs ?? {},
 						threads: draft.threads ?? {},
 						unsure: draft.unsure ?? [],
+						...forNobody(draft),
 					},
 				};
 			},
@@ -244,7 +252,7 @@ export function draftInProgress(d: PicksDraft, userId: string | null): boolean {
 	return (
 		d.userId === userId &&
 		d.step <= 4 &&
-		(d.clients.length > 0 || d.anyone || d.ticked.length > 0)
+		(d.clients.length > 0 || d.ticked.length > 0)
 	);
 }
 
