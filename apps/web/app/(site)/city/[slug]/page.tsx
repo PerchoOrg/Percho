@@ -1,3 +1,4 @@
+import { adminsOnly } from '@/lib/auth/admins-only';
 import { fetchCityDetail } from '@/lib/cities/detail';
 import { sharedPageMetadata, siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData } from '@/lib/site/data';
@@ -15,8 +16,13 @@ import { TourFrame } from '../../_components/TourFrame';
  * web product's. The city tour, its Facts, its rankings and figures each with the source
  * that published it, its schools, getting around, the neighborhoods in it that
  * have a tour, and the credits its photographs ask for.
+ *
+ * Kept for admins since phase1632, as a neighborhood's page is (`/c/<slug>`).
  */
 const getCity = cache(fetchCityDetail);
+
+/** The city's shared film, for whoever may not see this page. */
+const film = (slug: string) => `/watch/city/${encodeURIComponent(slug)}`;
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -29,6 +35,7 @@ const LEVELS = [
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
+  await adminsOnly(film(slug));
   const city = await getCity(slug);
   if (!city) return { title: 'City not found' };
   return sharedPageMetadata({
@@ -42,6 +49,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function CityPage({ params }: Params) {
   const { slug } = await params;
+  await adminsOnly(film(slug));
   const city = await getCity(slug);
   if (!city) notFound();
 

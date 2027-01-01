@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 00:03 UTC — phase1632: a community's and a city's full page are for admins for now; anyone else gets the shared film
+
+**Objective**: owner: the full page is useful but he has not decided how to use it, 「要不要有什么方法让他们先不要被 public access」; then 「可以这么搞」 to what follows.
+**Actions**:
+- `lib/auth/admins-only.ts`: `/c/<slug>` and `/city/<slug>` ask `requireAdmin` first, in the page and in its metadata; anyone else is sent (307) to `/watch/c/<slug>` or `/watch/city/<slug>`. Nothing of the page is read or sent before that. To open them again, take the two calls out of each page.
+- `sitemap.ts` lists the site's own pages alone; the 889 communities and 89 cities are out.
+- `/watch` on an Android phone: "See the full page" is gone for a community and a city (`watchCta` has no `href` there), and the closing page says "The Percho app is on iPhone". A home's film keeps its button, as `/v/…` stays open. A metro area's film had an App Store button on Android, which was no use there; it has none now.
+- Buyers page, "Is there an Android app?": "every tour plays on this site" was no longer so; it is the tours on that page and any tour someone shares.
+**Unchanged**: an iPhone with the app still opens `/c` and `/city` links in the app; shared links; Community Picks; the links in the console.
+**Checked**: every film on show had its page before this (889 communities, 89 cities, by the database and the sitemap; 13 opened). Signed out: 307 for a community, one without a film, a city and a name that is none (404 after). Past the gate with the answer stubbed on this machine: both pages whole. **Not seen**: an admin really signed in.
+**Know**: this hides the pages, not what they say. `/api/mobile/community/<slug>` answers without an account, as the app needs.
+
 ## 2027-01-01 00:00 UTC — phase1631: a Community Picks list by who receives it, second drawing (`/demos/picks-who-opened-v2`); nothing is built
 
 **Owner**, on phase1629's drawing: (1) someone already in the app should be sent the list from Messages and their phone should ring; someone with the app who is not connected yet gets the web page, which should stop them with "open the app" and connect them there; someone without the app is asked to get it, can skip, and finds it again later, at the upper right for one. (2) "Is that you?" is 「有一点 tricky … 可以暂时 work」: look at how other systems know a person and connect two people. (3) "Anyone with the link" is right; a list sent to several people keeps each one's answers apart, 「不能混在一起，不能 override」.

@@ -1,5 +1,6 @@
 import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
 import { FmlsListingTag } from '@/app/_components/FmlsListingTag';
+import { adminsOnly } from '@/lib/auth/admins-only';
 import { thumbnailUrl } from '@/lib/cloudflare/stream';
 import { fetchCommunityDetail } from '@/lib/communities/detail';
 import type { BrowseCard } from '@/lib/feed/browse-card';
@@ -21,9 +22,10 @@ import { TourFrame } from '../../_components/TourFrame';
 
 /**
  * `/c/<slug>` — a neighborhood's page on the site (phase815), in place of the
- * older web product's. It is what the home page's directory, a search engine
- * and an Android phone's shared link open; an iPhone with the app goes to the
- * app instead (`appleAppSiteAssociation`).
+ * older web product's. Kept for admins since phase1632, until the owner has
+ * decided what it is for (2026-12-31: 「这个完整的社区的网页页面也是有用的 但是
+ * 我没想好怎么用 … 先不要被 public access」): anyone else is sent to the place's
+ * shared film. An iPhone with the app goes to the app, as before.
  *
  * It draws what the app's own page reads (`fetchCommunityDetail`) — the tour,
  * the figures over it, the Facts under their three heads and the app's
@@ -34,10 +36,14 @@ import { TourFrame } from '../../_components/TourFrame';
  */
 const getDetail = cache((slug: string) => fetchCommunityDetail(slug));
 
+/** The place's shared film, for whoever may not see this page. */
+const film = (slug: string) => `/watch/c/${encodeURIComponent(slug)}`;
+
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
+  await adminsOnly(film(slug));
   const place = await getDetail(slug);
   if (!place) return { title: 'Neighborhood not found' };
   return sharedPageMetadata({
@@ -59,6 +65,7 @@ const LINKS_SHOWN = 8;
 
 export default async function NeighborhoodPage({ params }: Params) {
   const { slug } = await params;
+  await adminsOnly(film(slug));
   const place = await getDetail(slug);
   if (!place) notFound();
 

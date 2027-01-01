@@ -178,13 +178,14 @@ export function siteOrigin(): string {
  * never hands a link to another app — the button then shows the way out
  * (··· → Open in Safari) instead of going anywhere (phase700).
  */
-export type WatchCta = { href: string; label: string; note: string; wechat?: true };
+export type WatchCta = { href?: string; label: string; note: string; wechat?: true };
 
 /**
  * A shared film's button (phase593). It goes through `/app`, so a tap is
  * counted with who shared the film (`share-<agent>`, or `share`). The App
- * Store is no use to an Android phone, so there the button opens the place's
- * full web page instead — `/app` forwards to `to`.
+ * Store is no use to an Android phone, so there the button opens a home's
+ * full web page — `/app` forwards to `to` — and a community's or a city's film
+ * has no button: their full pages are for admins (phase1632).
  *
  * In WeChat on an iPhone (phase700, owner: 「点击link 如果已经有app 直接跳到app
  * 里对应的card」): the link stays in WeChat even with the app installed, and
@@ -196,7 +197,7 @@ export function watchCta(
     userAgent: string | null;
     /** The `?agent=` the link came with. */
     agent?: string | undefined;
-    /** The full page for the same place, site-relative: `/c/…`, `/city/…`, `/v/…`. */
+    /** The full page for the same home, site-relative: `/v/…`. */
     fullPath?: string | undefined;
   },
   androidLive: boolean = ANDROID_APP_LIVE,
@@ -218,6 +219,7 @@ export function watchCta(
       label: 'See the full page',
       note: 'The Percho app is on iPhone',
     };
+  if (android) return { label: '', note: 'The Percho app is on iPhone' };
   // The button says the way out itself (phase702, owner: "change the button
   // … to open in safari to open the app"); a tap still shows where ··· is.
   if (!android && /MicroMessenger/i.test(ua))

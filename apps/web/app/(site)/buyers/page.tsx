@@ -154,7 +154,7 @@ export default async function BuyersPage() {
               },
               {
                 q: 'Is there an Android app?',
-                a: 'The app is on iPhone. On an Android phone or a computer, every tour plays on this site.',
+                a: 'The app is on iPhone. On an Android phone or a computer, you can watch the tours on this page, and any tour someone shares with you.',
               },
               {
                 q: 'What languages is the app in?',

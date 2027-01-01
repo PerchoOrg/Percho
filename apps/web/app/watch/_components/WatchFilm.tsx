@@ -374,13 +374,15 @@ export function WatchFilm({
             </a>
           </div>
         ) : null}
-        <a
-          href={cta.href}
-          onClick={openApp}
-          className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-ink"
-        >
-          {cta.label}
-        </a>
+        {cta.href ? (
+          <a
+            href={cta.href}
+            onClick={openApp}
+            className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-ink"
+          >
+            {cta.label}
+          </a>
+        ) : null}
         {footnote && !strip ? <div className="mt-3">{footnote}</div> : null}
       </div>
       {footnote && strip ? (
@@ -472,13 +474,15 @@ export function WatchFilm({
               <span className="font-extrabold text-2xl tracking-tight">Percho</span>
             </div>
             <p className="mt-2.5 font-semibold text-lg leading-snug">{VISION}</p>
-            <a
-              href={cta.href}
-              onClick={openApp}
-              className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-[#111111]"
-            >
-              {cta.label}
-            </a>
+            {cta.href ? (
+              <a
+                href={cta.href}
+                onClick={openApp}
+                className="mt-4 block rounded-full bg-white py-3 text-center font-semibold text-[#111111]"
+              >
+                {cta.label}
+              </a>
+            ) : null}
             <p className="mt-2 text-center text-white/70 text-xs">{cta.note}</p>
           </div>
         </div>

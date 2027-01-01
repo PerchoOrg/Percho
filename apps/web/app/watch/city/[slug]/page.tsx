@@ -1,6 +1,7 @@
 /**
  * /watch/city/[slug] — a shared city: its film, then the app (phase336; see
- * `WatchFilm`). The full page stays at `/city/<slug>` for the website.
+ * `WatchFilm`). The full page, `/city/<slug>`, is for admins
+ * (phase1632) and sends everyone else here.
  *
  * `?agent=<slug>` (phase558): the agent who shared it — their card under the
  * film, as on `/watch/c/[slug]`.
@@ -60,7 +61,6 @@ export default async function WatchCityPage({
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
         agent: Array.isArray(named) ? named[0] : named,
-        fullPath: `/city/${city.slug}`,
       })}
       {...(agent ? { agent } : {})}
     />

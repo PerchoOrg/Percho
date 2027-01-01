@@ -65,7 +65,7 @@ describe('watchCta', () => {
   const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/126.0 Mobile Safari/537.36';
 
   it('sends an iPhone to the app, counted as a share', () => {
-    expect(watchCta({ userAgent: IPHONE, fullPath: '/city/suwanee-ga' })).toEqual({
+    expect(watchCta({ userAgent: IPHONE, fullPath: '/v/fmls/abc' })).toEqual({
       href: '/app?s=share',
       label: 'See more in the Percho app',
       note: 'Free on the App Store',
@@ -83,18 +83,19 @@ describe('watchCta', () => {
     expect(watchCta({ userAgent: IPHONE, agent: '<script>' }).href).toBe('/app?s=share');
   });
 
-  it('sends an Android phone to the full page, since the app is not there', () => {
-    expect(watchCta({ userAgent: ANDROID, agent: 'vivian', fullPath: '/city/suwanee-ga' })).toEqual(
-      {
-        href: '/app?s=share-vivian&to=%2Fcity%2Fsuwanee-ga',
-        label: 'See the full page',
-        note: 'The Percho app is on iPhone',
-      },
-    );
+  it("sends an Android phone to a home's full page, since the app is not there", () => {
+    expect(watchCta({ userAgent: ANDROID, agent: 'vivian', fullPath: '/v/fmls/abc' })).toEqual({
+      href: '/app?s=share-vivian&to=%2Fv%2Ffmls%2Fabc',
+      label: 'See the full page',
+      note: 'The Percho app is on iPhone',
+    });
   });
 
-  it('has only the app to offer when the place has no full page', () => {
-    expect(watchCta({ userAgent: ANDROID }).href).toBe('/app?s=share');
+  it('has no button on an Android phone where the place has no full page (phase1632)', () => {
+    expect(watchCta({ userAgent: ANDROID })).toEqual({
+      label: '',
+      note: 'The Percho app is on iPhone',
+    });
   });
 
   it("knows WeChat's browser on an iPhone, which keeps links to itself", () => {
@@ -127,7 +128,7 @@ describe('the Android app', () => {
     // Turned on the day the Play page is public; this test then says so.
     expect(ANDROID_APP_LIVE).toBe(false);
     expect(storeUrl(pixel, 'share')).toContain('apps.apple.com');
-    expect(watchCta({ userAgent: pixel, fullPath: '/c/windward' }).label).toBe('See the full page');
+    expect(watchCta({ userAgent: pixel, fullPath: '/v/fmls/abc' }).label).toBe('See the full page');
   });
 
   it('sends an Android phone to Play once it is, with the source as the referrer', () => {
@@ -141,7 +142,7 @@ describe('the Android app', () => {
   });
 
   it('offers the app under a shared film on Android once it is there', () => {
-    const cta = watchCta({ userAgent: pixel, agent: 'vivian', fullPath: '/c/windward' }, true);
+    const cta = watchCta({ userAgent: pixel, agent: 'vivian' }, true);
     expect(cta).toEqual({
       href: '/app?s=share-vivian',
       label: 'See more in the Percho app',

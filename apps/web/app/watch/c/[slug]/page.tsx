@@ -1,6 +1,7 @@
 /**
  * /watch/c/[slug] — a shared community: its film, then the app (phase336; see
- * `WatchFilm`). The full page stays at `/c/<slug>` for the website.
+ * `WatchFilm`). The full page, `/c/<slug>`, is for admins
+ * (phase1632) and sends everyone else here.
  *
  * The film is the one `/c/<slug>` and the app play: the assembled tour, else
  * the AI tour (`fetchVerticalVideos`, uncached so a re-cut shows — phase312).
@@ -153,7 +154,6 @@ export default async function WatchCommunityPage({
       cta={watchCta({
         userAgent: (await headers()).get('user-agent'),
         agent: agentParam((await searchParams).agent),
-        fullPath: `/c/${community.slug}`,
       })}
       {...(agent ? { agent } : {})}
     />
