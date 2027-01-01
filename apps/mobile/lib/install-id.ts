@@ -29,3 +29,11 @@ export async function installId(): Promise<string> {
 	});
 	return fresh;
 }
+
+/**
+ * This install as a Community Picks link knows its readers (phase1636): the
+ * same id without its dashes, as a browser's on the web page. Somebody signed
+ * out in the app has a list of their own by it.
+ */
+export const readerId = async (): Promise<string> =>
+	(await installId()).replace(/-/g, "").toLowerCase();

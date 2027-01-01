@@ -2,6 +2,7 @@ import type { Client, LastMessage } from "@percho/shared/messages";
 import { describe, expect, it } from "vitest";
 import type { PickListItem } from "./api";
 import {
+	clientAt,
 	clientLine,
 	homesToSend,
 	inviteText,
@@ -54,6 +55,17 @@ const client = (patch: Partial<Client> = {}): Client => ({
 	last: null,
 	unread: false,
 	...patch,
+});
+
+describe("a client who came by the agent's own link (phase1636)", () => {
+	it("has a row before anybody has written", () => {
+		const joined = client({ pickIds: [], joinedAt: at(21, 10) });
+		expect(clientAt(joined, [])).toBe(at(21, 10));
+		expect(clientLine(joined, [], now)).toMatchObject({
+			line: "Joined from your link",
+			time: "10:41 AM",
+		});
+	});
 });
 
 describe("clientLine", () => {
@@ -124,6 +136,16 @@ describe("clientLine", () => {
 			line: "Sent, not opened yet",
 		});
 		expect(said(list({ openedAt: at(19) })).line).toBe("Opened");
+		expect(
+			said(
+				list({
+					openedAt: at(19),
+					answeredAt: at(21, 8, 5),
+					watched: 3,
+					notes: 1,
+				}),
+			),
+		).toMatchObject({ time: "8:05 AM", line: "Sent a shortlist · 1 note" });
 		expect(said(list({ draft: true })).line).toBe("Draft, not sent yet");
 		// A draft is not news beside a list that was sent.
 		expect(said(list({ draft: true }), list({ id: "p2" })).line).toBe(

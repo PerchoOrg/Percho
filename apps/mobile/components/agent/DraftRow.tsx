@@ -29,7 +29,12 @@ export function DraftRow({
 	onOpen?: () => void;
 	onDiscard: () => void;
 }) {
-	const who = draft.clients.length > 0 ? draft.clients.join(", ") : "New picks";
+	const who =
+		draft.clients.length > 0
+			? draft.clients.join(", ")
+			: draft.anyone
+				? "Anyone with the link"
+				: "New picks";
 	const name = draft.nameEdited
 		? draft.name
 		: picksName(

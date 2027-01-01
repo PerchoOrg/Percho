@@ -86,6 +86,8 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Photo: {x}': ['照片：{x}', '사진: {x}', 'Foto: {x}', 'Ảnh: {x}'],
   '1 community': ['1 个小区', '커뮤니티 1곳', '1 comunidad', '1 khu dân cư'],
   '{n} communities': ['{n} 个小区', '커뮤니티 {n}곳', '{n} comunidades', '{n} khu dân cư'],
+  '1 city': ['1 个城市', '도시 1곳', '1 ciudad', '1 thành phố'],
+  '{n} places': ['{n} 个地方', '{n}곳', '{n} lugares', '{n} nơi'],
 
   // The figures over a card
   'median price': ['中位房价', '중간 집값', 'precio típico', 'giá trung vị'],

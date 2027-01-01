@@ -26,7 +26,13 @@ import {
 	PlusList,
 	PlusListContext,
 } from "./ComposerPlus";
-import { Conversation, type PicksItem, type Undelivered } from "./Conversation";
+import {
+	Conversation,
+	type Joined,
+	type PicksItem,
+	type Undelivered,
+} from "./Conversation";
+import { NoticesOff } from "./NoticesOff";
 
 export function ThreadPage<P>({
 	bar,
@@ -35,6 +41,9 @@ export function ThreadPage<P>({
 	side,
 	onPicks,
 	undelivered,
+	joined,
+	hearsOf,
+	empty,
 	children,
 }: {
 	/** Whose conversation it is: `ThreadBar`, or a plain bar until that is known. */
@@ -46,6 +55,12 @@ export function ThreadPage<P>({
 	onPicks: (list: PicksItem) => void;
 	/** Set when the other side has no account (phase1172). */
 	undelivered?: Undelivered | undefined;
+	/** The agent's side: when the client's account joined, and from where (phase1636). */
+	joined?: Joined | undefined;
+	/** Whose messages this phone would be told of: said when it is not. */
+	hearsOf?: string | undefined;
+	/** What stands where the conversation will be, before anything is in it. */
+	empty?: string | undefined;
 	/** The foot, once it is read. */
 	children: ReactNode;
 }) {
@@ -65,13 +80,21 @@ export function ThreadPage<P>({
 				{bar}
 				{items ? (
 					<PlusListContext.Provider value={setPlus}>
-						<Conversation
-							items={items}
-							pending={c.pending}
-							side={side}
-							onPicks={onPicks}
-							undelivered={undelivered}
-						/>
+						{hearsOf ? <NoticesOff name={hearsOf} /> : null}
+						{empty && items.length === 0 && !c.pending && !joined ? (
+							<View style={styles.fill}>
+								<Text style={styles.stateTxt}>{empty}</Text>
+							</View>
+						) : (
+							<Conversation
+								items={items}
+								pending={c.pending}
+								side={side}
+								onPicks={onPicks}
+								undelivered={undelivered}
+								joined={joined}
+							/>
+						)}
 						<View style={[styles.foot, { paddingBottom: footPad }]}>
 							{children}
 						</View>

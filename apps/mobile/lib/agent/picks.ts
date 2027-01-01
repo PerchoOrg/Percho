@@ -180,7 +180,7 @@ export function figureParts(fact: string): { value: string; label: string } {
 export function initials(name: string): string {
 	return name
 		.split(/\s+/)
-		.filter((w) => /^[A-Za-z]/.test(w))
+		.filter((w) => /^\p{L}/u.test(w))
 		.slice(0, 2)
 		.map((w) => w.charAt(0).toUpperCase())
 		.join("");
