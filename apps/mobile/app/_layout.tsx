@@ -11,7 +11,7 @@
 import { useFonts } from "expo-font";
 import { Stack, router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -124,10 +124,12 @@ export default function RootLayout() {
 	const pathname = usePathname();
 	const ready = fontsLoaded || !!fontsError;
 
-	// A new version is taken when the app is come back to (phase1654).
+	// A new version is taken as the app starts, by the launch layer below, and
+	// when it is come back to (phase1654, phase1655).
 	const path = useRef(pathname);
 	path.current = pathname;
-	useEffect(() => startSeamlessUpdates(() => path.current), []);
+	const where = useCallback(() => path.current, []);
+	useEffect(() => startSeamlessUpdates(where), [where]);
 
 	useEffect(() => {
 		if (ready && pathname !== "/" && pathname !== "/feed") releaseSplash();
@@ -186,7 +188,7 @@ export default function RootLayout() {
 			) : (
 				<View style={{ flex: 1, backgroundColor: colors.bg }} />
 			)}
-			<LaunchAnimation />
+			<LaunchAnimation path={where} />
 		</GestureHandlerRootView>
 	);
 }
