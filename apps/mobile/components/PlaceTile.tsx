@@ -168,8 +168,9 @@ export function PhotoTile({
 }
 
 /**
- * The figures line: the price in green, the rest after it in the line's own
- * grey. Each figure carries no-break spaces, so a wrap moves one whole.
+ * The figures line: the price in bold black, the rest after it in the line's
+ * own grey (the price was green until phase1652.6, see `PlaceRow`). Each figure
+ * carries no-break spaces, so a wrap moves one whole.
  */
 export function Figures({
 	lines,
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
 		borderWidth: 3,
 		borderColor: colors.accent,
 	},
-	price: { color: colors.accent, fontWeight: "600" },
+	price: { color: colors.ink, fontWeight: "600" },
 	tag: {
 		paddingHorizontal: 7,
 		paddingVertical: 3,
