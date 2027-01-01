@@ -4,14 +4,44 @@ import {
 	credentialMessage,
 	isEmailShaped,
 	normalizeEmail,
+	onlyWayIn,
 	passwordFailureHint,
 	validateCredentials,
 	validateNewPassword,
+	wayOnTop,
 } from "./auth-form";
 
 describe("normalizeEmail", () => {
 	it("trims and lowercases, so a typed capital is not a different account", () => {
 		expect(normalizeEmail("  Roy@Example.COM ")).toBe("roy@example.com");
+	});
+});
+
+describe("wayOnTop", () => {
+	it("puts the button used here last above the sign-in form", () => {
+		expect(wayOnTop("signIn", "apple")).toBe("apple");
+		expect(wayOnTop("signIn", "google")).toBe("google");
+	});
+
+	it("leaves both under the form for everybody else", () => {
+		expect(wayOnTop("signIn", null)).toBeNull();
+		expect(wayOnTop("signIn", "password")).toBeNull();
+		expect(wayOnTop("signUp", "apple")).toBeNull();
+		expect(wayOnTop("reset", "google")).toBeNull();
+	});
+});
+
+describe("onlyWayIn", () => {
+	it("knows the way in of an account that has one", () => {
+		expect(onlyWayIn(["apple"])).toBe("apple");
+		expect(onlyWayIn(["google"])).toBe("google");
+		expect(onlyWayIn(["email"])).toBe("password");
+	});
+
+	it("does not guess between two, or from none", () => {
+		expect(onlyWayIn(["email", "google"])).toBeNull();
+		expect(onlyWayIn([])).toBeNull();
+		expect(onlyWayIn(undefined)).toBeNull();
 	});
 });
 
