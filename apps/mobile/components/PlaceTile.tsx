@@ -28,7 +28,7 @@ import {
 	type ViewStyle,
 } from "react-native";
 import { type PlaceLines, figuresLine } from "../lib/place/lines";
-import { colors, redline } from "../theme/tokens";
+import { type KindWord, colors, kindFill, redline } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { SaveGlyph } from "./SaveGlyph";
 import { Text } from "./Text";
@@ -194,11 +194,12 @@ export function Figures({
  * What a place is, in a word on its photograph — "Community", "City",
  * "Home". A tag since phase404.25 (owner: 「city和community可以变成tag之类的
  * 吗」); kept a word, not a drawn mark, in phase958 (「不要图标 还是文字tag」),
- * and sentence case on a light chip — it was an uppercase tracked pill.
+ * and sentence case — it was an uppercase tracked pill. On its kind's colour
+ * since phase1652, as on the card; it was a white chip.
  */
-export function PlaceTag({ word }: { word: string }) {
+export function PlaceTag({ word }: { word: KindWord }) {
 	return (
-		<View style={styles.tag}>
+		<View style={[styles.tag, { backgroundColor: kindFill[word] }]}>
 			<Text style={styles.tagTxt}>{word}</Text>
 		</View>
 	);
@@ -252,13 +253,12 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 7,
 		paddingVertical: 3,
 		borderRadius: 6,
-		backgroundColor: colors.glass,
 	},
 	tagTxt: {
 		...textStyles.caption,
 		textTransform: "none",
 		letterSpacing: 0,
-		color: colors.ink,
+		color: colors.onCard,
 	},
 
 	photo: {

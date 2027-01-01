@@ -4,9 +4,10 @@
  * things are said and each in one way:
  *
  *   · its SHAPE says whether there is a video tour: a round photograph in a
- *     green ring, or a small green dot.
+ *     ring, or a small dot.
  *   · its SIZE says what it is: a metro area over a city over a community, in
- *     the mark and in the name.
+ *     the mark and in the name. So does its COLOUR since phase1652 (owner,
+ *     2027-01-01: 「其他地方有没有也需要变颜色的 比如地图」): the tag's.
  *
  * A film's name is in ink and one with no film's in grey, all in small letters.
  * Capitals are for a county, which is geography and takes no tap.

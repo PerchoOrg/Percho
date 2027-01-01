@@ -281,12 +281,14 @@ describe("what the block must not become", () => {
 		expect(CODE).not.toContain("elevation");
 		const wrap = CODE.slice(CODE.indexOf("wrap: {"));
 		expect(wrap.slice(0, wrap.indexOf("},"))).not.toMatch(/border/);
-		// The block's own white, and the kind's green tag before the name
-		// (phase990, the owner's 「b」 off `/demos/film-subtitles-v8`).
+		// The block's own white. The kind's tag before the name (phase990, the
+		// owner's 「b」 off `/demos/film-subtitles-v8`) is in its kind's colour,
+		// the body and the point alike (phase1652).
 		expect(CODE.match(/backgroundColor: colors\.\w+/g)).toEqual([
 			"backgroundColor: colors.bg",
-			"backgroundColor: colors.accent",
 		]);
+		expect(CODE).toContain("backgroundColor: kindFill[kind]");
+		expect(CODE).toContain("borderLeftColor: kindFill[kind]");
 	});
 
 	/**
