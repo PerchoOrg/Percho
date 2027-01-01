@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 18:35 UTC — phase1653.5: OTA of the filters by homes for sale, to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「ota」, asked whether to send phase1653 to phones.
+**Published**, narrow, on the newest update of each runtime:
+- 1.3.0 build 44 (`41f0fa0a`): `ota/dc1263b5-4ee5-4d0e-863c-7f8f46bac6f3`, on `d9f77c91`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/8fca07a0-cc7b-47fa-943b-a14b2a6bd382`, on `1d0d39e5`.
+These two are the bases of the next OTA.
+**What is in it**: phase1653's 46 files under `apps/mobile` and `packages/shared`, as on main but for what the bases do not have: Android's parts (`androidMap`, `androidLift`, `useBackKey`, `resizeMethod`).
+**Checks**: both rehearsed first: fingerprints right, `tsc`, 1,952 and 1,945 tests, production server only, the live server hands out the homes of 889 places. The 1.3.0 bundle was looked at in a muted simulator: the feed, Search (place, filters, map, list) and the communities step of Community Picks as the demo agent; "4+ beds" gave 589 communities in both. Afterwards the update server, asked as a phone of each version, named the new update.
+**Issues**: the kits' checks that looked for the sheets phase1653 takes out (`WhereSheet`, `SearchSheet`, `FinderSlots`, `sheet-options`) and for the drive in Filters were rewritten; the next kit should start from this one. A variable named `FP` in a check overwrote the fingerprint the script compares with: names there are shared.
+**Kit**: `~/.config/percho/session-notes/filter-homes-ota-2027-01-01/`.
+
 ## 2027-01-01 18:23 UTC — phase1652.8: OTA of the photo's edge and the word on every result, to 1.3.0 and 1.2.0
 
 **Objective**: the owner: 「好」, asked whether to send phase1652.6–1652.7 to phones.
