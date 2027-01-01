@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 22:51 UTC — phase1657: one person, one account (demo), and why a message brought no notification
+
+**Objective**: the owner wrote to a client who saw no notification: 「你查一查」. Then 「有没有办法把这两个邮箱关联到一个人」, and on a "last used" label: 「你去看看别人怎么做这部分的 … 要非常智能」, 「给我demo」.
+**Found**: nothing wrong in the push code. Two causes:
+- The client has two accounts, made on one phone: Apple with a hidden address (the conversation, the saves, the reviews) and an email one (nothing in it). A push token belongs to whoever signed in last, so the account written to had no phone. The keychain's `device_id` in `mobile_events` shows both on the same phone. Of 17 accounts no other person has two; the other pair is the demo's.
+- The email that stands in for a push bounced: `550 5.1.1 unauthorized sender` from `privaterelay.appleid.com`. The sender has to be registered with Apple (Developer portal, Services, Sign in with Apple for Email Communication).
+**Actions**: the owner registered it; the bounced notice was sent again once, 21:24 UTC, and Resend says delivered. Demo `/demos/one-account-v1`, with a phone to tap through. No app or server code.
+**The proposal**:
+- The sign-in page knows the phone's last account: "Welcome back, Lily", the one way in she used, "Use another account".
+- Signed in another way on a phone that knows an account: "Are you also Lily?" once, and only after a second sign-in (Face ID) to the other account are the two made one.
+**Decisions**:
+- Never joined without that second sign-in: couples share a phone. The question names the person and not what the account holds.
+- Apple's own button stays as Apple draws it; the page does not say a bare "Continue".
+- From others: Airbnb cannot merge two accounts, and reports 27% fewer duplicates since it asks who you are first; Auth0 asks for the second account right after an Apple sign-in. Apple's guidance: offer linking, never ask for the address somebody hid.
+**What a build needs**: Supabase's manual linking (beta, off by default); a merge of our own, as Supabase has none for two existing users; the phone keeping the last account's name and way in, in the keychain.
+**Risks**: a new phone, another way in and a hidden address together are not recognised. `agent_threads.buyer_mailed_at` is set when Resend takes the mail, so a later bounce leaves the thread without another email until it is opened.
+**Checks**: the page in headless Chrome at 1680 and 390 wide; both flows clicked through, "No" included; `pnpm check`.
+**Next steps**: his word on the demo; then the build. The client's two accounts are as they were.
+
 ## 2027-01-01 21:38 UTC — phase1656: what 1.4.0 still needed, mended without a build
 
 **Objective**: the owner: 「再检查一下 发布1.4.0之前还有什么需要做的？」, then 「先修 但是别打包 稍等」. Nothing is built, submitted or sent to phones.
