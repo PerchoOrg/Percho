@@ -18,6 +18,9 @@ days at 90°F and wet days a year. Its page has the tour, its photos, the facts
 worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
+### 2027-01-01
+- App, for agents: "Anyone with the link" is gone from the first step of sending Community Picks. You always say who the picks are for; whoever has the link can still open it. Links already sent keep working. With the next version of the app
+
 ### 2026-12-31
 - Community Picks, for agents: a shortlist from a client who has no account yet shows as new, with a dot by their name and on the Agent tab. It used to arrive without a sign. There now without an update
 - Community Picks: a shortlist you sent before you had an account is in your conversation with the agent once you sign in. There now without an update

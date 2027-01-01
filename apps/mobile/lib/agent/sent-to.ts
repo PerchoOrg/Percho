@@ -4,8 +4,8 @@
  * the flow is over: the draft is cleared and the Agent tab shows (phase914).
  * True when it was the last; else the flow moves on to the next client.
  *
- * Picks for several people, or for anyone with the link, end on the page that
- * shows who picked what (phase1636): there is no one client to go back to. The
+ * Picks for several people end on the page that shows who picked what
+ * (phase1636): there is no one client to go back to. The
  * link is said to be out before that page is read (phase1646): it read "Draft ·
  * not sent yet" to an agent who had sent it to everybody.
  */
