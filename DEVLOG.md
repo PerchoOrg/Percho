@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 03:26 UTC — phase1636.4: OTA of Community Picks by person on one shared list, to 1.3.0 and 1.2.0
+
+**Actions**: phases 1636.1 and 1636.2's app half (50 files, one patch for both), on the owner's 「ota！」 to my question naming this update and both versions.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/88eb3b83-d705-425b-8c51-119ff6e2255f`, on `9973054b`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/4ca21db8-8375-414c-917f-8964e556564c`, on `bff355f6`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/picks-by-person-ota-2026-12-31/run.sh`, takes `W=<worktree>`; every earlier "not lost" check is kept. It installs after the patch, not before, because the patch adds `qrcode` to `package.json`; the lock may gain lines and lose no version. `mkrun.py` makes a new kit's script from the newest one.
+**Checks**: fingerprints, `tsc`, 1,919 and 1,912 tests, production server only, at the rehearsal and again at publishing. Expo's server answers both runtimes with these updates. The 1.3.0 bundle was seen in a simulator before it went out, as the client and as the agent.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen; WeChat's way out to the app; a real push; Android (this update is for iPhones).
+**Next steps**: a try between two real phones, an agent's and a client's. A group chat is for later, on his word.
+
 ## 2027-01-01 03:00 UTC — phase1636.3: an agent who opens their own link in the app is not one of its people
 
 **Found** while looking at phase1636.2 in a simulator: the agent, signed in, opened their own "Anyone with the link" and stood on it as a client, "Grace Walk · Opened". The link made them a list of their own, as it does for a buyer.
