@@ -11,7 +11,7 @@
 import { useFonts } from "expo-font";
 import { Stack, router, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -25,6 +25,7 @@ import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
 import { createEventsTransport } from "../lib/events-transport";
 import { registerPushIfAllowed, routeNotifications } from "../lib/push/device";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
+import { startSeamlessUpdates } from "../lib/updates/seamless";
 import { installErrorReports } from "../lib/usage/errors";
 import { startUsageLifecycle } from "../lib/usage/lifecycle";
 import { installRequestTiming, noteScreen } from "../lib/usage/timing";
@@ -122,6 +123,12 @@ export default function RootLayout() {
 	// link opens on its own page, where there is none to wait for.
 	const pathname = usePathname();
 	const ready = fontsLoaded || !!fontsError;
+
+	// A new version is taken when the app is come back to (phase1654).
+	const path = useRef(pathname);
+	path.current = pathname;
+	useEffect(() => startSeamlessUpdates(() => path.current), []);
+
 	useEffect(() => {
 		if (ready && pathname !== "/" && pathname !== "/feed") releaseSplash();
 	}, [ready, pathname]);
