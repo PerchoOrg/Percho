@@ -37,13 +37,13 @@ rotation, not on the way in.
 - `app.json`, for the next build: the native launch screen is white, as the launch drawing over it is (it was `#F7F5F0`, seen for 1/20 s); `webcredentials:www.percho.co`, so a password saved on the site is offered in the app. The site's `apple-app-site-association` names the app for it (`lib/share/app-links.ts`).
 - A review's "You've reviewed this community before…" said "neighbourhood": a British spelling, and not the line that has translations, so four languages read English. A test now asks for all three kinds in all four.
 - The 1.4.0 draft in App Store Connect: the notes for the reviewer said Google sign-in was removed (it is back since phase1644) and that the Agent tab has "Look up a home" (gone since phase1148); What's New now has Search by the homes for sale and one Community Picks list for several clients. Read back as written. The words before: `~/.asc-tools/text-140-before.json`.
-- Store pictures 4 (Search) and 9 (Saved) show the old look. Taken again, two forms of 4: `/demos/store-screenshots-v12/`. Not uploaded, they wait for his word. Picture 6 and 7 were taken again too and are the same as before.
+- Store pictures 4 (Search) and 9 (Saved) show the old look. Taken again, two forms of 4: `/demos/store-screenshots-v12/`. The owner, 21:45 UTC: 「用a 传 但是不打包 还有个改动」: A and the new 9 are on the draft in both sizes, in their old places, each of the twenty read back by checksum (`~/.asc-tools/shots-140-swap.mjs`; the ones before are in the kit's `out/v11`). Pictures 6 and 7 were taken again too and are the same as before.
 **Decisions**: the two `places.ts` translation rows with "neighbourhood" stay: nothing says those lines any more.
 **Issues**: both lines of `app.json` change the fingerprint of main's iOS build. The bases of the next OTA are the tags in phase1652.12, as before; the review line is the only change here an OTA can carry.
 **Checks**: typecheck, lint, tests and the unreachable scan. `expo config --type introspect` has both domains and the white ground.
 **Not checked**: the white launch screen and the offered password, which need a build.
 **Seen, not mended**: on Search's card for Greater Atlanta a "·" ends the line after the price.
-**Next steps**, on his word: build 46 attached in place of 45, walked through; pictures 4 and 9 uploaded; his App Privacy (Diagnostics) and a Google sign-in on a real phone; then submit.
+**Next steps**, on his word: one more change of his first, then build 46 attached in place of 45, walked through; his App Privacy (Diagnostics) and a Google sign-in on a real phone; then submit.
 
 ## 2027-01-01 21:00 UTC — phase1652.12: OTA of the outline in the kind's colour and the search box, to 1.1.2 through 1.3.0
 
