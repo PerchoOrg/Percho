@@ -49,6 +49,17 @@ rotation, not on the way in.
 **Issues**: the first ten-minute run on 1.1.3 proved nothing: it opened a link, iOS asked "Open in Percho?", and the app was never in front. A test update dated before the shell was built is taken for older than the one inside it and is not fetched. 1.1.4's old code stood on the launch drawing at 9 s in two of three starts; the new code did not in any.
 **Known**: this one still comes the old way: a phone fetches it at the next start and runs it at the one after. From then on updates arrive by themselves.
 **Kit**: `~/.config/percho/session-notes/seamless-ota-2027-01-01/` (`go.sh` for 44 and 36, `old.sh` and `pub-old.sh` for the others, `rig/` for trying an update in a simulator).
+## 2027-01-01 19:22 UTC — phase1652.9: demo of the kind's colour on the card's own outline
+
+**Objective**: the owner, on the card under the Search map: 「这底下的边框不明显，要不要把整个那个大框变成边框变变个颜色呀？你再看看，给我个 demo。」
+**Found**: the photo's edge is a community's `#0E4534` at 2.5 pt, beside a black outline; that green reads as black in a thin line. The same place's ring on the map is `colors.pos` (`#1B7A4D`) and reads as green. So a recoloured outline has to take the map's green, or it would look black again.
+**Actions**: `/demos/card-colours-v2`, on the owner's own screenshot of the map, at the app's numbers. No app code.
+- A: every card's outline in its kind's colour, 3 pt on the card in front, 1.5 on the others. B: only the card in front, the others keep the grey hairline. In both, the photo's edge goes and the chosen mark on the map takes the same colour, larger, in place of black.
+- C: a strip of colour down the card's left side. D: the kind as the feed's small filled tag. Outlines as they are.
+- The results list has no outline: in A and B its photo keeps the edge, in the map's green.
+**Decisions**: I recommend A: it is what was asked for, and each card still shows its kind before it is read.
+**Checks**: 15 switch combinations at 440 wide, the page at 390 and 1440: no sideways scroll, no error.
+**Next steps**: wait for a letter. Then `PlaceRow.tsx`, `MapRail.tsx`, `map-marks.tsx`; to phones by an OTA on the owner's word.
 
 ## 2027-01-01 18:46 UTC — phase1654: the app takes a new version by itself
 

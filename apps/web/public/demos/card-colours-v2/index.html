@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>小卡片：颜色放到大框上</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F4;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1392px;margin:0 auto;padding:26px 16px 90px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px}
+h2{font-size:21px;line-height:1.35;margin:48px 0 4px}
+h3{font-size:17px;line-height:1.4;margin:0}
+p{margin:6px 0;max-width:780px;color:#3d4440}b{color:#111}
+.try{max-width:428px;margin-top:16px}
+@media(max-width:470px){.try{margin-left:-16px;margin-right:-16px}.ctl{padding-left:16px!important;padding-right:16px!important}#say{padding:0 16px}}
+/* The Search map at 428 wide: his own screenshot, the cards and two marks drawn over it. */
+.map,.lst{width:428px;height:676px;position:relative;overflow:hidden;background:#fff top/428px 676px no-repeat;border-radius:22px}
+.lst{padding:16px 16px 0}.lst .cap{font-size:15px;font-weight:600;color:#5E5E5E;line-height:20px;margin-bottom:6px}
+/* A result: the same row with no outline, a hairline between two of them. */
+.lst .rc{border-radius:0;padding:11px 0;overflow:visible}.lst .rc::after{display:none}.lst .rc+.rc{border-top:1px solid #E2E2E2}
+.lst .rc .bar{left:-16px;top:11px;bottom:11px;border-radius:0 3px 3px 0}
+.map .rc{position:absolute;top:463.700px;width:300px;height:100.3px}
+.go{position:absolute;left:165px;top:426.300px;width:98px;height:44px;border-radius:22px;background:#0E4534;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.go i{width:14px;height:11px;border-top:1.6px solid #fff;border-bottom:1.6px solid #fff;position:relative}.go i::after{content:"";position:absolute;left:0;right:0;top:3px;height:1.6px;background:#fff}
+.mk{position:absolute;border-radius:50%;border:solid;background:center/cover;background-origin:border-box;transform:translate(-50%,-50%)}
+/* The card: PlaceRow.tsx and MapRail.tsx's own numbers. The outline is laid inside, so nothing moves. */
+.rc{border-radius:18px;background:#fff;padding:12px 13px;display:flex;gap:12px;align-items:flex-start;position:relative;overflow:hidden}
+.rc::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 var(--w) var(--c);pointer-events:none}
+.rc .bar{position:absolute;left:0;top:0;bottom:0;width:6px}
+.th{flex:none;width:60px;height:60px;border-radius:10px;background:#F2F2F2 center/cover;background-origin:border-box}
+.bd{min-width:0;flex:1;font-size:15px;line-height:17.95px;color:#5E5E5E}
+.bd .n{font-size:17px;line-height:20.3px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd .w{margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bd .w b,.bd .g b{font-weight:600;color:#111}
+.bd .w em{font-style:normal;display:inline-block;color:#fff;font-size:12px;line-height:16px;font-weight:600;padding:0 6px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.bd .g{margin-top:1px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.bd .g i{font-style:normal;white-space:nowrap}.bd .g i:last-child{white-space:normal}
+.bd .ft{font-size:12px;line-height:15px;margin-top:1px;color:#737373}
+.ctl{position:sticky;bottom:0;z-index:5;background:#F4F5F4;padding:10px 0;display:grid;gap:8px}
+.seg{display:grid;grid-template-columns:44px 1fr;align-items:center;font-size:14px;color:#555}
+.seg div{display:flex;gap:6px}
+.seg button{flex:1;min-width:0;font:inherit;font-size:14px;font-weight:600;line-height:1.25;min-height:42px;padding:0 3px;border-radius:9px;border:1px solid #c9cfcb;background:#fff;color:#222;cursor:pointer}
+.seg button[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+.seg button:focus-visible{outline:2px solid #257DE0;outline-offset:2px}
+#say{min-height:106px;font-size:15px;line-height:1.55;margin:4px 0 0}
+.cols{display:flex;flex-wrap:wrap;gap:30px 18px;margin-top:18px;align-items:flex-start}
+.col{width:258px}.col p{font-size:14.5px;line-height:1.55;margin:3px 0 10px}
+.pn{background:#E9ECE8;border-radius:18px;padding:12px;width:324px;zoom:.796;display:grid;gap:10px}
+.pair{display:flex;align-items:center;justify-content:center;gap:34px;height:60px}.pair span{position:relative;width:44px;height:44px}.pair .mk{left:50%;top:50%}
+@media(min-width:1392px){.cols{flex-wrap:nowrap}.col p{min-height:114px}}
+@media(max-width:700px){.col{width:100%}.pn{zoom:1;width:324px;margin:0 auto}}
+</style>
+</head>
+<body><main>
+<h1>小卡片：颜色放到大框上</h1>
+<p>照片那一圈不明显，是因为小区的绿太深，细细一圈看着像黑的，外面的大框又正好是黑的。下面几种都改用<b>地图圈上那个亮一点的绿</b>，卡片里照片的圈去掉。App 还没有改。</p>
+
+<div class="try"><div id="fit"><div id="phone"></div></div><div class="ctl" id="ctl"></div><p id="say"></p></div>
+
+<h2>放在一起看</h2>
+<p>四类地方各一张，第一张是选中的。最下面两个圆是地图上的点：左边选中，右边没选中。</p>
+<div class="cols" id="cols"></div>
+
+<h2>请回复</h2>
+<p>一个字母就行，比如 <b>「A」</b>。</p>
+</main>
+<script>
+const P='/demos/card-colours-v2/',Q='/demos/card-colours-v1/',INK='#111111',GREY='#E2E2E2';
+// A line takes the map's green; a filled tag the deep one, as on the feed.
+const LINE={'小区':'#1B7A4D','城市':'#1D4FA0','都会区':'#6B2F86','房子':'#A3283F'},FILL={...LINE,'小区':'#0E4534'};
+const O={
+ now:{t:'现在',d:'大框黑色，照片一圈颜色。小区的深绿和黑框分不开。',box:(k,on)=>[1,on?INK:GREY],edge:1},
+ A:{t:'A · 大框都变颜色',d:'每张卡的大框都是类别的颜色，选中的粗，没选中的细。地图上选中的点也变成同一个颜色，再大一点，和卡片是一对。',box:(k,on)=>[on?3:1.5,LINE[k]],big:1,ls:1},
+ B:{t:'B · 只有选中的变颜色',d:'选中的那张大框有颜色，别的还是浅灰细框。地图上选中的点和 A 一样。最安静，但旁边没选中的卡片要读字才知道是哪一类。',box:(k,on)=>on?[3,LINE[k]]:[1,GREY],big:1,ls:1},
+ C:{t:'C · 左边一条颜色',d:'大框不变，卡片左边加一条实心的颜色。每张都认得出，选中还是黑框。',box:(k,on)=>[1,on?INK:GREY],bar:1},
+ D:{t:'D · 类别做成小标签',d:'大框不变，「小区」两个字变成白字色底的小标签，和首页的标签是一套。',box:(k,on)=>[1,on?INK:GREY],tag:1}
+};
+const R={
+ parkvue:{k:'小区',n:'Park Vue',w:'Atlanta, GA',p:'$340K–$465K',g:['6 套在售'],img:P+'parkvue.jpg'},
+ next:{k:'小区',n:'Peachtree',w:'Atlanta, GA',p:'$1M',g:['在售'],img:P+'next.jpg'},
+ atlanta:{k:'城市',n:'Atlanta',w:'Fulton County, GA',p:'$435K',g:['到机场 13 分钟','894K 人','毕业率 90.5%'],img:Q+'atlanta.jpg'},
+ metro:{k:'都会区',n:'Greater Atlanta',w:'GA',p:'$403K',g:['平均通勤 32 分钟','47 天在 90°F 以上','每年 116 天雨雪'],img:Q+'metro.jpg'},
+ home:{k:'房子',n:'5300 Johns View Street',w:'Alpharetta, GA',p:'$667,000',g:['4 卧','3 卫','2,559 平方尺'],ft:'FMLS #7844790',img:Q+'home.jpg'}
+};
+const row=(c,o,on,st='',ls=0)=>{const [w,col]=o.box(c.k,on),eg=o.edge?FILL[c.k]:ls&&o.ls?LINE[c.k]:'';return `<div class="rc" style="--w:${w}px;--c:${col};${st}">${o.bar?`<div class="bar" style="background:${LINE[c.k]}"></div>`:''}<div class="th" style="background-image:url(${c.img});${eg?`border:2.5px solid ${eg}`:''}"></div><div class="bd"><div class="n">${c.n}</div><div class="w">${o.tag?`<em style="background:${FILL[c.k]}">${c.k}</em>`:`<b>${c.k}</b> · `}${c.w}</div><div class="g"><span><b>${c.p}</b> · </span>${c.g.map(x=>`<i>${x}</i>`).join(' · ')}</div>${c.ft?`<div class="ft">${c.ft}</div>`:''}</div></div>`.replace('<span><b>','<b>').replace('</b> · </span>','</b> · ')};
+const mark=(c,o,on,r,st)=>{const big=on&&o.big,R=big?r+3:r,w=on?(big?4:3):2;return `<div class="mk" style="width:${2*R}px;height:${2*R}px;border-width:${w}px;border-color:${on&&!big?INK:LINE[c.k]};background-image:url(${c.img});box-shadow:${big?'0 0 0 2px #fff,':''}0 1px 3px rgba(0,0,0,.3);${st}"></div>`};
+const map=(o,city)=>`<div class="map" style="background-image:url(${P}map.jpg)">${mark(R.parkvue,o,!city,city?13.8:13,`left:110.6px;top:${city?37:37.5}px`)}${mark(R.atlanta,o,city,16,'left:262.6px;top:177.4px')}${city?row(R.parkvue,o,0,'left:-294px')+row(R.atlanta,o,1,'left:16px')+row(R.parkvue,o,0,'left:326px'):row(R.next,o,0,'left:-294px')+row(R.parkvue,o,1,'left:16px')+row(R.next,o,0,'left:326px')}<div class="go"><i></i>列表</div></div>`;
+const S={nb:o=>map(o,0),city:o=>map(o,1),list:o=>`<div class="lst"><div class="cap">「Atlanta」的搜索结果</div>${['atlanta','metro','parkvue','home'].map(k=>row(R[k],o,0,'',1)).join('')}</div>`};
+const $=id=>document.getElementById(id),st={o:'A',s:'nb'};
+$('ctl').innerHTML=[['方案','o',Object.keys(O).map(k=>[k,k==='now'?'现在':k])],['画面','s',[['nb','选中小区'],['city','选中城市'],['list','搜索结果']]]].map(([l,g,o])=>`<div class="seg"><span>${l}</span><div role="group" aria-label="${l}">${o.map(([v,t])=>`<button data-g="${g}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('');
+function draw(){const o=O[st.o];$('say').innerHTML=`<b>${o.t}</b><br>${o.d}${st.s==='list'&&o.ls?'<br>搜索结果没有大框，所以照片那一圈留着，只把绿换亮。':''}`;$('phone').style.zoom=Math.min(1,$('fit').clientWidth/428);$('phone').innerHTML=S[st.s](o);document.querySelectorAll('#ctl button').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.g]===b.dataset.v)))}
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[b.dataset.g]=b.dataset.v;draw()});
+addEventListener('resize',draw);draw();
+$('cols').innerHTML=Object.values(O).map(o=>`<div class="col"><h3>${o.t}</h3><p>${o.d}</p><div class="pn">${['parkvue','atlanta','metro','home'].map((k,i)=>row(R[k],o,i===0)).join('')}<div class="pair"><span>${mark(R.parkvue,o,1,13,'')}</span><span>${mark(R.parkvue,o,0,13,'')}</span></div></div></div>`).join('');
+</script>
+</body></html>
