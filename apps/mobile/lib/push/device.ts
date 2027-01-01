@@ -35,6 +35,7 @@ import { Platform } from "react-native";
 import { apiBase } from "../api/base";
 import { readsAreOld } from "../one-ask";
 import { supabase } from "../supabase";
+import { restarted } from "../updates/restarted";
 import { type PushHref, apnsEnvironment, notificationHref } from "./rules";
 
 type Notifications = typeof NotificationsModule;
@@ -208,7 +209,8 @@ export async function routeNotifications(
 			if (href) go(href);
 		};
 		const sub = N.addNotificationResponseReceivedListener(open);
-		open(await N.getLastNotificationResponseAsync());
+		// Started over for an update, the last one tapped was opened before it.
+		if (!restarted) open(await N.getLastNotificationResponseAsync());
 		return () => sub.remove();
 	} catch {
 		return () => {};

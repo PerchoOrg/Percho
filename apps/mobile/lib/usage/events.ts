@@ -24,6 +24,8 @@ export interface AppOpenEvent extends UsageBase {
 	runtime: string | null;
 	/** The OTA update running, null on the build's own bundle. */
 	updateId: string | null;
+	/** The app started over by itself to run that update: not an open. */
+	updated?: true;
 }
 
 /** The app was put away, after `activeMs` in front. */
