@@ -714,7 +714,8 @@ function clamp(v: number, lo: number, hi: number): number {
 	return Math.max(lo, Math.min(hi, v));
 }
 
-function miles(
+/** Miles between two points, near enough to order places by. */
+export function miles(
 	a: { lat: number; lng: number },
 	b: { lat: number; lng: number },
 ): number {

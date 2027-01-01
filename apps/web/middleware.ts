@@ -1,8 +1,15 @@
+import { NEAR_HEADER, nearOf } from '@/lib/feed/near';
 import { updateSession } from '@/lib/supabase/middleware';
 import type { NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
-  return updateSession(request);
+  const response = await updateSession(request);
+  // Here and not in the route: the feed's answer is the CDN's, one for everyone.
+  if (request.nextUrl.pathname === '/api/mobile/feed') {
+    const near = nearOf(request.headers);
+    if (near) response.headers.set(NEAR_HEADER, near);
+  }
+  return response;
 }
 
 export const config = {

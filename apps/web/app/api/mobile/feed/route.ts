@@ -52,6 +52,7 @@ import {
   fetchBrowseCardsByIds,
   fetchBrowseCardsVideosOnly,
 } from '@/lib/feed/browse-cards';
+import { cityHeat } from '@/lib/feed/city-heat';
 import {
   type PoolCommunityDTO,
   fetchCommunityPool,
@@ -718,6 +719,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
     const film = cityFilms.get(unit.id);
     if (!film) return unit;
     const glance = cityGlance(film.place);
+    const heat = cityHeat({ sales: film.place.price?.sales, people: film.place.people });
     return {
       ...unit,
       videoUrl: film.videoUrl,
@@ -730,6 +732,7 @@ export const GET = timed('/api/mobile/feed', 'GET', async function GET(request: 
       ...(film.frameCredits.length > 0 ? { frameCredits: film.frameCredits } : {}),
       heroUrl: film.posterUrl,
       ...(glance ? { glance } : {}),
+      ...(heat ? { heat } : {}),
     };
   });
 

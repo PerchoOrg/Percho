@@ -25,12 +25,23 @@ const listing = (id: string): ListingCardV3 => ({
 	geoUnitId: "city:marietta-ga",
 });
 
+const question: TradeoffCardV3 = {
+	kind: "tradeoff",
+	theme: "layout",
+	axis: "yard",
+	prompt: "Which one?",
+	id: "to-yard",
+	left: { label: "Yard", support: "" },
+	right: { label: "Commute", support: "" },
+};
+
 beforeEach(() => {
 	useFeedSession.setState({
 		signals: EMPTY_SIGNALS,
 		seenIds: [],
 		recent: [],
 		swipedThisRun: [],
+		frontId: undefined,
 		sessionN: 0,
 		lastSwipeAt: undefined,
 		hydrated: false,
@@ -71,15 +82,6 @@ describe("recordLike", () => {
 
 describe("recordSwipe — a question answered by a door", () => {
 	it("keeps the answer, and RECENT says nothing of it", () => {
-		const question: TradeoffCardV3 = {
-			kind: "tradeoff",
-			theme: "layout",
-			axis: "yard",
-			prompt: "Which one?",
-			id: "to-yard",
-			left: { label: "Yard", support: "" },
-			right: { label: "Commute", support: "" },
-		};
 		s().recordSwipe(question, "left", 7);
 		expect(s().signals.answers).toEqual([
 			{ axis: "yard", cardId: "to-yard", chose: "left", at: 7 },
@@ -240,6 +242,20 @@ describe("recordShown — a card came to the front (phase822)", () => {
 		s().recordLike(listing("l1"), 2_000);
 		expect(s().recent).toHaveLength(1);
 		expect(s().recent[0]?.verdict).toBe("right");
+	});
+
+	it("keeps the feed's own card in front for the next open (phase1636)", () => {
+		s().recordShown(listing("l1"), 1_000, true);
+		expect(s().frontId).toBe("l1");
+		// A card of a place's own page is not where the feed was left.
+		s().recordShown(listing("l2"), 2_000);
+		expect(s().frontId).toBe("l1");
+		// Nor is a question: it has its own places in the deck.
+		s().recordShown(question, 3_000, true);
+		expect(s().frontId).toBeUndefined();
+		s().recordShown(listing("l1"), 4_000, true);
+		s().clearSignals();
+		expect(s().frontId).toBeUndefined();
 	});
 });
 
