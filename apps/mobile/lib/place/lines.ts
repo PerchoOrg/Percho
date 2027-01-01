@@ -15,6 +15,7 @@
  * row and the card on the map print one figure. PURE: no react imports.
  */
 import type { PlaceGlance } from "@percho/shared/glance";
+import type { KindWord } from "../../theme/tokens";
 import { formatPrice } from "../saved/rows";
 
 export type PlaceKind = "community" | "area" | "listing";
@@ -29,7 +30,7 @@ export interface PlaceLines {
 }
 
 /** The word a place's kind is tagged with. */
-export const KIND_WORD: Record<PlaceKind, string> = {
+export const KIND_WORD: Record<PlaceKind, KindWord> = {
 	community: "Community",
 	area: "City",
 	listing: "Home",

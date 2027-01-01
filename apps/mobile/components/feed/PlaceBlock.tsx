@@ -100,7 +100,13 @@ import {
 import { PAGE_DISC } from "../../lib/page-bar";
 import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
-import { colors, feedHeader, fonts } from "../../theme/tokens";
+import {
+	type KindWord,
+	colors,
+	feedHeader,
+	fonts,
+	kindFill,
+} from "../../theme/tokens";
 import { Text } from "../Text";
 import { BackDisc } from "../page-bar/PageBar";
 import { QuestionHeader } from "./QuestionHeader";
@@ -157,7 +163,8 @@ const NAME_CITY_GAP = 12;
 // the word in a deep-green tag with a pointed right end. The film no longer
 // says its name and kind; they are said here. The grey words went under the
 // name only when they did not fit beside it — which moved the tag; since
-// phase1009 they are always there (below).
+// phase1009 they are always there (below). Since phase1652 each kind has its
+// own colour (`kindFill`); a community's is still the green.
 const KIND_HEIGHT = 24;
 const KIND_SIZE = 12.3;
 const KIND_PAD_LEFT = 11;
@@ -781,7 +788,7 @@ function NamedLine({
 }: {
 	name: string;
 	where: string;
-	kind: "Community" | "City" | "Metro area";
+	kind: KindWord;
 	styles: BlockStyles;
 	k: number;
 	/** Absent in a place's own deck: no Map there. */
@@ -797,12 +804,14 @@ function NamedLine({
 				accessibilityLabel={`${kind}: ${where ? `${name}, ${where}` : name}`}
 			>
 				<View style={styles.kind}>
-					<View style={styles.kindBody}>
+					<View style={[styles.kindBody, { backgroundColor: kindFill[kind] }]}>
 						<Text style={styles.kindWord} numberOfLines={1}>
 							{kind}
 						</Text>
 					</View>
-					<View style={styles.kindPoint} />
+					<View
+						style={[styles.kindPoint, { borderLeftColor: kindFill[kind] }]}
+					/>
 				</View>
 				<Text
 					style={styles.name}
@@ -1161,7 +1170,6 @@ function sheet(k: number) {
 			paddingRight: KIND_PAD_RIGHT * k,
 			borderTopLeftRadius: 4 * k,
 			borderBottomLeftRadius: 4 * k,
-			backgroundColor: colors.accent,
 		},
 		kindWord: {
 			fontFamily: fonts.ui,
@@ -1169,7 +1177,7 @@ function sheet(k: number) {
 			fontWeight: "600",
 			color: "#FFFFFF",
 		},
-		/** The point: a triangle drawn with borders, the body's green. */
+		/** The point: a triangle drawn with borders, in the body's colour. */
 		kindPoint: {
 			width: 0,
 			height: 0,
@@ -1178,7 +1186,6 @@ function sheet(k: number) {
 			borderLeftWidth: KIND_POINT * k,
 			borderTopColor: "transparent",
 			borderBottomColor: "transparent",
-			borderLeftColor: colors.accent,
 		},
 		/**
 		 * Shrinks to the room its line has; the city is never cut. At the

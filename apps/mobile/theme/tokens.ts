@@ -110,6 +110,21 @@ export const colors = {
 } as const;
 
 /**
+ * What a place is, by the colour of its tag (phase1652): the card's, over the
+ * film, and the tiles' in Search, Saved and Send picks. White words on all
+ * four, 7:1 or more. Owner, 2027-01-01, off `/demos/kind-tags-v2`: 「大小不用
+ * 改变 … 变颜色就行 宝石色吧」 — for this tag alone; the rest of the app has one
+ * colour, the green, which is a community's here.
+ */
+export const kindFill = {
+	Community: "#0E4534",
+	City: "#1D4FA0",
+	"Metro area": "#6B2F86",
+	Home: "#A3283F",
+} as const;
+export type KindWord = keyof typeof kindFill;
+
+/**
  * Redline card tokens (2026-07-30) — the owner-supplied "Percho Swipe Cards"
  * redline + reference board, adopted verbatim for the four front faces
  * (listing / community / trade-off / insight). Owner instruction:
