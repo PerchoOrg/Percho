@@ -4,10 +4,11 @@
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Updates from "expo-updates";
-import { AppState } from "react-native";
+import { AppState, Image, Linking } from "react-native";
 import { useShareVideo } from "../../state/share-video";
 import { useUploadsStore } from "../../state/uploads";
 import { colors } from "../../theme/tokens";
+import { restarted } from "./restarted";
 import {
 	LOOK_EVERY_MS,
 	type TabPath,
@@ -29,6 +30,24 @@ const SETTLE_MS = 500;
 const kept = (): Promise<Taken | null> =>
 	AsyncStorage.getItem(KEY).then(readTaken, () => null);
 
+/**
+ * What is on screen while the app starts over: the launch mark, drawn, where
+ * `LaunchAnimation` has it (160 pt, in the middle of the paper). `scale` is a
+ * multiplier of the size there, not the picture's density. It fades because the
+ * native launch screen, whose paper is a shade darker, is under it for a moment.
+ */
+const BETWEEN = {
+	backgroundColor: colors.bg,
+	image: {
+		url: Image.resolveAssetSource(require("../../assets/launch-mark.png")).uri,
+		width: 160,
+		height: 160,
+		scale: 1,
+	},
+	fade: true,
+	spinner: { enabled: false },
+};
+
 /** The tab the app was on when it started over. */
 export const tabBefore = (): Promise<TabPath | null> =>
 	kept().then((t) => t?.tab ?? null);
@@ -44,24 +63,44 @@ const busy = (): boolean =>
 	useShareVideo.getState().label !== null ||
 	Object.values(useUploadsStore.getState().jobs).some((j) => j.running);
 
+/** Set from the moment the app is starting over: nothing else may begin. */
+let going = false;
+
 async function take(awayMs: number, path: () => string): Promise<boolean> {
 	const id = ready();
-	if (!id) return false;
+	if (going || !id) return going;
 	const taken = (await kept())?.id ?? null;
-	await new Promise((r) => setTimeout(r, SETTLE_MS));
 	const at = path();
 	const tab = tabPath(at);
 	if (AppState.currentState !== "active" || !tab) return false;
 	if (!mayTake({ ready: id, taken, awayMs, path: at, busy: busy() }))
 		return false;
-	await AsyncStorage.setItem(KEY, JSON.stringify({ id, tab } satisfies Taken));
-	await Updates.reloadAsync({
-		reloadScreenOptions: {
-			backgroundColor: colors.bg,
-			spinner: { enabled: false },
-		},
-	});
+	going = true;
+	try {
+		await AsyncStorage.setItem(
+			KEY,
+			JSON.stringify({ id, tab } satisfies Taken),
+		);
+		await Updates.reloadAsync({ reloadScreenOptions: BETWEEN });
+	} catch (e) {
+		going = false;
+		throw e;
+	}
 	return true;
+}
+
+/**
+ * As the app starts, once the launch mark is drawn and before it leaves: a new
+ * version that has come by then runs now, and nobody has seen the old one.
+ * True when the app is starting over, and the mark is to stay.
+ *
+ * Not when a link opened the app: started over, it is passed over
+ * (`restarted.ts`). A notification's page is over the tabs by then.
+ */
+export async function takeAtStart(path: () => string): Promise<boolean> {
+	if (__DEV__ || !Updates.isEnabled || restarted || !ready()) return false;
+	if ((await Linking.getInitialURL()) !== null) return false;
+	return take(Number.POSITIVE_INFINITY, path);
 }
 
 /** Look for an update and bring it onto the phone; it runs later. */
@@ -88,9 +127,13 @@ export function startSeamlessUpdates(path: () => string): () => void {
 		const now = Date.now();
 		const awayMs = now - leftAt;
 		leftAt = null;
-		void take(awayMs, path)
-			.then((going) => {
-				if (going || now - lookedAt < LOOK_EVERY_MS) return;
+		const settled = ready()
+			? new Promise((r) => setTimeout(r, SETTLE_MS))
+			: Promise.resolve();
+		void settled
+			.then(() => take(awayMs, path))
+			.then((taking) => {
+				if (taking || now - lookedAt < LOOK_EVERY_MS) return;
 				lookedAt = now;
 				return look();
 			})

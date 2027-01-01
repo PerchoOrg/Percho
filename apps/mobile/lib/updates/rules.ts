@@ -4,22 +4,28 @@
  * and 「无缝的升级，不用用户去干预」.
  *
  * expo-updates looks for an update only when the app is started, and runs it at
- * the start after that: closed twice, or never. Now the app looks each time it
- * is come back to, and changes over when it is come back to after a while,
- * which is when a start over is least felt (iOS does the same to an app it has
- * closed for memory). Not while something is being done: see `mayTake`.
+ * the start after that: closed twice, or never. Now the app changes over at the
+ * two moments it is least felt:
+ *   · as it starts, behind the launch drawing, when the update is on the phone
+ *     by the time the mark is drawn (phase1655). The download is 2.5 MB, 0.4 s
+ *     on a good network, and the drawing takes 2.6;
+ *   · as it is come back to after a while away (iOS does the same to an app it
+ *     has closed for memory). It looks for the next one each time it is.
+ * Not while something is being done: see `mayTake`.
  *
  * Pure: no clock, no device. The device's half is `seamless.ts`.
  */
 
 /**
- * Away this long, a person is no longer in the middle of something. Of 616
- * returns in the two weeks before, 112 were after ten minutes, 46 after thirty.
+ * Away this long, a person is no longer in the middle of something. Of 620
+ * returns in the two weeks before, more than half were within a minute (a text
+ * answered, a call), and 220 after two. Ten until phase1655; owner, 2027-01-01:
+ * 「为啥要等10分钟 能不能再快点」.
  */
-export const AWAY_MS = 10 * 60_000;
+export const AWAY_MS = 2 * 60_000;
 
-/** Half of all returns are within a minute: one look covers those. */
-export const LOOK_EVERY_MS = 5 * 60_000;
+/** As short as `AWAY_MS`, so that every return long enough to take one looks. */
+export const LOOK_EVERY_MS = AWAY_MS;
 
 /** The tabs, as paths: the screens the app can be put back on as they were. */
 export const TAB_PATHS = [
@@ -40,6 +46,7 @@ export interface Moment {
 	ready: string | null;
 	/** The update the app last started over for. */
 	taken: string | null;
+	/** How long the app was away. `Infinity` as it starts: nothing is in hand. */
 	awayMs: number;
 	path: string;
 	/** Files going up, or a video being fetched to share. */

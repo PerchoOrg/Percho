@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { AWAY_MS, type Moment, mayTake, readTaken, tabPath } from "./rules";
+import {
+	AWAY_MS,
+	LOOK_EVERY_MS,
+	type Moment,
+	mayTake,
+	readTaken,
+	tabPath,
+} from "./rules";
 
 const back: Moment = {
 	ready: "u2",
@@ -17,6 +24,14 @@ describe("mayTake", () => {
 
 	it("waits after a short look elsewhere", () => {
 		expect(mayTake({ ...back, awayMs: AWAY_MS - 1 })).toBe(false);
+	});
+
+	it("takes one as the app starts, on the tab it opens on", () => {
+		const start = { ...back, awayMs: Number.POSITIVE_INFINITY };
+		expect(mayTake(start)).toBe(true);
+		expect(mayTake({ ...start, path: "/search" })).toBe(true);
+		expect(mayTake({ ...start, path: "/community/vickery" })).toBe(false);
+		expect(mayTake({ ...start, taken: "u2" })).toBe(false);
 	});
 
 	it("waits while a page is over the tabs", () => {
@@ -39,6 +54,10 @@ describe("mayTake", () => {
 		expect(mayTake({ ...back, ready: null })).toBe(false);
 		expect(mayTake({ ...back, taken: "u2" })).toBe(false);
 	});
+});
+
+it("looks for the next one at every return long enough to take one", () => {
+	expect(LOOK_EVERY_MS).toBeLessThanOrEqual(AWAY_MS);
 });
 
 describe("readTaken", () => {
