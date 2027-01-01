@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: when you change a review you wrote, the line saying it goes back for approval is in your language. It was in English for everyone. Comes with the next update of the app
+- App: a password saved on the Percho website is offered when you sign in to the app, and the screen is white from the first moment the app opens. Both come with version 1.4.0
 - App: open the app and it is on the newest version right away. If a new version is out, the bird stays on screen about a second longer and the app opens on it. After two minutes away it changes over by itself, where it used to take ten. Opening a link, or a slow connection, is never held up for it. On phones now in every version from 1.1.2 to 1.3.0
 - App: typing an address in Search no longer makes the keyboard go away after the first two figures. On phones now in every version from 1.1.2 to 1.3.0
 - App: on Search, the outline of a place's card has the color of what it is: green for a community, blue for a city, purple for a metro area, red for a home. The card in front has the thick one, and its spot on the map stands out in the same color. On phones now in every version from 1.1.2 to 1.3.0
