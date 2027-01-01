@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 23:48 UTC — phase1657.3: the phone asks about notifications at the first message opened, and the list says when they are off; OTA of the sign-in page
+
+**Objective**: the owner: 「ota / 做 / 留google账号」, to phase1657.2's three: send the sign-in page to phones, build `/demos/notices-on-v1`, and keep the client's email account when her two are joined. This entry is the first two.
+**Published**, phase1657.2's six files alone, each on the newest update of its runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/d5635cf3-4463-471f-9cae-173c255e2976`, on `22834686`.
+- 1.2.0 (36, `18e8bc6a`): `ota/b6535092-b850-4e70-b29b-49e2334113c2`, on `d9c18c62`.
+- 1.1.4 (33, `8aeb975e`): `ota/0b055240-8103-4584-8ae5-1b1b88835b67`, on `3d74cbcf`.
+- 1.1.3 (27, `d4a72525`): `ota/7bdb9613-34b6-4c4a-b574-4822ac2cd75e`, on `4920ffa7`.
+- 1.1.2 (25, `e762540b`): `ota/c1c074ee-428e-4c16-8e05-b49ae7e415c7`, on `e002ad79`.
+
+**Built**, on main, not on phones:
+- A conversation with something of the other side's in it asks iOS's own question, on a phone that was never asked (`askForPushOnce`, `theyWrote`). Until now it was asked of who sent a question, opened picks or wanted to hear of new homes: who only ever received was never asked.
+- "Notifications are off. … · Turn on" (`NoticesOff`) stands over the list too, on the Agent tab and on a buyer's Messages tab, while there is a conversation in it. One new line, in five languages; on the Agent tab it is English, as the tab is.
+**Decisions**: over the list the line is there for a phone never asked too, not only for one that said no: who has read all their messages opens none. An Android phone that said no once could be asked again by the system; a message does not.
+**Checks**: the five OTAs rehearsed (nothing but the patch differs, fingerprints, `tsc`, 1,968 / 1,961 / 1,961 / 1,960 / 1,960 tests, the last two with the known `question-frames` failure), the trees of 1.3.0 and 1.2.0 run in a muted simulator: the feed, and the sign-in page for a new phone and for Apple, Google and a password last. Afterwards the update server, asked as a phone of each version, gave the new update, and its file has the change. For the notifications: `pnpm check`; in the same simulator with made-up people and a server of the test's own, an agent asked at a client's message who says no (the line in the conversation and over the list; "Turn on" opens Settings) and a buyer who says yes (the phone is registered, the line is gone).
+**Not checked**: a real phone; that "Turn on" lands on Percho's own page in Settings (the simulator opens Settings at its top).
+**Kit**: `~/.config/percho/session-notes/sign-in-ota-2027-01-01/`: `pub.sh <version>`, `ask.py`. The patch is not main's to the letter: the live `auth.tsx` still tells iOS from Android for the keyboard.
+**Learnings**: `git diff … -- $FILES` in zsh takes the whole list for one name, and finds no difference. It said the live files were main's; the patch did not apply.
+**Next steps**: 「ota」 for the notifications; the two accounts.
+
 ## 2027-01-01 23:45 UTC — phase1658: the phone over a conversation is whole again
 
 **Objective**: the owner, with a picture of a conversation: 「上面那个电话按钮 形状fix」.

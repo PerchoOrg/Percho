@@ -9,6 +9,8 @@ const phone = vi.hoisted(() => ({
 	os: "android" as string,
 	granted: false,
 	canAskAgain: true,
+	/** Whether the system ever put the question. */
+	status: "undetermined" as string,
 	/** What the person answers to "Allow notifications?". */
 	allows: true,
 	/** null: a build made without Firebase, where the token cannot be read. */
@@ -37,6 +39,7 @@ vi.mock("expo-application", () => ({
 }));
 vi.mock("expo-notifications", () => ({
 	AndroidImportance: { DEFAULT: 5, HIGH: 6 },
+	PermissionStatus: { UNDETERMINED: "undetermined" },
 	setNotificationChannelAsync: async (
 		id: string,
 		c: { name: string; importance: number },
@@ -56,7 +59,11 @@ vi.mock("expo-notifications", () => ({
 	},
 	getPermissionsAsync: async () => {
 		phone.calls.push("permissions");
-		return { granted: phone.granted, canAskAgain: phone.canAskAgain };
+		return {
+			granted: phone.granted,
+			canAskAgain: phone.canAskAgain,
+			status: phone.status,
+		};
 	},
 	requestPermissionsAsync: async (request: unknown) => {
 		phone.calls.push("ask");
@@ -107,6 +114,7 @@ beforeEach(() => {
 		os: "android",
 		granted: false,
 		canAskAgain: true,
+		status: "undetermined",
 		allows: true,
 		token: "fid-0123456789:APA91b-token",
 		session: "session-jwt",
@@ -175,6 +183,18 @@ describe("an Android phone", () => {
 		expect(await canAskForPush()).toBe(false);
 		expect(phone.calls).not.toContain("ask");
 		expect(sent).toHaveLength(0);
+	});
+
+	it("is asked by a message opened only when it never was", async () => {
+		const { askForPushOnce } = await load();
+		await askForPushOnce();
+		expect(phone.calls).toContain("ask");
+		expect(sent).toHaveLength(1);
+
+		// Said no once: Android would still put the question again.
+		Object.assign(phone, { granted: false, status: "denied", calls: [] });
+		await askForPushOnce();
+		expect(phone.calls).not.toContain("ask");
 	});
 
 	it("registers at start without a question when notifications are allowed", async () => {

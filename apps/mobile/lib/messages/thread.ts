@@ -187,6 +187,10 @@ export function waitingState(
 	return null;
 }
 
+/** The other side wrote something here: a message, or a word under a place of a list. */
+export const theyWrote = (items: readonly ThreadItem[]): boolean =>
+	items.some((i) => (i.kind === "message" || i.kind === "note") && !i.mine);
+
 /** "Vivian", from "Vivian Xue". */
 export const firstName = (name: string): string =>
 	name.trim().split(/\s+/)[0] || name;

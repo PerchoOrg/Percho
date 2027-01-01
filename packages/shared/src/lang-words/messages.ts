@@ -25,6 +25,8 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   "You're connected": ['已经接上了', '연결되었어요', 'Ya están conectados', 'Đã kết nối'],
   "You're connected. What {x} sends you comes here.": ['已经接上了。{x} 发给你的都会在这里。', '연결되었어요. {x}님이 보내는 내용이 여기에 와요.', 'Ya están conectados. Lo que {x} te envíe llega aquí.', 'Đã kết nối. Những gì {x} gửi bạn sẽ đến đây.'],
   "Notifications are off. You won't hear when {x} writes.": ['通知没有打开。{x} 发来消息时你不会知道。', '알림이 꺼져 있어요. {x}님이 메시지를 보내도 알 수 없어요.', 'Las notificaciones están desactivadas. No te enterarás cuando {x} escriba.', 'Thông báo đang tắt. Bạn sẽ không biết khi {x} nhắn.'],
+  // Over the list of messages (phase1657)
+  "Notifications are off. You won't hear when an agent writes.": ['通知没有打开。有 agent 发来消息时你不会知道。', '알림이 꺼져 있어요. 에이전트가 메시지를 보내도 알 수 없어요.', 'Las notificaciones están desactivadas. No te enterarás cuando un agente escriba.', 'Thông báo đang tắt. Bạn sẽ không biết khi môi giới nhắn.'],
   // An agent's own code or link, opened in the app (phase1636)
   'Connect with {x}': ['和 {x} 接上', '{x}님과 연결하기', 'Conéctate con {x}', 'Kết nối với {x}'],
   'Sign in, and what {x} sends you comes to your Messages.': ['登录后，{x} 发给你的都会到你的消息里。', '로그인하면 {x}님이 보내는 내용이 메시지로 와요.', 'Inicia sesión y lo que {x} te envíe llegará a tus Mensajes.', 'Đăng nhập để nhận những gì {x} gửi trong mục Tin nhắn.'],

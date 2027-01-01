@@ -19,8 +19,9 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: the phone asks about notifications the first time you open a message someone sent you. If they are off, the list of messages says so, with a button to turn them on. Comes with the next update of the app
 - App: the phone button over a conversation is drawn whole. The bottom of it was cut off, and so was the edge of a few other icons, such as the check on a chosen answer. Comes with the next update of the app
-- App: if you signed in with Apple or Google last time, that button is at the top of the sign-in page. Signing in another way could start a second account, with your messages left in the first. The page also says less. Comes with the next update of the app
+- App: if you signed in with Apple or Google last time, that button is at the top of the sign-in page. Signing in another way could start a second account, with your messages left in the first. The page also says less. On phones now in every version from 1.1.2 to 1.3.0
 - App: when you change a review you wrote of a community, the line saying it goes back for approval is in your language. It was in English in every language. Comes with the next update of the app
 - App: a password saved on the Percho website is offered when you sign in to the app, and the screen is white from the first moment the app opens. Both come with version 1.4.0
 - App: open the app and it is on the newest version right away. If a new version is out, the bird stays on screen about a second longer and the app opens on it. After two minutes away it changes over by itself, where it used to take ten. Opening a link, or a slow connection, is never held up for it. On phones now in every version from 1.1.2 to 1.3.0
