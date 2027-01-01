@@ -7,6 +7,13 @@
  *   - Sign in with Apple: native sheet → identity token →
  *     `signInWithIdToken`. Requires the Apple provider enabled in Supabase
  *     Auth with client id `co.percho.app`.
+ *   - Sign in with Google (phase314): Google's native sheet
+ *     (`@react-native-google-signin/google-signin`) → ID token →
+ *     `signInWithIdToken`. Supabase's Google provider lists both client ids
+ *     below and skips the nonce check, which the native SDK cannot pass. A
+ *     native module: an update that holds it may only go to a build that has
+ *     it (1.4.0 build 45 was made without). Out for one day by phase1614, back
+ *     on the owner's word, 2026-12-31: 「登录页的Google选项怎么没了？加回来」.
  *   - Email + password, to sign in or to sign up. Web has always been email +
  *     password and both surfaces are the same `auth.users`, so a percho.co
  *     password works here (owner, 2026-09-08: 「我已经注册过的要允许密码登陆」).
@@ -19,14 +26,17 @@
  *     browser and a `percho://` redirect for a worse phone UX than "type the
  *     code"; see `lib/auth-form.ts` for why there is no `resetPasswordForEmail`.
  *
- * Google's sheet was a way in from phase314 to phase1614 (owner, 2026-12-31:
- * 「我们现在只 target Apple，不需要支持 Google」). An account made with it still
- * gets in: its address takes a code by "Forgot password?", then a password.
- *
  * Account deletion is the one server-mediated call (`DELETE
  * /api/mobile/account`): removing an auth user takes the service role, which
  * never ships in this bundle.
  */
+import {
+	GoogleSignin,
+	isCancelledResponse,
+	isErrorWithCode,
+	isSuccessResponse,
+	statusCodes,
+} from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { accountName } from "./account-name";
 import { accountUrl } from "./api/base";
@@ -108,6 +118,53 @@ export async function setAccountName(name: string): Promise<AuthResult> {
 		data: { full_name: name },
 	});
 	return error ? fail(error.message) : { ok: true };
+}
+
+/**
+ * Google OAuth client ids (Google Cloud project "Percho"). Public by design —
+ * they identify the app, they do not authorise anything. The iOS one is also
+ * in `app.json` as the reversed `iosUrlScheme` the Google sheet returns to.
+ * Asking with `webClientId` makes the ID token's audience the web client, the
+ * first id Supabase's Google provider lists.
+ */
+const GOOGLE_IOS_CLIENT_ID =
+	"188846054900-8t6qou2bp07imjkv0o06fjm4lr3i9sbo.apps.googleusercontent.com";
+const GOOGLE_WEB_CLIENT_ID =
+	"188846054900-8a8r51ab9qcuml3ibla0rtjanskemnt6.apps.googleusercontent.com";
+
+let googleConfigured = false;
+
+/** Google's native sheet. Resolves ok:false with no error if the user bails. */
+export async function signInWithGoogle(): Promise<AuthResult> {
+	if (!googleConfigured) {
+		GoogleSignin.configure({
+			iosClientId: GOOGLE_IOS_CLIENT_ID,
+			webClientId: GOOGLE_WEB_CLIENT_ID,
+		});
+		googleConfigured = true;
+	}
+	let idToken: string | null;
+	try {
+		const res = await GoogleSignin.signIn();
+		if (isCancelledResponse(res)) return CANCELED;
+		idToken = isSuccessResponse(res) ? res.data.idToken : null;
+	} catch (err) {
+		const code = isErrorWithCode(err) ? err.code : "unknown";
+		if (code === statusCodes.IN_PROGRESS) return CANCELED;
+		return fail(
+			"Google sign-in didn't complete. Please try again.",
+			`google ${code}`,
+		);
+	}
+	if (!idToken) {
+		return fail("Google didn't return a sign-in token.", "google no token");
+	}
+
+	const { error } = await supabase().auth.signInWithIdToken({
+		provider: "google",
+		token: idToken,
+	});
+	return error ? fail(error.message, serverSaid(error)) : { ok: true };
 }
 
 /** Whether the Apple sheet exists on this device (false on Android/simulators). */
