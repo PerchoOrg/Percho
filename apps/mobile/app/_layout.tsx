@@ -39,6 +39,9 @@ import { uploadsReady, useUploadsStore } from "../state/uploads";
 // For its subscription: the Saved tab's rows are fetched as soon as the saved
 // list is known, not when the tab is first opened (phase465).
 import "../state/saved-rows";
+// Loaded for its subscription: the agents' lists this phone opened with no
+// account are the account's as soon as there is one (phase1643).
+import "../state/phone-picks";
 
 import { DM_SERIF_FONT } from "../theme/fonts";
 import { colors } from "../theme/tokens";

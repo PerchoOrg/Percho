@@ -16,7 +16,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import type { RecentPlace } from "../lib/feed/recent";
 import type { BuyerPickPlace, BuyerVerdict } from "../lib/you/agent-picks";
 import { useFeedSession } from "./feed-session";
-import { useSavedStore } from "./saved";
+import { savedSynced, useSavedStore } from "./saved";
 import { clearLike, toggleLike } from "./verdict";
 
 interface PicksTakenState {
@@ -78,6 +78,7 @@ export async function takeAnswer(
 	answer: BuyerVerdict | null,
 ): Promise<void> {
 	await ready();
+	await savedSynced();
 	if (pick.kind === "city") dropListId(pick.id);
 	const s = usePicksTaken.getState();
 	const taken = s.userId === userId ? s.taken : {};

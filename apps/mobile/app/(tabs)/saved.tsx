@@ -85,6 +85,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
+import { PhoneSaves } from "../../components/saved/PhoneSaves";
 import { SavedGrid } from "../../components/saved/SavedViews";
 import { TileSizeButton } from "../../components/search/TileSizeButton";
 import { useAreas } from "../../hooks/use-areas";
@@ -117,6 +118,7 @@ import { SORTS, type SavedSort, sortSaves } from "../../lib/saved/sort";
 import { useAuthStore } from "../../state/auth";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
+import { usePhonePicks } from "../../state/phone-picks";
 import { useSavedStore } from "../../state/saved";
 import {
 	type SavedRow,
@@ -196,6 +198,16 @@ export default function SavedTab() {
 		hydrated &&
 		((items.length === 0 && lifted.length === 0) ||
 			(authHydrated && !signedIn));
+
+	// Liked on an agent's list with no account (phase1643): on this phone until
+	// there is one, and until that one has them. `heartsOff`: taken off on this
+	// visit, their tiles there until the tab is left.
+	const phoneLists = usePhonePicks((s) => s.lists);
+	const [heartsOff, setHeartsOff] = useState<ReadonlySet<string>>(new Set());
+	useFocusEffect(useCallback(() => () => setHeartsOff(new Set()), []));
+	const phoneSaves = phoneLists.filter((l) =>
+		l.places.some((p) => p.liked || heartsOff.has(p.id)),
+	);
 
 	// Area rows resolve from the pool (a bookmarked CITY card's unit is pool
 	// data, not a detail endpoint) — same source the Search tab reads. The
@@ -524,6 +536,22 @@ export default function SavedTab() {
 		onHeart: pressHeart,
 	};
 	const fmlsShown = tiles.some((t) => t.mlsNumber);
+
+	if (emptyShown && phoneSaves.length > 0) {
+		return (
+			<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
+				<View style={styles.hdr}>
+					<Text style={styles.title}>Saved</Text>
+				</View>
+				<PhoneSaves
+					lists={phoneSaves}
+					off={heartsOff}
+					onOff={(id) => setHeartsOff((had) => new Set(had).add(id))}
+					signedIn={signedIn}
+				/>
+			</View>
+		);
+	}
 
 	if (emptyShown) {
 		// §5.5's Saved empty state — always a way back to the main loop. Signed

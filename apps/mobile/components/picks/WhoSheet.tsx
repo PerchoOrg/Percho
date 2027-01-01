@@ -29,6 +29,60 @@ import { Text, TextInput } from "../Text";
 type Name = PickWho["names"][number];
 export type SayWho = { id: string } | { name: string };
 
+/**
+ * Who the page takes them for, under the letter (phase1643). Owner, 2026-12-31,
+ * first to open a list for one client: 「我打开这个网页链接这个页面我也没法认证自己是不是…？」
+ * Asked until they say or answer, in no one's way; from then on it is a line.
+ */
+export function AsWho({
+	name,
+	asks,
+	onYes,
+	onOther,
+}: {
+	name: string;
+	asks: boolean;
+	onYes: () => Promise<void>;
+	onOther: () => void;
+}) {
+	const [sending, setSending] = useState(false);
+	if (!asks)
+		return (
+			<View style={styles.asLine}>
+				<Text style={styles.asText}>{`You’re answering as ${name}.`}</Text>
+				<Pressable onPress={onOther} hitSlop={12} accessibilityRole="button">
+					<Text style={styles.asOther}>Not you?</Text>
+				</Pressable>
+			</View>
+		);
+	return (
+		<View style={styles.asCard}>
+			<Text style={styles.asTitle}>{`Are you ${name}?`}</Text>
+			<View style={styles.asRow}>
+				<Pressable
+					style={[styles.asBtn, styles.asYes]}
+					disabled={sending}
+					onPress={() => {
+						setSending(true);
+						void onYes().finally(() => setSending(false));
+					}}
+					accessibilityRole="button"
+				>
+					<Text style={styles.asYesTxt}>{`Yes, I’m ${name}`}</Text>
+				</Pressable>
+				<Pressable
+					style={styles.asBtn}
+					disabled={sending}
+					onPress={onOther}
+					accessibilityRole="button"
+				>
+					<Text style={styles.asNoTxt}>Someone else</Text>
+				</Pressable>
+			</View>
+		</View>
+	);
+}
+
 export function WhoSheet({
 	names,
 	onSay,
@@ -211,6 +265,49 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface,
 		borderTopLeftRadius: radii.sheet,
 		borderTopRightRadius: radii.sheet,
+	},
+	asLine: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		columnGap: 6,
+		marginTop: 8,
+	},
+	asText: { ...textStyles.footnote, color: colors.ink2 },
+	asOther: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
+	asCard: {
+		marginTop: 16,
+		borderRadius: radii.tile,
+		backgroundColor: "#E2EDE7",
+		padding: 14,
+	},
+	asTitle: { ...textStyles.headline, color: colors.ink },
+	asRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+	asBtn: {
+		flexGrow: 1,
+		flexBasis: 0,
+		minWidth: 130,
+		minHeight: 44,
+		alignItems: "center",
+		justifyContent: "center",
+		borderRadius: radii.btn,
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		backgroundColor: colors.surface,
+		paddingHorizontal: 10,
+		paddingVertical: 8,
+	},
+	asYes: { backgroundColor: colors.accent },
+	asYesTxt: {
+		...textStyles.headline,
+		fontSize: 15,
+		color: colors.onCard,
+		textAlign: "center",
+	},
+	asNoTxt: {
+		...textStyles.headline,
+		fontSize: 15,
+		color: colors.accent,
+		textAlign: "center",
 	},
 	title: { ...textStyles.title2, color: colors.ink },
 	line: { ...textStyles.body, color: colors.ink2, marginTop: 8 },

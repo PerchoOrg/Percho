@@ -25,6 +25,13 @@ export const PICKS: Readonly<Record<string, Said>> = {
   "{n} places I'd love to show you": ['想带你看看这 {n} 个地方', '보여드리고 싶은 곳 {n}곳', '{n} lugares que me encantaría mostrarte', '{n} nơi tôi rất muốn giới thiệu với bạn'],
   'Hi {x},': ['{x}，你好：', '{x}님, 안녕하세요.', 'Hola, {x}:', 'Chào {x},'],
   'Hi,': ['你好：', '안녕하세요.', 'Hola:', 'Chào bạn,'],
+  "I picked these with you in mind. Watch the tours when you have a few minutes, tap ♥ on the ones you like, and we can talk about which to see in person.": [
+    '这些是我想着你的情况挑的。有空的时候看看视频，喜欢的点一下 ♥，之后我们再聊去实地看哪几个。',
+    '잘 맞으실 것 같은 곳으로 골라 봤어요. 시간 나실 때 영상을 보시고 마음에 드는 곳에 ♥를 눌러 주세요. 직접 가 볼 곳은 그다음에 함께 이야기해요.',
+    'Elegí esto pensando en ti. Mira los videos cuando tengas unos minutos, toca ♥ en lo que te guste y luego hablamos de qué ver en persona.',
+    'Tôi chọn những nơi này vì nghĩ đến bạn. Khi nào có vài phút, bạn xem video nhé. Chạm ♥ ở những nơi bạn thích, rồi mình cùng bàn xem nên đến tận nơi xem chỗ nào.',
+  ],
+  // The letter until phase1643: lists sent with it are still read.
   "I went through these myself with what you told me in mind, and left a line under each one on why I picked it. Watch the tours when you have ten minutes, tap ♥ on the ones you'd like to see in person, and I'll set up the visits.": [
     '这些我都按你说的情况一个个看过，每个下面都写了一句为什么选它。有十分钟的时候看看视频，想去实地看的点一下 ♥，我来安排。',
     '말씀해 주신 내용을 생각하며 하나하나 직접 살펴봤고, 고른 이유를 아래에 한 줄씩 남겼어요. 10분쯤 여유가 있을 때 영상을 보시고, 직접 가 보고 싶은 곳에 ♥를 눌러 주세요. 방문은 제가 잡아 드릴게요.',
@@ -135,6 +142,17 @@ export const PICKS: Readonly<Record<string, Said>> = {
   'Not you?': ['不是你？', '본인이 아닌가요?', '¿No eres tú?', 'Không phải bạn?'],
   'That name is connected to another account.': ['这个名字已经连着另一个账号了。', '이 이름은 다른 계정과 연결되어 있어요.', 'Ese nombre está conectado a otra cuenta.', 'Tên này đã kết nối với một tài khoản khác.'],
   'Your name, so {x} knows who this is': ['你的名字，好让 {x} 知道是谁', '{x}님이 알아볼 수 있게 이름을 적어 주세요', 'Tu nombre, para que {x} sepa quién eres', 'Tên của bạn, để {x} biết bạn là ai'],
+  // A list on a phone with no account, and the account that keeps it (phase1643)
+  'Keep this list and hear back from {x}': ['保留这份列表，收到 {x} 的回复', '이 목록을 저장하고 {x}님의 답장을 받으세요', 'Guarda esta lista y recibe la respuesta de {x}', 'Giữ danh sách này và nhận trả lời của {x}'],
+  'It stays in your Messages, with what you liked, on any phone.': ['它会留在你的「消息」里，你喜欢的也在，换手机也不丢。', '마음에 든 곳과 함께 메시지에 남아요. 휴대폰을 바꿔도 그대로예요.', 'Se queda en tus Mensajes, con lo que te gustó, en cualquier teléfono.', 'Danh sách ở trong Tin nhắn của bạn, cùng những nơi bạn thích, trên mọi điện thoại.'],
+  'Kept in your account. See it in Messages ›': ['已经保存到你的账号。去「消息」里看 ›', '내 계정에 저장했어요. 메시지에서 보기 ›', 'Guardada en tu cuenta. Mírala en Mensajes ›', 'Đã lưu vào tài khoản. Xem trong Tin nhắn ›'],
+  'On this phone only': ['只在这台手机上', '이 휴대폰에만 있어요', 'Solo en este teléfono', 'Chỉ có trên điện thoại này'],
+  'Sign in to keep it and hear back from {x}.': ['登录后不会丢，也能收到 {x} 的回复。', '로그인하면 목록이 저장되고 {x}님의 답장을 받을 수 있어요.', 'Inicia sesión para guardarla y recibir la respuesta de {x}.', 'Đăng nhập để giữ danh sách và nhận trả lời của {x}.'],
+  'Sign in to keep them and hear back.': ['登录后不会丢，也能收到回复。', '로그인하면 목록이 저장되고 답장을 받을 수 있어요.', 'Inicia sesión para guardarlas y recibir respuesta.', 'Đăng nhập để giữ các danh sách và nhận trả lời.'],
+  "From {x}'s list": ['来自 {x} 的列表', '{x}님의 목록에서', 'De la lista de {x}', 'Từ danh sách của {x}'],
+  "Keep {x1}'s list, and hear when {x2} writes.": ['保留 {x1} 的列表，{x2} 一发消息你就知道。', '{x1}님의 목록을 저장하고, {x2}님이 메시지를 보내면 알림을 받으세요.', 'Guarda la lista de {x1} y entérate cuando {x2} te escriba.', 'Giữ danh sách của {x1} và biết ngay khi {x2} nhắn tin.'],
+  'The name {x} knows you by': ['{x} 就是这样称呼你的', '{x}님이 알고 있는 이름', 'El nombre con el que {x} te conoce', 'Tên mà {x} gọi bạn'],
+  Change: ['修改', '변경', 'Cambiar', 'Đổi'],
   // What the agent wrote before they had an account
   'A message for {x}': ['给 {x} 的消息', '{x}님에게 온 메시지', 'Un mensaje para {x}', 'Tin nhắn cho {x}'],
   "Couldn't open these picks.": ['这份清单没打开。', '목록을 열지 못했어요.', 'No se pudo abrir esta lista.', 'Không mở được danh sách này.'],

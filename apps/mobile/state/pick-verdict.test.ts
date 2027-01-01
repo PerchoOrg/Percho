@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const saved = vi.hoisted(() => ({ ids: new Set<string>() }));
 vi.mock("./saved", () => ({
+	savedSynced: () => Promise.resolve(),
 	useSavedStore: {
 		getState: () => ({
 			isSaved: (id: string) => saved.ids.has(id),
