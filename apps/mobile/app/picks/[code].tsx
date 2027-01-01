@@ -110,6 +110,7 @@ import {
 } from "../../lib/you/agent-picks";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
+import { useLastPick } from "../../state/last-pick";
 import { takeAnswer } from "../../state/pick-verdict";
 import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -162,6 +163,7 @@ export default function BuyerPicksScreen() {
 			setPage(r.data.page);
 			setMine(r.data.mine ?? null);
 			if (r.data.page.closed || asked === "1" || r.data.mine) return;
+			useLastPick.getState().opened(code);
 			void answerPick(code, "seen", {});
 			// What they answered on the web page, taken into the app.
 			const userId = useAuthStore.getState().session?.user.id;

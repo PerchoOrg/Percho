@@ -666,6 +666,25 @@ export function filtersLine(filters: FinderFilters): string {
 		.join(" · ");
 }
 
+/**
+ * Whether the drive to work can be asked of what Where names. Its four places
+ * of work are Atlanta's, so only communities there have the minutes: with
+ * Dallas alone chosen, "To Buckhead" is a question of nothing. No place named
+ * is no bar to it.
+ */
+export function driveHolds(
+	places: readonly FinderPlace[],
+	where: readonly string[],
+): boolean {
+	return (
+		where.length === 0 ||
+		places.some(
+			(p) =>
+				p.features.rush !== undefined && where.some((key) => whereHas(p, key)),
+		)
+	);
+}
+
 /** How many places are left with `patch` laid over the conditions as they stand. */
 export function leftWith(
 	places: readonly FinderPlace[],

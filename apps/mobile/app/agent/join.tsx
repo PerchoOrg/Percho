@@ -5,10 +5,12 @@
  * agent edits the card on the Account page itself since phase935; the form
  * is `components/agent/AgentCardForm.tsx`.
  *
- * Step 2 of 2 after "agent or buyer?" (phase876, `?first=1`): no Cancel and
- * no swipe — 「如果是agent 必须要注册 不能skip」. The gate
- * (`components/RoleGate.tsx`) brings it back until the card is saved. No
- * subtitle there (phase884, owner: 「不要小标题解释」).
+ * Step 2 of 2 after "I'm a real estate agent" (phase876, `?first=1`): the
+ * gate (`components/RoleGate.tsx`) brings it back until the card is saved —
+ * or until its × takes the tap back (phase1614; owner 2026-12-31, of someone
+ * who tapped it by mistake: 「增加一个退出口」), as Back does on the account's
+ * page. No swipe: it would leave the step owed. No subtitle there (phase884,
+ * owner: 「不要小标题解释」).
  */
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import {
@@ -29,6 +31,7 @@ import {
 import type { AgentCard } from "../../lib/agent/api";
 import { SPOTLIGHT } from "../../lib/agent/words";
 import { useAgentStore } from "../../state/agent";
+import { useRoleAsk } from "../../state/role-ask";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -39,6 +42,13 @@ export default function JoinScreen() {
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const current = useAgentStore((s) => s.agent);
 	const first = useLocalSearchParams<{ first?: string }>().first === "1";
+
+	/** Not an agent after all: signed in as they are, nothing more is owed. */
+	const leave = () => {
+		useRoleAsk.getState().set("none");
+		if (router.canGoBack()) router.back();
+		else router.navigate("/(tabs)/feed");
+	};
 
 	const saved = (before: AgentCard | null) => {
 		// An edit goes back to where it came from. Signing up on the first open
@@ -65,6 +75,7 @@ export default function JoinScreen() {
 				<>
 					<Stack.Screen options={{ gestureEnabled: false }} />
 					<PageBar
+						onClose={leave}
 						title={TITLE}
 						collapsed={collapsed}
 						right={<Text style={styles.step}>STEP 2 OF 2</Text>}

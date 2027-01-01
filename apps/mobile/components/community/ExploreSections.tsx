@@ -494,7 +494,9 @@ export const sectionStyles = StyleSheet.create({
 	trendBasis: { ...textStyles.note, color: colors.ink2, marginTop: 1 },
 
 	stats: { flexDirection: "row", marginTop: 2 },
-	stat: { flex: 1, minWidth: 0 },
+	// A cell is as wide as what it says, and the rest of the row is shared out:
+	// in equal thirds 「1,300 平方尺」 ran into the cell beside it.
+	stat: { flexGrow: 1, flexShrink: 1, paddingRight: 8 },
 	statNext: {
 		paddingLeft: 9,
 		borderLeftWidth: StyleSheet.hairlineWidth,
@@ -502,8 +504,9 @@ export const sectionStyles = StyleSheet.create({
 	},
 	statFigure: {
 		flexDirection: "row",
+		flexWrap: "wrap",
 		alignItems: "baseline",
-		gap: 3,
+		columnGap: 3,
 		marginTop: 5,
 	},
 	statValue: {

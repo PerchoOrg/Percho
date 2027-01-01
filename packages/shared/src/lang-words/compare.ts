@@ -85,7 +85,7 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   Numbers: ['数字', '숫자', 'Cifras', 'Con số'],
   'median sold': ['成交中位价', '거래 중간값', 'mediana vendida', 'giá bán trung vị'],
   'Home size': ['房屋面积', '집 크기', 'Tamaño', 'Diện tích nhà'],
-  'sq ft': ['平方英尺', 'sq ft', 'pies²', 'sq ft'],
+  'sq ft': ['平方尺', 'sq ft', 'pies²', 'sq ft'],
   acres: ['英亩', '에이커', 'acres', 'mẫu Anh'],
   'typical year': ['典型年份', '대표 연도', 'año típico', 'năm điển hình'],
   'Rush drive': ['高峰通勤', '출퇴근 시간 운전', 'En hora punta', 'Lái xe giờ cao điểm'],

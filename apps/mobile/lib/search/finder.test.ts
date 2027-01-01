@@ -5,6 +5,7 @@ import {
 	type FinderPlace,
 	NO_FILTERS,
 	districtsWords,
+	driveHolds,
 	filtersCount,
 	filtersLine,
 	findPlaces,
@@ -152,6 +153,34 @@ describe("nearPlaces", () => {
 
 	it("offers nothing when nothing was asked", () => {
 		expect(nearPlaces(PLACES, NO_FILTERS)).toEqual([]);
+	});
+});
+
+describe("driveHolds", () => {
+	const suwanee: FinderPlace = {
+		id: "suwanee",
+		city: "Suwanee",
+		state: "GA",
+		features: {
+			id: "suwanee",
+			kind: "community",
+			tags: [],
+			rush: { buckhead: 45 },
+		},
+	};
+	const dallas: FinderPlace = {
+		id: "dallas",
+		city: "Dallas",
+		state: "TX",
+		features: { id: "dallas", kind: "community", tags: [] },
+	};
+	const all = [suwanee, dallas];
+
+	it("asks the drive of places that have one, and of no others", () => {
+		expect(driveHolds(all, [])).toBe(true);
+		expect(driveHolds(all, ["Suwanee|GA"])).toBe(true);
+		expect(driveHolds(all, ["Dallas|TX"])).toBe(false);
+		expect(driveHolds(all, ["Dallas|TX", "Suwanee|GA"])).toBe(true);
 	});
 });
 
