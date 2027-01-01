@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 19:22 UTC — phase1654.3: OTA of the seamless update, to every version in use, 1.1.2 to 1.3.0
+
+**Objective**: the owner: 「需要对以前所有的版本都进行这个无缝的升级 … 在1.4.0之前，你已经可以把其他的所有版本都可以带上这个 OTA，然后让他们更新到和1.4.0相类似的或者接近的版本」. His word covers the older versions too, which had been left where they were since 2026-12-29.
+**Published**, each on the newest update of its runtime. These five are the bases of the next OTA:
+
+| Version | Runtime | Now | On |
+|---|---|---|---|
+| 1.3.0 (44) | `41f0fa0a` | `ota/103a334b-1a87-46e2-97ef-f31c314f4031` | `dc1263b5` |
+| 1.2.0 (36) | `18e8bc6a` | `ota/5872a32c-db0f-4d9c-acdd-908b747540ba` | `8fca07a0` |
+| 1.1.4 (33) | `8aeb975e` | `ota/78195731-9b6d-4969-aa07-5a78a81f82d7` | `1096f823` |
+| 1.1.3 (27) | `d4a72525` | `ota/12c81233-8f77-4ac7-a0c5-a9fa1b20df31` | `78d28944` |
+| 1.1.2 (25) | `e762540b` | `ota/bbc794d9-d140-4c14-8d7b-19da08e9f37d` | `a3a66b5c` |
+
+**What is in it**: 1.3.0 and 1.2.0 get phase1654.1 alone. 1.1.4, 1.1.3 and 1.1.2 get the whole of what 1.2.0 runs, phase1654.1 included: Search by homes for sale, Explore, Facts, Community Picks and all since. They stay without notifications, which is native code they do not carry (`lib/push/device.ts` is a stub there), and 1.1.3 and 1.1.2 without the smaller copy of a video before it is uploaded.
+**Decisions**: an older version is 1.2.0's tree on its own `app.json` and native parts, not a port of two weeks of patches: same fingerprint, one code to keep. From now on what 1.2.0 gets can go to all three with `old.sh` and `pub-old.sh`. Left out: 1.2.1 (39), pulled from review, on one phone last opened 2026-12-21.
+**Checks**: each published from a checkout whose fingerprint is the store build's; `tsc`; 1,960 / 1,953 / 1,953 / 1,952 / 1,952 tests. One test fails on 1.1.3 and 1.1.2 (`question-frames`: it looks for pictures in that old commit's web folder; all 21 answer 200 on percho.co). The 1.1.4 and 1.1.3 native shells were built from their tags and run in simulators, nothing sent to production: the old code takes the new at the second start, the next one by itself on return, and does not start over again after that. The feed, a community, Search, a city, You, a new Spotlight and signing in open on both; Saved, Messages, a metro area, a home, Agents and Settings on 1.1.3. The true ten minutes on 1.1.3: back after 10 min 40 s, the new version running 1.7 s later. Afterwards the update server, asked as a phone of each version, named the new update, and the file it hands out has the feature and talks to production only.
+**Not checked**: a real phone; an agent signed in on 1.1.x; the 1.1.2 native shell (no phone on it now).
+**Issues**: the first ten-minute run on 1.1.3 proved nothing: it opened a link, iOS asked "Open in Percho?", and the app was never in front. A test update dated before the shell was built is taken for older than the one inside it and is not fetched. 1.1.4's old code stood on the launch drawing at 9 s in two of three starts; the new code did not in any.
+**Known**: this one still comes the old way: a phone fetches it at the next start and runs it at the one after. From then on updates arrive by themselves.
+**Kit**: `~/.config/percho/session-notes/seamless-ota-2027-01-01/` (`go.sh` for 44 and 36, `old.sh` and `pub-old.sh` for the others, `rig/` for trying an update in a simulator).
+
 ## 2027-01-01 18:46 UTC — phase1654: the app takes a new version by itself
 
 **Objective**: the owner: 「这个 OTA 感觉你很难让用户去退出两次，然后获得这个更新。有没有什么别的方法」, then 「这个 feature 太重要了 … 一定要做，现在就做 … 无缝的升级，不用用户去干预」.
