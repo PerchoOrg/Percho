@@ -205,13 +205,17 @@ export function placesWords(
 /**
  * The note, drafted in the agent's voice and signed with their first name.
  * Without a client it is on a link for several people.
+ *
+ * It says nothing the agent has not done and promises nothing for them: most
+ * write no line under each place (owner, 2026-12-31: 「agent不会一个一个都留言
+ * 不要overcommit」).
  */
 export function letterNote(clientName: string | null, agentName: string): string {
 	const agentFirst = agentName.trim().split(/\s+/)[0] ?? agentName.trim();
 	return [
 		clientName === null ? "Hi," : `Hi ${greetingName(clientName)},`,
 		"",
-		"I went through these myself with what you told me in mind, and left a line under each one on why I picked it. Watch the tours when you have ten minutes, tap ♥ on the ones you'd like to see in person, and I'll set up the visits.",
+		"I picked these with you in mind. Watch the tours when you have a few minutes, tap ♥ on the ones you like, and we can talk about which to see in person.",
 		"",
 		`— ${agentFirst}`,
 	].join("\n");

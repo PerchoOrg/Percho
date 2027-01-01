@@ -211,6 +211,7 @@ describe('buyerPicks', () => {
       cities: 0,
       liked: 1,
       covers: ['u1', 'u3', 'u4'],
+      likedCovers: ['u1'],
       sentAt: '2026-12-10T00:00:00Z',
     });
   });
@@ -225,7 +226,8 @@ describe('buyerPicks', () => {
     );
     expect(p?.cities).toBe(1);
     expect(p?.liked).toBe(1);
-    expect(p?.covers).toEqual(['ut', 'u1', 'u3']);
+    expect(p?.covers).toEqual(['ut', 'u1', 'u3', 'u4']);
+    expect(p?.likedCovers).toEqual(['ut']);
   });
 
   it('puts the newest first and leaves out a list whose agent is gone', () => {

@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 04:25 UTC — phase1643.1: a list stays with its client: on the phone without an account, and in an account made on the web page or in the app
+
+**Owner**: 「可以」 to the drawing, and 「应该也允许在网页里完成注册 这杨就可以save了 之后可以用来做登陆 我们能在网页里做吗？」. While it was being built, from his own phone in WeChat: 「需要两个吗 直接说打开app行不 然后如果没有app就自动转到app store？」; of the letter, 「这个措辞你再改改 我感觉agent不会一个一个都留言 不要overcommit」; and, first to open a list made for one client, 「我打开这个网页链接这个页面我也没法认证自己是不是…？」.
+
+**The web page** (`/p/<code>`, live with this merge)
+- After "Send my shortlist": an account by email and password, or a sign-in for somebody who has one, and the list is in it (`KeepList.tsx`, `/api/mobile/picks/claim`). The same email and password sign in to the app. "Not now" is remembered a list at a time; a browser signed in already gets one button. Email only: Apple's web sign-in answers 400 until a Services ID is set up at Apple, and the app has no Google (phase1614).
+- One button, "Open in the Percho app" (`openOrStore` in `AppDoor.tsx`): the app, or the App Store where it is not on the phone; the same after the shortlist and on an agent's own code page. `getLine`, `getFree` and `haveApp` are gone from the words.
+- "Are you Lily?" under the letter until they say so or answer; then "You're answering as Lily. Not you?" there too, not only at the foot. Nothing asked before, when nobody had answered on the list. The server now names a list's client before it is taken (`standingAt`).
+
+**The server**: what was liked on a list goes to the account's Saved when the list joins it, and a heart on the web page after that moves Saved with it (`saveLikes`, `keepHeart`). `GET /api/mobile/picks` says which pictures are liked.
+
+**The letter** (`letterNote`): "I picked these with you in mind. Watch the tours when you have a few minutes, tap ♥ on the ones you like, and we can talk about which to see in person." It claims no line under each place and promises no visits. Lists already sent keep what was written; the old line keeps its translations for them.
+
+**The app** (on main, not on phones): `state/phone-picks.ts` keeps the lists a phone opened with no account. Messages has the agent's row, Saved what was liked, each with "On this phone only · Sign in"; after the shortlist, Apple, email or "Not now"; signing in anywhere takes every one of them to the account. "Are you Lily?" as on the web. A conversation whose only list is its last message writes the title once.
+
+**Safari, tried in the simulator (iOS 26)**: `percho://` under a tap with no app says "the address is invalid"; not under a tap it says nothing. With the app it asks "Open in Percho?", and the page is without focus while it does. So the page asks for the app from a message (`MessageChannel`), and goes to the store 0.8 s later only if it still has the focus. A timer of 50 ms still counts as the tap.
+
+**Checked**: both type checks, lint, 3,907 + 1,942 tests, the unreachable scan. The web page walked in Chrome at 390 and 1280: new account, old account, email taken, wrong password, Chinese, "Not now", a second list on the same browser, yes / someone else / an answer without saying, WeChat's browser name. The app in a simulator: a list kept signed out, an account made from it with the name filled in, both likes and the city in Saved, a second list, then the account made on the web signed in from You and both had joined. Safari's button with the app and without.
+**Not seen**: the App Store itself opening (a simulator has none: its link gives the same "address is invalid" alone); WeChat on a phone; Apple's sign-in.
+**Know**: saved cities live on the phone, not on the server, so a city liked on the web is in Saved only once the app has read the list. A password made on the web is offered by iOS in the app only with a `webcredentials` link, which needs a store build.
+**Next steps**: his word for the OTA to 1.3.0 and 1.2.0; whether he wants Apple on the web.
+
 ## 2027-01-01 03:46 UTC — phase1643: drawn: what a Community Picks list leaves in the app for a client with no account
 
 **Owner**, after sending a real list: 「刚才分享给我wang 她打开app后看到了这个picks在app里的显示 看完后app啥也没留下？我们难道不应该用她的名字注册一个账号？」, and 「好」 to my three points being drawn.

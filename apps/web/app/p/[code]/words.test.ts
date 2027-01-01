@@ -50,7 +50,6 @@ describe('the page’s words', () => {
         [l.sentYou('Vivian', 0, 2), ['Vivian', '2']],
         [l.sentYou('Vivian', 3, 2), ['Vivian', '5']],
         [l.openLine('Vivian'), ['Vivian', 'Percho']],
-        [l.getLine('Vivian'), ['Vivian', 'Percho']],
         [l.answerInApp('Vivian'), ['Vivian']],
         [l.tapDots, ['···', 'Safari']],
         [l.areYou('Lily'), ['Lily']],
@@ -58,6 +57,11 @@ describe('the page’s words', () => {
         [l.openedBefore('Lily'), ['Lily']],
         [l.answeringAs('Lily'), ['Lily']],
         [l.nameFor('Vivian'), ['Vivian']],
+        [l.keepTitle('Vivian'), ['Vivian']],
+        [l.keepLine('Vivian'), ['Vivian', 'Percho']],
+        [l.newPassword, ['8']],
+        [l.signedInAs('a@b.co'), ['a@b.co']],
+        [l.keptAs('a@b.co'), ['a@b.co', 'Percho']],
       ] as const) {
         for (const h of held) expect(line, `${lang}: ${line}`).toContain(h);
       }
@@ -135,6 +139,9 @@ describe('the page’s words', () => {
       l.notYou,
       l.nameTaken,
       l.nameFor('Vivian'),
+      l.keepTitle('Vivian'),
+      l.createAccount,
+      l.signIn,
     ];
     for (const lang of LANGS) {
       expect(lines(WORDS.en).map((line) => tx(line, lang))).toEqual(lines(WORDS[lang]));

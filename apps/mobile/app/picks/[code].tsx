@@ -9,7 +9,14 @@ import {
 	placeSaid,
 } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import {
 	ActivityIndicator,
 	AppState,
@@ -83,6 +90,10 @@ import {
  * Under the agent's name are Message, Call and Email (phase1137): a message is
  * written in the app, and stays in one conversation with the lists sent there.
  *
+ * With no account, the phone keeps the list and what is answered on it
+ * (phase1643, `state/phone-picks.ts`), and once the shortlist has gone an
+ * account is offered, which takes it over (`components/picks/KeepList.tsx`).
+ *
  * It is in the language the agent chose for this client (phase1135), as the
  * web page is, its tours' subtitles too; the band and Share link, which are the
  * agent's, stay English. What the agent or the client wrote is as they wrote it.
@@ -98,7 +109,8 @@ import { FactsInCard } from "../../components/community/Facts";
 import { androidMap } from "../../components/map/android";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import { Everybody } from "../../components/picks/Everybody";
-import { type SayWho, WhoSheet } from "../../components/picks/WhoSheet";
+import { KeepList } from "../../components/picks/KeepList";
+import { AsWho, type SayWho, WhoSheet } from "../../components/picks/WhoSheet";
 import { FactsBlock } from "../../components/you/FactsBlock";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -139,6 +151,7 @@ import { NOTE_SETTLE_MS, noteUnderKeyboard } from "../../lib/you/note-box";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useLastPick } from "../../state/last-pick";
+import { usePhonePicks } from "../../state/phone-picks";
 import { takeAnswer } from "../../state/pick-verdict";
 import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -182,6 +195,8 @@ export default function BuyerPicksScreen() {
 	/** Who is reading, and what the page has to ask them. */
 	const [who, setWho] = useState<PickWho | null>(null);
 	const [whoOpen, setWhoOpen] = useState(false);
+	/** The agent's name for them is theirs: they said so, or answered under it. */
+	const [sure, setSure] = useState(true);
 	const [asking, setAsking] = useState<Unsaid | null>(null);
 	/** What the agent wrote to them before they had an account is not opened yet. */
 	const [waiting, setWaiting] = useState(false);
@@ -207,6 +222,7 @@ export default function BuyerPicksScreen() {
 		setMine(mine ?? null);
 		if (page.closed || asked === "1" || mine) return;
 		setWho(page.who);
+		setSure(page.who.is !== "free");
 		setWhoOpen(page.who.is === "ask");
 		setWaiting(page.messageWaiting);
 		useLastPick.getState().opened(code);
@@ -220,6 +236,8 @@ export default function BuyerPicksScreen() {
 			}
 			// A new home in budget here comes to the phone first (phase945).
 			void askForPush();
+		} else if (page.who.is !== "ask") {
+			usePhonePicks.getState().keep(page, new Date().toISOString());
 		}
 	}, [code, asked, me]);
 	useEffect(() => {
@@ -237,16 +255,22 @@ export default function BuyerPicksScreen() {
 
 	// Opened signed in — from the link (phase931) or after signing in here — the
 	// list is the buyer's, in their conversation with the agent. The server
-	// leaves out the agent who made it.
+	// leaves out the agent who made it. Once the page is read, for that reading
+	// to say whether anybody has been here before them.
+	const shown = reading > 0;
 	const [claimed, setClaimed] = useState(false);
+	/** They signed in with the list on the screen. */
+	const [joined, setJoined] = useState(false);
 	useEffect(() => {
-		if (!code || !signedIn || asked === "1") return;
-		void claimPick(code, me).then((ok) => {
-			setClaimed(ok);
+		if (!code || !signedIn || asked === "1" || !shown) return;
+		void claimPick(code, me).then((status) => {
+			setClaimed(status === 200);
 			// Read before they signed in: the account may have a list of its own here.
-			if (readSignedOut.current) void read();
+			if (!readSignedOut.current) return;
+			setJoined(status === 200);
+			void read();
 		});
-	}, [code, signedIn, asked, me, read]);
+	}, [code, signedIn, asked, me, read, shown]);
 	// A link for anyone: claiming made them a list, under the name they go by.
 	const unlisted = who?.is === "new";
 	useEffect(() => {
@@ -255,6 +279,12 @@ export default function BuyerPicksScreen() {
 			if (r.ok && !r.data.page.closed) setWho(r.data.page.who);
 		});
 	}, [claimed, unlisted, code]);
+
+	const readBy = who?.name;
+	useEffect(() => {
+		if (readBy) usePhonePicks.getState().named(code, readBy);
+	}, [code, readBy]);
+	const onPhone = usePhonePicks((s) => s.lists.find((l) => l.code === code));
 
 	/** True when they have to say who they are first: the answer goes once they have. */
 	const askWho = (answer: Unsaid): boolean => {
@@ -278,6 +308,12 @@ export default function BuyerPicksScreen() {
 		await read();
 		setWhoOpen(false);
 		return came;
+	};
+	/** They are who the agent sent it to. */
+	const yes = async (id: string) => {
+		if ((await sayWho(code, { id })) === "ok") setSure(true);
+		// Somebody was faster, or it did not go through: the list as it is now.
+		else await read();
 	};
 	/** A link for anyone keeps the first answer and then asks whose it is, for the others to know. */
 	const askName = () => {
@@ -436,6 +472,14 @@ export default function BuyerPicksScreen() {
 							<Text style={styles.criteria}>
 								Everyone with this link sees what the others pick and write.
 							</Text>
+							{who?.name && who.is !== "ask" && !preview ? (
+								<AsWho
+									name={who.name}
+									asks={!sure}
+									onYes={() => yes(who.names[0]?.id ?? "")}
+									onOther={() => setWhoOpen(true)}
+								/>
+							) : null}
 							{hasMap ? (
 								<>
 									<Pressable
@@ -487,7 +531,10 @@ export default function BuyerPicksScreen() {
 										onVerdict={(v) =>
 											setVerdicts((all) => ({ ...all, [p.id]: v }))
 										}
-										onAnswer={() => setUnsent(true)}
+										onAnswer={() => {
+											setUnsent(true);
+											setSure(true);
+										}}
 										onKept={askName}
 										others={others}
 										reader={preview ? null : (who?.name ?? null)}
@@ -518,12 +565,30 @@ export default function BuyerPicksScreen() {
 									if (ok && name && who) setWho({ ...who, is: "mine", name });
 									return ok;
 								}}
+								after={
+									preview ? null : !signedIn && onPhone && !onPhone.later ? (
+										<KeepList
+											list={onPhone}
+											onLater={() => usePhonePicks.getState().passBy(code)}
+										/>
+									) : signedIn && joined && who?.is === "mine" ? (
+										<Pressable
+											style={styles.kept}
+											onPress={() => router.navigate("/(tabs)/messages")}
+											accessibilityRole="button"
+										>
+											<Text style={styles.keptTxt}>
+												Kept in your account. See it in Messages ›
+											</Text>
+										</Pressable>
+									) : null
+								}
 							/>
 						</ScrollView>
 					</KeyboardAvoidingView>
 					{whoOpen && who && !preview ? (
 						<WhoSheet
-							names={who.names}
+							names={who.names.filter((n) => n.name !== who.name)}
 							onSay={said}
 							onClose={() => {
 								setAsking(null);
@@ -798,7 +863,9 @@ function PlaceCard({
 		kept.current = { ...kept.current, verdict: v, passReason: why };
 		if (v !== null) onKept();
 		const userId = useAuthStore.getState().session?.user.id;
-		if (!preview && userId) void takeAnswer(userId, code, place, v);
+		if (preview) return;
+		if (userId) void takeAnswer(userId, code, place, v);
+		else usePhonePicks.getState().like(code, place.id, v === "like");
 	};
 	const choose = (v: BuyerVerdict) =>
 		void answer(verdict === v ? null : v, null);
@@ -1246,6 +1313,7 @@ function SendAnswers({
 	asksName,
 	onNotMe,
 	onSend,
+	after,
 }: {
 	agentFirst: string;
 	verdicts: (BuyerVerdict | null)[];
@@ -1259,6 +1327,8 @@ function SendAnswers({
 	onNotMe: (() => void) | null;
 	/** Null when it has to be asked first who they are. */
 	onSend: (name: string | null) => Promise<boolean | null>;
+	/** Under "Sent": an account for the list (phase1643). */
+	after: ReactNode;
 }) {
 	const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
 	const [sentHere, setSentHere] = useState(false);
@@ -1327,6 +1397,7 @@ function SendAnswers({
 					That didn’t go through. Please try again.
 				</Text>
 			) : null}
+			{!unsent ? after : null}
 		</View>
 	);
 }
@@ -1569,6 +1640,8 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 	},
 	sentTxt: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
+	kept: { minHeight: 44, justifyContent: "center", marginTop: 8 },
+	keptTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	dim: { opacity: 0.4 },
 	failed: { ...textStyles.footnote, color: redline.saved, marginTop: 8 },
 	everybody: {

@@ -11,7 +11,6 @@ import { useEffect, useState } from 'react';
 
 const WIDE = 'flex min-h-[52px] w-full items-center justify-center rounded-2xl px-4 text-[17px]';
 const FULL = `${WIDE} bg-[#0E4534] font-semibold text-white`;
-const LINE = `${WIDE} mt-2 border-[1.5px] border-[#0E4534] font-semibold text-[#0E4534]`;
 
 const nobody = () => undefined;
 
@@ -41,18 +40,13 @@ export function ConnectWays({
         </p>
       </div>
     );
-  const inapp = phone === 'inapp';
   return (
     <div className="mt-8 w-full max-w-[380px]">
-      <button type="button" className={FULL} onClick={inapp ? door.open : door.get}>
-        {inapp ? 'Open in the Percho app' : 'Get the app, free'}
-      </button>
-      <button type="button" className={LINE} onClick={inapp ? door.get : door.open}>
-        {inapp ? 'Get the app' : 'I already have the app'}
+      <button type="button" className={FULL} onClick={door.open}>
+        Open in the Percho app
       </button>
       <p className="mt-4 text-[15px] leading-[1.45] text-[#5E5E5E]">
-        Just installed it? Come back to this page and tap “
-        {inapp ? 'Open in the Percho app' : 'I already have the app'}”.
+        Just installed it? Come back to this page and tap “Open in the Percho app”.
       </p>
       {door.guide ? (
         <DotsGuide

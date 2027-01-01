@@ -17,6 +17,9 @@
  * A row pulled left is archived, and found again behind "Archived" under the
  * list (`lib/messages/marks.ts`).
  *
+ * With no account, the agents' lists this phone opened are here all the same
+ * (phase1643, `state/phone-picks.ts`), with the way to keep them under them.
+ *
  * An agent's bar has the Agent tab in this place (`hooks/use-bar-tabs.ts`):
  * their clients are there, and so are the rows this tab would draw for them.
  */
@@ -34,6 +37,7 @@ import { Text } from "../../components/Text";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { Inbox } from "../../components/messages/Inbox";
 import { closeSwiped } from "../../components/messages/SwipeRow";
+import { OnThisPhone } from "../../components/picks/KeepList";
 import { haptics } from "../../lib/haptics";
 import { inboxRows } from "../../lib/messages/inbox";
 import { setRowArchived, setRowUnread } from "../../lib/messages/mark-actions";
@@ -42,6 +46,7 @@ import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
 import { useMarks } from "../../state/inbox-marks";
 import { useMessagesStore } from "../../state/messages";
+import { asBuyerPick, usePhonePicks } from "../../state/phone-picks";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -76,6 +81,14 @@ export default function MessagesTab() {
 		[userId, threads, threadsFor, picks, picksFor, marks],
 	);
 
+	// On this phone alone; signed in, only until the account has them.
+	const phone = usePhonePicks((s) => s.lists);
+	const phoneRows = useMemo(
+		() => inboxRows([], phone.map(asBuyerPick)),
+		[phone],
+	);
+	const onPhone = shown.length === 0 && phoneRows.length > 0;
+
 	return (
 		<ScrollView
 			style={styles.screen}
@@ -88,7 +101,7 @@ export default function MessagesTab() {
 		>
 			<View style={styles.top}>
 				<Text style={styles.title}>Messages</Text>
-				{shown.length > 0 ? (
+				{shown.length > 0 || onPhone ? (
 					<PlusButton
 						size={PLUS_TAB}
 						onPress={() => router.push("/agents")}
@@ -109,6 +122,12 @@ export default function MessagesTab() {
 							r.thread?.unread ? { thread: r.thread.id } : null,
 						)
 					}
+				/>
+			) : onPhone ? (
+				<Inbox
+					rows={phoneRows}
+					unread={{}}
+					foot={userId ? null : <OnThisPhone lists={phone} />}
 				/>
 			) : (
 				<View style={styles.none}>

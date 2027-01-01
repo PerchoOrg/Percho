@@ -20,6 +20,71 @@ const ROW =
 
 type Name = PickWho['names'][number];
 
+/**
+ * Who the page takes them for, under the letter (phase1643). Owner, 2026-12-31,
+ * first to open a list for one client: 「我打开这个网页链接这个页面我也没法认证自己是不是…？」
+ * — nobody had answered on it, so nothing asked, and the page said who he was
+ * only at its foot. Asked until they say or answer, and it stands in no one's
+ * way; from then on it is a line.
+ */
+export function AsWho({
+  w,
+  name,
+  asks,
+  onYes,
+  onOther,
+}: {
+  w: Words;
+  name: string;
+  asks: boolean;
+  onYes: () => Promise<void>;
+  onOther: () => void;
+}) {
+  const [sending, setSending] = useState(false);
+  if (!asks)
+    return (
+      <p className="mt-2 text-[13px] text-[#5E5E5E]">
+        {w.answeringAs(name)}{' '}
+        <button
+          type="button"
+          onClick={onOther}
+          className="font-semibold underline underline-offset-2"
+          style={{ color: GREEN }}
+        >
+          {w.notYou}
+        </button>
+      </p>
+    );
+  return (
+    <section className="mt-4 rounded-2xl bg-[#E2EDE7] p-3.5">
+      <h2 className="text-[17px] font-bold leading-tight">{w.areYou(name)}</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          disabled={sending}
+          onClick={() => {
+            setSending(true);
+            void onYes().finally(() => setSending(false));
+          }}
+          className="min-h-[44px] flex-1 whitespace-nowrap rounded-xl px-3 text-[15px] font-semibold text-white disabled:opacity-50"
+          style={{ background: GREEN }}
+        >
+          {w.yesIAm(name)}
+        </button>
+        <button
+          type="button"
+          disabled={sending}
+          onClick={onOther}
+          className="min-h-[44px] flex-1 whitespace-nowrap rounded-xl border-[1.5px] bg-white px-3 text-[15px] font-semibold"
+          style={{ color: GREEN, borderColor: GREEN }}
+        >
+          {w.someoneElse}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function WhoSheet({
   w,
   names,

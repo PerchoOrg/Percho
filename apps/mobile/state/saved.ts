@@ -298,13 +298,18 @@ export async function syncSaved(uid: string): Promise<void> {
 	makePendingSave();
 }
 
+/** The account's list as it comes in after a sign-in; done when none is on its way. */
+let syncing: Promise<void> = Promise.resolve();
+/** A heart set while it comes in would be lost to it: wait here first (phase1643). */
+export const savedSynced = (): Promise<void> => syncing;
+
 let lastUid: string | null = null;
 useAuthStore.subscribe((state) => {
 	const uid = state.session?.user.id ?? null;
 	if (uid === lastUid) return;
 	lastUid = uid;
 	if (uid) {
-		void syncSaved(uid);
+		syncing = syncSaved(uid);
 	} else if (state.hydrated) {
 		// Sign-out (not cold start): the list belongs to the account, not the
 		// device. Keep `migratedAt` — the one-time push already happened.

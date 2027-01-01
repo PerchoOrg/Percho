@@ -127,7 +127,7 @@ export async function standingAt(
 ): Promise<{ at: Standing<HeldRow>; names: NameToClaim[] }> {
   const lists = await under(link, v);
   const at = standingOf(link, lists, whoIs(v));
-  return { at, names: at.kind === 'ask' || at.kind === 'mine' ? namesOf(link, lists) : [] };
+  return { at, names: namesOf(link, lists) };
 }
 
 /** Somebody on a link, by their own list, and what they said of its places. */
@@ -268,7 +268,38 @@ export async function connect(list: HeldRow, v: Visitor): Promise<HeldRow | null
       { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
     );
   if (keepError) throw new Error(`community_pick_buyers: ${keepError.message}`);
+  if (list.buyer_id !== user.id) await saveLikes(list.id, user.id);
   return { ...list, ...update, holder: user.id } as HeldRow;
+}
+
+/**
+ * What they liked before they had an account is in Saved from now on
+ * (phase1643): here and not only in the app, for the account may be made on
+ * the web page. Once, as the list joins it: a heart taken out of Saved later
+ * stays out. A liked city is kept by the app alone (`state/saved.ts` there).
+ * Never fatal: the list is theirs already.
+ */
+async function saveLikes(listId: string, userId: string): Promise<void> {
+  const { data, error } = await db()
+    .from('community_pick_reactions')
+    .select('community_id')
+    .eq('pick_id', listId)
+    .eq('verdict', 'like');
+  if (error) return console.error('[picks] likes', error.message);
+  for (const { community_id } of data ?? []) await keepHeart(userId, community_id, true);
+}
+
+/** One community in, or out of, an account's Saved. */
+export async function keepHeart(userId: string, communityId: string, on: boolean): Promise<void> {
+  const saved = db().from('saved_communities');
+  const { error } = on
+    ? await saved.upsert(
+        // As the app writes an account's own (`device_id` is the account).
+        { device_id: userId, user_id: userId, community_id: communityId },
+        { onConflict: 'device_id,community_id', ignoreDuplicates: true },
+      )
+    : await saved.delete().eq('user_id', userId).eq('community_id', communityId);
+  if (error) console.error('[picks] heart', error.message);
 }
 
 /** This account's conversation with an agent, made when there is none; it knows their name once they have one. */

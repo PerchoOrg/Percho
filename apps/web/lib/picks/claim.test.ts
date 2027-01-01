@@ -14,11 +14,12 @@ describe('a link opened in the app, signed in', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     people.openByCode.mockResolvedValue(LINK);
+    people.claim.mockResolvedValue(LINK);
   });
 
   it('is the list of whoever opens it', async () => {
     agentOf.mockResolvedValue(null);
-    expect(await claimPick('abc234defg', { user })).toBe(true);
+    expect(await claimPick('abc234defg', { user })).toEqual({ kept: true });
     expect(people.claim).toHaveBeenCalledWith(LINK, { user });
     // Another agent may be looking for a home of their own.
     agentOf.mockResolvedValue({ id: 'vivian' });
@@ -28,13 +29,19 @@ describe('a link opened in the app, signed in', () => {
 
   it('makes nobody of the agent who sent it', async () => {
     agentOf.mockResolvedValue({ id: 'grace' });
-    expect(await claimPick('abc234defg', { user })).toBe(true);
+    expect(await claimPick('abc234defg', { user })).toEqual({ kept: false });
     expect(people.claim).not.toHaveBeenCalled();
   });
 
   it('is nothing once it is closed', async () => {
     people.openByCode.mockResolvedValue(null);
     agentOf.mockResolvedValue(null);
-    expect(await claimPick('abc234defg', { user })).toBe(false);
+    expect(await claimPick('abc234defg', { user })).toBeNull();
+  });
+
+  it('is not kept while they have not said who they are', async () => {
+    agentOf.mockResolvedValue(null);
+    people.claim.mockResolvedValue(null);
+    expect(await claimPick('abc234defg', { user })).toEqual({ kept: false });
   });
 });

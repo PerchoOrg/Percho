@@ -19,6 +19,10 @@ const laptop = { browsers: ['laptop001'] };
 const account = { userId: 'u1', browsers: ['app000001'] };
 
 describe('a link made for one client', () => {
+  it('offers its client’s name before anybody has answered, for them to say it is theirs', () => {
+    expect(namesOf(one(), nobody)).toEqual([{ id: 'Lily', name: 'Lily', taken: 'no' }]);
+  });
+
   it('is free until somebody answers, and then theirs', () => {
     expect(standingOf(one(), nobody, phone)).toMatchObject({ kind: 'free', list: { id: 'Lily' } });
     expect(standingOf(one(), nobody, account)).toMatchObject({ kind: 'free' });

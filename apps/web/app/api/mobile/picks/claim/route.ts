@@ -3,8 +3,12 @@
  * the app (phase931; owner 「做b」): it is kept under their FROM YOUR AGENT. See
  * `claimPick` in `lib/picks/server.ts`.
  *
- *   body { code, browser?, me? } → 200 { ok: true } | 400 | 401 | 404
+ *   body { code, browser?, me? } → 200 { ok: true, kept } | 400 | 401 | 404
  *   body { code, open: true } → 200 { ok: true, threadId } | 404
+ *
+ * The web page sends it too, from an account made there (phase1643). `kept`:
+ * the list is this account's now; false while they have not said who they are,
+ * and for the agent who made it.
  *
  * `open` (phase1636): what the agent wrote to them before they had an account
  * is theirs to read; the conversation it is in now.
@@ -34,8 +38,9 @@ export const POST = timed('/api/mobile/picks/claim', 'POST', async function POST
         ? NextResponse.json({ ok: true, threadId })
         : NextResponse.json({ error: 'not_found' }, { status: 404 });
     }
-    return (await claimPick(code, { user, browser, me }))
-      ? NextResponse.json({ ok: true })
+    const claimed = await claimPick(code, { user, browser, me });
+    return claimed
+      ? NextResponse.json({ ok: true, kept: claimed.kept })
       : NextResponse.json({ error: 'not_found' }, { status: 404 });
   } catch (err) {
     return failed('claim', err);

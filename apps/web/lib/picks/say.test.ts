@@ -12,9 +12,17 @@ describe('the letter', () => {
     const note = letterNote('Lily & Tom Chen', 'Vivian Zhang');
     const said = txLetter(note, 'zh').split('\n');
     expect(said[0]).toBe('Lily & Tom，你好：');
-    expect(said[2]).toMatch(/^这些我都按你说的情况/);
+    expect(said[2]).toMatch(/^这些是我想着你的情况挑的/);
     expect(said.at(-1)).toBe('— Vivian');
     expect(txLetter(note, 'en')).toBe(note);
+  });
+
+  it('claims no line under each place, and turns the one that did', () => {
+    expect(letterNote('Ana', 'Vivian Zhang')).not.toMatch(/line under each/);
+    const before =
+      "I went through these myself with what you told me in mind, and left a line under each one on why I picked it. Watch the tours when you have ten minutes, tap ♥ on the ones you'd like to see in person, and I'll set up the visits.";
+    for (const lang of OTHERS)
+      expect(txLetter(`${before}\n\n— Vivian`, lang)).not.toMatch(/myself/);
   });
 
   it('stays the agent’s own words once they changed a line of it', () => {

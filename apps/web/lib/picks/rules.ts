@@ -166,6 +166,8 @@ export type BuyerPick = {
   cities: number;
   liked: number;
   covers: string[];
+  /** Those of `covers` whose place they liked (phase1643). */
+  likedCovers: string[];
   sentAt: string;
 };
 
@@ -189,9 +191,13 @@ export function buyerPicks(
       const agent = agents.get(row.agent_id);
       if (!agent) return [];
       const places = [...row.city_ids, ...row.community_ids];
-      const liked = reactions.filter(
-        (r) => r.pick_id === row.id && r.verdict === 'like' && places.includes(r.community_id),
-      ).length;
+      const liked = places.filter((id) =>
+        reactions.some(
+          (r) => r.pick_id === row.id && r.verdict === 'like' && r.community_id === id,
+        ),
+      );
+      const shown = places.filter((id) => covers.has(id)).slice(0, 4);
+      const coversOf = (ids: readonly string[]) => ids.flatMap((id) => covers.get(id) ?? []);
       return [
         {
           code: row.code,
@@ -200,8 +206,9 @@ export function buyerPicks(
           agent,
           communities: row.community_ids.length,
           cities: row.city_ids.length,
-          liked,
-          covers: places.flatMap((id) => covers.get(id) ?? []).slice(0, 3),
+          liked: liked.length,
+          covers: coversOf(shown),
+          likedCovers: coversOf(shown.filter((id) => liked.includes(id))),
           sentAt: row.sent_at,
         },
       ];

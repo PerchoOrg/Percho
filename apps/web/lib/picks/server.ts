@@ -56,6 +56,7 @@ import {
   everyoneOn,
   handOn,
   insertPick,
+  keepHeart,
   openByCode,
   ownList,
   pickByCode,
@@ -1467,6 +1468,8 @@ export type PickPage =
       places: PickPagePlace[];
       /** What the others on this link said, each under their name (`everyoneOn`). */
       others: PersonSaid[];
+      /** The reader's list is an account's already (phase1643): the web page does not offer one. */
+      kept: boolean;
       /** Percho's mark over the films (phase932) — off when the agent has paid it away. */
       mark: boolean;
     };
@@ -1600,6 +1603,7 @@ export async function pickPage(code: string, visitor: Visitor = {}): Promise<Pic
       own !== null && !own.unnamed && (await hasWaiting(own.agent_id, own.client_name)),
     places,
     others: othersOf(everyone, at),
+    kept: own !== null && own.holder !== null,
     mark: !agentRow.watermark_off,
   };
 }
@@ -1724,10 +1728,16 @@ export async function react(
   }
   if (change.passReason !== undefined) upsert.pass_reason = change.passReason || null;
   if (change.note !== undefined) upsert.note = change.note || null;
+  // Given on the web page to a list an account has, a heart is in its Saved too
+  // (phase1643). The app, signed in, keeps its own.
+  const heartOf = change.verdict !== undefined && !visitor.user ? row.buyer_id : null;
+  const liked = heartOf ? (await reactionRow(row.id, communityId))?.verdict === 'like' : false;
   const { error } = await createUncachedServiceClient()
     .from('community_pick_reactions')
     .upsert(upsert, { onConflict: 'pick_id,community_id' });
   if (error) throw new Error(`community_pick_reactions: ${error.message}`);
+  const likes = change.verdict === 'like';
+  if (heartOf && liked !== likes) await keepHeart(heartOf, communityId, likes);
   return 'ok';
 }
 
@@ -2026,19 +2036,19 @@ export async function ownPick(
  * A signed-in buyer opened this list in the app (phase931): it is theirs from
  * now on, under FROM YOUR AGENT, and the agent's client and the buyer's account
  * are one person (phase1137). Not for the agent who made it, nor a closed list.
- * False when the link names nothing open.
+ * Null when the link names nothing open. Since phase1643 the web page does it
+ * too, for an account made there; `kept` is whether the list is theirs now.
  *
  * No name is compared any more (phase1636; owner: 「不再比对名字」): the account
  * that opens a client's own link is that client, until the agent says it is
  * not. What the agent wrote to the name while it had no account waits to be
  * opened (`openWaitingFor`): a link can be forwarded, and a message is theirs.
  */
-export async function claimPick(code: string, visitor: Visitor): Promise<boolean> {
+export async function claimPick(code: string, visitor: Visitor): Promise<{ kept: boolean } | null> {
   const { user } = visitor;
   const [link, agent] = await Promise.all([openByCode(code), user ? agentOf(user.id) : null]);
-  if (!link) return false;
-  if (agent?.id !== link.agent_id) await claim(link, visitor);
-  return true;
+  if (!link) return null;
+  return { kept: agent?.id !== link.agent_id && (await claim(link, visitor)) !== null };
 }
 
 /** A person says who they are at this link (phase1636): see `claimName`. */

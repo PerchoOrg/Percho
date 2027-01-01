@@ -37,9 +37,10 @@ import {
 import { AppSheet, DotsGuide, useDoor } from './AppDoor';
 import { PicksMap } from './ExploreMap';
 import { Film } from './Film';
+import { KeepList } from './KeepList';
 import { PlaceExplore } from './PlaceExplore';
 import { PlaceFacts } from './PlaceFacts';
-import { WhoSheet } from './WhoSheet';
+import { AsWho, WhoSheet } from './WhoSheet';
 import { WORDS, type Words } from './words';
 
 type Verdict = PickPagePlace['reaction']['verdict'];
@@ -248,6 +249,14 @@ export function PicksView({
     setSheet('who');
   };
 
+  /** The agent's name for them is theirs: they said so, or answered under it. */
+  const [sure, setSure] = useState(who.is !== 'free');
+  const yes = async (id: string) => {
+    if ((await postFor(page.code, 'who', { id })) === 200) setSure(true);
+    // Somebody was faster, or it did not go through: the page as it is now.
+    else window.location.replace(asMine());
+  };
+
   // Come back to after a while, it has what the others said since.
   const [others, setOthers] = useState(page.others);
   useEffect(() => {
@@ -272,6 +281,8 @@ export function PicksView({
   // Any answer given since the last send: a heart, a reason, a note.
   const [unsent, setUnsent] = useState(!page.answersSent);
   const [mapOpen, setMapOpen] = useState(false);
+  /** An account has this list: it had before, or one was made here (phase1643). */
+  const [kept, setKept] = useState(page.kept);
   const cities = page.places.length - communities;
   const w = WORDS[lang];
   const send = (path: string, body: Record<string, unknown>) =>
@@ -284,6 +295,23 @@ export function PicksView({
       ),
     [page.places],
   );
+  /** Once the shortlist has gone: an account for it, and then the app. */
+  const keepAnd = (app: ReactNode): ReactNode =>
+    preview ? (
+      app
+    ) : (
+      <KeepList
+        w={w}
+        code={page.code}
+        agentFirst={agentFirst}
+        name={name}
+        kept={kept}
+        onKept={() => setKept(true)}
+        browser={() => browserId()}
+      >
+        {app}
+      </KeepList>
+    );
   // The map and the reasons for a pass are a buyer's own page's.
   const hasMap = page.homesAre === 'brief' && MAPKIT_TOKEN !== '' && points.length > 1;
   return (
@@ -381,6 +409,15 @@ export function PicksView({
                 ) : null}
 
                 <p className="mt-3 text-[13px] leading-[1.45] text-[#5E5E5E]">{w.everyoneSees}</p>
+                {preview || asks || name === null ? null : (
+                  <AsWho
+                    w={w}
+                    name={name}
+                    asks={!sure}
+                    onYes={() => yes(who.names[0]?.id ?? '')}
+                    onOther={() => setSheet('who')}
+                  />
+                )}
 
                 {/* Where the picks are, all on one map (phase1063); a number is its card's. */}
                 {hasMap ? (
@@ -429,7 +466,10 @@ export function PicksView({
                       homesAre={page.homesAre}
                       homesFit={page.homesFit}
                       onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
-                      onAnswer={() => setUnsent(true)}
+                      onAnswer={() => {
+                        setUnsent(true);
+                        setSure(true);
+                      }}
                       onKept={askName}
                     />
                   ))}
@@ -452,7 +492,7 @@ export function PicksView({
                     if (ok && said) setName(said);
                     return ok;
                   }}
-                  after={
+                  after={keepAnd(
                     phone === 'none' ? null : (
                       <div className="mt-4 border-t border-[#E2E2E2] pt-4">
                         <h3 className="text-[17px] font-bold leading-tight">
@@ -463,16 +503,16 @@ export function PicksView({
                         </p>
                         <button
                           type="button"
-                          onClick={phone === 'inapp' ? door.open : door.get}
+                          onClick={door.open}
                           className="mt-3 w-full rounded-xl py-3 text-[16px] font-semibold text-white"
                           style={{ background: GREEN }}
                         >
-                          {phone === 'inapp' ? w.openApp : w.getFree}
+                          {w.openApp}
                         </button>
                         <p className="mt-2 text-center text-[13px] text-[#5E5E5E]">{w.linkKeeps}</p>
                       </div>
-                    )
-                  }
+                    ),
+                  )}
                 />
 
                 {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
@@ -496,7 +536,6 @@ export function PicksView({
                 agentFirst={agentFirst}
                 communities={communities}
                 cities={cities}
-                phone={phone}
                 door={door}
                 onSkip={goOnHere}
               />
@@ -1250,7 +1289,7 @@ function SendAnswers({
   onNotMe: (() => void) | null;
   /** Null when it has to be asked first who they are. */
   onSend: (name: string | null) => Promise<boolean | null>;
-  /** Under "Sent": where the agent's answer will be. */
+  /** Under "Sent": an account for the list, and where the agent's answer will be. */
   after: ReactNode;
 }) {
   const w = useContext(PageWords);

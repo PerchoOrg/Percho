@@ -33,6 +33,9 @@
  *     is keeping: "Save Seven Oaks" (`pendingSaveName`);
  *   - Apple says "Continue with", which is true of both forms — still under
  *     the email form, as he set on 2026-11-14;
+ *   - opened from an agent's list on this phone (`keep=<code>`, phase1643) it
+ *     says whose list it keeps, with the name the agent knows them by already
+ *     in: what the agent calls them, for them to change;
  *   - the foot has "I'm a real estate agent" as a row: it turns this screen
  *     into the agent's (`role=agent`). There is no question to go back to —
  *     the agent's Back takes the tap back and leaves the screen.
@@ -43,6 +46,7 @@ import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	KeyboardAvoidingView,
+	Text as NativeText,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -50,6 +54,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgentRow } from "../components/AgentRow";
+import { Face } from "../components/Face";
 import { Text, TextInput } from "../components/Text";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import {
@@ -74,6 +79,7 @@ import {
 } from "../lib/auth-form";
 import { trackUsage } from "../lib/usage/track";
 import { useAuthStore } from "../state/auth";
+import { firstName, usePhonePicks } from "../state/phone-picks";
 import { startAgent, useRoleAsk } from "../state/role-ask";
 import { pendingSaveName } from "../state/saved";
 import { colors, radii } from "../theme/tokens";
@@ -92,7 +98,10 @@ export default function AuthScreen() {
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const session = useAuthStore((s) => s.session);
 	const setStage = useRoleAsk((s) => s.set);
-	const { role } = useLocalSearchParams<{ role?: string }>();
+	const { role, keep } = useLocalSearchParams<{
+		role?: string;
+		keep?: string;
+	}>();
 	const agentFlow = role === "agent";
 
 	const [appleAvailable, setAppleAvailable] = useState(false);
@@ -103,6 +112,12 @@ export default function AuthScreen() {
 	const [saving] = useState(pendingSaveName);
 	/** Reset only: whether the code has been sent and we are waiting for it. */
 	const [codeSent, setCodeSent] = useState(false);
+	/** The agent's list this is to keep, and what its reader is called. */
+	const [list] = useState(() =>
+		usePhonePicks.getState().lists.find((l) => l.code === keep),
+	);
+	const [name, setName] = useState(list?.name ?? "");
+	const [naming, setNaming] = useState(!list?.name);
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [code, setCode] = useState("");
@@ -137,7 +152,7 @@ export default function AuthScreen() {
 	const runApple = async () => {
 		setError(null);
 		setBusy(true);
-		const res = await signInWithApple();
+		const res = await signInWithApple(name.trim() || undefined);
 		trackUsage({ type: "auth", method: "apple", mode, ...outcome(res) });
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
@@ -158,7 +173,7 @@ export default function AuthScreen() {
 		const addr = normalizeEmail(email);
 		const res =
 			mode === "signUp"
-				? await signUpWithPassword(addr, password)
+				? await signUpWithPassword(addr, password, name.trim() || undefined)
 				: await signInWithPassword(addr, password);
 		trackUsage({ type: "auth", method: "password", mode, ...outcome(res) });
 		setBusy(false);
@@ -242,14 +257,17 @@ export default function AuthScreen() {
 					? `Save ${saving}`
 					: TITLES.signUp;
 
+	const agentName = list ? firstName(list.agent.name) : null;
 	const sub =
 		mode === "reset"
 			? "We’ll email you a 6-digit code. Enter it, then choose a new password."
 			: agentFlow
 				? null
-				: keeping
-					? "Create an account to keep it on any device."
-					: "Keep what you save, and pick up on any device.";
+				: agentName
+					? `Keep ${agentName}’s list, and hear when ${agentName} writes.`
+					: keeping
+						? "Create an account to keep it on any device."
+						: "Keep what you save, and pick up on any device.";
 
 	const cta = (label: string, onPress: () => void) => (
 		<Pressable
@@ -335,6 +353,40 @@ export default function AuthScreen() {
 					</>
 				) : (
 					<>
+						{agentName && mode === "signUp" && !agentFlow ? (
+							naming ? (
+								<TextInput
+									style={styles.input}
+									value={name}
+									onChangeText={setName}
+									placeholder="Your name"
+									placeholderTextColor={colors.ink3}
+									textContentType="name"
+									autoComplete="name"
+									maxLength={80}
+									editable={!busy}
+								/>
+							) : (
+								<View style={styles.name}>
+									<Face name={name} photoUrl={null} size={38} />
+									<View style={styles.nameText}>
+										<NativeText style={styles.nameIs} numberOfLines={1}>
+											{name}
+										</NativeText>
+										<Text
+											style={styles.nameOf}
+										>{`The name ${agentName} knows you by`}</Text>
+									</View>
+									<Pressable
+										onPress={() => setNaming(true)}
+										hitSlop={12}
+										accessibilityRole="button"
+									>
+										<Text style={styles.footLink}>Change</Text>
+									</Pressable>
+								</View>
+							)
+						) : null}
 						{emailInput}
 						<TextInput
 							ref={passwordRef}
@@ -468,6 +520,21 @@ const styles = StyleSheet.create({
 		paddingVertical: 14,
 		marginBottom: 12,
 	},
+	/** What the agent calls them, in the account unless they change it. */
+	name: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		borderRadius: radii.btn,
+		borderWidth: 1,
+		borderColor: colors.border,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		marginBottom: 12,
+	},
+	nameText: { flex: 1, minWidth: 0 },
+	nameIs: { ...textStyles.headline, color: colors.ink },
+	nameOf: { ...textStyles.footnote, color: colors.ink2 },
 	forgot: {
 		alignSelf: "flex-end",
 		minHeight: 32,
