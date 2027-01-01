@@ -2025,6 +2025,13 @@ export default function SearchTab() {
 			<PlaceRow
 				{...(f.card.thumbUrl ? { imageUrl: f.card.thumbUrl } : {})}
 				lines={f.card.lines}
+				kind={
+					f.metro
+						? "Metro area"
+						: f.card.kind === "area"
+							? "City"
+							: "Community"
+				}
 				{...(f.near?.away
 					? { kindWord: f.near.away }
 					: f.card.kind === "area"
@@ -2049,6 +2056,7 @@ export default function SearchTab() {
 					<PlaceRow
 						{...(image ? { imageUrl: image } : {})}
 						lines={lookupRowLines(lookup)}
+						kind="Home"
 						{...(foot ? { foot } : {})}
 						onPress={() =>
 							navigateTo(`/lookup/result?q=${encodeURIComponent(query)}`)
@@ -2175,6 +2183,7 @@ export default function SearchTab() {
 					<PlaceRow
 						{...(l.coverUrl ? { imageUrl: l.coverUrl } : {})}
 						lines={homeLines(l)}
+						kind="Home"
 						{...(foot ? { foot } : {})}
 						onPress={() => {
 							remember();
