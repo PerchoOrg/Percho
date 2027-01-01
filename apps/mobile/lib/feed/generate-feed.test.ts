@@ -1283,7 +1283,10 @@ describe("metro areas — `pool.areas`", () => {
 		videoUrl: `https://videodelivery.net/${slug}/manifest/video.m3u8`,
 		areaSlug: slug,
 	});
-	const ATLANTA = metro("greater-atlanta-ga", "Greater Atlanta");
+	const ATLANTA: GeoUnit = {
+		...metro("greater-atlanta-ga", "Greater Atlanta"),
+		citySlugs: ["milton-ga", "suwanee-ga"],
+	};
 	const SEATTLE = metro("greater-seattle-wa", "Greater Seattle");
 	const filmed = (slug: string, name: string): GeoUnit => ({
 		...unit(slug, "city", name),
@@ -1304,16 +1307,16 @@ describe("metro areas — `pool.areas`", () => {
 	const metroIds = (cards: readonly FeedCardV3[]) =>
 		cards.flatMap((c) => (c.kind === "area" && c.unit.areaSlug ? [c.id] : []));
 
-	it("deals the areas before any city, one to a geo slot, in the server's order", () => {
-		const { cards } = films(12);
+	it("deals an area before the first of its cities, one to a geo slot (phase1637)", () => {
+		const { cards } = films(16);
 		const geo = cards.filter((c) => c.kind === "area").map((c) => c.id);
-		expect(geo.slice(0, 2)).toEqual([
+		expect(geo.slice(0, 4)).toEqual([
 			"area-area:greater-atlanta-ga",
+			"area-city:milton-ga",
+			"area-city:suwanee-ga",
+			// None of its cities is here: after them all.
 			"area-area:greater-seattle-wa",
 		]);
-		expect(new Set(geo.slice(2))).toEqual(
-			new Set(["area-city:suwanee-ga", "area-city:milton-ga"]),
-		);
 		// The films deck's rhythm is kept: a geo card, then three communities.
 		expect(cards.slice(0, 5).map((c) => c.kind)).toEqual([
 			"area",
@@ -1411,5 +1414,131 @@ describe("metro areas — `pool.areas`", () => {
 				expect(next[i]).toBe(card);
 			}
 		}
+	});
+});
+
+// ─── near, and much sold (phase1637) ─────────────────────────────────────────
+
+describe("the order of the cities", () => {
+	const at = {
+		atlanta: { lat: 33.8, lng: -84.4 },
+		bellevue: { lat: 47.6, lng: -122.2 },
+	};
+	const city = (
+		slug: string,
+		centroid: { lat: number; lng: number },
+		heat: number,
+	): GeoUnit => ({
+		...unit(slug, "city", slug),
+		centroid,
+		heat,
+		videoUrl: `https://videodelivery.net/${slug}/manifest/video.m3u8`,
+		citySlug: slug,
+	});
+	const pool: FeedPool = {
+		...POOL,
+		geoUnits: [
+			city("acworth-ga", { lat: 34.07, lng: -84.68 }, 0.37),
+			city("alpharetta-ga", { lat: 34.08, lng: -84.27 }, 0.41),
+			city("atlanta-ga", at.atlanta, 0.99),
+			city("bellevue-wa", at.bellevue, 0.4),
+			city("macon-ga", { lat: 32.84, lng: -83.63 }, 0.12),
+			city("seattle-wa", { lat: 47.61, lng: -122.33 }, 0.88),
+		],
+	};
+	const order = (near: FeedPool["near"], signals = EMPTY_SIGNALS) =>
+		gen(4, {
+			listings: false,
+			pool: { ...pool, near },
+			signals,
+			count: 24,
+			seenIds: NO_QUESTIONS,
+		})
+			.cards.flatMap((c) => (c.kind === "area" ? [c.unit.name] : []))
+			.slice(0, 6);
+
+	it("is the cities near the phone first, the most sold before the rest", () => {
+		expect(order(at.atlanta)).toEqual([
+			"atlanta-ga",
+			"alpharetta-ga",
+			"acworth-ga",
+			"seattle-wa",
+			"macon-ga",
+			"bellevue-wa",
+		]);
+		expect(order(at.bellevue).slice(0, 3)).toEqual([
+			"seattle-wa",
+			"bellevue-wa",
+			"atlanta-ga",
+		]);
+	});
+
+	it("is the most sold first where the phone is near none, or nobody knows", () => {
+		const bySales = [
+			"atlanta-ga",
+			"seattle-wa",
+			"alpharetta-ga",
+			"bellevue-wa",
+			"acworth-ga",
+			"macon-ga",
+		];
+		expect(order(undefined)).toEqual(bySales);
+		expect(order({ lat: 40.7, lng: -74 })).toEqual(bySales);
+	});
+
+	it("goes by where the hearts are, once there is one", () => {
+		const liked = applyLike(EMPTY_SIGNALS, {
+			id: "area-city:bellevue-wa",
+			kind: "area",
+			geoUnitId: "city:bellevue-wa",
+		});
+		expect(order(at.atlanta, liked).slice(0, 2)).toEqual([
+			"bellevue-wa",
+			"seattle-wa",
+		]);
+	});
+});
+
+// ─── the card the app was left on (phase1637) ────────────────────────────────
+
+describe("openOn", () => {
+	const filmed: GeoUnit = {
+		...unit("suwanee-ga", "city", "Suwanee"),
+		videoUrl: "https://videodelivery.net/suwanee/manifest/video.m3u8",
+		citySlug: "suwanee-ga",
+	};
+	const pool: FeedPool = { ...POOL, geoUnits: [filmed] };
+	const first = POOL.communities[0]?.id as string;
+	const deal = (openOn: string | undefined, seenIds: readonly string[] = []) =>
+		gen(4, {
+			listings: false,
+			pool,
+			count: 8,
+			seenIds: [...NO_QUESTIONS, ...seenIds],
+			...(openOn ? { openOn } : {}),
+		});
+
+	it("is the deck's first card, and comes no second time", () => {
+		for (const id of [first, "area-city:suwanee-ga"]) {
+			const { cards, nextRotate } = deal(id);
+			expect(cards[0]?.id).toBe(id);
+			expect(cards).toHaveLength(8);
+			expect(new Set(cards.map((c) => c.id)).size).toBe(8);
+			// It takes a place of the deck: the next page goes on as ever.
+			expect(nextRotate).toBe(8);
+		}
+	});
+
+	it("opens on it though it was seen before, and on nothing else seen", () => {
+		const second = POOL.communities[1]?.id as string;
+		const ids = deal(first, [first, second]).cards.map((c) => c.id);
+		expect(ids[0]).toBe(first);
+		expect(ids).not.toContain(second);
+	});
+
+	it("is passed over when the pool no longer holds it", () => {
+		const ids = (r: { cards: readonly FeedCardV3[] }) =>
+			r.cards.map((c) => c.id);
+		expect(ids(deal("gone"))).toEqual(ids(deal(undefined)));
 	});
 });

@@ -296,7 +296,7 @@ export function buildCompareTable(
 			),
 		},
 		{
-			label: "Neighbourhood",
+			label: "Neighborhood",
 			priority: "community",
 			cells: homes.map((h) => h.neighborhood),
 		},

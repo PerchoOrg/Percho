@@ -74,6 +74,13 @@ interface FeedSessionState {
 	 * (`withoutSwipedAway`, `lib/feed/place-deck.ts`).
 	 */
 	swipedThisRun: readonly string[];
+	/**
+	 * The place whose card is in front in the feed, kept so that the app opens
+	 * on it again after it was closed (phase1637, `openOn` in
+	 * `lib/feed/generate-feed.ts`). None while a question is in front: a
+	 * question has its own places in the deck.
+	 */
+	frontId?: string | undefined;
 	/** Nth session for this install (§1.10 `session_n`). */
 	sessionN: number;
 	/** Epoch ms of the previous swipe, for §1.10 `dt_since_prev_swipe`. */
@@ -102,9 +109,11 @@ interface FeedSessionState {
 	recordView: (card: FeedCardV3) => void;
 	/**
 	 * A card came to the front of the deck: into RECENT with no verdict
-	 * (phase822). Nothing else — whether it is dealt again is `recordView`'s.
+	 * (phase822) — whether it is dealt again is `recordView`'s. `inFeed`: the
+	 * deck is the feed's own, not a place's or a list's, so it is where the
+	 * app opens next (`frontId`).
 	 */
-	recordShown: (card: FeedCardV3, at: number) => void;
+	recordShown: (card: FeedCardV3, at: number, inFeed?: boolean) => void;
 	/** Interest short of a like — see `applyInterest`. Returns the new signals. */
 	recordInterest: (card: FeedCardV3, weight?: number) => SignalState;
 	/** The card was left almost at once — see `applySkip`. */
@@ -232,9 +241,13 @@ export const useFeedSession = create<FeedSessionState>()(
 							},
 				),
 
-			recordShown: (card, at) => {
+			recordShown: (card, at, inFeed = false) => {
 				const entry = recentEntryFor(card, undefined, at);
-				if (entry) set((s) => ({ recent: pushRecent(s.recent, entry) }));
+				if (!entry && !inFeed) return;
+				set((s) => ({
+					...(entry ? { recent: pushRecent(s.recent, entry) } : {}),
+					...(inFeed ? { frontId: entry ? card.id : undefined } : {}),
+				}));
 			},
 
 			recordInterest: (card, weight) => {
@@ -317,6 +330,7 @@ export const useFeedSession = create<FeedSessionState>()(
 					seenListingIds: [],
 					recent: [],
 					swipedThisRun: [],
+					frontId: undefined,
 					lastSwipeAt: undefined,
 				}),
 		}),
@@ -330,6 +344,7 @@ export const useFeedSession = create<FeedSessionState>()(
 				seenIds: s.seenIds,
 				seenListingIds: s.seenListingIds,
 				recent: s.recent,
+				frontId: s.frontId,
 				sessionN: s.sessionN,
 				downsVoid: true,
 			}),
@@ -337,7 +352,12 @@ export const useFeedSession = create<FeedSessionState>()(
 				if (!persisted) return current;
 				const kept = persisted as Pick<
 					FeedSessionState,
-					"signals" | "seenIds" | "seenListingIds" | "recent" | "sessionN"
+					| "signals"
+					| "seenIds"
+					| "seenListingIds"
+					| "recent"
+					| "frontId"
+					| "sessionN"
 				>;
 				return { ...current, ...kept, ...voidDowns({ ...current, ...kept }) };
 			},

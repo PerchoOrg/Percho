@@ -601,6 +601,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const [composedPoolReady, setComposedPoolReady] = useState(false);
 	const rotate = useRef(0);
+	/**
+	 * Whether this run's first deck is dealt. That one opens on the card the
+	 * app was left on; one dealt later is for a place just asked for.
+	 */
+	const opened = useRef(false);
 
 	/**
 	 * The funnel's city scope, derived from real geo signal — the server's stage-3
@@ -825,8 +830,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
 			search: searchNow(),
+			...(opened.current || !s.frontId ? {} : { openOn: s.frontId }),
 		});
 		rotate.current = result.nextRotate;
+		if (result.cards.length > 0) opened.current = true;
 		setDeck(result.cards);
 		setComposedPoolReady(poolReady);
 
@@ -881,7 +888,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const inFront = deck[activeIndex];
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new card in front is the trigger; the same card in a re-dealt deck is not shown again
 	useEffect(() => {
-		if (inFront && sessionHydrated) recordShown(inFront, Date.now());
+		if (inFront && sessionHydrated) recordShown(inFront, Date.now(), !inPlace);
 	}, [inFront?.id, sessionHydrated, recordShown]);
 
 	const appendPage = useCallback(() => {

@@ -487,8 +487,46 @@ describe("what an answer asks of a place", () => {
 		expect(standingOf(wc, c)).toEqual({ misses: 1 });
 	});
 
-	it("the kind of home, answered as an opener (phase759–767), is a trade-off now: no condition", () => {
-		expect(conditionsOf(said({ "to-home-kind": "right" }).answers)).toEqual([]);
+	it("the kind of home is a buyer's condition, as the budget is (phase1635); of anyone else an answer like the others", () => {
+		const of = (...kinds: ("house" | "townhome" | "condo")[]) =>
+			({ id: "x", kind: "community", tags: [], homeKinds: kinds }) as const;
+		const misses = (chose: "left" | "right", ...kinds: Parameters<typeof of>) =>
+			standingOf(
+				of(...kinds),
+				conditionsOf(
+					said({ "q-why": "buying", "to-home-kind": chose }).answers,
+				),
+			).misses;
+		expect(misses("left", "house")).toBe(0);
+		expect(misses("left", "townhome")).toBe(1);
+		expect(misses("right", "townhome")).toBe(0);
+		expect(misses("right", "house")).toBe(1);
+		// A place with both has either.
+		expect(misses("left", "house", "townhome")).toBe(0);
+		expect(misses("right", "house", "townhome")).toBe(0);
+		for (const given of [
+			said({ "to-home-kind": "right" }),
+			said({ "q-why": "renting", "to-home-kind": "right" }),
+		]) {
+			expect(conditionsOf(given.answers)).toEqual([]);
+		}
+	});
+
+	/** Owner, 2026-12-31: 「可以先问房型」 (phase1635). */
+	it("asks the kind of home first among the trade-offs, then schools", () => {
+		for (const why of ["buying", "renting"]) {
+			let s = said({ "q-why": why, "q-budget": "to750" });
+			const asked: string[] = [];
+			for (let i = 0; i < 2; i++) {
+				const q = deal(s).find((c) => c.kind === "tradeoff");
+				if (q?.kind !== "tradeoff") break;
+				asked.push(q.id);
+				s = q.options
+					? applyOption(s, q, q.options[0]?.id ?? "")
+					: applySwipe(s, q, "left");
+			}
+			expect(asked, why).toEqual(["to-home-kind", "to-schools"]);
+		}
 	});
 
 	it("a place with no figure half-misses", () => {

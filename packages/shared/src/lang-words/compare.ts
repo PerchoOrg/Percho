@@ -8,7 +8,7 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   'All {n}: {t}': ['{n} 个都是：{t}', '{n}곳 모두: {t}', 'Los {n}: {t}', 'Cả {n}: {t}'],
   'the closest of each kind': ['每类取最近的', '종류별 가장 가까운 곳', 'lo más cercano de cada tipo', 'nơi gần nhất của mỗi loại'],
   'before the mortgage': ['不含房贷', '대출 상환 제외', 'sin la hipoteca', 'chưa tính vay'],
-  "Couldn't load these neighbourhoods.": ['这些小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudieron cargar estas comunidades.', 'Không tải được các khu này.'],
+  "Couldn't load these neighborhoods.": ['这些小区没加载出来。', '커뮤니티 정보를 불러오지 못했어요.', 'No se pudieron cargar estas comunidades.', 'Không tải được các khu này.'],
   "Couldn't load these cities.": ['这些城市没加载出来。', '도시 정보를 불러오지 못했어요.', 'No se pudieron cargar estas ciudades.', 'Không tải được các thành phố này.'],
   "Couldn't load these homes.": ['这些房子没加载出来。', '집 정보를 불러오지 못했어요.', 'No se pudieron cargar estas casas.', 'Không tải được các căn này.'],
   'Built from these figures alone — feel free to disagree. Schools are the nearest by distance, not an assignment; the basics follow your You-tab priorities.': [
@@ -49,7 +49,7 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   Sqft: ['面积', 'sqft', 'Pies²', 'Sqft'],
   'Year built': ['建成年份', '준공 연도', 'Año', 'Năm xây'],
   'Typical rent': ['一般租金', '일반 임대료', 'Alquiler típico', 'Tiền thuê điển hình'],
-  Neighbourhood: ['小区', '동네', 'Vecindario', 'Khu dân cư'],
+  Neighborhood: ['小区', '동네', 'Vecindario', 'Khu dân cư'],
 
   // Communities, the take
   "The residents' own ratings won't separate these — so here's what does differ.": ['从居民评分看不出差别，所以说说不一样的地方。', '주민 평점만으로는 갈리지 않아요. 실제로 다른 점은 이렇습니다.', 'Las calificaciones de los residentes no los separan; esto es lo que sí cambia.', 'Điểm của cư dân không phân biệt được các nơi này, nên đây là những gì khác nhau.'],

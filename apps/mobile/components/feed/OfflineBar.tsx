@@ -16,7 +16,7 @@ export function OfflineBar() {
 	return (
 		<View style={styles.bar} accessibilityRole="alert">
 			<Text style={styles.text}>
-				Offline — showing cached {LISTINGS_IN_APP ? "homes" : "neighbourhoods"}
+				Offline — showing cached {LISTINGS_IN_APP ? "homes" : "neighborhoods"}
 			</Text>
 		</View>
 	);

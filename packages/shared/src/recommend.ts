@@ -65,14 +65,19 @@ import type {
 	WorkPlace,
 } from "./community-profile";
 
-/** The most each part can add; they sum to 100. */
+/**
+ * The most each part can add. From the worst place to the best they span 199:
+ * a missed condition has to take more than that (`missPenalty`, the phone's
+ * `lib/feed/opening.ts`).
+ */
 export const SCORE_WEIGHTS = {
 	price: 27,
 	place: 26,
 	schools: 14,
 	stated: 8,
 	tags: 7,
-	answers: 8,
+	// Six questions at 4 each (phase1635): together under price, and under place.
+	answers: 24,
 	level: 10,
 } as const;
 
@@ -102,8 +107,13 @@ const PRICE_NEAR_SPAN = 0.2;
 /** An answer counts this much for the side chosen, and half against the other. */
 const ANSWER_FOR = 1;
 const ANSWER_AGAINST = 0.5;
-/** One answer on a side is the whole of the answers part. */
-const ANSWER_SPAN = 1;
+/**
+ * How many answers fill the answers part: the six trade-offs, each met adding
+ * the same. Until phase1635 one filled it, so a place that met one answer
+ * stood level with a place that met them all (owner, 2026-12-31: 「你喜欢的
+ * 东西越多，那当然这个可以累加了」).
+ */
+const ANSWER_SPAN = 6;
 /**
  * Schools: a grade at or above the liked places' is a full match; each letter
  * step below (A to A−, A− to B+) takes off this much.
@@ -447,7 +457,7 @@ export type PlaceMatch =
 	| { field: "priceNear"; value?: number }
 	| { field: "corridor"; value?: string }
 	| {
-			field: "minutes" | "cityDrive" | "built" | "dues";
+			field: "minutes" | "cityDrive" | "built" | "dues" | "homeSqft";
 			op: "lte" | "gte";
 			value: number;
 	  }
@@ -704,7 +714,8 @@ function clamp(v: number, lo: number, hi: number): number {
 	return Math.max(lo, Math.min(hi, v));
 }
 
-function miles(
+/** Miles between two points, near enough to order places by. */
+export function miles(
 	a: { lat: number; lng: number },
 	b: { lat: number; lng: number },
 ): number {
@@ -903,7 +914,8 @@ export function placeMatches(
 				? f.grade <= match.value
 				: f.grade >= match.value;
 		case "built":
-		case "dues": {
+		case "dues":
+		case "homeSqft": {
 			// A place whose sales were not counted is on neither side.
 			const v = f[match.field];
 			if (v === undefined) return false;

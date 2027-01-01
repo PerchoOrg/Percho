@@ -27,6 +27,7 @@ import {
  *
  * The tiles are small, two across, unless the buyer asked for large ones
  * (owner, 2026-12-21: 「就全部小图 然后给个大图选项」) — kept with the search.
+ * Saved draws by the same choice (phase1624).
  *
  * List or map is NOT kept: Search opens on the map at every launch, a buyer's
  * as an agent's (owner, 2026-12-31: 「买家点进 Search 时默认显示地图,和经纪人
