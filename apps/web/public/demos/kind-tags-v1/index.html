@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>左上角的标签：大小和颜色</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F4;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1360px;margin:0 auto;padding:26px 16px 90px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px}
+h2{font-size:21px;line-height:1.35;margin:52px 0 4px}
+h3{font-size:16.5px;line-height:1.4;margin:0}
+p{margin:6px 0;max-width:780px;color:#3d4440}
+ul{margin:8px 0;padding-left:20px;max-width:780px;color:#3d4440}li{margin:5px 0}b{color:#111}
+.row{display:flex;flex-wrap:wrap;gap:30px 24px;margin-top:18px;align-items:flex-start}
+.opt{width:312px}.opt>p{font-size:14.5px;line-height:1.55;margin:3px 0 10px}
+@media(min-width:1000px){.opt>p{min-height:68px}}
+@media(max-width:700px){.opt{width:351px;max-width:100%}.s{zoom:.9!important}.opt.half{width:100%}}
+.s{width:390px;zoom:.8;background:#fff;overflow:hidden;border-radius:26px;box-shadow:0 0 0 1px #d8dcd9;position:relative}
+.s+.s{margin-top:14px}
+.s.phone{border-radius:46px;box-shadow:0 0 0 1px #cdd3cf,0 10px 30px rgba(0,0,0,.10)}
+.room{height:28px}.phone .room{height:72px;position:relative}
+.phone .room::before{content:"9:41";position:absolute;left:54px;top:19px;font-size:17px;font-weight:600}
+/* The block over the card, at 390 wide: PlaceBlock.tsx's own numbers. */
+.blk{padding:0 19px}
+.nrow{height:44px;position:relative}
+.tag{flex:none;display:inline-flex;align-items:center;white-space:nowrap;font-weight:600;color:var(--ink);background:var(--fill);height:var(--h);font-size:var(--f);padding:0 calc(var(--p) + 7px) 0 11px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%)}
+.tag.now{--h:24px;--f:12.3px;--p:9px}
+.tag.a{--h:30px;--f:15px;--p:11px}
+.tag.b{--h:40px;--f:18px;--p:15px}
+.tag.c{--h:28px;--f:14px;--p:10.5px}
+.tag.line{position:relative;background:#0E4534}
+.tag.line::before{content:"";position:absolute;inset:1.6px 2.6px 1.6px 1.6px;background:#fff;border-radius:3px 0 0 3px;clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%)}
+.tag.line span{position:relative}
+.name{font-weight:700;letter-spacing:-.5px;white-space:nowrap;text-align:right;color:#111}
+.where{font-size:13px;color:#5E5E5E;white-space:nowrap}
+.abs{position:absolute;display:flex;align-items:center}
+.f{height:54px;margin-top:8px;border-top:1px solid #e2e2e2;display:flex;align-items:center;justify-content:space-between}
+.f div{text-align:center}.f div:first-child{text-align:left}.f div:last-child{text-align:right}
+.f i{width:1px;height:36px;background:#D4D4D4}
+.f b{display:block;font-size:17px;line-height:21px;letter-spacing:-.3px;color:#0E4534;white-space:nowrap}
+.f small{display:block;margin-top:2px;font-size:12.5px;line-height:15px;color:#5E5E5E;white-space:nowrap}
+.disc{flex:none;width:32px;height:32px;border-radius:16px;background:#F2F2F2;display:flex;align-items:center;justify-content:center}
+.disc::after{content:"";width:9px;height:9px;margin-left:3px;border-left:2px solid #0E4534;border-bottom:2px solid #0E4534;transform:rotate(45deg)}
+.disc.nx{background:#0E4534}.disc.nx::after{margin:0 3px 0 0;border:0;border-right:2px solid #fff;border-top:2px solid #fff}
+.trk{display:flex;align-items:center;gap:12px;height:44px}
+.segs{flex:1;display:flex;gap:3px;align-items:center}.segs i{flex:1;height:4px;border-radius:2px;background:#E3E3DF}.segs i.on{background:#9DBDB0}.segs i.nw{background:#0E4534;height:6px;border-radius:3px}
+.frac{font-size:13px;font-weight:600;color:#0E4534}
+.card{margin:14px 11px 0;height:537px;border-radius:28px;background:#2b2f2c center/cover;position:relative;overflow:hidden;color:#fff}
+.cut .card{height:118px;border-radius:28px 28px 0 0}
+.card.tall{height:599px}.cut .card.tall{height:180px;background-position:center 30%}
+.cut .rb,.cut .sub,.cut .bar,.cut .shade,.cut .sheet div:not(.fm){display:none}.cut .sheet{padding-top:30px;padding-bottom:12px}
+.shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.spot{position:absolute;left:12px;top:15px;height:28px;display:flex;align-items:center;gap:6px;background:rgba(14,13,11,.5);font-size:13px;font-weight:600;border-radius:14px;padding:0 11px}
+.ds{position:absolute;right:12px;top:12px;display:flex;gap:8px}.ds span{width:34px;height:34px;border-radius:17px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.ds svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.rb{position:absolute;right:20px;bottom:30px;display:flex;flex-direction:column;gap:12px;align-items:center;font-size:12px;font-weight:600;text-align:center}
+.rb span{display:block;width:45px;height:45px;border-radius:23px;background:rgba(255,255,255,.94);margin:0 auto 5px;display:flex;align-items:center;justify-content:center}
+.rb svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.sub{position:absolute;left:24px;bottom:28px;font-size:15px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bar{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.4)}.bar::after{content:"";display:block;width:12%;height:3px;border-radius:2px;background:#fff}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:54px 18px 18px;background:linear-gradient(rgba(14,69,52,0),rgba(14,69,52,.72) 54px,rgba(14,69,52,.95))}
+.sheet b{display:block;color:#fff;font-size:28px;line-height:34px;letter-spacing:-.4px}.sheet div{font-size:14.5px;line-height:22px}
+.sheet .fm{display:flex;align-items:center;gap:7px;font-size:12px;margin-top:4px}.sheet img{height:14px;background:#fff;border-radius:3px;padding:2px 3px}
+.tabs{height:78px;display:flex;justify-content:space-around;padding-top:16px;font-size:11.5px;font-weight:600;color:#8a8a8a}.tabs b{color:#0E4534}
+.ctl{position:sticky;top:0;z-index:5;background:#F4F5F4;padding:10px 0 8px;display:grid;gap:8px;max-width:470px}
+.seg{display:grid;grid-template-columns:44px 1fr;align-items:center;font-size:14px;color:#555}
+.seg div{display:flex;gap:6px}
+.seg button{flex:1;font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 4px;border-radius:9px;border:1px solid #c9cfcb;background:#fff;color:#222;cursor:pointer}
+.seg button[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+.seg button:focus-visible{outline:2px solid #257DE0;outline-offset:2px}
+.try{max-width:390px}.try .s{zoom:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.tile{aspect-ratio:3/4;border-radius:14px;background:#333 center/cover;position:relative;overflow:hidden;color:#fff}
+.tile .chip{position:absolute;left:7px;top:7px;font-size:12px;line-height:16px;font-weight:600;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.92);color:#111}
+.tile .chip.on{background:var(--fill);color:var(--ink);font-size:13px;line-height:18px;padding:4px 9px}
+.tile .chip.on.ln{box-shadow:inset 0 0 0 1.5px #0E4534}
+.tile .w{position:absolute;left:10px;right:10px;bottom:9px;line-height:1.35}.tile .w b{display:block;color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .w small{font-size:12.5px;color:rgba(255,255,255,.8)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.sw .tag{--h:28px;--f:14px;--p:10px}
+</style>
+</head>
+<body><main>
+<h1>左上角的标签：大小和颜色</h1>
+<p>名字、数字、照片都是 App 里的真数据，按手机上的尺寸画。还没有改 App。</p>
+<ul>
+<li><b>大小：</b>现在偏小。标签的字是 12.3，旁边的名字是 26。</li>
+<li><b>空：</b>空在标签下面。城市名靠右放在第二行，左边这半行什么都没有。</li>
+<li><b>颜色：</b>现在三种都是同一个绿、同一个形状，滑到城市时，只有标签里的字变了。</li>
+</ul>
+<p>我推荐 <b>A3</b>：标签放大一号，放在两行的正中间，四类各一个深色。</p>
+
+<h2>自己拨一拨</h2>
+<div class="try">
+<div class="ctl" id="ctl"></div>
+<div id="phone"></div>
+</div>
+
+<h2>一、大小和摆法</h2>
+<p>颜色先都用现在的绿。每种画三张：短名字、长名字、城市。标签越大，长名字就要缩得越小：1,031 个名字里，缩到 20 号以下的，今天 21 个，A 33 个，B 67 个。</p>
+<div class="row" id="sizes"></div>
+
+<h2>二、颜色</h2>
+<p>大小都用 A。房子的卡片今天没有标签，这里加在返回键后面。</p>
+<div id="colors"></div>
+
+<h2>三、同一套颜色用在 Saved 和 Search</h2>
+<p>这里四类会同时出现，颜色的作用比在 feed 里大。今天是白底小字。</p>
+<div class="row" id="tiles"></div>
+
+<h2>请回复</h2>
+<p>一个字母加一个数字就行，比如 <b>A3</b>，或者「A，颜色不变」。</p>
+</main>
+<script>
+const P='/demos/kind-tags-v1/';
+const C={
+ windward:{k:'Community',n:'Windward',w:'Alpharetta, GA',img:'windward',spot:'Windward Clubhouse',sub:'a private 200-acre lake without',cells:[['$900K','median price'],['1996','year built'],['$80/mo','HOA fee'],['Top-rated','schools']],by:['Homes','Explore']},
+ sugarloaf:{k:'Community',n:'Sugarloaf Country Club',w:'Duluth, GA',img:'sugarloaf',spot:'Sugarloaf Country Club Pool',sub:'camps and theme nights',cells:[['$1.8M','median price'],['2001','year built'],['$245/mo','HOA fee'],['Excellent','schools']],by:['Homes','Explore']},
+ alpharetta:{k:'City',n:'Alpharetta',w:'Greater Atlanta',img:'alpharetta',spot:'Avalon',sub:'doubles as a second downtown',cells:[['$725K','median price'],['55 min','to Atlanta'],['146K','people'],['Top-rated','schools']],by:['Communities','Explore']},
+ atlanta:{k:'Metro area',n:'Greater Atlanta',w:'GA',img:'atlanta',spot:'Fox Theatre',sub:'6.5 million people live',cells:[['$403K','median price'],['32 min','avg commute'],['47','days at 90°F'],['116','wet days a year']],by:['Cities','Explore']},
+ home:{k:'Home',n:'5300 Johns View St',w:'Alpharetta',img:'home',price:'$667,000'}
+};
+const COL={
+ 1:{t:'1 · 都是绿（今天）',d:'最干净，但要读字才知道是哪一类。',Community:['#0E4534','#fff'],City:['#0E4534','#fff'],'Metro area':['#0E4534','#fff'],Home:['#0E4534','#fff']},
+ 2:{t:'2 · 一个绿，四种深浅',d:'地方越大颜色越深，房子是白底绿边。全 App 还是一个颜色，但一次只看到一张卡，深浅不容易分出来。',Community:['#37775F','#fff'],City:['#0E4534','#fff'],'Metro area':['#06201A','#fff'],Home:['line','#0E4534']},
+ 3:{t:'3 · 四个深色（推荐）',d:'小区还是 Percho 的绿，城市深蓝，都会区深紫，房子深棕。一样深，所以没有哪个特别跳。代价：之前定的是全 App 只用一个绿，这里要破例。',Community:['#0E4534','#fff'],City:['#1C3D63','#fff'],'Metro area':['#4A2C55','#fff'],Home:['#6E3B22','#fff']}
+};
+const SIZE={
+ now:{t:'今天',d:'高 24，字 12.3，跟名字在同一行。下面是空的。'},
+ a:{t:'A · 大一号，居中（推荐）',d:'高 30，字 15，放在两行的正中间。上下留白一样，就不觉得下面空了。'},
+ b:{t:'B · 占满两行',d:'高 40，字 18。最醒目，但绿色很重，长名字被挤小得最多。'},
+ c:{t:'C · 城市名放到标签下面',d:'高 28，字 14。右边只剩名字，长名字可以分两行。缺点：城市卡会读成「City / Greater Atlanta」，像在说 Greater Atlanta 是城市。'}
+};
+const SVG={snd:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9v6M18.5 7.5v9"/></svg>',hrt:'<svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></svg>',shr:'<svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3.2L13.500 21zM21 3 10 13.700"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg>',info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/></svg>'};
+const tag=(k,size,col)=>{const [f,i]=COL[col][k];return f==='line'?`<span class="tag ${size} line" style="--ink:${i}"><span>${k}</span></span>`:`<span class="tag ${size}" style="--fill:${f};--ink:${i}">${k}</span>`};
+const figs=c=>`<div class="f">${c.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('<i></i>')}</div>`;
+// The name's line: 31 high, centred 5 below the row's top; the second line 26 high from 20.
+function head(c,size,col){
+ if(c.k==='Home'){
+  const seg=Array.from({length:12},(_,i)=>`<i class="${i<2?'on':i===2?'nw':''}"></i>`).join('');
+  return `<div class="blk"><div class="trk"><span class="disc"></span>${size==='now'?'':tag('Home',size==='b'?'a':size,col)}<div class="segs">${seg}</div><span class="frac">3/12</span><span class="disc nx"></span></div></div>`;
+ }
+ const t=tag(c.k,size,col);
+ const right=`<div class="abs l1" style="right:0;top:-10.500px;height:31px;justify-content:flex-end"><span class="name">${c.n}</span></div><div class="abs where" style="right:0;top:20px;height:26px">${c.w}</div>`;
+ let row;
+ if(size==='now')row=`<div class="abs tg" style="left:0;top:-10.500px;height:31px">${t}</div>${right}`;
+ if(size==='a'||size==='b')row=`<div class="abs tg" style="left:0;top:-7px;height:48px">${t}</div>${right}`;
+ if(size==='c')row=`<div class="abs tg" style="left:0;top:-9px;height:28px">${t}</div><div class="abs where" style="left:0;top:21px;height:22px">${c.w}</div><div class="abs l1 two" style="right:0;top:-10px;height:54px;justify-content:flex-end"><span class="name">${c.n}</span></div>`;
+ return `<div class="blk"><div class="nrow">${row}</div>${figs(c.cells)}</div>`;
+}
+function face(c){
+ const bg=`background-image:url(${P}${c.img}.webp)`;
+ const ds=`<div class="ds"><span>${SVG.snd}</span><span>${SVG.hrt}</span><span>${SVG.shr}</span></div>`;
+ if(c.k==='Home')return `<div class="card tall" style="${bg}">${ds}<div class="sheet"><b>${c.price}</b><div>4 beds · 3 baths · 2,559 sqft · Built 1989</div><div>5300 Johns View Street, Alpharetta, GA</div><div class="fm"><img src="${P}fmls.webp" alt="FMLS">FMLS #7844790 · Listed by HomeSmart</div></div></div>`;
+ return `<div class="card" style="${bg}"><div class="shade"></div><div class="spot">${c.spot}</div>${ds}<div class="rb"><div><span>${SVG.home}</span>${c.by[0]}</div><div><span>${SVG.info}</span>${c.by[1]}</div></div><div class="sub">${c.sub}</div><div class="bar"></div></div>`;
+}
+const screen=(c,size,col,full)=>`<div class="s ${full?'phone':'cut'}"><div class="room"></div>${head(c,size,col)}${face(c)}${full?'<div class="tabs"><b>Feed</b><span>Search</span><span>Saved</span><span>Messages</span><span>You</span></div>':''}</div>`;
+// A name gives up size only when it does not fit. C may take two lines first.
+function lay(root){
+ root.querySelectorAll('.nrow').forEach(r=>{
+  const n=r.querySelector('.name'),t=r.querySelector('.tg'),two=r.querySelector('.two');
+  const left=two?Math.max(t.offsetWidth,r.querySelector('.where').offsetWidth):t.offsetWidth;
+  const room=352-left-12;let s=26;n.style.fontSize=s+'px';
+  while(n.offsetWidth>room&&s>14.3){s-=.5;n.style.fontSize=s+'px';if(two&&s<22)break}
+  if(two&&n.offsetWidth>room){s=22;Object.assign(n.style,{whiteSpace:'normal',width:room+'px',fontSize:s+'px',lineHeight:1.12,textWrap:'balance'});while(n.offsetHeight>52&&s>14){s-=.5;n.style.fontSize=s+'px'}}
+ });
+}
+const $=id=>document.getElementById(id);
+const st={size:'a',col:3,card:'windward'};
+const groups=[['大小','size',[['now','今天'],['a','A'],['b','B'],['c','C']]],['颜色','col',[[1,'1'],[2,'2'],[3,'3']]],['卡片','card',[['windward','小区'],['alpharetta','城市'],['atlanta','都会区'],['home','房子']]]];
+$('ctl').innerHTML=groups.map(([l,g,o])=>`<div class="seg"><span>${l}</span><div role="group" aria-label="${l}">${o.map(([v,t])=>`<button data-g="${g}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('');
+function draw(){
+ $('phone').innerHTML=screen(C[st.card],st.size,st.col,true);lay($('phone'));
+ document.querySelectorAll('#ctl button').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.g])===b.dataset.v));
+}
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[b.dataset.g]=b.dataset.g==='col'?Number(b.dataset.v):b.dataset.v;draw()});
+draw();
+$('sizes').innerHTML=Object.entries(SIZE).map(([k,v])=>`<div class="opt"><h3>${v.t}</h3><p>${v.d}</p>${['windward','sugarloaf','alpharetta'].map(c=>screen(C[c],k,1)).join('')}</div>`).join('');
+$('colors').innerHTML=[1,2,3].map(n=>`<h3 style="margin-top:28px">${COL[n].t}</h3><p>${COL[n].d}</p><div class="row" style="margin-top:10px">${['windward','alpharetta','atlanta','home'].map(c=>`<div class="opt">${screen(C[c],'a',n)}</div>`).join('')}</div>`).join('');
+const tile=(c,col)=>{const [f,i]=col?COL[col][c.k]:[];const ln=f==='line';return `<div class="tile" style="background-image:url(${P}${c.img}.webp)"><div class="shade"></div><span class="chip ${col?'on':''} ${ln?'ln':''}" style="--fill:${ln?'#fff':f};--ink:${i}">${c.k}</span><div class="w"><b>${c.n}</b><small>${c.price||c.cells[0][0]} · ${c.k==='Home'?'4 bd · 3 ba':c.w.split(',')[0]}</small>${c.k==='Home'?'<br><small>FMLS #7844790</small>':''}</div></div>`};
+$('tiles').innerHTML=[[0,'今天'],[1,'颜色 1'],[2,'颜色 2'],[3,'颜色 3（推荐）']].map(([n,t])=>`<div class="opt"><h3 style="margin-bottom:8px">${t}</h3><div class="s"><div class="grid">${['windward','alpharetta','atlanta','home'].map(c=>tile(C[c],n)).join('')}</div></div></div>`).join('');
+lay($('sizes'));lay($('colors'));
+</script>
+</body></html>

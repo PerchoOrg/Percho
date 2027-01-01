@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 16:03 UTC — phase1652: a demo of the kind tag, its size and its colour
+
+**Objective**: the owner, 2027-01-01, on the tag at a card's top left (Community, City, Metro area, Home): 「大小合适吗？颜色要不要有区别？… 底下那方还是有点空」, and a few demos.
+**Actions**: `apps/web/public/demos/kind-tags-v1/`. A demo only: no app code is changed.
+**What is there now**: the tag is 24 high with a 12.3 word, on the name's line; the city stands at the right of the second line, so the left half of that line has been empty since Map left the block (phase1083). A home has no tag in its deck; the tiles of Search and Saved have a small white one.
+**Drawn**: size A (30 high, 15 pt, centred over the two lines), B (40, 18 pt), C (28, 14 pt, the city under the tag); colour 1 (one green, as now), 2 (one green in depths, Home outlined), 3 (green, navy, plum, brown, equally dark). The same colours on the tiles.
+**Measured**: of 1,031 names, those drawn under 20 pt: 21 now, 33 with A, 67 with B (no back button). C reads "City / Greater Atlanta" on a city's card.
+**Recommended**: A3. Colour 3 is an exception to "one colour" (phase492), and the page says so.
+**Checks**: headless Chrome at 1360 and 390: no error, nothing wider than the screen.
+**Next steps**: his word. If built: "Área metropolitana" is the longest tag (about 165 at A) and has to be seen beside a long name; the tag's shape and its words stay.
+
 ## 2027-01-01 15:57 UTC — phase1651: what the new search reads is filled in
 
 **Objective**: the owner on the review of every filter condition: 「数据源遗漏的，你肯定要改要做 … 开始补吧」. The data first; no screen of the app changes.
