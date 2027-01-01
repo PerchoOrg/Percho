@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 03:00 UTC — phase1636.3: an agent who opens their own link in the app is not one of its people
+
+**Found** while looking at phase1636.2 in a simulator: the agent, signed in, opened their own "Anyone with the link" and stood on it as a client, "Grace Walk · Opened". The link made them a list of their own, as it does for a buyer.
+**Cause**: phase1636 moved the claim into `lib/picks/people.ts` and the check for the agent went from the whole claim to its last step (`connect`), after the list was made. The comment still said "not for the agent who made it".
+**Built**: `claimPick` reads the account's own agent beside the link and leaves its maker out; another agent looking for a home is a buyer like any other. `claim.test.ts`.
+**Checked**: against the live database with the people made for the walk: the agent adds nobody, a buyer is added. No real agent's list had one (0 rows), and no real link for several has been sent yet.
+
 ## 2027-01-01 02:59 UTC — phase1614.10: OTA of the app side of his answers to the QA list, to 1.3.0 and 1.2.0
 
 **Actions**: phases 1614.2, .3, .4, .6 and .8 (28 files, one patch for both), on the owner's 「ota」 to 「要不要我把 B 和 C 用 OTA 发到 1.3.0 和 1.2.0 的手机上？」.

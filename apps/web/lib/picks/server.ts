@@ -2034,9 +2034,10 @@ export async function ownPick(
  * opened (`openWaitingFor`): a link can be forwarded, and a message is theirs.
  */
 export async function claimPick(code: string, visitor: Visitor): Promise<boolean> {
-  const link = await openByCode(code);
+  const { user } = visitor;
+  const [link, agent] = await Promise.all([openByCode(code), user ? agentOf(user.id) : null]);
   if (!link) return false;
-  await claim(link, visitor);
+  if (agent?.id !== link.agent_id) await claim(link, visitor);
   return true;
 }
 
