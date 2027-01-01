@@ -274,10 +274,9 @@ export const feedHeader = {
 	backArm: "#0E4534",
 	/** The homes deck's Next disc, pressed (phase834). */
 	nextPressed: "#0A3226",
-	/** Its progress: homes ahead, homes passed, and Next on the last home. */
+	/** Its progress: homes ahead, homes passed. */
 	trackAhead: "#E3E3DF",
 	trackSeen: "#9DBDB0",
-	trackOff: "#C4C4C0",
 } as const;
 
 /**

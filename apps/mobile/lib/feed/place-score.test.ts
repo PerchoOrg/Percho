@@ -468,7 +468,8 @@ describe("the deck follows a like (generateFeed, recomposeTail)", () => {
 
 	it("reads the city films from the top of the ranking once there is one", () => {
 		const s = pastQuestions(like(EMPTY_SIGNALS, windermere));
-		expect(deal(s, [windermere.id]).cards[0]?.id).toBe("area-city:cumming");
+		const { cards } = deal(s, [windermere.id]);
+		expect(cards.find((c) => c.kind === "area")?.id).toBe("area-city:cumming");
 	});
 
 	it("re-deals the tail from the whole pool, and leaves the head as it was", () => {

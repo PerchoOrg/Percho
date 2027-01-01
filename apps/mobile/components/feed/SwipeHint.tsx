@@ -36,8 +36,11 @@ export function SwipeHint({
 	top,
 	cardKey,
 	follow,
+	line = SWIPE_HINTS[kind].line,
 }: {
 	kind: SwipeHintKind;
+	/** In place of the kind's own: what comes after a place opened by itself. */
+	line?: string | undefined;
 	top: number;
 	/** The card it came up over, by its key in the stack. */
 	cardKey: string;
@@ -61,7 +64,7 @@ export function SwipeHint({
 		>
 			<Animated.View style={[styles.line, withCard]}>
 				<Hint
-					line={SWIPE_HINTS[kind].line}
+					line={line}
 					arrow={kind === "on" ? "left" : "right"}
 					on="picture"
 				/>

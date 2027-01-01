@@ -34,6 +34,20 @@ describe("alsoLike", () => {
 		).toEqual(["Windermere", "Wild Timber", "Medlock Bridge"]);
 	});
 
+	it("has those with homes for sale first, of the same dozen (phase1639)", () => {
+		const ask = (p: typeof pool) =>
+			names(alsoLike({ hereId: windward.id, pool: p, signals: EMPTY_SIGNALS }));
+		const before = ask(pool);
+		const selling = before[11];
+		const after = ask({
+			...pool,
+			communities: pool.communities.map((c) =>
+				c.name === selling ? { ...c, homesForSale: 1 } : c,
+			),
+		});
+		expect(after).toEqual([selling, ...before.slice(0, 11)]);
+	});
+
 	it("never this place", () => {
 		const got = names(
 			alsoLike({ hereId: windward.id, pool, signals: EMPTY_SIGNALS }),

@@ -64,7 +64,13 @@ function CommunitiesSection({ view }: { view: CommunitiesView }) {
 					<Pressable
 						key={c.slug}
 						style={({ pressed }) => [shared.photo, pressed && styles.pressed]}
-						onPress={() => void openPlace([], `/community/${c.slug}`, "feed")}
+						onPress={() =>
+							void openPlace(
+								view.rows.map((r) => `/community/${r.slug}`),
+								`/community/${c.slug}`,
+								"feed",
+							)
+						}
 						accessibilityRole="link"
 					>
 						<Image source={{ uri: c.photo }} style={shared.photoImage} />

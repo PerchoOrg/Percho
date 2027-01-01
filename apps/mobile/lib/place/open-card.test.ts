@@ -13,6 +13,9 @@ vi.mock("../../hooks/use-feed-pool", () => ({
 	askPlaceCard: ask,
 	wholePool: () => ({ ...held, listings: [], geoUnits: [] }),
 }));
+vi.mock("../../state/feed-session", () => ({
+	useFeedSession: { getState: () => ({ seenIds: [] }) },
+}));
 import { openPlace } from "./open-card";
 
 const community = (id: string): CommunityCardV3 => ({
