@@ -553,7 +553,8 @@ export type PicksToSend = {
 	saved: {
 		id?: string;
 		name: string;
-		filters: FinderFilters;
+		/** `by`: they were asked of the homes for sale (phase1653). */
+		filters: FinderFilters & { by?: "homes" };
 		kind: FinderKind;
 		communityIds: string[];
 		cityIds: string[];

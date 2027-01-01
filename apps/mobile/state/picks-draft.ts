@@ -50,8 +50,6 @@ export interface PicksDraft {
 	ticked: string[];
 	/** The tiles of the ticked communities, so they draw without asking again. */
 	tiles: Record<string, PickTile>;
-	/** The places and budget of the conditions, from the server ("Suwanee under $750K"). */
-	titleHint: string;
 	name: string;
 	/** The agent typed the name; until then it follows the clients and the places. */
 	nameEdited: boolean;
@@ -91,7 +89,6 @@ const EMPTY: Omit<PicksDraft, "id" | "userId" | "updatedAt"> = {
 	kind: "all",
 	ticked: [],
 	tiles: {},
-	titleHint: "",
 	name: "",
 	nameEdited: false,
 	reasons: {},
@@ -215,9 +212,8 @@ export const usePicksDraft = create<DraftState>()(
 		{
 			name: "percho-v3:picks-draft:v1",
 			storage: createJSONStorage(() => AsyncStorage),
-			// A draft kept from before phase1127 holds the old conditions: they are
-			// read as Search reads a kept search — bands as a range, the highway
-			// minutes let go.
+			// A draft holds the conditions of the build it was begun in: they are
+			// read as Search reads a kept search.
 			merge: (kept, current) => {
 				const raw = (kept ?? {}) as Partial<typeof current>;
 				const draft = raw.draft ?? current.draft;
@@ -226,6 +222,8 @@ export const usePicksDraft = create<DraftState>()(
 					...raw,
 					kept: (raw.kept ?? []).map((k) => ({
 						...k,
+						filters: keptFilters(k.filters, k.kind),
+						kind: "all",
 						unsure: k.unsure ?? [],
 						...forNobody(k),
 					})),

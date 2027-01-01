@@ -7,9 +7,10 @@
  * followed. Until then the feed read none of it: someone who chose Duluth and
  * a price in Search came back to a deck that knew neither.
  *
- *   · the conditions chosen in the finder (Where, Price, Home, More) and the
- *     kind tapped in its row: a community that meets them comes first, one
- *     that does not comes later — never removed (`searchMisses`);
+ *   · the place and the filters chosen there: a community that meets them
+ *     comes first, one that does not comes later — never removed
+ *     (`searchMisses`). Since phase1653 it meets them by its homes for sale,
+ *     as in Search; one whose homes are not known, by what sold there;
  *   · the places typed into the search box (`state/search-history.ts`): a
  *     community named comes forward, and the others in its city with it
  *     (`searchedLift`);
@@ -28,6 +29,11 @@ import {
 	groupsOn,
 	misses,
 } from "@percho/shared/finder";
+import {
+	type LiveHomes,
+	homesThatFit,
+	withParts,
+} from "@percho/shared/finder-homes";
 import { fold } from "../search/typed";
 import type { CommunityCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
@@ -40,6 +46,8 @@ export interface SearchSignals {
 	kind: FinderKind;
 	/** The searches typed, newest first (`state/search-history.ts`). */
 	queries: readonly string[];
+	/** The homes for sale, once the phone has them (`state/live-homes.ts`). */
+	live?: LiveHomes | null;
 }
 
 export const NO_SEARCH: SearchSignals = {
@@ -65,22 +73,42 @@ const finderPlace = (card: CommunityCardV3, area?: string): FinderPlace => ({
 	...(card.priceRange ? { priceRange: card.priceRange } : {}),
 });
 
-/**
- * How many of the finder's chosen conditions a community fails — the kind
- * tapped counting as one — read as the Search tab reads them.
- */
-export function searchMisses(
-	card: CommunityCardV3,
-	search: SearchSignals | undefined,
-	/** The metro area its city is in (`areaOfUnit`). */
-	area?: string,
-): number {
-	if (!searchNarrows(search) || search === undefined) return 0;
-	const place = finderPlace(card, area);
+/** How many of the conditions a place fails: none when a home there fits, else those that no home there meets alone. */
+function missesOf(place: FinderPlace, search: SearchSignals): number {
+	const live = search.live?.get(place.id);
+	if (live && search.kind === "all") {
+		const { filters } = search;
+		if (homesThatFit(place, live, filters)) return 0;
+		return Math.max(
+			1,
+			groupsOn(filters).filter(
+				(g) => !homesThatFit(place, live, { ...NO_FILTERS, [g]: filters[g] }),
+			).length,
+		);
+	}
 	const kindMiss =
 		search.kind !== "all" &&
 		findPlaces([place], NO_FILTERS, search.kind).length === 0;
 	return misses(place, search.filters) + (kindMiss ? 1 : 0);
+}
+
+/**
+ * How many of the conditions chosen in Search each community fails, read as
+ * the Search tab reads them. A function, so the cities' parts of town are read
+ * once per ranking.
+ */
+export function searchMisses(
+	communities: readonly CommunityCardV3[],
+	search: SearchSignals | undefined,
+	/** The metro area a city is in (`areaOfUnit`). */
+	areaOf: (unitId: string | undefined) => string | undefined,
+): (card: CommunityCardV3) => number {
+	if (!searchNarrows(search) || search === undefined) return () => 0;
+	const places = withParts(
+		communities.map((c) => finderPlace(c, areaOf(c.geoUnitId))),
+	);
+	const out = new Map(places.map((p) => [p.id, missesOf(p, search)]));
+	return (card) => out.get(card.id) ?? 0;
 }
 
 /**
@@ -193,10 +221,11 @@ const KIND_SETTLES: Partial<Record<FinderKind, readonly string[]>> = {
 	dues: ["to-gate", "to-hoa"],
 };
 
-/** The amenities that answer a question when chosen under More. */
-const AMENITY_SETTLES: Readonly<Record<string, readonly string[]>> = {
+/** What a home or its community has that answers a question when asked for. */
+const HAS_SETTLES: Readonly<Record<string, readonly string[]>> = {
 	gated: ["to-gate"],
 	golf: ["to-club"],
+	new: ["to-trees-vs-new-streets"],
 };
 
 /** The questions, by id, that what was chosen in Search has answered. */
@@ -208,8 +237,8 @@ export function settledBySearch(
 	for (const group of groupsOn(search.filters)) {
 		for (const id of SETTLES[group] ?? []) out.add(id);
 	}
-	for (const a of search.filters.amenities) {
-		for (const id of AMENITY_SETTLES[a] ?? []) out.add(id);
+	for (const a of [...search.filters.amenities, ...search.filters.traits]) {
+		for (const id of HAS_SETTLES[a] ?? []) out.add(id);
 	}
 	for (const id of KIND_SETTLES[search.kind] ?? []) out.add(id);
 	return out;

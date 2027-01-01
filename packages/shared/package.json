@@ -12,6 +12,7 @@
     "./dims": "./src/dims.ts",
     "./figure-frame": "./src/figure-frame.ts",
     "./finder": "./src/finder.ts",
+    "./finder-homes": "./src/finder-homes.ts",
     "./fmls": "./src/fmls.ts",
     "./fuzzy-name": "./src/fuzzy-name.ts",
     "./glance": "./src/glance.ts",

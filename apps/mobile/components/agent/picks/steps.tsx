@@ -11,9 +11,10 @@
  *      右侧加一个加号如何？少一个button」, 「1b」 off `/demos/picks-new-client-v1` —
  *      phase1117 had it as a row of its own under the box); the chosen ones
  *      ride under it as green chips.
- *   2. Communities — a search by name or city and one Filters button over the
- *      photographs of every community that passes, each ticked by a tap
- *      (phase1127), or over the same ones on a map (phase1132); or Saved picks, from the button beside the title (each card opens its page, or
+ *   2. Communities — Search's own box, Filters and tags (phase1653) over the
+ *      photographs of every community with a home that fits, each ticked by a
+ *      tap (phase1127), or over the same ones on a map (phase1132); or Saved
+ *      picks, from the button beside the title (each card opens its page, or
  *      "Use" takes it on to the name).
  *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
  *      the agent types one — and each community's ready phrases, a tap away
@@ -23,18 +24,20 @@
  *   Then the preview of what the client sees, with Share at its foot; then
  *   "Sent".
  */
+import { type FinderFilters, groupsOn } from "@percho/shared/finder";
 import {
-	type FinderFilters,
-	filtersCount,
-	filtersLine,
-} from "@percho/shared/finder";
+	askingRange,
+	findByHomes,
+	homesWordsOf,
+} from "@percho/shared/finder-homes";
 import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
-import { type RefObject, useRef, useState } from "react";
+import { type RefObject, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
 	Image,
+	Modal,
 	Pressable,
 	StyleSheet,
 	Switch,
@@ -42,20 +45,25 @@ import {
 	TextInput,
 	View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	type BringUp,
 	useAboveKeyboard,
 } from "../../../hooks/use-above-keyboard";
+import type { PickPlaces } from "../../../hooks/use-pick-places";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
 import { initials, pickTags } from "../../../lib/agent/picks";
 import { meantClients } from "../../../lib/agent/several";
 import { PICKS } from "../../../lib/agent/words";
 import { coverCardUrl, coverWideUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
+import { whereNamed } from "../../../lib/search/where-places";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { PhotoTile, PlaceTag } from "../../PlaceTile";
 import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
+import { FilterBar, PlaceField } from "../../search/FilterBar";
+import { PlacePage } from "../../search/PlacePage";
 import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../../search/ViewSwitch";
 import { ClientLanguage } from "./ClientLanguage";
 import { type KeptMap, PicksMap } from "./PicksMap";
@@ -257,36 +265,29 @@ export function StepClients({
 
 // ─── 2. Communities ─────────────────────────────────────────────────────────
 
-/** "3 homes for sale" — the ones a client would see: in the price range, as large as was asked. */
-const homesWords = (n: number) =>
-	n === 0 ? "None for sale now" : `${n} ${n === 1 ? "home" : "homes"} for sale`;
+/** What is said of a community now: the prices asked there, how many of its homes fit, the drive. */
+export interface PickSays {
+	price?: string;
+	foot?: string;
+	minutes?: string;
+}
 
 /** A place on its photograph, as Search draws it, with a tick; a city's own film says so. */
 function PickPhoto({
 	place,
-	rush,
-	close,
+	says: { price, foot, minutes },
 	on,
 	blocked,
 	onPress,
 }: {
 	place: PickTile;
-	/** Rush-hour minutes to the place of work chosen, in the city's stead. */
-	rush: number | undefined;
-	/** Shown for coming close: its homes were not held to the filters, so they are not counted. */
-	close: boolean;
+	says: PickSays;
 	on: boolean;
 	blocked: boolean;
 	onPress: () => void;
 }) {
 	const isCity = place.kind === "city";
-	const price = place.priceRange ? rangeShort(place.priceRange) : place.price;
-	const where = isCity
-		? "City tour"
-		: rush !== undefined
-			? `${rush} min`
-			: cityOf(place);
-	const homes = isCity || close ? null : homesWords(place.homes);
+	const where = isCity ? "City tour" : (minutes ?? cityOf(place));
 	return (
 		<PhotoTile
 			style={s.tile}
@@ -294,7 +295,7 @@ function PickPhoto({
 			name={place.name}
 			{...(price ? { price } : {})}
 			small={where}
-			{...(homes ? { foot: homes } : {})}
+			{...(foot ? { foot } : {})}
 			big={where}
 			size="small"
 			// Every tile here is a community: only a city says what it is.
@@ -302,7 +303,7 @@ function PickPhoto({
 			picked={on}
 			dim={blocked}
 			onPress={onPress}
-			accessibilityLabel={[place.name, where, price, homes]
+			accessibilityLabel={[place.name, where, price, foot]
 				.filter(Boolean)
 				.join(", ")}
 		/>
@@ -321,23 +322,18 @@ type Row =
 	| { key: string; kind: "tiles"; tiles: PickTile[] };
 
 /**
- * One row over the photographs (phase1127; owner, 2026-12-21, on Search's box
- * and four buttons here: 「感觉按钮太多 能不能搜索框和filter放在一行？」, then ①
- * off `/demos/picks-filter-v2`): a box that finds by community or city, and
- * one Filters button that opens Search's conditions as a single sheet. What is
- * set is a line of words under it. The row stays as the list scrolls, and over
- * the map that Search's Map button turns the photographs into (phase1132).
+ * Search's own box, Filters and tags over the photographs, by the same rule
+ * (phase1653; owner, 2027-01-01: 「同样的这个逻辑还有这个流程会在 agent 的
+ * community picks 那个地方也会用到」): what is set here means what it means on a
+ * buyer's Search. The phone finds, and no tap waits on the server. A place, or
+ * a community by its name, is chosen on the page the box opens; one tapped
+ * there is ticked. The bar stays as the list scrolls, and over the map that
+ * Search's Map button turns the photographs into (phase1132).
  */
 export function StepCommunities({
+	from: { tiles, places, offers, homes, failed, retry },
 	filters,
 	onFilters,
-	onClear,
-	found,
-	near,
-	cities,
-	allCities,
-	finding,
-	rushOf,
 	ticked,
 	chosen,
 	face,
@@ -347,19 +343,10 @@ export function StepCommunities({
 	line = `Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`,
 	button,
 }: {
+	/** What is chosen from (`usePickPlaces`). */
+	from: PickPlaces;
 	filters: FinderFilters;
-	onFilters: () => void;
-	onClear: () => void;
-	/** The communities that pass; null until the server first answers. */
-	found: readonly PickTile[] | null;
-	/** When none does: those that miss one thing. */
-	near: readonly PickTile[];
-	/** The filmed cities named in the filters (phase916): a city's own film is a pick. */
-	cities: readonly PickTile[];
-	/** Every filmed city, for one typed by name. */
-	allCities: readonly PickTile[];
-	finding: boolean;
-	rushOf: (id: string) => number | undefined;
+	onFilters: (patch: Partial<FinderFilters>) => void;
 	ticked: readonly string[];
 	/** The ticked ones as tiles: the map draws them whatever the filters say. */
 	chosen: readonly PickTile[];
@@ -373,104 +360,82 @@ export function StepCommunities({
 	/** Beside the title: Send picks' way to the saved lists (phase1187). */
 	button?: QuestionButton | undefined;
 }) {
-	const [query, setQuery] = useState("");
-	/** The box has the keyboard, and the foot with it: the Map button stands aside. */
-	const [typing, setTyping] = useState(false);
-	const q = query.trim().toLowerCase();
-	const set = filtersCount(filters);
+	const insets = useSafeAreaInsets();
+	/** The page of places, and what is typed on it. */
+	const [placing, setPlacing] = useState(false);
+	const [typed, setTyped] = useState("");
 	const full = ticked.length >= PICKS_MAX;
 	/** A list from when the limit was ten: its own places alone, until enough are taken out. */
 	const over = chosen.length > PICKS_MAX;
-	const none = found?.length === 0;
-	const inCities = q
-		? allCities.filter(
-				(c) => q.length > 2 && c.name.toLowerCase().startsWith(q),
-			)
-		: cities;
-	const inPlaces = (none ? near : (found ?? [])).filter(
-		(p) =>
-			!q ||
-			p.name.toLowerCase().includes(q) ||
-			cityOf(p).toLowerCase().startsWith(q),
+
+	const among = useMemo(() => ({ places, homes }), [places, homes]);
+	const narrowed = groupsOn(filters).length > 0;
+	/** What passes, as tiles; null while that is not known. */
+	const found = useMemo((): PickTile[] | null => {
+		if (!tiles || places.length === 0 || (narrowed && !homes)) return null;
+		return findByHomes(places, homes ?? new Map(), filters).flatMap(
+			(f) => tiles.get(f.place.id) ?? [],
+		);
+	}, [tiles, places, homes, filters, narrowed]);
+	const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
+	const named = useMemo(
+		() =>
+			placing
+				? whereNamed(
+						typed,
+						offers,
+						places.filter((p) => !p.level),
+						homes,
+					)
+				: [],
+		[placing, typed, offers, places, homes],
 	);
-	const waiting = found === null || (finding && found.length === 0);
-	const note =
-		!waiting && found.length === 0
-			? near.length > 0
-				? "Nothing matches all of it. Close:"
-				: "Nothing matches."
-			: !waiting && q && inCities.length + inPlaces.length === 0
-				? set > 0
-					? "Nothing by that name with these filters."
-					: "No community or city by that name has a tour yet."
-				: null;
-	const rows: Row[] = [{ key: "bar", kind: "bar" }];
-	if (waiting && !over) rows.push({ key: "wait", kind: "wait" });
-	const pairs = (list: readonly PickTile[]) => {
-		for (let i = 0; i < list.length; i += 2) {
-			const tiles = list.slice(i, i + 2);
-			rows.push({ key: tiles[0]?.id ?? String(i), kind: "tiles", tiles });
-		}
+
+	const saysOf = (tile: PickTile): PickSays => {
+		const place = byId.get(tile.id);
+		if (tile.kind === "city" || !place)
+			return tile.price ? { price: tile.price } : {};
+		const live = homes?.get(tile.id);
+		const asking = askingRange(live?.homes ?? []);
+		const work = filters.commute?.to;
+		const rush = work && place.features.rush?.[work];
+		return {
+			...(asking ? { price: rangeShort(asking) } : {}),
+			...(homes ? { foot: homesWordsOf(place, live, filters) } : {}),
+			...(rush !== undefined ? { minutes: `${rush} min` } : {}),
+		};
 	};
-	// "Close:" is said of the communities, so a named city's film stands over it.
-	if (over) pairs(chosen);
-	else if (note) {
-		pairs(inCities);
-		rows.push({ key: "note", kind: "note", words: note });
-		pairs(inPlaces);
-	} else pairs([...inCities, ...inPlaces]);
+
+	const note =
+		found === null && failed
+			? "The homes for sale didn’t load."
+			: found?.length === 0
+				? "No home for sale fits all of it. Take one off above."
+				: null;
+	const waiting = found === null && !failed;
+	const rows: Row[] = [{ key: "bar", kind: "bar" }];
+	const shown = over ? chosen : (found ?? []);
+	if (!over && waiting) rows.push({ key: "wait", kind: "wait" });
+	if (!over && note) rows.push({ key: "note", kind: "note", words: note });
+	for (let i = 0; i < shown.length; i += 2) {
+		const pair = shown.slice(i, i + 2);
+		rows.push({ key: pair[0]?.id ?? String(i), kind: "tiles", tiles: pair });
+	}
 
 	const bar = (
 		<View style={s.bar}>
-			<View style={s.barRow}>
-				<View style={[s.search, s.barBox]}>
-					<SearchIcon />
-					<TextInput
-						style={s.searchInput}
-						value={query}
-						onChangeText={setQuery}
-						onFocus={() => setTyping(true)}
-						onBlur={() => setTyping(false)}
-						placeholder="City or community"
-						placeholderTextColor={colors.ink3}
-						autoCorrect={false}
-						returnKeyType="done"
-						clearButtonMode="while-editing"
-					/>
-				</View>
-				<Pressable
-					style={({ pressed }) => [
-						s.filters,
-						set > 0 && s.filtersOn,
-						pressed && s.down,
-					]}
-					onPress={onFilters}
-					accessibilityRole="button"
-					accessibilityLabel={set > 0 ? `Filters, ${set} on` : "Filters"}
-				>
-					<Text
-						allowFontScaling={false}
-						style={[s.searchGlyph, s.filtersTxt, set > 0 && s.filtersTxtOn]}
-					>
-						{TAB_BAR_GLYPH.you}
-					</Text>
-					<Text style={[s.filtersWord, set > 0 && s.filtersTxtOn]}>
-						{set > 0 ? `Filters · ${set}` : "Filters"}
-					</Text>
-				</Pressable>
-			</View>
-			{set > 0 ? (
-				<View style={s.barLine}>
-					<Text style={s.barSet} numberOfLines={1} onPress={onFilters}>
-						{filtersLine(filters)}
-					</Text>
-					<Pressable onPress={onClear} hitSlop={10} accessibilityRole="button">
-						<Text style={s.barClear}>Clear</Text>
-					</Pressable>
-				</View>
-			) : null}
+			<FilterBar
+				among={among}
+				filters={filters}
+				onChange={onFilters}
+				onPlace={() => setPlacing(true)}
+			/>
 		</View>
 	);
+	const putAway = () => {
+		setPlacing(false);
+		setTyped("");
+	};
 
 	return (
 		<View style={s.list}>
@@ -480,10 +445,8 @@ export function StepCommunities({
 				contentContainerStyle={s.listBody}
 				data={rows}
 				// Every tile's tick, and the row over them, are drawn from here.
-				extraData={{ query, filters, ticked }}
+				extraData={{ filters, ticked, homes }}
 				keyExtractor={(r) => r.key}
-				keyboardShouldPersistTaps="handled"
-				keyboardDismissMode="on-drag"
 				ListHeaderComponent={
 					<View style={s.listHead}>
 						<Question title="Choose communities" line={line} button={button} />
@@ -497,7 +460,18 @@ export function StepCommunities({
 					) : item.kind === "wait" ? (
 						<ActivityIndicator style={s.wait} color={colors.ink3} />
 					) : item.kind === "note" ? (
-						<Text style={s.note}>{item.words}</Text>
+						<View style={s.noteBox}>
+							<Text style={s.note}>{item.words}</Text>
+							{found === null ? (
+								<Pressable
+									onPress={retry}
+									hitSlop={12}
+									accessibilityRole="button"
+								>
+									<Text style={s.retry}>Try again</Text>
+								</Pressable>
+							) : null}
+						</View>
 					) : (
 						<View style={s.pair}>
 							{item.tiles.map((p) => {
@@ -506,8 +480,7 @@ export function StepCommunities({
 									<PickPhoto
 										key={p.id}
 										place={p}
-										rush={rushOf(p.id)}
-										close={none}
+										says={saysOf(p)}
 										on={on}
 										blocked={!on && full}
 										onPress={() => onToggle(p.id)}
@@ -523,29 +496,45 @@ export function StepCommunities({
 				<View style={s.mapFace}>
 					{bar}
 					<PicksMap
-						places={inPlaces}
+						places={found ?? []}
+						asked={JSON.stringify(filters)}
+						count={narrowed ? found?.length : undefined}
 						chosen={chosen}
 						full={full}
-						homesWords={(p) => (none ? null : homesWords(p.homes))}
-						note={
-							note ??
-							(inPlaces.length === 0
-								? "No community with a tour here yet."
-								: null)
-						}
+						saysOf={saysOf}
+						note={note}
 						waiting={waiting}
 						kept={keptMap}
 						onToggle={onToggle}
 						onList={() => onFace("list")}
 					/>
 				</View>
-			) : typing ? null : (
+			) : (
 				<ViewSwitch
 					to="map"
 					bottom={SWITCH_FOOT}
 					onPress={() => onFace("map")}
 				/>
 			)}
+			<Modal visible={placing} animationType="fade" onRequestClose={putAway}>
+				<View style={[s.places, { paddingTop: insets.top + 8 }]}>
+					<PlaceField typed={typed} onType={setTyped} onBack={putAway} />
+					<PlacePage
+						typed={typed}
+						rows={named}
+						among={among}
+						filters={filters}
+						onChange={(where) => {
+							onFilters({ where });
+							setTyped("");
+						}}
+						onCommunity={(row) => onToggle(row.id)}
+						isOn={(id) => ticked.includes(id)}
+						full={full}
+						onDone={putAway}
+					/>
+				</View>
+			</Modal>
 		</View>
 	);
 }
@@ -1020,58 +1009,22 @@ const s = StyleSheet.create({
 	listBody: { paddingBottom: SWITCH_FOOT * 2 + VIEW_SWITCH_HEIGHT },
 	mapFace: { ...StyleSheet.absoluteFill, backgroundColor: colors.bg },
 	listHead: { paddingHorizontal: 20 },
-	bar: {
-		backgroundColor: colors.bg,
-		paddingHorizontal: 20,
-		paddingTop: 6,
-		paddingBottom: 12,
-	},
-	barRow: { flexDirection: "row", gap: 8 },
-	barBox: { flex: 1, minWidth: 0 },
-	filters: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 7,
-		height: 46,
-		paddingHorizontal: 13,
-		borderRadius: radii.btn,
-		borderWidth: 1,
-		borderColor: colors.border,
-	},
-	filtersOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	filtersTxt: { color: colors.ink },
-	filtersWord: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.ink,
-	},
-	filtersTxtOn: { color: colors.onCard },
-	barLine: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingTop: 8,
-		paddingHorizontal: 2,
-	},
-	barSet: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink2,
-		flex: 1,
-		minWidth: 0,
-	},
-	barClear: {
-		...textStyles.footnote,
-		fontSize: 14,
-		fontWeight: "600",
-		color: colors.accent,
-	},
+	// The bar keeps Search's own margins.
+	bar: { backgroundColor: colors.bg, paddingTop: 6, paddingBottom: 12 },
+	places: { flex: 1, backgroundColor: colors.surface },
+	noteBox: { alignItems: "center", gap: 10, paddingVertical: 20 },
 	note: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 15,
 		color: colors.ink2,
+		textAlign: "center",
 		paddingHorizontal: 20,
-		paddingBottom: 10,
+	},
+	retry: {
+		...textStyles.footnote,
+		fontSize: 15,
+		fontWeight: "600",
+		color: colors.accent,
 	},
 	pair: {
 		flexDirection: "row",
