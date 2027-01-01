@@ -181,9 +181,6 @@ export default function BuyerPicksScreen() {
 	/** Counts the readings: a list read again as somebody else's has cards of its own. */
 	const [reading, setReading] = useState(0);
 
-	// Opened signed in — from the link (phase931) or after signing in here — the
-	// list is the buyer's, in their conversation with the agent. The server
-	// leaves out the agent who made it.
 	/** The page on the screen was read with no account. */
 	const readSignedOut = useRef(false);
 	const read = useCallback(async () => {

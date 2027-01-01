@@ -42,7 +42,9 @@ rotation, not on the way in.
 **Checked**: `pnpm check` (mobile 1,936, web 3,899). Walked on a simulator of my own (muted) against the branch's server and the live database, with an agent and three buyers made for it and taken out again: four names by comma, one in the app and two by link; "anyone"; one client in the app, one by link; three people answering one list; signed out, claimed a name, sent; signed in over it; a message written before the account, read after it; the code read back by a QR reader; the conversation in Chinese. No mail or push went out.
 **Not checked**: a real push to a phone; WeChat on a phone; Android.
 **Known**: whoever opens or answers on a single client's link first holds her list until "Not you?" or "Not Lily?" is tapped. Keys faster than a person types can lose a letter as a comma is taken out of the field.
-**Next steps**: the OTA to 1.3.0 and 1.2.0.
+**The OTA** is rehearsed on both runtimes and not published; it waits for his word. Narrow, on `ota/b5b9b949…` (1.3.0) and `ota/59854201…` (1.2.0): `~/.config/percho/session-notes/picks-by-person-ota-2026-12-31/go.sh dry|live`, `W=<worktree>`. 50 files, one patch for both; fingerprints `41f0fa0a` and `18e8bc6a`, 1,877 and 1,870 tests. Three files were mended by hand, as the phones have none of Android's parts nor phase1614's last list. 1.2.0's JavaScript was walked on the simulator against production: names by comma, the grid, the code, "Who's looking?", the page after signing in, the conversation. If another OTA goes first, the bases in `go.sh` move.
+**Learned**: `pnpm install` inside `apps/mobile` reads that folder's `.npmrc` (`node-linker=hoisted`) and changes the fingerprint of every base; install from the root with `npm_config_node_linker=isolated`. `quiet.sh` mutes a JavaScript bundle, not an exported `.hbc`: one played on a simulator for about a minute before it was closed.
+**Next steps**: his word, then `go.sh live`.
 
 ## 2027-01-01 01:31 UTC — phase1642: the feed starts in the north of Atlanta, then mixes in the most sold from everywhere
 
