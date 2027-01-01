@@ -38,6 +38,7 @@ import {
 	statusCodes,
 } from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
+import { noteWayIn } from "../state/auth";
 import { accountName } from "./account-name";
 import { accountUrl } from "./api/base";
 import { passwordFailureHint } from "./auth-form";
@@ -103,6 +104,7 @@ export async function signInWithApple(known?: string): Promise<AuthResult> {
 		token: identityToken,
 	});
 	if (error) return fail(error.message, serverSaid(error));
+	noteWayIn("apple");
 	// Apple tells the app the name, not Supabase, and only the first time this
 	// account signs in: kept now or never known (phase1137).
 	const called = name || known;
@@ -164,7 +166,9 @@ export async function signInWithGoogle(): Promise<AuthResult> {
 		provider: "google",
 		token: idToken,
 	});
-	return error ? fail(error.message, serverSaid(error)) : { ok: true };
+	if (error) return fail(error.message, serverSaid(error));
+	noteWayIn("google");
+	return { ok: true };
 }
 
 /** Whether the Apple sheet exists on this device (false on Android/simulators). */
@@ -189,7 +193,9 @@ export async function signInWithPassword(
 		email,
 		password,
 	});
-	return error ? fail(passwordFailureHint(), serverSaid(error)) : { ok: true };
+	if (error) return fail(passwordFailureHint(), serverSaid(error));
+	noteWayIn("password");
+	return { ok: true };
 }
 
 /**
@@ -236,6 +242,7 @@ export async function signUpWithPassword(
 			"unconfirmed",
 		);
 	}
+	noteWayIn("password");
 	return { ok: true };
 }
 
@@ -263,7 +270,9 @@ export async function verifyEmailCode(
 		token: code.trim(),
 		type: "email",
 	});
-	return error ? fail(error.message) : { ok: true };
+	if (error) return fail(error.message);
+	noteWayIn("password");
+	return { ok: true };
 }
 
 export async function signOut(): Promise<void> {
@@ -299,6 +308,7 @@ export async function deleteAccount(): Promise<AuthResult> {
 		);
 	}
 
+	noteWayIn(null);
 	// The server already revoked the user; this just clears local storage.
 	await supabase()
 		.auth.signOut({ scope: "local" })
