@@ -102,11 +102,11 @@ export const ACCOUNT: Readonly<Record<string, Said>> = {
     'Tạo tài khoản agent',
   ],
   'Reset password': ['重设密码', '비밀번호 재설정', 'Restablecer contraseña', 'Đặt lại mật khẩu'],
-  'Keep what you save, and pick up on any device.': [
-    '收藏不会丢，换手机也能接着看。',
-    '저장한 내용을 유지하고 어느 기기에서나 이어 보세요.',
-    'Conserva lo que guardas y sigue en cualquier dispositivo.',
-    'Giữ những gì đã lưu, xem tiếp trên mọi thiết bị.',
+  'Keep what you save.': [
+    '收藏不会丢。',
+    '저장한 내용을 잃어버리지 않아요.',
+    'Conserva lo que guardas.',
+    'Giữ những gì bạn đã lưu.',
   ],
   "We'll email you a 6-digit code. Enter it, then choose a new password.": [
     '我们会发一个 6 位验证码到你邮箱。输入后设新密码。',

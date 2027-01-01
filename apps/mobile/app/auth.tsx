@@ -39,6 +39,11 @@
  *   - the foot has "I'm a real estate agent" as a row: it turns this screen
  *     into the agent's (`role=agent`). There is no question to go back to —
  *     the agent's Back takes the tap back and leaves the screen.
+ *
+ * phase1657 (owner 2027-01-01, 「做吧」 on `/demos/one-account-v2`): on a phone
+ * that last signed in with Apple or Google, that button is above the form
+ * (`wayOnTop`). Everybody else has the order of 2026-11-14. "Sign in" has no
+ * line under it: 「有没有必要说 pick up on any device」.
  */
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -79,6 +84,7 @@ import {
 	isEmailShaped,
 	normalizeEmail,
 	validateCredentials,
+	wayOnTop,
 } from "../lib/auth-form";
 import { trackUsage } from "../lib/usage/track";
 import { useAuthStore } from "../state/auth";
@@ -107,7 +113,13 @@ export default function AuthScreen() {
 	}>();
 	const agentFlow = role === "agent";
 
-	const [appleAvailable, setAppleAvailable] = useState(false);
+	// As it was when the page opened: the buttons do not change places while a
+	// sign-in that went through is taking the page away.
+	const [lastWay] = useState(() => useAuthStore.getState().lastWay);
+	// Used here before, so it is there: the form does not move down for it.
+	const [appleAvailable, setAppleAvailable] = useState(
+		Platform.OS === "ios" && lastWay === "apple",
+	);
 	const [mode, setMode] = useState<Mode>(() =>
 		agentFlow || !useAuthStore.getState().returning ? "signUp" : "signIn",
 	);
@@ -273,13 +285,13 @@ export default function AuthScreen() {
 	const sub =
 		mode === "reset"
 			? "We’ll email you a 6-digit code. Enter it, then choose a new password."
-			: agentFlow
+			: agentFlow || mode === "signIn"
 				? null
 				: agentName
 					? `Keep ${agentName}’s list, and hear when ${agentName} writes.`
 					: keeping
 						? "Create an account to keep it on any device."
-						: "Keep what you save, and pick up on any device.";
+						: "Keep what you save.";
 
 	const cta = (label: string, onPress: () => void) => (
 		<Pressable
@@ -295,6 +307,26 @@ export default function AuthScreen() {
 			)}
 		</Pressable>
 	);
+
+	const appleButton = appleAvailable ? (
+		<AppleAuthentication.AppleAuthenticationButton
+			buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+			buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+			cornerRadius={radii.btn}
+			style={styles.appleBtn}
+			onPress={busy ? () => {} : runApple}
+		/>
+	) : null;
+	const googleButton = (
+		<GoogleButton
+			label="Continue with Google"
+			onPress={runGoogle}
+			disabled={busy}
+		/>
+	);
+	const or = <Text style={styles.divider}>or</Text>;
+	const last = wayOnTop(mode, lastWay);
+	const onTop = last === "apple" && !appleAvailable ? null : last;
 
 	return (
 		<KeyboardAvoidingView
@@ -402,6 +434,12 @@ export default function AuthScreen() {
 								</View>
 							)
 						) : null}
+						{onTop ? (
+							<>
+								{onTop === "apple" ? appleButton : googleButton}
+								{or}
+							</>
+						) : null}
 						{emailInput}
 						<TextInput
 							// A field of its own: iOS goes on offering a strong password in
@@ -447,30 +485,19 @@ export default function AuthScreen() {
 
 				{/* Apple and Google sit under the email form, after an "or"
 				    (owner 2026-11-14: "Sign in with Google 放到登录框下面") —
-				    the agent's page has them too (phase885). */}
-				{mode !== "reset" ? (
+				    the agent's page has them too (phase885). The one used here
+				    last is above the form instead (phase1657). */}
+				{mode === "reset" ? null : onTop ? (
+					<View style={styles.other}>
+						{onTop === "apple" ? googleButton : appleButton}
+					</View>
+				) : (
 					<>
-						<Text style={styles.divider}>or</Text>
-						{appleAvailable ? (
-							<AppleAuthentication.AppleAuthenticationButton
-								buttonType={
-									AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
-								}
-								buttonStyle={
-									AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-								}
-								cornerRadius={radii.btn}
-								style={styles.appleBtn}
-								onPress={busy ? () => {} : runApple}
-							/>
-						) : null}
-						<GoogleButton
-							label="Continue with Google"
-							onPress={runGoogle}
-							disabled={busy}
-						/>
+						{or}
+						{appleButton}
+						<View style={styles.other}>{googleButton}</View>
 					</>
-				) : null}
+				)}
 
 				{error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -528,7 +555,9 @@ const styles = StyleSheet.create({
 		marginTop: 6,
 		marginBottom: 28,
 	},
-	appleBtn: { height: 48, width: "100%", marginBottom: 12 },
+	appleBtn: { height: 48, width: "100%" },
+	/** Under another button: Google's under Apple's, either under "Sign in". */
+	other: { marginTop: 12 },
 	divider: {
 		...textStyles.footnote,
 		color: colors.ink3,
