@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 20:38 UTC — phase1652.11: the search box keeps the keyboard while an address is typed
+
+**Objective**: a fault found on the way, looking at a home's card: "5300 Johns View" typed in Search stopped at "53" and the keyboard went away. On phones since the OTA of phase1653.5.
+**Found**: two letters or figures that name no place turn the page of places into a search, and the box (`PlaceField`) from its flat look to the lifted one, with a shadow. React Native draws a view with no shadow without taking its children in; with one it takes them in, so the text box was moved to another parent and lost the keyboard. A name that is a place ("Atlanta") never got there, which is why the walks of phase1653 passed.
+**Actions**: `components/search/FilterBar.tsx`: the box is `collapsable={false}`, so its children are its own from the start.
+**Checks**: in a simulator, before and after: "53" kept no keyboard, now keeps it; "5300 Johns View" typed through finds the home, its card outlined in garnet.
+**Learnings**: a style that adds a shadow, a clip or an opacity to a box round a `TextInput` while it is in use needs `collapsable={false}` on that box.
+**Next steps**: on main with phase1652.10, not on phones.
+
 ## 2027-01-01 20:35 UTC — phase1652.10: a place's card on Search has its outline in its kind's colour
 
 **Objective**: the owner's 「a」 of `/demos/card-colours-v2`: every card's outline in its kind's colour, thick on the one that is up, and its mark on the map the same.

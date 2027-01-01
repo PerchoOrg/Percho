@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: typing an address in Search no longer makes the keyboard go away after the first two figures. Coming to phones with the next update
 - App: on Search, the outline of a place's card has the color of what it is: green for a community, blue for a city, purple for a metro area, red for a home. The card in front has the thick one, and its spot on the map stands out in the same color. Coming to phones with the next update
 - App: new versions arrive by themselves. Come back to the app after ten minutes or more and it opens on the newest version, on the tab you were on. Nothing is interrupted: not a message being written, not photos being sent, not a page being read. Until now a new version showed only after closing the app twice. On phones now in every version from 1.1.2 to 1.3.0: close the app and open it again, one last time
 - App: versions 1.1.2, 1.1.3 and 1.1.4 have caught up. They now have what 1.2.0 has: Search by homes for sale, the new community and city pages, Facts, Community Picks. Notifications still need the newest version from the App Store

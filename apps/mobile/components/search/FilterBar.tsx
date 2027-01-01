@@ -176,7 +176,13 @@ export function PlaceField({
 }) {
 	return (
 		<View style={styles.line}>
-			<View style={[styles.box, lifted ? styles.lifted : styles.flat]}>
+			{/* Not collapsable: with the shadow the box takes its children in as its
+			    own views, and a text box that is moved loses the keyboard. It went
+			    at the second figure of an address (phase1652). */}
+			<View
+				collapsable={false}
+				style={[styles.box, lifted ? styles.lifted : styles.flat]}
+			>
 				<Pressable
 					style={styles.back}
 					onPress={onBack}
