@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 01:31 UTC — phase1642: the feed starts in the north of Atlanta, then mixes in the most sold from everywhere
+
+**Owner**, of phase1641's order: 「你这个纯粹按销量啊，也有一点不太考虑周全。因为现在我们主要是在推亚特兰大北部，从这些 agent … 刚开始的时候，可以从这些北部的城市和 community 开始，然后再混杂着这些销量比较高的」.
+**Built** (`apps/mobile/lib/feed/north.ts`, the app only):
+- Thirteen cities are "north": Alpharetta, Canton, Cumming, Duluth, Dunwoody, Johns Creek, Marietta, Milton, Peachtree Corners, Roswell, Sandy Springs, Suwanee, Woodstock. 363 filmed communities, 287 with homes for sale.
+- The first twelve communities and the first three cities are of these; then one from anywhere else and one northern in turn. Each side keeps its order: near, and most sold.
+- It lasts until the first heart or the first search. An answer to a question does not end it: most people answer the fourth card, and it would have been over there. With a budget said, it is the northern places in that budget.
+- What is asked for and homes for sale still stand above it. The count goes by what the buyer has been dealt, so a new page does not start the twelve again.
+- A phone outside Georgia is taken to stand in Alpharetta, not downtown. The walk through Greater Atlanta's cities (after Denver, say) starts with three northern ones too.
+**What it deals now** (live data): a phone elsewhere: Bridgemill, Chastain Park, Vickery, a question, Greater Atlanta, Indian Hills, Rivermont, Windward, Marietta, Waterside; Big Canoe, Druid Hills and Legacy Park come in from the 22nd card. In Suwanee: Windward, Chastain Park, Rivermont. In Atlanta: Chastain Park, Bridgemill, Windward; Kirkwood is the 22nd.
+**Decisions**: the cities are a list by hand, not Search's "North Atlanta" (`regions.ts`), which goes by highway: it leaves out Suwanee and Duluth (I-85), Woodstock and Canton (I-575). Lawrenceville, where the office sold 21 homes, is left out; adding a city is one line.
+**Checks**: four checks green; nine new tests; the first nine cards in a simulator of my own (muted, production data, since deleted); the four budgets on live data. Not seen: a real phone.
+**Next steps**: goes to phones with phase1639 and phase1641, on his word.
+
 ## 2027-01-01 01:22 UTC — phase1641: the communities come near and much sold first, as the cities do; they came by their row ids
 
 **Owner**, told that everyone new opens on Butner Estates "because its id sorts first": 「你不能完全就是 random 呀，你得根据销量或者是它的 popularity 去来做一定的这跟 city 一样去去放在稍微放在前面点地方啊」.

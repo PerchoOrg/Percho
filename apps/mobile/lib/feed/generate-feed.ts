@@ -46,6 +46,14 @@ import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import { isMetroArea, metroAreaCard } from "./metro-area";
 import {
+	NORTH_CITIES,
+	NORTH_COMMUNITIES,
+	NORTH_MIDDLE,
+	isNorthern,
+	northFirst,
+	startsNorth,
+} from "./north";
+import {
 	asks,
 	asksTradeoff,
 	conditionsOf,
@@ -222,7 +230,7 @@ type Point = { lat: number; lng: number };
  * What "near" is measured from: the places with a heart, and the phone only
  * while there are none. Someone in Atlanta who likes Bellevue is looking
  * around Seattle. A phone somewhere else, or nobody knows where, stands in
- * the middle of Greater Atlanta (phase1641): that is what it is dealt.
+ * the north of Atlanta (phase1641, `north.ts`): that is what it is dealt.
  */
 function nearFrom(
 	pool: FeedPool,
@@ -244,12 +252,11 @@ function nearFrom(
 		),
 	];
 	if (points.length > 0) return points;
-	const home = pool.areas?.find((a) => a.areaSlug === ATLANTA_AREA)?.centroid;
 	const here =
-		home &&
+		pool.areas?.some((a) => a.areaSlug === ATLANTA_AREA) &&
 		!search?.filters.where.length &&
-		(!pool.near || miles(pool.near, home) > FAR_MILES)
-			? home
+		(!pool.near || miles(pool.near, NORTH_MIDDLE) > FAR_MILES)
+			? NORTH_MIDDLE
 			: pool.near;
 	return here ? [here] : [];
 }
@@ -274,7 +281,7 @@ const pointOf = ({ lat, lng }: CommunityCardV3): Point | undefined =>
  * buyer asked for first, then the cities with homes for sale (`for-sale.ts`),
  * then the score: a city with a film is scored as its communities are
  * (`place-score.ts`), on top of its `standing`. Ties go by id, which keeps it
- * deterministic.
+ * deterministic. The first few are of the north (`north.ts`).
  */
 function rankGeoUnits(
 	units: readonly GeoUnit[],
@@ -306,15 +313,21 @@ function rankGeoUnits(
 				typed,
 		};
 	});
-	return rows
-		.sort(
-			(a, b) =>
-				a.misses - b.misses ||
-				Number(b.homes) - Number(a.homes) ||
-				b.total - a.total ||
-				(a.unit.id < b.unit.id ? -1 : 1),
-		)
-		.map((r) => r.unit);
+	rows.sort(
+		(a, b) =>
+			a.misses - b.misses ||
+			Number(b.homes) - Number(a.homes) ||
+			b.total - a.total ||
+			(a.unit.id < b.unit.id ? -1 : 1),
+	);
+	const order = startsNorth(signals, search)
+		? northFirst(rows, {
+				north: (r) => isNorthern(r.unit.id),
+				start: NORTH_CITIES,
+				group: (r) => `${r.misses} ${r.homes}`,
+			})
+		: rows;
+	return order.map((r) => r.unit);
 }
 
 /**
@@ -345,7 +358,8 @@ const HAND = 36;
  * Scored by `place-score.ts`, then laid out by slot — seven that fit, three
  * near, two to explore (`interleave`) — because a deck that only ever dealt
  * the best fit would never show a buyer the place they did not know to want.
- * A buyer who has shown nothing gets the opening hands instead (`HAND`).
+ * A buyer who has shown nothing gets the opening hands instead (`HAND`), and
+ * until the first heart the north of Atlanta comes first (`north.ts`).
  *
  * `seen` is what the buyer has already been shown: those follow, best first,
  * and are what the deck loops through past the pool's end.
@@ -392,26 +406,42 @@ function rankCommunities(
 	 * Not yet seen before seen; among those, what was asked for, then the places
 	 * with homes for sale or named in a search, each in the order laid out.
 	 */
-	const dealt = (order: readonly CommunityCardV3[]) =>
+	const homes = (c: CommunityCardV3) => hasHomes(c) || lift(c) > 0;
+	const sorted = (order: readonly CommunityCardV3[]) =>
 		[...order].sort(
 			(a, b) =>
 				Number(seen.has(a.id)) - Number(seen.has(b.id)) ||
 				(misses.get(a.id) ?? 0) - (misses.get(b.id) ?? 0) ||
-				Number(hasHomes(b) || lift(b) > 0) - Number(hasHomes(a) || lift(a) > 0),
+				Number(homes(b)) - Number(homes(a)),
 		);
+	const north = startsNorth(signals, search);
+	const before = communities.filter((c) => seen.has(c.id)).length;
+	const dealt = (order: readonly CommunityCardV3[]) =>
+		north
+			? northFirst(sorted(order), {
+					north: (c) => isNorthern(c.geoUnitId),
+					start: NORTH_COMMUNITIES,
+					before,
+					group: (c) => `${seen.has(c.id)} ${misses.get(c.id)} ${homes(c)}`,
+				})
+			: sorted(order);
 	if ((strength !== "soft" && conditions.length > 0) || searchNarrows(search)) {
 		// Fit first, all of it: no slot is kept for something else.
 		return dealt(ranked.map((r) => r.item));
 	}
 	if (knows) return dealt(interleave(ranked, score, seen));
-	const fresh = ranked.filter((r) => !seen.has(r.item.id));
-	const hands = Array.from({ length: Math.ceil(fresh.length / HAND) }, (_, i) =>
-		spread(fresh.slice(i * HAND, (i + 1) * HAND)),
+	const rowOf = new Map(ranked.map((r) => [r.item.id, r]));
+	const left = dealt(ranked.map((r) => r.item)).flatMap(
+		(c) => rowOf.get(c.id) ?? [],
 	);
-	return dealt([
-		...hands.flat(),
-		...ranked.filter((r) => seen.has(r.item.id)).map((r) => r.item),
-	]);
+	const hands: CommunityCardV3[] = [];
+	// The northern ones are a hand of their own.
+	let size = north ? Math.max(0, NORTH_COMMUNITIES - before) : HAND;
+	while (left.length > 0) {
+		hands.push(...spread(left.splice(0, size)));
+		size = HAND;
+	}
+	return sorted(hands);
 }
 
 /**

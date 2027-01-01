@@ -131,7 +131,7 @@ there are none — and up to 8 for the homes sold there in two years (`heat`; a
 community's `homeFacts.sales`). They settle the order for a buyer who has shown
 nothing, where it was the alphabet and the row ids (owner, 2026-12-31: 「你不能
 完全就是 random 呀，你得根据销量或者是它的 popularity … 跟 city 一样」). A phone outside
-Greater Atlanta, or nobody knows where, is taken to stand in the middle of it.
+Greater Atlanta, or nobody knows where, is taken to stand in Alpharetta.
 The phone's pool itself is most sold first (`mostSold`), so a city's own deck,
 Search before a word is said, and a metro area's cities are too. What buyers
 watch and save is not counted yet: nine phones had saved anything in a month,
@@ -203,6 +203,14 @@ Behavioural data (`mobile_events`) is Percho's own.
   front; the metro area takes the fifth place, before its first city. Another
   metro area and its cities are dealt only with a place chosen in Search
   (`ownGround`).
+- **It starts in the north of Atlanta** (phase1642, `lib/feed/north.ts`; owner,
+  2026-12-31: 「我们主要是在推亚特兰大北部 … 刚开始的时候，可以从这些北部的城市和
+  community 开始，然后再混杂着这些销量比较高的」). Twelve communities and three
+  cities of thirteen northern ones, then one from anywhere else and one
+  northern in turn, each side near and most sold first. An answer (a budget)
+  does not end it; a heart, or a search, does: from there it is the buyer's own
+  taste. It never goes before what was asked for, nor puts a place without
+  homes for sale before one with.
 - **A deck's end leads on** (phase1639; `lib/place/whats-next.ts`): it says what
   was finished and its count, then three places to go, and the swipe goes into
   the first. A place outside Greater Atlanta opened by itself leads to Greater

@@ -1554,7 +1554,7 @@ describe("the order of the cities", () => {
 		...POOL,
 		geoUnits: [
 			city("acworth-ga", { lat: 34.07, lng: -84.68 }, 0.37),
-			city("alpharetta-ga", { lat: 34.08, lng: -84.27 }, 0.41),
+			city("lawrenceville-ga", { lat: 34.08, lng: -84.27 }, 0.41),
 			city("atlanta-ga", at.atlanta, 0.99),
 			city("bellevue-wa", at.bellevue, 0.4),
 			city("macon-ga", { lat: 32.84, lng: -83.63 }, 0.12),
@@ -1575,7 +1575,7 @@ describe("the order of the cities", () => {
 	it("is the cities near the phone first, the most sold before the rest", () => {
 		expect(order(at.atlanta)).toEqual([
 			"atlanta-ga",
-			"alpharetta-ga",
+			"lawrenceville-ga",
 			"acworth-ga",
 			"seattle-wa",
 			"macon-ga",
@@ -1592,7 +1592,7 @@ describe("the order of the cities", () => {
 		const bySales = [
 			"atlanta-ga",
 			"seattle-wa",
-			"alpharetta-ga",
+			"lawrenceville-ga",
 			"bellevue-wa",
 			"acworth-ga",
 			"macon-ga",
@@ -1681,6 +1681,109 @@ describe("the order of the communities (phase1641)", () => {
 			seenIds: NO_QUESTIONS,
 		}).cards.map((c) => c.id);
 		expect(new Set(ids)).toEqual(new Set(many.slice(0, 36).map((c) => c.id)));
+	});
+});
+
+/** Owner, 2026-12-31: 「我们主要是在推亚特兰大北部 … 刚开始的时候，可以从这些北部的城市和 community 开始」. */
+describe("the north of Atlanta first (phase1642)", () => {
+	const at = { lat: 33.76, lng: -84.42 };
+	const city = (slug: string, heat: number): GeoUnit => ({
+		...unit(slug, "city", slug),
+		centroid: at,
+		heat,
+		videoUrl: `https://videodelivery.net/${slug}/manifest/video.m3u8`,
+		citySlug: slug,
+	});
+	const some = (id: string, slug: string, sales: number, n: number) =>
+		Array.from(
+			{ length: n },
+			(_, i) =>
+				({
+					...POOL.communities[0],
+					id: `${id}-${i}`,
+					slug: `${id}-${i}`,
+					name: `${id}-${i}`,
+					geoUnitId: `city:${slug}`,
+					...at,
+					homesForSale: 2,
+					homeFacts: { sales, since: "2024-12", kinds: [], amenities: [] },
+				}) as CommunityCardV3,
+		);
+	const pool: FeedPool = {
+		...POOL,
+		near: at,
+		geoUnits: [
+			city("atlanta-ga", 0.99),
+			city("decatur-ga", 0.45),
+			city("alpharetta-ga", 0.41),
+			city("cumming-ga", 0.49),
+			city("milton-ga", 0.17),
+			city("roswell-ga", 0.35),
+		],
+		communities: [
+			...some("intown", "atlanta-ga", 290, 20),
+			...some("north", "alpharetta-ga", 40, 20),
+		],
+	};
+	const dealt = (over = {}) =>
+		gen(4, {
+			listings: false,
+			pool,
+			count: 30,
+			seenIds: NO_QUESTIONS,
+			...over,
+		}).cards;
+	const northern = (cards: readonly FeedCardV3[]) =>
+		cards.flatMap((c) =>
+			c.kind === "community" ? [c.id.startsWith("north")] : [],
+		);
+	const half = (flags: readonly boolean[]) => flags.filter(Boolean).length;
+
+	it("is twelve communities, then half and half with the most sold", () => {
+		const flags = northern(dealt());
+		expect(flags.slice(0, 12)).toEqual(Array(12).fill(true));
+		expect(half(flags.slice(12))).toBeGreaterThan(0);
+		expect(half(flags.slice(12))).toBeLessThan(flags.length - 12);
+	});
+
+	it("does not start again with every page", () => {
+		const first = dealt().map((c) => c.id);
+		const flags = northern(
+			dealt({ seenIds: [...NO_QUESTIONS, ...first.slice(0, 16)], count: 6 }),
+		);
+		expect(half(flags)).toBeLessThan(flags.length);
+	});
+
+	it("is three cities, then one of the rest and one of these", () => {
+		// A home for sale in every one of them: without, a city comes after.
+		const communities = pool.geoUnits.flatMap((u) =>
+			some(u.name, u.citySlug ?? "", 50, 4),
+		);
+		expect(
+			dealt({ pool: { ...pool, communities } }).flatMap((c) =>
+				c.kind === "area" ? [c.unit.name] : [],
+			),
+		).toEqual([
+			"cumming-ga",
+			"alpharetta-ga",
+			"roswell-ga",
+			"atlanta-ga",
+			"milton-ga",
+			"decatur-ga",
+		]);
+	});
+
+	it("is over at the first heart, and where a search says where", () => {
+		const liked = applyLike(EMPTY_SIGNALS, {
+			id: "intown-0",
+			kind: "community",
+			geoUnitId: "city:atlanta-ga",
+		});
+		expect(half(northern(dealt({ signals: liked })).slice(0, 4))).toBeLessThan(
+			4,
+		);
+		const search = { filters: NO_FILTERS, kind: "all", queries: ["intown"] };
+		expect(northern(dealt({ search }))[0]).toBe(false);
 	});
 });
 

@@ -15,6 +15,7 @@ import type { CommunityCardV3, FeedCardV3 } from "../feed/card-types";
 import { inTurn } from "../feed/for-sale";
 import type { FeedPool } from "../feed/generate-feed";
 import type { GeoUnit } from "../feed/geo-unit";
+import { NORTH_CITIES, isNorthern, northFirst } from "../feed/north";
 
 /** What a deck comes to the end of. */
 export type EndOf =
@@ -61,11 +62,17 @@ export const cityCard = (unit: GeoUnit): FeedCardV3 => ({
 /** Of each city, when several are dealt one after another. */
 const OF_EACH = 2;
 
-/** A metro area's cities, the ones where the most homes are sold first. */
+/**
+ * A metro area's cities, the ones where the most homes are sold first, and the
+ * first few of the north (`lib/feed/north.ts`).
+ */
 export function citiesOf(pool: FeedPool, area: GeoUnit): GeoUnit[] {
-	return pool.geoUnits
-		.filter((u) => u.citySlug && area.citySlugs?.includes(u.citySlug))
-		.sort((a, b) => (b.heat ?? 0) - (a.heat ?? 0));
+	return northFirst(
+		pool.geoUnits
+			.filter((u) => u.citySlug && area.citySlugs?.includes(u.citySlug))
+			.sort((a, b) => (b.heat ?? 0) - (a.heat ?? 0)),
+		{ north: (u) => isNorthern(u.id), start: NORTH_CITIES },
+	);
 }
 
 /** Cities in the order given, each with two of its communities behind it. */
