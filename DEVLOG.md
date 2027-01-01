@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 17:28 UTC — phase1652.5: one card, fewer colours (demo)
+
+**Objective**: the owner, with the kinds' colours on his phone and two screenshots of the card under the Search map: 「同一个卡片上的颜色太杂乱了 再设计一下给我demo」. One card had a black name, a blue or purple word for its kind and a green price. The feed's card has the same: a blue tag over four green figures.
+**Actions**: `apps/web/public/demos/card-colours-v1/index.html`. The cards stand on his own two screenshots (the lower half, the cards painted out and drawn again at `PlaceRow.tsx`'s and `MapRail.tsx`'s numbers), and beside them the four kinds and the feed's block. Words and places do not move; only colours do. No app code is changed.
+- A: the kind alone has a colour; the price and the feed's figures are black and bold.
+- B: one colour a card; the price and the figures take the kind's. A home's price is then red, which reads as a price cut.
+- C: the words are black and grey; the photograph has an edge in the kind's colour, as an unselected mark on the map has.
+- D: the small card as it was before phase1652.3 (kind black, price green); the feed stays as it is now, two colours.
+**Recommended**: A. A colour then says one thing, on every screen.
+**Checks**: headless Chrome at 390, 440 and 1440, all 20 combinations of the switches, no error, each card 100 high as on the phone.
+**Next steps**: his letter, then `PlaceRow.tsx`, `Figures` in `PlaceTile.tsx` and `PlaceBlock.tsx`, and an OTA on his word on phase1652.4's two bases.
+
 ## 2027-01-01 17:18 UTC — phase1652.4: OTA of the kinds' colours, to 1.3.0 and 1.2.0
 
 **Objective**: the owner: 「ota」, for phase1652.2–1652.3.
