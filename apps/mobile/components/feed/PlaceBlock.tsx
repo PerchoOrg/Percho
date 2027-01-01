@@ -287,12 +287,10 @@ interface PlaceBlockProps {
 				 * button」): the next card, where Map sits, and no title — the
 				 * home's card says all of it. Since phase834 (his pick B off
 				 * `/demos/next-home-v1`: 「那一行可以显示当前进度」) the row
-				 * between Back and Next shows which home of how many this is,
-				 * and Next is a disc that greys on the last home.
+				 * between Back and Next shows which home of how many this is.
+				 * After the last home Next is the deck's end page (phase1639).
 				 */
-				next?:
-					| { at: number; of: number; onPress?: (() => void) | undefined }
-					| undefined;
+				next?: { at: number; of: number; onPress: () => void } | undefined;
 		  }
 		| undefined;
 	/**
@@ -468,12 +466,8 @@ export function PlaceBlock({
 				{header?.next !== undefined && (
 					<Pressable
 						onPress={header.next.onPress}
-						disabled={header.next.onPress === undefined}
 						accessibilityRole="button"
 						accessibilityLabel="Next home"
-						accessibilityState={{
-							disabled: header.next.onPress === undefined,
-						}}
 						hitSlop={{
 							top: MAP_SLOP + TOUCH_SLOP,
 							bottom: MAP_SLOP + TOUCH_SLOP,
@@ -482,19 +476,10 @@ export function PlaceBlock({
 						}}
 						style={({ pressed }) => [
 							styles.backDisc,
-							header.next?.onPress === undefined
-								? null
-								: pressed
-									? styles.nextPressed
-									: styles.nextDisc,
+							pressed ? styles.nextPressed : styles.nextDisc,
 						]}
 					>
-						<View
-							style={[
-								styles.nextArm,
-								header.next.onPress === undefined && styles.nextArmOff,
-							]}
-						/>
+						<View style={styles.nextArm} />
 					</Pressable>
 				)}
 
@@ -1012,7 +997,6 @@ function sheet(k: number) {
 			borderColor: feedHeader.mapFill,
 			transform: [{ rotate: "45deg" }],
 		},
-		nextArmOff: { borderColor: feedHeader.trackOff },
 		/** Between Back and Next: the segments, then "3/12". */
 		track: {
 			flex: 1,

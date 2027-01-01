@@ -13,7 +13,9 @@
  *
  * Pure: no react, no store, no clock — same contract as the rest of `lib/feed`.
  */
+import type { EndOf } from "../place/whats-next";
 import type { AreaCardV3, FeedCardV3 } from "./card-types";
+import { inTurn } from "./for-sale";
 import type { FeedPool } from "./generate-feed";
 
 /** What the buyer has already been shown, and what they turned down. */
@@ -161,10 +163,12 @@ export type ListTab = "feed" | "search" | "saved" | "messages" | "you";
  * nothing to show and says so. Each under an id of its own: a page of "You may
  * also like" can stand over another list's.
  */
-interface PlaceList {
+export interface PlaceList {
 	cards: readonly FeedCardV3[];
 	start: number;
 	tab: ListTab;
+	/** A place opened by itself: what its first card says, and what it ends. */
+	next?: { line: string; away: boolean; end: EndOf };
 }
 const NO_LIST: PlaceList = { cards: [], start: 0, tab: "search" };
 const lists = new Map<string, PlaceList>();
@@ -174,12 +178,14 @@ export function primeList(
 	cards: readonly FeedCardV3[],
 	start: number,
 	tab: ListTab,
+	next?: PlaceList["next"],
 ): string {
 	const id = `list-${lists.size + 1}`;
 	lists.set(id, {
 		cards,
 		start: Math.max(0, Math.min(cards.length - 1, start)),
 		tab,
+		...(next ? { next } : {}),
 	});
 	return id;
 }
@@ -381,7 +387,8 @@ export function parsePlaceFocus(params: {
  * own card — the buyer came here from its page — and no composer: nothing is
  * rationed or looped, the deck simply ends.
  *
- * ALL of the place, in `freshFirst`'s order. A neighbourhood passed weeks ago
+ * ALL of the place, in `freshFirst`'s order, and of the neighbourhoods those
+ * with homes for sale before the others (`for-sale.ts`). A neighbourhood passed weeks ago
  * is still here, last: the buyer asked for this place, and a page of three
  * that shows two reads as broken.
  *
@@ -398,7 +405,7 @@ export function placeDeck(
 ): FeedCardV3[] {
 	if (kind === "area") return areaCities(pool, citySlugs);
 	return [
-		...(kind === "city" ? freshFirst(pool.communities, history) : []),
+		...(kind === "city" ? inTurn(pool.communities, history.seenIds) : []),
 		...freshFirst(pool.listings, history),
 	];
 }

@@ -28,6 +28,18 @@ describe("the feed tutorial", () => {
 		expect(useTutorialStore.getState().backDone).toBe(true);
 	});
 
+	it("keeps that a place opened by itself was swiped on from", async () => {
+		await AsyncStorage.setItem(
+			"percho-v3:feed-tutorial:v4",
+			JSON.stringify({ state: { done: true, stepsDone: true }, version: 0 }),
+		);
+		await useTutorialStore.persist.rehydrate();
+		expect(useTutorialStore.getState().ownNextDone).toBe(false);
+		useTutorialStore.getState().finishOwnNext();
+		await useTutorialStore.persist.rehydrate();
+		expect(useTutorialStore.getState().ownNextDone).toBe(true);
+	});
+
 	it("reads back what a build with the Search walk-through kept", async () => {
 		useTutorialStore.setState({ hydrated: false });
 		await AsyncStorage.setItem(

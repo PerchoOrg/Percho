@@ -626,6 +626,27 @@ describe("parsePoolResponse", () => {
 		expect(page.done).toBe(true);
 	});
 
+	it("has the communities most sold first, not in the order of their ids (phase1641)", () => {
+		const sold = (id: string, sales?: number) => ({
+			...COMMUNITY,
+			id,
+			...(sales
+				? { homeFacts: { sales, since: "2024-12", kinds: [], amenities: [] } }
+				: {}),
+		});
+		const page = parsePoolResponse({
+			pool: {
+				communities: [sold("a"), sold("b", 38), sold("c", 234), sold("d", 90)],
+			},
+		});
+		expect(page.pool.communities.map((c) => c.id)).toEqual([
+			"c",
+			"d",
+			"b",
+			"a",
+		]);
+	});
+
 	it("keeps the good rows and drops only the bad ones", () => {
 		const page = parsePoolResponse({
 			pool: {

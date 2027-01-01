@@ -12,21 +12,24 @@
  */
 import { router } from "expo-router";
 import { askPlaceCard, wholePool } from "../../hooks/use-feed-pool";
+import { useFeedSession } from "../../state/feed-session";
 import type { FeedCardV3 } from "../feed/card-types";
 import { EMPTY_POOL } from "../feed/generate-feed";
-import { type ListTab, primeList } from "../feed/place-deck";
+import { type ListTab, type PlaceList, primeList } from "../feed/place-deck";
 import { sharedCardInPool } from "../share/share-link";
 import { listCards, placeOfPath } from "./list-cards";
+import { onward } from "./onward";
 
 /** A deck of these cards, over the screen they were tapped on. */
 export function openCards(
 	cards: readonly FeedCardV3[],
 	start: number,
 	tab: ListTab,
+	next?: PlaceList["next"],
 ): void {
 	router.push({
 		pathname: "/place",
-		params: { kind: "list", id: primeList(cards, start, tab) },
+		params: { kind: "list", id: primeList(cards, start, tab, next) },
 	});
 }
 
@@ -55,6 +58,19 @@ export async function openPlace(
 		router.push(tapped as never);
 		return;
 	}
-	const list = listCards(pool, paths, tapped, card);
-	openCards(list.cards, list.start, tab);
+	const list =
+		paths.length > 0 ? listCards(pool, paths, tapped, card) : undefined;
+	if (list && list.cards.length > 1) {
+		openCards(list.cards, list.start, tab);
+		return;
+	}
+	// Tapped by itself, or the only one of its list with a card (a search for
+	// Denver): the deck goes on from it.
+	const on = onward(pool, card, new Set(useFeedSession.getState().seenIds));
+	openCards(
+		[card, ...(on?.cards ?? [])],
+		0,
+		tab,
+		on ? { line: on.line, away: on.away, end: on.end } : undefined,
+	);
 }

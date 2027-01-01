@@ -152,6 +152,8 @@ export interface PlaceBlockInput {
 	/** `deck[activeIndex]`. Undefined while the deck is empty. */
 	card: FeedCardV3 | undefined;
 	geoUnits: readonly GeoUnit[];
+	/** The metro areas: a city in one is named over it, not over its county. */
+	areas?: readonly GeoUnit[] | undefined;
 	communities: readonly CommunityCardV3[];
 	/** The questions answered — a question card's progress. */
 	answers?: readonly TradeoffAnswer[] | undefined;
@@ -365,6 +367,7 @@ export function deckProgress(at: number, of: number): DeckProgress {
 export function placeBlockModel({
 	card,
 	geoUnits,
+	areas,
 	communities,
 	answers,
 	settled,
@@ -407,7 +410,9 @@ export function placeBlockModel({
 				named: {
 					name: card.unit.name,
 					// The county is the line's second half; the state follows it.
-					where: present(place?.rest, card.unit.state).join(", "),
+					where:
+						areas?.find((a) => a.citySlugs?.includes(card.unit.citySlug ?? ""))
+							?.name ?? present(place?.rest, card.unit.state).join(", "),
 					cells: card.unit.glance?.cells ?? [],
 				},
 				explore: card.unit.citySlug

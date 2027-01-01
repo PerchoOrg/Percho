@@ -229,6 +229,22 @@ describe("city tour", () => {
 		});
 	});
 
+	it("is named over the metro area it is in, when it is in one (phase1639)", () => {
+		const m = model({
+			card: area({ citySlug: "canton-ga" }),
+			areas: [
+				{
+					...CANTON,
+					id: "area:atlanta",
+					level: "area",
+					name: "Greater Atlanta",
+					citySlugs: ["canton-ga"],
+				},
+			],
+		});
+		expect(m.named?.where).toBe("Greater Atlanta");
+	});
+
 	/**
 	 * A city can straddle two counties (Atlanta is in Fulton and DeKalb) and
 	 * the unit says neither, so without the server's line this is the city

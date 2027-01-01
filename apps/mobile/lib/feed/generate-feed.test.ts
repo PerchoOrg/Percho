@@ -1,3 +1,4 @@
+import { NO_FILTERS } from "@percho/shared/finder";
 import { describe, expect, it } from "vitest";
 import type {
 	CommunityCardV3,
@@ -232,16 +233,18 @@ describe("listings: false — a city with a film", () => {
 	const deck = (count: number, over = {}) =>
 		gen(4, { listings: false, pool, count, seenIds: NO_QUESTIONS, ...over });
 
-	it("opens on the city, then its communities", () => {
-		const { cards } = deck(5);
+	// Owner, 2026-12-31, of Greater Atlanta first: 「我们的这个特色就没有呈现出来」.
+	it("opens on a community; the city is the fifth card, after the question", () => {
+		const { cards } = deck(6, { seenIds: [] });
 		expect(cards.map((c) => c.kind)).toEqual([
+			"community",
+			"community",
+			"community",
+			"tradeoff",
 			"area",
 			"community",
-			"community",
-			"community",
-			"community",
 		]);
-		expect(cards[0]).toMatchObject({ id: "area-city:suwanee-ga" });
+		expect(cards[4]).toMatchObject({ id: "area-city:suwanee-ga" });
 	});
 
 	it("never shows a city that has no film — this deck is films only", () => {
@@ -289,9 +292,10 @@ describe("listings: false — a city with a film", () => {
 		dealt.forEach((id, i) => {
 			const before = last.get(id);
 			// A lap of the films, give or take the seam where the fresh deal
-			// (cities one in four) hands over to the loop (cities at their share).
+			// (cities one in four) hands over to the loop (cities at their share),
+			// and the first card, a community in a city's slot.
 			if (before !== undefined) {
-				expect(i - before).toBeGreaterThanOrEqual(films - cities.length);
+				expect(i - before).toBeGreaterThanOrEqual(films - cities.length - 1);
 			}
 			last.set(id, i);
 		});
@@ -1306,9 +1310,42 @@ describe("metro areas — `pool.areas`", () => {
 		gen(4, { listings: false, pool, count, seenIds: NO_QUESTIONS, ...over });
 	const metroIds = (cards: readonly FeedCardV3[]) =>
 		cards.flatMap((c) => (c.kind === "area" && c.unit.areaSlug ? [c.id] : []));
+	/** Both areas chosen in Search: the one way another than Atlanta is dealt. */
+	const both = {
+		search: {
+			filters: {
+				...NO_FILTERS,
+				where: [
+					"Greater Atlanta|greater-atlanta-ga",
+					"Greater Seattle|greater-seattle-wa",
+				],
+			},
+			kind: "all" as const,
+			queries: [],
+		},
+	};
+
+	// Owner, 2026-12-31: 「西雅图 … 用户搜的话可以搜，但是没有必要觉得它已经是一个成熟的
+	// 地方了。我们现在只 focus 在这个 Greater Atlanta」.
+	it("deals no metro area but Greater Atlanta, and no city of another, unasked", () => {
+		const bellevue = filmed("bellevue-wa", "Bellevue");
+		const wide: FeedPool = {
+			...pool,
+			near: bellevue.centroid,
+			geoUnits: [...cities, bellevue],
+			areas: [ATLANTA, { ...SEATTLE, citySlugs: ["bellevue-wa"] }],
+		};
+		const ids = (over = {}) =>
+			films(40, { pool: wide, ...over }).cards.map((c) => c.id);
+		expect(ids()).toContain("area-area:greater-atlanta-ga");
+		expect(ids()).not.toContain("area-area:greater-seattle-wa");
+		expect(ids()).not.toContain("area-city:bellevue-wa");
+		expect(ids(both)).toContain("area-area:greater-seattle-wa");
+		expect(ids(both)).toContain("area-city:bellevue-wa");
+	});
 
 	it("deals an area before the first of its cities, one to a geo slot (phase1637)", () => {
-		const { cards } = films(16);
+		const { cards } = films(17, both);
 		const geo = cards.filter((c) => c.kind === "area").map((c) => c.id);
 		expect(geo.slice(0, 4)).toEqual([
 			"area-area:greater-atlanta-ga",
@@ -1318,7 +1355,7 @@ describe("metro areas — `pool.areas`", () => {
 			"area-area:greater-seattle-wa",
 		]);
 		// The films deck's rhythm is kept: a geo card, then three communities.
-		expect(cards.slice(0, 5).map((c) => c.kind)).toEqual([
+		expect(cards.slice(4, 9).map((c) => c.kind)).toEqual([
 			"area",
 			"community",
 			"community",
@@ -1328,7 +1365,7 @@ describe("metro areas — `pool.areas`", () => {
 	});
 
 	it("shows each area once while there is anything not yet shown", () => {
-		const { cards, exhausted } = films(4 + POOL.communities.length);
+		const { cards, exhausted } = films(4 + POOL.communities.length, both);
 		expect(exhausted).toBe(false);
 		expect(metroIds(cards)).toHaveLength(2);
 		expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
@@ -1336,6 +1373,7 @@ describe("metro areas — `pool.areas`", () => {
 
 	it("goes on to the cities once the areas have been seen", () => {
 		const { cards } = films(1, {
+			rotate: 4,
 			seenIds: [
 				...NO_QUESTIONS,
 				"area-area:greater-atlanta-ga",
@@ -1348,7 +1386,10 @@ describe("metro areas — `pool.areas`", () => {
 	it("deals an area where the pool has no filmed city at all", () => {
 		// No geo slot in this deck: the area takes a community's, from the
 		// fourth card, and never two running.
-		const { cards } = films(8, { pool: { ...pool, geoUnits: [] } });
+		const { cards } = films(8, {
+			...both,
+			pool: { ...pool, geoUnits: [] },
+		});
 		expect(cards.map((c) => c.kind)).toEqual([
 			"community",
 			"community",
@@ -1363,7 +1404,7 @@ describe("metro areas — `pool.areas`", () => {
 	});
 
 	it("deals each area once in the deck with homes, which has no geo slot", () => {
-		const { cards } = gen(4, { pool, count: 24 });
+		const { cards } = gen(4, { pool, count: 24, ...both });
 		expect(metroIds(cards)).toEqual([
 			"area-area:greater-atlanta-ga",
 			"area-area:greater-seattle-wa",
@@ -1417,6 +1458,80 @@ describe("metro areas — `pool.areas`", () => {
 	});
 });
 
+// ─── homes for sale first (phase1639) ────────────────────────────────────────
+
+describe("places with homes for sale come before those without", () => {
+	const selling = POOL.communities.map((c, i) => ({
+		...c,
+		geoUnitId: i < 3 ? "city:milton-ga" : "city:suwanee-ga",
+		...(i % 3 === 0 ? { homesForSale: 4 } : {}),
+	}));
+	const place = (slug: string): GeoUnit => ({
+		...unit(slug, "city", slug),
+		videoUrl: `https://videodelivery.net/${slug}/manifest/video.m3u8`,
+		citySlug: slug,
+	});
+	const pool: FeedPool = {
+		...POOL,
+		communities: selling,
+		// By id alone Buford is first, and nothing is for sale there.
+		geoUnits: [place("buford-ga"), place("milton-ga"), place("suwanee-ga")],
+	};
+	const have = new Set(
+		selling.filter((c) => c.homesForSale).map((c) => c.id as string),
+	);
+	const dealt = (over = {}) =>
+		gen(4, {
+			listings: false,
+			pool,
+			count: 3 + selling.length,
+			seenIds: NO_QUESTIONS,
+			...over,
+		}).cards;
+	const communities = (cards: readonly FeedCardV3[]) =>
+		cards.flatMap((c) => (c.kind === "community" ? [c.id] : []));
+	const first = [...have].length;
+
+	it("for a buyer who has shown nothing, and for one who likes one without", () => {
+		expect(new Set(communities(dealt()).slice(0, first))).toEqual(have);
+		const without = selling.find((c) => !have.has(c.id));
+		const liked = applyLike(EMPTY_SIGNALS, {
+			id: without?.id ?? "",
+			kind: "community",
+			geoUnitId: without?.geoUnitId,
+		});
+		expect(
+			new Set(communities(dealt({ signals: liked })).slice(0, first)),
+		).toEqual(have);
+	});
+
+	it("the cities they are in before the others", () => {
+		expect(dealt().flatMap((c) => (c.kind === "area" ? [c.id] : []))).toEqual([
+			"area-city:milton-ga",
+			"area-city:suwanee-ga",
+			"area-city:buford-ga",
+		]);
+	});
+
+	it("after what was asked for: a name typed in Search comes first", () => {
+		const without = selling.find((c) => !have.has(c.id));
+		const cards = dealt({
+			search: {
+				filters: NO_FILTERS,
+				kind: "all",
+				queries: [without?.name ?? ""],
+			},
+		});
+		expect(communities(cards).slice(0, first + 1)).toContain(without?.id);
+	});
+
+	it("leaves none out", () => {
+		expect(new Set(communities(dealt()))).toEqual(
+			new Set(selling.map((c) => c.id)),
+		);
+	});
+});
+
 // ─── near, and much sold (phase1637) ─────────────────────────────────────────
 
 describe("the order of the cities", () => {
@@ -1439,7 +1554,7 @@ describe("the order of the cities", () => {
 		...POOL,
 		geoUnits: [
 			city("acworth-ga", { lat: 34.07, lng: -84.68 }, 0.37),
-			city("alpharetta-ga", { lat: 34.08, lng: -84.27 }, 0.41),
+			city("lawrenceville-ga", { lat: 34.08, lng: -84.27 }, 0.41),
 			city("atlanta-ga", at.atlanta, 0.99),
 			city("bellevue-wa", at.bellevue, 0.4),
 			city("macon-ga", { lat: 32.84, lng: -83.63 }, 0.12),
@@ -1460,7 +1575,7 @@ describe("the order of the cities", () => {
 	it("is the cities near the phone first, the most sold before the rest", () => {
 		expect(order(at.atlanta)).toEqual([
 			"atlanta-ga",
-			"alpharetta-ga",
+			"lawrenceville-ga",
 			"acworth-ga",
 			"seattle-wa",
 			"macon-ga",
@@ -1477,7 +1592,7 @@ describe("the order of the cities", () => {
 		const bySales = [
 			"atlanta-ga",
 			"seattle-wa",
-			"alpharetta-ga",
+			"lawrenceville-ga",
 			"bellevue-wa",
 			"acworth-ga",
 			"macon-ga",
@@ -1496,6 +1611,179 @@ describe("the order of the cities", () => {
 			"bellevue-wa",
 			"seattle-wa",
 		]);
+	});
+});
+
+/**
+ * Owner, 2026-12-31, of the first community everyone new was shown: 「你不能完全
+ * 就是 random 呀，你得根据销量或者是它的 popularity 去来做 … 跟 city 一样」.
+ */
+describe("the order of the communities (phase1641)", () => {
+	const at = {
+		atlanta: { lat: 33.76, lng: -84.42 },
+		suwanee: { lat: 34.05, lng: -84.07 },
+		seattle: { lat: 47.6, lng: -122.3 },
+	};
+	const place = (id: string, where: { lat: number; lng: number }, n: number) =>
+		({
+			...POOL.communities[0],
+			id,
+			slug: id,
+			name: id,
+			...where,
+			homesForSale: 2,
+			homeFacts: { sales: n, since: "2024-12", kinds: [], amenities: [] },
+		}) as CommunityCardV3;
+	const pool: FeedPool = {
+		...POOL,
+		geoUnits: [],
+		areas: [
+			{
+				...unit("area:atlanta", "area", "Greater Atlanta"),
+				areaSlug: "greater-atlanta-ga",
+				centroid: at.atlanta,
+			},
+		],
+		communities: [
+			place("butner", at.atlanta, 38),
+			place("kirkwood", at.atlanta, 234),
+			place("suwanee-station", at.suwanee, 90),
+			// The most sold of all, and far from everyone.
+			place("big-canoe", { lat: 34.9, lng: -85.2 }, 295),
+		],
+	};
+	const first = (near: FeedPool["near"], signals = EMPTY_SIGNALS) =>
+		gen(4, {
+			listings: false,
+			pool: { ...pool, near },
+			signals,
+			count: 1,
+			seenIds: NO_QUESTIONS,
+		}).cards[0]?.id;
+
+	it("opens on the most sold of those near the phone", () => {
+		expect(first(at.atlanta)).toBe("kirkwood");
+	});
+
+	it("is measured from Atlanta for a phone elsewhere, or nobody knows where", () => {
+		expect(first(at.seattle)).toBe("kirkwood");
+		expect(first(undefined)).toBe("kirkwood");
+	});
+
+	it("deals the three dozen nearest and most sold before any other", () => {
+		const many = Array.from({ length: 60 }, (_, i) =>
+			place(`p${i}`, at.atlanta, 60 - i),
+		);
+		const ids = gen(4, {
+			listings: false,
+			pool: { ...pool, areas: [], communities: many, near: at.atlanta },
+			count: 36,
+			seenIds: NO_QUESTIONS,
+		}).cards.map((c) => c.id);
+		expect(new Set(ids)).toEqual(new Set(many.slice(0, 36).map((c) => c.id)));
+	});
+});
+
+/** Owner, 2026-12-31: 「我们主要是在推亚特兰大北部 … 刚开始的时候，可以从这些北部的城市和 community 开始」. */
+describe("the north of Atlanta first (phase1642)", () => {
+	const at = { lat: 33.76, lng: -84.42 };
+	const city = (slug: string, heat: number): GeoUnit => ({
+		...unit(slug, "city", slug),
+		centroid: at,
+		heat,
+		videoUrl: `https://videodelivery.net/${slug}/manifest/video.m3u8`,
+		citySlug: slug,
+	});
+	const some = (id: string, slug: string, sales: number, n: number) =>
+		Array.from(
+			{ length: n },
+			(_, i) =>
+				({
+					...POOL.communities[0],
+					id: `${id}-${i}`,
+					slug: `${id}-${i}`,
+					name: `${id}-${i}`,
+					geoUnitId: `city:${slug}`,
+					...at,
+					homesForSale: 2,
+					homeFacts: { sales, since: "2024-12", kinds: [], amenities: [] },
+				}) as CommunityCardV3,
+		);
+	const pool: FeedPool = {
+		...POOL,
+		near: at,
+		geoUnits: [
+			city("atlanta-ga", 0.99),
+			city("decatur-ga", 0.45),
+			city("alpharetta-ga", 0.41),
+			city("cumming-ga", 0.49),
+			city("milton-ga", 0.17),
+			city("roswell-ga", 0.35),
+		],
+		communities: [
+			...some("intown", "atlanta-ga", 290, 20),
+			...some("north", "alpharetta-ga", 40, 20),
+		],
+	};
+	const dealt = (over = {}) =>
+		gen(4, {
+			listings: false,
+			pool,
+			count: 30,
+			seenIds: NO_QUESTIONS,
+			...over,
+		}).cards;
+	const northern = (cards: readonly FeedCardV3[]) =>
+		cards.flatMap((c) =>
+			c.kind === "community" ? [c.id.startsWith("north")] : [],
+		);
+	const half = (flags: readonly boolean[]) => flags.filter(Boolean).length;
+
+	it("is twelve communities, then half and half with the most sold", () => {
+		const flags = northern(dealt());
+		expect(flags.slice(0, 12)).toEqual(Array(12).fill(true));
+		expect(half(flags.slice(12))).toBeGreaterThan(0);
+		expect(half(flags.slice(12))).toBeLessThan(flags.length - 12);
+	});
+
+	it("does not start again with every page", () => {
+		const first = dealt().map((c) => c.id);
+		const flags = northern(
+			dealt({ seenIds: [...NO_QUESTIONS, ...first.slice(0, 16)], count: 6 }),
+		);
+		expect(half(flags)).toBeLessThan(flags.length);
+	});
+
+	it("is three cities, then one of the rest and one of these", () => {
+		// A home for sale in every one of them: without, a city comes after.
+		const communities = pool.geoUnits.flatMap((u) =>
+			some(u.name, u.citySlug ?? "", 50, 4),
+		);
+		expect(
+			dealt({ pool: { ...pool, communities } }).flatMap((c) =>
+				c.kind === "area" ? [c.unit.name] : [],
+			),
+		).toEqual([
+			"cumming-ga",
+			"alpharetta-ga",
+			"roswell-ga",
+			"atlanta-ga",
+			"milton-ga",
+			"decatur-ga",
+		]);
+	});
+
+	it("is over at the first heart, and where a search says where", () => {
+		const liked = applyLike(EMPTY_SIGNALS, {
+			id: "intown-0",
+			kind: "community",
+			geoUnitId: "city:atlanta-ga",
+		});
+		expect(half(northern(dealt({ signals: liked })).slice(0, 4))).toBeLessThan(
+			4,
+		);
+		const search = { filters: NO_FILTERS, kind: "all", queries: ["intown"] };
+		expect(northern(dealt({ search }))[0]).toBe(false);
 	});
 });
 

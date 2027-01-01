@@ -31,6 +31,9 @@
  * tap on it, and for who had been through the walk-through), and nothing dims
  * the tab bar any more.
  *
+ * phase1639: `ownNextDone` — swiped on once from a place opened by itself, so
+ * the line that says what follows it has been read (`lib/place/onward.ts`).
+ *
  * The Search tab's walk-through (phase758) and its `searchDone` went in
  * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
  * `/demos/app-subtraction-v1`): its three steps said what the buttons already
@@ -52,6 +55,9 @@ interface TutorialState {
 	/** Swiped back to a card once, or told how (phase1526). */
 	backDone: boolean;
 	finishBack: () => void;
+	/** Swiped on from a place opened by itself (phase1639). */
+	ownNextDone: boolean;
+	finishOwnNext: () => void;
 	/** The Agent tab's ＋ has been tapped, or its walk-through (phase989) ended. */
 	agentStepsDone: boolean;
 	finishAgent: () => void;
@@ -66,6 +72,8 @@ export const useTutorialStore = create<TutorialState>()(
 			finish: () => set({ done: true, stepsDone: true }),
 			backDone: false,
 			finishBack: () => set({ backDone: true }),
+			ownNextDone: false,
+			finishOwnNext: () => set({ ownNextDone: true }),
 			agentStepsDone: false,
 			finishAgent: () => set({ agentStepsDone: true }),
 		}),
@@ -76,6 +84,7 @@ export const useTutorialStore = create<TutorialState>()(
 				done: s.done,
 				stepsDone: s.stepsDone,
 				backDone: s.backDone,
+				ownNextDone: s.ownNextDone,
 				agentStepsDone: s.agentStepsDone,
 			}),
 			onRehydrateStorage: () => () => {

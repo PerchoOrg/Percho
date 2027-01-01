@@ -113,6 +113,22 @@ describe("placeDeck — a place's own page", () => {
 		]);
 	});
 
+	it("a city's has those with homes for sale first, among the new and the seen (phase1639)", () => {
+		const selling = (c: CommunityCardV3) => ({ ...c, homesForSale: 2 });
+		const some: FeedPool = {
+			geoUnits: [],
+			communities: [edinburgh, selling(harvest), aberdeen, selling(windward)],
+			listings: [],
+		};
+		const history: SwipeHistory = { seenIds: new Set(["harvest-park"]) };
+		expect(ids(placeDeck(some, "city", history))).toEqual([
+			"windward",
+			"edinburgh",
+			"aberdeen",
+			"harvest-park",
+		]);
+	});
+
 	it("a neighbourhood's is its homes, not its own card", () => {
 		const one: FeedPool = { ...narrowed, communities: [edinburgh] };
 		expect(ids(placeDeck(one, "community", NOTHING))).toEqual(["h1"]);

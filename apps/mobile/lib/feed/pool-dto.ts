@@ -40,6 +40,7 @@ import type {
 	SpotlightBy,
 } from "./card-types";
 import { TRADEOFFS } from "./content";
+import { mostSold } from "./for-sale";
 import type { FeedPool } from "./generate-feed";
 import type { GeoLevel, GeoStats, GeoUnit } from "./geo-unit";
 import { GEO_LEVELS } from "./geo-unit";
@@ -758,9 +759,11 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 				.map(parseGeoUnit)
 				.filter((u): u is GeoUnit => u !== null),
 			listings: parsedListings,
-			communities: communities
-				.map(parseCommunity)
-				.filter((c): c is CommunityCardV3 => c !== null),
+			communities: mostSold(
+				communities
+					.map(parseCommunity)
+					.filter((c): c is CommunityCardV3 => c !== null),
+			),
 			dimPhotos: dimPhotos(pool.dimPhotos),
 			roomPhotos: roomPhotos(pool.roomPhotos),
 			...(areas.length > 0 ? { areas } : {}),
