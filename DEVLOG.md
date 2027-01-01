@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 16:13 UTC — phase1652.1: the kind tag's top on the name's top, and six more sets of colours (demo)
+
+**Objective**: the owner on `/demos/kind-tags-v1`: size A is right, but its top edge has to be level with the top edge on the right, 「不然显得有点乱」; a colour for each kind is good; more sets of colours, and they must go with the app's look.
+**Actions**: `apps/web/public/demos/kind-tags-v2/index.html` (photographs are v1's). No app code is changed.
+**Alignment**: the tag's top is at the top of the name's capitals, 3.8 above the row's top at 390 wide (30 high, 15 pt as in A). A name that gives up size was centred on its line, so its top sank; here it keeps its top and its bottom rises, and the tag never moves. A second way is drawn beside it: 36 high, the city line up by 1.8, both edges level.
+**Colours**: 3 is v1's; 4 green, grey, black, white; 5 cool; 6 earth; 7 jewel; 8 green, blue, black, and terracotta for Home; 9 is 8 as outlines. Community is Percho's green in all. White words on every fill are 4.5:1 or more. The nearest two of a set, to red-green colour blind eyes: 3 and 6 come close, 4 and 8 stay furthest apart.
+**Recommended**: the first way, 8.
+**His sentence 「不告诉我为什么」** may be 「并告诉我为什么」 misheard: the reasons are on the page, folded.
+**Checks**: headless Chrome at 1360 and 390, all 84 combinations of the switches; `pnpm check`'s parts.
+**Next steps**: his word, then the app: `PlaceBlock.tsx` (tag, name's top) and `PlaceTag` on the tiles.
+
 ## 2027-01-01 16:03 UTC — phase1652: a demo of the kind tag, its size and its colour
 
 **Objective**: the owner, 2027-01-01, on the tag at a card's top left (Community, City, Metro area, Home): 「大小合适吗？颜色要不要有区别？… 底下那方还是有点空」, and a few demos.

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>标签第二版：对齐和颜色</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F4;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1360px;margin:0 auto;padding:26px 16px 90px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px}
+h2{font-size:21px;line-height:1.35;margin:52px 0 4px}
+h3{font-size:16.5px;line-height:1.4;margin:0}
+p{margin:6px 0;max-width:780px;color:#3d4440}
+ul{margin:8px 0;padding-left:20px;max-width:780px;color:#3d4440}li{margin:5px 0}b{color:#111}
+.row{display:flex;flex-wrap:wrap;gap:30px 24px;margin-top:18px;align-items:flex-start}
+.opt{width:312px}.opt>p{font-size:14.5px;line-height:1.55;margin:3px 0 10px}
+@media(min-width:1000px){.opt>p{min-height:68px}}
+@media(max-width:700px){.opt{width:351px;max-width:100%}.s{zoom:.9!important}.opt.half{width:100%}}
+.s{width:390px;zoom:.8;background:#fff;overflow:hidden;border-radius:26px;box-shadow:0 0 0 1px #d8dcd9;position:relative}
+.s+.s{margin-top:14px}
+.s.phone{border-radius:46px;box-shadow:0 0 0 1px #cdd3cf,0 10px 30px rgba(0,0,0,.10)}
+.room{height:28px}.phone .room{height:72px;position:relative}
+.phone .room::before{content:"9:41";position:absolute;left:54px;top:19px;font-size:17px;font-weight:600}
+/* The block over the card, at 390 wide: PlaceBlock.tsx's own numbers. */
+.blk{padding:0 19px}
+.nrow{height:44px;position:relative}
+.tag{flex:none;display:inline-flex;align-items:center;white-space:nowrap;font-weight:600;color:var(--ink);background:var(--fill);height:var(--h);font-size:var(--f);padding:0 calc(var(--p) + 7px) 0 11px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%)}
+.tag.now{--h:24px;--f:12.3px;--p:9px}
+.tag.a{--h:30px;--f:15px;--p:11px}
+.tag.b{--h:40px;--f:18px;--p:15px}
+.tag.c{--h:28px;--f:14px;--p:10.5px}
+.tag.line{position:relative;background:#0E4534}
+.tag.line::before{content:"";position:absolute;inset:1.6px 2.6px 1.6px 1.6px;background:#fff;border-radius:3px 0 0 3px;clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,0 100%)}
+.tag.line span{position:relative}
+.name{font-weight:700;letter-spacing:-.5px;white-space:nowrap;text-align:right;color:#111}
+.where{font-size:13px;color:#5E5E5E;white-space:nowrap}
+.abs{position:absolute;display:flex;align-items:center}
+.f{height:54px;margin-top:8px;border-top:1px solid #e2e2e2;display:flex;align-items:center;justify-content:space-between}
+.f div{text-align:center}.f div:first-child{text-align:left}.f div:last-child{text-align:right}
+.f i{width:1px;height:36px;background:#D4D4D4}
+.f b{display:block;font-size:17px;line-height:21px;letter-spacing:-.3px;color:#0E4534;white-space:nowrap}
+.f small{display:block;margin-top:2px;font-size:12.5px;line-height:15px;color:#5E5E5E;white-space:nowrap}
+.disc{flex:none;width:32px;height:32px;border-radius:16px;background:#F2F2F2;display:flex;align-items:center;justify-content:center}
+.disc::after{content:"";width:9px;height:9px;margin-left:3px;border-left:2px solid #0E4534;border-bottom:2px solid #0E4534;transform:rotate(45deg)}
+.disc.nx{background:#0E4534}.disc.nx::after{margin:0 3px 0 0;border:0;border-right:2px solid #fff;border-top:2px solid #fff}
+.trk{display:flex;align-items:center;gap:12px;height:44px}
+.segs{flex:1;display:flex;gap:3px;align-items:center}.segs i{flex:1;height:4px;border-radius:2px;background:#E3E3DF}.segs i.on{background:#9DBDB0}.segs i.nw{background:#0E4534;height:6px;border-radius:3px}
+.frac{font-size:13px;font-weight:600;color:#0E4534}
+.card{margin:14px 11px 0;height:537px;border-radius:28px;background:#2b2f2c center/cover;position:relative;overflow:hidden;color:#fff}
+.cut .card{height:118px;border-radius:28px 28px 0 0}
+.card.tall{height:599px}.cut .card.tall{height:180px;background-position:center 30%}
+.cut .rb,.cut .sub,.cut .bar,.cut .shade,.cut .sheet div:not(.fm){display:none}.cut .sheet{padding-top:30px;padding-bottom:12px}
+.shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.spot{position:absolute;left:12px;top:15px;height:28px;display:flex;align-items:center;gap:6px;background:rgba(14,13,11,.5);font-size:13px;font-weight:600;border-radius:14px;padding:0 11px}
+.ds{position:absolute;right:12px;top:12px;display:flex;gap:8px}.ds span{width:34px;height:34px;border-radius:17px;background:rgba(14,13,11,.5);display:flex;align-items:center;justify-content:center}
+.ds svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.rb{position:absolute;right:20px;bottom:30px;display:flex;flex-direction:column;gap:12px;align-items:center;font-size:12px;font-weight:600;text-align:center}
+.rb span{display:block;width:45px;height:45px;border-radius:23px;background:rgba(255,255,255,.94);margin:0 auto 5px;display:flex;align-items:center;justify-content:center}
+.rb svg{width:20px;height:20px;fill:none;stroke:#111;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.sub{position:absolute;left:24px;bottom:28px;font-size:15px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.bar{position:absolute;left:24px;right:24px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.4)}.bar::after{content:"";display:block;width:12%;height:3px;border-radius:2px;background:#fff}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:54px 18px 18px;background:linear-gradient(rgba(14,69,52,0),rgba(14,69,52,.72) 54px,rgba(14,69,52,.95))}
+.sheet b{display:block;color:#fff;font-size:28px;line-height:34px;letter-spacing:-.4px}.sheet div{font-size:14.5px;line-height:22px}
+.sheet .fm{display:flex;align-items:center;gap:7px;font-size:12px;margin-top:4px}.sheet img{height:14px;background:#fff;border-radius:3px;padding:2px 3px}
+.tabs{height:78px;display:flex;justify-content:space-around;padding-top:16px;font-size:11.5px;font-weight:600;color:#8a8a8a}.tabs b{color:#0E4534}
+.ctl{position:sticky;top:0;z-index:5;background:#F4F5F4;padding:10px 0 8px;display:grid;gap:8px;max-width:470px}
+.seg{display:grid;grid-template-columns:44px 1fr;align-items:center;font-size:14px;color:#555}
+.seg div{display:flex;gap:6px}
+.seg button{flex:1;font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 4px;border-radius:9px;border:1px solid #c9cfcb;background:#fff;color:#222;cursor:pointer}
+.seg button[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+.seg button:focus-visible{outline:2px solid #257DE0;outline-offset:2px}
+.try{max-width:390px}.try .s{zoom:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.tile{aspect-ratio:3/4;border-radius:14px;background:#333 center/cover;position:relative;overflow:hidden;color:#fff}
+.tile .chip{position:absolute;left:7px;top:7px;font-size:12px;line-height:16px;font-weight:600;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.92);color:#111}
+.tile .chip.on{background:var(--fill);color:var(--ink);font-size:13px;line-height:18px;padding:4px 9px}
+.tile .chip.on.ln{box-shadow:inset 0 0 0 1.5px #0E4534}
+.tile .w{position:absolute;left:10px;right:10px;bottom:9px;line-height:1.35}.tile .w b{display:block;color:#fff;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile .w small{font-size:12.5px;color:rgba(255,255,255,.8)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.sw .tag{--h:28px;--f:14px;--p:10px}
+
+.tag.both{--h:36px;--f:15.5px;--p:12.5px}
+.tag.ol{position:relative;background:var(--fill)}
+.tag.ol::before{content:"";--q:calc(var(--p) - 1.15px);position:absolute;inset:1.6px 1.97px 1.6px 1.6px;background:#fff;border-radius:3px 0 0 3px;clip-path:polygon(0 0,calc(100% - var(--q)) 0,100% 50%,calc(100% - var(--q)) 100%,0 100%)}
+.tag.ol span{position:relative}
+.nm{position:absolute;right:0;display:block;line-height:31px}
+.sch{width:312px}.sch h3{margin-bottom:2px}
+.sch .s .blk{padding-top:22px}.sch .s .blk+.blk{margin-top:0}
+.sch .s .blk:last-of-type{padding-bottom:4px}
+.sch .grid{padding:12px 16px 16px}
+details{font-size:14.5px;line-height:1.55;color:#3d4440;margin:0 0 10px}summary{cursor:pointer;color:#555;padding:4px 0}
+.tile .chip.on.ol{box-shadow:inset 0 0 0 1.5px var(--fill);background:#fff}
+@media(max-width:700px){.sch{width:351px;max-width:100%}}
+.seg button{min-width:0}
+</style>
+</head>
+<body><main>
+<h1>标签第二版：上边对齐，六套新颜色</h1>
+<p>大小用你选的 A。标签的上边，现在和右边名字的上边在同一条线上。App 还没有改。</p>
+
+<h2>自己拨一拨</h2>
+<div class="try"><div class="ctl" id="ctl"></div><div id="phone"></div></div>
+
+<h2>一、对齐</h2>
+<p>名字不管长短，上边都在同一个高度，标签也不动。中间一张是从列表点进来的样子，左边多一个返回键。</p>
+<div class="row" id="al"></div>
+
+<h2>二、颜色</h2>
+<p>小区在每一套里都是 Percho 的绿。上面是卡片顶上的样子，下面是 Saved 里的小图。3 是上一版那套，放在最前面对比。</p>
+<div class="row" id="cols"></div>
+
+<h2>请回复</h2>
+<p>对齐选甲或乙，颜色选一个数字，比如 <b>「甲 8」</b>。</p>
+</main>
+<script>
+const P='/demos/kind-tags-v1/';
+const C={
+ windward:{k:'Community',n:'Windward',w:'Alpharetta, GA',img:'windward',spot:'Windward Clubhouse',sub:'a private 200-acre lake without',cells:[['$900K','median price'],['1996','year built'],['$80/mo','HOA fee'],['Top-rated','schools']],by:['Homes','Explore']},
+ sugarloaf:{k:'Community',n:'Sugarloaf Country Club',w:'Duluth, GA',img:'sugarloaf',spot:'Sugarloaf Country Club Pool',sub:'camps and theme nights',cells:[['$1.8M','median price'],['2001','year built'],['$245/mo','HOA fee'],['Excellent','schools']],by:['Homes','Explore']},
+ alpharetta:{k:'City',n:'Alpharetta',w:'Greater Atlanta',img:'alpharetta',spot:'Avalon',sub:'doubles as a second downtown',cells:[['$725K','median price'],['55 min','to Atlanta'],['146K','people'],['Top-rated','schools']],by:['Communities','Explore']},
+ atlanta:{k:'Metro area',n:'Greater Atlanta',w:'GA',img:'atlanta',spot:'Fox Theatre',sub:'6.5 million people live',cells:[['$403K','median price'],['32 min','avg commute'],['47','days at 90°F'],['116','wet days a year']],by:['Cities','Explore']},
+ home:{k:'Home',n:'5300 Johns View St',w:'Alpharetta',img:'home',price:'$667,000'}
+};
+const SVG={snd:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9v6M18.5 7.5v9"/></svg>',hrt:'<svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20z"/></svg>',shr:'<svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7 3.2L13.500 21zM21 3 10 13.700"/></svg>',home:'<svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg>',info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/></svg>'};
+const K=['Community','City','Metro area','Home'];
+const mk=(t,why,a,o)=>({t,why,ol:!!o,c:Object.fromEntries(K.map((k,i)=>[k,a[i]]))});
+const COL={
+ 3:mk('3 · 四个深色（上一版）','四个一样深，最稳重；但城市和都会区放在一起，要看一眼才分得清。',['#0E4534','#1C3D63','#4A2C55','#6E3B22']),
+ 4:mk('4 · 绿、灰、黑、白','只用 App 里已经有的颜色，和整体最搭。分得清，但比较素。',['#0E4534','#69706C','#161616','#FFFFFF']),
+ 5:mk('5 · 冷色','绿、湖蓝、夜蓝、灰蓝，都是冷色，和绿是一家，安静。房子的灰蓝不显眼。',['#0E4534','#1F6A99','#14234A','#66727D']),
+ 6:mk('6 · 大地色','绿、橄榄、树皮、红陶，像树和土，和深绿很自然。整体偏暗、偏暖。',['#0E4534','#77722A','#3A2A20','#8A3A22']),
+ 7:mk('7 · 宝石色','绿、宝蓝、紫、酒红，比 3 亮一级。分得最快，也最抢眼，离现在的素净远一些。',['#0E4534','#1D4FA0','#6B2F86','#A3283F']),
+ 8:mk('8 · 绿、蓝、黑，房子用暖色','三种「地方」用冷色和黑，只有「房子」是红陶色：能买的东西一眼就跳出来。深浅也拉开了，分不清红绿的人也能认。',['#0E4534','#1E6285','#141414','#A14B2A']),
+ 9:mk('9 · 白底描边','颜色和 8 一样，只画边和字。最轻，不抢名字；但在照片上没有实心的清楚。',['#0E4534','#1E6285','#141414','#A14B2A'],1)
+};
+const look=(k,col)=>{const s=COL[col],f=s.c[k];if(s.ol)return ['ol',f,f];if(f==='#FFFFFF')return ['ol','#161616','#161616'];return ['',f,'#fff']};
+const tag=(k,size,col)=>{const [o,f,i]=look(k,col);return `<span class="tag ${size} ${o}" style="--fill:${f};--ink:${i}"><span>${k}</span></span>`};
+const figs=c=>`<div class="f">${c.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('<i></i>')}</div>`;
+// Where the top of a 26 pt capital stands now, from the row's top; the tag's top is there.
+const CAP=-3.8;
+const AL={mid:{t:'上一版的 A',d:'标签在两行的正中间，上边比名字低 6。',cls:'a',tag:2,cap:CAP,city:20,h:30},
+ top:{t:'甲 · 上边对齐（你说的）',d:'大小不变（高 30，字 15），只往上挪，和名字的上边齐。',cls:'a',tag:CAP,cap:CAP,city:20,h:30},
+ both:{t:'乙 · 下边也对齐',d:'标签再高一点（高 36，字 15.5），城市名往上靠一点：上边齐名字，下边齐城市名，下面更不空。代价是标签更重。',cls:'both',tag:.2,cap:.2,city:18.2,h:36}};
+function head(c,al,col,back){
+ const A=AL[al],mid=A.tag+A.h/2;
+ if(c.k==='Home'){
+  const seg=Array.from({length:12},(_,i)=>`<i class="${i<2?'on':i===2?'nw':''}"></i>`).join('');
+  return `<div class="blk"><div class="trk"><span class="disc"></span>${tag('Home',A.cls,col)}<div class="segs">${seg}</div><span class="frac">3/12</span><span class="disc nx"></span></div></div>`;
+ }
+ return `<div class="blk"><div class="nrow" data-cap="${A.cap}">${back?`<span class="disc" style="position:absolute;left:0;top:${mid-16}px"></span>`:''}<div class="abs tg" style="left:${back?44:0}px;top:${A.tag}px">${tag(c.k,A.cls,col)}</div><span class="name nm">${c.n}</span><div class="abs where" style="right:0;top:${A.city}px;height:26px">${c.w}</div></div>${figs(c.cells)}</div>`;
+}
+function face(c){
+ const bg=`background-image:url(${P}${c.img}.webp)`;
+ const ds=`<div class="ds"><span>${SVG.snd}</span><span>${SVG.hrt}</span><span>${SVG.shr}</span></div>`;
+ if(c.k==='Home')return `<div class="card tall" style="${bg}">${ds}<div class="sheet"><b>${c.price}</b><div>4 beds · 3 baths · 2,559 sqft · Built 1989</div><div>5300 Johns View Street, Alpharetta, GA</div><div class="fm"><img src="${P}fmls.webp" alt="FMLS">FMLS #7844790 · Listed by HomeSmart</div></div></div>`;
+ return `<div class="card" style="${bg}"><div class="shade"></div><div class="spot">${c.spot}</div>${ds}<div class="rb"><div><span>${SVG.home}</span>${c.by[0]}</div><div><span>${SVG.info}</span>${c.by[1]}</div></div><div class="sub">${c.sub}</div><div class="bar"></div></div>`;
+}
+const screen=(c,al,col,full,back)=>`<div class="s ${full?'phone':'cut'}"><div class="room"></div>${head(c,al,col,back)}${face(c)}${full?'<div class="tabs"><b>Feed</b><span>Search</span><span>Saved</span><span>Messages</span><span>You</span></div>':''}</div>`;
+// A name gives up size when it does not fit, and keeps the top of its capitals where it is.
+function lay(root){root.querySelectorAll('.nrow').forEach(r=>{
+ const n=r.querySelector('.nm'),t=r.querySelector('.tg'),room=352-t.offsetLeft-t.offsetWidth-9;let s=26;n.style.fontSize=s+'px';
+ while(n.offsetWidth>room&&s>12){s-=.5;n.style.fontSize=s+'px'}
+ const a=Math.round(.952*s),d=Math.round(.242*s);n.style.top=Number(r.dataset.cap)-((31-a-d)/2+a-.7046*s)+'px';
+})}
+const tile=(c,col)=>{const [o,f,i]=look(c.k,col);return `<div class="tile" style="background-image:url(${P}${c.img}.webp)"><div class="shade"></div><span class="chip on ${o}" style="--fill:${f};--ink:${i}">${c.k}</span><div class="w"><b>${c.n}</b><small>${c.price||c.cells[0][0]} · ${c.k==='Home'?'4 bd · 3 ba':c.w.split(',')[0]}</small>${c.k==='Home'?'<br><small>FMLS #7844790</small>':''}</div></div>`};
+const $=id=>document.getElementById(id);
+const st={al:'top',col:'8',card:'windward'};
+const groups=[['对齐','al',[['top','甲'],['both','乙'],['mid','上一版']]],['颜色','col',Object.keys(COL).map(k=>[k,k])],['卡片','card',[['windward','小区'],['alpharetta','城市'],['atlanta','都会区'],['home','房子']]]];
+$('ctl').innerHTML=groups.map(([l,g,o])=>`<div class="seg"><span>${l}</span><div role="group" aria-label="${l}">${o.map(([v,t])=>`<button data-g="${g}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('');
+function draw(){$('phone').innerHTML=screen(C[st.card],st.al,st.col,true);lay($('phone'));document.querySelectorAll('#ctl button').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.g]===b.dataset.v)))}
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st[b.dataset.g]=b.dataset.v;draw()});
+draw();
+$('al').innerHTML=['mid','top','both'].map(k=>`<div class="opt"><h3>${AL[k].t}</h3><p>${AL[k].d}</p>${[['windward'],['sugarloaf',1],['alpharetta']].map(([c,b])=>screen(C[c],k,8,false,b)).join('')}</div>`).join('');
+const four=['windward','alpharetta','atlanta','home'];
+$('cols').innerHTML=Object.entries(COL).map(([n,s])=>`<div class="sch"><h3>${s.t}${n==='8'?'（推荐）':''}</h3><details><summary>为什么这样配</summary>${s.why}</details><div class="s">${four.map(c=>head(C[c],'top',n)).join('')}<div class="grid">${four.map(c=>tile(C[c],n)).join('')}</div></div></div>`).join('');
+lay($('al'));lay($('cols'));
+</script>
+</body></html>
