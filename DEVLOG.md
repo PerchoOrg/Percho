@@ -35,6 +35,8 @@ rotation, not on the way in.
 **Cause**: phase1636 moved the claim into `lib/picks/people.ts` and the check for the agent went from the whole claim to its last step (`connect`), after the list was made. The comment still said "not for the agent who made it".
 **Built**: `claimPick` reads the account's own agent beside the link and leaves its maker out; another agent looking for a home is a buyer like any other. `claim.test.ts`.
 **Checked**: against the live database with the people made for the walk: the agent adds nobody, a buyer is added. No real agent's list had one (0 rows), and no real link for several has been sent yet.
+**The OTA of phase1636.1–.2**, rehearsed and not published: 50 files, laid on `ota/9973054b…` (1.3.0) and `ota/bff355f6…` (1.2.0); both fingerprints right, `tsc`, 1,919 and 1,912 tests, production server only; the 1.3.0 bundle seen in a simulator (muted) as the client and as the agent. `app.json` is the base's; `package.json` gains `qrcode` alone, which is JavaScript. Kit: `~/.config/percho/session-notes/picks-by-person-ota-2026-12-31/`, `W=<worktree> bash go.sh live`; `relay.sh` lays the patch on newer bases and `mkrun.py` takes the newest kit's checks over.
+**Next steps**: his word on the OTA.
 
 ## 2027-01-01 02:59 UTC — phase1614.10: OTA of the app side of his answers to the QA list, to 1.3.0 and 1.2.0
 
