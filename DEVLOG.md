@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 17:18 UTC — phase1652.4: OTA of the kinds' colours, to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「ota」, for phase1652.2–1652.3.
+**Published**, narrow, on the newest update of each runtime:
+- 1.3.0 build 44 (`41f0fa0a`): `ota/3360709a-ac99-4041-a2ad-d1be188b7305`, on `92067094`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/2a40820b-5369-447a-a127-32fa994d7897`, on `5559dde2`.
+These two are the bases of the next OTA.
+**What is in it**: the ten files of `8691635b6` and `a59abe338` under `apps/mobile`, the same lines as on main; nothing else of main's.
+**Checks**: both rehearsed first: fingerprints right, `tsc`, 1,940 and 1,933 tests, every "not lost" check of the earlier OTAs, production server only. The 1.3.0 bundle opened in a new simulator: a card, Alpharetta's page, Search's map. After it the update server was asked as a phone of each version and named the new update.
+**Issue**: that simulator was not muted. `quiet.sh` cannot change an export's bytecode and says so with a failure; my command went on regardless and a film played aloud for some seconds. Look at an export only after `quiet.sh` has passed (`&&`), which means the plain bundle of `expo export:embed` built from the OTA's own checkout.
+**Kit**: `~/.config/percho/session-notes/kind-colours-ota-2027-01-01/` (`W44=<worktree> W36=<another> bash go.sh dry|live`).
+
 ## 2027-01-01 16:56 UTC — phase1652.2–1652.3: a kind of place has a colour, on its tag, on the map and in the rows
 
 **Objective**: the owner on `/demos/kind-tags-v2`: 「感觉大小不用改变 还是用之前的小的 变颜色就行 宝石色吧」, then 「你再查查 其他地方有没有也需要变颜色的 比如地图」.
