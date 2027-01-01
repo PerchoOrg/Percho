@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 00:30 UTC — phase1635: the answers to the feed's trade-off cards add up; a buyer is asked house or townhome first; words on the cards that were not so
+
+**Owner**, after a review of the cards a buyer meets: 「那你为什么要删掉 Kitty 的这张？可以先问房型。答案可以累加，就是你喜欢的东西越多，那当然这个可以累加了。改掉上面不准的字儿」 ("Kitty" is the phone's hearing of Gated). The deck deals eight: why (4th card), budget (6th, buyers), then a trade-off every 4th card from the 11th.
+**Gated stays.** The review had proposed taking it out, as 423 of the filmed places are on neither side and Search has the filter. Not enough: 139 places are gated and 335 have low fees, a real split, and now that answers add up a place on neither side simply gets nothing.
+**Actions**:
+- **Answers add up** (`recommend.ts`): the part was 8 wide and one answer filled it, so a place that met one of five stood level with one that met all five. Now 24, six answers at 4 each (`ANSWER_SPAN` 6): together under price (27) and under place (26). The score's worst-to-best span is 199, so a missed condition (200) still decides first.
+- **The kind of home** is asked first of the trade-offs (`turn: 1`), schools second (`turn: 2`), the rest by what each would change, as before. For someone buying it is a condition, as the budget is (`condition`); for anyone else an answer like the others. A place with both houses and townhomes counts for both; until now "House" passed it over.
+- **Words**: "A bigger home" said 3,000 sq ft and went by the drive (13 minutes or more); it goes by the homes sold there now (`homeSqft`), and the drive it costs is the figure under it. "Lakeside trails" had no lake in its rule: "Trails and parks". The club is "Golf or a country club", the yard "On a calm street", the highway "8 minutes or less". "Buying a home": "Neighborhoods in your budget" (the feed deals no homes).
+- **Other languages** (`QuestionFace.tsx`): an answer's two lines went to the translator as one string and came back in English; each is put over by itself now. "Around $250/mo" has its own pattern.
+**Measured** on the live 889 places, the next 12 after six answers, over all 128 ways to answer, of 6 met: renting 2.85 → 4.96 (best possible 5.01); buying at $500–750K 2.90 → 4.27 (4.66); under $500K 2.46 → 3.89 (4.11). Of a buyer's 12, the right kind of home: 6.9 and 7.5 → 12. Likes still lead: after three likes and six answers the distance from the liked price is 0.12 → 0.13, places in the liked cities 2.4 → 2.1 of 12. One deal takes about 20 ms (18.8 before).
+**The price of it**: one single answer after likes moves the feed a little less than it did (established places 10.0 → 8.4 of 12).
+**Checked**: types, lint, all tests, unreachable files. In a simulator of my own (muted, production data): a buyer at $500–750K, cards 4, 6, 11, 15, 19, 23, 27, 31 in the order above; the same as a renter in Chinese.
+**Known, left alone**: 88 condo-only communities are on neither side of the home-kind card. You's Safety and Potential do not move the feed. Few people reach the 11th card (5 of 14 phones).
+**Next steps**: JavaScript only, so an OTA carries it, on his word; he was told he would see before and after first.
+
 ## 2027-01-01 00:15 UTC — phase1633: a place opened by itself goes on to the next one, drawn from a working prototype (`/demos/swipe-goes-on-v1`); nothing is merged into the app
 
 **Owner**, after a test with a user: from a city they tapped Greater Atlanta, swiped on, and were told there was nothing more; 「有没有别的更 user friendly 的方案？… 怎么把这个层级的概念能更丝滑的表现出来」. His rule: a metro area, a city and a community can be in the feed; homes are found only from a community.

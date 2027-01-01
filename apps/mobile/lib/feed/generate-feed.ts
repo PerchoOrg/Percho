@@ -1061,8 +1061,10 @@ function pickHome(
  *   · never one whose doors cannot both be pictured (「但是要有图」);
  *   · never one that asks what another, already answered, asked (`asks`);
  *   · never one with fewer than two places on a side;
- *   · of the rest, the one whose two sides split the places the buyer could
- *     still land on most evenly (`plausible`), so the answer moves the most.
+ *   · of the rest, the first by its `turn` (phase1635: the kind of home, then
+ *     schools), and after those the one whose two sides split the places the
+ *     buyer could still land on most evenly (`plausible`), so the answer
+ *     moves the most.
  *
  * The places it is weighed against, and pictured from, are every place,
  * seen or not. They stand for the kind of place a door means;
@@ -1093,6 +1095,12 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 
 	let best: TradeoffCardV3 | null = null;
 	let bestGain = -1;
+	// A question with a turn is asked before one without, the lower first.
+	const ahead = (q: TradeoffCardV3, gain: number): boolean => {
+		const turn = q.turn ?? Number.POSITIVE_INFINITY;
+		const bestTurn = best?.turn ?? Number.POSITIVE_INFINITY;
+		return turn === bestTurn ? gain > bestGain : turn < bestTurn;
+	};
 	for (const question of TRADEOFFS) {
 		if (!question.places || ctx.seen.has(question.id)) continue;
 		if (ctx.settled.has(question.id)) continue;
@@ -1107,7 +1115,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		// question is, answer by answer.
 		if (question.options !== undefined) {
 			const lit = litOptions(question, among, ctx.score, settled);
-			if (lit !== null && lit.gain > bestGain) {
+			if (lit !== null && ahead(question, lit.gain)) {
 				bestGain = lit.gain;
 				best = lit.card;
 			}
@@ -1159,7 +1167,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		// pool of thirty moves little.
 		const gain =
 			(Math.min(l, r) / (l + r)) * Math.min(1, ((l + r) / pool.length) * 1.5);
-		if (gain > bestGain) {
+		if (ahead(question, gain)) {
 			bestGain = gain;
 			best = lit;
 		}
@@ -1234,7 +1242,10 @@ function withOptionFigure(
 	if (mid === null) return option;
 	return {
 		...option,
-		detail: `Around ${(Math.round(mid / 100) * 100).toLocaleString("en-US")} sq ft`,
+		detail:
+			key === "minutes"
+				? `Around ${Math.round(mid)} min to the highway`
+				: `Around ${(Math.round(mid / 100) * 100).toLocaleString("en-US")} sq ft`,
 	};
 }
 

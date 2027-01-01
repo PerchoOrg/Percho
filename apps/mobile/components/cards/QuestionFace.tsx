@@ -57,7 +57,7 @@ import {
 	optionTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { fonts, questionCard as q, radii } from "../../theme/tokens";
-import { Text } from "../Text";
+import { Text, useTx } from "../Text";
 import { QuestionGlyph } from "./QuestionGlyph";
 
 /** The photo over a list question's answers — fixed files, as the doors' are. */
@@ -285,6 +285,7 @@ function Choice({
 	tapped?: SharedValue<QuestionTap | null>;
 	arm: { onTouchStart?: () => void };
 }) {
+	const say = useTx();
 	const recorded = chosen ?? -1;
 	const pictured = look !== "list";
 	// Which answer is marked: the one just tapped, else the one recorded.
@@ -372,8 +373,9 @@ function Choice({
 						style={[styles.support, on && styles.supportOn]}
 						numberOfLines={2}
 					>
-						{answer.support}
-						{answer.detail !== undefined ? `\n${answer.detail}` : ""}
+						{answer.detail === undefined
+							? answer.support
+							: `${say(answer.support)}\n${say(answer.detail)}`}
 					</Text>
 				)}
 			</View>

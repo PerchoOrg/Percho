@@ -326,10 +326,11 @@ describe("scorePlace", () => {
 		expect(total(sawnee, EMPTY_SIGNALS, schools).parts.stated).toBe(0);
 	});
 
-	it("weighs price, place and schools above a place's character", () => {
+	it("weighs price, place and schools above a place's character, and above every answer together", () => {
 		const { price, place, schools, tags, answers } = SCORE_WEIGHTS;
 		expect(price + place + schools).toBeGreaterThanOrEqual(65);
-		expect(tags + answers).toBeLessThan(Math.min(price, place));
+		expect(tags).toBeLessThan(schools);
+		expect(answers).toBeLessThan(Math.min(price, place));
 	});
 
 	it("puts the cheapest first for Cost and the closest first for Convenience", () => {
@@ -798,6 +799,13 @@ describe("place questions (phase427)", () => {
 				other: { place: { field: "minutes", op: "gte", value: 13 } },
 			},
 		]);
+		// A bigger home is by the homes sold there, not by the drive (phase1635).
+		expect(said("to-drive", "space")).toEqual([
+			{
+				chosen: { place: { field: "homeSqft", op: "gte", value: 3000 } },
+				other: { place: { field: "minutes", op: "lte", value: 8 } },
+			},
+		]);
 		// A picture answer asks for its places and turns from none.
 		expect(said("to-saturday", "trails")).toEqual([
 			{ chosen: { place: { field: "tag", tag: "trails" } } },
@@ -813,13 +821,22 @@ describe("place questions (phase427)", () => {
 
 	it("lifts the side chosen and lowers the other by half", () => {
 		const s = answer(EMPTY_SIGNALS, "to-highway", "right");
-		expect(total(whiteColumns, s).parts.answers).toBeCloseTo(
-			SCORE_WEIGHTS.answers,
-		);
-		expect(total(windward, s).parts.answers).toBeCloseTo(
-			-SCORE_WEIGHTS.answers / 2,
-		);
+		// One of six answers.
+		const one = SCORE_WEIGHTS.answers / 6;
+		expect(total(whiteColumns, s).parts.answers).toBeCloseTo(one);
+		expect(total(windward, s).parts.answers).toBeCloseTo(-one / 2);
 		expect(total(wards, s).parts.answers).toBe(0);
+	});
+
+	/** Owner, 2026-12-31: 「你喜欢的东西越多，那当然这个可以累加了」 (phase1635). */
+	it("adds the answers up: a place that meets two stands over one that meets one", () => {
+		const near = { ...whiteColumns, id: "near", dims: [] } as CommunityCardV3;
+		const both = { ...near, id: "both", dims: ["quiet"] } as CommunityCardV3;
+		const first = answer(EMPTY_SIGNALS, "to-highway", "right");
+		const s = applyOption(first, question("to-saturday"), "yard");
+		const part = (c: CommunityCardV3) => total(c, s).parts.answers;
+		expect(part(near)).toBeGreaterThan(0);
+		expect(part(both)).toBeCloseTo(2 * part(near));
 	});
 
 	it("keeps the budget chosen, and counts it in the liked price", () => {
