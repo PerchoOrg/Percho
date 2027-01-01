@@ -28,6 +28,10 @@ import { type BriefHome, homeFitsBrief } from '../buyer-briefs/page';
 
 export { budgetWords };
 
+/** A stored answer, read safely. */
+export const verdictOf = (value: string | null | undefined): 'like' | 'maybe' | 'pass' | null =>
+  value === 'like' || value === 'maybe' || value === 'pass' ? value : null;
+
 /** Inside one of the chosen price bands; any price when none is chosen. */
 export function inBudget(price: number | null, bands: readonly PriceBand[]): boolean {
   if (bands.length === 0) return true;

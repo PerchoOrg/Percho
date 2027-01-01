@@ -10,7 +10,13 @@
 import type { AgentRow, MobileUser } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { heldLists, partList, threadOf } from '@/lib/picks/people';
-import { type PickListItem, listNames, listPicks, threadLists } from '@/lib/picks/server';
+import {
+  type PickListItem,
+  listNames,
+  listPicks,
+  seeAnswers,
+  threadLists,
+} from '@/lib/picks/server';
 import { siteOrigin } from '@/lib/share/app-links';
 import type { Database, Json } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
@@ -499,7 +505,7 @@ async function ownThreads(agentId: string): Promise<OwnThread[]> {
 }
 
 function toClient(
-  { waitingId, waitingKey: _, ...group }: ClientGroup,
+  { waitingId, waitingKey: _, unseen, ...group }: ClientGroup,
   threads: readonly OwnThread[],
 ): Client {
   const t = threads.find((x) => x.id === (group.threadId ?? waitingId));
@@ -509,7 +515,7 @@ function toClient(
   return {
     ...group,
     last: waiting && (!last || Date.parse(waiting.at) > Date.parse(last.at)) ? waiting : last,
-    unread: t ? isUnread(last, t.agent_read_at) : false,
+    unread: unseen || (t ? isUnread(last, t.agent_read_at) : false),
     ...(t?.joined_at ? { joinedAt: t.joined_at } : {}),
   };
 }
@@ -577,7 +583,7 @@ export async function clientLists(agentId: string, key: string): Promise<string[
   return (await findClient(agentId, key))?.client.pickIds ?? null;
 }
 
-/** One client as the agent reads them; reading their messages marks them read. */
+/** One client as the agent reads them: their messages are read by it, and a shortlist of theirs seen. */
 export async function clientPage(
   agentId: string,
   key: string,
@@ -592,6 +598,7 @@ export async function clientPage(
     listPicks(agentId, client.pickIds),
     thread ? joinedBy(thread, client) : null,
     thread ? markRead(thread.id, 'agent') : null,
+    client.unread ? seeAnswers(client.pickIds) : null,
   ]);
   const messages = [
     ...said,

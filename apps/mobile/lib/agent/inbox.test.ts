@@ -182,6 +182,16 @@ describe("agentInbox", () => {
 	});
 });
 
+describe("a shortlist from a client with no account", () => {
+	it("is marked read where it waits, on the server", () => {
+		const grace = client({ key: "p1", threadId: null, pickIds: ["p1"] });
+		const row = (unread: boolean) =>
+			agentInbox([{ ...grace, unread }], [list()], [], {}, now)[0];
+		expect(row(true)).toMatchObject({ unread: true, read: { client: "p1" } });
+		expect(row(false)).toMatchObject({ unread: false, read: null });
+	});
+});
+
 describe("clientsWaiting", () => {
 	const marks = { archived: {}, unread: {}, deleted: {}, seenHomes: [] };
 	const grace = client({ key: "p1", threadId: null, pickIds: ["p1", "p2"] });

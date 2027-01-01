@@ -72,6 +72,7 @@ import {
   homeFitsFilters,
   newHomes,
   pickUrl,
+  verdictOf,
   withAdded,
 } from './rules';
 import { sayExplore } from './say';
@@ -448,6 +449,8 @@ export type PickListItem = {
   unnamed: boolean;
   /** When the client sent their shortlist. */
   answeredAt: string | null;
+  /** The agent has not looked at that shortlist, and no conversation holds it (phase1646). */
+  unseen: boolean;
   /** The people who have a list from this link, and how many of them have sent their shortlist. */
   people: { all: number; opened: number; sent: number };
 };
@@ -706,6 +709,7 @@ function listItem(
     selfMade: row.self_made,
     unnamed: row.unnamed,
     answeredAt: row.answered_at,
+    unseen: unseenOf(row),
     people: {
       all: people.length,
       opened: people.filter((u) => u.opened_at).length,
@@ -788,11 +792,30 @@ const hasNews = (r: Pick<PickRow, 'closed_at' | 'shared' | 'self_made'>) =>
 const keyOf = (r: Pick<PickRow, 'id' | 'client_name' | 'self_made'>) =>
   clientKey({ id: r.id, clientName: r.client_name, selfMade: r.self_made });
 
+/**
+ * A shortlist the agent has not looked at, where there is no conversation for
+ * it to wait in (phase1646): from somebody with no account.
+ */
+const unseenOf = (r: Pick<PickRow, 'thread_id' | 'answered_at' | 'answers_seen_at'>): boolean =>
+  r.thread_id === null &&
+  r.answered_at !== null &&
+  Date.parse(r.answered_at) > Date.parse(r.answers_seen_at);
+
+/** The agent is looking at what these lists' client answered. */
+export async function seeAnswers(ids: readonly string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const { error } = await createUncachedServiceClient()
+    .from('community_picks')
+    .update({ answers_seen_at: new Date().toISOString() })
+    .in('id', [...ids]);
+  if (error) throw new Error(`community_picks seen: ${error.message}`);
+}
+
 /** Whose each of an agent's lists is, newest first: what `clientGroups` goes by (phase1137). */
 export async function listNames(agentId: string): Promise<ListName[]> {
   const { data, error } = await createUncachedServiceClient()
     .from('community_picks')
-    .select('id, client_name, thread_id, unnamed, self_made')
+    .select('id, client_name, thread_id, unnamed, self_made, answered_at, answers_seen_at')
     .eq('agent_id', agentId)
     .eq('shared', false)
     .or(KNOWN)
@@ -805,6 +828,7 @@ export async function listNames(agentId: string): Promise<ListName[]> {
     threadId: r.thread_id,
     ...(r.unnamed ? { unnamed: true } : {}),
     ...(r.self_made ? { selfMade: true } : {}),
+    unseen: unseenOf(r),
   }));
 }
 
@@ -1422,9 +1446,6 @@ export type PickPageHome = PickHome & {
 };
 
 export type PickVerdict = 'like' | 'maybe' | 'pass';
-
-const verdictOf = (value: string | null | undefined): PickVerdict | null =>
-  value === 'like' || value === 'maybe' || value === 'pass' ? value : null;
 
 export type PickPagePlace = PickTile & {
   /** The agent's line on why they picked it; null when they wrote none. */
@@ -2064,18 +2085,23 @@ export async function ownPick(
  * now on, under FROM YOUR AGENT, and the agent's client and the buyer's account
  * are one person (phase1137). Not for the agent who made it, nor a closed list.
  * Null when the link names nothing open. Since phase1643 the web page does it
- * too, for an account made there; `kept` is whether the list is theirs now.
+ * too, for an account made there; `kept` is whether the list is theirs now, and
+ * `threadId` their conversation with the agent, which Message opens (phase1646).
  *
  * No name is compared any more (phase1636; owner: 「不再比对名字」): the account
  * that opens a client's own link is that client, until the agent says it is
  * not. What the agent wrote to the name while it had no account waits to be
  * opened (`openWaitingFor`): a link can be forwarded, and a message is theirs.
  */
-export async function claimPick(code: string, visitor: Visitor): Promise<{ kept: boolean } | null> {
+export async function claimPick(
+  code: string,
+  visitor: Visitor,
+): Promise<{ kept: boolean; threadId: string | null } | null> {
   const { user } = visitor;
   const [link, agent] = await Promise.all([openByCode(code), user ? agentOf(user.id) : null]);
   if (!link) return null;
-  return { kept: agent?.id !== link.agent_id && (await claim(link, visitor)) !== null };
+  const list = agent?.id === link.agent_id ? null : await claim(link, visitor);
+  return { kept: list !== null, threadId: list?.thread_id ?? null };
 }
 
 /** A person says who they are at this link (phase1636): see `claimName`. */

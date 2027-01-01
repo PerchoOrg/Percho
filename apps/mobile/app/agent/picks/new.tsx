@@ -92,6 +92,7 @@ import {
 	Tray,
 } from "../../../components/agent/picks/steps";
 import { SearchSheet } from "../../../components/search/SearchSheet";
+import { useKeyboardPage } from "../../../hooks/use-above-keyboard";
 import { useFeedPool } from "../../../hooks/use-feed-pool";
 import {
 	type PickDetail,
@@ -574,7 +575,7 @@ export default function SendPicksScreen() {
 			return;
 		}
 		void loadPicks();
-		if (sentTo(userId, client)) {
+		if (await sentTo(userId, client)) {
 			router.push({
 				pathname: "/agent/clients/[id]",
 				params: { id: threadId },
@@ -610,7 +611,7 @@ export default function SendPicksScreen() {
 			);
 		}
 		if (missed.length < names.length)
-			sentTo(userId, ...names.filter((_, i) => went[i]));
+			await sentTo(userId, ...names.filter((_, i) => went[i]));
 	};
 
 	/**
@@ -644,7 +645,7 @@ export default function SendPicksScreen() {
 		await updatePick(id, { shared: true });
 		void loadPicks();
 		const reached = client === LINK ? [LINK, ...byLink] : [client];
-		if (sentTo(userId, ...reached) && page && client !== LINK) {
+		if ((await sentTo(userId, ...reached)) && page && client !== LINK) {
 			router.push({ pathname: "/agent/clients/[id]", params: { id: page } });
 		}
 	};
@@ -669,6 +670,8 @@ export default function SendPicksScreen() {
 			},
 		}),
 	).current;
+
+	const { scroller, onScroll, bringUp } = useKeyboardPage();
 
 	const several = d.clients.length > 1;
 	/** Whose letter step 4 shows; null on the list of several people. */
@@ -745,6 +748,9 @@ export default function SendPicksScreen() {
 				/>
 			) : (
 				<ScrollView
+					ref={scroller}
+					onScroll={onScroll}
+					scrollEventThrottle={16}
 					contentContainerStyle={[
 						ui.body,
 						// Where the send step has no foot of its own (several people).
@@ -803,6 +809,7 @@ export default function SendPicksScreen() {
 							onReason={(id, text) =>
 								set({ reasons: { ...now().reasons, [id]: text } })
 							}
+							bringUp={bringUp}
 						/>
 					) : person === null ? (
 						<StepSend

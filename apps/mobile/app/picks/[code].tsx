@@ -8,7 +8,7 @@ import {
 	answerSender,
 	placeSaid,
 } from "@percho/shared/picks";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import {
 	type ReactNode,
 	useCallback,
@@ -21,10 +21,8 @@ import {
 	ActivityIndicator,
 	AppState,
 	Image,
-	Keyboard,
 	KeyboardAvoidingView,
 	Text as NativeText,
-	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
@@ -89,6 +87,7 @@ import {
  *
  * Under the agent's name are Message, Call and Email (phase1137): a message is
  * written in the app, and stays in one conversation with the lists sent there.
+ * Somebody whose conversation there is already is taken to it (phase1646).
  *
  * With no account, the phone keeps the list and what is answered on it
  * (phase1643, `state/phone-picks.ts`), and once the shortlist has gone an
@@ -113,9 +112,16 @@ import { KeepList } from "../../components/picks/KeepList";
 import { AsWho, type SayWho, WhoSheet } from "../../components/picks/WhoSheet";
 import { FactsBlock } from "../../components/you/FactsBlock";
 import {
+	type BringUp,
+	useAboveKeyboard,
+	useKeyboardPage,
+} from "../../hooks/use-above-keyboard";
+import { useIsAgent } from "../../hooks/use-is-agent";
+import {
 	COLLAPSE_SCROLL_THROTTLE,
 	usePageCollapse,
 } from "../../hooks/use-page-collapse";
+import { useTabUnder } from "../../hooks/use-tab-under";
 import { updatePick } from "../../lib/agent/api";
 import { callAgent, contactAgent, emailAgent } from "../../lib/agent/contact";
 import {
@@ -148,7 +154,6 @@ import {
 	openWaiting,
 	sayWho,
 } from "../../lib/you/agent-picks";
-import { NOTE_SETTLE_MS, noteUnderKeyboard } from "../../lib/you/note-box";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useLastPick } from "../../state/last-pick";
@@ -192,6 +197,10 @@ export default function BuyerPicksScreen() {
 	const [failed, setFailed] = useState(false);
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const signedIn = useAuthStore((s) => s.session !== null);
+	const leave = useTabUnder(
+		useIsAgent() ? "agent" : "messages",
+		page !== null || failed,
+	);
 
 	/** Who is reading, and what the page has to ask them. */
 	const [who, setWho] = useState<PickWho | null>(null);
@@ -260,12 +269,15 @@ export default function BuyerPicksScreen() {
 	// to say whether anybody has been here before them.
 	const shown = reading > 0;
 	const [claimed, setClaimed] = useState(false);
+	/** Their conversation with the agent; null while they have none. */
+	const [threadId, setThreadId] = useState<string | null>(null);
 	/** They signed in with the list on the screen. */
 	const [joined, setJoined] = useState(false);
 	useEffect(() => {
 		if (!code || !signedIn || asked === "1" || !shown) return;
-		void claimPick(code, me).then((status) => {
+		void claimPick(code, me).then(({ status, threadId }) => {
 			setClaimed(status === 200);
+			setThreadId(threadId);
 			// Read before they signed in: the account may have a list of its own here.
 			if (!readSignedOut.current) return;
 			setJoined(status === 200);
@@ -347,6 +359,15 @@ export default function BuyerPicksScreen() {
 		router.push({ pathname: "/messages/[id]", params: { id: threadId } });
 	};
 
+	const navigation = useNavigation();
+	/** Their conversation: the page under this one when the list was opened from it. */
+	const openThread = (id: string) => {
+		const under = navigation.getState()?.routes.at(-2);
+		const from = under?.name === "messages/[id]" ? under.params : undefined;
+		if ((from as { id?: string } | undefined)?.id === id) router.back();
+		else router.push({ pathname: "/messages/[id]", params: { id } });
+	};
+
 	const open = page && !page.closed ? page : null;
 	const fit = open?.homesAre === "brief";
 	const agentFirst = open?.agent.name.split(" ")[0] ?? open?.agent.name ?? "";
@@ -356,14 +377,8 @@ export default function BuyerPicksScreen() {
 	);
 	const [unsent, setUnsent] = useState(true);
 	const [mapOpen, setMapOpen] = useState(false);
-	const scroller = useRef<ScrollView | null>(null);
+	const { scroller, onScroll: onKeyboardScroll, bringUp } = useKeyboardPage();
 	const cardTops = useRef<Record<string, number>>({});
-	// Android: how far the page is scrolled, for a note's box to be moved by
-	// what is left of it under the keyboard (`PlaceCard`).
-	const scrolledTo = useRef(0);
-	const scrollOn = useCallback((by: number) => {
-		scroller.current?.scrollTo({ y: scrolledTo.current + by, animated: true });
-	}, []);
 	useEffect(() => {
 		if (!open) return;
 		setVerdicts(
@@ -405,14 +420,12 @@ export default function BuyerPicksScreen() {
 		// Named by nobody when the link is for anyone (phase1636): the flow ends all the same.
 		if (client === undefined) return;
 		const userId = useAuthStore.getState().session?.user.id ?? null;
-		if (!sentTo(userId, client)) router.back();
+		if (!(await sentTo(userId, client))) router.back();
 	};
 	return (
 		<View style={styles.screen}>
 			<PageBar
-				{...(preview
-					? { onClose: () => router.back() }
-					: { onBack: () => router.back() })}
+				{...(preview ? { onClose: leave } : { onBack: leave })}
 				title={preview ? "Preview" : (open?.agent.name ?? "")}
 				collapsed={preview || collapsed}
 			/>
@@ -444,27 +457,21 @@ export default function BuyerPicksScreen() {
 				</View>
 			) : (
 				<InLanguage lang={page.lang ?? "en"}>
-					{/* Android: the page ends at the keyboard, so the note being written is above it. */}
-					<KeyboardAvoidingView
-						style={styles.fill}
-						behavior="padding"
-						enabled={Platform.OS === "android"}
-					>
+					{/* The page ends at the keyboard, so the note being written is above it. */}
+					<KeyboardAvoidingView style={styles.fill} behavior="padding">
 						<ScrollView
 							ref={scroller}
 							contentContainerStyle={[
 								styles.body,
 								preview && styles.bodyUnderBand,
 							]}
-							onScroll={
-								Platform.OS === "android"
-									? (e) => {
-											scrolledTo.current = e.nativeEvent.contentOffset.y;
-											onScroll(e);
-										}
-									: onScroll
-							}
+							onScroll={(e) => {
+								onKeyboardScroll(e);
+								onScroll(e);
+							}}
 							scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
+							// Save note and Send take one tap while the keyboard is up.
+							keyboardShouldPersistTaps="handled"
 						>
 							{waiting && !preview ? (
 								<Waiting
@@ -473,7 +480,11 @@ export default function BuyerPicksScreen() {
 									onOpen={() => void openMessage()}
 								/>
 							) : null}
-							<AgentRow agent={page.agent} preview={preview} />
+							<AgentRow
+								agent={page.agent}
+								preview={preview}
+								onThread={threadId ? () => openThread(threadId) : null}
+							/>
 							<PageTitle flush onLayout={onTitleLayout}>
 								{page.title}
 							</PageTitle>
@@ -560,12 +571,13 @@ export default function BuyerPicksScreen() {
 										onKept={askName}
 										others={others}
 										reader={preview ? null : (who?.name ?? null)}
-										scrollOn={scrollOn}
+										bringUp={bringUp}
 									/>
 								</View>
 							))}
 							<SendAnswers
 								key={reading}
+								bringUp={bringUp}
 								agentFirst={agentFirst}
 								verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
 								unsent={unsent}
@@ -657,7 +669,16 @@ function Face({ agent, size }: { agent: Agent; size: number }) {
  * Who sent it, over the ways to reach them (phase1137; owner: 「message > call >
  * email, but we need all of them somewhere available for buyers to contact」).
  */
-function AgentRow({ agent, preview }: { agent: Agent; preview: boolean }) {
+function AgentRow({
+	agent,
+	preview,
+	onThread,
+}: {
+	agent: Agent;
+	preview: boolean;
+	/** Opens their conversation; null when there is none, and the sheet begins one. */
+	onThread: (() => void) | null;
+}) {
 	const { id, phone, email } = agent;
 	const canWrite = id !== undefined && email !== null && agent.messages;
 	return (
@@ -681,7 +702,10 @@ function AgentRow({ agent, preview }: { agent: Agent; preview: boolean }) {
 						style={[styles.pill, styles.pillFirst]}
 						// The agent looking over their own list writes to nobody.
 						disabled={preview}
-						onPress={() => contactAgent({ ...agent, agentId: id, email }, null)}
+						onPress={
+							onThread ??
+							(() => contactAgent({ ...agent, agentId: id, email }, null))
+						}
 						accessibilityRole="button"
 					>
 						<Text style={[styles.pillTxt, styles.pillFirstTxt]}>Message</Text>
@@ -807,7 +831,7 @@ function PlaceCard({
 	onKept,
 	others,
 	reader,
-	scrollOn,
+	bringUp,
 }: {
 	code: string;
 	tell: Tell;
@@ -832,8 +856,8 @@ function PlaceCard({
 	/** What the others on the link said, and the reader's own name. */
 	others: readonly PersonSaid[];
 	reader: string | null;
-	/** Scrolls the page on by this much (Android, a note being written). */
-	scrollOn: (by: number) => void;
+	/** Brings the note being written up over the keyboard. */
+	bringUp: BringUp;
 }) {
 	const { width } = useWindowDimensions();
 	const [verdict, setVerdict] = useState(place.reaction.verdict);
@@ -894,41 +918,7 @@ function PlaceCard({
 		void answer(verdict === v ? null : v, null);
 	const chooseReason = (r: PassReason) =>
 		void answer("pass", passReason === r ? null : r, true);
-	// Android brings the line being written above the keyboard and no more:
-	// the box's own Save button, under it, stayed out of sight. So the whole
-	// box is brought up — when the keyboard is up, and again as the note
-	// grows a line. (iOS's keyboard does not cover the page this way.)
-	const noteBox = useRef<View>(null);
-	const keyboardTop = useRef<number | null>(null);
-	const showNoteBox = useCallback(() => {
-		const top = keyboardTop.current;
-		if (top === null) return;
-		noteBox.current?.measureInWindow((_x, y, _w, h) => {
-			const under = noteUnderKeyboard(y, h, top);
-			if (under > 0) scrollOn(under);
-		});
-	}, [scrollOn]);
-	useEffect(() => {
-		if (Platform.OS !== "android" || !writing) return;
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		const up = (screenY: number) => {
-			keyboardTop.current = screenY;
-			// Once the page has drawn itself above the keyboard.
-			clearTimeout(timer);
-			timer = setTimeout(showNoteBox, NOTE_SETTLE_MS);
-		};
-		const shown = Keyboard.addListener("keyboardDidShow", (e) =>
-			up(e.endCoordinates.screenY),
-		);
-		// Already up: a second note opened while the first was being written.
-		const now = Keyboard.metrics();
-		if (now) up(now.screenY);
-		return () => {
-			clearTimeout(timer);
-			shown.remove();
-			keyboardTop.current = null;
-		};
-	}, [writing, showNoteBox]);
+	const noteBox = useAboveKeyboard(writing, bringUp);
 
 	const saveNote = async () => {
 		const text = note.trim();
@@ -1192,11 +1182,7 @@ function PlaceCard({
 					</View>
 				) : null}
 				{writing ? (
-					<View
-						ref={noteBox}
-						style={styles.noteBox}
-						{...(Platform.OS === "android" ? { onLayout: showNoteBox } : {})}
-					>
+					<View {...noteBox} style={styles.noteBox}>
 						<TextInput
 							style={styles.noteInput}
 							value={note}
@@ -1332,6 +1318,7 @@ function Choice({
  * moment the agent hears of them, and comes back when an answer changes.
  */
 function SendAnswers({
+	bringUp,
 	agentFirst,
 	verdicts,
 	unsent,
@@ -1343,6 +1330,8 @@ function SendAnswers({
 	onSend,
 	after,
 }: {
+	/** Brings the box up over the keyboard while the name is typed. */
+	bringUp: BringUp;
 	agentFirst: string;
 	verdicts: (BuyerVerdict | null)[];
 	unsent: boolean;
@@ -1362,6 +1351,8 @@ function SendAnswers({
 	const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
 	const [sentHere, setSentHere] = useState(false);
 	const [typed, setTyped] = useState("");
+	const [naming, setNaming] = useState(false);
+	const box = useAboveKeyboard(naming, bringUp);
 	const off =
 		verdicts.every((v) => v === null) ||
 		state === "sending" ||
@@ -1376,7 +1367,7 @@ function SendAnswers({
 		setState(ok === false ? "failed" : "idle");
 	};
 	return (
-		<View style={styles.send}>
+		<View {...box} style={styles.send}>
 			<Text style={styles.sendTitle}>Your shortlist</Text>
 			<Text style={styles.sub}>
 				{answered === 0
@@ -1396,6 +1387,8 @@ function SendAnswers({
 					style={[styles.noteInput, styles.nameInput]}
 					value={typed}
 					onChangeText={setTyped}
+					onFocus={() => setNaming(true)}
+					onBlur={() => setNaming(false)}
 					placeholder={`Your name, so ${agentFirst} knows who this is`}
 					placeholderTextColor={colors.ink3}
 					textContentType="name"

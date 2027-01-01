@@ -2231,6 +2231,7 @@ export type Database = {
           agent_told: string[]
           answer_told_at: string | null
           answered_at: string | null
+          answers_seen_at: string
           brief: Json | null
           city_ids: string[]
           client_name: string
@@ -2269,6 +2270,7 @@ export type Database = {
           agent_told?: string[]
           answer_told_at?: string | null
           answered_at?: string | null
+          answers_seen_at?: string
           brief?: Json | null
           city_ids?: string[]
           client_name: string
@@ -2307,6 +2309,7 @@ export type Database = {
           agent_told?: string[]
           answer_told_at?: string | null
           answered_at?: string | null
+          answers_seen_at?: string
           brief?: Json | null
           city_ids?: string[]
           client_name?: string

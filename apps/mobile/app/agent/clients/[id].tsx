@@ -84,14 +84,15 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 	// Opened: read, and no longer marked unread by hand (phase1151).
 	const onPage = useCallback(
 		(page: ClientDetail) => {
-			markRead(page.client.key);
 			const me = useAuthStore.getState().session?.user.id;
-			if (me)
-				useInboxMarks
-					.getState()
-					.setUnread(me, clientMark(page.client.key), false);
+			// The row it was opened from goes by their list's id while they have
+			// no account, and by their conversation's once they do (phase1646).
+			for (const key of new Set([id, page.client.key])) {
+				markRead(key);
+				if (me) useInboxMarks.getState().setUnread(me, clientMark(key), false);
+			}
 		},
-		[markRead],
+		[markRead, id],
 	);
 	const c = useConversation({
 		fetch,

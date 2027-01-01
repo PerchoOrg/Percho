@@ -42,6 +42,10 @@ import {
 	TextInput,
 	View,
 } from "react-native";
+import {
+	type BringUp,
+	useAboveKeyboard,
+} from "../../../hooks/use-above-keyboard";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
 import { initials, pickTags } from "../../../lib/agent/picks";
 import { meantClients } from "../../../lib/agent/several";
@@ -688,12 +692,15 @@ export function StepName({
 	chosen,
 	reasons,
 	onReason,
+	bringUp,
 }: {
 	name: string;
 	onName: (n: string) => void;
 	chosen: readonly PickTile[];
 	reasons: Readonly<Record<string, string>>;
 	onReason: (id: string, text: string) => void;
+	/** Brings the note being written up over the keyboard and the button on it. */
+	bringUp: BringUp;
 }) {
 	/** Communities whose line is open for writing (owner: 「需要写再出现」). */
 	const [open, setOpen] = useState<readonly string[]>([]);
@@ -769,21 +776,46 @@ export function StepName({
 							) : null}
 						</View>
 						{writing ? (
-							<TextInput
-								style={s.reason}
-								value={text}
-								onChangeText={(t) => onReason(p.id, t)}
-								placeholder="Your note on why you picked it"
-								placeholderTextColor={colors.ink3}
-								multiline
-								autoFocus={text.length === 0}
-								maxLength={PICKS_REASON_MAX}
+							<NoteField
+								text={text}
+								onText={(t) => onReason(p.id, t)}
+								bringUp={bringUp}
 							/>
 						) : null}
 					</View>
 				);
 			})}
 		</>
+	);
+}
+
+/** The agent's own line on a place. */
+function NoteField({
+	text,
+	onText,
+	bringUp,
+}: {
+	text: string;
+	onText: (text: string) => void;
+	bringUp: BringUp;
+}) {
+	const [writing, setWriting] = useState(false);
+	const box = useAboveKeyboard(writing, bringUp);
+	return (
+		<View {...box}>
+			<TextInput
+				style={s.reason}
+				value={text}
+				onChangeText={onText}
+				onFocus={() => setWriting(true)}
+				onBlur={() => setWriting(false)}
+				placeholder="Your note on why you picked it"
+				placeholderTextColor={colors.ink3}
+				multiline
+				autoFocus={text.length === 0}
+				maxLength={PICKS_REASON_MAX}
+			/>
+		</View>
 	);
 }
 
