@@ -43,7 +43,7 @@ rotation, not on the way in.
 **Not seen**: a real phone; the 1.2.0 bundle on a screen.
 **Known**: a `percho://place?…` link opened while that page is already up changes the page under its old place, and it can say "That's all 12 communities" of a city nobody swiped through. Only a test does this: everything in the app pushes a new page, and shared links go elsewhere.
 **On main and not on 1.3.0 phones** (every line that differs traced to its commit, for his question 「给我看现在所有的在 mainline 没有在 1.3.0 上 available 的全部 OTA」):
-- phase1636.1, Community Picks by person: rehearsed, waits for his word. Its patch applies as it is on the two new tags; the bases named in its `go.sh` must move to them.
+- phase1636.1, Community Picks by person: **do not publish `picks-by-person-ota-2026-12-31`**. The session that built it says he has since changed the form there (one link, one shared list by default); phase1636.2 replaces part of it and will have a patch of its own on the two new tags.
 - phase1614, in TestFlight's 1.4.0 (45): a tour request with no account and to the buyer's own agent, Spotlight anywhere, the × on the agent's form, no Google button, pages that fail say so, Search's drive and the Chinese home sizes. JavaScript but for the Google package's removal; not rehearsed as an OTA.
 - phase1585: a card with no film no longer writes the photograph's words.
 - Nothing an iPhone shows: Android's work, pages split into `CommunityBody` / `CityBody`, 1.4.0's number.
