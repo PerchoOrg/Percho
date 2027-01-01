@@ -19,6 +19,13 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App, for agents: send Community Picks to several people at once. Type their names with commas between them and each becomes a client with a list of their own. Clients who use the app get it in the app; for the others there is one link for a group chat, where each taps their own name, or a link each. "Anyone with the link" is for a post. With the next update of the app
+- App, for agents: one page shows who picked what, a column a person, with their notes under it. What one person picks, the others never see. With the next update of the app
+- App, for agents: a client's page says who joined from the link you sent, with "Not Lily?" for when it was somebody else. With the next update of the app
+- App, for agents: your own code and link, under ＋ on the Agent tab. A client points their camera at it and is connected with you. With the next update of the app
+- App: an agent's list asks who is looking when it was sent to several people, and ends with "Send my shortlist". The shortlist is in your conversation with the agent, beside the list. With the next update of the app
+- App: what an agent wrote to you before you had an account is there once you sign in: open their list and tap "A message for you". With the next update of the app
+- App: a conversation says when notifications are off, with a button to turn them on. With the next update of the app
 - App: neighborhoods and cities with homes for sale now come before those without, in the feed, in Search, in a city's own neighborhoods and under "You may also like". Nothing is hidden: the others come after. With the next update of the app
 - App: when you reach the end of a city's neighborhoods or a neighborhood's homes, the app says what you finished ("That's all 11 communities in Milton") and shows three places to go next; one more swipe opens the first. It used to say "That's all of them for now" and stop. With the next update of the app
 - App: a place opened by itself, from Search or a message, no longer ends after one card. Swipe on for its city and what is around it; a place outside Greater Atlanta leads to Greater Atlanta. With the next update of the app

@@ -79,7 +79,7 @@ export default function EditPicksScreen() {
 		if (!pick) return;
 		const said = relettered({ title, note }, lang, to, (l) =>
 			draftLetter(
-				pick.clientName,
+				pick.shared ? null : pick.clientName,
 				agentName,
 				{ communities: pick.communities, cities: pick.cities ?? 0 },
 				l,

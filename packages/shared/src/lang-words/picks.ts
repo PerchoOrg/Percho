@@ -118,5 +118,20 @@ export const PICKS: Readonly<Record<string, Said>> = {
   'Send my shortlist to {x}': ['把我的选择发给 {x}', '{x}님에게 내가 고른 곳 보내기', 'Enviar mi selección a {x}', 'Gửi danh sách của tôi cho {x}'],
   'Send my changes to {x}': ['把改动发给 {x}', '{x}님에게 바뀐 내용 보내기', 'Enviar mis cambios a {x}', 'Gửi thay đổi cho {x}'],
   "That didn't go through. Please try again.": ['没有发出去，请再试一次。', '보내지 못했어요. 다시 시도해 주세요.', 'No se pudo enviar. Inténtalo de nuevo.', 'Chưa gửi được. Vui lòng thử lại.'],
+  // Who is answering (phase1636)
+  "Who's looking?": ['你是哪一位？', '누구신가요?', '¿Quién está mirando?', 'Bạn là ai?'],
+  "Tap your name. What you pick is kept apart from everyone else's.": ['点你的名字。你的选择单独记录，不会和别人的混在一起。', '이름을 눌러 주세요. 고른 내용은 다른 사람과 따로 저장돼요.', 'Toca tu nombre. Lo que elijas se guarda aparte de lo de los demás.', 'Chạm vào tên của bạn. Lựa chọn của bạn được lưu riêng, không lẫn với người khác.'],
+  'Are you {x}?': ['你是 {x} 吗？', '{x}님이신가요?', '¿Eres {x}?', 'Bạn là {x}?'],
+  "Yes, I'm {x}": ['是，我是 {x}', '네, {x}입니다', 'Sí, soy {x}', 'Đúng, tôi là {x}'],
+  '{x} has opened this list before. Are you {x} on another device?': ['{x} 之前打开过这份列表。你是 {x}，换了一台设备吗？', '{x}님이 이 목록을 연 적이 있어요. 다른 기기에서 여신 {x}님이신가요?', '{x} ya abrió esta lista. ¿Eres {x} en otro dispositivo?', '{x} đã mở danh sách này trước đây. Bạn là {x} trên một thiết bị khác?'],
+  No: ['不是', '아니요', 'No', 'Không'],
+  'Someone else': ['我是别人', '다른 사람이에요', 'Otra persona', 'Người khác'],
+  'Just looking': ['先看看', '그냥 둘러보기', 'Solo estoy mirando', 'Chỉ xem thôi'],
+  "You're answering as {x}.": ['你现在是以 {x} 的身份在选。', '{x}님으로 답하고 있어요.', 'Estás respondiendo como {x}.', 'Bạn đang trả lời với tên {x}.'],
+  'Not you?': ['不是你？', '본인이 아닌가요?', '¿No eres tú?', 'Không phải bạn?'],
+  'That name is connected to another account.': ['这个名字已经连着另一个账号了。', '이 이름은 다른 계정과 연결되어 있어요.', 'Ese nombre está conectado a otra cuenta.', 'Tên này đã kết nối với một tài khoản khác.'],
+  'Your name, so {x} knows who this is': ['你的名字，好让 {x} 知道是谁', '{x}님이 알아볼 수 있게 이름을 적어 주세요', 'Tu nombre, para que {x} sepa quién eres', 'Tên của bạn, để {x} biết bạn là ai'],
+  // What the agent wrote before they had an account
+  'A message for {x}': ['给 {x} 的消息', '{x}님에게 온 메시지', 'Un mensaje para {x}', 'Tin nhắn cho {x}'],
   "Couldn't open these picks.": ['这份清单没打开。', '목록을 열지 못했어요.', 'No se pudo abrir esta lista.', 'Không mở được danh sách này.'],
 };

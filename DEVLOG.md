@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 01:38 UTC — phase1636.1: the app's half of Community Picks by person: several clients by commas, a grid of who picked what, the client's own screen, who joined, an agent's code
+
+**Objective**: the app's side of phase1636 (`/demos/picks-who-opened-v2`, 「按照你说的这个计划来做」), and 「发送的时候应该要提示，用逗号分开每个人，然后我们自动识别每个人的名字，然后自动创建多个 clients … 每个人可以自己打开之后，去 claim 自己的名字，然后开始对接上」.
+**1 · who it is for** (`components/agent/picks/steps.tsx`, `lib/agent/several.ts`): a comma (any script's), a semicolon or a line ends a name and makes it a client; ten at most. Clients in the app ("Gets it in the app") stand over those by link. A typed name that may be a client already there is asked about ("Is Qing your client Qing Chen?"). "Anyone with the link" is the other way on.
+**2 · sending** (`StepSend.tsx`, `app/agent/picks/new.tsx`): one client is as it was. Several: one button for everybody in the app, one link for all the others together ("Each taps their own name"), or a link each; a name opens that person's letter. All lists and the link are made in one request. Ends on the link's page.
+**3 · what came back** (`lib/agent/people.ts`, `PeopleGrid.tsx`): a column a person, then their notes; a name opens that person's page. The same grid stands on a client's list that others opened too. A list a send in Community Picks; a client's row says "Sent a shortlist".
+**4 · the client's screen of a list** (`app/picks/[code].tsx`, `WhoSheet.tsx`): "Who's looking?" with the names, "You're answering as Tom. Not you?", Maybe and "Send my shortlist" on every list, "A message for Rosa · Open" for what was written before they had an account. Signed out, a phone has a list of its own by its install id.
+**5 · the conversation**: the shortlist is a bubble of its own; the agent sees "Noor Ali joined from Rosa's link. Not Rosa?" and the account's name under the client's; "Not opened yet" under what waits; "Notifications are off · Turn on" on both sides.
+**6 · an agent's own code** (＋ on the Agent tab, `app/agent/code.tsx`; `app/messages/with/[slug].tsx` opens it). Drawn in plain boxes from `qrcode`'s core: nothing native, so an OTA carries it.
+**Found on the walk, mended**: (1) a page read signed out stayed the earlier person's after somebody else signed in over it, while answers went to the account's own list: it is read again. (2) the agent's link, left open under another page, took that page's place when the person signed in: it connects only when it is on the screen. (3) after "Not Lily", "Noor Ali joined from Noor's link". (4) "3 places" had no Chinese.
+**Checked**: `pnpm check` (mobile 1,936, web 3,899). Walked on a simulator of my own (muted) against the branch's server and the live database, with an agent and three buyers made for it and taken out again: four names by comma, one in the app and two by link; "anyone"; one client in the app, one by link; three people answering one list; signed out, claimed a name, sent; signed in over it; a message written before the account, read after it; the code read back by a QR reader; the conversation in Chinese. No mail or push went out.
+**Not checked**: a real push to a phone; WeChat on a phone; Android.
+**Known**: whoever opens or answers on a single client's link first holds her list until "Not you?" or "Not Lily?" is tapped. Keys faster than a person types can lose a letter as a comma is taken out of the field.
+**Next steps**: the OTA to 1.3.0 and 1.2.0.
+
 ## 2027-01-01 01:31 UTC — phase1642: the feed starts in the north of Atlanta, then mixes in the most sold from everywhere
 
 **Owner**, of phase1641's order: 「你这个纯粹按销量啊，也有一点不太考虑周全。因为现在我们主要是在推亚特兰大北部，从这些 agent … 刚开始的时候，可以从这些北部的城市和 community 开始，然后再混杂着这些销量比较高的」.

@@ -138,6 +138,26 @@ describe("appPathForSharedPath", () => {
 		expect(appPathForSharedPath("/p/58xk53s9zc/explore/x")).toBeNull();
 	});
 
+	it("keeps whose the picks were on the page they were opened from (phase1636)", () => {
+		expect(
+			appPathForSharedPath(
+				"https://www.percho.co/p/58xk53s9zc?me=ab12cd34ef56",
+			),
+		).toBe("/picks/58xk53s9zc?me=ab12cd34ef56");
+		expect(
+			appPathForSharedPath("/p/58xk53s9zc?open=app&me=ab12cd34ef56&x=1"),
+		).toBe("/picks/58xk53s9zc?me=ab12cd34ef56");
+		expect(appPathForSharedPath("/p/58xk53s9zc?me=No/Such")).toBe(
+			"/picks/58xk53s9zc",
+		);
+	});
+
+	it("opens an agent's own link (phase1636)", () => {
+		expect(
+			appPathForSharedPath("https://www.percho.co/messages/with/grace-park"),
+		).toBe("/messages/with/grace-park");
+	});
+
 	it("opens a message's email link on the reader's side (phase1137)", () => {
 		const id = "0b6f3c1e-8d2a-4f7b-9c3e-1a2b3c4d5e6f";
 		expect(appPathForSharedPath(`https://www.percho.co/messages/${id}`)).toBe(

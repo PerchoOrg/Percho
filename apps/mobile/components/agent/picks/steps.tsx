@@ -6,7 +6,7 @@
  * one question; `app/agent/picks/new.tsx` holds the answers (a draft that
  * saves itself) and moves between them.
  *
- *   1. Clients — a search box over the clients sent to before, with a ＋ at
+ *   1. Clients — a search box over the agent's clients, with a ＋ at
  *      its right end for one who is not among them (phase1128; owner: 「搜索框
  *      右侧加一个加号如何？少一个button」, 「1b」 off `/demos/picks-new-client-v1` —
  *      phase1117 had it as a row of its own under the box); the chosen ones
@@ -18,7 +18,8 @@
  *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
  *      the agent types one — and each community's ready phrases, a tap away
  *      from a line on why it was picked.
- *   4. Message — a letter card per client.
+ *   4. Message — a letter card; for several people, who gets theirs how
+ *      (`StepSend.tsx`), each letter behind its client's name.
  *   Then the preview of what the client sees, with Share at its foot; then
  *   "Sent".
  */
@@ -42,7 +43,8 @@ import {
 	View,
 } from "react-native";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
-import { ago, initials, pickTags } from "../../../lib/agent/picks";
+import { initials, pickTags } from "../../../lib/agent/picks";
+import { meantClients } from "../../../lib/agent/several";
 import { PICKS } from "../../../lib/agent/words";
 import { coverCardUrl, coverWideUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
@@ -57,23 +59,54 @@ import { Question, type QuestionButton, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
 
-export type KnownClient = { name: string; last: string };
+export type KnownClient = {
+	name: string;
+	/** They have the app and a conversation: picks reach them there. */
+	inApp: boolean;
+};
 
+/** As many as one send takes. */
+export const CLIENTS_MAX = 10;
+
+/**
+ * Several people are typed with commas between (phase1636; owner, 2026-12-31:
+ * 「在发送的时候应该要提示，用逗号分开每个人，然后我们自动识别每个人的名字」): each
+ * name is a chip as soon as its comma is there. The clients stand in two
+ * groups, for how picks reach them: in the app, or by a link the agent sends
+ * once. "Anyone with the link" is a list for nobody in particular.
+ */
 export function StepClients({
 	known,
 	chosen,
+	typed,
+	onType,
+	unsure,
+	onAdd,
 	onToggle,
+	onSwap,
+	anyone,
+	onAnyone,
 }: {
 	known: readonly KnownClient[];
 	chosen: readonly string[];
-	/** Choose or drop a client; a new name is added by choosing it. */
+	/** What stands in the box. */
+	typed: string;
+	onType: (text: string) => void;
+	/** Continue was tapped on a name that may be a client already known. */
+	unsure: boolean;
+	/** The name in the box, as a new client. */
+	onAdd: () => void;
+	/** Choose or drop a client. */
 	onToggle: (name: string) => void;
+	/** The name typed was this known client. */
+	onSwap: (typed: string, known: string) => void;
+	anyone: boolean;
+	onAnyone: () => void;
 }) {
-	const [query, setQuery] = useState("");
 	/** The ＋ was tapped on an empty box: it asks for the name. */
 	const [naming, setNaming] = useState(false);
 	const input = useRef<TextInput>(null);
-	const q = query.trim();
+	const q = typed.trim();
 	const shown = q
 		? known.filter((k) => k.name.toLowerCase().includes(q.toLowerCase()))
 		: known;
@@ -83,42 +116,51 @@ export function StepClients({
 			(n) => n.toLowerCase() === q.toLowerCase(),
 		);
 	const noOne = isNew && shown.length === 0;
-	const add = () => {
-		if (!isNew) return;
-		onToggle(q);
-		setQuery("");
-	};
 	const startNew = () => {
 		setNaming(true);
 		input.current?.focus();
 	};
+	const groups = [
+		{
+			title: "In the app",
+			line: "Gets it in the app",
+			of: shown.filter((k) => k.inApp),
+		},
+		{
+			title: "By link",
+			line: "You send the link once",
+			of: shown.filter((k) => !k.inApp),
+		},
+	].filter((g) => g.of.length > 0);
+	const full = chosen.length >= CLIENTS_MAX;
 	return (
 		<>
 			<Question
 				title="Who are these picks for?"
-				line="Pick one or more. Each gets their own link, so you see what each person likes."
+				line="Several people? Put a comma between their names. Each gets a list of their own."
 			/>
 			<View style={s.search}>
 				<SearchIcon />
 				<TextInput
 					ref={input}
 					style={s.searchInput}
-					value={query}
-					onChangeText={setQuery}
+					value={typed}
+					onChangeText={onType}
 					onBlur={() => setNaming(false)}
 					placeholder={naming ? "New client’s name" : "Client’s name"}
 					placeholderTextColor={colors.ink3}
 					autoCorrect={false}
-					maxLength={80}
+					autoCapitalize="words"
+					maxLength={400}
 					returnKeyType="done"
-					onSubmitEditing={add}
+					onSubmitEditing={isNew ? onAdd : undefined}
 				/>
 				{/* Pale while a client in the list may be the one meant; green
 				    once nobody there has the name. */}
 				{!q || isNew ? (
 					<Pressable
 						style={[s.plus, q.length > 0 && s.plusAdd, noOne && s.plusOn]}
-						onPress={q ? add : startNew}
+						onPress={q ? onAdd : startNew}
 						hitSlop={8}
 						accessibilityRole="button"
 						accessibilityLabel={
@@ -131,7 +173,13 @@ export function StepClients({
 					</Pressable>
 				) : null}
 			</View>
-			{noOne ? (
+			{full ? (
+				<Text style={s.noOne}>{CLIENTS_MAX} people at most in one send.</Text>
+			) : unsure && isNew ? (
+				<Text style={s.noOne}>
+					“{q}” isn’t added yet. Tap Add for a new client, or the one below.
+				</Text>
+			) : noOne ? (
 				<Text style={s.noOne}>No “{q}” yet. Tap Add for a new client.</Text>
 			) : null}
 			{chosen.length > 0 ? (
@@ -155,31 +203,70 @@ export function StepClients({
 					))}
 				</View>
 			) : null}
-			{shown.length > 0 ? (
-				<>
-					<Text style={ui.label}>{q ? "Clients" : "Recent clients"}</Text>
-					{shown.map((k, i) => (
-						<Pressable
-							key={k.name}
-							style={[ui.row, i === 0 && ui.rowFirst]}
-							onPress={() => onToggle(k.name)}
-							accessibilityRole="checkbox"
-							accessibilityState={{ checked: chosen.includes(k.name) }}
-						>
-							<Tick on={chosen.includes(k.name)} />
-							<View style={s.avatar}>
-								<Text style={s.initials}>{initials(k.name)}</Text>
-							</View>
-							<View style={ui.rowText}>
-								<Text style={ui.rowTitle} numberOfLines={1}>
-									{k.name}
-								</Text>
-								<Text style={ui.rowSub}>Last picks {ago(k.last)}</Text>
-							</View>
-						</Pressable>
-					))}
-				</>
+			{meantClients(
+				chosen,
+				known.map((k) => k.name),
+			).map((m) => (
+				<View key={m.typed} style={s.meant}>
+					<Text style={s.meantTxt}>
+						Is {m.typed} your client {m.known}?
+					</Text>
+					<Pressable
+						onPress={() => onSwap(m.typed, m.known)}
+						hitSlop={10}
+						accessibilityRole="button"
+					>
+						<Text style={s.meantGo}>Yes</Text>
+					</Pressable>
+				</View>
+			))}
+			{chosen.length === 0 && !q ? (
+				<Pressable
+					style={({ pressed }) => [
+						s.anyone,
+						anyone && s.anyoneOn,
+						pressed && s.down,
+					]}
+					onPress={onAnyone}
+					accessibilityRole="button"
+					accessibilityState={{ selected: anyone }}
+				>
+					<View style={ui.rowText}>
+						<Text style={ui.rowTitle}>Anyone with the link</Text>
+						<Text style={ui.rowSub}>For a group chat or a post.</Text>
+					</View>
+					{anyone ? <Tick on /> : <Text style={s.anyoneGo}>›</Text>}
+				</Pressable>
 			) : null}
+			{groups.map((g) => (
+				<View key={g.title}>
+					<Text style={ui.label}>{g.title}</Text>
+					{g.of.map((k, i) => {
+						const on = chosen.includes(k.name);
+						return (
+							<Pressable
+								key={k.name}
+								style={[ui.row, i === 0 && ui.rowFirst]}
+								onPress={() => onToggle(k.name)}
+								disabled={full && !on}
+								accessibilityRole="checkbox"
+								accessibilityState={{ checked: on, disabled: full && !on }}
+							>
+								<Tick on={on} blocked={full} />
+								<View style={s.avatar}>
+									<Text style={s.initials}>{initials(k.name)}</Text>
+								</View>
+								<View style={ui.rowText}>
+									<Text style={ui.rowTitle} numberOfLines={1}>
+										{k.name}
+									</Text>
+									<Text style={ui.rowSub}>{g.line}</Text>
+								</View>
+							</Pressable>
+						);
+					})}
+				</View>
+			))}
 		</>
 	);
 }
@@ -704,48 +791,6 @@ export function StepName({
 
 export type Letter = { title: string; note: string };
 
-/** The clients as chips to switch between, on the message. */
-export function ClientSwitch({
-	clients,
-	active,
-	onActive,
-	sent,
-	greeting,
-}: {
-	clients: readonly string[];
-	active: number;
-	onActive: (i: number) => void;
-	sent: readonly string[];
-	greeting: (client: string) => string;
-}) {
-	if (clients.length < 2) return null;
-	return (
-		<View style={s.who}>
-			{clients.map((c, i) => (
-				<Pressable
-					key={c}
-					style={[s.whoItem, i === active && s.whoOn]}
-					onPress={() => onActive(i)}
-					accessibilityRole="tab"
-					accessibilityState={{ selected: i === active }}
-				>
-					<View style={s.whoAvatar}>
-						<Text style={s.chosenInitials}>
-							{sent.includes(c) ? "✓" : initials(c)}
-						</Text>
-					</View>
-					<Text
-						style={[s.whoTxt, i === active && s.whoTxtOn]}
-						numberOfLines={1}
-					>
-						{greeting(c)}
-					</Text>
-				</Pressable>
-			))}
-		</View>
-	);
-}
-
 function Face({ agent, size }: { agent: AgentCard | null; size: number }) {
 	return agent?.photoUrl ? (
 		<Image
@@ -770,56 +815,37 @@ function Face({ agent, size }: { agent: AgentCard | null; size: number }) {
 	);
 }
 
+/** The letter of one client, or of a link for anyone. */
 export function StepMessage({
 	agent,
-	clients,
-	active,
-	onActive,
-	letters,
+	title,
+	letter,
 	onLetter,
-	langOf,
+	lang,
 	onLang,
-	sent,
 	watchNew,
 	onWatchNew,
-	greeting,
 }: {
 	agent: AgentCard | null;
-	clients: readonly string[];
-	active: number;
-	onActive: (i: number) => void;
-	letters: Readonly<Record<string, Letter>>;
-	onLetter: (client: string, patch: Partial<Letter>) => void;
-	langOf: (client: string) => Lang;
-	onLang: (client: string, lang: Lang) => void;
-	sent: readonly string[];
+	title: string;
+	letter: Letter;
+	onLetter: (patch: Partial<Letter>) => void;
+	lang: Lang;
+	onLang: (lang: Lang) => void;
 	watchNew: boolean;
-	onWatchNew: (on: boolean) => void;
-	/** "Lily & Tom" for "Lily & Tom Chen". */
-	greeting: (client: string) => string;
+	/** None where it is asked once for several people (phase1636). */
+	onWatchNew?: ((on: boolean) => void) | undefined;
 }) {
-	const client = clients[active] ?? clients[0] ?? "";
-	const letter = letters[client] ?? { title: "", note: "" };
 	return (
 		<>
-			<Question title={`Write to ${greeting(client)}`} />
-			<ClientSwitch
-				clients={clients}
-				active={active}
-				onActive={onActive}
-				sent={sent}
-				greeting={greeting}
-			/>
-			<ClientLanguage
-				value={langOf(client)}
-				onChange={(lang) => onLang(client, lang)}
-			/>
+			<Question title={title} />
+			<ClientLanguage value={lang} onChange={onLang} />
 			<View style={s.letter}>
 				<Face agent={agent} size={44} />
 				<TextInput
 					style={s.letterTitle}
 					value={letter.title}
-					onChangeText={(t) => onLetter(client, { title: t })}
+					onChangeText={(t) => onLetter({ title: t })}
 					multiline
 					maxLength={120}
 					accessibilityLabel="Title"
@@ -827,24 +853,34 @@ export function StepMessage({
 				<TextInput
 					style={s.letterNote}
 					value={letter.note}
-					onChangeText={(t) => onLetter(client, { note: t })}
+					onChangeText={(t) => onLetter({ note: t })}
 					multiline
 					maxLength={1000}
 					accessibilityLabel="Note"
 				/>
 			</View>
-			<View style={s.switchRow}>
-				<View style={ui.rowText}>
-					<Text style={ui.rowTitle}>{PICKS.watch}</Text>
-					<Text style={ui.rowSub}>{PICKS.watchLine}</Text>
-				</View>
-				<Switch
-					value={watchNew}
-					onValueChange={onWatchNew}
-					trackColor={{ true: colors.accent, false: colors.border }}
-				/>
-			</View>
+			{onWatchNew ? <WatchNew value={watchNew} onChange={onWatchNew} /> : null}
 		</>
+	);
+}
+
+/** Whether new homes there are watched for. */
+export function WatchNew({
+	value,
+	onChange,
+}: { value: boolean; onChange: (on: boolean) => void }) {
+	return (
+		<View style={s.switchRow}>
+			<View style={ui.rowText}>
+				<Text style={ui.rowTitle}>{PICKS.watch}</Text>
+				<Text style={ui.rowSub}>{PICKS.watchLine}</Text>
+			</View>
+			<Switch
+				value={value}
+				onValueChange={onChange}
+				trackColor={{ true: colors.accent, false: colors.border }}
+			/>
+		</View>
 	);
 }
 
@@ -892,6 +928,32 @@ const s = StyleSheet.create({
 	plusTxt: { ...textStyles.headline, fontSize: 16, color: colors.accent },
 	plusTxtOn: { color: colors.onCard },
 	noOne: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
+	meant: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		marginTop: 10,
+	},
+	meantTxt: { ...textStyles.footnote, color: colors.ink2, flexShrink: 1 },
+	meantGo: {
+		...textStyles.footnote,
+		fontWeight: "700",
+		color: colors.accent,
+	},
+	/** A list for nobody in particular: a card of its own over the clients. */
+	anyone: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		borderWidth: 1,
+		borderColor: colors.border,
+		borderRadius: radii.tile,
+		paddingHorizontal: 14,
+		paddingVertical: 12,
+		marginTop: 12,
+	},
+	anyoneOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
+	anyoneGo: { fontSize: 20, color: colors.ink3 },
 	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
 	chosen: {
 		flexDirection: "row",
@@ -1103,29 +1165,6 @@ const s = StyleSheet.create({
 		marginTop: 8,
 		minHeight: 40,
 	},
-	who: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
-	whoItem: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		borderWidth: 1.5,
-		borderColor: colors.border,
-		borderRadius: radii.pill,
-		paddingLeft: 4,
-		paddingRight: 12,
-		height: 34,
-	},
-	whoOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
-	whoAvatar: {
-		width: 26,
-		height: 26,
-		borderRadius: 13,
-		backgroundColor: colors.bg,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	whoTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
-	whoTxtOn: { color: colors.accent },
 	faceEmpty: {
 		backgroundColor: colors.surface2,
 		alignItems: "center",

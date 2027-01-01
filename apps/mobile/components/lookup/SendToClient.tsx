@@ -20,6 +20,7 @@ import {
 	View,
 } from "react-native";
 import { type PickTile, getPick, updatePick } from "../../lib/agent/api";
+import { ownLists } from "../../lib/agent/people";
 import {
 	initials,
 	pickLine,
@@ -49,7 +50,7 @@ export function SendToClient({
 }) {
 	const picks = useAgentStore((s) => s.picks);
 	const loadPicks = useAgentStore((s) => s.loadPicks);
-	const open = picksInOrder(picks).filter((p) => !p.closed);
+	const open = picksInOrder(ownLists(picks)).filter((p) => !p.closed);
 	const [chosen, setChosen] = useState<string | null>(null);
 	const [text, setText] = useState(message);
 	const [busy, setBusy] = useState(false);

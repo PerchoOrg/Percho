@@ -23,6 +23,7 @@ import sys
 # path -> why it stays though nothing reaches it
 KEPT = {
     "apps/web/lib/mls/sync-worker.ts": "docs/mls-integration/go-live.md is written around it; goes with the mls_* tables",
+    "apps/mobile/lib/agent/qrcode-core.d.ts": "types of a module that ships none; the compiler reads it, nothing imports it",
 }
 
 IMPORT = re.compile(r"""(?:from\s+|import\s*\(\s*|require\s*\(\s*|import\s+)['"]([^'"]+)['"]""")

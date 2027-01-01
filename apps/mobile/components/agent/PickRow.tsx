@@ -19,6 +19,7 @@
 import { router } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { PickListItem } from "../../lib/agent/api";
+import { peopleSummary } from "../../lib/agent/people";
 import {
 	type PickStatusTone,
 	initials,
@@ -119,7 +120,7 @@ export function PickRow({
 			<Text style={styles.summary} numberOfLines={1}>
 				{/* The hearts red, as everywhere in the app (phase914; owner:
 				    「agent community picks preview的爱心是黑色的」). */}
-				{pickSummary(pick)
+				{(pick.shared ? peopleSummary(pick) : pickSummary(pick))
 					.split(/(♥)/)
 					.map((part, i) =>
 						part === "♥" ? (

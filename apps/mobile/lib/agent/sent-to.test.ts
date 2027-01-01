@@ -4,10 +4,13 @@ const router = vi.hoisted(() => ({
 	canDismiss: vi.fn(() => true),
 	dismissAll: vi.fn(),
 	navigate: vi.fn(),
+	push: vi.fn(),
 }));
+const updatePick = vi.hoisted(() => vi.fn(async () => ({ ok: true })));
 const askForPush = vi.hoisted(() => vi.fn());
 vi.mock("expo-router", () => ({ router }));
 vi.mock("../push/device", () => ({ askForPush }));
+vi.mock("./api", () => ({ updatePick }));
 
 import { usePicksDraft } from "../../state/picks-draft";
 import { sentTo } from "./sent-to";
@@ -39,6 +42,26 @@ describe("sentTo", () => {
 		expect(router.dismissAll).toHaveBeenCalledOnce();
 		expect(router.navigate).toHaveBeenCalledWith("/(tabs)/agent");
 		expect(askForPush).toHaveBeenCalledOnce();
+	});
+
+	it("takes several sent at once, and ends on who picked what", () => {
+		usePicksDraft
+			.getState()
+			.patch("u1", { lists: { "": "link", Emily: "e", Daniel: "d" } });
+		expect(sentTo("u1", "Emily", "Daniel")).toBe(true);
+		expect(updatePick).toHaveBeenCalledWith("link", { shared: true });
+		expect(router.push).toHaveBeenCalledWith({
+			pathname: "/agent/picks/[id]",
+			params: { id: "link" },
+		});
+	});
+
+	it("ends once a link for anyone is out", () => {
+		usePicksDraft
+			.getState()
+			.reset("u1", { anyone: true, lists: { "": "link" } });
+		expect(sentTo("u1", "")).toBe(true);
+		expect(router.push).toHaveBeenCalledOnce();
 	});
 
 	it("does not ask for notices when the agent turned new homes off", () => {

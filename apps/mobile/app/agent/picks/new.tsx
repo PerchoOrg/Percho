@@ -6,7 +6,8 @@
  * 自动存draft」), so Back, the progress line's names, leaving and returning,
  * and a visit to saved picks all find the flow where it was.
  *
- *   1. Clients — one or more, from those sent to before or added by name.
+ *   1. Clients — one or more, from the agent's own or added by name; several
+ *      are typed with commas between (phase1636), or one link for anyone.
  *   2. Communities — found by name or city and by Search's filters, behind
  *      one button (phase1127), as photographs or on a map (phase1132), or
  *      Saved picks, by the small button beside the title (phase1187); at most
@@ -34,6 +35,13 @@
  *      to choose by for the other stood here for an hour each, and he took
  *      both off on his phone (phase1179 「去掉这些绿框框 干扰」, phase1180 「都去
  *      掉」). A link for a client with the app is on the list's own page.
+ *
+ *      For several people (phase1636) the step says who gets theirs how
+ *      (`StepSend`): one button for those in the app, a link each for the
+ *      others or one link for all of them, where each taps their own name. A
+ *      name opens that person's letter. Every list, and the link, is made in
+ *      one go at the first thing sent or previewed. It ends on the page that
+ *      shows who picked what, as a link for anyone does.
  *
  * Opened from a client's page (phase1172), it starts on step 2 with the client
  * set and goes on as any other: for a few hours step 2 could send from there
@@ -71,8 +79,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { KeptMap } from "../../../components/agent/picks/PicksMap";
+import { StepSend, TO_APP } from "../../../components/agent/picks/StepSend";
 import { Foot, StepBar, ui } from "../../../components/agent/picks/flow-ui";
 import {
+	CLIENTS_MAX,
 	type KnownClient,
 	StepClients,
 	StepCommunities,
@@ -87,6 +97,7 @@ import {
 	type PickDetail,
 	type PickTile,
 	type SavedPicks,
+	deletePick,
 	listSavedPicks,
 	placeCounts,
 	previewPicks,
@@ -94,7 +105,7 @@ import {
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
-import { threadOf } from "../../../lib/agent/clients";
+import { clientAt, threadOf } from "../../../lib/agent/clients";
 import {
 	draftLetter,
 	langOfClient,
@@ -102,6 +113,14 @@ import {
 } from "../../../lib/agent/letter";
 import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
+import {
+	LINK,
+	clientsToGoOnWith,
+	hasLink,
+	listsToDrop,
+	peopleWords,
+	typedClients,
+} from "../../../lib/agent/several";
 import { shareOut } from "../../../lib/agent/share-out";
 import { useBackKey } from "../../../lib/back-key";
 import { communityFeatures } from "../../../lib/feed/place-score";
@@ -142,14 +161,13 @@ export default function SendPicksScreen() {
 	}, [userId, resetDraft, patchDraft]);
 	const d = draft;
 
-	const [active, setActive] = useState(0);
-	// A client sent to, here or from their preview, gives way to the next.
-	useEffect(() => {
-		const { clients } = usePicksDraft.getState().draft;
-		const next = clients.findIndex((c) => !d.sent.includes(c));
-		if (d.sent.length > 0 && next >= 0) setActive(next);
-	}, [d.sent]);
-	const [busy, setBusy] = useState(false);
+	/** The name being typed in step 1, and Continue tapped on one that may be known. */
+	const [typed, setTyped] = useState("");
+	const [unsureName, setUnsureName] = useState(false);
+	/** Of several people, the one whose letter is open. */
+	const [writing, setWriting] = useState<string | null>(null);
+	/** What is being made or sent: a client, `LINK`, `TO_APP`. */
+	const [busy, setBusy] = useState<string | null>(null);
 	/** Clients whose share sheet closed without saying the link went (phase1179). */
 	const [unsure, setUnsure] = useState<Record<string, boolean>>({});
 	const [filtersOpen, setFiltersOpen] = useState(false);
@@ -178,16 +196,41 @@ export default function SendPicksScreen() {
 	}, []);
 
 	// ── 1 ──
+	// The agent's clients, the latest first; one of two of the same name.
 	const known = useMemo((): KnownClient[] => {
-		const last = new Map<string, string>();
-		for (const p of picks) {
-			const before = last.get(p.clientName);
-			if (!before || before < p.createdAt) last.set(p.clientName, p.createdAt);
-		}
-		return [...last]
-			.map(([name, at]) => ({ name, last: at }))
-			.sort((a, b) => (a.last < b.last ? 1 : -1));
-	}, [picks]);
+		const at = (c: (typeof clients)[number]) => clientAt(c, picks) ?? "";
+		const names = [...clients]
+			.sort((a, b) => (at(a) < at(b) ? 1 : -1))
+			.map((c) => c.name.trim())
+			.filter(Boolean);
+		return [...new Set(names)].map((name) => ({
+			name,
+			inApp: threadOf(clients, name) !== null,
+		}));
+	}, [clients, picks]);
+	const knownNames = known.map((k) => k.name);
+	const choose = (names: string[]) =>
+		set({ clients: names.slice(0, CLIENTS_MAX), anyone: false });
+	const type = (text: string) => {
+		const cur = now().clients;
+		const { clients: names, rest } = typedClients(text, cur, knownNames);
+		setTyped(rest);
+		setUnsureName(false);
+		if (names.length > cur.length) choose(names);
+	};
+	const addTyped = () => {
+		choose([...now().clients, typed.trim()]);
+		setTyped("");
+		setUnsureName(false);
+	};
+	/** On with the clients chosen and the one still in the box. */
+	const clientsDone = () => {
+		const names = clientsToGoOnWith(typed, now().clients, knownNames);
+		if (!names) return setUnsureName(true);
+		if (names.length > 0) choose(names);
+		setTyped("");
+		go(2);
+	};
 
 	// ── 2 ──
 	// The options greyed in the filter sheet, and how many places it says are
@@ -256,15 +299,22 @@ export default function SendPicksScreen() {
 		const cur = now();
 		return splitPlaces(cur.ticked, (id) => cur.tiles[id] ?? tileOf(id));
 	};
-	const langFor = (client: string) =>
-		now().langs[client] ?? langOfClient(picks, client);
+	/** A link for several is in the language they all read, else English. */
+	const linkLang = (): Lang => {
+		const all = new Set(now().clients.map((c) => langFor(c)));
+		const [one] = all;
+		return all.size === 1 && one ? one : "en";
+	};
+	const langFor = (client: string): Lang =>
+		now().langs[client] ??
+		(client === LINK ? linkLang() : langOfClient(picks, client));
 	/** The conversation a client's list goes to, when they have one. */
 	const threadFor = (client: string) =>
 		now().threads[client] ?? threadOf(clients, client);
 	const draftFor = (client: string, lang = langFor(client)) => {
 		const { communityIds, cityIds } = placesNow();
 		return draftLetter(
-			client,
+			client === LINK ? null : client,
 			agent?.name ?? "",
 			{ communities: communityIds.length, cities: cityIds.length },
 			lang,
@@ -314,11 +364,11 @@ export default function SendPicksScreen() {
 		const step = over && to > 2 ? 2 : to;
 		if (step === 4) {
 			const letters = { ...now().letters };
-			for (const c of now().clients) {
+			for (const c of now().anyone ? [LINK] : now().clients) {
 				letters[c] ??= draftFor(c);
 			}
 			set({ letters, step });
-			setActive((i) => Math.min(i, Math.max(0, d.clients.length - 1)));
+			setWriting(null);
 			return;
 		}
 		set({ step });
@@ -333,32 +383,63 @@ export default function SendPicksScreen() {
 	};
 	const back = () => {
 		if (d.step === 1) router.back();
+		else if (d.step === 4 && writing !== null) void doneWriting();
 		else if (d.step === 2 && mode === "saved") set({ mode: "find" });
 		else if (d.step === 2 && face === "map") setFace("list");
 		else go((d.step - 1) as DraftStep);
 	};
 
 	// ── sending ──
-	/** That client's list, made at their first send or brought up to date. */
-	const listFor = async (client: string): Promise<PickDetail | null> => {
+	/** What a list says to its client as the draft stands: the link's to anyone. */
+	const wordsFor = (client: string) => {
+		const letter = now().letters[client] ?? draftFor(client);
+		return {
+			title: letter.title.trim() || draftFor(client).title,
+			note: letter.note,
+			lang: langFor(client),
+		};
+	};
+	/** The same for a list already made, with its places and the agent's lines. */
+	const patchFor = (client: string) => {
+		const words = wordsFor(client);
 		const cur = now();
-		const places = placesNow();
-		const letter = cur.letters[client] ?? draftFor(client);
-		const title = letter.title.trim() || draftFor(client).title;
-		const lang = langFor(client);
-		const existing = cur.lists[client];
-		if (existing) {
-			const r = await updatePick(existing, {
-				title,
-				note: letter.note || null,
-				lang,
-				watchNew: cur.watchNew,
-				...places,
-				reasons: cur.reasons,
+		return {
+			...words,
+			note: words.note || null,
+			...placesNow(),
+			reasons: cur.reasons,
+			...(client === LINK ? {} : { watchNew: cur.watchNew }),
+		};
+	};
+	/**
+	 * Every list this draft does not have yet, made in one go, each client's
+	 * and the link's (phase1636); lists it is no longer for are taken away
+	 * first. Those made, by client; null when it did not go through.
+	 */
+	const makeLists = async (): Promise<Record<string, PickDetail> | null> => {
+		const dropped = listsToDrop(now());
+		if (dropped.length > 0) {
+			const { lists } = now();
+			// The link takes the lists under it along.
+			const gone = dropped.includes(LINK) ? [LINK] : dropped;
+			await Promise.all(
+				gone.flatMap((n) => (lists[n] ? [deletePick(lists[n])] : [])),
+			);
+			set({
+				lists: Object.fromEntries(
+					Object.entries(lists).filter(([n]) => !dropped.includes(n)),
+				),
 			});
-			return r.ok ? r.data.pick : null;
 		}
-		const threadId = threadFor(client);
+		const cur = now();
+		const linked = hasLink(cur);
+		const linkId = cur.lists[LINK];
+		const people = cur.clients.filter((c) => !cur.lists[c]);
+		if (
+			people.length === 0 &&
+			(!linked || (linkId !== undefined && dropped.length === 0))
+		)
+			return {};
 		const r = await sendPicks({
 			saved: {
 				...(cur.savedId ? { id: cur.savedId } : {}),
@@ -372,38 +453,54 @@ export default function SendPicksScreen() {
 							)) || "Community picks",
 				filters: cur.filters,
 				kind: cur.kind,
-				...places,
+				...placesNow(),
 				reasons: cur.reasons,
 			},
-			clients: [
-				{
+			clients: people.map((client) => {
+				const threadId = threadFor(client);
+				return {
 					name: client,
-					title,
-					note: letter.note,
-					lang,
+					...wordsFor(client),
 					...(threadId ? { threadId } : {}),
-				},
-			],
+				};
+			}),
 			watchNew: cur.watchNew,
 			// A draft until it is shared (phase921).
 			draft: true,
+			...(linked
+				? { link: { ...(linkId ? { id: linkId } : {}), ...wordsFor(LINK) } }
+				: {}),
 		});
-		const pick = r.ok ? r.data.picks[0] : undefined;
-		if (!r.ok || !pick) return null;
+		if (!r.ok) return null;
+		const { saved: kept, picks: got, link } = r.data;
+		if (got.length !== people.length || (linked && !link)) return null;
+		const made = Object.fromEntries([
+			...people.flatMap((c, i) => (got[i] ? [[c, got[i]] as const] : [])),
+			...(link ? [[LINK, link] as const] : []),
+		]);
 		set({
-			savedId: r.data.saved.id,
-			lists: { ...now().lists, [client]: pick.id },
+			savedId: kept.id,
+			lists: {
+				...now().lists,
+				...Object.fromEntries(Object.entries(made).map(([c, p]) => [c, p.id])),
+			},
 		});
-		return pick;
+		return made;
 	};
 
-	/** The active client's list, made or brought up to date — or an alert. */
-	const listNow = async (): Promise<PickDetail | null> => {
-		const client = d.clients[active];
-		if (!client) return null;
-		setBusy(true);
-		const pick = await listFor(client);
-		setBusy(false);
+	/** That client's list, or the link, made or brought up to date — or an alert. */
+	const listNow = async (client: string): Promise<PickDetail | null> => {
+		setBusy(client);
+		const made = await makeLists();
+		const before = now().lists[client];
+		const pick =
+			made?.[client] ??
+			(made && before
+				? await updatePick(before, patchFor(client)).then((r) =>
+						r.ok ? r.data.pick : null,
+					)
+				: null);
+		setBusy(null);
 		if (!pick) {
 			Alert.alert("Couldn’t save your picks", "Please try again.");
 			return null;
@@ -412,24 +509,31 @@ export default function SendPicksScreen() {
 		return pick;
 	};
 
-	const create = () => void listNow();
-
 	/** The client's page in the app, recording nothing. */
-	const preview = async () => {
-		const client = d.clients[active];
-		const pick = await listNow();
-		if (!client || !pick) return;
+	const preview = async (client: string) => {
+		const pick = await listNow(client);
+		if (!pick) return;
 		router.push({
 			pathname: "/picks/[code]",
 			params: { code: pick.code, preview: "1", client },
 		});
 	};
 
-	/** The list into the client's conversation, which opens after the last client. */
+	/** The letter of one among several is closed: what was changed goes on a list already made. */
+	const doneWriting = async () => {
+		const client = writing;
+		setWriting(null);
+		const made = client !== null ? now().lists[client] : undefined;
+		if (client === null || !made) return;
+		const r = await updatePick(made, patchFor(client));
+		if (!r.ok) Alert.alert("Couldn’t save your note", "Please try again.");
+	};
+
+	/** The list into the client's conversation, which opens after it. */
 	const sendInApp = async (client: string, id: string, threadId: string) => {
-		setBusy(true);
+		setBusy(client);
 		const r = await updatePick(id, { shared: true, notify: true });
-		setBusy(false);
+		setBusy(null);
 		if (!r.ok) {
 			Alert.alert("Couldn’t send your picks", "Please try again.");
 			return;
@@ -443,22 +547,52 @@ export default function SendPicksScreen() {
 		}
 	};
 
+	/** To everybody who has the app, each their own list (phase1636). */
+	const sendAllInApp = async (names: string[]) => {
+		setBusy(TO_APP);
+		const made = await makeLists();
+		const { lists } = now();
+		const went = await Promise.all(
+			names.map(async (client) => {
+				const id = lists[client];
+				if (!made || !id) return false;
+				const r = await updatePick(id, {
+					...patchFor(client),
+					shared: true,
+					notify: true,
+				});
+				// Without a conversation it reached nobody: theirs is a link.
+				return r.ok && Boolean(r.data.pick.threadId);
+			}),
+		);
+		setBusy(null);
+		void loadPicks();
+		const missed = names.filter((_, i) => !went[i]);
+		if (missed.length > 0) {
+			Alert.alert(
+				`Couldn’t send to ${peopleWords(missed.map(greetingName))}`,
+				"Please try again.",
+			);
+		}
+		if (missed.length < names.length)
+			sentTo(userId, ...names.filter((_, i) => went[i]));
+	};
+
 	/**
-	 * The link through the share sheet; then the next client not yet sent, or
-	 * the Agent tab. Any close of the sheet counts as sent: iOS reports some
-	 * real shares as dismissed (phase911's "stuck on the last page"). A client
-	 * in the app is told there instead (`sendInApp`).
+	 * A client's link, or the one for several or anyone, through the share
+	 * sheet. Any close of the sheet counted as sent until phase1179. A client in
+	 * the app is told there instead (`sendInApp`).
 	 */
-	const share = async () => {
-		const client = d.clients[active];
+	const share = async (client: string) => {
 		const { chat } = now();
-		const pick = await listNow();
-		if (!client || !pick) return;
-		if (pick.threadId) return sendInApp(client, pick.id, pick.threadId);
+		const pick = await listNow(client);
+		if (!pick) return;
+		if (client !== LINK && pick.threadId)
+			return sendInApp(client, pick.id, pick.threadId);
 		// Sent only when it was (phase1179): a sheet closed leaves the list a
 		// draft, and the foot offers to say it went after all.
 		if (!(await shareOut(sendText(pick.title, pick.url)))) {
-			setUnsure((now) => ({ ...now, [client]: true }));
+			setUnsure((before) => ({ ...before, [client]: true }));
 			return;
 		}
 		await sentOut(client, pick.id, chat ?? pick.threadId ?? null);
@@ -468,12 +602,14 @@ export default function SendPicksScreen() {
 	 * The link is out: the list is no longer a draft — the agent's lists say
 	 * Active from here (phase921), and a client with the app has it in their
 	 * conversation, with no notice of ours. Begun on a client's page, or for a
-	 * client who has one, the flow ends there.
+	 * client who has one, the flow ends there. The one link for several has
+	 * reached each of them who is not in the app.
 	 */
 	const sentOut = async (client: string, id: string, page: string | null) => {
 		await updatePick(id, { shared: true });
 		void loadPicks();
-		if (sentTo(userId, client) && page) {
+		const reached = client === LINK ? [LINK, ...byLink] : [client];
+		if (sentTo(userId, ...reached) && page && client !== LINK) {
 			router.push({ pathname: "/agent/clients/[id]", params: { id: page } });
 		}
 	};
@@ -499,15 +635,20 @@ export default function SendPicksScreen() {
 		}),
 	).current;
 
-	const activeClient = d.clients[active] ?? d.clients[0] ?? "";
-	const who = activeClient ? greetingName(activeClient) : "";
-	const made = Boolean(d.lists[activeClient]);
-	const sent = d.sent.includes(activeClient);
-	const madeList = picks.find((p) => p.id === d.lists[activeClient]);
-	const inApp = madeList
-		? Boolean(madeList.threadId)
-		: threadFor(activeClient) !== null;
-	const viaLink = !inApp;
+	const several = d.clients.length > 1;
+	/** Whose letter step 4 shows; null on the list of several people. */
+	const person = d.anyone ? LINK : several ? writing : (d.clients[0] ?? "");
+	/** Whether picks reach them in the app: as their list says once it is made. */
+	const isInApp = (client: string) => {
+		const made = picks.find((p) => p.id === d.lists[client]);
+		return made ? Boolean(made.threadId) : threadFor(client) !== null;
+	};
+	const byLink = d.clients.filter((c) => !isInApp(c));
+	const letterOf = (client: string) =>
+		d.letters[client] ?? { title: "", note: "" };
+	const made = person !== null && Boolean(d.lists[person]);
+	const sent = person !== null && d.sent.includes(person);
+	const viaLink = person === LINK || (person !== null && !isInApp(person));
 	// The button says which of the two it does (phase1177).
 	const sendLabel = viaLink
 		? sent
@@ -516,6 +657,13 @@ export default function SendPicksScreen() {
 		: sent
 			? "Update"
 			: "Send in the app";
+	const watchChanged = (watchNew: boolean) => {
+		set({ watchNew });
+		if (watchNew) void askForPush();
+	};
+	/** How many the picks are for, with the name still in the box. */
+	const count = (clientsToGoOnWith(typed, d.clients, knownNames) ?? d.clients)
+		.length;
 
 	return (
 		<KeyboardAvoidingView
@@ -562,20 +710,37 @@ export default function SendPicksScreen() {
 				/>
 			) : (
 				<ScrollView
-					contentContainerStyle={ui.body}
+					contentContainerStyle={[
+						ui.body,
+						// Where the send step has no foot of its own (several people).
+						d.step === 4 &&
+							person === null && { paddingBottom: insets.bottom + 24 },
+					]}
 					keyboardShouldPersistTaps="handled"
 				>
 					{d.step === 1 ? (
 						<StepClients
 							known={known}
 							chosen={d.clients}
+							typed={typed}
+							onType={type}
+							unsure={unsureName}
+							onAdd={addTyped}
 							onToggle={(c) => {
 								const list = now().clients;
-								set({
-									clients: list.includes(c)
-										? list.filter((x) => x !== c)
-										: [...list, c],
-								});
+								choose(
+									list.includes(c) ? list.filter((x) => x !== c) : [...list, c],
+								);
+								setTyped("");
+								setUnsureName(false);
+							}}
+							onSwap={(from, to) =>
+								choose(now().clients.map((c) => (c === from ? to : c)))
+							}
+							anyone={d.anyone}
+							onAnyone={() => {
+								set({ anyone: true, clients: [] });
+								go(2);
 							}}
 						/>
 					) : d.step === 2 ? (
@@ -608,40 +773,62 @@ export default function SendPicksScreen() {
 								set({ reasons: { ...now().reasons, [id]: text } })
 							}
 						/>
-					) : d.step === 4 ? (
+					) : person === null ? (
+						<StepSend
+							inApp={d.clients.filter(isInApp)}
+							byLink={byLink}
+							titleOf={(c) => letterOf(c).title}
+							greeting={greetingName}
+							sent={d.sent}
+							unsure={unsure}
+							busy={busy}
+							onOpen={setWriting}
+							onSendInApp={(names) => void sendAllInApp(names)}
+							onShare={(c) => void share(c)}
+							onMarkSent={(c) => {
+								const id = d.lists[c];
+								if (id) void sentOut(c, id, null);
+							}}
+							watchNew={d.watchNew}
+							onWatchNew={watchChanged}
+						/>
+					) : (
 						<StepMessage
 							agent={agent}
-							clients={d.clients}
-							active={active}
-							onActive={setActive}
-							letters={d.letters}
-							onLetter={(c, patch) =>
+							title={
+								person === LINK
+									? "Write a note to go with it"
+									: `Write to ${greetingName(person)}`
+							}
+							letter={letterOf(person)}
+							onLetter={(patch) =>
 								set({
 									letters: {
 										...now().letters,
-										[c]: { title: "", note: "", ...now().letters[c], ...patch },
+										[person]: {
+											title: "",
+											note: "",
+											...now().letters[person],
+											...patch,
+										},
 									},
 								})
 							}
-							langOf={langFor}
-							onLang={setLang}
-							sent={d.sent}
+							lang={langFor(person)}
+							onLang={(lang) => setLang(person, lang)}
 							watchNew={d.watchNew}
-							onWatchNew={(watchNew) => {
-								set({ watchNew });
-								if (watchNew) void askForPush();
-							}}
-							greeting={greetingName}
+							// Nobody in particular is watched for; for several it is asked once.
+							onWatchNew={several || person === LINK ? undefined : watchChanged}
 						/>
-					) : null}
+					)}
 				</ScrollView>
 			)}
 
 			{d.step === 1 ? (
 				<Foot
-					label="Continue"
-					onPress={() => go(2)}
-					disabled={d.clients.length === 0}
+					label={count > 1 ? `Continue · ${count} people` : "Continue"}
+					onPress={clientsDone}
+					disabled={d.clients.length === 0 && !d.anyone && !typed.trim()}
 					bottom={insets.bottom}
 				/>
 			) : d.step === 2 ? (
@@ -664,26 +851,53 @@ export default function SendPicksScreen() {
 					disabled={!name.trim()}
 					bottom={insets.bottom}
 				/>
+			) : person === null ? null : several ? (
+				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
+					<View style={styles.pair}>
+						<Pressable
+							style={[ui.ghost, styles.half]}
+							onPress={() => void preview(person)}
+							disabled={busy !== null}
+							accessibilityRole="button"
+						>
+							{busy !== null ? (
+								<ActivityIndicator color={colors.accent} />
+							) : (
+								<Text style={ui.ghostTxt} numberOfLines={1}>
+									Preview as client
+								</Text>
+							)}
+						</Pressable>
+						<Pressable
+							style={[ui.cta, styles.half]}
+							onPress={() => void doneWriting()}
+							disabled={busy !== null}
+							accessibilityRole="button"
+						>
+							<Text style={ui.ctaTxt}>Done</Text>
+						</Pressable>
+					</View>
+				</View>
 			) : made ? (
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 					<View style={styles.pair}>
 						<Pressable
 							style={[ui.ghost, styles.half]}
-							onPress={() => void preview()}
-							disabled={busy}
+							onPress={() => void preview(person)}
+							disabled={busy !== null}
 							accessibilityRole="button"
 						>
 							<Text style={ui.ghostTxt} numberOfLines={1}>
-								Preview as client
+								{person === LINK ? "Preview" : "Preview as client"}
 							</Text>
 						</Pressable>
 						<Pressable
-							style={[ui.cta, styles.half, busy && ui.ctaOff]}
-							onPress={() => void share()}
-							disabled={busy}
+							style={[ui.cta, styles.half, busy !== null && ui.ctaOff]}
+							onPress={() => void share(person)}
+							disabled={busy !== null}
 							accessibilityRole="button"
 						>
-							{busy ? (
+							{busy !== null ? (
 								<ActivityIndicator color={colors.onCard} />
 							) : (
 								<Text style={ui.ctaTxt} numberOfLines={1}>
@@ -694,16 +908,13 @@ export default function SendPicksScreen() {
 					</View>
 					{/* The share sheet closed without saying the link went: iOS says
 					  so of some real shares, so the agent may say it did. */}
-					{viaLink && !sent && unsure[activeClient] && madeList ? (
+					{viaLink && !sent && unsure[person] ? (
 						<Pressable
 							style={styles.markSent}
-							onPress={() =>
-								void sentOut(
-									activeClient,
-									madeList.id,
-									d.chat ?? madeList.threadId ?? null,
-								)
-							}
+							onPress={() => {
+								const id = d.lists[person];
+								if (id) void sentOut(person, id, d.chat);
+							}}
 							hitSlop={8}
 							accessibilityRole="button"
 						>
@@ -716,18 +927,16 @@ export default function SendPicksScreen() {
 			) : (
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 					<Pressable
-						style={[ui.cta, busy && ui.ctaOff]}
-						onPress={create}
-						disabled={busy}
+						style={[ui.cta, busy !== null && ui.ctaOff]}
+						onPress={() => void listNow(person)}
+						disabled={busy !== null}
 						accessibilityRole="button"
 					>
-						{busy ? (
+						{busy !== null ? (
 							<ActivityIndicator color={colors.onCard} />
 						) : (
 							<Text style={ui.ctaTxt} numberOfLines={1}>
-								{d.clients.length > 1
-									? `Create picks for ${who}`
-									: "Create picks"}
+								Create picks
 							</Text>
 						)}
 					</Pressable>

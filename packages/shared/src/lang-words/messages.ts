@@ -23,6 +23,15 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   // The Messages tab (phase1148)
   // Under an agent's name when their code or link was opened and nobody has written (phase1636)
   "You're connected": ['已经接上了', '연결되었어요', 'Ya están conectados', 'Đã kết nối'],
+  "You're connected. What {x} sends you comes here.": ['已经接上了。{x} 发给你的都会在这里。', '연결되었어요. {x}님이 보내는 내용이 여기에 와요.', 'Ya están conectados. Lo que {x} te envíe llega aquí.', 'Đã kết nối. Những gì {x} gửi bạn sẽ đến đây.'],
+  "Notifications are off. You won't hear when {x} writes.": ['通知没有打开。{x} 发来消息时你不会知道。', '알림이 꺼져 있어요. {x}님이 메시지를 보내도 알 수 없어요.', 'Las notificaciones están desactivadas. No te enterarás cuando {x} escriba.', 'Thông báo đang tắt. Bạn sẽ không biết khi {x} nhắn.'],
+  // An agent's own code or link, opened in the app (phase1636)
+  'Connect with {x}': ['和 {x} 接上', '{x}님과 연결하기', 'Conéctate con {x}', 'Kết nối với {x}'],
+  'Sign in, and what {x} sends you comes to your Messages.': ['登录后，{x} 发给你的都会到你的消息里。', '로그인하면 {x}님이 보내는 내용이 메시지로 와요.', 'Inicia sesión y lo que {x} te envíe llegará a tus Mensajes.', 'Đăng nhập để nhận những gì {x} gửi trong mục Tin nhắn.'],
+  'This is your own link. Send it to a client.': ['这是你自己的链接，发给客户用的。', '본인의 링크예요. 고객에게 보내 주세요.', 'Este es tu propio enlace. Envíaselo a un cliente.', 'Đây là liên kết của chính bạn. Hãy gửi cho khách hàng.'],
+  'This agent is not on Percho.': ['Percho 上没有这位 agent。', 'Percho에 없는 에이전트예요.', 'Este agente no está en Percho.', 'Môi giới này không có trên Percho.'],
+  // What a shortlist's message opens with (phase1636)
+  'My shortlist': ['我的选择', '내가 고른 곳', 'Mi selección', 'Danh sách của tôi'],
   'No messages yet': ['还没有消息', '아직 메시지가 없어요', 'Aún no hay mensajes', 'Chưa có tin nhắn'],
   "Ask an agent what the video doesn't show.": ['视频里没拍到的，可以问问 agent。', '영상에 안 나온 건 에이전트에게 물어보세요.', 'Pregúntale a un agente lo que el video no muestra.', 'Hãy hỏi môi giới những điều video chưa cho thấy.'],
   // Finding an agent (phase1151)

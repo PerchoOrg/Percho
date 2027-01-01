@@ -16,6 +16,10 @@
  *     answer, their note, the homes they opened, and the agent's own line.
  *   · At the foot: Edit and Share link; Close and Delete behind "…".
  *
+ * A link for several people, or for anyone, is a grid instead of figures and
+ * cards (phase1636, `PeopleGrid`): a row a place, a column a person. A client's
+ * own list that somebody else opened too has both.
+ *
  * Read again each time it is shown.
  */
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -33,6 +37,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NewBadge } from "../../../components/agent/picks/NewBadge";
+import { PeopleGrid } from "../../../components/agent/picks/PeopleGrid";
 import { PageBar } from "../../../components/page-bar/PageBar";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
@@ -44,6 +49,12 @@ import {
 	getPick,
 	updatePick,
 } from "../../../lib/agent/api";
+import {
+	linkName,
+	notOpened,
+	peopleOf,
+	peopleSummary,
+} from "../../../lib/agent/people";
 import { askToClose, askToDelete } from "../../../lib/agent/pick-ask";
 import {
 	type PickStatusTone,
@@ -54,6 +65,7 @@ import {
 	pickStatus,
 	sendText,
 } from "../../../lib/agent/picks";
+import { peopleWords } from "../../../lib/agent/several";
 import { shareOut } from "../../../lib/agent/share-out";
 import { coverWideUrl } from "../../../lib/api/base";
 import { useAgentStore } from "../../../state/agent";
@@ -178,6 +190,8 @@ export default function PickScreen() {
 	}
 
 	const status = pickStatus(pick);
+	const people = peopleOf(pick);
+	const waiting = pick.shared ? notOpened(people) : [];
 	const freshNames = [
 		...new Set(
 			pick.fresh.map(
@@ -198,39 +212,86 @@ export default function PickScreen() {
 				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
 				{/* The head: who, how it stands, which picks, when. */}
-				<View style={styles.head}>
-					<View style={styles.avatar}>
-						<Text style={styles.avatarTxt}>{initials(pick.clientName)}</Text>
-					</View>
-					<Text style={[styles.status, TONE[status.tone]]}>{status.label}</Text>
-				</View>
-				{/* The page's large title (the bar's small one once scrolled past). */}
-				<Text
-					style={styles.client}
-					onLayout={onTitleLayout}
-					accessibilityRole="header"
-				>
-					{pick.clientName}
-				</Text>
-				<Text style={styles.picksName}>{pickName(pick)}</Text>
-				<Text style={styles.sub}>
-					Sent {ago(pick.createdAt)}
-					{pick.openedAt
-						? ` · opened ${ago(pick.openedAt)}`
-						: " · not opened yet"}
-				</Text>
+				{pick.shared ? (
+					<>
+						<View style={styles.linkHead}>
+							<Text
+								style={[styles.client, styles.linkTitle]}
+								onLayout={onTitleLayout}
+								accessibilityRole="header"
+							>
+								{linkName(pick)}
+							</Text>
+							<Text style={[styles.status, TONE[status.tone]]}>
+								{status.label}
+							</Text>
+						</View>
+						<Text style={styles.picksName}>{pick.clientName}</Text>
+						<Text style={styles.sub}>{peopleSummary(pick)}</Text>
+						{people.length > 0 ? (
+							<PeopleGrid pick={pick} />
+						) : (
+							<Text style={styles.nobody}>
+								Whoever opens the link and answers is here, each in a column of
+								their own.
+							</Text>
+						)}
+						{waiting.length > 0 && people.length > waiting.length ? (
+							<Text style={styles.follows}>
+								Not opened yet: {peopleWords(waiting)}
+							</Text>
+						) : null}
+					</>
+				) : (
+					<>
+						<View style={styles.head}>
+							<View style={styles.avatar}>
+								<Text style={styles.avatarTxt}>
+									{initials(pick.clientName)}
+								</Text>
+							</View>
+							<Text style={[styles.status, TONE[status.tone]]}>
+								{status.label}
+							</Text>
+						</View>
+						{/* The page's large title (the bar's small one once scrolled past). */}
+						<Text
+							style={styles.client}
+							onLayout={onTitleLayout}
+							accessibilityRole="header"
+						>
+							{pick.clientName}
+						</Text>
+						<Text style={styles.picksName}>{pickName(pick)}</Text>
+						<Text style={styles.sub}>
+							Sent {ago(pick.createdAt)}
+							{pick.openedAt
+								? ` · opened ${ago(pick.openedAt)}`
+								: " · not opened yet"}
+						</Text>
 
-				<View style={styles.stats}>
-					<Stat value={`${pick.liked}`} label="liked" tone="like" />
-					<Stat
-						value={`${pick.watched} of ${pick.communities + (pick.cities ?? 0)}`}
-						label="tours watched"
-					/>
-					<Stat
-						value={`${pick.notes}`}
-						label={pick.notes === 1 ? "note" : "notes"}
-					/>
-				</View>
+						<View style={styles.stats}>
+							<Stat value={`${pick.liked}`} label="liked" tone="like" />
+							<Stat
+								value={`${pick.watched} of ${pick.communities + (pick.cities ?? 0)}`}
+								label="tours watched"
+							/>
+							<Stat
+								value={`${pick.notes}`}
+								label={pick.notes === 1 ? "note" : "notes"}
+							/>
+						</View>
+						{/* Others opened this client's link: each answers for themselves. */}
+						{people.length > 1 ? (
+							<>
+								<Text style={styles.section}>
+									{people.length} people opened this link
+								</Text>
+								<PeopleGrid pick={pick} />
+							</>
+						) : null}
+					</>
+				)}
 
 				{pick.fresh.length > 0 ? (
 					<Pressable
@@ -269,7 +330,9 @@ export default function PickScreen() {
 					accessibilityRole="button"
 				>
 					<Text style={styles.previewTxt}>
-						Preview what {pick.clientName} sees
+						{pick.shared
+							? "Preview what they see"
+							: `Preview what ${pick.clientName} sees`}
 					</Text>
 				</Pressable>
 				{pick.followers > 0 ? (
@@ -280,8 +343,8 @@ export default function PickScreen() {
 					</Text>
 				) : null}
 
-				<Text style={styles.section}>Communities</Text>
-				{pick.places.map((p) => {
+				{pick.shared ? null : <Text style={styles.section}>Communities</Text>}
+				{(pick.shared ? [] : pick.places).map((p) => {
 					const r = p.reaction;
 					// A maybe and a pass's reason come from a buyer's own page (phase1063).
 					const said = r?.answer ?? r?.verdict;
@@ -430,6 +493,15 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 	},
 	client: { ...textStyles.title1, color: colors.ink, marginTop: 12 },
+	linkHead: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+		marginTop: 8,
+	},
+	linkTitle: { marginTop: 0, flexShrink: 1 },
+	nobody: { ...textStyles.body, color: colors.ink2, marginTop: 20 },
 	picksName: {
 		...textStyles.headline,
 		fontWeight: "500",

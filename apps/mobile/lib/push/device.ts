@@ -174,17 +174,26 @@ export async function askForPush(): Promise<void> {
 	}
 }
 
-/** Whether iOS would still show its question: not answered, on a build that can. */
-export async function canAskForPush(): Promise<boolean> {
+/**
+ * How notifications stand on this phone: on, never asked for, or turned down —
+ * which only Settings changes. Null on a build that cannot be pushed to.
+ */
+export type PushState = "on" | "ask" | "off";
+
+export async function pushState(): Promise<PushState | null> {
 	try {
 		const N = await pushable();
-		if (!N) return false;
+		if (!N) return null;
 		const perm = await N.getPermissionsAsync();
-		return !perm.granted && perm.canAskAgain;
+		return perm.granted ? "on" : perm.canAskAgain ? "ask" : "off";
 	} catch {
-		return false;
+		return null;
 	}
 }
+
+/** Whether iOS would still show its question: not answered, on a build that can. */
+export const canAskForPush = async (): Promise<boolean> =>
+	(await pushState()) === "ask";
 
 /** Register again when notifications are allowed and someone is signed in. */
 export async function registerPushIfAllowed(): Promise<void> {

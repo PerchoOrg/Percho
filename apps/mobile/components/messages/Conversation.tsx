@@ -16,7 +16,7 @@ import type {
 	MessagePlace,
 	ThreadItem,
 } from "@percho/shared/messages";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import {
 	FlatList,
 	Image,
@@ -28,6 +28,7 @@ import {
 import { coverWideUrl } from "../../lib/api/base";
 import {
 	type ThreadRow,
+	shortlistLines,
 	threadRows,
 	waitingState,
 } from "../../lib/messages/thread";
@@ -48,12 +49,16 @@ export type Undelivered = {
 	onInvite: () => void;
 };
 
+/** When a client's account joined the agent, and the line that says so (phase1636). */
+export type Joined = { at: string; line: ReactNode };
+
 export function Conversation({
 	items,
 	pending = null,
 	side,
 	onPicks,
 	undelivered,
+	joined,
 }: {
 	items: readonly ThreadItem[];
 	/** The message on its way. */
@@ -61,12 +66,18 @@ export function Conversation({
 	side: "buyer" | "agent";
 	onPicks: (list: PicksItem) => void;
 	undelivered?: Undelivered | undefined;
+	joined?: Joined | undefined;
 }) {
+	const joinedAt = joined?.at ?? null;
 	// Newest first: the list is drawn from its foot.
 	const rows = useMemo(
 		() =>
-			threadRows(pending ? [...items, pending] : items, new Date()).reverse(),
-		[items, pending],
+			threadRows(
+				pending ? [...items, pending] : items,
+				new Date(),
+				joinedAt,
+			).reverse(),
+		[items, pending, joinedAt],
 	);
 	const last = items[items.length - 1];
 	const sent = pending === null && last !== undefined && saidByMe(last);
@@ -96,20 +107,24 @@ export function Conversation({
 						<Text style={styles.sent}>Sent</Text>
 					) : null
 				}
-				renderItem={({ item: row }) => (
-					<Row
-						row={row}
-						side={side}
-						faded={
-							pending !== null &&
-							(row.kind === "item"
-								? row.item.id === pending.id
-								: row.kind !== "time" && row.of === pending.id)
-						}
-						onPicks={onPicks}
-						onMedia={(media, index) => setViewing({ media, index })}
-					/>
-				)}
+				renderItem={({ item: row }) =>
+					row.kind === "joined" ? (
+						<NativeText style={styles.joined}>{joined?.line}</NativeText>
+					) : (
+						<Row
+							row={row}
+							side={side}
+							faded={
+								pending !== null &&
+								(row.kind === "item"
+									? row.item.id === pending.id
+									: row.kind !== "time" && row.of === pending.id)
+							}
+							onPicks={onPicks}
+							onMedia={(media, index) => setViewing({ media, index })}
+						/>
+					)
+				}
 			/>
 			<MediaViewer
 				media={viewing?.media ?? []}
@@ -156,7 +171,7 @@ function Row({
 	onPicks,
 	onMedia,
 }: {
-	row: ThreadRow;
+	row: Exclude<ThreadRow, { kind: "joined" }>;
 	side: "buyer" | "agent";
 	faded: boolean;
 	onPicks: (list: PicksItem) => void;
@@ -179,15 +194,28 @@ function Row({
 		);
 	const { item } = row;
 	switch (item.kind) {
-		case "message":
+		case "message": {
+			const shortlist = shortlistLines(item);
 			return (
-				<Bubble
-					mine={item.mine}
-					body={item.body}
-					question={item.question !== null}
-					faded={faded}
-				/>
+				<>
+					{shortlist ? (
+						<Shortlist lines={shortlist} mine={item.mine} />
+					) : (
+						<Bubble
+							mine={item.mine}
+							body={item.body}
+							question={item.question !== null}
+							faded={faded}
+						/>
+					)}
+					{/* Written before they had the app, and theirs to open (phase1636).
+					    The agent's side only, so in English. */}
+					{item.waiting ? (
+						<NativeText style={styles.waiting}>Not opened yet</NativeText>
+					) : null}
+				</>
 			);
+		}
 		case "note":
 			return (
 				<View>
@@ -246,6 +274,33 @@ export function Bubble({
 				<NativeText style={style} selectable>
 					{body}
 				</NativeText>
+			)}
+		</View>
+	);
+}
+
+/** A client's shortlist: an answer a line, in the reader's language. */
+function Shortlist({
+	lines,
+	mine,
+}: {
+	lines: NonNullable<ReturnType<typeof shortlistLines>>;
+	mine: boolean;
+}) {
+	const style = [styles.bubbleTxt, mine && styles.bubbleTxtMine];
+	return (
+		<View style={[styles.bubble, mine ? styles.mine : styles.theirs]}>
+			{lines.map(({ words, names }) =>
+				names === null ? (
+					<Text key={words} style={[style, styles.shortlist]}>
+						{words}
+					</Text>
+				) : (
+					<NativeText key={words} style={style} selectable>
+						{words === "♥" ? "♥ " : <Text>{words}</Text>}
+						{words === "♥" ? names : `: ${names}`}
+					</NativeText>
+				),
 			)}
 		</View>
 	);
@@ -339,6 +394,20 @@ const styles = StyleSheet.create({
 	},
 	sent: { ...textStyles.note, color: colors.ink3, textAlign: "right" },
 	invite: { fontWeight: "600", color: colors.accent },
+	waiting: {
+		...textStyles.note,
+		color: colors.ink3,
+		textAlign: "right",
+		marginTop: 4,
+	},
+	joined: {
+		...textStyles.footnote,
+		color: colors.ink2,
+		textAlign: "center",
+		marginVertical: 8,
+		marginHorizontal: 20,
+	},
+	shortlist: { fontWeight: "700" },
 	bubble: {
 		maxWidth: 272,
 		borderRadius: 18,

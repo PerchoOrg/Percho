@@ -255,6 +255,8 @@ export default function AgentScreen() {
 				items={[
 					{ label: PICKS.add, onPress: () => router.push("/agent/picks/new") },
 					{ label: SPOTLIGHT.add, onPress: () => router.push("/agent/new") },
+					// How a client is connected before any list is sent (phase1636).
+					{ label: "My QR code", onPress: () => router.push("/agent/code") },
 				]}
 			/>
 		</View>

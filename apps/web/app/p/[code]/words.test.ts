@@ -117,6 +117,20 @@ describe('the page’s words', () => {
       l.send('Vivian'),
       l.sendChanges('Vivian'),
       l.sendFailed,
+      l.whoTitle,
+      l.whoLine,
+      l.areYou('Lily'),
+      l.yesIAm('Lily'),
+      l.openedBefore('Lily'),
+      l.no,
+      l.someoneElse,
+      l.yourName,
+      l.goOn,
+      l.justLooking,
+      l.answeringAs('Lily'),
+      l.notYou,
+      l.nameTaken,
+      l.nameFor('Vivian'),
     ];
     for (const lang of LANGS) {
       expect(lines(WORDS.en).map((line) => tx(line, lang))).toEqual(lines(WORDS[lang]));
