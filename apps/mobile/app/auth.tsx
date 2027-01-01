@@ -6,11 +6,11 @@
  * Laid out the way sign-in screens usually are (phase311, owner: sign-up
  * belongs under the sign-in form, not "New here, or forgot it? Email me a
  * code"):
- *   - Sign in: email + password with "Forgot password?", then "or" Apple
- *     (under the form since phase315), and "Don't have an account? Sign up" at
- *     the foot.
- *   - Sign up: email + password (`signUpWithPassword`), then "or" Apple, with
- *     "Already have an account? Sign in".
+ *   - Sign in: email + password with "Forgot password?", then "or" Apple and
+ *     Google (phase314; under the form since phase315), and "Don't have an
+ *     account? Sign up" at the foot.
+ *   - Sign up: email + password (`signUpWithPassword`), then "or" Apple and
+ *     Google, with "Already have an account? Sign in".
  *   - Forgot password: email → 6-digit code → signed in → Set a password.
  *     `lib/auth-form.ts` explains why recovery is a code rather than a link.
  *
@@ -31,8 +31,8 @@
  *   - a phone no account has been signed in on opens on "Create account"
  *     (`useAuthStore`'s `returning`), and one opened by a heart says what it
  *     is keeping: "Save Seven Oaks" (`pendingSaveName`);
- *   - Apple says "Continue with", which is true of both forms — still under
- *     the email form, as he set on 2026-11-14;
+ *   - Apple and Google say "Continue with", which is true of both forms —
+ *     still under the email form, as he set on 2026-11-14;
  *   - opened from an agent's list on this phone (`keep=<code>`, phase1643) it
  *     says whose list it keeps, with the name the agent knows them by already
  *     in: what the agent calls them, for them to change;
@@ -56,6 +56,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgentRow } from "../components/AgentRow";
 import { Face } from "../components/Face";
+import { GoogleButton } from "../components/GoogleButton";
 import { Text, TextInput } from "../components/Text";
 import { PageBar, PageTitle } from "../components/page-bar/PageBar";
 import {
@@ -67,6 +68,7 @@ import {
 	outcome,
 	requestEmailCode,
 	signInWithApple,
+	signInWithGoogle,
 	signInWithPassword,
 	signUpWithPassword,
 	verifyEmailCode,
@@ -155,6 +157,15 @@ export default function AuthScreen() {
 		setBusy(true);
 		const res = await signInWithApple(name.trim() || undefined);
 		trackUsage({ type: "auth", method: "apple", mode, ...outcome(res) });
+		setBusy(false);
+		if (!res.ok && res.error) setError(res.error);
+	};
+
+	const runGoogle = async () => {
+		setError(null);
+		setBusy(true);
+		const res = await signInWithGoogle();
+		trackUsage({ type: "auth", method: "google", mode, ...outcome(res) });
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
 	};
@@ -431,22 +442,29 @@ export default function AuthScreen() {
 					</>
 				)}
 
-				{/* Apple sits under the email form, after an "or" (owner
-				    2026-11-14: "Sign in with Google 放到登录框下面", of the two
-				    there were) — the agent's page has it too (phase885). */}
-				{mode !== "reset" && appleAvailable ? (
+				{/* Apple and Google sit under the email form, after an "or"
+				    (owner 2026-11-14: "Sign in with Google 放到登录框下面") —
+				    the agent's page has them too (phase885). */}
+				{mode !== "reset" ? (
 					<>
 						<Text style={styles.divider}>or</Text>
-						<AppleAuthentication.AppleAuthenticationButton
-							buttonType={
-								AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
-							}
-							buttonStyle={
-								AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
-							}
-							cornerRadius={radii.btn}
-							style={styles.appleBtn}
-							onPress={busy ? () => {} : runApple}
+						{appleAvailable ? (
+							<AppleAuthentication.AppleAuthenticationButton
+								buttonType={
+									AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
+								}
+								buttonStyle={
+									AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+								}
+								cornerRadius={radii.btn}
+								style={styles.appleBtn}
+								onPress={busy ? () => {} : runApple}
+							/>
+						) : null}
+						<GoogleButton
+							label="Continue with Google"
+							onPress={runGoogle}
+							disabled={busy}
 						/>
 					</>
 				) : null}
