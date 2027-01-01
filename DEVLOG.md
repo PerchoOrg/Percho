@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 03:46 UTC — phase1643: drawn: what a Community Picks list leaves in the app for a client with no account
+
+**Owner**, after sending a real list: 「刚才分享给我wang 她打开app后看到了这个picks在app里的显示 看完后app啥也没留下？我们难道不应该用她的名字注册一个账号？」, and 「好」 to my three points being drawn.
+**Cause, read from that list**: the phone was signed out. A like, a maybe, a note and "Send my shortlist" all reached the server under the list's name; the app keeps nothing without an account (Messages "No messages yet", Saved "Sign in"), and after "Sent to …" nothing is offered. And an account made later from You or Saved does not get the list: `claimPick` runs only from `app/picks/[code].tsx`.
+**Drawn** (`/demos/picks-stay-v1`, not built): (1) signed out, the phone keeps the agent's row with the list in Messages and the liked places in Saved, both saying "On this phone only"; (2) after the shortlist goes, "Keep this list and hear back from Grace", Apple or email, and a skip; (3) signing in anywhere claims every list this phone opened.
+**Decided**: no account behind their back with a name alone: nothing to sign in with again, and two people of one name run together. It loosens "a save needs an account" (2026-09-04) for an agent's list only.
+**To mind when built** (from the session that made phase1636): `state/last-pick.ts` keeps one code, not all; a phone handed on ("Not you?") has a row a person, and only the last one's may go to the account; the agent who made the link is left out of a claim; the index is on `(from_id, browser)`.
+**Next steps**: his word on the drawing, then the build and an OTA.
+
 ## 2027-01-01 03:26 UTC — phase1636.4: OTA of Community Picks by person on one shared list, to 1.3.0 and 1.2.0
 
 **Actions**: phases 1636.1 and 1636.2's app half (50 files, one patch for both), on the owner's 「ota！」 to my question naming this update and both versions.

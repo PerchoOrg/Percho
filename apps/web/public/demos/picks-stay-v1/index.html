@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>看完 Picks，app 里留下什么</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F4F2;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 0 80px}
+.txt{padding:0 16px;max-width:820px}
+h1{font-size:26px;line-height:1.35;margin:0 0 10px}
+.txt h2{font-size:21px;line-height:1.4;margin:0 0 8px}
+.txt p,.txt li{font-size:16px;line-height:1.7;color:#333;margin:0 0 8px}
+.txt ul{margin:0;padding-left:20px}
+section{margin-top:34px;border-top:2px solid #111;padding-top:18px}
+.row{display:flex;gap:20px;overflow-x:auto;padding:10px 16px 14px;align-items:flex-start;scroll-snap-type:x proximity}
+.col{flex:0 0 auto;width:375px;max-width:calc(100vw - 40px);scroll-snap-align:center}
+.lbl{font-size:16px;font-weight:700;margin:0 4px 8px;color:#0E4534}
+.cap{font-size:15px;line-height:1.65;color:#444;margin:10px 4px 0}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #DDD;margin:10px 0}
+td,th{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid #E5E5E5;font-size:15px;line-height:1.6}
+th{font-size:14px;color:#5E5E5E;font-weight:600;border-top:0}
+td:first-child{width:32%;font-weight:600}
+.askb{background:#fff;border:1px solid #DDD;border-radius:14px;padding:16px 18px;margin:0 16px;max-width:790px}
+.askb p{font-size:16px;line-height:1.7;margin:6px 0}
+
+.dev{position:relative;height:720px;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #D9D9D9,0 8px 26px rgba(0,0,0,.12);display:flex;flex-direction:column;font-size:15px;line-height:1.4}
+.dev p,.dev h2,.dev h3,.dev h4{margin:0}
+.st{flex:0 0 40px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0 32px;font-size:15px}
+.st i{width:24px;height:11px;border:1.3px solid #888;border-radius:4px;background:linear-gradient(90deg,#111 70%,#fff 70%);background-clip:content-box;padding:1.5px}
+.nav{flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 16px}
+.nav.line{border-bottom:1px solid #E5E5E5}
+.bk{width:34px;height:34px;border-radius:17px;background:#F2F2F2;color:#0E4534;font-size:25px;line-height:29px;text-align:center;flex:0 0 auto}
+.dots{margin-left:auto;font-weight:800;letter-spacing:1px;font-size:18px}
+.step{margin-left:auto;color:#737373;font-size:14px}
+.face{flex:0 0 auto;border-radius:50%;background:#D9E3DE;color:#0E4534;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.gn{flex:1;min-width:0}.gn b{display:block;font-size:16px;line-height:1.25}.gn small{display:block;font-size:13px;color:#5E5E5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad{flex:1;min-height:0;padding:0 18px;overflow:hidden}
+.pad h2{font-size:24px;line-height:1.2;margin:4px 0 12px}
+.pad h3{font-size:23px;line-height:1.2;margin:12px 0 8px}
+.note{font-size:15.5px;line-height:1.5;margin-bottom:14px!important}
+.ag{display:flex;gap:10px;align-items:center}
+.ask1{margin:0 14px 14px;padding:13px 14px;border-radius:16px;background:#F2F2F2}
+.ask1 b{font-size:16px}
+.two{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;display:block;text-align:center;background:#0E4534;color:#fff;border:1.5px solid #0E4534;border-radius:13px;padding:10px 6px;font-size:15px;font-weight:600;white-space:nowrap}
+.btn.o{background:#fff;color:#0E4534}.btn.w{margin-top:10px}
+.pc{border:1px solid #E2E2E2;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.im{height:178px;background:#ddd center/cover;position:relative}
+.play{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;border-radius:20px;padding:7px 13px;font-size:14px;font-weight:600}
+.pb{padding:11px 12px 12px}.pb h4{font-size:18px}.pb p{font-size:13px;color:#5E5E5E}
+.ch{display:flex;gap:6px;margin-top:10px}.ch u{flex:1;text-decoration:none;text-align:center;border:1.5px solid #E2E2E2;border-radius:13px;padding:6px 0;font-size:12.5px;font-weight:600;line-height:1.35;white-space:nowrap}
+.ch u.on{border-color:#B3261E;background:#FCEDEC;color:#B3261E}
+.talk{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px 14px;overflow:hidden}
+.tm{text-align:center;color:#737373;font-size:12.5px}
+.lst{align-self:flex-start;width:262px;border:1px solid #E2E2E2;border-radius:16px;padding:12px}.lst.r{align-self:flex-end}
+.lst b{font-size:15px;line-height:1.3;display:block}.lst small{font-size:13px;color:#5E5E5E}
+.cvs{display:flex;gap:7px;margin-top:9px}
+.cv{position:relative;width:44px;height:44px;border-radius:9px;background:#ddd center/cover;flex:0 0 auto}
+.h{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:10px;background:#fff;color:#B3261E;font-style:normal;font-size:12px;line-height:19px;text-align:center;box-shadow:0 0 0 1px #E2E2E2}
+.open{display:block;text-align:center;background:#F2F2F2;color:#0E4534;font-weight:600;font-size:14px;border-radius:20px;padding:8px;margin-top:11px}
+.me,.th{max-width:262px;border-radius:18px;padding:8px 13px;font-size:15.5px;line-height:1.35}
+.me{align-self:flex-end;background:#0E4534;color:#fff}.th{align-self:flex-start;background:#F2F2F2}
+.sent{align-self:flex-end;font-size:12.5px;color:#737373}
+.sys{font-size:13.5px;color:#5E5E5E;text-align:center;padding:2px 10px}.sys b{color:#0E4534}
+.cmp{flex:0 0 74px;display:flex;gap:9px;padding:6px 14px 24px;align-items:center}
+.plus{width:42px;height:42px;border-radius:21px;background:#F2F2F2;font-size:25px;line-height:39px;text-align:center}
+.fld{flex:1;height:42px;border:1px solid #DDD;border-radius:21px;color:#737373;line-height:40px;padding:0 15px}
+.srch{height:48px;border-radius:14px;background:#F2F2F2;display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 14px;font-size:17px;color:#737373}
+.srch u{text-decoration:none;width:35px;height:35px;border-radius:10px;background:#E2EDE7;color:#0E4534;font-weight:600;font-size:21px;line-height:33px;text-align:center}
+.any{display:flex;gap:12px;align-items:center;border:1px solid #E2E2E2;border-radius:14px;padding:12px;margin-top:12px}
+.any .ic{width:38px;height:38px;border-radius:19px;background:#F2F2F2;color:#0E4534;text-align:center;line-height:38px;font-size:17px;flex:0 0 auto}
+.any b{display:block;font-size:16px}.any small{font-size:13px;color:#5E5E5E}.any i,.cl i{margin-left:auto;font-style:normal;color:#999;font-size:20px}
+.sec{font-size:14px;color:#5E5E5E;font-weight:600;margin:18px 0 4px!important}
+.cl{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EDEDED;font-size:16px}
+.tick{margin-left:auto;width:22px;height:22px;border-radius:11px;border:1.5px solid #C9C9C9}
+.cl.p i{margin-left:0}.nw{width:9px;height:9px;border-radius:5px;background:#0E4534;flex:0 0 auto}
+.sub{font-size:14px;color:#5E5E5E}.big{font-size:17px;font-weight:700;margin:14px 0 4px!important}.more{font-size:14px;color:#5E5E5E;padding:11px 0}
+.bar{display:flex;align-items:center;gap:11px;padding:7px 0}.bar b{font-size:15.5px}.bar .n{margin-left:auto;font-weight:600}
+.wx{flex:0 0 50px;display:flex;align-items:center;gap:10px;background:#EDEDED;margin-top:-1px;padding:0 16px;font-size:18px;font-weight:600}
+.wx div{flex:1;min-width:0;text-align:center}.wx b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wx small{display:block;font-size:11px;color:#777;font-weight:400}
+.saf{flex:0 0 46px;padding:3px 16px}.saf span{display:block;background:#EFEFEF;border-radius:12px;height:38px;line-height:38px;text-align:center;font-size:15px}
+.wh{flex:0 0 60px;display:flex;align-items:center;gap:9px;padding:0 14px;border-bottom:1px solid #E2E2E2}
+.pill{border:1.5px solid #0E4534;color:#0E4534;border-radius:20px;padding:4px 11px;font-size:13.5px;font-weight:600}.pill.f{background:#0E4534;color:#fff}
+.have{flex:0 0 auto;text-align:center;font-size:14px;color:#5E5E5E;padding:9px 10px;border-bottom:1px solid #EDEDED}.have b{color:#0E4534}
+.web{padding-top:14px}.web h3{margin-top:10px}
+.box{border:1px solid #E2E2E2;border-radius:16px;padding:14px;margin-bottom:14px}.box h4{font-size:18px}.box p{font-size:14px;color:#5E5E5E;margin-top:3px}
+.in{display:block;background:#F2F2F2;border-radius:12px;padding:11px 12px;margin-top:11px;font-size:14.5px;color:#737373;white-space:nowrap;overflow:hidden}
+.done{display:block;background:#E2EDE7;color:#0E4534;font-weight:600;text-align:center;border-radius:12px;padding:11px;margin-top:11px}
+.get{border-top:1px solid #E5E5E5;margin-top:14px;padding-top:13px}.get b{font-size:16.5px}.get .q{text-align:center;font-size:13px;margin-top:8px}
+.dim{opacity:.35}
+.msg{margin:14px 14px 0;padding:13px 14px;border-radius:16px;background:#E2EDE7}.msg b{font-size:16px;color:#0E4534}.msg p{font-size:14px;color:#5E5E5E;margin-top:2px}
+.up{margin-top:-122px}
+.hint{display:none}@media (max-width:1100px){.txt .hint{display:block;font-size:14px;color:#5E5E5E;margin:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:10px 18px 30px;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+.sheet>b{font-size:19px}.sheet p{font-size:15px;color:#444;margin:5px 0 4px}.gr{width:38px;height:4px;border-radius:2px;background:#C4C4C4;margin:0 auto 14px}
+
+.foot{flex:0 0 auto;display:flex;padding:10px 18px 26px;border-top:1px solid #EDEDED}
+.tick.on{background:#0E4534;border-color:#0E4534;color:#fff;font-size:13px;line-height:19px;text-align:center}
+.cl .gn b{font-size:16px}
+.lock{background:linear-gradient(170deg,#1C3B31,#0E4534 55%,#0A2A20);color:#fff}
+.lt{text-align:center;padding-top:74px}.lt small{font-size:17px;opacity:.85}.lt b{display:block;font-size:84px;line-height:1;font-weight:600;letter-spacing:-2px}
+.nt{margin:210px 12px 0;background:rgba(255,255,255,.9);color:#111;border-radius:20px;padding:12px;display:flex;gap:11px;align-items:center}
+.nt .ico{width:40px;height:40px;border-radius:10px;background:#0E4534;color:#fff;font-weight:700;font-size:21px;line-height:40px;text-align:center;flex:0 0 auto}
+.nt div{flex:1}.nt b{display:flex;justify-content:space-between;font-size:15.5px}.nt em{font-style:normal;font-weight:400;color:#737373;font-size:13px}.nt p{font-size:15px}
+.off{display:flex;gap:10px;align-items:center;background:#F2F2F2;margin:10px 14px 0;border-radius:13px;padding:10px 13px;font-size:14px;color:#444}.off b{color:#0E4534;white-space:nowrap}
+.skip{display:block;text-align:center;color:#0E4534;font-weight:600;font-size:15px;padding:13px 0 0}.skip.q2{color:#5E5E5E;font-weight:500;font-size:14px}
+.veil{position:absolute;inset:90px 0 0;background:rgba(0,0,0,.62)}
+.point{position:absolute;right:18px;top:100px;left:60px;color:#fff;text-align:right}.point .ar{font-size:46px;line-height:1}.point b{display:block;font-size:22px;line-height:1.3}.point p{font-size:15px;opacity:.85;margin:6px 0 14px}.point .btn{display:inline-block;padding:10px 18px}
+.env{display:flex;gap:11px;align-items:center;margin:0 14px 14px;padding:12px 14px;border-radius:16px;background:#E2EDE7}.ev{font-size:22px;color:#0E4534}.btn.sm{flex:0 0 auto;padding:7px 18px;border-radius:20px}
+.reach{display:flex;gap:8px;margin-top:12px}
+.gr4{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #EDEDED}.gr4>b{flex:1;font-size:15px;line-height:1.25}.gr4>i{width:46px;text-align:center;font-style:normal;font-size:19px;font-weight:700}
+.gr4 .l{color:#B3261E}.gr4 .m{color:#0E4534}.gr4 .x{color:#111}.gr4 .z{color:#BBB}.gr4 small{display:block;font-size:12.5px;font-weight:600;color:#111;margin-top:3px}.cv.no{background:none;height:1px}
+.nte{display:flex;gap:10px;padding:7px 0}.nte p{font-size:14.5px;line-height:1.4}
+.ctr{text-align:center;padding-top:14px}.ctr h2{margin:12px 0 2px}.qr{width:236px;margin:22px auto 16px;padding:16px;border:1px solid #E2E2E2;border-radius:20px}.qr svg{display:block;width:100%}.qn{font-size:15px;color:#5E5E5E;padding:0 20px}
+.txt a{color:#0E4534}
+
+.tabs{flex:0 0 78px;display:flex;border-top:1px solid #E5E5E5;padding:7px 6px 0;background:#fff}.tabs span{flex:1;text-align:center;font-size:12px;color:#737373}.tabs em{display:block;width:46px;height:28px;border-radius:14px;margin:0 auto 1px;padding-top:2px}.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.tabs .on{color:#0E4534;font-weight:600}.tabs .on em{background:#E2EDE7}
+.ttl{font-size:32px;font-weight:700;line-height:1.2;margin:10px 0 14px}
+.inb{border:1px solid #E2E2E2;border-radius:18px;overflow:hidden}.ir{display:flex;gap:12px;padding:12px 14px}.tp{display:flex;align-items:center;gap:8px}.tp b{flex:1}.gn .tp b{font-size:17px}.gn .tp small{font-size:12px;color:#737373}.l1{font-size:15px;color:#5E5E5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip{display:flex;align-items:center;gap:12px;background:#F2F2F2;padding:12px 14px}.strip div{flex:1}.strip b{font-size:15px}.strip p{font-size:14px;color:#5E5E5E;line-height:1.35}.btn.sm{font-size:15px;border-radius:16px;padding:9px 15px}
+.save{border-top:1px solid #E5E5E5;margin-top:16px;padding-top:15px}.save>b{font-size:17px;line-height:1.3;display:block}.box .save p{font-size:15px;line-height:1.4;margin-top:4px}
+.btn{border-radius:16px;font-size:17px;padding:11px 6px}.blk{background:#000;border-color:#000}.ap{width:16px;height:18px;fill:#fff;vertical-align:-2px;margin-right:6px}
+.ch u.my{border-color:#0E4534;background:#E2EDE7;color:#0E4534}.g{color:#0E4534}.box{border-radius:22px;padding:16px;margin-bottom:0}.box h4{font-size:17px}.box p{font-size:15px}.done{border-radius:16px;font-size:15px;margin-top:14px}
+.pc.up1{border-top:0;border-radius:0 0 16px 16px;margin-top:0}.pad .box{margin-top:0}
+.from{font-size:15px;color:#5E5E5E;margin-bottom:10px!important}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.tl{position:relative;height:208px;border-radius:18px;background:#ddd center/cover;overflow:hidden;color:#fff}.tl:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72))}.tl div{position:absolute;z-index:1;left:11px;right:8px;bottom:10px}.tl b{display:block;font-size:16px;line-height:1.2}.tl small{font-size:12.5px}.hd{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:15px;background:rgba(0,0,0,.45);color:#FF3B4E;font-style:normal;text-align:center;line-height:30px;font-size:15px}
+.in.t{font-size:17px;border-radius:16px;padding:13px 14px;margin-top:10px}.or{text-align:center;color:#737373;font-size:14px;margin-top:12px!important}.bk.x{font-size:15px;line-height:34px}.lk{display:flex;align-items:center;gap:11px;border:1px solid #E2E2E2;border-radius:16px;padding:10px 13px}.pad h2{font-size:26px;margin-bottom:5px}
+.dev{height:750px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="txt">
+<h1>看完 Picks，app 里留下什么</h1>
+<p><b>现在：</b>没登录的客户看完清单、发完选择，退出后 app 里什么都没有。</p>
+<p><b>改成：</b>不注册，清单也留在这台手机上。发完选择，马上请客户一步注册。注册后自动和 agent 接上。</p>
+<p>图里的 Lily 和 Grace Park 都是编的。</p>
+<p class="hint">手机图可以左右滑。</p>
+</div>
+<section><div class="txt"><h2>1　还没注册</h2></div><div class="row">
+<div class="col"><div class="lbl">刚把选择发给 agent</div><div class="dev"><div class="st"><b>9:41</b><i></i></div><div class="nav"><span class="bk">‹</span></div><div class="pad"><div class="pc up1"><div class="pb"><h4>Art Foundry</h4><p>Atlanta, GA</p><div class="ch"><u>♡ Like</u><u class="my">✓ Maybe</u><u>✕ Not for us</u></div></div></div><div class="box"><h4>Your shortlist</h4><p>2 liked · 1 maybe · 0 not for us</p><p>You’re answering as Lily. <b class="g">Not you?</b></p><span class="done">Sent to Grace</span><div class="save"><b>Keep this list and hear back from Grace</b><p>It stays in your Messages, with what you liked, on any phone.</p>
+<span class="btn w blk"><svg class="ap" viewBox="0 0 170 170"><path d="M150 130c-3 6-6 11-9 16-5 7-9 11-12 14-5 4-10 6-15 7-4 0-9-1-14-3-6-3-11-4-15-4-5 0-10 1-15 4-6 2-10 3-14 3-5 0-11-3-16-7-3-3-8-8-13-15-5-8-10-17-13-27-4-11-6-22-6-33 0-12 3-22 8-31 4-7 9-12 16-16 6-4 13-6 21-6 4 0 9 1 17 4 7 3 12 4 14 4 2 0 7-2 16-5 8-3 15-4 20-4 15 1 26 7 34 18-13 8-20 19-20 34 0 11 4 21 12 28 4 4 8 6 12 8-1 3-2 6-3 11zM119 7c0 9-3 17-10 25-8 9-17 15-27 14-1-10 4-21 10-28 3-4 8-7 13-10 5-2 10-4 14-4v3z"/></svg>Continue with Apple</span><span class="btn w o">Use email</span><span class="skip q2">Not now</span></div></div></div></div><p class="cap">发出去之后，下面才出现这一段。点 Continue with Apple 就注册好了；Not now 可以跳过，这一份清单不再问。</p></div>
+<div class="col"><div class="lbl">退出清单，打开 Messages</div><div class="dev"><div class="st"><b>9:41</b><i></i></div><div class="pad"><div class="ttl">Messages</div><div class="inb"><div class="ir"><span class="face" style="width:44px;height:44px;font-size:15px">GP</span><div class="gn"><div class="tp"><b>Grace Park</b><small>9:41 AM</small></div><p class="l1">Lily, 4 communities I’d love to show you</p><div class="cvs"><span class="cv" style="background-image:url(/demos/picks-stay-v1/c1.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-stay-v1/c2.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-stay-v1/c3.jpg)"></span><span class="cv" style="background-image:url(/demos/picks-stay-v1/c4.jpg)"></span></div></div></div><div class="strip"><div><b>On this phone only</b><p>Sign in to keep it and hear back from Grace.</p></div><span class="btn sm">Sign in</span></div></div></div><div class="tabs"><span class=""><em><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4z"/></svg></em>Feed</span><span class=""><em><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></em>Search</span><span class=""><em><svg viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9.2A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.5C20.500 15 12 20 12 20z"/></svg></em>Saved</span><span class="on"><em><svg viewBox="0 0 24 24"><path d="M4 5h16v11.500H9L4 20z"/></svg></em>Messages</span><span class=""><em><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></em>You</span></div></div><p class="cap">现在这里是「No messages yet」。改后有 agent 和这份清单，点一下就回去。</p></div>
+<div class="col"><div class="lbl">打开 Saved</div><div class="dev"><div class="st"><b>9:41</b><i></i></div><div class="pad"><div class="ttl">Saved</div><p class="from">From Grace’s list</p><div class="g2"><div class="tl" style="background-image:url(/demos/picks-stay-v1/c1.jpg)"><em class="hd">♥</em><div><b>Ashbury</b><small>Alpharetta, GA</small></div></div><div class="tl" style="background-image:url(/demos/picks-stay-v1/c2.jpg)"><em class="hd">♥</em><div><b>Apalachee Farms</b><small>Dacula, GA</small></div></div></div><div class="inb"><div class="strip"><div><b>On this phone only</b><p>Sign in to keep it and hear back from Grace.</p></div><span class="btn sm">Sign in</span></div></div></div><div class="tabs"><span class=""><em><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4z"/></svg></em>Feed</span><span class=""><em><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></em>Search</span><span class="on"><em><svg viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9.2A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.5C20.500 15 12 20 12 20z"/></svg></em>Saved</span><span class=""><em><svg viewBox="0 0 24 24"><path d="M4 5h16v11.500H9L4 20z"/></svg></em>Messages</span><span class=""><em><svg viewBox="0 0 24 24"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></em>You</span></div></div><p class="cap">现在这里只有「Sign in」。改后，在清单里点了 Like 的都在。在别处点收藏，还是要先登录，和现在一样。</p></div>
+</div></section>
+<section><div class="txt"><h2>2　注册，和注册以后</h2></div><div class="row">
+<div class="col"><div class="lbl">选 Use email 时</div><div class="dev"><div class="st"><b>9:41</b><i></i></div><div class="nav"><span class="bk x">✕</span></div><div class="pad"><h2>Create account</h2><p class="sub" style="margin-bottom:16px">Keep Grace’s list, and hear when Grace writes.</p><div class="lk"><span class="face" style="width:38px;height:38px;font-size:15px">L</span><div class="gn"><b>Lily</b><small>The name Grace knows you by</small></div><b class="g">Change</b></div><span class="in t">Email address</span><span class="in t">Password (8+ characters)</span><span class="btn w">Create account</span><p class="or">or</p><span class="btn w blk"><svg class="ap" viewBox="0 0 170 170"><path d="M150 130c-3 6-6 11-9 16-5 7-9 11-12 14-5 4-10 6-15 7-4 0-9-1-14-3-6-3-11-4-15-4-5 0-10 1-15 4-6 2-10 3-14 3-5 0-11-3-16-7-3-3-8-8-13-15-5-8-10-17-13-27-4-11-6-22-6-33 0-12 3-22 8-31 4-7 9-12 16-16 6-4 13-6 21-6 4 0 9 1 17 4 7 3 12 4 14 4 2 0 7-2 16-5 8-3 15-4 20-4 15 1 26 7 34 18-13 8-20 19-20 34 0 11 4 21 12 28 4 4 8 6 12 8-1 3-2 6-3 11zM119 7c0 9-3 17-10 25-8 9-17 15-27 14-1-10 4-21 10-28 3-4 8-7 13-10 5-2 10-4 14-4v3z"/></svg>Continue with Apple</span></div></div><p class="cap">名字已经填好，是 agent 起的那个。用 Apple 的人看不到这一页。</p></div>
+<div class="col"><div class="lbl">注册以后：和 agent 的对话</div><div class="dev"><div class="st"><b>9:41</b><i></i></div><div class="nav line"><span class="bk">‹</span><span class="face" style="width:34px;height:34px;font-size:12px">GP</span><div class="gn"><b>Grace Park</b><small>Sample Realty</small></div><span class="dots">···</span></div><div class="talk"><div class="tm">Dec 31 · 9:38 AM</div><div class="lst"><b>Lily, 4 communities I’d love to show you</b><small>4 communities</small><div class="cvs"><span class="cv" style="background-image:url(/demos/picks-stay-v1/c1.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-stay-v1/c2.jpg)"><em class="h">♥</em></span><span class="cv" style="background-image:url(/demos/picks-stay-v1/c3.jpg)"></span><span class="cv" style="background-image:url(/demos/picks-stay-v1/c4.jpg)"></span></div><span class="open">Open</span></div><div class="me">My shortlist: ♥ Ashbury, ♥ Apalachee Farms. Maybe: Art Foundry</div><div class="tm">9:52 AM</div><div class="th">Great picks. Shall we see Ashbury on Saturday at 10?</div></div><div class="cmp"><span class="plus">+</span><span class="fld">Message Grace</span></div></div><p class="cap">清单、选择、agent 的回复都在一起。agent 一回复，客户的手机会响（允许了通知的话）。</p></div>
+</div></section>
+<section><div class="txt"><h2>几种特别情况</h2>
+<table><tr><th>情况</th><th>怎么处理</th></tr>
+<tr><td>从别的地方注册，不是从清单里</td><td>也一样接上。现在必须登录后再点一次链接才行。</td></tr>
+<tr><td>群发的链接，没填过名字</td><td>用 Apple 注册，就用 Apple 给的名字。用邮箱注册，名字那一栏是空的，请客户自己填。</td></tr>
+<tr><td>一台手机几个人用过</td><td>只带走最后用这台手机的那个人的选择，别人的不动。</td></tr>
+<tr><td>没注册就删了 app，或换了手机</td><td>手机上的没了。再点一次 agent 发的链接，可以打开清单。</td></tr>
+<tr><td>几个 agent 都发过清单</td><td>Messages 里一个 agent 一行，注册后全部接上。</td></tr>
+<tr><td>已经登录的客户</td><td>不变，和现在一样。</td></tr></table></div></section>
+</div>
+</body>
+</html>
