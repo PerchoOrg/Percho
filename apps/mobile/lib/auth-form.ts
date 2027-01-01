@@ -48,6 +48,36 @@ export function isEmailShaped(raw: string): boolean {
 
 export type CredentialError = "email" | "password" | null;
 
+export type WayIn = "apple" | "google" | "password";
+
+/**
+ * The button that goes above the form (phase1657): Apple's or Google's, for a
+ * phone whose last sign-in was that one. Owner, 2027-01-01, on
+ * `/demos/one-account-v2`: somebody who picks another way than last time can
+ * end up with a second account, their messages in the first, and with a hidden
+ * Apple address nothing can tell that the two are one person.
+ *
+ * Null is the order he set on 2026-11-14, both under the form: a new account,
+ * a phone with no sign-in yet, and an email address last time.
+ */
+export function wayOnTop(
+	mode: "signIn" | "signUp" | "reset",
+	lastWay: WayIn | null,
+): "apple" | "google" | null {
+	return mode === "signIn" && lastWay !== "password" ? lastWay : null;
+}
+
+/**
+ * The way in of somebody signed in since before it was kept, from the ways
+ * their account has: known only when there is one.
+ */
+export function onlyWayIn(providers: readonly string[] = []): WayIn | null {
+	const [one, another] = providers;
+	if (another !== undefined) return null;
+	if (one === "email") return "password";
+	return one === "apple" || one === "google" ? one : null;
+}
+
 /** What to complain about before touching the network, if anything. */
 export function validateCredentials(
 	email: string,

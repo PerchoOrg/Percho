@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 23:27 UTC — phase1657.2: the way in used last is on top of the sign-in form; its line is gone; a demo for turning notifications on
+
+**Objective**: the owner: 「做吧」 to phase1657.1's three, and of the sign-in page: 「那个登陆小字有没有必要说 pick up on any device」.
+**Actions**:
+- The phone keeps the way in used last (`lastWay` in `state/auth.ts`, written by each sign-in of `lib/auth.ts`, forgotten with a deleted account). Apple's or Google's button is then above the form on "Sign in" (`wayOnTop`, `lib/auth-form.ts`). Everybody else has the order of 2026-11-14. A phone signed in since before this takes it from the account, where the account has one way in only.
+- "Sign in" has no line under it. "Create account" says "Keep what you save.", in five languages. "Create an account to keep it on any device.", under "Save Seven Oaks", is as it was.
+- Demo `/demos/notices-on-v1`: iOS asks at the first message opened; the line "Notifications are off" stands over the list too. Nothing of it is built.
+**Decisions**: the order is read once as the page opens, or the buttons would change places while a sign-in takes the page away. What is kept is a way in and no name.
+**Stopped before the merge of the client's two accounts**: the plan he agreed to keeps the Apple one and puts the email one out of use. The email account is the one with `is_admin` and `is_reviewer`; it also has the password and the phone now. That plan would take the console away from them, and giving those rights to the other account was not asked. Put to him the other way round: keep the email account, move the conversation, the saves and the reviews into it, and the Apple sign-in with them.
+**Checks**: `pnpm check`. In a simulator of my own, muted, removed since: the page for a new phone and for one that used nothing known, Apple, Google and a password last.
+**Not checked**: a real Apple or Google sign-in with the new order; the two are the same buttons as before.
+**Next steps**: his word on the merge turned round, on the demo, and 「ota」 for the sign-in page.
+
 ## 2027-01-01 23:05 UTC — phase1657.1: is one person with two accounts a real problem, and a second drawing with no new page
 
 **Objective**: the owner on `/demos/one-account-v1`, with a picture of its "One account now" page: 「从没见过这个页面 你再设计设计 我们遇到的是个例还是真问题 要不要解决 怎么解决」.
