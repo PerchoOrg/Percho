@@ -27,7 +27,7 @@ export type AgentRow = {
 	/** When it last moved. */
 	at: string;
 	unread: boolean;
-	/** The server has a message of theirs unread: reading it there is opening it. */
+	/** The server has a message or a shortlist of theirs unread: reading it there is opening it. */
 	unreadThere: boolean;
 	/** New homes to send: the line is in green. */
 	homes: boolean;
@@ -78,7 +78,8 @@ export function agentInbox(
 			closed: line.closed,
 			theirs: false,
 			open: { to: "client", key: c.key },
-			read: c.threadId ? { client: c.key } : null,
+			// With no account it is their shortlist that waits there (phase1646).
+			read: c.threadId || c.unread ? { client: c.key } : null,
 			answered: !(c.last && !c.last.mine),
 		});
 	}

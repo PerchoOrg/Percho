@@ -11,6 +11,7 @@ import {
   clientOrder,
   foundAgents,
   isUnread,
+  readToWith,
   samePerson,
   shortlistWords,
   timeline,
@@ -36,6 +37,7 @@ describe('clientGroups', () => {
         waitingKey: 'emily',
         name: 'Emily',
         pickIds: ['p3', 'p1'],
+        unseen: false,
       },
       {
         key: 'p2',
@@ -44,6 +46,7 @@ describe('clientGroups', () => {
         waitingKey: 'sarah',
         name: 'Sarah',
         pickIds: ['p2'],
+        unseen: false,
       },
     ]);
   });
@@ -70,6 +73,7 @@ describe('clientGroups', () => {
         waitingKey: 'emily',
         name: 'Emily',
         pickIds: [],
+        unseen: false,
       },
     ]);
     expect(clientOf(groups, 'w1')?.name).toBe('Emily');
@@ -88,6 +92,7 @@ describe('clientGroups', () => {
         waitingKey: '',
         name: 'Emily',
         pickIds: ['p2', 'p1'],
+        unseen: false,
       },
     ]);
   });
@@ -219,6 +224,53 @@ describe('a name somebody gave themselves (phase1645)', () => {
     );
     expect(emily?.name).toBe('Emily');
     expect(emily?.selfNamed).toBeUndefined();
+  });
+});
+
+describe('a shortlist from somebody with no account', () => {
+  it('waits in their row until the agent has looked', () => {
+    const sent = { ...list('p1', 'Emily'), unseen: true };
+    const groups = clientGroups([], [list('p3', 'Sarah'), list('p2', 'Emily'), sent]);
+    expect(groups.map((g) => [g.name, g.unseen])).toEqual([
+      ['Sarah', false],
+      ['Emily', true],
+    ]);
+  });
+
+  it('waits beside the conversation its name has', () => {
+    const [emily] = clientGroups(
+      [{ id: 't1', buyerName: 'Emily W' }],
+      [{ ...list('p2', 'Emily'), unseen: true }, list('p1', 'Emily', 't1')],
+    );
+    expect(emily).toMatchObject({ threadId: 't1', unseen: true });
+  });
+
+  const sent = '2026-12-31T10:00:00Z';
+  const looked = '2026-12-31T11:00:00Z';
+  const made = '2026-12-31T09:00:00Z';
+
+  it('is not unread again in their conversation once it was looked at', () => {
+    expect(readToWith({ sentAt: sent, seenAt: looked }, null, undefined)).toBe(looked);
+    expect(readToWith({ sentAt: sent, seenAt: looked }, made, undefined)).toBe(looked);
+  });
+
+  it('is unread there when it was not', () => {
+    expect(readToWith({ sentAt: sent, seenAt: made }, null, undefined)).toBeNull();
+  });
+
+  it('reads no other message for the agent, and never less than they have', () => {
+    const message = { sender: 'buyer', created_at: '2026-12-31T10:30:00Z' };
+    expect(readToWith({ sentAt: sent, seenAt: looked }, made, message)).toBeNull();
+    expect(readToWith({ sentAt: sent, seenAt: looked }, null, message)).toBeNull();
+    expect(
+      readToWith({ sentAt: sent, seenAt: looked }, made, {
+        ...message,
+        sender: 'agent',
+      }),
+    ).toBe(looked);
+    expect(
+      readToWith({ sentAt: sent, seenAt: looked }, '2026-12-31T12:00:00Z', message),
+    ).toBeNull();
   });
 });
 

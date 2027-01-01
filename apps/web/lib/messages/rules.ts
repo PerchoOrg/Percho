@@ -31,6 +31,8 @@ export type ListName = {
   unnamed?: boolean;
   /** Its person made it from a link, and the name on it is the one they gave. */
   selfMade?: boolean;
+  /** A shortlist the agent has not looked at, where no conversation holds it (phase1646). */
+  unseen?: boolean;
 };
 
 /**
@@ -49,6 +51,8 @@ export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds' |
   waitingId: string | null;
   /** What that thread goes by, and would if there were one. */
   waitingKey: string;
+  /** One of their lists has a shortlist the agent has not looked at. */
+  unseen: boolean;
 };
 
 /**
@@ -104,6 +108,7 @@ export function clientGroups(
         waitingKey: waits?.key ?? '',
         name: (called ?? own.find((l) => !l.unnamed))?.clientName ?? t.buyerName ?? 'A buyer',
         pickIds: own.map((l) => l.id),
+        unseen: own.some((l) => l.unseen),
         ...(called ? {} : { selfNamed: true }),
       };
     }),
@@ -117,6 +122,7 @@ export function clientGroups(
               waitingKey: key,
               name: own[0].clientName,
               pickIds: own.map((l) => l.id),
+              unseen: own.some((l) => l.unseen),
               ...(own[0].selfMade ? { selfNamed: true } : {}),
             },
           ]
@@ -132,6 +138,7 @@ export function clientGroups(
           waitingKey: w.key,
           name: w.name,
           pickIds: [],
+          unseen: false,
         }),
       ),
   ];
@@ -179,6 +186,23 @@ export function clientOrder(
 /** Newer than when the reader last had the thread open, and not their own. */
 export const isUnread = (last: LastMessage | null, readAt: string | null): boolean =>
   last !== null && !last.mine && (!readAt || Date.parse(last.at) > Date.parse(readAt));
+
+/**
+ * To when the agent has read a conversation, once a shortlist sent before it
+ * was there joins it (phase1646): one they looked at on the client's page is
+ * not unread again. Null leaves that as it is — they have not looked at it, or
+ * another message of the client's waits. `last` is the newest before it joined.
+ */
+export function readToWith(
+  shortlist: { sentAt: string; seenAt: string },
+  readAt: string | null,
+  last: { sender: string; created_at: string } | undefined,
+): string | null {
+  const after = (a: string, b: string | null) => b === null || Date.parse(a) > Date.parse(b);
+  if (after(shortlist.sentAt, shortlist.seenAt)) return null;
+  if (last?.sender === 'buyer' && after(last.created_at, readAt)) return null;
+  return after(shortlist.seenAt, readAt) ? shortlist.seenAt : null;
+}
 
 /** A conversation begun by the agent's own code, with nothing in it yet: the app's words. */
 export const CONNECTED = "You're connected";

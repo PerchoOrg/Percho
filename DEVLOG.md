@@ -29,6 +29,27 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 07:50 UTC — phase1646: Community Picks leads back to Messages
+
+**Objective**: owner, 2026-12-31: test Community Picks with new agent and buyer accounts, sent to two or more people, until it links back to Messages in the app; then, to my question on the six findings: 「开始修」.
+**Actions, server** (live with the merge)
+- **A shortlist from a client with no account shows as new.** `community_picks.answers_seen_at` (migration `20270101080000`, applied; "now" for every row there was). `unseenOf` is true when the client answered after it; the client's row, the Agent tab's count and a person's own list read it, and opening the client's page moves it on (`seeAnswers`). "Read" on a client with no conversation does the same.
+- **A shortlist sent before the account is in the conversation.** `keepShortlist` (`lib/picks/people.ts`) writes it once, at the time it was sent, when a list gets its thread (`connect`, `moveAnswers`, `bringAlong`). One the agent had seen arrives read; one they had not stays unread.
+- The claim's answer carries `threadId`.
+**Actions, app** (needs the build or an OTA)
+- `hooks/use-tab-under.ts`: a page that a link started the app on has Messages under it, or the Agent tab where the list is one's own. Back and the edge swipe had nowhere to go.
+- `hooks/use-above-keyboard.ts`: the box written in and its button stand above the keyboard, and Save takes one tap. For the client's note, the name at the foot, the agent's note and the names step. Android had code of its own for the note; both run this one now.
+- "Message" on a list opens the conversation there is, or goes back to it where it is the page underneath. It opened an empty new letter.
+- `noteSent` is waited for, and marks the link shared when a send reached people in the app only: the result page said "Draft · not sent yet".
+- `agent/clients/[id].tsx` marks a client read under the key they have now as well; one who had just joined kept the dot for up to 30 s.
+**Decisions**: no thread for somebody without an account: a letter to them has no reader. The dot hangs on the list.
+**Checks**: two simulators with this branch's app against this branch's server, on new accounts: one agent, two buyers with accounts, two without. All six, signed in and out; the cold start frame by frame (no flash of another page).
+**Not seen**: Android (no emulator on this Mac now, and the keyboard code is new there); a real phone; a push; the last change to `agent/clients/[id].tsx` on a screen.
+**Issues**: biome run with `--write` from the repo root takes the root's rules and reformats both apps. Run it inside the app. Undone before anything was committed.
+**Also**: phase1645 and phase1644.2 stood in the wrong order below, and main's `devlog-order` test was red for it. Put right.
+**Put to him**: "Anyone with the link" on step 1. No list in production uses it (0 of 17), it opens like any other link, and only leaves out the name. I advise taking it out; nothing is changed until he says so.
+**Next steps**: his word on the OTA (with phase1645's app half) or the last build, and on "Anyone with the link".
+
 ## 2027-01-01 07:25 UTC — phase1645.4: production sends mail again
 
 **Objective**: owner: 「好 修」, to my question on Vercel's sending address and the notifier's restart.
@@ -58,6 +79,16 @@ rotation, not on the way in.
 **By design**: a signed-out person who taps a client's name still joins that client's list (the same person on another device); a typed name never reaches the app of somebody who named themselves, only a tap on their row does.
 **Test data**: removed, from both servers: lists, saved picks, four accounts, one lead, two letters, the simulator. Jamie Rivera's list and the demo accounts are as found.
 **Next steps**: his word on the mail address (done, phase1645.4) and on the build. Build 45's runtime must never get an update holding `lib/auth.ts` (no Google package in it).
+
+## 2027-01-01 05:48 UTC — phase1644.2: OTA of Google sign-in's return, to 1.3.0 and 1.2.0
+
+**Actions**: phase1644's app half (9 files, one patch for both), on the owner's 「ota」 to my question naming this update and both versions.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/976da77a-6dc0-4f09-859f-4f9ff0cabaaf`, on `f276ccf7`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/83eeb848-70f6-432f-b770-07ce8013942f`, on `e9c6d022`.
+- **NEXT BASES: these two tags.** Kit: `~/.config/percho/session-notes/google-back-ota-2026-12-31/` (`mkrun.py` makes the script from the newest one, `go.sh dry|live` runs both versions at once, each in a worktree of its own: `W44=`, `W36=`). Every earlier "not lost" check is kept but "no Google", which now asks for the button, the package and the url scheme, and that the sign-in server takes Google.
+**Checks**: fingerprints, `tsc`, 1,926 and 1,919 tests, production server only, at the rehearsal and again at publishing. Asked as a phone asks, Expo's server answers both runtimes with these updates, and the code it hands out has "Continue with Google" in it. The 1.3.0 code was walked in a simulator before it went out (phase1644).
+**Not seen**: a sign-in with Google carried through; a real phone; the 1.2.0 bundle on a screen.
+**Next steps**: he tries Google with his own account. 1.4.0 (45) in TestFlight stays without it until the last build.
 
 ## 2027-01-01 05:38 UTC — phase1645: a QA pass on main before 1.4.0's last build (nothing changed)
 
@@ -90,16 +121,6 @@ rotation, not on the way in.
 **Not seen**: phase1644; a real phone; Apple's and Google's sign-in to the end; a push; WeChat; Android; the camera and an upload; Compare and New Spotlight.
 **Put to him**: do not build yet; mend 1, 2, 3 and 5 first, 6–8 on the server with them.
 **Next steps**: his word.
-
-## 2027-01-01 05:48 UTC — phase1644.2: OTA of Google sign-in's return, to 1.3.0 and 1.2.0
-
-**Actions**: phase1644's app half (9 files, one patch for both), on the owner's 「ota」 to my question naming this update and both versions.
-- 1.3.0 build 44 (`41f0fa0a`): `ota/976da77a-6dc0-4f09-859f-4f9ff0cabaaf`, on `f276ccf7`.
-- 1.2.0 build 36 (`18e8bc6a`): `ota/83eeb848-70f6-432f-b770-07ce8013942f`, on `e9c6d022`.
-- **NEXT BASES: these two tags.** Kit: `~/.config/percho/session-notes/google-back-ota-2026-12-31/` (`mkrun.py` makes the script from the newest one, `go.sh dry|live` runs both versions at once, each in a worktree of its own: `W44=`, `W36=`). Every earlier "not lost" check is kept but "no Google", which now asks for the button, the package and the url scheme, and that the sign-in server takes Google.
-**Checks**: fingerprints, `tsc`, 1,926 and 1,919 tests, production server only, at the rehearsal and again at publishing. Asked as a phone asks, Expo's server answers both runtimes with these updates, and the code it hands out has "Continue with Google" in it. The 1.3.0 code was walked in a simulator before it went out (phase1644).
-**Not seen**: a sign-in with Google carried through; a real phone; the 1.2.0 bundle on a screen.
-**Next steps**: he tries Google with his own account. 1.4.0 (45) in TestFlight stays without it until the last build.
 
 ## 2027-01-01 05:26 UTC — phase1644: Google sign-in is back in the app
 

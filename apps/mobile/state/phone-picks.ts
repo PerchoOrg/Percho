@@ -170,7 +170,7 @@ export async function joinPhonePicks(userId: string): Promise<void> {
 	const here = () => useAuthStore.getState().session?.user.id === userId;
 	for (const { code } of lists) {
 		if (!here()) return;
-		const status = await claimPick(code);
+		const { status } = await claimPick(code);
 		if (status === 404) drop(code);
 		if (status !== 200) continue;
 		const r = await getPickPage(code);

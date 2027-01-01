@@ -9,11 +9,13 @@
  * sees what the others said, each under their name (`everyoneOn`; 「所有人都可以
  * 在同一个 link 上看到其他人的这个输入」). Lists made apart share no link.
  */
-import { nameKey } from '@/lib/messages/rules';
+import { createHash } from 'node:crypto';
+import { fetchCityGeoUnits } from '@/lib/feed/geo-units';
+import { SHORTLIST, nameKey, readToWith, shortlistWords } from '@/lib/messages/rules';
 import type { Database } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { type PersonSaid, letterTitle } from '@percho/shared/picks';
-import { pickCode } from './rules';
+import { pickCode, verdictOf } from './rules';
 import {
   NO_NAME,
   type NameToClaim,
@@ -30,7 +32,7 @@ type PickUpdate = Database['public']['Tables']['community_picks']['Update'];
 export type HeldRow = PickRow & { holder: string | null };
 
 export const PICK_COLUMNS =
-  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, draft, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons, brief, answered_at, answer_told_at, lang, thread_id, shared, from_id, self_made, unnamed, browser, more_browsers, buyer_id, claimed_at';
+  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, draft, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons, brief, answered_at, answer_told_at, answers_seen_at, lang, thread_id, shared, from_id, self_made, unnamed, browser, more_browsers, buyer_id, claimed_at';
 const HELD_COLUMNS = `${PICK_COLUMNS}, agent_threads(buyer_id)` as const;
 
 /** One person's other browsers, at most; the oldest is dropped. */
@@ -294,6 +296,7 @@ export async function connect(list: HeldRow, v: Visitor): Promise<HeldRow | null
     );
   if (keepError) throw new Error(`community_pick_buyers: ${keepError.message}`);
   if (list.buyer_id !== user.id) await saveLikes(list.id, user.id);
+  await keepShortlist(list, threadId);
   return {
     ...list,
     ...update,
@@ -317,6 +320,98 @@ async function saveLikes(listId: string, userId: string): Promise<void> {
     .eq('verdict', 'like');
   if (error) return console.error('[picks] likes', error.message);
   for (const { community_id } of data ?? []) await keepHeart(userId, community_id, true);
+}
+
+/**
+ * A shortlist sent before there was a conversation to put it in (phase1646) is
+ * in the account's now, in its own time, as one sent with the account is
+ * (`tellOfAnswers`). The agent had it when it was sent: nobody is told again,
+ * and one they have looked at is not unread once more. Once: its id is the
+ * list's and the moment's. Never fatal: the list is theirs already.
+ */
+async function keepShortlist(from: HeldRow, threadId: string | null): Promise<void> {
+  const sentAt = from.answered_at;
+  if (!threadId || !sentAt || from.thread_id) return;
+  try {
+    const [said, { data: thread, error }] = await Promise.all([
+      saidOn(from.id),
+      db()
+        .from('agent_threads')
+        .select('agent_read_at, agent_messages(sender, created_at)')
+        .eq('id', threadId)
+        .order('created_at', {
+          referencedTable: 'agent_messages',
+          ascending: false,
+        })
+        .limit(1, { referencedTable: 'agent_messages' })
+        .single(),
+    ]);
+    if (error) throw new Error(`agent_threads: ${error.message}`);
+    const names = await namesIn(from);
+    const answers = [
+      ...from.city_ids.map((id) => ({
+        id,
+        said: said.cities.find((c) => c.city_id === id),
+      })),
+      ...from.community_ids.map((id) => ({
+        id,
+        said: said.places.find((p) => p.community_id === id),
+      })),
+    ].map((a) => ({
+      name: names.get(a.id) ?? 'A community',
+      verdict: verdictOf(a.said?.verdict),
+    }));
+    const { error: saveError } = await db()
+      .from('agent_messages')
+      .insert({
+        id: shortlistId(from.id, sentAt),
+        thread_id: threadId,
+        sender: 'buyer',
+        body: shortlistWords(answers),
+        question: SHORTLIST,
+        created_at: sentAt,
+      });
+    // Another request put it there.
+    if (saveError?.code === '23505') return;
+    if (saveError) throw new Error(`agent_messages: ${saveError.message}`);
+    const readTo = readToWith(
+      { sentAt, seenAt: from.answers_seen_at },
+      thread.agent_read_at,
+      thread.agent_messages[0],
+    );
+    if (!readTo) return;
+    const { error: readError } = await db()
+      .from('agent_threads')
+      .update({ agent_read_at: readTo })
+      .eq('id', threadId);
+    if (readError) throw new Error(`agent_threads read: ${readError.message}`);
+  } catch (err) {
+    console.error('[picks] shortlist', err instanceof Error ? err.message : err);
+  }
+}
+
+/** The same message's id each time it is put there. */
+function shortlistId(listId: string, sentAt: string): string {
+  const h = createHash('sha256').update(`${listId}:${sentAt}`).digest('hex');
+  return [
+    h.slice(0, 8),
+    h.slice(8, 12),
+    `8${h.slice(13, 16)}`,
+    `8${h.slice(17, 20)}`,
+    h.slice(20, 32),
+  ].join('-');
+}
+
+/** What a list's places are called. */
+async function namesIn(
+  row: Pick<PickRow, 'city_ids' | 'community_ids'>,
+): Promise<Map<string, string>> {
+  const [{ data, error }, cities] = await Promise.all([
+    db().from('communities').select('id, name').in('id', row.community_ids),
+    row.city_ids.length > 0 ? fetchCityGeoUnits() : [],
+  ]);
+  if (error) throw new Error(`communities: ${error.message}`);
+  return new Map([...(data ?? []), ...cities].map((p) => [p.id, p.name]));
 }
 
 /** One community in, or out of, an account's Saved. */
@@ -401,6 +496,7 @@ async function hasAnswers(pickId: string): Promise<boolean> {
 
 /** What was done on one list is another's, which has no answers: its answers, and the record of its visits. */
 async function moveAnswers(from: HeldRow, to: HeldRow): Promise<void> {
+  await keepShortlist(from, to.thread_id);
   // A place the other list only watched gives way: one row a place.
   await Promise.all([
     db().from('community_pick_reactions').delete().eq('pick_id', to.id),
@@ -415,6 +511,7 @@ async function moveAnswers(from: HeldRow, to: HeldRow): Promise<void> {
       .update({
         answered_at: from.answered_at,
         answer_told_at: from.answer_told_at,
+        answers_seen_at: from.answers_seen_at,
         opened_at: from.opened_at ?? new Date().toISOString(),
       })
       .eq('id', to.id),
@@ -451,23 +548,26 @@ async function saidOn(pickId: string) {
       .or('verdict.not.is.null,note.not.is.null'),
     db()
       .from('community_pick_city_reactions')
-      .select('city_id')
+      .select('city_id, verdict')
       .eq('pick_id', pickId)
       .or('verdict.not.is.null,note.not.is.null'),
   ]);
   const error = places.error ?? cities.error;
   if (error) throw new Error(`picks said: ${error.message}`);
-  return { places: places.data ?? [], cities: (cities.data ?? []).map((c) => c.city_id) };
+  return { places: places.data ?? [], cities: cities.data ?? [] };
 }
 
 /** Its answers are on the account's list, where that has none of the same place; then it is gone. */
 async function bringAlong(from: HeldRow, to: HeldRow, userId: string): Promise<void> {
+  await keepShortlist(from, to.thread_id);
   const [theirs, has] = await Promise.all([saidOn(from.id), saidOn(to.id)]);
   const places = theirs.places.filter(
     (p) => !has.places.some((h) => h.community_id === p.community_id),
   );
   const placeIds = places.map((p) => p.community_id);
-  const cityIds = theirs.cities.filter((id) => !has.cities.includes(id));
+  const cityIds = theirs.cities
+    .map((c) => c.city_id)
+    .filter((id) => !has.cities.some((h) => h.city_id === id));
   // A place the account only watched gives way: one row a place.
   const cleared = await Promise.all([
     db()
@@ -493,7 +593,11 @@ async function bringAlong(from: HeldRow, to: HeldRow, userId: string): Promise<v
       ? [
           db()
             .from('community_picks')
-            .update({ answered_at: from.answered_at, answer_told_at: from.answer_told_at })
+            .update({
+              answered_at: from.answered_at,
+              answer_told_at: from.answer_told_at,
+              answers_seen_at: from.answers_seen_at,
+            })
             .eq('id', to.id),
         ]
       : []),

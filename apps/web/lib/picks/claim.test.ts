@@ -7,7 +7,7 @@ vi.mock('@/lib/agent-films/server', async (real) => ({ ...(await real<object>())
 
 import { claimPick } from './server';
 
-const LINK = { id: 'link', agent_id: 'grace' };
+const LINK = { id: 'link', agent_id: 'grace', thread_id: null };
 const user = { id: 'u1', name: 'Grace Walk' };
 
 describe('a link opened in the app, signed in', () => {
@@ -19,7 +19,10 @@ describe('a link opened in the app, signed in', () => {
 
   it('is the list of whoever opens it', async () => {
     agentOf.mockResolvedValue(null);
-    expect(await claimPick('abc234defg', { user })).toEqual({ kept: true });
+    expect(await claimPick('abc234defg', { user })).toEqual({
+      kept: true,
+      threadId: null,
+    });
     expect(people.claim).toHaveBeenCalledWith(LINK, { user });
     // Another agent may be looking for a home of their own.
     agentOf.mockResolvedValue({ id: 'vivian' });
@@ -27,9 +30,21 @@ describe('a link opened in the app, signed in', () => {
     expect(people.claim).toHaveBeenCalledTimes(2);
   });
 
+  it('says which conversation it is in', async () => {
+    agentOf.mockResolvedValue(null);
+    people.claim.mockResolvedValue({ ...LINK, thread_id: 't1' });
+    expect(await claimPick('abc234defg', { user })).toEqual({
+      kept: true,
+      threadId: 't1',
+    });
+  });
+
   it('makes nobody of the agent who sent it', async () => {
     agentOf.mockResolvedValue({ id: 'grace' });
-    expect(await claimPick('abc234defg', { user })).toEqual({ kept: false });
+    expect(await claimPick('abc234defg', { user })).toEqual({
+      kept: false,
+      threadId: null,
+    });
     expect(people.claim).not.toHaveBeenCalled();
   });
 
@@ -42,6 +57,9 @@ describe('a link opened in the app, signed in', () => {
   it('is not kept while they have not said who they are', async () => {
     agentOf.mockResolvedValue(null);
     people.claim.mockResolvedValue(null);
-    expect(await claimPick('abc234defg', { user })).toEqual({ kept: false });
+    expect(await claimPick('abc234defg', { user })).toEqual({
+      kept: false,
+      threadId: null,
+    });
   });
 });
