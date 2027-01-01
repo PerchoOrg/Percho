@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 01:22 UTC — phase1641: the communities come near and much sold first, as the cities do; they came by their row ids
+
+**Owner**, told that everyone new opens on Butner Estates "because its id sorts first": 「你不能完全就是 random 呀，你得根据销量或者是它的 popularity 去来做一定的这跟 city 一样去去放在稍微放在前面点地方啊」.
+**Cause**: a buyer who has shown nothing gives every community the same score, and equal scores kept the pool's order, which is the database's ids. phase1637 had mended that for the cities only. The same order stood behind a city's own deck, Search before anything is asked, and what follows a place.
+**Built** (the app only; the count, `homeFacts.sales`, homes sold in two years, was on the phone already, for 884 of 889):
+- `standing` counts for a community as for a city: up to 10 for near, up to 8 for homes sold (`communityHeat`, a square root against 300).
+- The phone's pool is most sold first (`mostSold` in `for-sale.ts`, applied in `pool-dto.ts`), so everything that keeps the pool's order among equals has it. A metro area's cities go by `heat` (`citiesOf` in `whats-next.ts`).
+- The opening hands: three dozen at a time, and laid far apart within each (`HAND`). Before, the spread ran over all 889 and dealt the dearest and the cheapest first.
+- A phone outside Greater Atlanta, or nobody knows where, is taken to stand in the middle of it.
+**What it deals now** (live data, a new phone): Kirkwood (234 sold), Chastain Park (120), Belvedere Park (80), a question, Greater Atlanta, Ashford Park (177), Twin Lakes (288), Brookstone I (203), Atlanta, Indian Hills. In Suwanee it opens on Twin Lakes. Milton's deck: Crooked Creek, The Manor, White Columns. Alpharetta's: Windward.
+**Not counted**: what buyers watch and save. In thirty days nine phones had saved anything, and what they had been shown was the first ids over and over; counted now it would only keep those in front.
+**Checks**: four checks green; four new tests; the first six cards seen in a simulator of my own (muted, production data, since deleted). Not seen: a real phone.
+**Next steps**: goes to phones with phase1639, on his word.
+
 ## 2027-01-01 01:11 UTC — phase1639: a place opened by itself leads on; a deck's end says what was finished and where to go next; homes for sale come first; the feed opens on a community and keeps to Greater Atlanta
 
 **Owner**: 「按照你的这个方案和建议来做啊，并且还有另外一个 … 如果有些用户他只想看有房子正在销售的小区，那我们应该有一个 filtering，对吧？或者说 … 那我们干脆先去把这些有 active listing 的小区和城市 … 放到最起码比其他没有的的这个优先级要高」. The plan is phase1638's entry and `/demos/swipe-goes-on-v2`; the advice was to open on a community with Greater Atlanta fifth.

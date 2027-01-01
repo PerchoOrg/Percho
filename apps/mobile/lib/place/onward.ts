@@ -25,8 +25,7 @@ import { ATLANTA_AREA } from "@percho/shared/regions";
 import type { CommunityCardV3, FeedCardV3 } from "../feed/card-types";
 import { firstThose, hasHomes, inTurn } from "../feed/for-sale";
 import type { FeedPool } from "../feed/generate-feed";
-import type { GeoUnit } from "../feed/geo-unit";
-import { type EndOf, cityCard, mixed } from "./whats-next";
+import { type EndOf, citiesOf, cityCard, mixed } from "./whats-next";
 
 /** With fewer than this inside, the cities around follow. */
 const ENOUGH = 3;
@@ -45,9 +44,6 @@ export function onward(
 	card: FeedCardV3,
 	seen: ReadonlySet<string>,
 ): Onward | null {
-	const bySlug = new Map(pool.geoUnits.map((u) => [u.citySlug, u]));
-	const citiesOf = (area: GeoUnit) =>
-		(area.citySlugs ?? []).flatMap((s) => bySlug.get(s) ?? []);
 	const home = pool.areas?.find((a) => a.areaSlug === ATLANTA_AREA);
 	/** Greater Atlanta, from its own card on. */
 	const toHome = (before: readonly FeedCardV3[]) =>
@@ -56,7 +52,7 @@ export function onward(
 					cards: [
 						...before,
 						cityCard(home),
-						...mixed(pool, citiesOf(home), seen),
+						...mixed(pool, citiesOf(pool, home), seen),
 					],
 					line: `Swipe to explore ${home.name}`,
 					away: true,
@@ -66,7 +62,7 @@ export function onward(
 	if (card.kind === "area" && card.unit.areaSlug !== undefined) {
 		if (card.unit.areaSlug !== ATLANTA_AREA) return toHome([]);
 		return {
-			cards: mixed(pool, citiesOf(card.unit), seen),
+			cards: mixed(pool, citiesOf(pool, card.unit), seen),
 			line: `Swipe to explore ${card.unit.name}`,
 			away: false,
 			end: { kind: "area", id: ATLANTA_AREA },
@@ -104,7 +100,7 @@ export function onward(
 		};
 	}
 	if (!home?.citySlugs?.includes(city.citySlug ?? "")) return toHome(inside);
-	const around = citiesOf(home)
+	const around = citiesOf(pool, home)
 		.filter((u) => u.id !== city.id)
 		.sort(
 			(a, b) =>

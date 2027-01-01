@@ -61,7 +61,11 @@ const some = (at: GeoUnit, n: number) =>
 	);
 
 const MILTON = city("milton-ga", "Milton", 34.13, -84.3, "$1.1M");
-const ALPHARETTA = city("alpharetta-ga", "Alpharetta", 34.08, -84.29, "$725K");
+// More homes sold than in the others: the walk through Greater Atlanta starts here.
+const ALPHARETTA: GeoUnit = {
+	...city("alpharetta-ga", "Alpharetta", 34.08, -84.29, "$725K"),
+	heat: 0.41,
+};
 const SUWANEE = city("suwanee-ga", "Suwanee", 34.05, -84.07, "$619K");
 const CLARKSTON = city("clarkston-ga", "Clarkston", 33.81, -84.24, "$250K");
 const SAVANNAH = city("savannah-ga", "Savannah", 32.08, -81.09, "$340K");

@@ -1614,6 +1614,76 @@ describe("the order of the cities", () => {
 	});
 });
 
+/**
+ * Owner, 2026-12-31, of the first community everyone new was shown: 「你不能完全
+ * 就是 random 呀，你得根据销量或者是它的 popularity 去来做 … 跟 city 一样」.
+ */
+describe("the order of the communities (phase1641)", () => {
+	const at = {
+		atlanta: { lat: 33.76, lng: -84.42 },
+		suwanee: { lat: 34.05, lng: -84.07 },
+		seattle: { lat: 47.6, lng: -122.3 },
+	};
+	const place = (id: string, where: { lat: number; lng: number }, n: number) =>
+		({
+			...POOL.communities[0],
+			id,
+			slug: id,
+			name: id,
+			...where,
+			homesForSale: 2,
+			homeFacts: { sales: n, since: "2024-12", kinds: [], amenities: [] },
+		}) as CommunityCardV3;
+	const pool: FeedPool = {
+		...POOL,
+		geoUnits: [],
+		areas: [
+			{
+				...unit("area:atlanta", "area", "Greater Atlanta"),
+				areaSlug: "greater-atlanta-ga",
+				centroid: at.atlanta,
+			},
+		],
+		communities: [
+			place("butner", at.atlanta, 38),
+			place("kirkwood", at.atlanta, 234),
+			place("suwanee-station", at.suwanee, 90),
+			// The most sold of all, and far from everyone.
+			place("big-canoe", { lat: 34.9, lng: -85.2 }, 295),
+		],
+	};
+	const first = (near: FeedPool["near"], signals = EMPTY_SIGNALS) =>
+		gen(4, {
+			listings: false,
+			pool: { ...pool, near },
+			signals,
+			count: 1,
+			seenIds: NO_QUESTIONS,
+		}).cards[0]?.id;
+
+	it("opens on the most sold of those near the phone", () => {
+		expect(first(at.atlanta)).toBe("kirkwood");
+	});
+
+	it("is measured from Atlanta for a phone elsewhere, or nobody knows where", () => {
+		expect(first(at.seattle)).toBe("kirkwood");
+		expect(first(undefined)).toBe("kirkwood");
+	});
+
+	it("deals the three dozen nearest and most sold before any other", () => {
+		const many = Array.from({ length: 60 }, (_, i) =>
+			place(`p${i}`, at.atlanta, 60 - i),
+		);
+		const ids = gen(4, {
+			listings: false,
+			pool: { ...pool, areas: [], communities: many, near: at.atlanta },
+			count: 36,
+			seenIds: NO_QUESTIONS,
+		}).cards.map((c) => c.id);
+		expect(new Set(ids)).toEqual(new Set(many.slice(0, 36).map((c) => c.id)));
+	});
+});
+
 // ─── the card the app was left on (phase1637) ────────────────────────────────
 
 describe("openOn", () => {

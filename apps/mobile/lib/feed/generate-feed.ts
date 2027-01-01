@@ -41,7 +41,7 @@ import type {
 	TradeoffSideV3,
 } from "./card-types";
 import { TRADEOFFS } from "./content";
-import { citiesWithHomes, hasHomes } from "./for-sale";
+import { citiesWithHomes, communityHeat, hasHomes } from "./for-sale";
 import type { GeoLevel, GeoUnit } from "./geo-unit";
 import { finestAvailableLevel, unitsAtLevel } from "./geo-unit";
 import { isMetroArea, metroAreaCard } from "./metro-area";
@@ -204,10 +204,11 @@ function firstUnseen<T>(
 }
 
 /**
- * What a city brings beside the buyer's taste (phase1637): up to 10 for being
- * near and 8 for being a market (`GeoUnit.heat`). Owner, 2026-12-31:
- * 「按照你建议的」 to near first and much sold, 「要考虑一定的热度」; until then a
- * buyer who had shown nothing was dealt the cities by the alphabet.
+ * What a place brings beside the buyer's taste: up to 10 for being near and 8
+ * for being a market (`GeoUnit.heat`, `communityHeat`). The cities since
+ * phase1637 (owner, 2026-12-31: 「按照你建议的」 to near first and much sold,
+ * 「要考虑一定的热度」), the communities since phase1641 (「跟 city 一样」). Until
+ * then a buyer who had shown nothing got them by the alphabet and by row id.
  */
 const NEAR_WEIGHT = 10;
 const HEAT_WEIGHT = 8;
@@ -220,9 +221,14 @@ type Point = { lat: number; lng: number };
 /**
  * What "near" is measured from: the places with a heart, and the phone only
  * while there are none. Someone in Atlanta who likes Bellevue is looking
- * around Seattle.
+ * around Seattle. A phone somewhere else, or nobody knows where, stands in
+ * the middle of Greater Atlanta (phase1641): that is what it is dealt.
  */
-function nearFrom(pool: FeedPool, signals: SignalState): readonly Point[] {
+function nearFrom(
+	pool: FeedPool,
+	signals: SignalState,
+	search?: SearchSignals,
+): readonly Point[] {
 	const liked = new Set([
 		...(signals.likedAreaIds ?? []),
 		...signals.likedCommunityIds,
@@ -237,14 +243,31 @@ function nearFrom(pool: FeedPool, signals: SignalState): readonly Point[] {
 				: [],
 		),
 	];
-	return points.length > 0 || !pool.near ? points : [pool.near];
+	if (points.length > 0) return points;
+	const home = pool.areas?.find((a) => a.areaSlug === ATLANTA_AREA)?.centroid;
+	const here =
+		home &&
+		!search?.filters.where.length &&
+		(!pool.near || miles(pool.near, home) > FAR_MILES)
+			? home
+			: pool.near;
+	return here ? [here] : [];
 }
 
-function standing(unit: GeoUnit, from: readonly Point[]): number {
-	const away = Math.min(...from.map((p) => miles(p, unit.centroid)), FAR_MILES);
+function standing(
+	at: Point | undefined,
+	heat: number,
+	from: readonly Point[],
+): number {
+	const away = at
+		? Math.min(...from.map((p) => miles(p, at)), FAR_MILES)
+		: FAR_MILES;
 	const share = (FAR_MILES - away) / (FAR_MILES - NEAR_MILES);
-	return NEAR_WEIGHT * Math.min(1, share) + HEAT_WEIGHT * (unit.heat ?? 0);
+	return NEAR_WEIGHT * Math.min(1, share) + HEAT_WEIGHT * heat;
 }
+
+const pointOf = ({ lat, lng }: CommunityCardV3): Point | undefined =>
+	lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
 
 /**
  * Soft geo ordering: a turned-down unit sinks but is never removed. What the
@@ -261,7 +284,7 @@ function rankGeoUnits(
 	search?: SearchSignals,
 ): GeoUnit[] {
 	const areaOf = areaOfUnit(pool.areas);
-	const from = nearFrom(pool, signals);
+	const from = nearFrom(pool, signals, search);
 	const conditions = conditionsOf(signals.answers);
 	const strength = strengthOf(signals.answers);
 	const penalty = missPenalty(strength);
@@ -277,7 +300,7 @@ function rankGeoUnits(
 			homes: typed > 0 || selling.has(unit.id),
 			total:
 				scorePlace(f, score).total +
-				standing(unit, from) -
+				standing(unit.centroid, unit.heat ?? 0, from) -
 				penalty * missed -
 				SEARCH_MISS * outside +
 				typed,
@@ -309,26 +332,35 @@ const HOME_EVERY = 6;
 const HOME_AT = 3;
 
 /**
+ * A buyer who has shown nothing is dealt the communities three dozen at a time,
+ * the nearest and most sold of what is left, and each hand laid out so that two
+ * in a row are far apart in place and price (`spread`): the first answer to a
+ * place then says the most.
+ */
+const HAND = 36;
+
+/**
  * The communities in the order the deck deals them (phase425).
  *
  * Scored by `place-score.ts`, then laid out by slot — seven that fit, three
  * near, two to explore (`interleave`) — because a deck that only ever dealt
  * the best fit would never show a buyer the place they did not know to want.
- * A buyer who has shown nothing gets the opening hand instead (`spread`).
+ * A buyer who has shown nothing gets the opening hands instead (`HAND`).
  *
  * `seen` is what the buyer has already been shown: those follow, best first,
  * and are what the deck loops through past the pool's end.
  */
 function rankCommunities(
-	communities: readonly CommunityCardV3[],
+	pool: FeedPool,
 	signals: SignalState,
 	score: ScoreContext,
 	seen: ReadonlySet<string>,
 	knows: boolean,
-	areas: FeedPool["areas"],
 	search?: SearchSignals,
 ): CommunityCardV3[] {
-	const areaOf = areaOfUnit(areas);
+	const { communities } = pool;
+	const areaOf = areaOfUnit(pool.areas);
+	const from = nearFrom(pool, signals, search);
 	// What the opening questions asked of a place, and how hard (`opening.ts`).
 	const conditions = conditionsOf(signals.answers);
 	const strength = strengthOf(signals.answers);
@@ -347,6 +379,7 @@ function rankCommunities(
 				features,
 				total:
 					scorePlace(features, score).total +
+					standing(pointOf(item), communityHeat(item), from) +
 					scopeAffinity(signals, item.geoUnitId) * PLACE_SCOPE_SCALE -
 					penalty * missed -
 					SEARCH_MISS * outside +
@@ -371,8 +404,12 @@ function rankCommunities(
 		return dealt(ranked.map((r) => r.item));
 	}
 	if (knows) return dealt(interleave(ranked, score, seen));
+	const fresh = ranked.filter((r) => !seen.has(r.item.id));
+	const hands = Array.from({ length: Math.ceil(fresh.length / HAND) }, (_, i) =>
+		spread(fresh.slice(i * HAND, (i + 1) * HAND)),
+	);
 	return dealt([
-		...spread(ranked.filter((r) => !seen.has(r.item.id))),
+		...hands.flat(),
 		...ranked.filter((r) => seen.has(r.item.id)).map((r) => r.item),
 	]);
 }
@@ -778,14 +815,7 @@ export function lightHouseQuestion(
 			level: null,
 			geoRanked: [],
 			areas: [],
-			communityRanked: rankCommunities(
-				pool.communities,
-				signals,
-				score,
-				new Set(),
-				false,
-				pool.areas,
-			),
+			communityRanked: rankCommunities(pool, signals, score, new Set(), false),
 			listingRanked: rankListings(pool, signals, score),
 			knows: false,
 			score,
@@ -1855,12 +1885,11 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		geoRanked: rankGeoUnits(geoUnits, score, signals, pool, input.search),
 		areas: pool.areas ?? [],
 		communityRanked: rankCommunities(
-			pool.communities,
+			pool,
 			signals,
 			score,
 			seen,
 			knows,
-			pool.areas,
 			input.search,
 		),
 		listingRanked: rankListings(pool, signals, score),
@@ -2012,12 +2041,11 @@ export function rerankTail(
 	const rankOf = new Map<string, number>();
 	rankListings(pool, signals, score).forEach((l, i) => rankOf.set(l.id, i));
 	rankCommunities(
-		pool.communities,
+		pool,
 		signals,
 		score,
 		seen,
 		knowsBuyer(signals, score),
-		pool.areas,
 		opts.search,
 	).forEach((c, i) => rankOf.set(c.id, i));
 	rankGeoUnits(pool.geoUnits, score, signals, pool, opts.search).forEach(

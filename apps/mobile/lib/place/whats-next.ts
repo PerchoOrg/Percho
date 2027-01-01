@@ -61,6 +61,13 @@ export const cityCard = (unit: GeoUnit): FeedCardV3 => ({
 /** Of each city, when several are dealt one after another. */
 const OF_EACH = 2;
 
+/** A metro area's cities, the ones where the most homes are sold first. */
+export function citiesOf(pool: FeedPool, area: GeoUnit): GeoUnit[] {
+	return pool.geoUnits
+		.filter((u) => u.citySlug && area.citySlugs?.includes(u.citySlug))
+		.sort((a, b) => (b.heat ?? 0) - (a.heat ?? 0));
+}
+
 /** Cities in the order given, each with two of its communities behind it. */
 export function mixed(
 	pool: FeedPool,
@@ -237,9 +244,7 @@ export function whatsNext(
 	return (pool.areas ?? [])
 		.filter((a) => a !== area && a.areaSlug === ATLANTA_AREA)
 		.map((a) => {
-			const cities = (a.citySlugs ?? []).flatMap(
-				(s) => pool.geoUnits.find((u) => u.citySlug === s) ?? [],
-			);
+			const cities = citiesOf(pool, a);
 			return {
 				card: cityCard(a),
 				name: a.name,

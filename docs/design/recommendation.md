@@ -124,10 +124,18 @@ it there: the grade follows the buyer's own likes, never who lives anywhere.
 | film | 5 | new, or finished by most who start it |
 | co-like (later) | up to 15 | "liked by people who liked yours" — §8 phase C |
 
-City films alone bring two more (phase1637, `standing` in `generate-feed.ts`):
+Cities and communities bring two more (`standing` in `generate-feed.ts`; cities
+since phase1637, communities since phase1641):
 up to 10 for being near — to the places with a heart, or to the phone while
-there are none — and up to 8 for the homes sold there (`heat`). They settle the
-order for a buyer who has shown nothing, where it was the alphabet.
+there are none — and up to 8 for the homes sold there in two years (`heat`; a
+community's `homeFacts.sales`). They settle the order for a buyer who has shown
+nothing, where it was the alphabet and the row ids (owner, 2026-12-31: 「你不能
+完全就是 random 呀，你得根据销量或者是它的 popularity … 跟 city 一样」). A phone outside
+Greater Atlanta, or nobody knows where, is taken to stand in the middle of it.
+The phone's pool itself is most sold first (`mostSold`), so a city's own deck,
+Search before a word is said, and a metro area's cities are too. What buyers
+watch and save is not counted yet: nine phones had saved anything in a month,
+and the places they had been shown were the first few ids.
 
 **Homes for sale come first** (phase1639; owner, 2026-12-31: 「先去把这些有
 active listing 的小区和城市 … 最起码比其他没有的的这个优先级要高」). Above the score,
@@ -200,8 +208,10 @@ Behavioural data (`mobile_events`) is Percho's own.
   the first. A place outside Greater Atlanta opened by itself leads to Greater
   Atlanta at the first swipe (`lib/place/onward.ts`). Never a home.
 
-**Cold start**: no onboarding form. The first hand is the 12 films furthest
-apart on (place, price, kind), so each reaction rules out the most. The 4th
+**Cold start**: no onboarding form. The communities come three dozen at
+a time (`HAND`), the nearest and most sold first; within a hand each is the
+furthest from those before it on (place, price, kind), so each reaction rules
+out the most. The 4th
 card is the first question.
 
 ## 6. Question cards
