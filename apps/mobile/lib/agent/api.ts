@@ -571,9 +571,8 @@ export type PicksToSend = {
 	/** Made at Create picks, a draft until shared (phase921). */
 	draft?: boolean;
 	/**
-	 * One link for all of them, each opening it to their own list, or for
-	 * anyone when `clients` is empty (phase1636). `id`: one made before, which
-	 * these clients are added to.
+	 * One link for all of them, each opening it to their own list (phase1636).
+	 * `id`: one made before, which these clients are added to.
 	 */
 	link?: { id?: string; title?: string; note?: string; lang: Lang };
 };

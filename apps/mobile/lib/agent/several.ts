@@ -9,8 +9,8 @@
 import { clientNames } from "@percho/shared/picks";
 
 /**
- * A draft keeps what belongs to its link — for several people, or for anyone —
- * beside what belongs to each client, under no name.
+ * A draft keeps what belongs to its link for several people beside what
+ * belongs to each client, under no name.
  */
 export const LINK = "";
 
@@ -98,8 +98,8 @@ type Made = {
 	unsure: readonly string[];
 };
 
-/** More than one person has a link for all of them beside their own lists; so has "anyone". */
-export const hasLink = (d: Pick<Made, "clients">) => d.clients.length !== 1;
+/** More than one person has a link for all of them beside their own lists. */
+export const hasLink = (d: Pick<Made, "clients">) => d.clients.length > 1;
 
 /**
  * Lists made for a draft that it is no longer for: of a client taken out, and
