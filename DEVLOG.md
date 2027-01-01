@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 01:07 UTC — phase1637.1: OTA of the feed's order, its cards' answers, Saved's large pictures and the American spellings, to 1.3.0 and 1.2.0
+
+**Owner**: no new build and no new version until every change in progress is done, 「但是，一点三点零和一点二点零是可以发 OTA 的，这个不影响」. phase1635 had his own 「对，你可以 OTA」 after its table of before and after.
+**Actions**: four phases (32 files, one patch for both) laid on phase1614.9's updates:
+- phase1637, the feed opens on the card it was left on; cities near and much sold first;
+- phase1635, the answers add up; house or townhome first;
+- phase1624, Saved's large pictures;
+- phase1617.2, American spelling. Its line on `CommunityBody.tsx` is on `app/community/[slug].tsx` here, where the phones have it.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/b5b9b949-eeb0-4824-a77f-4f3d20f5f5ac`, on `6e491bb8`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/59854201-b3e9-4c33-b466-609260131d47`, on `6afe8e7c`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/feed-order-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both. Every earlier "not lost" check is kept.
+**Not in it**: everything marked "With the next version of the app" (phase1614's app side), phase1636's app side (not built yet), phase1639 (not merged). The removal of Download video (phase1627) asks for no update. TestFlight's 1.4.0 (45) is another runtime and got nothing.
+**Checks**: both rehearsals (fingerprint, `tsc`, 1,849 and 1,842 tests, production server only, the server sends `heat` and `x-percho-near`). The 1.3.0 update in a simulator (production data, muted): left on Ashborough Village, closed, opened on it; with three Atlanta places saved the next metro area dealt was Greater Atlanta; the 11th card asked "A house or a townhome?"; Saved large and small; Google's button and CC still there. Not seen: 1.2.0 on a screen, a real phone.
+**Issues**: Saved shows nothing signed out, so the demo client (`demo.client@percho.co`) was signed in; three saves put in the simulator went up to its account with the sign-in and were taken out again (its own three are there). What it saw in the feed stays in its Recent.
+**Known**: a phone near Seattle with no heart yet opens on Greater Seattle, as phase1637 has it. phase1639 takes that back, on the owner's word of today.
+**Left alone**: "neighbourhood" is still in two strings the spelling pass missed, on main too: the review page's noun (`lib/reviews/reviews.ts`) and the note under a city's crime figure (`lang-words/places.ts` and where it is made).
+
 ## 2027-01-01 00:51 UTC — phase1636: a Community Picks list a person, connected by opening it; the server and the web page (the app's screens follow)
 
 **Objective**: the owner opened an agent's list in WeChat and had no way into the app, no "Send my shortlist", and nothing of it in his conversation with the agent. Two drawings (phase1629, phase1631, `/demos/picks-who-opened-v2`), then 「按照你说的这个计划来做」, and for several people: 「用逗号分开每个人，然后我们自动识别每个人的名字 … 自动创建多个 clients … 每个人可以去自己打开之后，可以去自己去 claim 自己的名字」.
