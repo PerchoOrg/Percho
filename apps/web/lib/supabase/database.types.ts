@@ -392,6 +392,7 @@ export type Database = {
           client_key: string | null
           created_at: string
           id: string
+          joined_at: string | null
         }
         Insert: {
           agent_blocked_at?: string | null
@@ -406,6 +407,7 @@ export type Database = {
           client_key?: string | null
           created_at?: string
           id?: string
+          joined_at?: string | null
         }
         Update: {
           agent_blocked_at?: string | null
@@ -420,6 +422,7 @@ export type Database = {
           client_key?: string | null
           created_at?: string
           id?: string
+          joined_at?: string | null
         }
         Relationships: [
           {
@@ -2252,6 +2255,14 @@ export type Database = {
           reasons: Json
           saved_id: string | null
           thread_id: string | null
+          browser: string | null
+          buyer_id: string | null
+          claimed_at: string | null
+          from_id: string | null
+          more_browsers: string[]
+          self_made: boolean
+          shared: boolean
+          unnamed: boolean
         }
         Insert: {
           agent_id: string
@@ -2282,6 +2293,14 @@ export type Database = {
           reasons?: Json
           saved_id?: string | null
           thread_id?: string | null
+          browser?: string | null
+          buyer_id?: string | null
+          claimed_at?: string | null
+          from_id?: string | null
+          more_browsers?: string[]
+          self_made?: boolean
+          shared?: boolean
+          unnamed?: boolean
         }
         Update: {
           agent_id?: string
@@ -2312,8 +2331,23 @@ export type Database = {
           reasons?: Json
           saved_id?: string | null
           thread_id?: string | null
+          browser?: string | null
+          buyer_id?: string | null
+          claimed_at?: string | null
+          from_id?: string | null
+          more_browsers?: string[]
+          self_made?: boolean
+          shared?: boolean
+          unnamed?: boolean
         }
         Relationships: [
+          {
+            foreignKeyName: "community_picks_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "community_picks"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "community_picks_thread_id_fkey"
             columns: ["thread_id"]
