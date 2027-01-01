@@ -86,6 +86,8 @@ const lang = z.custom<Lang>(isLang);
 
 const uuid = z.string().uuid();
 
+const clientName = z.string().trim().min(1).max(80);
+
 /** A city as `city_geo_units` names it: "city:suwanee-ga" (phase916). */
 const cityId = z.string().regex(/^city:[a-z0-9-]{1,80}$/);
 
@@ -109,36 +111,51 @@ const placesInBounds = (v: {
  * agent saved before and may have changed — and the clients, each with their
  * own title and note.
  */
-export const pickCreateSchema = z.object({
-  saved: z
-    .object({
-      id: uuid.optional(),
-      name: z.string().trim().min(1).max(120),
-      filters: pickFiltersSchema,
-      kind: z.enum(kindKeys).default('all'),
-      communityIds: z.array(uuid).max(PICKS_HELD_MAX).default([]),
-      cityIds: z.array(cityId).max(PICKS_HELD_MAX).default([]),
-      reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)).default({}),
-    })
-    .refine(placesInBounds, { message: 'one to ten places' }),
-  clients: z
-    .array(
-      z.object({
-        name: z.string().trim().min(1).max(80),
+export const pickCreateSchema = z
+  .object({
+    saved: z
+      .object({
+        id: uuid.optional(),
+        name: z.string().trim().min(1).max(120),
+        filters: pickFiltersSchema,
+        kind: z.enum(kindKeys).default('all'),
+        communityIds: z.array(uuid).max(PICKS_HELD_MAX).default([]),
+        cityIds: z.array(cityId).max(PICKS_HELD_MAX).default([]),
+        reasons: z.record(placeId, z.string().max(PICKS_REASON_MAX)).default({}),
+      })
+      .refine(placesInBounds, { message: 'one to ten places' }),
+    clients: z
+      .array(
+        z.object({
+          name: clientName,
+          title: z.string().trim().max(120).optional(),
+          note: note.optional(),
+          /** What they read their page in (phase1135); an older app sends none. */
+          lang: lang.default('en'),
+          /** Made from the client's messages (phase1137). */
+          threadId: uuid.optional(),
+        }),
+      )
+      .max(10)
+      .default([]),
+    watchNew: z.boolean().default(true),
+    /** Send picks makes the list before it is shared (phase921). */
+    draft: z.boolean().optional(),
+    /** One link for all of them, or with no clients for anyone who opens it (phase1636). */
+    link: z
+      .object({
+        /** A link made before, which these clients are added to. */
+        id: uuid.optional(),
         title: z.string().trim().max(120).optional(),
         note: note.optional(),
-        /** What they read their page in (phase1135); an older app sends none. */
         lang: lang.default('en'),
-        /** Made from the client's messages (phase1137). */
-        threadId: uuid.optional(),
-      }),
-    )
-    .min(1)
-    .max(10),
-  watchNew: z.boolean().default(true),
-  /** Send picks makes the list before it is shared (phase921). */
-  draft: z.boolean().optional(),
-});
+      })
+      .optional(),
+  })
+  .refine((v) => v.clients.length > 0 || v.link !== undefined, {
+    message: 'a client, or a link for anyone',
+    path: ['clients'],
+  });
 
 /** Changing saved picks (phase902). */
 export const savedPatchSchema = z
@@ -152,7 +169,7 @@ export const savedPatchSchema = z
 
 export const pickPatchSchema = z
   .object({
-    clientName: z.string().trim().min(1).max(80),
+    clientName,
     title: z.string().trim().min(1).max(120),
     note: note.nullable(),
     communityIds: z.array(z.string().uuid()).max(PICKS_HELD_MAX),
@@ -183,13 +200,23 @@ export const pickCodeSchema = z.string().regex(/^[a-z0-9]{6,16}$/);
  * keeps in the browser, so one phone's visits read as one visitor's and ours
  * can be told from the buyer's. The app sends none.
  */
-const browser = z
-  .string()
-  .regex(/^[a-z0-9]{8,32}$/)
-  .optional();
+export const browserIdSchema = z.string().regex(/^[a-z0-9]{8,32}$/);
+const browser = browserIdSchema.optional();
 
 /** A request that says nothing but who sent it: the shortlist's send. */
-export const pickBrowserSchema = z.object({ browser });
+export const pickBrowserSchema = z.object({
+  browser,
+  /** Who they are, from somebody who had not said it (phase1636). */
+  name: clientName.optional(),
+});
+
+/** A person says who they are at a link: a name it offers, or their own (phase1636). */
+export const pickWhoSchema = z
+  .object({ id: uuid.optional(), name: clientName.optional(), browser })
+  .refine((v) => (v.id === undefined) !== (v.name === undefined), {
+    message: 'one of id and name',
+    path: ['id'],
+  });
 
 /** `communityId` names a city of the list too (phase916). */
 export const pickReactSchema = z.object({
@@ -227,9 +254,12 @@ export const pickSeenSchema = z.object({
   watched: z.boolean().optional(),
   homeId: z.string().uuid().optional(),
   browser,
+  /** The browser this link was handed on from (phase1636). */
+  me: browser,
 });
 
 export const pickFollowSchema = z.object({
+  browser,
   email: z.string().trim().toLowerCase().email().max(200),
   /** A field people do not see; a bot fills it. */
   website: z.string().max(200).optional(),
@@ -245,4 +275,11 @@ export const pickExploreParamsSchema = z.object({
 });
 
 /** A buyer keeps a list they opened in the app (phase931). */
-export const pickClaimSchema = z.object({ code: pickCodeSchema });
+export const pickClaimSchema = z.object({
+  code: pickCodeSchema,
+  /** The app's own id, as a page's `browser`, and the one its link carried over (phase1636). */
+  browser,
+  me: browser,
+  /** They open what the agent wrote to them before they had an account. */
+  open: z.literal(true).optional(),
+});

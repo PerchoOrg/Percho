@@ -1,7 +1,9 @@
 import {
+  clientNames,
   greetingName,
   letterNote,
   letterTitle,
+  linkTitle,
   picksName,
   placesWords,
 } from '@percho/shared/picks';
@@ -80,5 +82,24 @@ describe('placesWords / letterTitle with cities (phase916)', () => {
   it('titles a list of cities alone', () => {
     expect(letterTitle('Lily & Tom Chen', 0, 1)).toBe("Lily & Tom, a city I'd love to show you");
     expect(letterTitle('Marcus Reed', 2, 2)).toBe("Marcus, 4 places I'd love to show you");
+  });
+});
+
+describe('a link for several people (phase1636)', () => {
+  it('greets nobody by name', () => {
+    expect(linkTitle(4)).toBe("4 communities I'd love to show you");
+    expect(linkTitle(1)).toBe("A community I'd love to show you");
+    expect(linkTitle(0, 1)).toBe("A city I'd love to show you");
+    expect(letterNote(null, 'Dana Cole').startsWith('Hi,\n')).toBe(true);
+  });
+  it('reads the clients apart at the commas, and a couple as one', () => {
+    expect(clientNames('Lily, Daniel,Mei')).toEqual(['Lily', 'Daniel', 'Mei']);
+    expect(clientNames('张岩，尚妍、Mei；Tom')).toEqual(['张岩', '尚妍', 'Mei', 'Tom']);
+    expect(clientNames('Lily & Tom Chen, Priya and Jay Patel')).toEqual([
+      'Lily & Tom Chen',
+      'Priya and Jay Patel',
+    ]);
+    expect(clientNames(' Lily ,, lily,\n Mei  Wong ')).toEqual(['Lily', 'Mei Wong']);
+    expect(clientNames('  ')).toEqual([]);
   });
 });

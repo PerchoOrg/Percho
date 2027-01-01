@@ -10,6 +10,7 @@ import { failed, readBody } from '@/lib/picks/http';
  */
 import { tooMany } from '@/lib/picks/limit';
 import { noted } from '@/lib/picks/server';
+import { visitorOf } from '@/lib/picks/visitor';
 import { pickCodeSchema, pickEventSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
@@ -23,7 +24,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const body = await readBody(req, pickEventSchema);
   if ('response' in body) return body.response;
   try {
-    return (await noted(code.data, body.data))
+    return (await noted(code.data, body.data, await visitorOf(req, body.data)))
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: 'not_found' }, { status: 404 });
   } catch (err) {

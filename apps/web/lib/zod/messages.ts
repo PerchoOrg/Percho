@@ -84,10 +84,17 @@ const report = z.object({ action: z.literal('report'), installId: uuid });
 export const threadActSchema = z.discriminatedUnion('action', [block, unblock, report]);
 export type ThreadAct = z.infer<typeof threadActSchema>;
 
-/** `join`: the lists of the client `key` names are this person's too. */
+/**
+ * `join`: the lists of the client `key` names are this person's too. `part`:
+ * this account is not the client whose link it opened (phase1636).
+ */
 export const clientActSchema = z.discriminatedUnion('action', [
   block,
   unblock,
   report,
   z.object({ action: z.literal('join'), key: uuid }),
+  z.object({ action: z.literal('part') }),
 ]);
+
+/** An agent as `percho.co/messages/with/<slug>` names them (phase1636). */
+export const agentSlugSchema = z.string().regex(/^[a-z0-9-]{1,120}$/);

@@ -5,12 +5,14 @@ import {
   type ThreadList,
   type ThreadMessage,
   blockedOf,
+  buyerLast,
   clientGroups,
   clientOf,
   clientOrder,
   foundAgents,
   isUnread,
   samePerson,
+  shortlistWords,
   timeline,
 } from './rules';
 
@@ -98,6 +100,64 @@ const last = (mine: boolean, at = '2026-12-21T10:00:00Z'): LastMessage => ({
   at,
 });
 
+describe('a list a person (phase1636)', () => {
+  const unnamed = (id: string, threadId: string | null): ListName => ({
+    ...list(id, 'Someone with the link', threadId),
+    unnamed: true,
+  });
+
+  it('is a client by their account when they never said a name', () => {
+    const groups = clientGroups(
+      [{ id: 't1', buyerName: 'Qing Chen' }],
+      [unnamed('p2', 't1'), unnamed('p1', null)],
+    );
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ key: 't1', name: 'Qing Chen', pickIds: ['p2'] });
+  });
+  it('keeps two unnamed accounts apart', () => {
+    const groups = clientGroups(
+      [
+        { id: 't1', buyerName: 'Qing Chen' },
+        { id: 't2', buyerName: 'Daniel' },
+      ],
+      [unnamed('p2', 't2'), unnamed('p1', 't1')],
+    );
+    expect(groups.map((g) => [g.key, g.pickIds])).toEqual([
+      ['t1', ['p1']],
+      ['t2', ['p2']],
+    ]);
+  });
+  it('keeps what was written to them beside their own thread until they open it', () => {
+    const groups = clientGroups(
+      [{ id: 't1', buyerName: 'Qing Chen' }],
+      [list('p1', 'Lily', 't1')],
+      [{ id: 'w1', key: 'lily', name: 'Lily' }],
+    );
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ key: 't1', waitingId: 'w1', name: 'Lily' });
+  });
+  it('is found by its own key before a list of the same id', () => {
+    const clients = [
+      { key: 'a', pickIds: ['b'] },
+      { key: 'b', pickIds: [] },
+    ];
+    expect(clientOf(clients, 'b')?.key).toBe('b');
+  });
+});
+
+describe('shortlistWords', () => {
+  it('is a line an answer, and leaves out what was not answered', () => {
+    expect(
+      shortlistWords([
+        { name: 'Vickery', verdict: 'like' },
+        { name: 'Suwanee', verdict: 'pass' },
+        { name: 'Windward', verdict: 'like' },
+        { name: 'Cumming', verdict: null },
+      ]),
+    ).toBe('My shortlist\n♥: Vickery, Windward\nNot for us: Suwanee');
+  });
+});
+
 describe('clientOrder', () => {
   const client = (key: string, over: Partial<Client> = {}): Client => ({
     key,
@@ -141,6 +201,37 @@ describe('isUnread', () => {
   });
 });
 
+describe('buyerLast', () => {
+  const said = {
+    mine: true,
+    body: 'Hi',
+    question: null,
+    community: null,
+    at: '2026-12-31T10:00:00Z',
+  };
+  const list = { title: 'Lily, 3 places', opened_at: null, created_at: '2026-12-31T11:00:00Z' };
+  it('is a list where nothing was written', () => {
+    expect(buyerLast(null, list)).toEqual({
+      last: { ...said, mine: false, body: 'Lily, 3 places', at: list.created_at },
+      opened: false,
+    });
+    expect(buyerLast(null, undefined).last).toBeNull();
+  });
+  it('is whichever came last', () => {
+    expect(buyerLast(said, list).last?.body).toBe('Lily, 3 places');
+    expect(buyerLast({ ...said, at: '2026-12-31T12:00:00Z' }, list).last?.body).toBe('Hi');
+  });
+  it('says they are connected where there is nothing else', () => {
+    const at = '2026-12-31T09:00:00Z';
+    expect(buyerLast(null, undefined, at).last).toMatchObject({ question: 'connected', at });
+    expect(buyerLast(said, undefined, at).last?.body).toBe('Hi');
+    expect(buyerLast(null, list, at).last?.body).toBe('Lily, 3 places');
+  });
+  it('knows a list they have looked at', () => {
+    expect(buyerLast(null, { ...list, opened_at: '2026-12-31T11:05:00Z' }).opened).toBe(true);
+  });
+});
+
 describe('blockedOf', () => {
   it('names the reader first when both have blocked', () => {
     const both = { buyer_blocked_at: 'x', agent_blocked_at: 'y' };
@@ -156,9 +247,9 @@ describe('samePerson', () => {
     expect(samePerson('Emily Wang', 'Emily Watson')).toBe(true);
     expect(samePerson('Jonas Reed', 'Emily')).toBe(false);
   });
-  it("takes an account with no name at the link's word", () => {
-    expect(samePerson(null, 'Emily')).toBe(true);
-    expect(samePerson('  ', 'Emily')).toBe(true);
+  it('cannot tell an account with no name from another, so the agent is asked', () => {
+    expect(samePerson(null, 'Emily')).toBe(false);
+    expect(samePerson('  ', 'Emily')).toBe(false);
   });
   it('knows either of two people', () => {
     expect(samePerson('Tom Chen', 'Lily & Tom')).toBe(true);
@@ -284,6 +375,26 @@ describe('timeline', () => {
       new Map([['h', home]]),
     );
     expect(items.map((i) => (i.kind === 'message' ? i.home : undefined))).toEqual([home, null]);
+  });
+});
+
+describe('a message that waits', () => {
+  it('says so, and only then', () => {
+    const base: ThreadMessage = {
+      id: 'm1',
+      sender: 'agent',
+      body: 'Hello',
+      question: null,
+      community_id: null,
+      listing_id: null,
+      media: [],
+      by_link: false,
+      created_at: '2026-12-31T10:00:00Z',
+    };
+    expect(timeline('agent', [{ ...base, waiting: true }], [], new Map())[0]).toMatchObject({
+      waiting: true,
+    });
+    expect(timeline('agent', [base], [], new Map())[0]).not.toHaveProperty('waiting');
   });
 });
 

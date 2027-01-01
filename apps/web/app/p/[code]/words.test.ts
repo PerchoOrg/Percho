@@ -46,6 +46,18 @@ describe('the page’s words', () => {
         [l.followLine('Vivian'), ['Vivian']],
         [l.followLineBudget('Vivian'), ['Vivian']],
         [l.messageWaiting('Vivian'), ['Vivian']],
+        [l.sentYou('Vivian', 4, 0), ['Vivian', '4']],
+        [l.sentYou('Vivian', 0, 2), ['Vivian', '2']],
+        [l.sentYou('Vivian', 3, 2), ['Vivian', '5']],
+        [l.openLine('Vivian'), ['Vivian', 'Percho']],
+        [l.getLine('Vivian'), ['Vivian', 'Percho']],
+        [l.answerInApp('Vivian'), ['Vivian']],
+        [l.tapDots, ['···', 'Safari']],
+        [l.areYou('Lily'), ['Lily']],
+        [l.yesIAm('Lily'), ['Lily']],
+        [l.openedBefore('Lily'), ['Lily']],
+        [l.answeringAs('Lily'), ['Lily']],
+        [l.nameFor('Vivian'), ['Vivian']],
       ] as const) {
         for (const h of held) expect(line, `${lang}: ${line}`).toContain(h);
       }

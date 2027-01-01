@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 00:51 UTC — phase1636: a Community Picks list a person, connected by opening it; the server and the web page (the app's screens follow)
+
+**Objective**: the owner opened an agent's list in WeChat and had no way into the app, no "Send my shortlist", and nothing of it in his conversation with the agent. Two drawings (phase1629, phase1631, `/demos/picks-who-opened-v2`), then 「按照你说的这个计划来做」, and for several people: 「用逗号分开每个人，然后我们自动识别每个人的名字 … 自动创建多个 clients … 每个人可以去自己打开之后，可以去自己去 claim 自己的名字」.
+**The rule** (`lib/picks/who.ts`, pure; reads and writes in `people.ts`): each person is a `community_picks` row of their own. A person is their account, or the browser they came with (`percho-picks` cookie, `?me=` when a link is handed from one browser to another). One client's link is theirs who answers first, or whose account opens it first; anybody after is asked "Are you Lily?" and has a list of their own, seen by nobody else. A link for several asks each to tap their name (a name already answered under is asked once more); a link for anyone asks a name only when the shortlist is sent. No names are compared with accounts.
+**Connected by opening**: signed in, `claim` puts the list in the conversation and the account is the client's. What the agent wrote before that waits until the client opens it (`open: true`), for the link may have reached somebody else; "Not Lily?" (`part`) undoes it. The buyer's Messages row is the newest of a message and a list.
+**Every list** has Maybe and "Send my shortlist"; it lands in the conversation as a message, and the agent is told at once by push.
+**The page**: a sheet first on an iPhone (in WeChat: Open in the Percho app, then a guide to ··· → Open in Safari when nothing opened; in Safari: Get the app, free), "Continue on the web" remembered a list at a time, "Get the app" in the header after it, and once more when the shortlist is sent.
+**An agent's own link**: `/messages/with/<slug>` and its API. Opened in the app it connects the account with nothing sent; `agent_threads.joined_at`. At a computer it is a code to scan. Nobody is given one until the app's screen for it ships.
+**Create** takes `clients` (0–10) and `link`; `link.id` adds people to a link made before. An app from before is served as it was: one list a client, its own on one link.
+**Issues**: (1) in a browser walk a second person on Lily's link, with no cookie yet, was drawn Lily's answers: no id read as "an app from before". Their first visit now has an id that is nobody's (`FIRST_VISIT`). (2) `dc32e70d7` put the columns' types on main before the code that reads them, and three production deployments failed; phase1637 mended it (`50533f2c8`). A migration's types go to main with a typecheck of their own.
+**Checked**: `pnpm check`; 32 calls through the API and a browser walk (WeChat and Safari on an iPhone, a computer, five languages) on a production build against the live database, with three throwaway accounts and nothing to mail or push with.
+**Not known**: whether WeChat lets `x-safari-https:` through (the guide stands behind it); a page cannot tell whether the app is installed.
+**Next steps**: the app: several clients by commas, the send screen and results by person, the client's own screen of a list, the waiting message, the agent's code.
+
 ## 2027-01-01 00:46 UTC — phase1638: the end of a place says what was finished and where to go next; outside Greater Atlanta the first swipe leads to it (`/demos/swipe-goes-on-v2`); nothing is merged into the app
 
 **Owner**, on the first drawing (phase1633): 「永远不要说 "That's all of them for now" … 你应该说清楚 … 然后你给他一个 option，keep exploring … 看他看完什么，没看什么，根据这个来决定给他推荐下一个的区域」; 「他们对这层级的概念是没有的 … 基本上就是 city 和 community」; on Greater Denver: 「他要滑的话，就让他尽快导到亚特兰大这个区域 … 西雅图 … 没有必要去把它特殊对待 … 用户搜的话可以搜，但是没有必要觉得它已经是一个成熟的地方了」.

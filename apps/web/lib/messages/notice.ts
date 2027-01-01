@@ -118,6 +118,14 @@ export function picksToBuyer(p: {
   };
 }
 
+/** A letter of plain lines, from Percho itself. */
+export const plainMail = (p: { subject: string; text: string }): Mail => ({
+  fromName: 'Percho',
+  subject: p.subject,
+  text: p.text,
+  html: `<pre style="margin:0;font-family:${FONT};font-size:15px;line-height:22px;white-space:pre-wrap">${esc(p.text)}</pre>`,
+});
+
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

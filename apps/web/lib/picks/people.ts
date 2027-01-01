@@ -1,0 +1,489 @@
+/**
+ * Each person's own list behind a Community Picks link (phase1636): the reads
+ * and writes of `./who.ts`'s rules. Everything a client does on a page or in
+ * the app is written to the list this finds, or makes, for them.
+ *
+ * Owner, 2026-12-31: 「要单独记录、单独呈现。不能混在一起，不能 override」; and of
+ * the account behind a list, 「不再比对名字」 — whoever opens it in the app is
+ * connected, and the agent can say it is not them (`partList`).
+ */
+import type { Database } from '@/lib/supabase/database.types';
+import { createUncachedServiceClient } from '@/lib/supabase/server';
+import { letterTitle } from '@percho/shared/picks';
+import { pickCode } from './rules';
+import {
+  NO_NAME,
+  type NameToClaim,
+  type Standing,
+  isTaken,
+  namesOf,
+  sameFreeName,
+  standingOf,
+} from './who';
+
+export type PickRow = Database['public']['Tables']['community_picks']['Row'];
+type PickUpdate = Database['public']['Tables']['community_picks']['Update'];
+/** A list with the account it belongs to: its own, or its conversation's. */
+export type HeldRow = PickRow & { holder: string | null };
+
+export const PICK_COLUMNS =
+  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, draft, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons, brief, answered_at, answer_told_at, lang, thread_id, shared, from_id, self_made, unnamed, browser, more_browsers, buyer_id, claimed_at';
+const HELD_COLUMNS = `${PICK_COLUMNS}, agent_threads(buyer_id)` as const;
+
+/** One person's other browsers, at most; the oldest is dropped. */
+const MORE_BROWSERS = 12;
+
+const db = createUncachedServiceClient;
+
+/** Who sent a request: their account, this browser or phone, and the one they were handed on from. */
+export type Visitor = {
+  user?: { id: string; name: string | null } | null | undefined;
+  browser?: string | undefined;
+  /** The browser they first opened the link in, carried over by the link itself. */
+  me?: string | undefined;
+};
+
+const whoIs = (v: Visitor) => ({
+  userId: v.user?.id,
+  browsers: [v.browser, v.me].flatMap((b) => b ?? []),
+});
+
+type ReadRow = PickRow & { agent_threads: { buyer_id: string | null } | null };
+const held = ({ agent_threads, ...row }: ReadRow): HeldRow => ({
+  ...row,
+  holder: row.buyer_id ?? agent_threads?.buyer_id ?? null,
+});
+
+/** The list a link names, open or closed. */
+export async function pickByCode(code: string): Promise<HeldRow | null> {
+  const { data } = await db()
+    .from('community_picks')
+    .select(HELD_COLUMNS)
+    .eq('code', code)
+    .maybeSingle();
+  return data ? held(data as ReadRow) : null;
+}
+
+/** The open list a link names; a closed one takes nothing more. */
+export async function openByCode(code: string): Promise<HeldRow | null> {
+  const row = await pickByCode(code);
+  return row && !row.closed_at ? row : null;
+}
+
+async function pickById(id: string): Promise<HeldRow | null> {
+  const { data, error } = await db()
+    .from('community_picks')
+    .select(HELD_COLUMNS)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw new Error(`community_picks: ${error.message}`);
+  return data ? held(data as ReadRow) : null;
+}
+
+/** These lists, each with the account it belongs to. */
+export async function heldLists(ids: readonly string[]): Promise<HeldRow[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await db()
+    .from('community_picks')
+    .select(HELD_COLUMNS)
+    .in('id', [...ids]);
+  if (error) throw new Error(`community_picks: ${error.message}`);
+  return (data ?? []).map((r) => held(r as ReadRow));
+}
+
+/** What a link and the lists beside it come from: one person has one list under it. */
+const rootOf = (link: PickRow) => link.from_id ?? link.id;
+
+/** The lists that bear on this person at this link: the names it offers, and their own. */
+async function under(link: PickRow, v: Visitor): Promise<HeldRow[]> {
+  const { userId, browsers } = whoIs(v);
+  const from = () => db().from('community_picks').select(HELD_COLUMNS).eq('from_id', rootOf(link));
+  const theirs = [
+    ...(browsers.length > 0
+      ? [`browser.in.(${browsers.join(',')})`, `more_browsers.ov.{${browsers.join(',')}}`]
+      : []),
+    ...(userId ? [`buyer_id.eq.${userId}`] : []),
+  ];
+  const [named, own] = await Promise.all([
+    link.shared
+      ? from().eq('self_made', false).order('created_at').order('id').limit(50)
+      : { data: [], error: null },
+    theirs.length > 0
+      ? from().neq('id', link.id).or(theirs.join(',')).order('created_at').limit(10)
+      : { data: [], error: null },
+  ]);
+  const error = named.error ?? own.error;
+  if (error) throw new Error(`community_picks under: ${error.message}`);
+  const lists = [...(named.data ?? []), ...(own.data ?? [])].map((r) => held(r as ReadRow));
+  return lists.filter((l, i) => lists.findIndex((x) => x.id === l.id) === i);
+}
+
+/** Where a person stands with a link, and the names it offers them. */
+export async function standingAt(
+  link: HeldRow,
+  v: Visitor,
+): Promise<{ at: Standing<HeldRow>; names: NameToClaim[] }> {
+  const lists = await under(link, v);
+  const at = standingOf(link, lists, whoIs(v));
+  return { at, names: at.kind === 'ask' || at.kind === 'mine' ? namesOf(link, lists) : [] };
+}
+
+/** One list, drawing another code if the first is taken. `mine`: the list this person has made already. */
+export async function insertPick(
+  row: Omit<Database['public']['Tables']['community_picks']['Insert'], 'code'>,
+  mine?: () => Promise<string | null>,
+): Promise<string> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, error } = await db()
+      .from('community_picks')
+      .insert({ ...row, code: pickCode() })
+      .select('id')
+      .single();
+    if (error?.code === '23505') {
+      // Two answers at once: the other one made their list. Else the code is taken: draw another.
+      const made = await mine?.();
+      if (made) return made;
+      continue;
+    }
+    if (error || !data) throw new Error(`community_picks insert: ${error?.message}`);
+    return data.id;
+  }
+  throw new Error('community_picks: no free code');
+}
+
+/** A list of their own for somebody who opened the link, as the link has it now. */
+async function makeList(link: HeldRow, v: Visitor, name: string | null): Promise<HeldRow> {
+  const id = await insertPick(
+    {
+      agent_id: link.agent_id,
+      client_name: name ?? NO_NAME,
+      unnamed: name === null,
+      self_made: true,
+      from_id: rootOf(link),
+      browser: v.browser ?? null,
+      ...(v.user ? { buyer_id: v.user.id, claimed_at: new Date().toISOString() } : {}),
+      title:
+        name && link.shared
+          ? letterTitle(name, link.community_ids.length, link.city_ids.length)
+          : link.title,
+      note: link.note,
+      filters: link.filters,
+      kind: link.kind,
+      brief: link.brief,
+      community_ids: link.community_ids,
+      city_ids: link.city_ids,
+      reasons: link.reasons,
+      lang: link.lang,
+      saved_id: link.saved_id,
+      homes_sent: link.homes_sent,
+      homes_new: link.homes_new,
+      // The agent is told of new homes once, for the list they made.
+      watch_new: false,
+      draft: false,
+      opened_at: new Date().toISOString(),
+    },
+    async () => {
+      const again = standingOf(link, await under(link, v), whoIs(v));
+      return again.kind === 'mine' ? again.list.id : null;
+    },
+  );
+  const list = await pickById(id);
+  if (!list) throw new Error('community_picks: the new list was not read back');
+  return v.user ? ((await connect(list, v)) ?? list) : list;
+}
+
+/**
+ * The account behind a list (phase1636): it joins the account's conversation
+ * with this agent, and is among their Community Picks. Null when another
+ * account was faster. The agent's own account is never their client's.
+ */
+export async function connect(list: HeldRow, v: Visitor): Promise<HeldRow | null> {
+  const { user } = v;
+  if (!user) return list;
+  const { data: agent, error: agentError } = await db()
+    .from('agents')
+    .select('user_id')
+    .eq('id', list.agent_id)
+    .maybeSingle();
+  if (agentError) throw new Error(`agents: ${agentError.message}`);
+  if (agent?.user_id === user.id) return list;
+  const threadId = agent?.user_id ? await threadOf(list.agent_id, user) : null;
+  const update: PickUpdate = {
+    buyer_id: user.id,
+    ...(threadId ? { thread_id: threadId } : {}),
+    // One that was sent in the app was theirs already: nobody joined.
+    ...(list.holder === null ? { claimed_at: new Date().toISOString() } : {}),
+    ...(list.browser === null && v.browser ? { browser: v.browser } : {}),
+  };
+  const { data, error } = await db()
+    .from('community_picks')
+    .update(update)
+    .eq('id', list.id)
+    .or(`buyer_id.is.null,buyer_id.eq.${user.id}`)
+    .select('id');
+  // They have a list under this link already.
+  if (error?.code === '23505') return null;
+  if (error) throw new Error(`community_picks connect: ${error.message}`);
+  if ((data ?? []).length === 0) return null;
+  const { error: keepError } = await db()
+    .from('community_pick_buyers')
+    .upsert(
+      { pick_id: list.id, user_id: user.id },
+      { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
+    );
+  if (keepError) throw new Error(`community_pick_buyers: ${keepError.message}`);
+  return { ...list, ...update, holder: user.id } as HeldRow;
+}
+
+/** This account's conversation with an agent, made when there is none; it knows their name once they have one. */
+export async function threadOf(
+  agentId: string,
+  user: { id: string; name: string | null },
+): Promise<string> {
+  const { data, error } = await db()
+    .from('agent_threads')
+    .upsert(
+      { agent_id: agentId, buyer_id: user.id, ...(user.name ? { buyer_name: user.name } : {}) },
+      { onConflict: 'agent_id,buyer_id' },
+    )
+    .select('id')
+    .single();
+  if (error) throw new Error(`agent_threads: ${error.message}`);
+  return data.id;
+}
+
+/** Makes a free list theirs; null when somebody was faster. */
+async function take(list: HeldRow, v: Visitor): Promise<HeldRow | null> {
+  if (v.user) return connect(list, v);
+  const browser = v.browser ?? v.me;
+  if (!browser) return list;
+  const { data, error } = await db()
+    .from('community_picks')
+    .update({ browser })
+    .eq('id', list.id)
+    .is('browser', null)
+    .is('buyer_id', null)
+    .select('id');
+  if (error) throw new Error(`community_picks take: ${error.message}`);
+  return (data ?? []).length > 0 ? { ...list, browser } : null;
+}
+
+/**
+ * The list this person's answer goes on: theirs, or made theirs by this very
+ * answer. 'ask' when they have to say who they are first.
+ */
+export async function ownList(link: HeldRow, v: Visitor, again = false): Promise<HeldRow | 'ask'> {
+  const { at } = await standingAt(link, v);
+  if (at.kind === 'mine') return at.list;
+  if (at.kind === 'ask') return 'ask';
+  if (at.kind === 'new') return makeList(link, v, null);
+  const taken = await take(at.list, v);
+  if (taken) return taken;
+  const now = again ? null : await pickById(link.id);
+  return now ? ownList(now, v, true) : 'ask';
+}
+
+/** Whether any place of the list has an answer or a note. */
+async function hasAnswers(pickId: string): Promise<boolean> {
+  const [places, cities] = await Promise.all([
+    db()
+      .from('community_pick_reactions')
+      .select('pick_id')
+      .eq('pick_id', pickId)
+      .or('verdict.not.is.null,note.not.is.null')
+      .limit(1),
+    db()
+      .from('community_pick_city_reactions')
+      .select('pick_id')
+      .eq('pick_id', pickId)
+      .or('verdict.not.is.null,note.not.is.null')
+      .limit(1),
+  ]);
+  return (places.data ?? []).length > 0 || (cities.data ?? []).length > 0;
+}
+
+/** What was done on one list is another's, which has no answers: its answers, and the record of its visits. */
+async function moveAnswers(from: HeldRow, to: HeldRow): Promise<void> {
+  // A place the other list only watched gives way: one row a place.
+  await Promise.all([
+    db().from('community_pick_reactions').delete().eq('pick_id', to.id),
+    db().from('community_pick_city_reactions').delete().eq('pick_id', to.id),
+  ]);
+  const moved = await Promise.all([
+    db().from('community_pick_reactions').update({ pick_id: to.id }).eq('pick_id', from.id),
+    db().from('community_pick_city_reactions').update({ pick_id: to.id }).eq('pick_id', from.id),
+    db().from('community_pick_events').update({ pick_id: to.id }).eq('pick_id', from.id),
+    db()
+      .from('community_picks')
+      .update({
+        answered_at: from.answered_at,
+        answer_told_at: from.answer_told_at,
+        opened_at: from.opened_at ?? new Date().toISOString(),
+      })
+      .eq('id', to.id),
+  ]);
+  for (const m of moved) if (m.error) throw new Error(`picks move: ${m.error.message}`);
+}
+
+/** Nobody has this list any more: it is as it was before its link was opened. */
+async function release(listId: string): Promise<void> {
+  const { error } = await db()
+    .from('community_picks')
+    .update({
+      browser: null,
+      more_browsers: [],
+      buyer_id: null,
+      claimed_at: null,
+      thread_id: null,
+      opened_at: null,
+      answered_at: null,
+      answer_told_at: null,
+    })
+    .eq('id', listId);
+  if (error) throw new Error(`community_picks release: ${error.message}`);
+  const { error: buyers } = await db().from('community_pick_buyers').delete().eq('pick_id', listId);
+  if (buyers) throw new Error(`community_pick_buyers release: ${buyers.message}`);
+}
+
+/**
+ * The account on this list is somebody else — the agent said so, or they did:
+ * they keep what they did, on a list of their own, and the client's list waits
+ * for the client again.
+ */
+export async function partList(
+  list: HeldRow,
+  user: { id: string; name: string | null },
+): Promise<HeldRow> {
+  await release(list.id);
+  const own = await makeList(
+    { ...list, browser: null, more_browsers: [], holder: null },
+    { user, browser: list.browser ?? undefined },
+    user.name,
+  );
+  await moveAnswers(list, own);
+  return own;
+}
+
+/** This browser is off the list; whether nobody else was on it. */
+async function leave(list: HeldRow, v: Visitor): Promise<boolean> {
+  const rest = [list.browser, ...list.more_browsers].filter(
+    (b): b is string => b !== null && b !== v.browser && b !== v.me,
+  );
+  const { error } = await db()
+    .from('community_picks')
+    .update({ browser: rest[0] ?? null, more_browsers: rest.slice(1) })
+    .eq('id', list.id);
+  if (error) throw new Error(`community_picks leave: ${error.message}`);
+  return rest.length === 0 && list.holder === null;
+}
+
+/** A list the link made for somebody who then tapped a name: its answers went with them. */
+async function drop(listId: string): Promise<void> {
+  const { error } = await db()
+    .from('community_picks')
+    .delete()
+    .eq('id', listId)
+    .eq('self_made', true);
+  if (error) throw new Error(`community_picks drop: ${error.message}`);
+}
+
+/** The same person on another device. */
+async function join(list: HeldRow, v: Visitor): Promise<HeldRow> {
+  const all = [...list.more_browsers, ...whoIs(v).browsers].filter((b) => b !== list.browser);
+  const more = [...new Set(all)].slice(-MORE_BROWSERS);
+  const { error } = await db()
+    .from('community_picks')
+    .update({ more_browsers: more })
+    .eq('id', list.id);
+  if (error) throw new Error(`community_picks join: ${error.message}`);
+  return { ...list, more_browsers: more };
+}
+
+/**
+ * A person says who they are: one of the link's names, or one they type. It is
+ * theirs from then on, and what this browser did under another name goes with
+ * them. 'taken' when another account has that name.
+ */
+export async function claimName(
+  link: HeldRow,
+  v: Visitor,
+  say: { id: string } | { name: string },
+): Promise<HeldRow | 'taken' | 'not_found'> {
+  const lists = await under(link, v);
+  const at = standingOf(link, lists, whoIs(v));
+  const mine = at.kind === 'mine' ? at.list : null;
+  const wanted = 'id' in say ? say.id : sameFreeName(namesOf(link, lists), say.name);
+  const list = wanted
+    ? (link.shared ? lists : [link]).find((l) => l.id === wanted && !(link.shared && l.self_made))
+    : null;
+  if (wanted && !list) return 'not_found';
+  if (list && mine?.id === list.id) return mine;
+  if (list?.holder && v.user && list.holder !== v.user.id) return 'taken';
+  const typed = 'name' in say ? say.name : null;
+  if (!list && typed !== null && mine?.self_made) {
+    const named = { client_name: typed, unnamed: false };
+    const { error } = await db().from('community_picks').update(named).eq('id', mine.id);
+    if (error) throw new Error(`community_picks name: ${error.message}`);
+    return { ...mine, ...named };
+  }
+  if (mine?.holder && v.user) {
+    return list ? 'taken' : partList(mine, { ...v.user, name: typed });
+  }
+  // Off the list they had first: one browser has one list under a link.
+  const alone = mine ? await leave(mine, v) : false;
+  const own = !list
+    ? await makeList(link, v, typed)
+    : !isTaken(list) || v.user
+      ? await take(list, v)
+      : await join(list, v);
+  if (!own) return 'taken';
+  if (mine && alone && !(await hasAnswers(own.id))) {
+    await moveAnswers(mine, own);
+    if (mine.self_made) await drop(mine.id);
+    else await release(mine.id);
+  }
+  return own;
+}
+
+/** The browser a link was handed on from and the one it opened in are the same person. */
+export async function handOn(link: HeldRow, v: Visitor): Promise<void> {
+  if (!v.me || !v.browser || v.me === v.browser) return;
+  const { at } = await standingAt(link, { browser: v.me });
+  if (at.kind !== 'mine') return;
+  const known = [at.list.browser, ...at.list.more_browsers];
+  if (!known.includes(v.browser)) await join(at.list, v);
+}
+
+/**
+ * A signed-in buyer opened the link in the app (phase931, phase1636): the list
+ * that is theirs, or nobody's yet, is their account's from now on. Where the
+ * link is another's, or offers names, they say who they are first. The list it
+ * is, or null while they have none.
+ */
+export async function claim(link: HeldRow, v: Visitor): Promise<HeldRow | null> {
+  const { user } = v;
+  if (!user) return null;
+  const { at } = await standingAt(link, v);
+  if (at.kind === 'mine') {
+    return at.list.buyer_id === user.id && at.list.thread_id ? at.list : connect(at.list, v);
+  }
+  if (at.kind === 'free') return take(at.list, v);
+  if (at.kind === 'new')
+    return makeList(link, v, (await calledBy(link.agent_id, user.id)) ?? user.name);
+  return null;
+}
+
+/** What the agent calls this account already: the name on the newest list of theirs. */
+async function calledBy(agentId: string, userId: string): Promise<string | null> {
+  const { data, error } = await db()
+    .from('community_picks')
+    .select('client_name, agent_threads!inner(buyer_id)')
+    .eq('agent_id', agentId)
+    .eq('unnamed', false)
+    .eq('agent_threads.buyer_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`community_picks called: ${error.message}`);
+  return data?.client_name ?? null;
+}

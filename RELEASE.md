@@ -19,6 +19,10 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- Community Picks page: every list now ends with "Send my shortlist", with Maybe beside Like and Not for us, and the agent hears of it at once. There now without an update
+- Community Picks page: opened in WeChat or another chat app, it offers to open the list in the Percho app, or to get the app; "Continue on the web" goes on as before. There now without an update
+- Community Picks page: a link passed on to somebody else no longer mixes two people's answers. The second person is asked who they are and has a list of their own. There now without an update
+- Opening an agent's list in the app while signed in connects you with that agent: the list is in your conversation with them. There now without an update
 - App: the feed picks up where you left it. Close the app on a tour and it opens on that tour again, with new places after it. With the next update of the app
 - App: someone new to the feed sees cities near them first, and the ones where the most homes are sold; until now cities came in alphabetical order, and someone in Atlanta was shown Seattle on the fifth card. Once you like a place, "near" means near that place. The app does not ask for your location. With the next update of the app
 - App: the feed's "Tune your feed" cards count together now. The more you answer, the closer the next neighborhoods are to all of it; before, a place that met one answer stood level with a place that met them all. Someone buying is asked house or townhome first, and then sees that kind of neighborhood first. A few lines on the cards say more exactly what they do. With the next update of the app

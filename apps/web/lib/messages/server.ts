@@ -9,12 +9,14 @@
  */
 import type { AgentRow, MobileUser } from '@/lib/agent-films/server';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
+import { heldLists, partList, threadOf } from '@/lib/picks/people';
 import { type PickListItem, listNames, listPicks, threadLists } from '@/lib/picks/server';
 import { siteOrigin } from '@/lib/share/app-links';
 import type { Database, Json } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import type { AgentMessage, BuyerMessage, ThreadAct } from '@/lib/zod/messages';
 import type {
+  AgentToConnect,
   BuyerThread,
   BuyerThreadPage,
   Client,
@@ -33,11 +35,14 @@ import {
   type ThreadMessage,
   type WaitingName,
   blockedOf,
+  buyerLast,
   clientGroups,
   clientOf,
   clientOrder,
   foundAgents,
   isUnread,
+  nameKey,
+  samePerson,
   timeline,
 } from './rules';
 import { adoptWaiting, openWaiting } from './waiting';
@@ -282,22 +287,32 @@ export async function agentsToFind(): Promise<FoundAgent[]> {
 export async function buyerThreads(userId: string): Promise<BuyerThread[]> {
   const { data, error } = await db()
     .from('agent_threads')
-    .select(`id, buyer_read_at, agents(${AGENT_COLUMNS}), ${LAST}`)
+    .select(
+      `id, buyer_read_at, joined_at, agents(${AGENT_COLUMNS}), ${LAST}, community_picks(title, opened_at, created_at)`,
+    )
     .eq('buyer_id', userId)
     .order('created_at', { referencedTable: 'agent_messages', ascending: false })
     .limit(1, { referencedTable: 'agent_messages' })
+    .eq('community_picks.draft', false)
+    .is('community_picks.closed_at', null)
+    .order('created_at', { referencedTable: 'community_picks', ascending: false })
+    .limit(1, { referencedTable: 'community_picks' })
     .limit(200);
   if (error) throw new Error(`agent_threads: ${error.message}`);
   return (data ?? [])
     .flatMap((t): BuyerThread[] => {
-      const last = lastOf('buyer', t.agent_messages);
+      const { last, opened } = buyerLast(
+        lastOf('buyer', t.agent_messages),
+        t.community_picks[0],
+        t.joined_at,
+      );
       return last && t.agents
         ? [
             {
               id: t.id,
               agent: messageAgent(t.agents),
               last,
-              unread: isUnread(last, t.buyer_read_at),
+              unread: !opened && isUnread(last, t.buyer_read_at),
             },
           ]
         : [];
@@ -329,6 +344,52 @@ export async function buyerThread(
     blocked: blockedOf('buyer', t),
     items: await shown('buyer', messages, lists),
   };
+}
+
+/** The agent a code or a link of theirs names (phase1636); null without an account to answer from. */
+export async function agentToConnect(slug: string): Promise<AgentToConnect | null> {
+  const a = await agentBySlug(slug);
+  return a && { id: a.id, name: a.name, brokerage: a.brokerage, photoUrl: a.headshot_url };
+}
+
+async function agentBySlug(slug: string) {
+  const { data, error } = await db()
+    .from('agents')
+    .select('id, name, brokerage, headshot_url, user_id')
+    .eq('slug', slug)
+    .not('user_id', 'is', null)
+    .maybeSingle();
+  if (error) throw new Error(`agents: ${error.message}`);
+  return data;
+}
+
+/**
+ * A buyer pointed their camera at an agent's code, or opened the link behind it
+ * (phase1636): they have a conversation from now on, and are the agent's client
+ * before anything is said or sent in it.
+ */
+export async function connectTo(
+  user: MobileUser,
+  slug: string,
+): Promise<{ threadId: string } | 'own' | null> {
+  const agent = await agentBySlug(slug);
+  if (!agent) return null;
+  if (agent.user_id === user.id) return 'own';
+  const threadId = await threadOf(agent.id, user);
+  const [messages, lists] = await Promise.all([
+    db().from('agent_messages').select('id').eq('thread_id', threadId).limit(1),
+    db().from('community_picks').select('id').eq('thread_id', threadId).limit(1),
+  ]);
+  // Known to each other already: the code is only a way to the conversation.
+  if (messages.data?.length === 0 && lists.data?.length === 0) {
+    const { error } = await db()
+      .from('agent_threads')
+      .update({ joined_at: new Date().toISOString() })
+      .eq('id', threadId)
+      .is('joined_at', null);
+    if (error) throw new Error(`agent_threads joined: ${error.message}`);
+  }
+  return { threadId };
 }
 
 /** A buyer's message to an agent: the first one starts their conversation. */
@@ -439,10 +500,14 @@ async function ownThreads(agentId: string): Promise<OwnThread[]> {
 
 function toClient({ waitingId, ...group }: ClientGroup, threads: readonly OwnThread[]): Client {
   const t = threads.find((x) => x.id === (group.threadId ?? waitingId));
+  // Written before they had an account, and not opened yet: it may be the newest still.
+  const waiting = group.threadId ? threads.find((x) => x.id === waitingId)?.last : null;
+  const last = t?.last ?? null;
   return {
     ...group,
-    last: t?.last ?? null,
-    unread: t ? isUnread(t.last, t.agent_read_at) : false,
+    last: waiting && (!last || Date.parse(waiting.at) > Date.parse(last.at)) ? waiting : last,
+    unread: t ? isUnread(last, t.agent_read_at) : false,
+    ...(t?.joined_at ? { joinedAt: t.joined_at } : {}),
   };
 }
 
@@ -463,15 +528,22 @@ export async function agentClients(
   agentId: string,
 ): Promise<{ clients: Client[]; picks: PickListItem[] }> {
   const [threads, picks] = await Promise.all([ownThreads(agentId), listPicks(agentId)]);
-  const rows = groupsOf(threads, picks)
+  const rows = groupsOf(
+    threads,
+    // A link for several people is nobody's own list (phase1636).
+    picks.filter((p) => !p.shared),
+  )
     .map((g) => toClient(g, threads))
-    // An account that did no more than start a conversation, or whose lists are gone.
-    .filter((c) => c.last || c.pickIds.length > 0)
+    // An account that did no more than start a conversation, or whose lists are
+    // gone. One that came by the agent's own link is theirs from that moment.
+    .filter((c) => c.last || c.pickIds.length > 0 || c.joinedAt)
     .map((client) => {
       const own = picks.filter((p) => client.pickIds.includes(p.id));
-      const times = [client.last?.at, ...own.flatMap((p) => [p.createdAt, p.openedAt])].flatMap(
-        (t) => t ?? [],
-      );
+      const times = [
+        client.last?.at,
+        client.joinedAt,
+        ...own.flatMap((p) => [p.createdAt, p.openedAt]),
+      ].flatMap((t) => t ?? []);
       return {
         client,
         newHomes: own.reduce((n, p) => n + p.newHomes, 0),
@@ -509,13 +581,19 @@ export async function clientPage(
   const found = await findClient(agentId, key);
   if (!found) return null;
   const { client, thread, waiting, groups } = found;
-  const holds = thread ?? waiting;
-  const [messages, lists, picks] = await Promise.all([
-    holds ? messagesOf(holds.id) : [],
+  const [said, unopened, lists, picks, joined] = await Promise.all([
+    thread ? messagesOf(thread.id) : [],
+    waiting ? messagesOf(waiting.id) : [],
     threadLists({ ids: client.pickIds }),
     listPicks(agentId, client.pickIds),
+    thread ? joinedBy(thread, client) : null,
     thread ? markRead(thread.id, 'agent') : null,
   ]);
+  const messages = [
+    ...said,
+    // Said so only where others went through: with no account none has.
+    ...unopened.map((m) => (thread ? { ...m, waiting: true } : m)),
+  ];
   return {
     client: { ...client, unread: false },
     blocked: thread ? blockedOf('agent', thread) : null,
@@ -523,8 +601,36 @@ export async function clientPage(
     joins: thread
       ? groups.filter((g) => !g.threadId).map((g) => ({ key: g.key, name: g.name }))
       : [],
+    joined,
     picks,
   };
+}
+
+/** How the account of this conversation came to be the agent's client (phase1636). */
+async function joinedBy(
+  thread: OwnThread,
+  client: Pick<Client, 'name' | 'pickIds'>,
+): Promise<ClientPage['joined']> {
+  const { data, error } = await db()
+    .from('community_picks')
+    .select('claimed_at, self_made')
+    .in('id', client.pickIds)
+    .not('claimed_at', 'is', null)
+    .order('claimed_at')
+    .limit(20);
+  if (error) throw new Error(`community_picks joined: ${error.message}`);
+  const name = thread.buyer_name;
+  const list = data?.[0];
+  if (list?.claimed_at) {
+    return {
+      name,
+      at: list.claimed_at,
+      by: 'picks',
+      // A name they gave themselves is theirs; one the agent typed may not be.
+      doubt: (data ?? []).some((l) => !l.self_made) && !samePerson(name, client.name),
+    };
+  }
+  return thread.joined_at ? { name, at: thread.joined_at, by: 'link', doubt: false } : null;
 }
 
 export async function sendAsAgent(
@@ -574,17 +680,34 @@ export async function sendAsAgent(
 
 /**
  * Blocks, unblocks, reports — or says that a client the agent knows by name is
- * this one: that name's lists join this client's messages.
+ * this one: that name's lists join this client's messages. Or (phase1636) that
+ * the account is not the client whose link it opened: the client's lists wait
+ * for the client again, and the account is a client of its own with what it
+ * answered.
  */
 export async function actAsAgent(
   agentId: string,
   user: MobileUser,
   key: string,
-  what: ThreadAct | { action: 'join'; key: string },
+  what: ThreadAct | { action: 'join'; key: string } | { action: 'part' },
 ): Promise<Sent> {
   const found = await findClient(agentId, key);
   if (!found) return 'not_found';
   if (!found.thread) return 'no_thread';
+  if (what.action === 'part') {
+    const buyerId = found.thread.buyer_id;
+    if (!buyerId) return 'no_thread';
+    const theirs = (await heldLists(found.client.pickIds)).filter(
+      (l) =>
+        l.holder === buyerId &&
+        !l.self_made &&
+        nameKey(l.client_name) === nameKey(found.client.name),
+    );
+    for (const list of theirs) {
+      await partList(list, { id: buyerId, name: found.thread.buyer_name });
+    }
+    return 'sent';
+  }
   if (what.action !== 'join') {
     await act(found.thread, 'agent', user, what);
     return 'sent';

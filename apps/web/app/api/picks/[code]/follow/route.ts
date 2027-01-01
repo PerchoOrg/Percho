@@ -9,6 +9,7 @@ import { failed, readBody } from '@/lib/picks/http';
  */
 import { tooMany } from '@/lib/picks/limit';
 import { follow } from '@/lib/picks/server';
+import { visitorOf } from '@/lib/picks/visitor';
 import { pickCodeSchema, pickFollowSchema } from '@/lib/zod/community-picks';
 import { NextResponse } from 'next/server';
 
@@ -24,7 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   // A bot filled the field people do not see: answer as if done, keep nothing.
   if (body.data.website) return NextResponse.json({ ok: true });
   try {
-    return (await follow(code.data, body.data.email))
+    return (await follow(code.data, body.data.email, await visitorOf(req, body.data)))
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ error: 'not_found' }, { status: 404 });
   } catch (err) {

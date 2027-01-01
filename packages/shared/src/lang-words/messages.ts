@@ -21,6 +21,8 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   'Turn on': ['打开', '켜기', 'Activar', 'Bật'],
 
   // The Messages tab (phase1148)
+  // Under an agent's name when their code or link was opened and nobody has written (phase1636)
+  "You're connected": ['已经接上了', '연결되었어요', 'Ya están conectados', 'Đã kết nối'],
   'No messages yet': ['还没有消息', '아직 메시지가 없어요', 'Aún no hay mensajes', 'Chưa có tin nhắn'],
   "Ask an agent what the video doesn't show.": ['视频里没拍到的，可以问问 agent。', '영상에 안 나온 건 에이전트에게 물어보세요.', 'Pregúntale a un agente lo que el video no muestra.', 'Hãy hỏi môi giới những điều video chưa cho thấy.'],
   // Finding an agent (phase1151)

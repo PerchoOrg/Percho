@@ -22,8 +22,7 @@ import { fetchCityGeoUnits } from '@/lib/feed/geo-units';
 import { loadCatalogue } from '@/lib/feed/ranked/catalogue';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import { remotePhotosOf } from '@/lib/listings/remote-photos';
-import { tellOfPicks } from '@/lib/messages/notify';
-import { samePerson } from '@/lib/messages/rules';
+import { tellOfAnswers, tellOfPicks } from '@/lib/messages/notify';
 import type { ListName, ThreadList } from '@/lib/messages/rules';
 import { adoptWaiting, hasWaiting, waitingFor } from '@/lib/messages/waiting';
 import { siteOrigin } from '@/lib/share/app-links';
@@ -36,8 +35,28 @@ import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
 import { type PickEvent, type PickFilters, storedFilters } from '@/lib/zod/community-picks';
 import type { FinderKind } from '@percho/shared/finder';
 import { type Lang, isLang } from '@percho/shared/lang';
-import { PASS_REASONS, PASS_REASON_WORDS, letterNote, letterTitle } from '@percho/shared/picks';
+import {
+  PASS_REASONS,
+  PASS_REASON_WORDS,
+  letterNote,
+  letterTitle,
+  linkTitle,
+} from '@percho/shared/picks';
 import { type PickExplore, shapeExplore } from './explore';
+import type { MailAnswer } from './mail';
+import {
+  PICK_COLUMNS,
+  type PickRow,
+  type Visitor,
+  claim,
+  claimName,
+  handOn,
+  insertPick,
+  openByCode,
+  ownList,
+  pickByCode,
+  standingAt,
+} from './people';
 import {
   type BuyerPick,
   asksMoreThanPrice,
@@ -46,13 +65,12 @@ import {
   fitsList,
   homeFitsFilters,
   newHomes,
-  pickCode,
   pickUrl,
   withAdded,
 } from './rules';
 import { sayExplore } from './say';
+import { ANYONE, type NameToClaim, namesWords } from './who';
 
-type PickRow = Database['public']['Tables']['community_picks']['Row'];
 type ReactionRow = Database['public']['Tables']['community_pick_reactions']['Row'];
 
 export type PickFilm = { url: string; poster: string; seconds: number | null };
@@ -408,6 +426,18 @@ export type PickListItem = {
    * (owner: S1 + S3 off `/demos/client-picks-v3`).
    */
   marks: PickMark[];
+  /** A link for several people, and nobody's own list (phase1636): each answers on theirs. */
+  shared: boolean;
+  /** The link this list was made or opened from. */
+  fromId: string | null;
+  /** Made by somebody who opened a link, not by the agent. */
+  selfMade: boolean;
+  /** Its person has an account and has not said their name. */
+  unnamed: boolean;
+  /** When the client sent their shortlist. */
+  answeredAt: string | null;
+  /** The people who have a list from this link, and how many of them have sent their shortlist. */
+  people: { all: number; opened: number; sent: number };
 };
 
 /** A pass's reason in the page's words ("Too far"); null for none, or an answer that is not a pass. */
@@ -454,10 +484,66 @@ export type PickDetail = PickListItem & {
   fresh: PickHome[];
   /** Clients following by email. */
   followers: number;
+  /** Each person with a list from this link, and what they said (phase1636); those named first. */
+  persons: PickPerson[];
 };
 
-const PICK_COLUMNS =
-  'id, code, agent_id, client_name, title, note, filters, kind, community_ids, city_ids, draft, watch_new, homes_sent, homes_skipped, homes_new, agent_told, sent_at, opened_at, closed_at, created_at, updated_at, saved_id, reasons, brief, answered_at, answer_told_at, lang, thread_id';
+/** One person of a link: their own list's answers, a place at a time. */
+export type PickPerson = {
+  /** Their list. */
+  id: string;
+  /** Null until they say it. */
+  name: string | null;
+  url: string;
+  /** Their account is connected: what is sent to them goes to the app. */
+  inApp: boolean;
+  selfMade: boolean;
+  draft: boolean;
+  openedAt: string | null;
+  answeredAt: string | null;
+  answers: {
+    placeId: string;
+    answer: PickVerdict | null;
+    passReason: string | null;
+    note: string | null;
+  }[];
+};
+
+/** The people of a link, in the order the agent typed them and then as they came. */
+async function personsOf(linkId: string): Promise<PickPerson[]> {
+  const { data, error } = await createUncachedServiceClient()
+    .from('community_picks')
+    .select(
+      'id, code, client_name, unnamed, self_made, draft, opened_at, answered_at, buyer_id, created_at, agent_threads(buyer_id)',
+    )
+    .eq('from_id', linkId)
+    .order('self_made')
+    .order('unnamed')
+    .order('created_at')
+    .order('id')
+    .limit(200);
+  if (error) throw new Error(`community_picks persons: ${error.message}`);
+  const rows = data ?? [];
+  const reactions = await reactionsOf(rows.map((r) => r.id));
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.unnamed ? null : r.client_name,
+    url: pickUrl(siteOrigin(), r.code),
+    inApp: r.buyer_id !== null || Boolean(r.agent_threads?.buyer_id),
+    selfMade: r.self_made,
+    draft: r.draft,
+    openedAt: r.opened_at,
+    answeredAt: r.answered_at,
+    answers: reactions
+      .filter((x) => x.pick_id === r.id && (x.verdict || x.note))
+      .map((x) => ({
+        placeId: x.community_id,
+        answer: verdictOf(x.verdict),
+        passReason: passWords(x),
+        note: x.note,
+      })),
+  }));
+}
 
 /** A stored `reasons` object, read safely. */
 export function reasonsOf(value: Json): Record<string, string> {
@@ -561,7 +647,9 @@ function listItem(
   fresh: readonly PickHome[],
   faces: { covers: ReadonlyMap<string, string>; names: ReadonlyMap<string, string> },
   savedNames: ReadonlyMap<string, string>,
+  under: readonly UnderRow[],
 ): PickListItem {
+  const people = under.filter((u) => u.from_id === row.id);
   const ids = placeIds(row);
   const mine = reactions.filter((r) => r.pick_id === row.id && ids.includes(r.community_id));
   const marks = ids.map((id): PickMark => {
@@ -601,8 +689,35 @@ function listItem(
     threadId: row.thread_id,
     createdAt: row.created_at,
     marks,
+    shared: row.shared,
+    fromId: row.from_id,
+    selfMade: row.self_made,
+    unnamed: row.unnamed,
+    answeredAt: row.answered_at,
+    people: {
+      all: people.length,
+      opened: people.filter((u) => u.opened_at).length,
+      sent: people.filter((u) => u.answered_at).length,
+    },
   };
 }
+
+type UnderRow = Pick<PickRow, 'from_id' | 'opened_at' | 'answered_at'>;
+
+/** Every list made or opened from these links. */
+async function underOf(ids: readonly string[]): Promise<UnderRow[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await createUncachedServiceClient()
+    .from('community_picks')
+    .select('from_id, opened_at, answered_at')
+    .in('from_id', [...ids])
+    .limit(1000);
+  if (error) throw new Error(`community_picks under: ${error.message}`);
+  return data ?? [];
+}
+
+/** Somebody the agent can be told of: who has said their name, or has an account. */
+const KNOWN = 'unnamed.eq.false,thread_id.not.is.null';
 
 /** The new homes of a list: in budget, in its communities, neither sent nor passed over. */
 export function freshHomes(
@@ -623,35 +738,48 @@ export function freshHomes(
   return budget.filter((h) => ids.has(h.id));
 }
 
-/** An agent's lists, newest first; `ids` for some of them (one client's, phase1137). */
+/**
+ * An agent's lists, newest first; `ids` for some of them (one client's,
+ * phase1137). Somebody who opened a link and has not said who they are is
+ * counted on that link and has no row here.
+ */
 export async function listPicks(agentId: string, ids?: readonly string[]): Promise<PickListItem[]> {
   if (ids?.length === 0) return [];
   const own = createUncachedServiceClient()
     .from('community_picks')
     .select(PICK_COLUMNS)
-    .eq('agent_id', agentId);
+    .eq('agent_id', agentId)
+    .or(KNOWN);
   const { data, error } = await (ids ? own.in('id', [...ids]) : own)
     .order('created_at', { ascending: false })
     .limit(200);
   if (error) throw new Error(`community_picks: ${error.message}`);
   const rows = (data ?? []) as PickRow[];
-  const [reactions, homes, faces, savedNames] = await Promise.all([
+  const [reactions, homes, faces, savedNames, under] = await Promise.all([
     reactionsOf(rows.map((r) => r.id)),
     activeHomes([...new Set(rows.filter((r) => !r.closed_at).flatMap((r) => r.community_ids))]),
     facesOf(rows),
     savedNamesOf(rows.map((r) => r.saved_id)),
+    underOf(rows.filter((r) => !r.self_made).map((r) => r.id)),
   ]);
   return rows.map((r) =>
-    listItem(r, reactions, r.closed_at ? [] : freshHomes(r, homes), faces, savedNames),
+    // Only the lists the agent made are told of new homes: one person, one telling.
+    listItem(r, reactions, hasNews(r) ? freshHomes(r, homes) : [], faces, savedNames, under),
   );
 }
+
+/** A list new homes are looked for on: open, and made by the agent for one person. */
+const hasNews = (r: Pick<PickRow, 'closed_at' | 'shared' | 'self_made'>) =>
+  !r.closed_at && !r.shared && !r.self_made;
 
 /** Whose each of an agent's lists is, newest first: what `clientGroups` goes by (phase1137). */
 export async function listNames(agentId: string): Promise<ListName[]> {
   const { data, error } = await createUncachedServiceClient()
     .from('community_picks')
-    .select('id, client_name, thread_id')
+    .select('id, client_name, thread_id, unnamed')
     .eq('agent_id', agentId)
+    .eq('shared', false)
+    .or(KNOWN)
     .order('created_at', { ascending: false })
     .limit(200);
   if (error) throw new Error(`community_picks: ${error.message}`);
@@ -659,6 +787,7 @@ export async function listNames(agentId: string): Promise<ListName[]> {
     id: r.id,
     clientName: r.client_name,
     threadId: r.thread_id,
+    ...(r.unnamed ? { unnamed: true } : {}),
   }));
 }
 
@@ -719,7 +848,8 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
   const row = await ownRow(agentId, id);
   if (!row) return null;
   const db = createUncachedServiceClient();
-  const [reactions, homes, follows] = await Promise.all([
+  const [persons, reactions, homes, follows] = await Promise.all([
+    personsOf(row.id),
     reactionsOf([row.id]),
     activeHomes(row.community_ids),
     db
@@ -730,14 +860,21 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
   ]);
   const tiles = await placesFor(row.city_ids, row.community_ids, listOf(row), homes);
   const addressOf = new Map(homes.map((h) => [h.id, h.address]));
-  const fresh = row.closed_at ? [] : freshHomes(row, homes);
+  const fresh = hasNews(row) ? freshHomes(row, homes) : [];
   const faces = {
     covers: new Map(tiles.map((t) => [t.id, t.cover])),
     names: new Map(tiles.map((t) => [t.id, t.name])),
   };
   const savedNames = await savedNamesOf([row.saved_id]);
   return {
-    ...listItem(row, reactions, fresh, faces, savedNames),
+    ...listItem(
+      row,
+      reactions,
+      fresh,
+      faces,
+      savedNames,
+      persons.map((p) => ({ from_id: row.id, opened_at: p.openedAt, answered_at: p.answeredAt })),
+    ),
     note: row.note,
     filters: row.filters,
     kind: row.kind,
@@ -765,6 +902,7 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
     }),
     fresh,
     followers: follows.count ?? 0,
+    persons,
   };
 }
 
@@ -841,6 +979,19 @@ export type PicksToSend = {
   watchNew: boolean;
   /** Made at Create picks, shared after (phase921): a draft until `shared`. */
   draft?: boolean | undefined;
+  /**
+   * One link for all of them (phase1636): each opener taps their name and has
+   * their own list. With no clients it is for anyone who opens it.
+   */
+  link?:
+    | {
+        /** A link made before, which these clients are added to. */
+        id?: string | undefined;
+        title?: string | undefined;
+        note?: string | undefined;
+        lang: Lang;
+      }
+    | undefined;
 };
 
 /**
@@ -852,7 +1003,7 @@ export type PicksToSend = {
 export async function sendPicks(
   agent: Pick<AgentRow, 'id' | 'name'>,
   input: PicksToSend,
-): Promise<{ saved: SavedPicks; picks: PickDetail[] }> {
+): Promise<{ saved: SavedPicks; picks: PickDetail[]; link?: PickDetail }> {
   const db = createUncachedServiceClient();
   const ids = [...new Set(input.saved.communityIds)];
   const cityIds = [...new Set(input.saved.cityIds)];
@@ -898,23 +1049,41 @@ export async function sendPicks(
     agent.id,
     input.clients.flatMap((c) => c.threadId ?? []),
   );
+  const same = {
+    agent_id: agent.id,
+    filters: input.saved.filters as unknown as Json,
+    kind: input.saved.kind,
+    community_ids: ids,
+    city_ids: cityIds,
+    draft: input.draft ?? false,
+    homes_sent: sent,
+    saved_id: savedId,
+    reasons,
+  };
+  const before = input.link?.id ? await ownRow(agent.id, input.link.id) : null;
+  const linkId = before?.shared
+    ? before.id
+    : input.link
+      ? await insertPick({
+          ...same,
+          shared: true,
+          watch_new: false,
+          client_name:
+            input.clients.length > 0 ? namesWords(input.clients.map((c) => c.name)) : ANYONE,
+          title: input.link.title || linkTitle(ids.length, cityIds.length),
+          note: input.link.note ?? letterNote(null, agent.name),
+          lang: input.link.lang,
+        })
+      : null;
   const picks: PickDetail[] = [];
   for (const client of input.clients) {
     const id = await insertPick({
-      code: pickCode(),
-      agent_id: agent.id,
+      ...same,
+      from_id: linkId,
       client_name: client.name,
       title: client.title || letterTitle(client.name, ids.length, cityIds.length),
       note: client.note ?? letterNote(client.name, agent.name),
-      filters: input.saved.filters as unknown as Json,
-      kind: input.saved.kind,
-      community_ids: ids,
-      city_ids: cityIds,
-      draft: input.draft ?? false,
       watch_new: input.watchNew,
-      homes_sent: sent,
-      saved_id: savedId,
-      reasons,
       lang: client.lang,
       thread_id: client.threadId && threads.has(client.threadId) ? client.threadId : null,
     });
@@ -922,9 +1091,30 @@ export async function sendPicks(
     if (!detail) throw new Error('community_picks: the new row was not read back');
     picks.push(detail);
   }
+  if (before?.shared && linkId) await nameLink(linkId);
   const saved = (await listSaved(agent.id)).find((s) => s.id === savedId);
   if (!saved) throw new Error('agent_saved_picks: the saved row was not read back');
-  return { saved, picks };
+  const link = linkId ? await pickDetail(agent.id, linkId) : null;
+  return { saved, picks, ...(link ? { link } : {}) };
+}
+
+/** A link for several is called by the clients on it. */
+async function nameLink(linkId: string): Promise<void> {
+  const db = createUncachedServiceClient();
+  const { data, error } = await db
+    .from('community_picks')
+    .select('client_name')
+    .eq('from_id', linkId)
+    .eq('self_made', false)
+    .order('created_at')
+    .order('id');
+  if (error) throw new Error(`community_picks names: ${error.message}`);
+  const name = namesWords((data ?? []).map((r) => r.client_name)) || ANYONE;
+  const { error: nameError } = await db
+    .from('community_picks')
+    .update({ client_name: name })
+    .eq('id', linkId);
+  if (nameError) throw new Error(`community_picks name: ${nameError.message}`);
 }
 
 /** Those of these threads that are this agent's, with nobody blocked in them. */
@@ -939,25 +1129,6 @@ async function ownThreads(agentId: string, ids: readonly string[]): Promise<Set<
     .in('id', [...ids]);
   if (error) throw new Error(`agent_threads: ${error.message}`);
   return new Set((data ?? []).map((t) => t.id));
-}
-
-/** One list, drawing another code if the first is taken. */
-async function insertPick(
-  row: Omit<Database['public']['Tables']['community_picks']['Insert'], 'code'> & { code: string },
-): Promise<string> {
-  const db = createUncachedServiceClient();
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const { data, error } = await db
-      .from('community_picks')
-      .insert(attempt === 0 ? row : { ...row, code: pickCode() })
-      .select('id')
-      .single();
-    // A code already taken (unique violation): draw another.
-    if (error?.code === '23505') continue;
-    if (error || !data) throw new Error(`community_picks insert: ${error?.message}`);
-    return data.id;
-  }
-  throw new Error('community_picks: no free code');
 }
 
 export type SavedDetail = SavedPicks & {
@@ -1104,6 +1275,7 @@ export async function patchPick(
     .eq('id', id)
     .eq('agent_id', agentId);
   if (error) throw new Error(`community_picks update: ${error.message}`);
+  await patchUnder(row, update);
   if (patch.shared && patch.notify && row.draft && row.thread_id) {
     tellOfPicks({
       threadId: row.thread_id,
@@ -1116,7 +1288,66 @@ export async function patchPick(
   return pickDetail(agentId, id);
 }
 
+/**
+ * What changes on a link changes for everybody who has a list from it: its
+ * places, the agent's reasons, and whether it is open. A link that has gone
+ * out has reached each of its people who are not in the app; those who are get
+ * theirs there, each told once.
+ */
+async function patchUnder(
+  link: PickRow,
+  update: Database['public']['Tables']['community_picks']['Update'],
+): Promise<void> {
+  const db = createUncachedServiceClient();
+  const { community_ids, city_ids, reasons, closed_at, homes_sent } = update;
+  const same: typeof update = {
+    ...(community_ids ? { community_ids } : {}),
+    ...(city_ids ? { city_ids } : {}),
+    ...(reasons !== undefined ? { reasons } : {}),
+    ...(closed_at !== undefined ? { closed_at } : {}),
+  };
+  if (Object.keys(same).length > 0) {
+    const { error } = await db.from('community_picks').update(same).eq('from_id', link.id);
+    if (error) throw new Error(`community_picks under update: ${error.message}`);
+  }
+  // The homes of an added community count as sent, beside what each has been sent apart.
+  const added = (homes_sent ?? []).filter((h) => !link.homes_sent.includes(h));
+  if (added.length > 0) {
+    const { data } = await db
+      .from('community_picks')
+      .select('id, homes_sent')
+      .eq('from_id', link.id)
+      .eq('self_made', false);
+    for (const l of data ?? []) {
+      const { error } = await db
+        .from('community_picks')
+        .update({ homes_sent: withAdded(l.homes_sent, added) })
+        .eq('id', l.id);
+      if (error) throw new Error(`community_picks under homes: ${error.message}`);
+    }
+  }
+  if (link.shared && update.draft === false) {
+    const { error } = await db
+      .from('community_picks')
+      .update({ draft: false })
+      .eq('from_id', link.id)
+      .is('thread_id', null);
+    if (error) throw new Error(`community_picks under sent: ${error.message}`);
+  }
+}
+
+/** Deletes a list; a link for several goes with the lists made and opened from it. */
 export async function deletePick(agentId: string, id: string): Promise<boolean> {
+  const row = await ownRow(agentId, id);
+  if (!row) return false;
+  if (row.shared) {
+    const { error } = await createUncachedServiceClient()
+      .from('community_picks')
+      .delete()
+      .eq('from_id', id)
+      .eq('agent_id', agentId);
+    if (error) throw new Error(`community_picks under delete: ${error.message}`);
+  }
   const { data, error } = await createUncachedServiceClient()
     .from('community_picks')
     .delete()
@@ -1165,16 +1396,6 @@ export async function sendHomes(
 
 // ─── The client's page ───────────────────────────────────────────────────────
 
-/** The list a link names, open or closed. */
-export async function pickByCode(code: string): Promise<PickRow | null> {
-  const { data } = await createUncachedServiceClient()
-    .from('community_picks')
-    .select(PICK_COLUMNS)
-    .eq('code', code)
-    .maybeSingle();
-  return (data as PickRow | null) ?? null;
-}
-
 export type PickPageHome = PickHome & {
   isNew: boolean;
   /** New or redone, on a list with a brief (phase1063); null otherwise. */
@@ -1204,6 +1425,8 @@ export type PickPage =
   | {
       closed: false;
       code: string;
+      /** Who is reading, and what the page has to ask them (phase1636). */
+      who: PickWho;
       /** What its client reads it in; its own words are English here (`./say.ts`). */
       lang: Lang;
       clientName: string;
@@ -1225,13 +1448,16 @@ export type PickPage =
        * before the first send, and again once an answer changes after it.
        */
       answersSent: boolean;
+      /** They were sent once, so what is unsent now is a change. */
+      answersSentBefore: boolean;
       agent: ReturnType<typeof agentCard> & {
         /** The agent has an account, so a message in the app reaches them (phase1137). */
         messages: boolean;
       };
       /**
-       * The agent has written to this client, who has no account to read it with
-       * (phase1173): the web page says so, and where the app is.
+       * The agent wrote to this client while they had no account (phase1173),
+       * and they have not opened it: the web page says so, and where the app is;
+       * the app opens it (`openWaitingFor`).
        */
       messageWaiting: boolean;
       places: PickPagePlace[];
@@ -1239,27 +1465,46 @@ export type PickPage =
       mark: boolean;
     };
 
-export async function pickPage(code: string): Promise<PickPage | null> {
-  const row = await pickByCode(code);
-  if (!row) return null;
+/**
+ * Who a page is read by (phase1636). `mine`: their own list is open. `free`:
+ * nobody has answered here yet, and the list is theirs who does. `new`: they
+ * get their own at their first answer. `ask`: they say who they are first,
+ * by one of `names` or by typing another.
+ */
+export type PickWho = {
+  is: 'mine' | 'free' | 'new' | 'ask';
+  /** What the agent knows them by; null until they say it. */
+  name: string | null;
+  names: NameToClaim[];
+};
+
+/** The page of a link as this person sees it: their own list's letter, places and answers. */
+export async function pickPage(code: string, visitor: Visitor = {}): Promise<PickPage | null> {
+  const link = await pickByCode(code);
+  if (!link) return null;
   const db = createUncachedServiceClient();
-  const { data: agentRow } = await db
-    .from('agents')
-    .select(
-      'id,user_id,slug,name,brokerage,phone,email,license_no,headshot_url,voice_id,super_admin,watermark_off',
-    )
-    .eq('id', row.agent_id)
-    .maybeSingle();
+  const [{ data: agentRow }, { at, names }] = await Promise.all([
+    db
+      .from('agents')
+      .select(
+        'id,user_id,slug,name,brokerage,phone,email,license_no,headshot_url,voice_id,super_admin,watermark_off',
+      )
+      .eq('id', link.agent_id)
+      .maybeSingle(),
+    standingAt(link, visitor),
+  ]);
   if (!agentRow) return null;
-  if (row.closed_at) {
-    return { closed: true, agentName: agentRow.name, lang: langOfRow(row) };
+  if (link.closed_at) {
+    return { closed: true, agentName: agentRow.name, lang: langOfRow(link) };
   }
+  const own = at.kind === 'mine' || at.kind === 'free' ? at.list : null;
+  const row = own ?? link;
 
   const list = listOf(row);
   const { brief } = list;
   const [homes, reactions, site, spotlights] = await Promise.all([
     activeHomes(row.community_ids),
-    reactionsOf([row.id]),
+    own ? reactionsOf([own.id]) : [],
     fetchSiteData(),
     agentSpotlights(row.agent_id, row.community_ids),
   ]);
@@ -1320,7 +1565,9 @@ export async function pickPage(code: string): Promise<PickPage | null> {
   });
   return {
     closed: false,
-    code: row.code,
+    // The link they came by, whosever list it shows: everything they do goes by it.
+    code: link.code,
+    who: { is: at.kind, name: own && !own.unnamed ? own.client_name : null, names },
     lang: langOfRow(row),
     clientName: row.client_name,
     title: row.title,
@@ -1333,14 +1580,17 @@ export async function pickPage(code: string): Promise<PickPage | null> {
     anchor: brief?.anchor
       ? { name: brief.anchor.name, lat: brief.anchor.lat, lng: brief.anchor.lng }
       : null,
+    answersSentBefore: own?.answered_at != null,
     answersSent:
+      own != null &&
       row.answered_at !== null &&
       !reactions.some(
         (r) =>
           (r.verdict || r.note) && Date.parse(r.updated_at) > Date.parse(row.answered_at ?? ''),
       ),
     agent: { ...agentCard(agentRow as AgentRow), messages: agentRow.user_id !== null },
-    messageWaiting: row.thread_id === null && (await hasWaiting(row.agent_id, row.client_name)),
+    messageWaiting:
+      own !== null && !own.unnamed && (await hasWaiting(own.agent_id, own.client_name)),
     places,
     mark: !agentRow.watermark_off,
   };
@@ -1380,12 +1630,6 @@ async function agentSpotlights(
 
 // ─── What the client does on the page ────────────────────────────────────────
 
-/** The open list a link names; a closed one takes nothing more. */
-async function openByCode(code: string): Promise<PickRow | null> {
-  const row = await pickByCode(code);
-  return row && !row.closed_at ? row : null;
-}
-
 async function reactionRow(pickId: string, communityId: string): Promise<ReactionRow | null> {
   const { data } = await createUncachedServiceClient()
     .from('community_pick_reactions')
@@ -1396,10 +1640,13 @@ async function reactionRow(pickId: string, communityId: string): Promise<Reactio
   return data ?? null;
 }
 
+/** What came of something a client did: done, nothing there, or who are they? */
+export type Did = 'ok' | 'not_found' | 'who';
+
 /**
  * A heart, a pass or a note on one place of a list — a community, or a city
- * (phase916), whose answers are kept apart. False when the link or the place
- * is not there.
+ * (phase916), whose answers are kept apart. It goes on this person's own list
+ * (phase1636), which their first answer makes theirs.
  */
 export async function react(
   code: string,
@@ -1410,13 +1657,15 @@ export async function react(
     /** Why a place was passed (phase1063); kept only while the answer is a pass. */
     passReason?: string | null | undefined;
   },
-  browser?: string | undefined,
-): Promise<boolean> {
-  const row = await openByCode(code);
-  if (!row) return false;
-  if (!row.city_ids.includes(communityId) && !row.community_ids.includes(communityId)) return false;
-  // The third answer and the reasons are a buyer's own page's; a list made in the app has neither.
-  if (!row.brief && (change.verdict === 'maybe' || change.passReason)) return false;
+  visitor: Visitor,
+): Promise<Did> {
+  const link = await openByCode(code);
+  if (!link) return 'not_found';
+  const row = await ownList(link, visitor);
+  if (row === 'ask') return 'who';
+  if (!row.city_ids.includes(communityId) && !row.community_ids.includes(communityId))
+    return 'not_found';
+  const { browser } = visitor;
   if (change.verdict !== undefined || change.passReason !== undefined) {
     await logEvent(row.id, 'verdict', communityId, browser, {
       ...(change.verdict !== undefined ? { verdict: change.verdict } : {}),
@@ -1440,7 +1689,7 @@ export async function react(
       .from('community_pick_city_reactions')
       .upsert(city, { onConflict: 'pick_id,city_id' });
     if (error) throw new Error(`community_pick_city_reactions: ${error.message}`);
-    return true;
+    return 'ok';
   }
   const upsert: Database['public']['Tables']['community_pick_reactions']['Insert'] = {
     pick_id: row.id,
@@ -1457,7 +1706,7 @@ export async function react(
     .from('community_pick_reactions')
     .upsert(upsert, { onConflict: 'pick_id,community_id' });
   if (error) throw new Error(`community_pick_reactions: ${error.message}`);
-  return true;
+  return 'ok';
 }
 
 /** The list opened, a tour played, a home opened — what the agent's page says the client did. */
@@ -1467,13 +1716,25 @@ export async function seen(
     communityId?: string | undefined;
     watched?: boolean | undefined;
     homeId?: string | undefined;
-    browser?: string | undefined;
   },
+  visitor: Visitor,
 ): Promise<boolean> {
-  const row = await openByCode(code);
-  if (!row) return false;
+  const link = await openByCode(code);
+  if (!link) return false;
   const db = createUncachedServiceClient();
   const now = new Date().toISOString();
+  const { browser } = visitor;
+  // The first thing a page says is that it opened: the browser it was handed
+  // on from and this one are the same person from here on.
+  if (!what.communityId) await handOn(link, visitor);
+  const { at } = await standingAt(link, visitor);
+  // Somebody with no list of their own yet has opened the link and nothing of
+  // anybody's: a link for several says it was opened, a client's own list does not.
+  const row = at.kind === 'mine' || at.kind === 'free' ? at.list : link;
+  if (at.kind === 'ask' && !link.shared) {
+    if (!what.communityId) await logEvent(link.id, 'open', null, browser);
+    return true;
+  }
   // A list its client has opened was sent, whatever the share sheet said of it
   // (phase1179): iOS calls some real shares dismissed, and the app now keeps a
   // list a draft until it knows better.
@@ -1485,10 +1746,12 @@ export async function seen(
   const inList =
     what.communityId !== undefined &&
     (row.city_ids.includes(what.communityId) || row.community_ids.includes(what.communityId));
-  if (!what.communityId) await logEvent(row.id, 'open', null, what.browser);
-  else if (inList && what.watched) await logEvent(row.id, 'play', what.communityId, what.browser);
+  if (!what.communityId) await logEvent(row.id, 'open', null, browser);
+  else if (inList && what.watched) await logEvent(row.id, 'play', what.communityId, browser);
   else if (inList && what.homeId)
-    await logEvent(row.id, 'home', what.communityId, what.browser, { home: what.homeId });
+    await logEvent(row.id, 'home', what.communityId, browser, { home: what.homeId });
+  // Whose tour it was is not known yet: the record has it, no list does.
+  if (row.shared) return true;
   // A city's film played (phase916).
   if (what.communityId && what.watched && row.city_ids.includes(what.communityId)) {
     const { error: cErr } = await db
@@ -1543,9 +1806,11 @@ async function logEvent(
 }
 
 /** What only the page can tell: how far a tour was watched, the map or a community's homes opened, a card come on screen. */
-export async function noted(code: string, event: PickEvent): Promise<boolean> {
-  const row = await openByCode(code);
-  if (!row) return false;
+export async function noted(code: string, event: PickEvent, visitor: Visitor): Promise<boolean> {
+  const link = await openByCode(code);
+  if (!link) return false;
+  const { at } = await standingAt(link, visitor);
+  const row = at.kind === 'mine' || at.kind === 'free' ? at.list : link;
   const place = event.placeId ?? null;
   if (place && !row.city_ids.includes(place) && !row.community_ids.includes(place)) return false;
   await logEvent(
@@ -1559,35 +1824,77 @@ export async function noted(code: string, event: PickEvent): Promise<boolean> {
 }
 
 /**
- * The client sends their answers to the agent (phase1063): the answers are
- * already saved as given, so this marks the moment — the notifier tells the
- * agent of it.
+ * The client sends their answers to the agent (phase1063), on every list since
+ * phase1636: the answers are already saved as given, so this marks the moment,
+ * and the agent is told at once — `answer_told_at` keeps the half-hourly
+ * notifier (`scripts/admin/notify-community-picks.ts`) from telling them again.
+ * 'name' when they have not said who they are; `said` is the name they give.
  */
-export async function answered(code: string, browser?: string | undefined): Promise<boolean> {
-  const row = await openByCode(code);
-  // Only a buyer's own page has the button, and only answers can be sent.
-  if (!row?.brief) return false;
-  const given = (await reactionsOf([row.id])).some((r) => r.verdict || r.note);
-  if (!given) return false;
+export async function answered(
+  code: string,
+  visitor: Visitor,
+  said?: string | undefined,
+): Promise<Did | 'name'> {
+  const link = await openByCode(code);
+  if (!link) return 'not_found';
+  let row = await ownList(link, visitor);
+  if (row === 'ask') return 'who';
+  if (row.unnamed) {
+    if (!said) return 'name';
+    const named = await claimName(link, visitor, { name: said });
+    if (named === 'taken' || named === 'not_found') return 'who';
+    row = named;
+  }
+  const given = (await reactionsOf([row.id])).filter((r) => r.verdict || r.note);
+  if (given.length === 0) return 'not_found';
+  const before = row.answered_at;
+  // Pressed twice with nothing changed in between: the agent has it.
+  if (before && given.every((r) => Date.parse(r.updated_at) <= Date.parse(before))) return 'ok';
+  const now = new Date().toISOString();
   const { error } = await createUncachedServiceClient()
     .from('community_picks')
     // A list its client has answered has reached them: no longer the agent's
-    // draft, whichever way the link went out — and the notifier tells nobody
-    // of a draft.
-    .update({ answered_at: new Date().toISOString(), draft: false })
+    // draft, whichever way the link went out.
+    .update({ answered_at: now, answer_told_at: now, draft: false })
     .eq('id', row.id);
   if (error) throw new Error(`community_picks answered: ${error.message}`);
-  await logEvent(row.id, 'send', null, browser);
-  return true;
+  await logEvent(row.id, 'send', null, visitor.browser);
+  const faces = await facesOf([row]);
+  const answerOf = new Map(given.map((r) => [r.community_id, r]));
+  tellOfAnswers({
+    agentId: row.agent_id,
+    threadId: row.thread_id,
+    pickId: row.id,
+    clientName: row.client_name,
+    title: row.title,
+    url: pickUrl(siteOrigin(), row.code),
+    toldBefore: row.answer_told_at,
+    answers: placeIds(row).flatMap((id): MailAnswer[] => {
+      const r = answerOf.get(id);
+      // One with no picture is not on the page yet: not a place they left unanswered.
+      if (!r && !faces.covers.has(id)) return [];
+      return [
+        {
+          name: faces.names.get(id) ?? 'A community',
+          verdict: verdictOf(r?.verdict),
+          reason: passWords(r),
+          note: r?.note ?? null,
+        },
+      ];
+    }),
+  });
+  return 'ok';
 }
 
 /**
  * The client follows a list by email. The homes there now count as told, so
  * the first mail is about a home listed after this.
  */
-export async function follow(code: string, email: string): Promise<boolean> {
-  const row = await openByCode(code);
-  if (!row) return false;
+export async function follow(code: string, email: string, visitor: Visitor): Promise<boolean> {
+  const link = await openByCode(code);
+  if (!link) return false;
+  const { at } = await standingAt(link, visitor);
+  const row = at.kind === 'mine' || at.kind === 'free' ? at.list : link;
   const homes = await activeHomes(row.community_ids);
   const { error } = await createUncachedServiceClient()
     .from('community_pick_follows')
@@ -1695,50 +2002,48 @@ export async function ownPick(
 
 /**
  * A signed-in buyer opened this list in the app (phase931): it is theirs from
- * now on, under FROM YOUR AGENT. Not for the agent who made it, nor a closed
- * list. False when the link names nothing open.
+ * now on, under FROM YOUR AGENT, and the agent's client and the buyer's account
+ * are one person (phase1137). Not for the agent who made it, nor a closed list.
+ * False when the link names nothing open.
  *
- * It is also where the agent's client and the buyer's account become one
- * person (phase1137): the list joins the buyer's thread with this agent,
- * unless the account goes by another name than the list does. What the agent
- * wrote to that name while it had no account goes into the thread with it
- * (phase1172).
+ * No name is compared any more (phase1636; owner: 「不再比对名字」): the account
+ * that opens a client's own link is that client, until the agent says it is
+ * not. What the agent wrote to the name while it had no account waits to be
+ * opened (`openWaitingFor`): a link can be forwarded, and a message is theirs.
  */
-export async function claimPick(
+export async function claimPick(code: string, visitor: Visitor): Promise<boolean> {
+  const link = await openByCode(code);
+  if (!link) return false;
+  await claim(link, visitor);
+  return true;
+}
+
+/** A person says who they are at this link (phase1636): see `claimName`. */
+export async function sayWho(
+  code: string,
+  visitor: Visitor,
+  say: { id: string } | { name: string },
+): Promise<'ok' | 'taken' | 'not_found'> {
+  const link = await openByCode(code);
+  if (!link) return 'not_found';
+  const list = await claimName(link, visitor, say);
+  return typeof list === 'string' ? list : 'ok';
+}
+
+/**
+ * The client opens what the agent wrote to them before they had an account
+ * (phase1636): it is in their conversation from then on. The conversation's id,
+ * or null when nothing waits for them.
+ */
+export async function openWaitingFor(
   code: string,
   user: { id: string; name: string | null },
-): Promise<boolean> {
-  const row = await openByCode(code);
-  if (!row) return false;
-  const db = createUncachedServiceClient();
-  const { data: agent } = await db
-    .from('agents')
-    .select('user_id')
-    .eq('id', row.agent_id)
-    .maybeSingle();
-  if (agent?.user_id === user.id) return true;
-  const { error } = await db
-    .from('community_pick_buyers')
-    .upsert(
-      { pick_id: row.id, user_id: user.id },
-      { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
-    );
-  if (error) throw new Error(`community_pick_buyers: ${error.message}`);
-  if (agent?.user_id && !row.thread_id && samePerson(user.name, row.client_name)) {
-    const { data: thread, error: threadError } = await db
-      .from('agent_threads')
-      .upsert({ agent_id: row.agent_id, buyer_id: user.id }, { onConflict: 'agent_id,buyer_id' })
-      .select('id')
-      .single();
-    if (threadError) throw new Error(`agent_threads: ${threadError.message}`);
-    const { error: joinError } = await db
-      .from('community_picks')
-      .update({ thread_id: thread.id })
-      .eq('id', row.id)
-      .is('thread_id', null);
-    if (joinError) throw new Error(`community_picks join: ${joinError.message}`);
-    const waiting = await waitingFor(row.agent_id, row.client_name);
-    if (waiting) await adoptWaiting(waiting, thread.id);
-  }
-  return true;
+): Promise<string | null> {
+  const link = await openByCode(code);
+  if (!link) return null;
+  const { at } = await standingAt(link, { user });
+  if (at.kind !== 'mine' || at.list.unnamed || !at.list.thread_id) return null;
+  const waiting = await waitingFor(at.list.agent_id, at.list.client_name);
+  if (waiting) await adoptWaiting(waiting, at.list.thread_id);
+  return at.list.thread_id;
 }

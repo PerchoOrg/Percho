@@ -11,7 +11,7 @@
  * and the client wrote themselves, and the FMLS lines and notice. Pure.
  */
 import type { Lang } from '@percho/shared/lang';
-import type { PassReason } from '@percho/shared/picks';
+import { type PassReason, placesWords } from '@percho/shared/picks';
 
 const EN = {
   text: 'Text',
@@ -98,6 +98,37 @@ const EN = {
   followDoneBudget: 'Done. We’ll email you when a home lists in your budget here.',
   yourEmail: 'Your email',
   followButton: 'Follow',
+  // The ways into the app (phase1636)
+  sentYou: (agent: string, communities: number, cities: number) =>
+    `${agent} sent you ${placesWords(communities, cities, 'a')}`,
+  openLine: (agent: string) => `Open in Percho to message ${agent} and keep what you like.`,
+  getLine: (agent: string) =>
+    `Get Percho to message ${agent} and hear about new homes. Or look at them here.`,
+  openApp: 'Open in the Percho app',
+  getFree: 'Get the app, free',
+  haveApp: 'I already have the app',
+  onWeb: 'Continue on the web',
+  tapDots: 'Tap ··· up here, then Open in Safari',
+  opensHere: 'Percho opens on this list.',
+  answerInApp: (agent: string) => `See ${agent}’s answer in the app`,
+  answerLine: 'Messages, new homes in these communities and everything you liked, in one place.',
+  linkKeeps: 'This link keeps working without it.',
+  // Who is answering (phase1636)
+  whoTitle: 'Who’s looking?',
+  whoLine: 'Tap your name. What you pick is kept apart from everyone else’s.',
+  areYou: (name: string) => `Are you ${name}?`,
+  yesIAm: (name: string) => `Yes, I’m ${name}`,
+  openedBefore: (name: string) =>
+    `${name} has opened this list before. Are you ${name} on another device?`,
+  no: 'No',
+  someoneElse: 'Someone else',
+  yourName: 'Your name',
+  goOn: 'Continue',
+  justLooking: 'Just looking',
+  answeringAs: (name: string) => `You’re answering as ${name}.`,
+  notYou: 'Not you?',
+  nameTaken: 'That name is connected to another account.',
+  nameFor: (agent: string) => `Your name, so ${agent} knows who this is`,
 };
 
 export type Words = typeof EN;
@@ -172,6 +203,37 @@ const ZH: Words = {
   followDoneBudget: '好了。这里有预算内的房子上市时，我们会发邮件给你。',
   yourEmail: '你的邮箱',
   followButton: '关注',
+  sentYou: (agent, communities, cities) =>
+    cities === 0
+      ? `${agent} 给你发了 ${communities} 个小区`
+      : communities === 0
+        ? `${agent} 给你发了 ${cities} 个城市`
+        : `${agent} 给你发了 ${communities + cities} 个地方`,
+  openLine: (agent) => `在 Percho 里打开，可以直接给 ${agent} 发消息，你喜欢的也会留着。`,
+  getLine: (agent) => `下载 Percho，可以给 ${agent} 发消息，有新房也会告诉你。也可以直接在这里看。`,
+  openApp: '在 Percho app 里打开',
+  getFree: '免费下载 app',
+  haveApp: '我已经有 app 了',
+  onWeb: '继续看网页',
+  tapDots: '点右上角 ···，再选「在 Safari 中打开」',
+  opensHere: 'Percho 会直接打开这份列表。',
+  answerInApp: (agent) => `在 app 里看 ${agent} 的回复`,
+  answerLine: '消息、这些小区的新房、你喜欢的，都在一个地方。',
+  linkKeeps: '不下载，这个链接也一直能用。',
+  whoTitle: '你是哪一位？',
+  whoLine: '点你的名字。你的选择单独记录，不会和别人的混在一起。',
+  areYou: (name) => `你是 ${name} 吗？`,
+  yesIAm: (name) => `是，我是 ${name}`,
+  openedBefore: (name) => `${name} 之前打开过这份列表。你是 ${name}，换了一台设备吗？`,
+  no: '不是',
+  someoneElse: '我是别人',
+  yourName: '你的名字',
+  goOn: '继续',
+  justLooking: '先看看',
+  answeringAs: (name) => `你现在是以 ${name} 的身份在选。`,
+  notYou: '不是你？',
+  nameTaken: '这个名字已经连着另一个账号了。',
+  nameFor: (agent) => `你的名字，好让 ${agent} 知道是谁`,
 };
 
 const KO: Words = {
@@ -247,6 +309,40 @@ const KO: Words = {
   followDoneBudget: '완료됐어요. 예산에 맞는 매물이 나오면 이메일로 알려드릴게요.',
   yourEmail: '이메일 주소',
   followButton: '팔로우',
+  sentYou: (agent, communities, cities) =>
+    cities === 0
+      ? `${agent}님이 커뮤니티 ${communities}곳을 보냈어요`
+      : communities === 0
+        ? `${agent}님이 도시 ${cities}곳을 보냈어요`
+        : `${agent}님이 ${communities + cities}곳을 보냈어요`,
+  openLine: (agent) =>
+    `Percho에서 열면 ${agent}님에게 바로 메시지를 보내고 마음에 드는 곳을 저장할 수 있어요.`,
+  getLine: (agent) =>
+    `Percho를 받으면 ${agent}님에게 메시지를 보내고 새 매물 소식도 받을 수 있어요. 여기서 바로 봐도 돼요.`,
+  openApp: 'Percho 앱에서 열기',
+  getFree: '앱 무료로 받기',
+  haveApp: '이미 앱이 있어요',
+  onWeb: '웹에서 계속 보기',
+  tapDots: '오른쪽 위 ···를 누르고 Safari로 열기를 선택하세요',
+  opensHere: 'Percho에서 이 목록이 바로 열려요.',
+  answerInApp: (agent) => `${agent}님의 답장을 앱에서 확인하세요`,
+  answerLine: '메시지, 이 커뮤니티의 새 매물, 마음에 든 곳을 한곳에서 볼 수 있어요.',
+  linkKeeps: '앱이 없어도 이 링크는 계속 열려요.',
+  whoTitle: '누구신가요?',
+  whoLine: '이름을 눌러 주세요. 고른 내용은 다른 사람과 따로 저장돼요.',
+  areYou: (name) => `${name}님이신가요?`,
+  yesIAm: (name) => `네, ${name}입니다`,
+  openedBefore: (name) =>
+    `${name}님이 이 목록을 연 적이 있어요. 다른 기기에서 여신 ${name}님이신가요?`,
+  no: '아니요',
+  someoneElse: '다른 사람이에요',
+  yourName: '이름',
+  goOn: '계속',
+  justLooking: '그냥 둘러보기',
+  answeringAs: (name) => `${name}님으로 답하고 있어요.`,
+  notYou: '본인이 아닌가요?',
+  nameTaken: '이 이름은 다른 계정과 연결되어 있어요.',
+  nameFor: (agent) => `${agent}님이 알아볼 수 있게 이름을 적어 주세요`,
 };
 
 const ES: Words = {
@@ -329,6 +425,47 @@ const ES: Words = {
     'Listo. Te escribiremos cuando salga a la venta aquí una casa en tu presupuesto.',
   yourEmail: 'Tu correo',
   followButton: 'Seguir',
+  sentYou: (agent, communities, cities) => {
+    const n = communities + cities;
+    const what =
+      cities === 0
+        ? n === 1
+          ? 'comunidad'
+          : 'comunidades'
+        : communities === 0
+          ? n === 1
+            ? 'ciudad'
+            : 'ciudades'
+          : 'lugares';
+    return `${agent} te envió ${n === 1 ? 'una' : n} ${what}`;
+  },
+  openLine: (agent) => `Ábrelo en Percho para escribirle a ${agent} y guardar lo que te guste.`,
+  getLine: (agent) =>
+    `Con Percho puedes escribirle a ${agent} y enterarte de casas nuevas. O míralo aquí.`,
+  openApp: 'Abrir en la app Percho',
+  getFree: 'Obtener la app, gratis',
+  haveApp: 'Ya tengo la app',
+  onWeb: 'Seguir en la web',
+  tapDots: 'Toca ··· aquí arriba y luego Abrir en Safari',
+  opensHere: 'Percho se abre en esta lista.',
+  answerInApp: (agent) => `Mira la respuesta de ${agent} en la app`,
+  answerLine:
+    'Mensajes, casas nuevas en estas comunidades y todo lo que te gustó, en un solo lugar.',
+  linkKeeps: 'Este enlace sigue funcionando sin ella.',
+  whoTitle: '¿Quién está mirando?',
+  whoLine: 'Toca tu nombre. Lo que elijas se guarda aparte de lo de los demás.',
+  areYou: (name) => `¿Eres ${name}?`,
+  yesIAm: (name) => `Sí, soy ${name}`,
+  openedBefore: (name) => `${name} ya abrió esta lista. ¿Eres ${name} en otro dispositivo?`,
+  no: 'No',
+  someoneElse: 'Otra persona',
+  yourName: 'Tu nombre',
+  goOn: 'Continuar',
+  justLooking: 'Solo estoy mirando',
+  answeringAs: (name) => `Estás respondiendo como ${name}.`,
+  notYou: '¿No eres tú?',
+  nameTaken: 'Ese nombre está conectado a otra cuenta.',
+  nameFor: (agent) => `Tu nombre, para que ${agent} sepa quién eres`,
 };
 
 const VI: Words = {
@@ -405,6 +542,39 @@ const VI: Words = {
   followDoneBudget: 'Xong. Chúng tôi sẽ gửi email khi có nhà trong ngân sách được rao bán ở đây.',
   yourEmail: 'Email của bạn',
   followButton: 'Theo dõi',
+  sentYou: (agent, communities, cities) =>
+    cities === 0
+      ? `${agent} đã gửi cho bạn ${communities} khu dân cư`
+      : communities === 0
+        ? `${agent} đã gửi cho bạn ${cities} thành phố`
+        : `${agent} đã gửi cho bạn ${communities + cities} nơi`,
+  openLine: (agent) => `Mở trong Percho để nhắn tin cho ${agent} và lưu những nơi bạn thích.`,
+  getLine: (agent) =>
+    `Tải Percho để nhắn tin cho ${agent} và biết khi có nhà mới. Hoặc xem ngay tại đây.`,
+  openApp: 'Mở trong ứng dụng Percho',
+  getFree: 'Tải ứng dụng, miễn phí',
+  haveApp: 'Tôi đã có ứng dụng',
+  onWeb: 'Tiếp tục xem trên web',
+  tapDots: 'Chạm ··· ở góc trên, rồi chọn Mở bằng Safari',
+  opensHere: 'Percho sẽ mở đúng danh sách này.',
+  answerInApp: (agent) => `Xem trả lời của ${agent} trong ứng dụng`,
+  answerLine: 'Tin nhắn, nhà mới ở các khu này và mọi nơi bạn thích, ở cùng một chỗ.',
+  linkKeeps: 'Không có ứng dụng, liên kết này vẫn dùng được.',
+  whoTitle: 'Bạn là ai?',
+  whoLine: 'Chạm vào tên của bạn. Lựa chọn của bạn được lưu riêng, không lẫn với người khác.',
+  areYou: (name) => `Bạn là ${name}?`,
+  yesIAm: (name) => `Đúng, tôi là ${name}`,
+  openedBefore: (name) =>
+    `${name} đã mở danh sách này trước đây. Bạn là ${name} trên một thiết bị khác?`,
+  no: 'Không',
+  someoneElse: 'Người khác',
+  yourName: 'Tên của bạn',
+  goOn: 'Tiếp tục',
+  justLooking: 'Chỉ xem thôi',
+  answeringAs: (name) => `Bạn đang trả lời với tên ${name}.`,
+  notYou: 'Không phải bạn?',
+  nameTaken: 'Tên này đã kết nối với một tài khoản khác.',
+  nameFor: (agent) => `Tên của bạn, để ${agent} biết bạn là ai`,
 };
 
 export const WORDS: Record<Lang, Words> = { en: EN, zh: ZH, ko: KO, es: ES, vi: VI };

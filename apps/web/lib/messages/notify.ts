@@ -6,12 +6,16 @@
  * Runs after the answer has gone out (`waitUntil`): the message is saved by
  * then, so a notice that fails is logged and nothing else.
  */
+import { randomUUID } from 'node:crypto';
+import { type MailAnswer, answersMail } from '@/lib/picks/mail';
+import { answersPush } from '@/lib/picks/push';
 import type { PushMessage } from '@/lib/push/payload';
 import { closeSenders, pushSendersFromEnv, reaches, sendPush } from '@/lib/push/senders';
 import { siteOrigin } from '@/lib/share/app-links';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { waitUntil } from '@vercel/functions';
-import { type Mail, type Notice, picksToBuyer } from './notice';
+import { type Mail, type Notice, picksToBuyer, plainMail } from './notice';
+import { SHORTLIST, shortlistWords } from './rules';
 
 export type Side = 'buyer' | 'agent';
 
@@ -170,5 +174,76 @@ export function tellOfPicks(p: {
         agentEmail: thread.agents.email,
       }),
     });
+  });
+}
+
+/**
+ * A client sent their shortlist (phase1636: on every list, and told at once —
+ * the notifier on the Mac looked each half hour). The agent's phone, and their
+ * email with the whole of it, as the notifier sent both; and, when the client
+ * has an account, a message of theirs in the conversation. One that reached
+ * nothing is left for the notifier to send again.
+ */
+export function tellOfAnswers(p: {
+  agentId: string;
+  threadId: string | null;
+  pickId: string;
+  clientName: string;
+  title: string;
+  /** The client's page. */
+  url: string;
+  /** What `answer_told_at` was before this send. */
+  toldBefore: string | null;
+  answers: readonly MailAnswer[];
+}): void {
+  afterwards('shortlist', async () => {
+    const { data: agent, error } = await db()
+      .from('agents')
+      .select('user_id, email')
+      .eq('id', p.agentId)
+      .maybeSingle();
+    if (error) throw new Error(`agents: ${error.message}`);
+    if (!agent) return;
+    if (p.threadId) {
+      const { error: saveError } = await db()
+        .from('agent_messages')
+        .insert({
+          id: randomUUID(),
+          thread_id: p.threadId,
+          sender: 'buyer',
+          body: shortlistWords(p.answers),
+          question: SHORTLIST,
+        });
+      if (saveError) console.error('[messages] shortlist', saveError.message);
+    }
+    const count = (v: MailAnswer['verdict']) => p.answers.filter((a) => a.verdict === v).length;
+    const [pushed, mailed] = await Promise.all([
+      agent.user_id
+        ? pushTo(
+            agent.user_id,
+            answersPush({
+              pickId: p.pickId,
+              clientName: p.clientName,
+              liked: count('like'),
+              maybe: count('maybe'),
+              passed: count('pass'),
+            }),
+          ).catch((err) => {
+            console.error('[messages] shortlist push', err instanceof Error ? err.message : err);
+            return false;
+          })
+        : false,
+      agent.email
+        ? sendMail(agent.email, plainMail(answersMail(p))).then(
+            () => true,
+            (err) => {
+              console.error('[messages] shortlist mail', err instanceof Error ? err.message : err);
+              return false;
+            },
+          )
+        : false,
+    ]);
+    if (pushed || mailed) return;
+    await db().from('community_picks').update({ answer_told_at: p.toldBefore }).eq('id', p.pickId);
   });
 }

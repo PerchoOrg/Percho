@@ -107,6 +107,28 @@ export function letterTitle(
 	return `${greetingName(clientName)}, ${placesWords(communities, cities, "a")} I'd love to show you`;
 }
 
+/** A link for several people greets none by name: "4 communities I'd love to show you" (phase1636). */
+export function linkTitle(communities: number, cities = 0): string {
+	const places = placesWords(communities, cities, "a");
+	return `${places.charAt(0).toUpperCase()}${places.slice(1)} I'd love to show you`;
+}
+
+/**
+ * The clients typed in one field (phase1636; owner, 2026-12-31: 「用逗号分开每个人，
+ * 然后我们自动识别每个人的名字」): a comma, a semicolon or a line between two
+ * people, in any script; "Lily & Tom Chen" stays the couple it is. Each once,
+ * as first typed.
+ */
+export function clientNames(typed: string): string[] {
+	const names = typed
+		.split(/[,，、;；\n]+/)
+		.map((n) => n.trim().replace(/\s+/g, " "))
+		.filter(Boolean);
+	return names.filter(
+		(n, i) => names.findIndex((m) => m.toLowerCase() === n.toLowerCase()) === i,
+	);
+}
+
 /**
  * "3 communities", "a city", "2 cities", "4 places" when both (phase916) —
  * `one` is how a single one starts: "a" in a sentence, "1" in a count.
@@ -130,11 +152,14 @@ export function placesWords(
 	return `${n === 1 ? one : n} ${noun}`;
 }
 
-/** The note, drafted in the agent's voice and signed with their first name. */
-export function letterNote(clientName: string, agentName: string): string {
+/**
+ * The note, drafted in the agent's voice and signed with their first name.
+ * Without a client it is on a link for several people.
+ */
+export function letterNote(clientName: string | null, agentName: string): string {
 	const agentFirst = agentName.trim().split(/\s+/)[0] ?? agentName.trim();
 	return [
-		`Hi ${greetingName(clientName)},`,
+		clientName === null ? "Hi," : `Hi ${greetingName(clientName)},`,
 		"",
 		"I went through these myself with what you told me in mind, and left a line under each one on why I picked it. Watch the tours when you have ten minutes, tap ♥ on the ones you'd like to see in person, and I'll set up the visits.",
 		"",

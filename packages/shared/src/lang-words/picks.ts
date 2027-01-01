@@ -19,6 +19,10 @@ export const PICKS: Readonly<Record<string, Said>> = {
   "{x}, a city I'd love to show you": ['{x}，想带你看看这个城市', '{x}님, 보여드리고 싶은 도시가 있어요', '{x}, una ciudad que me encantaría mostrarte', '{x}, một thành phố tôi rất muốn giới thiệu với bạn'],
   "{x}, {n} places I'd love to show you": ['{x}，想带你看看这 {n} 个地方', '{x}님, 보여드리고 싶은 곳 {n}곳', '{x}, {n} lugares que me encantaría mostrarte', '{x}, {n} nơi tôi rất muốn giới thiệu với bạn'],
   "{n} communities I'd love to show you": ['想带你看看这 {n} 个小区', '보여드리고 싶은 커뮤니티 {n}곳', '{n} comunidades que me encantaría mostrarte', '{n} khu dân cư tôi rất muốn giới thiệu với bạn'],
+  "A community I'd love to show you": ['想带你看看这个小区', '보여드리고 싶은 커뮤니티가 있어요', 'Una comunidad que me encantaría mostrarte', 'Một khu dân cư tôi rất muốn giới thiệu với bạn'],
+  "{n} cities I'd love to show you": ['想带你看看这 {n} 个城市', '보여드리고 싶은 도시 {n}곳', '{n} ciudades que me encantaría mostrarte', '{n} thành phố tôi rất muốn giới thiệu với bạn'],
+  "A city I'd love to show you": ['想带你看看这个城市', '보여드리고 싶은 도시가 있어요', 'Una ciudad que me encantaría mostrarte', 'Một thành phố tôi rất muốn giới thiệu với bạn'],
+  "{n} places I'd love to show you": ['想带你看看这 {n} 个地方', '보여드리고 싶은 곳 {n}곳', '{n} lugares que me encantaría mostrarte', '{n} nơi tôi rất muốn giới thiệu với bạn'],
   'Hi {x},': ['{x}，你好：', '{x}님, 안녕하세요.', 'Hola, {x}:', 'Chào {x},'],
   'Hi,': ['你好：', '안녕하세요.', 'Hola:', 'Chào bạn,'],
   "I went through these myself with what you told me in mind, and left a line under each one on why I picked it. Watch the tours when you have ten minutes, tap ♥ on the ones you'd like to see in person, and I'll set up the visits.": [

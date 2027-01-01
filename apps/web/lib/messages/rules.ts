@@ -23,7 +23,13 @@ import { greetingName, placesWords } from '@percho/shared/picks';
 export const nameKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, ' ');
 
 export type ThreadName = { id: string; buyerName: string | null };
-export type ListName = { id: string; clientName: string; threadId: string | null };
+export type ListName = {
+  id: string;
+  clientName: string;
+  threadId: string | null;
+  /** Its person has an account and has not said their name (phase1636). */
+  unnamed?: boolean;
+};
 /** What an agent wrote to a client with no account (phase1172): `key` is `nameKey` of the name. */
 export type WaitingName = { id: string; key: string; name: string };
 export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds'> & {
@@ -37,7 +43,8 @@ export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds'> 
  * other lists point at, when they all point at the same one, else to a row of
  * that name. `lists` newest first: the newest says what the client is called.
  * What was written to a name with no account stands in that name's row, which
- * it keeps when the last list of theirs is gone.
+ * it keeps when the last list of theirs is gone — and beside their own thread
+ * once they have one, until they open it (phase1636).
  */
 export function clientGroups(
   threads: readonly ThreadName[],
@@ -47,28 +54,36 @@ export function clientGroups(
   const known = new Set(threads.map((t) => t.id));
   const threadsByName = new Map<string, Set<string>>();
   for (const l of lists) {
-    if (!l.threadId || !known.has(l.threadId)) continue;
+    if (!l.threadId || !known.has(l.threadId) || l.unnamed) continue;
     const key = nameKey(l.clientName);
     threadsByName.set(key, (threadsByName.get(key) ?? new Set()).add(l.threadId));
   }
   const byThread = new Map<string, ListName[]>();
   const byName = new Map<string, ListName[]>();
   for (const l of lists) {
-    const named = [...(threadsByName.get(nameKey(l.clientName)) ?? [])];
+    if (l.unnamed && !l.threadId) continue;
+    const named = l.unnamed ? [] : [...(threadsByName.get(nameKey(l.clientName)) ?? [])];
     const thread =
       l.threadId && known.has(l.threadId) ? l.threadId : named.length === 1 ? named[0] : undefined;
     const [into, key] = thread ? [byThread, thread] : [byName, nameKey(l.clientName)];
     into.set(key, [...(into.get(key) ?? []), l]);
   }
   const waitingOf = new Map(waiting.map((w) => [w.key, w]));
+  // A name that is one thread's has what waits for it there.
+  const waitingIn = new Map(
+    waiting.flatMap((w) => {
+      const named = [...(threadsByName.get(w.key) ?? [])];
+      return named.length === 1 && named[0] && !byName.has(w.key) ? [[named[0], w] as const] : [];
+    }),
+  );
   return [
     ...threads.map((t): ClientGroup => {
       const own = byThread.get(t.id) ?? [];
       return {
         key: t.id,
         threadId: t.id,
-        waitingId: null,
-        name: own[0]?.clientName ?? t.buyerName ?? 'A buyer',
+        waitingId: waitingIn.get(t.id)?.id ?? null,
+        name: own.find((l) => !l.unnamed)?.clientName ?? t.buyerName ?? 'A buyer',
         pickIds: own.map((l) => l.id),
       };
     }),
@@ -86,7 +101,7 @@ export function clientGroups(
         : [],
     ),
     ...waiting
-      .filter((w) => !byName.has(w.key))
+      .filter((w) => !byName.has(w.key) && ![...waitingIn.values()].includes(w))
       .map(
         (w): ClientGroup => ({
           key: w.id,
@@ -103,7 +118,27 @@ export function clientGroups(
 export const clientOf = <C extends Pick<Client, 'key' | 'pickIds'>>(
   clients: readonly C[],
   key: string,
-): C | null => clients.find((c) => c.key === key || c.pickIds.includes(key)) ?? null;
+): C | null =>
+  clients.find((c) => c.key === key) ?? clients.find((c) => c.pickIds.includes(key)) ?? null;
+
+/** What a shortlist's message is kept under (`question`): the app's own words, read in each side's language. */
+export const SHORTLIST = 'shortlist';
+
+/** "My shortlist" and the places under each answer, a line an answer. */
+export function shortlistWords(
+  answers: readonly { name: string; verdict: 'like' | 'maybe' | 'pass' | null }[],
+): string {
+  const line = (verdict: 'like' | 'maybe' | 'pass', what: string) => {
+    const names = answers.filter((a) => a.verdict === verdict).map((a) => a.name);
+    return names.length > 0 ? [`${what}: ${names.join(', ')}`] : [];
+  };
+  return [
+    'My shortlist',
+    ...line('like', '♥'),
+    ...line('maybe', 'Maybe'),
+    ...line('pass', 'Not for us'),
+  ].join('\n');
+}
 
 /**
  * Who is waiting comes first — a message not read, then one not answered,
@@ -122,6 +157,34 @@ export function clientOrder(
 export const isUnread = (last: LastMessage | null, readAt: string | null): boolean =>
   last !== null && !last.mine && (!readAt || Date.parse(last.at) > Date.parse(readAt));
 
+/** A conversation begun by the agent's own code, with nothing in it yet: the app's words. */
+export const CONNECTED = "You're connected";
+
+/**
+ * The newest thing in a buyer's conversation: a message, or a Community Picks
+ * list, by its title (phase1636; owner, of a list that had reached him and was
+ * nowhere in Messages: 「在我和张岩的这个对话里也没有看到这个 Community Pics 的
+ * 记录」). `opened`: it is a list they have looked at already. With neither,
+ * one begun by the agent's own code says that they are connected.
+ */
+export function buyerLast(
+  message: LastMessage | null,
+  list: { title: string; opened_at: string | null; created_at: string } | undefined,
+  joinedAt: string | null = null,
+): { last: LastMessage | null; opened: boolean } {
+  if (!message && !list && joinedAt) {
+    const last = { mine: false, body: CONNECTED, question: 'connected', community: null };
+    return { last: { ...last, at: joinedAt }, opened: true };
+  }
+  if (!list || (message && Date.parse(message.at) >= Date.parse(list.created_at))) {
+    return { last: message, opened: false };
+  }
+  return {
+    last: { mine: false, body: list.title, question: null, community: null, at: list.created_at },
+    opened: list.opened_at !== null,
+  };
+}
+
 export function blockedOf(
   side: 'buyer' | 'agent',
   t: { buyer_blocked_at: string | null; agent_blocked_at: string | null },
@@ -132,13 +195,13 @@ export function blockedOf(
 }
 
 /**
- * Whether the account that opened a list is the client it was made for. A
- * link can be forwarded: an account that goes by another first name is not
- * joined to the agent's client by itself — the agent can still do it. An
- * account with no name on it is taken at the link's word.
+ * Whether an account plainly goes by the client's name. It decides nothing of
+ * who is connected (phase1636; owner: 「你可以叫任何名字」): only whether the agent
+ * is asked "Not Lily?" beside the account's own name. One with no name on it
+ * cannot be told from another.
  */
 export function samePerson(accountName: string | null, clientName: string): boolean {
-  if (!accountName?.trim()) return true;
+  if (!accountName?.trim()) return false;
   const first = nameKey(accountName).split(' ')[0] ?? '';
   // "Lily & Tom Chen": either of them.
   return nameKey(greetingName(clientName)).split(' ').includes(first);
@@ -155,6 +218,8 @@ export type ThreadMessage = {
   media: MessageMedia[];
   by_link: boolean;
   created_at: string;
+  /** Written before they had an account, and not opened by them yet (phase1636). */
+  waiting?: boolean;
 };
 
 /** A list as a thread shows it (`threadLists` in `lib/picks/server.ts`). */
@@ -259,6 +324,7 @@ export function timeline(
         home: (m.listing_id && homes.get(m.listing_id)) || null,
         ...(m.media.length > 0 ? { media: m.media } : {}),
         ...(m.by_link ? { byLink: true } : {}),
+        ...(m.waiting ? { waiting: true } : {}),
         at: m.created_at,
       }),
     ),
