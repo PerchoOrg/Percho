@@ -1,9 +1,6 @@
 /**
- * `applySwipe` — the pure reducer. Every weighting rule is asserted here.
- *
- * 2026-08-15: ask / challenge / insight are gone, so the reducer now only
- * handles the 4 surviving kinds: geo (area), likes (listing/community) and
- * trade-off (no preference signal).
+ * The pure reducers: a like, a question answered, a look inside a card, a card
+ * left at once. Every weighting rule is asserted here.
  */
 import { describe, expect, it } from "vitest";
 import type {
@@ -15,21 +12,17 @@ import type {
 import {
 	DWELL_SATURATION_MS,
 	EMPTY_SIGNALS,
-	FATIGUE_WINDOW,
 	INTEREST_WEIGHT,
 	INTEREST_WEIGHTS,
 	SKIP_WEIGHT,
 	applyDimRemoval,
 	applyInterest,
-	applyRecorded,
+	applyLike,
 	applyScope,
 	applySkip,
-	applySkipLayer,
 	applySwipe,
 	geoSignalFor,
-	isLayerFatigued,
-	isLayerSuppressed,
-	revertSwipe,
+	revertLike,
 	swipeWeight,
 } from "./signals";
 
@@ -84,52 +77,77 @@ const tradeoff: TradeoffCardV3 = {
 	},
 };
 
-describe("applySwipe — area is a soft signal, never a filter (§1.7)", () => {
-	it("a left swipe records a downweight but keeps the unit present", () => {
-		const s = applySwipe(EMPTY_SIGNALS, city, "left");
-		const g = geoSignalFor(s, "city:decatur-ga");
-		expect(g).toBeDefined();
-		expect(g?.left).toBe(1);
-		expect(g?.right).toBe(0);
-	});
+/** The city, as its card's heart hands it over. */
+const cityPlace = {
+	id: city.id,
+	kind: "area" as const,
+	geoUnitId: city.unit.id,
+	level: city.unit.level,
+};
 
-	it("right and left accumulate on the same unit", () => {
-		let s = applySwipe(EMPTY_SIGNALS, city, "right");
-		s = applySwipe(s, city, "right");
-		s = applySwipe(s, city, "left");
-		expect(geoSignalFor(s, "city:decatur-ga")).toMatchObject({
-			right: 2,
-			left: 1,
-		});
-	});
-});
-
-describe("applySwipe — listing likes", () => {
-	it("a like records the listing and credits its city", () => {
-		const s = applySwipe(EMPTY_SIGNALS, listing, "right");
+describe("applyLike", () => {
+	it("a home is among the liked, and its city is credited", () => {
+		const s = applyLike(EMPTY_SIGNALS, listing);
 		expect(s.likedListingIds).toEqual(["l-1"]);
 		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(1);
 	});
 
-	it("a pass removes a prior like", () => {
-		let s = applySwipe(EMPTY_SIGNALS, listing, "right");
-		s = applySwipe(s, listing, "left");
-		expect(s.likedListingIds).toEqual([]);
-	});
-});
-
-describe("applySwipe — community likes", () => {
-	it("a like lands in likedCommunityIds and credits its city", () => {
-		const s = applySwipe(EMPTY_SIGNALS, community, "right");
+	it("so is a community", () => {
+		const s = applyLike(EMPTY_SIGNALS, community);
 		expect(s.likedCommunityIds).toEqual(["c-oakhurst"]);
 		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(1);
 	});
 
-	it("a later pass moves it out of liked and into passed", () => {
-		let s = applySwipe(EMPTY_SIGNALS, community, "right");
-		s = applySwipe(s, community, "left");
-		expect(s.likedCommunityIds).toEqual([]);
-		expect(s.passedCommunityIds).toEqual(["c-oakhurst"]);
+	it("credits the attention it carried, and is not a swipe", () => {
+		const s = applyLike(EMPTY_SIGNALS, { ...listing, weight: 2 });
+		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(2);
+		expect(s.swipesInStage).toBe(0);
+	});
+
+	it("keeps a city hearted on its own card apart from its tally", () => {
+		const s = applyLike(EMPTY_SIGNALS, cityPlace);
+		expect(s.likedAreaIds).toEqual(["city:decatur-ga"]);
+		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(1);
+		// A liked community raises the same tally and is not a liked city.
+		expect(applyLike(EMPTY_SIGNALS, community).likedAreaIds ?? []).toEqual([]);
+	});
+
+	it("lists a place once however often it is given", () => {
+		const s = applyLike(applyLike(EMPTY_SIGNALS, community), community);
+		expect(s.likedCommunityIds).toEqual(["c-oakhurst"]);
+	});
+});
+
+describe("revertLike", () => {
+	it("undoes a like exactly, whatever it weighed", () => {
+		for (const place of [listing, community, cityPlace]) {
+			const like = { ...place, weight: 1.5 };
+			const back = revertLike(applyLike(EMPTY_SIGNALS, like), like);
+			expect(back.likedListingIds).toEqual([]);
+			expect(back.likedCommunityIds).toEqual([]);
+			expect(back.likedAreaIds ?? []).toEqual([]);
+			// The emptied unit leaves no entry to rank on.
+			expect(back.geo).toEqual([]);
+		}
+	});
+
+	it("leaves another unit's tally, and the cards left at once, alone", () => {
+		let s = applyLike(EMPTY_SIGNALS, { ...listing, geoUnitId: "city:x" });
+		s = applySkip(applyLike(s, cityPlace), city);
+		s = revertLike(s, { ...listing, geoUnitId: "city:x" });
+		expect(s.geo).toEqual([
+			{
+				unitId: "city:decatur-ga",
+				level: "city",
+				right: 1,
+				left: SKIP_WEIGHT,
+			},
+		]);
+	});
+
+	it("never drives a tally negative when taken back twice", () => {
+		const once = revertLike(applyLike(EMPTY_SIGNALS, listing), listing);
+		expect(revertLike(once, listing).geo).toEqual([]);
 	});
 });
 
@@ -148,68 +166,17 @@ describe("applySwipe — tradeoff records preference dims (§1.6)", () => {
 	});
 });
 
-describe("layer fatigue (§1.7 — 15 swipes, zero positive)", () => {
-	it(`is not fatigued at ${FATIGUE_WINDOW - 1} dry swipes`, () => {
-		let s = EMPTY_SIGNALS;
-		for (let i = 0; i < FATIGUE_WINDOW - 1; i++)
-			s = applySwipe(s, city, "left");
-		expect(isLayerFatigued(s, "city")).toBe(false);
-	});
-
-	it(`is fatigued on the ${FATIGUE_WINDOW}th`, () => {
-		let s = EMPTY_SIGNALS;
-		for (let i = 0; i < FATIGUE_WINDOW; i++) s = applySwipe(s, city, "left");
-		expect(isLayerFatigued(s, "city")).toBe(true);
-		expect(FATIGUE_WINDOW).toBe(15);
-	});
-
-	it("a single right swipe anywhere in the window resets the counter", () => {
-		let s = EMPTY_SIGNALS;
-		for (let i = 0; i < 14; i++) s = applySwipe(s, city, "left");
-		s = applySwipe(s, city, "right");
-		for (let i = 0; i < 14; i++) s = applySwipe(s, city, "left");
-		expect(isLayerFatigued(s, "city")).toBe(false);
-	});
-
-	it("fatigue is per-layer — a dry city does not fatigue community", () => {
-		let s = EMPTY_SIGNALS;
-		for (let i = 0; i < FATIGUE_WINDOW; i++) s = applySwipe(s, city, "left");
-		expect(isLayerFatigued(s, "city")).toBe(true);
-		expect(isLayerFatigued(s, "community")).toBe(false);
-	});
-
-	it("trade-off swipes do not feed a layer streak (§1.7 compensates via them)", () => {
-		let s = EMPTY_SIGNALS;
-		for (let i = 0; i < 30; i++) s = applySwipe(s, tradeoff, "left");
-		expect(isLayerFatigued(s, "city")).toBe(false);
-	});
-});
-
-describe("skip layer (§1.2 #4)", () => {
-	it("suppresses the layer without fatiguing it", () => {
-		const s = applySkipLayer(EMPTY_SIGNALS, "zip");
-		expect(isLayerSuppressed(s, "zip")).toBe(true);
-		expect(isLayerFatigued(s, "zip")).toBe(false);
-	});
-
-	it("is idempotent", () => {
-		const once = applySkipLayer(EMPTY_SIGNALS, "zip");
-		expect(applySkipLayer(once, "zip")).toBe(once);
-	});
-});
-
 describe("purity", () => {
 	it("never mutates the input state", () => {
 		const before = structuredClone(EMPTY_SIGNALS);
-		applySwipe(EMPTY_SIGNALS, community, "right");
+		applyLike(EMPTY_SIGNALS, community);
 		applySwipe(EMPTY_SIGNALS, tradeoff, "left");
 		expect(EMPTY_SIGNALS).toEqual(before);
 	});
 
-	it("counts swipes in the session", () => {
-		let s = applySwipe(EMPTY_SIGNALS, city, "right");
-		s = applySwipe(s, tradeoff, "left");
-		expect(s.swipesInStage).toBe(2);
+	it("counts the answers in the session", () => {
+		const s = applySwipe(EMPTY_SIGNALS, tradeoff, "left");
+		expect(s.swipesInStage).toBe(1);
 	});
 });
 
@@ -227,9 +194,8 @@ describe("tradeoffCount", () => {
 		expect(applySwipe(legacy, tradeoff, "right").tradeoffCount).toBe(1);
 	});
 
-	it("does not move on non-tradeoff swipes", () => {
-		const s = applySwipe(EMPTY_SIGNALS, listing, "right");
-		expect(s.tradeoffCount ?? 0).toBe(0);
+	it("does not move on a like", () => {
+		expect(applyLike(EMPTY_SIGNALS, listing).tradeoffCount ?? 0).toBe(0);
 	});
 });
 
@@ -253,7 +219,7 @@ describe("applyDimRemoval — the You tab's 'No, remove'", () => {
  */
 describe("applyScope", () => {
 	it("records the pick without touching swipe-derived geo", () => {
-		const swiped = applySwipe(EMPTY_SIGNALS, city, "right");
+		const swiped = applyLike(EMPTY_SIGNALS, cityPlace);
 		const next = applyScope(swiped, {
 			unitId: "city:duluth-ga",
 			name: "Duluth",
@@ -274,99 +240,6 @@ describe("applyScope", () => {
 	});
 });
 
-describe("revertSwipe", () => {
-	const listingCard: ListingCardV3 = {
-		kind: "listing",
-		id: "listing-1",
-		slug: "listing-1",
-		address: "1 Main St",
-		priceLabel: "$400,000",
-		bedBathSqft: "3 bd · 2 ba · 1,500 sqft",
-		heroUrl: "https://example.test/1.jpg",
-		geoUnitId: "city:duluth-ga",
-	};
-
-	it("undoes a right swipe on a listing exactly", () => {
-		const after = applySwipe(EMPTY_SIGNALS, listingCard, "right");
-		expect(after.likedListingIds).toContain("listing-1");
-		const back = revertSwipe(after, {
-			id: "listing-1",
-			kind: "listing",
-			verdict: "right",
-			geoUnitId: "city:duluth-ga",
-		});
-		expect(back.likedListingIds).not.toContain("listing-1");
-		// The geo credit the swipe gave is handed back, and the emptied unit
-		// leaves no entry to rank on.
-		expect(back.geo).toEqual([]);
-	});
-
-	it("undoes a left swipe on a community", () => {
-		const card: CommunityCardV3 = {
-			kind: "community",
-			id: "comm-1",
-			slug: "comm-1",
-			name: "Ashley Crossing",
-			city: "Alpharetta",
-			state: "GA",
-			heroUrl: "https://example.test/c.jpg",
-			geoUnitId: "city:alpharetta-ga",
-		};
-		const after = applySwipe(EMPTY_SIGNALS, card, "left");
-		expect(after.passedCommunityIds).toContain("comm-1");
-		const back = revertSwipe(after, {
-			id: "comm-1",
-			kind: "community",
-			verdict: "left",
-			geoUnitId: "city:alpharetta-ga",
-		});
-		expect(back.passedCommunityIds).not.toContain("comm-1");
-		expect(back.likedCommunityIds).not.toContain("comm-1");
-		expect(back.geo).toEqual([]);
-	});
-
-	it("leaves another unit's geo weight alone", () => {
-		let s = applySwipe(EMPTY_SIGNALS, listingCard, "right");
-		s = applySwipe(s, city, "right");
-		const back = revertSwipe(s, {
-			id: "listing-1",
-			kind: "listing",
-			verdict: "right",
-			geoUnitId: "city:duluth-ga",
-		});
-		expect(geoSignalFor(back, "city:decatur-ga")?.right).toBe(1);
-	});
-
-	it("never drives a counter negative when reverted twice", () => {
-		const after = applySwipe(EMPTY_SIGNALS, listingCard, "right");
-		const once = revertSwipe(after, {
-			id: "listing-1",
-			kind: "listing",
-			verdict: "right",
-			geoUnitId: "city:duluth-ga",
-		});
-		const twice = revertSwipe(once, {
-			id: "listing-1",
-			kind: "listing",
-			verdict: "right",
-			geoUnitId: "city:duluth-ga",
-		});
-		expect(twice.geo).toEqual([]);
-		expect(twice.likedListingIds).toEqual([]);
-	});
-
-	it("does not decrement swipesInStage — the swipe still happened", () => {
-		const after = applySwipe(EMPTY_SIGNALS, listingCard, "right");
-		const back = revertSwipe(after, {
-			id: "listing-1",
-			kind: "listing",
-			verdict: "right",
-			geoUnitId: "city:duluth-ga",
-		});
-		expect(back.swipesInStage).toBe(after.swipesInStage);
-	});
-});
-
 describe("swipeWeight — attention scales the tally (§1.7)", () => {
 	it("no dwell means weight 1 — every legacy call keeps its meaning", () => {
 		expect(swipeWeight(undefined)).toBe(1);
@@ -379,46 +252,6 @@ describe("swipeWeight — attention scales the tally (§1.7)", () => {
 		expect(swipeWeight(DWELL_SATURATION_MS)).toBe(2);
 		// Past saturation adds nothing — the buyer went to make coffee.
 		expect(swipeWeight(DWELL_SATURATION_MS * 100)).toBe(2);
-	});
-
-	it("applySwipe credits the geo tally with the dwell weight", () => {
-		const s = applySwipe(EMPTY_SIGNALS, listing, "right", {
-			dwellMs: DWELL_SATURATION_MS,
-		});
-		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(2);
-	});
-
-	it("a considered pass weighs more than a reflex pass", () => {
-		const considered = applySwipe(EMPTY_SIGNALS, listing, "left", {
-			dwellMs: DWELL_SATURATION_MS,
-		});
-		const reflex = applySwipe(EMPTY_SIGNALS, listing, "left", { dwellMs: 0 });
-		const c = geoSignalFor(considered, "city:decatur-ga")?.left ?? 0;
-		const r = geoSignalFor(reflex, "city:decatur-ga")?.left ?? 0;
-		expect(c).toBe(2);
-		expect(r).toBe(0.5);
-	});
-
-	it("dims bumps stay unweighted — dwell on a question is reading time", () => {
-		const s = applySwipe(EMPTY_SIGNALS, tradeoff, "right", {
-			dwellMs: DWELL_SATURATION_MS,
-		});
-		expect(s.dims.walkable).toBe(1);
-		expect(s.dims.outdoors).toBe(-0.5);
-	});
-
-	it("revertSwipe subtracts the weight the swipe actually added", () => {
-		const after = applySwipe(EMPTY_SIGNALS, listing, "right", {
-			dwellMs: DWELL_SATURATION_MS,
-		});
-		const back = revertSwipe(after, {
-			id: "l-1",
-			kind: "listing",
-			verdict: "right",
-			geoUnitId: "city:decatur-ga",
-			weight: 2,
-		});
-		expect(back.geo).toEqual([]);
 	});
 });
 
@@ -437,14 +270,13 @@ describe("applyInterest — a look inside a card, short of a like (phase414)", (
 		expect(s.likedCommunityIds).toEqual([]);
 	});
 
-	it("is not a swipe: no count, no fatigue streak", () => {
+	it("is not a swipe", () => {
 		const s = applyInterest(EMPTY_SIGNALS, community);
 		expect(s.swipesInStage).toBe(0);
-		expect(s.dryStreak).toEqual({});
 	});
 
 	it("adds to what a like already said", () => {
-		const liked = applySwipe(EMPTY_SIGNALS, community, "right");
+		const liked = applyLike(EMPTY_SIGNALS, community);
 		const s = applyInterest(liked, community);
 		expect(geoSignalFor(s, "city:decatur-ga")?.right).toBe(1 + INTEREST_WEIGHT);
 	});
@@ -482,83 +314,5 @@ describe("interest by card, the quick skip and liked cities (phase425)", () => {
 		});
 		expect(s.swipesInStage).toBe(0);
 		expect(applySkip(EMPTY_SIGNALS, tradeoff)).toBe(EMPTY_SIGNALS);
-	});
-
-	it("keeps a city hearted on its own card apart from its tally", () => {
-		const liked = applySwipe(EMPTY_SIGNALS, city, "right");
-		expect(liked.likedAreaIds).toEqual(["city:decatur-ga"]);
-		// A liked community raises the same tally and is not a liked city.
-		expect(
-			applySwipe(EMPTY_SIGNALS, community, "right").likedAreaIds,
-		).toBeUndefined();
-		expect(applySwipe(liked, city, "left").likedAreaIds).toEqual([]);
-	});
-
-	it("takes a liked city back with its heart, and records one given away from the deck", () => {
-		const swipe = {
-			id: city.id,
-			kind: "area" as const,
-			verdict: "right" as const,
-			geoUnitId: "city:decatur-ga",
-		};
-		const given = applyRecorded(EMPTY_SIGNALS, swipe);
-		expect(given.likedAreaIds).toEqual(["city:decatur-ga"]);
-		expect(revertSwipe(given, swipe).likedAreaIds).toEqual([]);
-	});
-});
-
-describe("applyRecorded — a verdict given away from the deck (phase416)", () => {
-	const place = {
-		id: "c-oakhurst",
-		kind: "community" as const,
-		geoUnitId: "city:decatur-ga",
-	};
-
-	it("writes what a swipe on the card would: the list and the place's tally", () => {
-		const fromCard = applySwipe(EMPTY_SIGNALS, community, "right");
-		const fromPlace = applyRecorded(EMPTY_SIGNALS, {
-			...place,
-			verdict: "right",
-		});
-		expect(fromPlace.likedCommunityIds).toEqual(fromCard.likedCommunityIds);
-		expect(fromPlace.geo).toEqual(fromCard.geo);
-	});
-
-	it("is not a swipe: no count, no fatigue streak", () => {
-		const s = applyRecorded(EMPTY_SIGNALS, { ...place, verdict: "left" });
-		expect(s.passedCommunityIds).toEqual(["c-oakhurst"]);
-		expect(s.swipesInStage).toBe(0);
-		expect(s.dryStreak).toEqual({});
-	});
-
-	it("moves a place from liked to passed, never both", () => {
-		const liked = applyRecorded(EMPTY_SIGNALS, { ...place, verdict: "right" });
-		const s = applyRecorded(liked, { ...place, verdict: "left" });
-		expect(s.likedCommunityIds).toEqual([]);
-		expect(s.passedCommunityIds).toEqual(["c-oakhurst"]);
-	});
-
-	it("is undone exactly by revertSwipe", () => {
-		for (const verdict of ["left", "right"] as const) {
-			const swipe = { ...place, verdict, weight: 1.5 };
-			const back = revertSwipe(applyRecorded(EMPTY_SIGNALS, swipe), swipe);
-			expect(back.likedCommunityIds).toEqual([]);
-			expect(back.passedCommunityIds).toEqual([]);
-			expect(back.geo).toEqual([]);
-		}
-	});
-
-	it("credits a city's own unit and keeps no list for it", () => {
-		const s = applyRecorded(EMPTY_SIGNALS, {
-			id: "area-city:decatur-ga",
-			kind: "area",
-			verdict: "left",
-			geoUnitId: "city:decatur-ga",
-		});
-		expect(geoSignalFor(s, "city:decatur-ga")).toMatchObject({
-			left: 1,
-			right: 0,
-		});
-		expect(s.passedCommunityIds).toEqual([]);
 	});
 });

@@ -229,6 +229,22 @@ describe("city tour", () => {
 		});
 	});
 
+	it("is named over the metro area it is in, when it is in one (phase1639)", () => {
+		const m = model({
+			card: area({ citySlug: "canton-ga" }),
+			areas: [
+				{
+					...CANTON,
+					id: "area:atlanta",
+					level: "area",
+					name: "Greater Atlanta",
+					citySlugs: ["canton-ga"],
+				},
+			],
+		});
+		expect(m.named?.where).toBe("Greater Atlanta");
+	});
+
 	/**
 	 * A city can straddle two counties (Atlanta is in Fulton and DeKalb) and
 	 * the unit says neither, so without the server's line this is the city
@@ -535,6 +551,13 @@ describe("deckNamed — a card in a place's own deck opens on its own name", () 
 		});
 	});
 
+	it("names a city as the feed does (phase1471)", () => {
+		const card = area();
+		const drawn = model({ card });
+		expect(drawn.named).not.toBeNull();
+		expect(deckNamed(card, drawn)).toEqual(drawn.named);
+	});
+
 	it("names nothing else — a home carries its facts on its card", () => {
 		expect(deckNamed(undefined, model())).toBeNull();
 		expect(deckNamed(listing(), model({ card: listing() }))).toBeNull();
@@ -602,9 +625,9 @@ describe("blockNamesCard (phase990)", () => {
 		expect(blockNamesCard(RIVER_GREEN, true)).toBe(true);
 	});
 
-	it("names a city on the feed but not in a place's deck", () => {
+	it("names a city on the feed and in a list's deck", () => {
 		expect(blockNamesCard(area(), false)).toBe(true);
-		expect(blockNamesCard(area(), true)).toBe(false);
+		expect(blockNamesCard(area(), true)).toBe(true);
 	});
 
 	it("never names a home or a question for a film", () => {

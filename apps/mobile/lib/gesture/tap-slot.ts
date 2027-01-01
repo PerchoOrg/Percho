@@ -82,19 +82,6 @@ export const AGENT_TAP_TARGET = "agent";
  */
 export const DECK_TAP_TARGET = "deck";
 
-/**
- * The place label at a film card's top left (phase596): a tap opens the map
- * on the place the film is showing. The label changes as the film plays, so
- * the target carries WHICH place — its index in the card's `tourSegments`.
- */
-const PLACE_TAP_PREFIX = "place:";
-export const placeTapTarget = (index: number) => `${PLACE_TAP_PREFIX}${index}`;
-/** The index a place target carries, or null for any other target. */
-export function placeTapIndex(target: string): number | null {
-	if (!target.startsWith(PLACE_TAP_PREFIX)) return null;
-	const digits = target.slice(PLACE_TAP_PREFIX.length);
-	return /^\d+$/.test(digits) ? Number(digits) : null;
-}
 
 /**
  * The page after a community's film (phase663). `AROUND_PAGE` arms any touch
@@ -152,6 +139,12 @@ export const QUESTION_SKIP_TAP_TARGET = "question-skip";
  * back. Its "Next up · …" line, after an answer, went in phase1075.
  */
 export const QUESTION_UNDO_TAP_TARGET = "question-undo";
+
+/**
+ * A question card's row that is not an answer (phase1514, `card.link`): the
+ * first question's "I'm a real estate agent".
+ */
+export const QUESTION_LINK_TAP_TARGET = "question-link";
 
 /** The exclusive-tap gesture's slot; never read by the card faces. */
 export interface TapSlot {

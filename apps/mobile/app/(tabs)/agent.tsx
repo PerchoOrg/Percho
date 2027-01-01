@@ -24,6 +24,12 @@
  *     archived one is found again behind "Archived" (`lib/messages/marks.ts`),
  *     a word with no count (owner 2026-12-23: 「Archived 不要显示数字」).
  *
+ * An agent who has made nothing yet is pointed at the ＋ ("Start here"), until
+ * the first tap on it (phase1526; owner 2026-12-30, on `/demos/hints-v1`:
+ * 「按照你建议的做」). Until then a dark walk-through of three steps stood over
+ * the tab on a first visit (phase989); the two ways in have their names on
+ * them, and an empty list says what it is for.
+ *
  * "Look up a home" was the second of two buttons here (phase977); Search
  * reads an address and a pasted link (owner: 「拿掉」).
  *
@@ -32,19 +38,16 @@
  * shown.
  */
 import { Redirect, router, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Hint } from "../../components/Hint";
 import { AgentInbox } from "../../components/agent/AgentInbox";
-import {
-	AgentTutorial,
-	type AgentTutorialBoxes,
-} from "../../components/agent/AgentTutorial";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { PlusMenu } from "../../components/agent/PlusMenu";
 import { closeSwiped } from "../../components/messages/SwipeRow";
 import { agentInbox, homesWaiting } from "../../lib/agent/inbox";
-import type { AgentTutorialTarget } from "../../lib/agent/tutorial";
 import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
 import { haptics } from "../../lib/haptics";
 import { inboxRows } from "../../lib/messages/inbox";
@@ -67,16 +70,6 @@ const MENU_GAP = 8;
 const FIRST = 7;
 const MORE = 10;
 
-/** How long the tab is let settle before its controls are measured for the walk-through. */
-const GUIDE_SETTLE_MS = 400;
-/** A lit window stops this far above the page's foot, so its words fit under the dots. */
-const GUIDE_FOOT = 96;
-/**
- * The tallest a lit window is: the clients are lit down to about their first
- * rows, so the words' panel has room beside the window (phase994).
- */
-const GUIDE_WINDOW_MAX = 240;
-
 export default function AgentScreen() {
 	const insets = useSafeAreaInsets();
 	const session = useAuthStore((s) => s.session);
@@ -85,6 +78,7 @@ export default function AgentScreen() {
 	const agent = useAgentStore((s) => s.agent);
 	const clients = useAgentStore((s) => s.clients);
 	const picks = useAgentStore((s) => s.picks);
+	const films = useAgentStore((s) => s.films);
 	const load = useAgentStore((s) => s.load);
 	// The agent as somebody's client: what a buyer's Messages tab holds.
 	const threads = useMessagesStore((s) => s.threads);
@@ -129,16 +123,12 @@ export default function AgentScreen() {
 	const more = shown.length - limit;
 	const setSeenHomes = useInboxMarks((s) => s.setSeenHomes);
 
-	// The first-visit walk-through (phase989): its controls, measured where
-	// they are drawn once the tab has settled, in the page's coordinates.
-	const rootRef = useRef<View>(null);
-	const newRef = useRef<View>(null);
-	const madeRef = useRef<View>(null);
-	const clientsRef = useRef<View>(null);
+	// Where to begin, for who has made nothing and not been told.
 	const guideHydrated = useTutorialStore((s) => s.hydrated);
 	const guideDone = useTutorialStore((s) => s.agentStepsDone);
 	const finishGuide = useTutorialStore((s) => s.finishAgent);
-	const [guide, setGuide] = useState<AgentTutorialBoxes | null>(null);
+	const toStart =
+		guideHydrated && !guideDone && picks.length === 0 && films.length === 0;
 	const [focused, setFocused] = useState(false);
 	useFocusEffect(
 		useCallback(() => {
@@ -151,61 +141,12 @@ export default function AgentScreen() {
 	useEffect(() => {
 		if (focused && own && userId) setSeenHomes(userId, homesWaiting(picks));
 	}, [focused, own, userId, picks, setSeenHomes]);
-	const ready = own && agent !== null;
-	useEffect(() => {
-		if (!focused || !guideHydrated || guideDone || !ready || guide) return;
-		const t = setTimeout(() => {
-			rootRef.current?.measureInWindow((rx, ry, _rw, rh) => {
-				const refs: [AgentTutorialTarget, typeof newRef][] = [
-					["new", newRef],
-					["made", madeRef],
-					["clients", clientsRef],
-				];
-				const out: AgentTutorialBoxes = {};
-				let pending = refs.length;
-				const settle = () => {
-					pending -= 1;
-					if (pending === 0) setGuide(out);
-				};
-				for (const [target, ref] of refs) {
-					if (!ref.current) {
-						settle();
-						continue;
-					}
-					ref.current.measureInWindow((x, y, width, height) => {
-						const top = y - ry;
-						// On the page, and cut to it: a long list of clients is lit
-						// down to where the words still fit below it.
-						if (width > 0 && height > 0 && top >= 0 && top < rh - GUIDE_FOOT) {
-							out[target] = {
-								x: x - rx,
-								y: top,
-								width,
-								height: Math.min(
-									height,
-									rh - GUIDE_FOOT - top,
-									GUIDE_WINDOW_MAX,
-								),
-							};
-						}
-						settle();
-					});
-				}
-			});
-		}, GUIDE_SETTLE_MS);
-		return () => clearTimeout(t);
-	}, [focused, guideHydrated, guideDone, ready, guide]);
 	if (!session || (own && known && !agent))
 		return <Redirect href="/(tabs)/you" />;
 	if (!agent || !own) return <View style={styles.screen} />;
 
 	return (
-		<View
-			ref={rootRef}
-			style={styles.screen}
-			collapsable={false}
-			onTouchStart={closeSwiped}
-		>
+		<View style={styles.screen} onTouchStart={closeSwiped}>
 			<ScrollView
 				style={styles.screen}
 				contentContainerStyle={{
@@ -216,16 +157,28 @@ export default function AgentScreen() {
 			>
 				<View style={styles.top}>
 					<Text style={styles.title}>Agent</Text>
-					<View ref={newRef} collapsable={false}>
+					<View style={styles.start}>
+						{toStart ? (
+							<Animated.View
+								entering={FadeIn.duration(300)}
+								exiting={FadeOut.duration(300)}
+								pointerEvents="none"
+							>
+								<Hint line="Start here" arrow="right" on="page" low />
+							</Animated.View>
+						) : null}
 						<PlusButton
 							size={PLUS_TAB}
-							onPress={() => setMenu(true)}
+							onPress={() => {
+								finishGuide();
+								setMenu(true);
+							}}
 							accessibilityLabel="New"
 						/>
 					</View>
 				</View>
 
-				<View ref={madeRef} style={styles.pair} collapsable={false}>
+				<View style={styles.pair}>
 					<Pressable
 						style={({ pressed }) => [styles.way, pressed && styles.down]}
 						onPress={() => router.push("/agent/picks")}
@@ -244,8 +197,7 @@ export default function AgentScreen() {
 					</Pressable>
 				</View>
 
-				{/* The list, as one box for the walk-through. */}
-				<View ref={clientsRef} collapsable={false}>
+				<View>
 					<Text style={styles.head}>Messages</Text>
 					{shown.length + archived.length > 0 ? (
 						<AgentInbox
@@ -303,17 +255,10 @@ export default function AgentScreen() {
 				items={[
 					{ label: PICKS.add, onPress: () => router.push("/agent/picks/new") },
 					{ label: SPOTLIGHT.add, onPress: () => router.push("/agent/new") },
+					// How a client is connected before any list is sent (phase1636).
+					{ label: "My QR code", onPress: () => router.push("/agent/code") },
 				]}
 			/>
-			{guide && Object.keys(guide).length > 0 ? (
-				<AgentTutorial
-					boxes={guide}
-					onDone={() => {
-						finishGuide();
-						setGuide(null);
-					}}
-				/>
-			) : null}
 		</View>
 	);
 }
@@ -328,6 +273,8 @@ const styles = StyleSheet.create({
 		marginBottom: 12,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
+	/** The hint and the ＋ it points at. */
+	start: { flexDirection: "row", alignItems: "center", gap: 9 },
 	pair: { flexDirection: "row", gap: 10 },
 	/** A way in, not a thing to make: grey, with the page's own ink. */
 	way: {

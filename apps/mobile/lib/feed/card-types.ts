@@ -241,6 +241,11 @@ export interface CommunityCardV3 {
 	heroUrl: string;
 	videoUrl?: string;
 	/**
+	 * A place with no film (phase1554): its card's one photograph, `heroUrl`
+	 * too. The segment, the line and the credit are then that photograph's.
+	 */
+	stills?: readonly string[];
+	/**
 	 * The film's opening frame, sent with `videoUrl`: what the card shows while
 	 * the film loads. `heroUrl` is the community's cover, kept for thumbnails —
 	 * it is not a frame of the film (owner, 2026-12-16, Chestnut Hill).
@@ -289,14 +294,14 @@ export interface CommunityCardV3 {
 	 * amenities), absent when unknown. Since phase174 these entries also drive
 	 * the card's place LABEL, not just the bar — the render worker used to burn
 	 * that label into the film and no longer does.
+	 *
+	 * Since phase1593 a film's are not here: they come with its subtitles as
+	 * its card is mounted (`useFilmWords`). A card of photographs has its one.
 	 */
 	tourSegments?: readonly {
 		name: string;
 		endFraction: number;
 		distance?: string;
-		/** Where the place is, when known: the label opens the map on it (phase596). */
-		lat?: number;
-		lng?: number;
 	}[];
 	/**
 	 * A city film's chapters, in film order — `name` is the chapter's label
@@ -305,12 +310,9 @@ export interface CommunityCardV3 {
 	 * follows `tourSegments`. Never set for a community.
 	 */
 	tourChapters?: readonly { name: string; endFraction: number }[];
-	/**
-	 * The narrator's words, a phrase at a time (phase990) — drawn in the
-	 * card's lower left in place of the name. Absent for a film with none.
-	 */
-	subtitles?: readonly FilmSubtitle[];
-	/** Who took each Google photo, credited on the frame's lower right (phase1067). */
+	/** What its film shows of its own, a golf course or a lake: the score's (`filmTags`, phase1593). */
+	filmTags?: readonly string[];
+	/** Whose the photograph is, on the frame's lower right (phase1067). A film's come with its subtitles. */
 	frameCredits?: readonly FilmSubtitle[];
 	/**
 	 * The place line and figures printed above the card (phase378) — worded
@@ -447,8 +449,8 @@ export type SideMatch =
  *   `tag` / `notTag` — a character tag (`placeTags` in `place-score.ts`).
  *   `corridor`  — the highway its drive is to, by its trunk ("GA-400"); the
  *                 side-of-town question's two are chosen when it is dealt.
- *   `built` / `dues` / `homeKind` / `amenity` — what the homes sold there
- *                 are (`homeFacts`, from FMLS closed sales).
+ *   `built` / `dues` / `homeSqft` / `homeKind` / `amenity` — what the homes
+ *                 sold there are (`homeFacts`, from FMLS closed sales).
  *
  * One definition, the score's: `@percho/shared/recommend`.
  */
@@ -577,9 +579,10 @@ export interface QuestionOptionV3 {
 	detail?: string;
 	/**
 	 * A figure the third line says of the places this answer brings, worked
-	 * out when the card is dealt, as a door's `figure` is: the middle home.
+	 * out when the card is dealt, as a door's `figure` is: the middle home, or
+	 * the middle drive to the highway.
 	 */
-	figure?: "homeSqft";
+	figure?: "homeSqft" | "minutes";
 }
 
 /** The glyphs a list question's answers wear (`components/cards/QuestionGlyph`). */
@@ -591,7 +594,8 @@ export type QuestionGlyphName =
 	| "book"
 	| "leaf"
 	| "key"
-	| "compass";
+	| "compass"
+	| "briefcase";
 
 export interface TradeoffCardV3 {
 	kind: "tradeoff";
@@ -625,9 +629,21 @@ export interface TradeoffCardV3 {
 	 */
 	first?: number;
 	/**
+	 * Its turn among the trade-offs (phase1635; owner, 2026-12-31: 「可以先问
+	 * 房型」): those with one are asked first, in that order. Without one a
+	 * trade-off is asked by how evenly it splits the places.
+	 */
+	turn?: number;
+	/**
+	 * A buyer's answer to it is a condition on every place, as the budget is
+	 * (`conditionsOf`): the places that meet it come first, all of them.
+	 */
+	condition?: true;
+	/**
 	 * The opening questions' two parts (phase759; owner, 2026-12-07, on
-	 * `/demos/feed-questions-v2`: 「可以」): `move` is asked before the first
-	 * film — why; `live` after it — a buyer's budget (phase786).
+	 * `/demos/feed-questions-v2`: 「可以」): `move` is why, asked after the
+	 * third film (phase1514; before the first until then); `live` comes after
+	 * it — a buyer's budget (phase786).
 	 */
 	part?: "move" | "live";
 	/**
@@ -666,6 +682,17 @@ export interface TradeoffCardV3 {
 	topic?: string;
 	/** The picture over a `list` card's answers. */
 	scene?: "commute" | "school";
+	/**
+	 * A last row of a `list` card that is not an answer (phase1514): it goes
+	 * somewhere. The first question's "I'm a real estate agent" starts the
+	 * agent's sign-up (`state/role-ask.ts`).
+	 */
+	link?: {
+		to: "agent";
+		label: string;
+		support: string;
+		glyph: QuestionGlyphName;
+	};
 }
 
 export type FeedCardV3 =

@@ -33,6 +33,19 @@ describe("the letter in the client's language", () => {
 	});
 });
 
+describe("the letter on a link for several people", () => {
+	it("greets nobody by name, in any of the languages", () => {
+		const link = (lang: Lang) =>
+			draftLetter(null, "Vivian Zhang", { communities: 4, cities: 0 }, lang);
+		expect(link("en").title).toBe("4 communities I'd love to show you");
+		expect(link("en").note.split("\n")[0]).toBe("Hi,");
+		for (const lang of ["zh", "ko", "es", "vi"] as const) {
+			expect(link(lang).title).not.toBe(link("en").title);
+			expect(link(lang).note.split("\n")[0]).not.toBe("Hi,");
+		}
+	});
+});
+
 describe("the language a client starts in", () => {
 	const list = (clientName: string, createdAt: string, lang?: Lang) => ({
 		clientName,

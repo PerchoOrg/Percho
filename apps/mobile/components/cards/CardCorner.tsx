@@ -76,19 +76,13 @@
  * The cost is the place pill in the other corner, which loses ~75pt — the
  * community face drops the pill's distance first when the name is long.
  *
- * ── A fourth disc, and the heart last (phase414 → phase415) ─────────────────
+ * ── No "not for me" (phase414 → phase1586) ──────────────────────────────────
  *
- * A swipe stopped being a verdict (owner, 2026-11-27: 「滑走不一定不喜欢」), so
- * "not for me" needs a control of its own, and he asked for one. phase414 drew
- * it as a cross at the end of the row. Owner, 2026-11-28: 「爱心放到最右边 x有没有
- * 别的替代让人一看就知道是不喜欢 而不是关闭」 — a cross in a top corner reads as
- * CLOSE. It is a thumbs-down now, and the heart is the last disc: the two
- * verdicts sit together at the row's end, the like in the corner.
- *
- * The heart is the like as well as the save. The explore page's hero carries
- * the same four since phase416 (owner: 「explore 里也应该有大拇指」); there the
- * thumbs-down is a switch — filled while the place is hidden — because the
- * page does not go anywhere when it is tapped.
+ * A swipe stopped being a verdict in phase414, and "not for me" got a disc of
+ * its own: a cross, then a thumbs-down. The owner took it off the feed card
+ * (phase1084), off the Explore pages (phase1087) and then altogether
+ * (2026-12-30: 「不存在强制不喜欢的这个选项」). The heart is the only verdict: a
+ * like as well as the save.
  *
  * ── The agent, a row below (phase442) ───────────────────────────────────────
  *
@@ -123,7 +117,7 @@
  *
  * Owner, 2026-12-03: 「在所有地方 把转发键的位置换到最右上角」. Share is the
  * last disc now, on every face and on the explore hero; the heart, last since
- * phase415, is one in from it, the thumbs-down still beside it.
+ * phase415, is one in from it.
  */
 import {
 	Image,
@@ -190,12 +184,6 @@ interface CardCornerProps {
 	/** Present when the card has a page to send someone to (phase335). */
 	share?: CornerControl;
 	/**
-	 * Present when the place can be hidden from the deck — "not for me"
-	 * (phase414). `on` fills the glyph: an Explore page stays up after the tap,
-	 * so it has to show that the place IS hidden; a feed card just leaves.
-	 */
-	hide?: CornerControl & { on?: boolean };
-	/**
 	 * Present when the film is an agent's Spotlight (phase442). `portrait`
 	 * when the film carries the agent's talking portrait (phase500).
 	 */
@@ -246,16 +234,15 @@ function Disc({
 	);
 }
 
-/** The top-right corner: mute, hide, save and share, each its own disc, in a row. */
+/** The top-right corner: mute, save and share, each its own disc, in a row. */
 export function CardCorner({
 	sound,
 	save,
 	share,
-	hide,
 	agent,
 	inline = false,
 }: CardCornerProps) {
-	if (!sound && !save && !share && !hide) return null;
+	if (!sound && !save && !share) return null;
 	const ask = agent && `Ask ${agent.name.trim().split(/\s+/)[0]}`;
 	const tag = agent && !agent.portrait && (
 		<Pressable
@@ -301,14 +288,6 @@ export function CardCorner({
 							control={sound}
 							label={sound.on ? "Mute" : "Unmute"}
 							name={sound.on ? "soundOn" : "soundOff"}
-						/>
-					)}
-					{hide && (
-						<Disc
-							control={hide}
-							label={hide.on ? "Hidden — tap to undo" : "Not for me"}
-							name="thumbsDown"
-							weight={hide.on ? "fill" : "outline"}
 						/>
 					)}
 					{/* Saved fills the heart — outline → fill is the bit `SaveGlyph`

@@ -78,6 +78,40 @@ export type HomeAmenity = (typeof HOME_AMENITIES)[number];
 export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
 export type HomeFeature = (typeof HOME_FEATURES)[number];
 /**
+ * What one home for sale is asked for in Filters, beside its numbers and its
+ * kind (phase1651), as `homeTraits` in the web app's `listings/home-details.ts`
+ * reads it off the listing. In this order: a home's are kept as bits.
+ */
+export const HOME_TRAITS = [
+  'mainBedroom',
+  'oneLevel',
+  'basement',
+  'garage3',
+  'ownPool',
+  'new',
+  'gated',
+] as const;
+export type HomeTrait = (typeof HOME_TRAITS)[number];
+/**
+ * What Filters find a community by (phase1651), in the order they list them:
+ * looser than what its page prints (`fmls-stats/search-amenities.ts`). A
+ * clubhouse goes with a pool and half of all places are near a trail: neither
+ * tells places apart.
+ */
+export const SEARCH_AMENITIES = [
+  'gated',
+  'pool',
+  'tennis',
+  'pickleball',
+  'playground',
+  'golf',
+  'lake',
+  'fitness',
+  'dogpark',
+  'adult',
+] as const;
+export type SearchAmenity = (typeof SEARCH_AMENITIES)[number];
+/**
  * The places of work Search's "Close to work" offers (phase1095) — the four
  * every city's page is measured to (`ANCHORS` in the web app's
  * `tour-steps/city-profile.ts`). Owner, 2026-12-21, on the drive to a
@@ -102,9 +136,44 @@ export interface CommunityFact {
   line: string;
   why: string;
   source: string;
+  /** Which of the three heads it is drawn under (phase1564); none until it is sorted. */
+  tier?: FactTier;
+  /** Its place under that head, 0 the one that matters most to a reader. */
+  rank?: number;
 }
 /** `CommunityProfile.facts`, for the pages that carry it alone. */
 export type CommunityFacts = NonNullable<CommunityProfile['facts']>;
+
+/**
+ * The three heads a place's facts are drawn under, at every level (phase1564).
+ * Owner 2026-12-30, of the two there were: 「good to know and tradeoff 听着有点
+ * 吓人 比如什么路要在2027年关闭 这是一个信息 但是不会过于影响生活」 — "perk" is
+ * Perks, "know" is Good to know, "heads_up" is Heads up.
+ */
+export const FACT_TIERS = ['perk', 'know', 'heads_up'] as const;
+export type FactTier = (typeof FACT_TIERS)[number];
+
+/**
+ * A place's facts by head, each head's most telling first. They still come as
+ * the two lists they were found in, which the films and the apps before
+ * phase1564 read; a fact not sorted yet is a perk from "good" and plain from
+ * "watch", never a heads up nobody judged it to be. PURE.
+ */
+export function factTiers<F extends CommunityFact>(facts: {
+  good: readonly F[];
+  watch: readonly F[];
+}): Record<FactTier, F[]> {
+  const all = [
+    ...facts.good.map((f) => ({ f, tier: f.tier ?? 'perk' })),
+    ...facts.watch.map((f) => ({ f, tier: f.tier ?? 'know' })),
+  ];
+  const of = (tier: FactTier) =>
+    all
+      .filter((x) => x.tier === tier)
+      .sort((a, b) => (a.f.rank ?? all.length) - (b.f.rank ?? all.length))
+      .map((x) => x.f);
+  return { perk: of('perk'), know: of('know'), heads_up: of('heads_up') };
+}
 /** The host a fact's page is on: "windwardhomesga.com"; null for Percho's own research. */
 export function factHost(source: string): string | null {
   if (!/^https?:\/\//.test(source)) return null;
@@ -269,6 +338,12 @@ export interface CommunityProfile {
    * tiles print `lo`–`hi`. Owner, 2026-12-07: 「有成交价用成交价 没有就用挂牌」.
    */
   priceRange?: HomeSpan & { basis: 'sold' | 'asking'; count: number };
+  /**
+   * The larger place `priceRange` and `homeFacts` are of, where none sold
+   * under the community's own name (phase1578): "Windward". Absent where they
+   * are its own. Owner, 2026-12-30, 「好」 to 「没有就标明是大社区的数据」.
+   */
+  salesOf?: string;
   /** Facts about the place, never about crime (see the header). */
   /**
    * What the homes sold here say about the place (phase740): which kinds it
@@ -350,8 +425,8 @@ export const PRICE_LABEL = 'median price';
 export function communityPrice(
   profile: Pick<CommunityProfile, 'priceRange' | 'cityPrice'>,
 ): { mid: number; label: string } | null {
-  if (profile.priceRange?.basis === 'sold') return { mid: profile.priceRange.mid, label: PRICE_LABEL };
+  if (profile.priceRange?.basis === 'sold')
+    return { mid: profile.priceRange.mid, label: PRICE_LABEL };
   if (profile.cityPrice) return { mid: profile.cityPrice.mid, label: PRICE_LABEL };
   return null;
 }
-

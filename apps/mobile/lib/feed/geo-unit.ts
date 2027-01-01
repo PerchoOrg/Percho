@@ -44,17 +44,35 @@ export interface GeoUnit {
 	heroUrl?: string;
 	/** The city's film. Only a city we have made one of has it (phase327). */
 	videoUrl?: string;
+	/** A place with no film: its card's one photograph (phase1554). */
+	stills?: readonly string[];
+	/**
+	 * How many of a city's communities have such a card: they are not in the
+	 * pool, and its "Communities" asks for them (`lib/place/basic-deck.ts`).
+	 */
+	basicCommunities?: number;
 	/** The slug of the city's page, `/city/<slug>` — present with the film. */
 	citySlug?: string;
+	/** With a city's card of photographs: the metro area it is in (phase1645). */
+	areaName?: string;
 	/**
-	 * One entry per place in the city's film, for the card's place label and
-	 * dashed progress bar — the community card's `tourSegments`, same shape.
+	 * The slug of a METRO AREA's page, `/area/<slug>` (phase1461). Only a unit
+	 * of level "area" has it, and such a unit never has `citySlug`: it comes in
+	 * the pool's `areas`, apart from `geoUnits`, whose readers take every unit
+	 * for a city.
+	 */
+	areaSlug?: string;
+	/** With `areaSlug`: the slugs of its cities' pages, nearest its centre first (phase1523). */
+	citySlugs?: readonly string[];
+	/** With `areaSlug`: its Census Bureau name, which names its main cities (phase1602). */
+	also?: string;
+	/**
+	 * The label of a card of photographs — the community card's
+	 * `tourSegments`, same shape. A film's come with its subtitles (phase1593).
 	 */
 	tourSegments?: readonly {
 		name: string;
 		endFraction: number;
-		lat?: number;
-		lng?: number;
 	}[];
 	/**
 	 * The film's chapters, in film order — `name` is the chapter's label
@@ -62,12 +80,12 @@ export interface GeoUnit {
 	 * place, so a viewer can jump to the part they came for (phase345).
 	 */
 	tourChapters?: readonly { name: string; endFraction: number }[];
-	/** The film's subtitles (phase990); absent when it has none. */
-	subtitles?: readonly FilmSubtitle[];
-	/** Who took each Google photo, credited on the frame's lower right (phase1067). */
+	/** Whose the photograph is, on the frame's lower right (phase1067). */
 	frameCredits?: readonly FilmSubtitle[];
 	/** The place line and figures above a filmed city's card (phase378). */
 	glance?: PlaceGlance;
+	/** A filmed city (phase1637): how much of a market it is, 0–1. It orders the feed's cities. */
+	heat?: number;
 	communityCount: number;
 	/** ≤3 real `communities.name`. */
 	sampleCommunityNames: readonly string[];

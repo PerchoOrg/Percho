@@ -890,6 +890,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "layout",
 		axis: "home-kind",
 		places: true,
+		turn: 1,
+		condition: true,
 		prompt: "A house or a townhome?",
 		look: "duo",
 		title: "A house or\na townhome?",
@@ -899,7 +901,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			label: "House",
 			support: "A detached home",
 			icon: "yard",
-			place: { field: "homeKind", kind: "house", only: true },
+			// Houses among others too (phase1635): the answer puts every place
+			// that misses it last, and a place with both has the house.
+			place: { field: "homeKind", kind: "house" },
 			frames: QUESTION_FRAMES.house,
 		},
 		right: {
@@ -948,15 +952,21 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	// below is `/demos/question-card-v2` as he answered it (「好」, a fourth
 	// answer to the first, 「不要超过4个」).
 	//
-	// No "I'm an agent" since phase821 (owner, 2026-12-08: 「第一个问题也问这个
-	// 重复了」): sign-in asks agent or buyer (`/welcome`), and the You tab has
-	// the row. An "agent" answer given before still reads (`whyOf`).
+	// No "I'm an agent" ANSWER since phase821 (owner, 2026-12-08: 「第一个问题也
+	// 问这个 重复了」, when sign-in asked agent or buyer): an "agent" answer
+	// given before still reads (`whyOf`). Since phase1514 nothing asks agent
+	// or buyer before this card, and its fourth row is the agent's way in
+	// (`link`; owner 2026-12-29, `/demos/content-first-v1`) — a row that goes
+	// somewhere, not an answer. One line and no line under it (owner,
+	// 2026-12-29: 「What brings you here 放在同一行不行吗」, and of "So we show
+	// you the right places." 「对 agent 来讲这。不适用」).
 	//
 	// Two since phase786 (owner, 2026-12-07: 「你住在亚特兰大吗 想住在哪一带附近
 	// 这些没必要， 如果没有明显的用户的benefit，多余的动作只会增加用户的流失 用户
 	// 很多的动作已经说明需求了，比如filter的筛选，search的小区和城市」, then
-	// 「可以」 to dropping how far along too). Why, before the first film
-	// (`part: "move"`); then, after it, a buyer's budget (`part: "live"`) —
+	// 「可以」 to dropping how far along too). Why, after the third film
+	// (`part: "move"`, phase1514); then, one film later, a buyer's budget
+	// (`part: "live"`) —
 	// not asked of someone who chose a Price in Search. Where they want to be
 	// is read from what they do (`search-signals.ts`, likes). Whether they live
 	// in Atlanta, near where, which part and how far along are retired: kept
@@ -979,16 +989,21 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		// The owner's look (phase979, `/demos/question-cards-v7`: 「可以」); the
 		// supports and replies are mine, not his design's.
 		look: "list",
-		title: "What brings you\nhere?",
-		hint: "So we show you the right places.",
+		title: "What brings you here?",
 		topic: "Why you’re here",
+		link: {
+			to: "agent",
+			label: "I’m a real estate agent",
+			support: "Branded community video tours for your clients",
+			glyph: "briefcase",
+		},
 		left: NO_DOOR,
 		right: NO_DOOR,
 		options: [
 			{
 				id: "buying",
 				label: "Buying a home",
-				support: "Homes for sale and their neighborhoods",
+				support: "Neighborhoods in your budget",
 				glyph: "house",
 				open: true,
 			},
@@ -1002,7 +1017,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "exploring",
 				label: "Just exploring",
-				support: "A look around Atlanta",
+				support: "A look around",
 				glyph: "compass",
 				open: true,
 			},
@@ -1088,25 +1103,18 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			where: { field: "priceBand" as const, from: b.from, to: b.to },
 		})),
 	},
-	// An agent's one question (phase1081; owner, 2026-12-20, on
-	// `/demos/question-review-v2`: 「经纪人不问价位」). Asked of agents only, in
-	// place of why — sign-in already said agent (`openingPath`). The answer
-	// puts that part of the metro first (`regions.ts`); four rows leave no
-	// room for a photo, so it is bare, as the first question is for everyone
-	// else.
+	// An agent's one question from phase1081, asked of nobody since phase1517:
+	// the feed is one for everyone (`opening.ts`). Kept so an answer given to it
+	// still reads (`apps/web/lib/usage/person-story.ts`); it no longer orders
+	// the feed, for no page shows it any more to change it.
 	{
 		kind: "tradeoff",
 		id: "q-agent-area",
 		theme: "location",
 		axis: "agent-area",
 		places: true,
-		first: 3,
-		part: "live",
+		retired: true,
 		prompt: "Where do most of your clients buy?",
-		look: "list",
-		title: "Where do most of\nyour clients buy?",
-		hint: "We’ll show those neighborhoods first.",
-		topic: "Your market",
 		left: NO_DOOR,
 		right: NO_DOOR,
 		options: [
@@ -1182,8 +1190,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		options: [
 			{
 				id: "trails",
-				label: "Lakeside trails",
-				support: "A walk by the water",
+				label: "Trails and parks",
+				support: "A walk close to home",
 				place: { field: "tag", tag: "trails" },
 				frame: QUESTION_FRAMES.trailsAndWater[0],
 				focusY: 0.41,
@@ -1201,7 +1209,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "club",
 				label: "At the club",
-				support: "Golf, pool or tennis",
+				support: "Golf or a country club",
 				place: { field: "tag", tag: "club" },
 				frame: QUESTION_FRAMES.club[0],
 				focusY: 0.7,
@@ -1209,7 +1217,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "yard",
 				label: "A quiet yard",
-				support: "About ⅓ acre",
+				support: "On a calm street",
 				place: { field: "tag", tag: "quiet" },
 				frame: QUESTION_FRAMES.quietStreet[0],
 				focusY: 0.55,
@@ -1234,7 +1242,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "highway",
 				label: "Closer to the highway",
-				support: "5 min to GA‑400 or I‑85",
+				support: "8 minutes or less",
 				glyph: "highway",
 				place: { field: "minutes", op: "lte", value: 8 },
 				against: { field: "minutes", op: "gte", value: 13 },
@@ -1243,11 +1251,14 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "space",
 				label: "A bigger home",
-				support: "15 min to the highway",
+				support: "3,000 sq ft or more",
 				glyph: "house",
-				place: { field: "minutes", op: "gte", value: 13 },
+				// By the homes sold there (phase1635). Until then by the drive, 13
+				// minutes or more: 57 of those 197 places had homes smaller than
+				// the middle one.
+				place: { field: "homeSqft", op: "gte", value: 3000 },
 				against: { field: "minutes", op: "lte", value: 8 },
-				figure: "homeSqft",
+				figure: "minutes",
 			},
 			{
 				id: "remote",
@@ -1264,6 +1275,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "schools-weight",
 		places: true,
+		turn: 2,
 		prompt: "How much do schools matter?",
 		look: "list",
 		title: "How much do\nschools matter?",

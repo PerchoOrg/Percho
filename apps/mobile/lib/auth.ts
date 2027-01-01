@@ -11,7 +11,9 @@
  *     (`@react-native-google-signin/google-signin`) → ID token →
  *     `signInWithIdToken`. Supabase's Google provider lists both client ids
  *     below and skips the nonce check, which the native SDK cannot pass. A
- *     native module: it runs in the dev client and store builds, not Expo Go.
+ *     native module: an update that holds it may only go to a build that has
+ *     it (1.4.0 build 45 was made without). Out for one day by phase1614, back
+ *     on the owner's word, 2026-12-31: 「登录页的Google选项怎么没了？加回来」.
  *   - Email + password, to sign in or to sign up. Web has always been email +
  *     password and both surfaces are the same `auth.users`, so a percho.co
  *     password works here (owner, 2026-09-08: 「我已经注册过的要允许密码登陆」).
@@ -46,16 +48,31 @@ export interface AuthResult {
 	ok: boolean;
 	/** User-facing message. Unset when `ok` or when the user just canceled. */
 	error?: string;
+	/** Why not, for the `auth` event: `canceled`, or what failed. */
+	why?: string;
 }
 
-const CANCELED: AuthResult = { ok: false };
+/** A result as the `auth` event says it. */
+export const outcome = (r: AuthResult): { ok: boolean; why?: string } =>
+	r.ok || !r.why ? { ok: r.ok } : { ok: false, why: r.why };
 
-function fail(message: string): AuthResult {
-	return { ok: false, error: message };
+const CANCELED: AuthResult = { ok: false, why: "canceled" };
+
+function fail(message: string, why?: string): AuthResult {
+	return { ok: false, error: message, ...(why ? { why } : {}) };
 }
 
-/** Native Apple sheet. Resolves ok:false with no error if the user bails. */
-export async function signInWithApple(): Promise<AuthResult> {
+/** The sign-in server's answer by its code: "invalid_credentials", or no answer at all. */
+function serverSaid(error: { code?: string; status?: number }): string {
+	return `server ${error.code ?? error.status ?? "unreachable"}`;
+}
+
+/**
+ * Native Apple sheet. Resolves ok:false with no error if the user bails.
+ * `known` is what their agent calls them (phase1643), for an account Apple
+ * gives no name.
+ */
+export async function signInWithApple(known?: string): Promise<AuthResult> {
 	let identityToken: string | null;
 	let name = "";
 	try {
@@ -72,19 +89,25 @@ export async function signInWithApple(): Promise<AuthResult> {
 	} catch (err) {
 		const code = (err as { code?: string })?.code;
 		if (code === "ERR_REQUEST_CANCELED") return CANCELED;
-		return fail("Apple sign-in didn't complete. Please try again.");
+		return fail(
+			"Apple sign-in didn't complete. Please try again.",
+			`apple ${code ?? "unknown"}`,
+		);
 	}
-	if (!identityToken) return fail("Apple didn't return a sign-in token.");
+	if (!identityToken) {
+		return fail("Apple didn't return a sign-in token.", "apple no token");
+	}
 
 	const { data, error } = await supabase().auth.signInWithIdToken({
 		provider: "apple",
 		token: identityToken,
 	});
-	if (error) return fail(error.message);
+	if (error) return fail(error.message, serverSaid(error));
 	// Apple tells the app the name, not Supabase, and only the first time this
 	// account signs in: kept now or never known (phase1137).
-	if (name && !accountName(data.user?.user_metadata)) {
-		await setAccountName(name);
+	const called = name || known;
+	if (called && !accountName(data.user?.user_metadata)) {
+		await setAccountName(called);
 	}
 	return { ok: true };
 }
@@ -126,18 +149,22 @@ export async function signInWithGoogle(): Promise<AuthResult> {
 		if (isCancelledResponse(res)) return CANCELED;
 		idToken = isSuccessResponse(res) ? res.data.idToken : null;
 	} catch (err) {
-		if (isErrorWithCode(err) && err.code === statusCodes.IN_PROGRESS) {
-			return CANCELED;
-		}
-		return fail("Google sign-in didn't complete. Please try again.");
+		const code = isErrorWithCode(err) ? err.code : "unknown";
+		if (code === statusCodes.IN_PROGRESS) return CANCELED;
+		return fail(
+			"Google sign-in didn't complete. Please try again.",
+			`google ${code}`,
+		);
 	}
-	if (!idToken) return fail("Google didn't return a sign-in token.");
+	if (!idToken) {
+		return fail("Google didn't return a sign-in token.", "google no token");
+	}
 
 	const { error } = await supabase().auth.signInWithIdToken({
 		provider: "google",
 		token: idToken,
 	});
-	return error ? fail(error.message) : { ok: true };
+	return error ? fail(error.message, serverSaid(error)) : { ok: true };
 }
 
 /** Whether the Apple sheet exists on this device (false on Android/simulators). */
@@ -162,7 +189,7 @@ export async function signInWithPassword(
 		email,
 		password,
 	});
-	return error ? fail(passwordFailureHint()) : { ok: true };
+	return error ? fail(passwordFailureHint(), serverSaid(error)) : { ok: true };
 }
 
 /**
@@ -188,17 +215,26 @@ export async function setPassword(password: string): Promise<AuthResult> {
 export async function signUpWithPassword(
 	email: string,
 	password: string,
+	name?: string,
 ): Promise<AuthResult> {
-	const { data, error } = await supabase().auth.signUp({ email, password });
+	const { data, error } = await supabase().auth.signUp({
+		email,
+		password,
+		...(name ? { options: { data: { full_name: name } } } : {}),
+	});
 	if (error) {
 		return fail(
 			/already registered/i.test(error.message)
 				? "That email already has an account — sign in instead."
 				: error.message,
+			serverSaid(error),
 		);
 	}
 	if (!data.session) {
-		return fail("Check your inbox to confirm your email, then sign in.");
+		return fail(
+			"Check your inbox to confirm your email, then sign in.",
+			"unconfirmed",
+		);
 	}
 	return { ok: true };
 }
@@ -237,9 +273,6 @@ export async function signOut(): Promise<void> {
 	// Local scope is enough — and it cannot strand the user in a half-state
 	// the way a failed network round-trip on global sign-out can.
 	await supabase().auth.signOut({ scope: "local" });
-	// Forget the Google account too, so the next Google sign-in offers the
-	// account picker instead of silently reusing the last one.
-	await GoogleSignin.signOut().catch(() => {});
 }
 
 /**

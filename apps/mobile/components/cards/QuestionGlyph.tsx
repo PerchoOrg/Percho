@@ -73,6 +73,12 @@ export function QuestionGlyph({
 					<Path d="m15.7 8.3-2.4 5-5 2.4 2.4-5z" />
 				</>
 			)}
+			{name === "briefcase" && (
+				<>
+					<Rect x={3} y={7.5} width={18} height={12.5} rx={2} />
+					<Path d="M9 7.5V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6v1.9M3 13h18" />
+				</>
+			)}
 			{name === "check" && (
 				<Path d="m5.5 12.4 4.4 4.2L19 7.5" strokeWidth={2.65} />
 			)}

@@ -14,6 +14,11 @@
  *   · the answers, in one of three looks (`card.look`) — four pictures in a
  *     square, a picture over a list of answers with glyphs, or two pictures
  *     side by side (a door question's two sides);
+ *   · under a list's answers, a row that goes somewhere instead of answering
+ *     (`card.link`, phase1514): the first question's "I'm a real estate
+ *     agent", as tall as an answer and with an arrow where its tick would be
+ *     (owner, 2026-12-29: 「四个部分应该平均分空间」, and no colour of its own —
+ *     「不要用绿色的阴影」), and not drawn for someone who is one (phase1517);
  *   · a foot: "Skip for now" until an answer is given, then nothing — the
  *     feed turns the page by itself a moment later (phase989,
  *     `QUESTION_ADVANCE_MS`), so a line on what comes next only flashed past
@@ -36,6 +41,7 @@ import Animated, {
 	useAnimatedStyle,
 	withTiming,
 } from "react-native-reanimated";
+import { useIsAgent } from "../../hooks/use-is-agent";
 import type {
 	QuestionGlyphName,
 	TradeoffCardV3,
@@ -44,13 +50,14 @@ import { QUESTION_FRAMES } from "../../lib/feed/question-frames";
 import {
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
+	QUESTION_LINK_TAP_TARGET,
 	QUESTION_SKIP_TAP_TARGET,
 	QUESTION_UNDO_TAP_TARGET,
 	type TapSlot,
 	optionTapTarget,
 } from "../../lib/gesture/tap-slot";
 import { fonts, questionCard as q, radii } from "../../theme/tokens";
-import { Text } from "../Text";
+import { Text, useTx } from "../Text";
 import { QuestionGlyph } from "./QuestionGlyph";
 
 /** The photo over a list question's answers — fixed files, as the doors' are. */
@@ -126,6 +133,9 @@ export function QuestionFace({
 	tapped,
 }: QuestionFaceProps) {
 	const answers = answersOf(card);
+	const isAgent = useIsAgent();
+	/** The agent's way in: nothing for someone who is one. */
+	const link = isAgent ? undefined : card.link;
 	const arm = (target: string) =>
 		tapSlot
 			? {
@@ -185,6 +195,37 @@ export function QuestionFace({
 							</View>
 						)}
 						{answers.map(tile)}
+						{link !== undefined && (
+							<View
+								style={[styles.choice, bare ? styles.rowBare : styles.row]}
+								accessible
+								accessibilityRole="button"
+								accessibilityLabel={`${link.label}, ${link.support}`}
+								{...arm(QUESTION_LINK_TAP_TARGET)}
+							>
+								<View style={styles.symbol}>
+									<QuestionGlyph
+										name={link.glyph}
+										size={25}
+										color={q.glyph}
+										strokeWidth={1.65}
+									/>
+								</View>
+								<View style={styles.capRow}>
+									<Text
+										style={[styles.label, bare && styles.labelBare]}
+										numberOfLines={2}
+									>
+										{link.label}
+									</Text>
+									<Text style={styles.support} numberOfLines={2}>
+										{link.support}
+									</Text>
+								</View>
+								<Text style={styles.go}>›</Text>
+								<View style={styles.ring} pointerEvents="none" />
+							</View>
+						)}
 					</>
 				)}
 			</View>
@@ -243,6 +284,7 @@ function Choice({
 	tapped?: SharedValue<QuestionTap | null>;
 	arm: { onTouchStart?: () => void };
 }) {
+	const say = useTx();
 	const recorded = chosen ?? -1;
 	const pictured = look !== "list";
 	// Which answer is marked: the one just tapped, else the one recorded.
@@ -329,8 +371,9 @@ function Choice({
 						style={[styles.support, on && styles.supportOn]}
 						numberOfLines={2}
 					>
-						{answer.support}
-						{answer.detail !== undefined ? `\n${answer.detail}` : ""}
+						{answer.detail === undefined
+							? answer.support
+							: `${say(answer.support)}\n${say(answer.detail)}`}
 					</Text>
 				)}
 			</View>
@@ -485,6 +528,15 @@ const styles = StyleSheet.create({
 		shadowOffset: { width: 0, height: 1 },
 	},
 	tickInRow: { width: 20.7, height: 20.7 },
+	/** The arrow of a row that goes somewhere, in the tick's place. */
+	go: {
+		width: 20.7,
+		textAlign: "center",
+		fontFamily: fonts.ui,
+		fontSize: 26,
+		lineHeight: 28,
+		color: q.soft,
+	},
 	tickOffPhoto: { backgroundColor: q.tickOnPhoto, borderColor: q.white },
 	tickOffRow: { backgroundColor: q.clear, borderColor: q.tickRing },
 	/** The chosen tick, laid over the ring and its border. */

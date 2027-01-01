@@ -166,6 +166,8 @@ export interface ListingDetailDTO {
 	/** Mirror acres — present only when `lotSizeRaw` is not. */
 	lotSizeAcres?: number;
 	zip?: string;
+	/** Where it stands, for Directions: a new home's only, whose street the maps may not know. */
+	visit?: { lat: number; lng: number };
 	neighborhood?: string;
 	/** The FMLS listing number (`listings.mls_number`), FMLS listings only. */
 	mlsNumber?: string;

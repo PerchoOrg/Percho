@@ -15,7 +15,8 @@ import type { TourSegment } from "@percho/shared/tour-buckets";
  *   · the bottom row — the film's subtitle at the left (the feed's face, 15
  *     pt) and at the right a two-word switch, Photos · Video, the chosen word
  *     white and underlined ("A" off the same demo); over the switch, while the
- *     film plays, the full-screen button (his 「需要全屏按钮」);
+ *     film plays, the full-screen button (his 「需要全屏按钮」) and, beside it,
+ *     the feed card's button for the subtitles (phase1607);
  *   · one continuous line along the foot, as on the feed card (phase1084):
  *     the film's progress, which a touch moves; among the photos, how far
  *     through them.
@@ -74,6 +75,7 @@ import {
 	PortraitAsk,
 } from "../cards/CardCorner";
 import { PinIcon } from "../cards/CommunityFace";
+import { SubtitlesDisc, useSubtitlesNote } from "../cards/SubtitlesDisc";
 import { BackDisc } from "../page-bar/PageBar";
 
 export interface TourHeroProps {
@@ -165,10 +167,12 @@ export interface TourHeroProps {
 	/**
 	 * The film's subtitles (phase990), at the lower left, the switch beside
 	 * them on the same line (phase1087, owner: 「video字幕和他们在同一排 字体15
-	 * 和feed保持一致」). Only for Percho's own film; switched off in Settings,
-	 * none are shown.
+	 * 和feed保持一致」). Only for Percho's own film; switched off, none are
+	 * shown and their button stays.
 	 */
 	subtitles?: readonly FilmSubtitle[];
+	/** The same in the buyer's language, where the film has them in it (phase1593). */
+	said?: readonly FilmSubtitle[];
 	/**
 	 * Who took each Google photo the film shows (phase1067), credited at the
 	 * frame's lower right while it is on screen. Always shown, not a setting.
@@ -403,6 +407,7 @@ export function TourHero(props: TourHeroProps) {
 		onToggleExpand,
 		title,
 		subtitles,
+		said,
 		frameCredits,
 	} = props;
 	const insets = useSafeAreaInsets();
@@ -425,10 +430,11 @@ export function TourHero(props: TourHeroProps) {
 	const seekRef = useRef<((fraction: number) => void) | null>(null);
 	const pageFocused = useIsFocused();
 
-	// The switch needs both halves; without a film there is nothing to switch.
-	const stills = videoUrl && photos && photos.length > 0 ? photos : null;
+	// Without a film the photos have the frame to themselves (phase1554); the
+	// switch needs both halves.
+	const stills = photos && photos.length > 0 ? photos : null;
 	const [mode, setMode] = useState<"video" | "photos">(
-		photosFirst ? "photos" : "video",
+		photosFirst || !videoUrl ? "photos" : "video",
 	);
 	const [photoIndex, setPhotoIndex] = useState(0);
 	const showingPhotos = !!stills && mode === "photos";
@@ -443,11 +449,13 @@ export function TourHero(props: TourHeroProps) {
 	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
 	/** How wide the line is beside the switch on this phone, once laid out. */
 	const [wordRoom, setWordRoom] = useState(0);
-	const words = useSubtitles(videoUrl, subtitles ?? NO_WORDS, wordRoom);
+	const words = useSubtitles(subtitles ?? NO_WORDS, said, wordRoom);
+	const toggleSubtitles = useSubtitlesStore((s) => s.toggle);
+	/** The film has words to show here: their line and their button are drawn. */
+	const captioned = !!videoUrl && !showingPhotos && words.length > 0;
 	const spoken =
-		videoUrl && subtitlesOn && !showingPhotos && words.length > 0
-			? { text: subtitleAt(words, ratio)?.text ?? "" }
-			: null;
+		captioned && subtitlesOn ? (subtitleAt(words, ratio)?.text ?? "") : "";
+	const subtitlesNote = useSubtitlesNote();
 	const credit =
 		videoUrl && !showingPhotos && frameCredits && frameCredits.length > 0
 			? subtitleAt(frameCredits, ratio)?.text
@@ -674,51 +682,74 @@ export function TourHero(props: TourHeroProps) {
 							)}
 						</View>
 					)}
-					{spoken && (
-						// One line, as on the card (phase997).
+					{captioned && (
+						// One line, as on the card (phase997). The place is kept with
+						// the subtitles off: their button answers in it.
 						<View style={styles.subtitleBox}>
-							<NativeText
-								style={styles.subtitle}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-								minimumFontScale={0.8}
-								accessibilityLiveRegion="polite"
-							>
-								{spoken.text}
-							</NativeText>
+							{!spoken && subtitlesNote ? (
+								<Text style={styles.subtitle} numberOfLines={1}>
+									{subtitlesNote}
+								</Text>
+							) : (
+								<NativeText
+									style={styles.subtitle}
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={0.8}
+									accessibilityLiveRegion="polite"
+								>
+									{spoken}
+								</NativeText>
+							)}
 						</View>
 					)}
 				</View>
 				<View style={styles.footRight} pointerEvents="box-none">
-					{videoUrl && onToggleExpand && !showingPhotos && (
-						<Pressable
-							onPress={onToggleExpand}
-							hitSlop={8}
-							accessibilityRole="button"
-							accessibilityLabel={
-								expanded ? "Back to the page" : "Watch the tour full screen"
-							}
-							style={({ pressed }) => [
-								styles.fullDisc,
-								pressed && styles.pressed,
-							]}
-						>
-							{/* Four corners of a frame; turned to face the middle for "back". */}
-							<View style={styles.corners}>
-								{(["TL", "TR", "BL", "BR"] as const).map((at) => (
-									<View
-										key={at}
-										style={[
-											styles.corner,
-											CORNER_AT[at],
-											CORNER_SIDES[expanded ? CORNER_FACING[at] : at],
-										]}
-									/>
-								))}
-							</View>
-						</Pressable>
+					{videoUrl && !showingPhotos && (
+						// The film's two buttons side by side (phase1607; owner,
+						// 2026-12-31: 「小区详情页顶部那个片子也可以加同样的这个 CC」).
+						// Not over the words, as on the card: this frame is shorter,
+						// and a city film's printed figures stand there; they end at
+						// 76% of the width (`figureFrame`), left of both.
+						<View style={styles.filmDiscs}>
+							{captioned && (
+								<SubtitlesDisc
+									on={subtitlesOn}
+									onPress={toggleSubtitles}
+									size={FULL_DISC}
+								/>
+							)}
+							{onToggleExpand && (
+								<Pressable
+									onPress={onToggleExpand}
+									hitSlop={8}
+									accessibilityRole="button"
+									accessibilityLabel={
+										expanded ? "Back to the page" : "Watch the tour full screen"
+									}
+									style={({ pressed }) => [
+										styles.fullDisc,
+										pressed && styles.pressed,
+									]}
+								>
+									{/* Four corners of a frame; turned to face the middle for "back". */}
+									<View style={styles.corners}>
+										{(["TL", "TR", "BL", "BR"] as const).map((at) => (
+											<View
+												key={at}
+												style={[
+													styles.corner,
+													CORNER_AT[at],
+													CORNER_SIDES[expanded ? CORNER_FACING[at] : at],
+												]}
+											/>
+										))}
+									</View>
+								</Pressable>
+							)}
+						</View>
 					)}
-					{stills && (
+					{stills && videoUrl && (
 						// Two words, the chosen one white and underlined — no box
 						// ("A" off `/demos/explore-hero-v3`).
 						<View style={styles.switch} accessibilityRole="tablist">
@@ -873,6 +904,7 @@ const styles = StyleSheet.create({
 	},
 	footLeft: { flex: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
 	footRight: { alignItems: "flex-end", gap: 10 },
+	filmDiscs: { flexDirection: "row", gap: CORNER_GAP },
 	/** The subtitles, as the feed card draws them (phase990). */
 	subtitleBox: { minHeight: SUBTITLE_LINE, justifyContent: "flex-end" },
 	subtitle: {

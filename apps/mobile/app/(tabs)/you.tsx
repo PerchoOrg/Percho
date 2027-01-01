@@ -66,20 +66,17 @@
  *     (phase1083; owner, 2026-12-20, 「全部按照推荐的做」 on
  *     `/demos/app-subtraction-v1`): it could not be tapped, nothing else used
  *     the name, and its line said hearts would change it, which they did not.
- *   · Recent — the films shown and the verdicts, as a horizontal strip
+ *   · Recent — the films shown and the hearts, as a horizontal strip
  *     (every film shown since phase822; owner, 2026-12-08: 「刷过的片子没进
- *     Recent」). Each picture carries the
- *     card's own two controls, the thumbs-down and the heart, with the one
- *     the buyer chose lit: tap the other to choose again, tap the lit one to
- *     take the verdict back (phase416; owner, 2026-11-28: 「可以用统一的手势来
- *     重新选择」). Until then the verdict was a word on the picture and the way
- *     back a "Change my mind" link under it (phase140's undo). Under the
+ *     Recent」). Each picture carries the card's own heart, lit on a place
+ *     liked: tap it to like, tap it again to take the like back (phase416).
+ *     The thumbs-down beside it is gone (phase1586; owner, 2026-12-30:
+ *     「已经完全不用了」). Until phase416 the verdict was a word on the picture
+ *     and the way back a "Change my mind" link under it. Under the
  *     picture is the place's name and nothing else, whole, on ONE line — it
  *     gives up size before letters (phase419; owner: 「图下面的地方有些乱 能不能
  *     一行」 — a name on two lines beside one on one, each over a city line,
  *     made the row ragged).
- *     This is also the feed's undo: a disliked card says so as it leaves and
- *     nothing on the feed offers to take it back.
  *   · YOUR AREAS is gone (phase419; owner: 「your area是啥 为啥要这个」). It
  *     was a chip per city with "% explored" — how many of its cards the buyer
  *     had swiped a verdict on — and since a swipe stopped being a verdict
@@ -158,15 +155,19 @@ import {
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AgentRow } from "../../components/AgentRow";
 import { Text } from "../../components/Text";
 import { CardCorner } from "../../components/cards/CardCorner";
 import { PriorityRows } from "../../components/you/PriorityRows";
 import { useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { coverWideUrl } from "../../lib/api/base";
+import { unitHref, unitInPool } from "../../lib/feed/metro-area";
 import type { RecentEntry, RecentPlace } from "../../lib/feed/recent";
 import { haptics } from "../../lib/haptics";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
+import { openPlace } from "../../lib/place/open-card";
 import { answeredRows } from "../../lib/you/answered";
 import { nameInitials } from "../../lib/you/initial";
 import { prioritySummary } from "../../lib/you/priority-summary";
@@ -176,36 +177,39 @@ import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useLangStore } from "../../state/lang";
 import { usePriorityStore } from "../../state/priorities";
+import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
-import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
+import { clearLike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
 /**
- * One verdict of RECENT: the place's picture with the card's two controls on
- * it, and its name underneath.
+ * One place of RECENT: its picture with the card's heart on it, and its name
+ * underneath.
  *
- * The lit control is the verdict the buyer gave. The rules are the card's
- * (`state/verdict.ts`): the heart is a like and a save, the thumbs-down hides
- * the place and takes a heart with it, and tapping the lit one takes the
- * verdict back — the place stays in this strip with neither lit, and can be
- * dealt again.
+ * The rules are the card's (`state/verdict.ts`): the heart is a like and a
+ * save, and tapping it lit takes both back — the place stays in this strip,
+ * and can be dealt again.
  *
- * Lit is read off the ROW, not off Saved or the hidden list: a like or a pass
- * swiped before phase414 saved and hid nothing, and it is still the verdict
- * this row is showing. A row with no verdict — a film only shown (phase822) —
+ * Lit is read off the ROW, not off Saved: a like swiped before phase414 saved
+ * nothing, and it is still the verdict this row is showing. A row with no
+ * verdict — a film only shown (phase822) —
  * lights its heart from Saved, for a place hearted before it fell off the list.
  *
- * The rest of the tile opens the place's page (phase496; owner: 「you里面
- * history的小区也要能点击进去」). A city is a page only once it has a film
+ * The rest of the tile opens the place (phase496; owner: 「you里面
+ * history的小区也要能点击进去」): its card, in a deck of the strip's places
+ * (phase1469); a home's page. A city is a page only once it has a film
  * (`citySlug`); without one its tile stays still.
  */
-function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
+function RecentTile({
+	entry,
+	href,
+	onOpen,
+}: { entry: RecentEntry; href?: string; onOpen: (href: string) => void }) {
 	const bringBack = useFeedSession((s) => s.bringBack);
 	const saved = useSavedStore((s) => s.isSaved(entry.id));
 	const liked =
 		entry.verdict === "right" || (entry.verdict === undefined && saved);
-	const hidden = entry.verdict === "left";
 	const place: RecentPlace = {
 		id: entry.id,
 		kind: entry.kind,
@@ -219,7 +223,7 @@ function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 			style={styles.recentCard}
 			disabled={!href}
 			onPress={() => {
-				if (href) router.push(href as never);
+				if (href) onOpen(href);
 			}}
 			accessibilityRole={href ? "link" : undefined}
 			accessibilityLabel={entry.title}
@@ -227,18 +231,13 @@ function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 			<View style={styles.recentThumb}>
 				{entry.thumbUrl ? (
 					<Image
-						source={{ uri: entry.thumbUrl }}
+						source={{ uri: coverWideUrl(entry.thumbUrl) }}
 						style={StyleSheet.absoluteFill}
 					/>
 				) : null}
 				<View style={styles.recentControls}>
 					<CardCorner
 						inline
-						hide={{
-							on: hidden,
-							onPress: () =>
-								hidden ? bringBack(entry.id) : toggleDislike(place),
-						}}
 						save={{
 							saved: liked,
 							onPress: () => {
@@ -265,12 +264,11 @@ function RecentTile({ entry, href }: { entry: RecentEntry; href?: string }) {
 /** The page a RECENT tile opens, if the place has one. */
 function recentHref(
 	entry: RecentEntry,
-	citySlugOf: (unitId: string) => string | undefined,
+	unitHrefOf: (unitId: string) => string | undefined,
 ): string | undefined {
 	if (entry.kind === "community") return `/community/${entry.id}`;
 	if (entry.kind === "listing") return `/listing/${entry.id}`;
-	const slug = entry.geoUnitId ? citySlugOf(entry.geoUnitId) : undefined;
-	return slug ? `/city/${slug}` : undefined;
+	return entry.geoUnitId ? unitHrefOf(entry.geoUnitId) : undefined;
 }
 
 export default function YouTab() {
@@ -319,6 +317,10 @@ export default function YouTab() {
 		enabled: true,
 	});
 
+	const strip = recent.slice(0, RECENT_SHOWN);
+	const hrefOf = (e: RecentEntry) =>
+		recentHref(e, (unit) => unitHref(unitInPool(pool, unit)));
+
 	/**
 	 * The place questions answered, as the doors chosen read (phase427) — each
 	 * a chip that can be taken back (phase1167).
@@ -360,22 +362,35 @@ export default function YouTab() {
 			</View>
 
 			{/* Signed out: what an account is for, and the one green button on
-			    the page (`/demos/you-tab-v4`, "A"). */}
+			    the page (`/demos/you-tab-v4`, "A"); under it, an agent's way in
+			    (phase1514, `/demos/content-first-v1`) — signed in, that is the
+			    account page's "I'm an agent". */}
 			{!session && (
-				<View style={styles.signIn}>
-					<Text style={styles.signInHead}>Sign in to Percho</Text>
-					<Text style={styles.signInSub}>
-						Save the places you like and message agents.
-					</Text>
-					<Pressable
-						onPress={() => router.push("/auth")}
-						onPressIn={() => haptics.press()}
-						accessibilityRole="button"
-						style={({ pressed }) => [styles.signInBtn, pressed && styles.down]}
-					>
-						<Text style={styles.signInTxt}>Sign in or create account</Text>
-					</Pressable>
-				</View>
+				<>
+					<View style={styles.signIn}>
+						<Text style={styles.signInHead}>Sign in to Percho</Text>
+						<Text style={styles.signInSub}>
+							Save the places you like and message agents.
+						</Text>
+						<Pressable
+							onPress={() => router.push("/auth")}
+							onPressIn={() => haptics.press()}
+							accessibilityRole="button"
+							style={({ pressed }) => [
+								styles.signInBtn,
+								pressed && styles.down,
+							]}
+						>
+							<Text style={styles.signInTxt}>Sign in or create account</Text>
+						</Pressable>
+					</View>
+					<View style={styles.agentRow}>
+						<AgentRow
+							support="Branded community video tours for your clients"
+							onPress={() => startAgent("you")}
+						/>
+					</View>
+				</>
 			)}
 
 			{/*
@@ -394,14 +409,18 @@ export default function YouTab() {
 						style={styles.strip}
 						contentContainerStyle={styles.stripContent}
 					>
-						{recent.slice(0, RECENT_SHOWN).map((e) => (
+						{strip.map((e) => (
 							<RecentTile
 								key={e.id}
 								entry={e}
-								href={recentHref(
-									e,
-									(unit) => pool.geoUnits.find((u) => u.id === unit)?.citySlug,
-								)}
+								href={hrefOf(e)}
+								onOpen={(href) =>
+									openPlace(
+										strip.flatMap((x) => hrefOf(x) ?? []),
+										href,
+										"you",
+									)
+								}
 							/>
 						))}
 					</ScrollView>
@@ -613,6 +632,7 @@ const styles = StyleSheet.create({
 	},
 	signInTxt: { ...textStyles.headline, color: colors.onCard },
 	down: { opacity: 0.7 },
+	agentRow: { marginTop: 12 },
 	/** The Settings row's card carries no heading, so it keeps the heading's gap. */
 	lastCard: { marginTop: 22 },
 	/** A section's head — the app's one style for it (phase940). */

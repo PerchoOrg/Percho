@@ -153,19 +153,30 @@ export function newHomesMessage(
 }
 
 /**
+ * What a list's homes are: those that fit more than a budget — a buyer's own
+ * page (phase1063.8), or bedrooms or a size asked for (phase1127); those in a
+ * budget; or every one for sale, where the agent named none (phase1645).
+ */
+export type HomesSaid = "fit" | "budget" | "any";
+
+/**
  * The homes button on a buyer's card (phase951; owner: 「下面一个button写清楚几个
  * 房子on sale 包括几个新的」): "3 for sale in your budget · 2 new".
  */
 export function homesButtonLabel(
 	homes: number,
 	fresh: number,
-	/** The homes are those that fit more than a budget: a buyer's own page (phase1063.8), or bedrooms or a size asked for (phase1127). */
-	fit = false,
+	said: HomesSaid = "budget",
 ): string {
-	if (fit) {
+	if (said === "fit") {
 		return fresh > 0
 			? `${homes} for sale that fit · ${fresh} new`
 			: `${homes} ${homes === 1 ? "home" : "homes"} for sale that ${homes === 1 ? "fits" : "fit"}`;
+	}
+	if (said === "any") {
+		return fresh > 0
+			? `${homes} for sale · ${fresh} new`
+			: `${homes} ${homes === 1 ? "home" : "homes"} for sale`;
 	}
 	const sale = `${homes} ${homes === 1 ? "home" : "homes"} for sale in your budget`;
 	return fresh > 0 ? `${homes} for sale in your budget · ${fresh} new` : sale;
@@ -180,7 +191,7 @@ export function figureParts(fact: string): { value: string; label: string } {
 export function initials(name: string): string {
 	return name
 		.split(/\s+/)
-		.filter((w) => /^[A-Za-z]/.test(w))
+		.filter((w) => /^\p{L}/u.test(w))
 		.slice(0, 2)
 		.map((w) => w.charAt(0).toUpperCase())
 		.join("");

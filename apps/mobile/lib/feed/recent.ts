@@ -1,6 +1,6 @@
 /**
- * What the You tab's RECENT list shows, and what "Bring back" needs to undo
- * (phase140).
+ * What the You tab's RECENT list shows, and what taking a heart back needs to
+ * undo (phase140).
  *
  * ── Why this is a SNAPSHOT and not just an id ───────────────────────────────
  *
@@ -29,14 +29,14 @@
  * ── Every film shown, not only the verdicts (phase822) ──────────────────────
  *
  * Owner, 2026-12-08: 「you tab recent里没有实时更新」 — 「刷过的片子没进
- * Recent」. Since a swipe stopped being a verdict (phase414) only a heart or a
- * thumbs-down reached the list, so a buyer who had watched ten films found it
+ * Recent」. Since a swipe stopped being a verdict (phase414) only a heart
+ * reached the list, so a buyer who had watched ten films found it
  * unchanged. A place now goes in as it comes to the front of the deck, with no
- * verdict; a heart or a thumbs-down given later is written onto the same row.
+ * verdict; a heart given later is written onto the same row.
  *
  * Pure: no react, no store, no clock — `at` is supplied by the caller.
  */
-import type { FeedCardV3, SwipeVerdict } from "./card-types";
+import type { FeedCardV3 } from "./card-types";
 
 /** How many verdicts the list keeps. Older entries fall off the end. */
 export const RECENT_CAP = 30;
@@ -44,8 +44,8 @@ export const RECENT_CAP = 30;
 export interface RecentEntry {
 	id: string;
 	kind: "listing" | "community" | "area";
-	/** The heart ("right") or the thumbs-down ("left"); absent when only seen. */
-	verdict?: SwipeVerdict;
+	/** The heart; absent when only seen. */
+	verdict?: "right";
 	/** Epoch ms of the verdict, or of the film coming to the front. */
 	at: number;
 	/** The card's own headline — an address, or a community's or city's name. */
@@ -57,7 +57,7 @@ export interface RecentEntry {
 	geoUnitId?: string;
 	/**
 	 * The attention weight the swipe added to its geo tally (`swipeWeight`),
-	 * snapshotted so "Bring back" subtracts the same amount. Absent on entries
+	 * snapshotted so that taking it back subtracts the same amount. Absent on entries
 	 * from before weighting existed — those added exactly 1.
 	 */
 	weight?: number;
@@ -65,7 +65,7 @@ export interface RecentEntry {
 
 /**
  * A place as RECENT knows it, before any verdict: what a screen that is not
- * the deck hands over to record one (`useFeedSession.setVerdict`).
+ * the deck hands over to record one (`useFeedSession.setLiked`).
  */
 export type RecentPlace = Omit<RecentEntry, "verdict" | "at" | "weight">;
 
@@ -75,7 +75,7 @@ export type RecentPlace = Omit<RecentEntry, "verdict" | "at" | "weight">;
  */
 export function recentEntryFor(
 	card: FeedCardV3,
-	verdict: SwipeVerdict | undefined,
+	verdict: "right" | undefined,
 	at: number,
 	weight?: number,
 ): RecentEntry | null {
@@ -122,6 +122,12 @@ export function recentEntryFor(
 		};
 	}
 	return null;
+}
+
+/** A row as only shown: its heart taken back, or never given. */
+export function seenOnly(entry: RecentEntry): RecentEntry {
+	const { verdict: _verdict, weight: _weight, ...seen } = entry;
+	return seen;
 }
 
 /**

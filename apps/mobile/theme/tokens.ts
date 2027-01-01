@@ -108,25 +108,19 @@ export const colors = {
 } as const;
 
 /**
- * One colour per compared place (phase386) — the side-by-side screen's bars,
- * lines and dots. A place keeps its colour down the whole page, by the column
- * it was picked in; five slots because five is the most a compare holds.
- *
- * Since phase390 also the parts of one total on a place's own page (the
- * cost donut) — the same job, telling things apart.
- *
- * Identity only: never "better" or "worse" (`pos` / `neg` say that), and every
- * mark that wears one also carries the place's name. Checked as a set against
- * the white surface for colour-blind separation of neighbouring slots — keep
- * the order when changing a value.
+ * What a place is, by the colour of its tag (phase1652): the card's, over the
+ * film, and the tiles' in Search, Saved and Send picks. White words on all
+ * four, 7:1 or more. Owner, 2027-01-01, off `/demos/kind-tags-v2`: 「大小不用
+ * 改变 … 变颜色就行 宝石色吧」 — for this tag alone; the rest of the app has one
+ * colour, the green, which is a community's here.
  */
-export const compareSeries = [
-	"#00856A",
-	"#3272C0",
-	"#D2622A",
-	"#B8508A",
-	"#B98A10",
-] as const;
+export const kindFill = {
+	Community: "#0E4534",
+	City: "#1D4FA0",
+	"Metro area": "#6B2F86",
+	Home: "#A3283F",
+} as const;
+export type KindWord = keyof typeof kindFill;
 
 /**
  * Redline card tokens (2026-07-30) — the owner-supplied "Percho Swipe Cards"
@@ -295,11 +289,26 @@ export const feedHeader = {
 	backArm: "#0E4534",
 	/** The homes deck's Next disc, pressed (phase834). */
 	nextPressed: "#0A3226",
-	/** Its progress: homes ahead, homes passed, and Next on the last home. */
+	/** Its progress: homes ahead, homes passed. */
 	trackAhead: "#E3E3DF",
 	trackSeen: "#9DBDB0",
-	trackOff: "#C4C4C0",
 } as const;
+
+/**
+ * The slices of a metro area's jobs by field, in their order (phase1599): six
+ * fields and what is left over. The only many-coloured chart in the app; the
+ * six were checked against each other for colour-blind readers in THIS order,
+ * so a slice is not to be given another's place. `ink` is its percentage's.
+ */
+export const jobSlice = [
+	{ fill: "#257DE0", ink: "#FFFFFF" },
+	{ fill: "#F47230", ink: "#111111" },
+	{ fill: "#00B894", ink: "#111111" },
+	{ fill: "#F2A600", ink: "#111111" },
+	{ fill: "#EE7FAC", ink: "#111111" },
+	{ fill: "#008A17", ink: "#FFFFFF" },
+	{ fill: "#BDBDBD", ink: "#111111" },
+] as const;
 
 /**
  * Redline radii the redline names that the app's five-step `radii` scale has no
@@ -450,7 +459,7 @@ export const explore = {
 	posInk: "#0E4534",
 	negBg: "#F6E7D6",
 	negInk: "#96551A",
-	/** The trade-off half of a place's facts: `negBg` thinned to a wash (phase1210). */
+	/** The Heads up strip of a place's facts: `negBg` thinned to a wash (phase1210). */
 	negWash: "#FFFAF4",
 	/** `--scrim` — dark glass chip over the hero media (counter, ⊞, 🔊). */
 	scrim: "rgba(8,16,13,0.55)",

@@ -47,6 +47,9 @@ export const REGION_LABEL: Readonly<Record<Region, string>> = {
 	northwest: "Northwest Atlanta",
 };
 
+/** The metro area they are the parts of, by the slug of its page. */
+export const ATLANTA_AREA = "greater-atlanta-ga";
+
 export function isRegion(v: string): v is Region {
 	return v in REGION_LABEL;
 }

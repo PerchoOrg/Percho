@@ -4,12 +4,8 @@ import {
 	type FinderFilters,
 	type FinderPlace,
 	NO_FILTERS,
-	filtersCount,
-	filtersLine,
 	findPlaces,
 	groupsOn,
-	kindsWords,
-	nearPlaces,
 	rangeWords,
 	toggled,
 	whereWords,
@@ -121,8 +117,6 @@ describe("findPlaces", () => {
 		).toBeLessThan(lake.length);
 	});
 
-	// The one kind the phone still sets (phase1083): More's "Lot size" option
-	// reads "1/3 acre or more", and this is what holds it to that.
 	it("finds by big lots the places whose middle lot is a third of an acre or more", () => {
 		const big = findPlaces(PLACES, NO_FILTERS, "lots");
 		expect(big.length).toBeGreaterThan(0);
@@ -135,56 +129,13 @@ describe("findPlaces", () => {
 	});
 });
 
-describe("nearPlaces", () => {
-	it("offers what misses one thing when nothing passes, the asked city first", () => {
-		const f = {
-			...NO_FILTERS,
-			where: ["Cumming"],
-			kinds: ["condo" as const],
-		};
-		expect(findPlaces(PLACES, f)).toEqual([]);
-		const near = nearPlaces(PLACES, f);
-		expect(near.length).toBeGreaterThan(0);
-		expect(near.length).toBeLessThanOrEqual(6);
-		expect(near[0]?.city).toBe("Cumming");
-	});
-
-	it("offers nothing when nothing was asked", () => {
-		expect(nearPlaces(PLACES, NO_FILTERS)).toEqual([]);
-	});
-});
-
 describe("words", () => {
 	it("says the conditions as the slots print them", () => {
 		// Unset, a slot names itself.
 		expect(whereWords([])).toBe("Where");
 		expect(whereWords(["Cumming", "Suwanee", "Duluth"])).toBe("Cumming +2");
-		expect(kindsWords([])).toBe("Home");
-		expect(kindsWords(["townhome"])).toBe("Townhomes");
 		expect(toggled(["a", "b"], "a")).toEqual(["b"]);
 		expect(toggled(["a"], "b")).toEqual(["a", "b"]);
-	});
-	it("counts and says what one Filters button holds (phase1127)", () => {
-		expect(filtersCount(NO_FILTERS)).toBe(0);
-		expect(filtersLine(NO_FILTERS)).toBe("");
-		const f: FinderFilters = {
-			...NO_FILTERS,
-			where: ["|north"],
-			commute: { to: "perimeter", max: 45 },
-			budget: { min: 500_000, max: 900_000 },
-			kinds: ["townhome"],
-			bedsMin: 4,
-			amenities: ["pool", "gated"],
-		};
-		// Where is one thing, places and drive together; so is each of More's groups.
-		expect(filtersCount(f)).toBe(5);
-		expect(filtersLine(f)).toBe(
-			"North Atlanta · 45 min to Perimeter · $500K–$900K · Townhomes · 2 more",
-		);
-		// A place of work with no most narrows nothing, but there is something to clear.
-		expect(
-			filtersCount({ ...NO_FILTERS, commute: { to: "airport", max: null } }),
-		).toBe(1);
 	});
 });
 

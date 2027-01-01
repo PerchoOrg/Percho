@@ -15,6 +15,7 @@
  * Trailing slashes are stripped here so callers can always write `${apiBase()}/api/...`.
  */
 import Constants from "expo-constants";
+import { useLangStore } from "../../state/lang";
 import { LISTINGS_IN_APP } from "../listings-in-app";
 
 const PRODUCTION = "https://www.percho.co";
@@ -44,16 +45,37 @@ export function listingDetailUrl(idOrSlug: string): string {
 }
 
 /**
- * `/api/mobile/finder?<conditions>` — which communities pass the Search
- * finder's conditions (phase780). `query` is `finderQuery`'s, with the stage.
+ * What Saved writes of these places (phase1595): `/api/mobile/communities?ids=`
+ * and `/api/mobile/listings?ids=`, 24 ids at most.
  */
-export function finderUrl(query: string): string {
-	return `${apiBase()}/api/mobile/finder?${query}`;
+export function savedPlacesUrl(
+	kind: "community" | "listing",
+	ids: readonly string[],
+): string {
+	const path = kind === "listing" ? "listings" : "communities";
+	return `${apiBase()}/api/mobile/${path}?ids=${ids.join(",")}`;
+}
+
+/** `/api/mobile/finder/homes` — every home for sale or under contract, as Filters read them (phase1653). */
+export function liveHomesUrl(): string {
+	return `${apiBase()}/api/mobile/finder/homes`;
+}
+
+/**
+ * An answer with its lines in the buyer's language beside its English
+ * (`inLang`, phase1593). In English the address is as it was.
+ */
+function inTheirLanguage(url: string): string {
+	const { lang } = useLangStore.getState();
+	if (lang === "en") return url;
+	return `${url}${url.includes("?") ? "&" : "?"}lang=${lang}`;
 }
 
 /** `/api/mobile/community/<id-or-slug>` — the community detail endpoint. */
 export function communityDetailUrl(idOrSlug: string): string {
-	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}`,
+	);
 }
 
 /**
@@ -61,34 +83,72 @@ export function communityDetailUrl(idOrSlug: string): string {
  * (phase663). `film=1` (phase714): the kinds hold the film's own places too.
  */
 export function communityAroundUrl(idOrSlug: string): string {
-	return `${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around?film=1`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/community/${encodeURIComponent(idOrSlug)}/around?film=1`,
+	);
 }
 
 /**
- * A community cover as a small portrait card, resized by the site's own
- * `/api/photo/cover/…` (phase1000) instead of the Storage original (up to
- * 2.6 MB). A cover that is not in `community-covers` comes back as it is.
+ * A community cover cut small by the site's own `/api/photo/<size>/…`
+ * (`apps/web/lib/photos/sizes.ts`) instead of the Storage original, a
+ * megabyte of it and up to 2.6. A picture that is not in `community-covers`
+ * comes back as it is.
  */
-export function coverCardUrl(heroUrl: string): string {
+function coverAt(
+	size: "cover" | "coverWide" | "coverThird",
+	heroUrl: string,
+): string {
 	const m = /\/storage\/v1\/object\/public\/community-covers\/(.+)$/.exec(
 		heroUrl,
 	);
-	return m ? `${apiBase()}/api/photo/cover/${m[1]}` : heroUrl;
+	return m ? `${apiBase()}/api/photo/${size}/${m[1]}` : heroUrl;
 }
+
+/** As a portrait card, half a row wide (phase1000). */
+export const coverCardUrl = (heroUrl: string): string =>
+	coverAt("cover", heroUrl);
+
+/** As a small square or 4:3: a list's row (phase1597). */
+export const coverWideUrl = (heroUrl: string): string =>
+	coverAt("coverWide", heroUrl);
+
+/**
+ * As a mark on the map: a file of its own beside the cover
+ * (`apps/web/lib/communities/cover-mark.ts`). Seventy are drawn at once and an
+ * iPhone asks for four at a time, so it must not wait on our server. One that
+ * is not there is an error the mark answers with `coverWideUrl`.
+ */
+export const coverMarkUrl = (heroUrl: string): string =>
+	heroUrl.replace("/community-covers/", "/community-covers/marks/");
+
+/** As one of the three under "You may also like" (phase1597). */
+export const coverThirdUrl = (heroUrl: string): string =>
+	coverAt("coverThird", heroUrl);
 
 /** `/api/mobile/city/<slug>` — a city's Explore page. */
 export function cityDetailUrl(slug: string): string {
-	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}`,
+	);
+}
+
+/** `/api/mobile/area/<slug>` — a metro area's page (phase1461; `AreaDetailDTO`). */
+export function areaDetailUrl(slug: string): string {
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/area/${encodeURIComponent(slug)}`,
+	);
 }
 
 /** `/api/mobile/city/<slug>/around` — the same page after a city's film (phase714). */
 export function cityAroundUrl(slug: string): string {
-	return `${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`;
+	return inTheirLanguage(
+		`${apiBase()}/api/mobile/city/${encodeURIComponent(slug)}/around`,
+	);
 }
 
-/** `/api/mobile/lang/<lang>` — the films' subtitles and the server's lines in it (phase1123). */
-export function langUrl(lang: string): string {
-	return `${apiBase()}/api/mobile/lang/${lang}`;
+/** `/api/mobile/film/<uid>` — what a card draws over one film (phase1593, `FilmWords`). */
+export function filmUrl(uid: string): string {
+	return inTheirLanguage(`${apiBase()}/api/mobile/film/${uid}`);
 }
 
 /** `/api/mobile/feed` — the stage-aware pool endpoint (spec-v3 §1.7). */
@@ -117,6 +177,8 @@ export function feedPoolUrl(params: {
 	 * passes it, and only in a development bundle. Absent, the build decides.
 	 */
 	listings?: boolean;
+	/** False: the homes alone, none of the filmed places (phase1597). */
+	places?: boolean;
 }): string {
 	const q = new URLSearchParams({
 		stage: String(params.stage),
@@ -135,7 +197,11 @@ export function feedPoolUrl(params: {
 	if (params.videosOnly) q.set("videosOnly", "1");
 	if (params.videoFirst) q.set("videoFirst", "1");
 	if (params.focus) q.set(params.focus.kind, params.focus.id);
+	// What is drawn over a film is asked for as it comes up (`filmUrl`): every
+	// film's was 5 of this answer's 7 MB (phase1593).
+	q.set("words", "0");
 	if (!listings) q.set("listings", "0");
+	if (params.places === false) q.set("places", "0");
 	return `${apiBase()}/api/mobile/feed?${q.toString()}`;
 }
 
@@ -169,9 +235,23 @@ export function ratesUrl(): string {
  */
 const LISTINGS_FLAG = LISTINGS_IN_APP ? "" : "&listings=0";
 
-/** `/api/mobile/search?q=…` — listings + communities by text (phase D). */
+/**
+ * `/api/mobile/search?q=…` — listings + communities by text (phase D).
+ * `basic=1` (phase1554): this build has a card for a place with no film, so
+ * Search may answer with one.
+ */
 export function searchUrl(q: string): string {
-	return `${apiBase()}/api/mobile/search?q=${encodeURIComponent(q)}${LISTINGS_FLAG}`;
+	return `${apiBase()}/api/mobile/search?q=${encodeURIComponent(q)}&basic=1${LISTINGS_FLAG}`;
+}
+
+/** `/api/mobile/basic?kind=…&slug=…` — the card of a place with no film (phase1554). */
+export function basicCardUrl(kind: string, slug: string): string {
+	return `${apiBase()}/api/mobile/basic?kind=${kind}&slug=${encodeURIComponent(slug)}`;
+}
+
+/** `/api/mobile/basic?in=<city>` — the cards of a city's communities with no film. */
+export function basicWithinUrl(citySlug: string): string {
+	return `${apiBase()}/api/mobile/basic?in=${encodeURIComponent(citySlug)}`;
 }
 
 /**
@@ -202,20 +282,33 @@ export function mapPlacesUrl(): string {
 	return `${apiBase()}/api/mobile/map/places`;
 }
 
-/** `/api/mobile/map?minLat=…` — communities + homes in the viewport
- *  (phase281, the zoom-band map). */
-export function mapUrl(b: {
+/** The box a map read asks about. */
+export interface MapBounds {
 	minLat: number;
 	maxLat: number;
 	minLng: number;
 	maxLng: number;
-}): string {
-	const q = new URLSearchParams({
+}
+
+const boundsQuery = (b: MapBounds) =>
+	new URLSearchParams({
 		minLat: String(b.minLat),
 		maxLat: String(b.maxLat),
 		minLng: String(b.minLng),
 		maxLng: String(b.maxLng),
 	});
+
+/** `/api/mobile/map/basic` — the places with no film (phase1566): a box's
+ *  communities, or with no box every city and metro area. */
+export function mapBasicUrl(b?: MapBounds): string {
+	const url = `${apiBase()}/api/mobile/map/basic`;
+	return b ? `${url}?${boundsQuery(b).toString()}` : url;
+}
+
+/** `/api/mobile/map?minLat=…` — communities + homes in the viewport
+ *  (phase281, the zoom-band map). */
+export function mapUrl(b: MapBounds): string {
+	const q = boundsQuery(b);
 	if (!LISTINGS_IN_APP) q.set("listings", "0");
 	return `${apiBase()}/api/mobile/map?${q.toString()}`;
 }

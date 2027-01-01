@@ -18,7 +18,7 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
-import { communityDetailUrl } from "../../../lib/api/base";
+import { communityDetailUrl, coverCardUrl } from "../../../lib/api/base";
 import type { CommunityDetailDTO } from "../../../lib/community/detail-dto";
 import type {
 	HistoryRow,
@@ -206,20 +206,25 @@ export function SchoolsCard({ rows }: { rows: readonly SchoolRow[] }) {
 	);
 }
 
-/** The community a home sits in — the home's payload carries only its id. */
+/**
+ * The community a home sits in — the home's payload carries only its id.
+ * Undefined until it is read, null where it could not be.
+ */
 export function useCommunity(
 	communityId: string | undefined,
-): CommunityDetailDTO | null {
-	const [community, setCommunity] = useState<CommunityDetailDTO | null>(null);
+): CommunityDetailDTO | null | undefined {
+	const [community, setCommunity] = useState<CommunityDetailDTO | null>();
 	useEffect(() => {
 		if (!communityId) return;
 		let live = true;
 		fetch(communityDetailUrl(communityId))
 			.then((res) => (res.ok ? res.json() : null))
 			.then((data: CommunityDetailDTO | null) => {
-				if (live && data?.slug) setCommunity(data);
+				if (live) setCommunity(data?.slug ? data : null);
 			})
-			.catch(() => {});
+			.catch(() => {
+				if (live) setCommunity(null);
+			});
 		return () => {
 			live = false;
 		};
@@ -240,7 +245,7 @@ export function LivingInCard({
 	units,
 	onOpen,
 }: {
-	community: CommunityDetailDTO | null;
+	community: CommunityDetailDTO | null | undefined;
 	features?: readonly string[];
 	units?: number;
 	onOpen: (slug: string) => void;
@@ -260,7 +265,7 @@ export function LivingInCard({
 			<View style={styles.community}>
 				{!!community.heroUrl && (
 					<Image
-						source={{ uri: community.heroUrl }}
+						source={{ uri: coverCardUrl(community.heroUrl) }}
 						style={styles.communityThumb}
 						resizeMode="cover"
 					/>

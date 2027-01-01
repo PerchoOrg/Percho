@@ -40,6 +40,7 @@ import type {
 	SpotlightBy,
 } from "./card-types";
 import { TRADEOFFS } from "./content";
+import { mostSold } from "./for-sale";
 import type { FeedPool } from "./generate-feed";
 import type { GeoLevel, GeoStats, GeoUnit } from "./geo-unit";
 import { GEO_LEVELS } from "./geo-unit";
@@ -139,21 +140,13 @@ function strings(v: unknown): string[] {
  * positive number. Anything else yields `[]` and the card draws a plain bar,
  * which needs no structure to be correct.
  */
-function tourSegments(v: unknown): {
+export function tourSegments(v: unknown): {
 	name: string;
 	endFraction: number;
 	distance?: string;
-	lat?: number;
-	lng?: number;
 }[] {
 	if (!Array.isArray(v)) return [];
-	const out: {
-		name: string;
-		endFraction: number;
-		distance?: string;
-		lat?: number;
-		lng?: number;
-	}[] = [];
+	const out: ReturnType<typeof tourSegments> = [];
 	let prev = 0;
 	for (const raw of v) {
 		const r = rec(raw);
@@ -166,14 +159,10 @@ function tourSegments(v: unknown): {
 		// `endFraction` a bad one costs a wrong word on the label, not a wrong
 		// bar, so it is dropped on its own rather than failing the whole tour.
 		const distance = str(r.distance);
-		const lat = num(r.lat);
-		const lng = num(r.lng);
 		out.push({
 			name: str(r.name) ?? "",
 			endFraction,
 			...(distance ? { distance } : {}),
-			// Both or neither: half a point is no place on a map.
-			...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
 		});
 	}
 	return out;
@@ -351,7 +340,13 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const parentId = str(raw.parentId);
 	const heroUrl = str(raw.heroUrl);
 	const videoUrl = str(raw.videoUrl);
+	const stills = videoUrl ? [] : strings(raw.stills);
+	const within = num(raw.basicCommunities);
 	const citySlug = str(raw.citySlug);
+	const areaName = str(raw.areaName);
+	const areaSlug = str(raw.areaSlug);
+	const citySlugs = areaSlug ? strings(raw.citySlugs) : [];
+	const also = areaSlug ? str(raw.also) : undefined;
 	const segments = tourSegments(raw.tourSegments);
 	// Same shape, same checks: a chapter bar with a bad boundary is as wrong
 	// as a place bar with one.
@@ -359,7 +354,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		({ name, endFraction }) => ({ name, endFraction }),
 	);
 	const placeGlance = glance(raw.glance);
-	const subs = parseSubtitles(raw.subtitles);
+	const heat = num(raw.heat);
 	const frameCredits = parseSubtitles(raw.frameCredits);
 	return {
 		id,
@@ -370,12 +365,18 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		centroid: { lat, lng },
 		...(heroUrl ? { heroUrl } : {}),
 		...(videoUrl ? { videoUrl } : {}),
+		...(stills.length > 0 ? { stills } : {}),
+		...(within ? { basicCommunities: within } : {}),
 		...(citySlug ? { citySlug } : {}),
+		...(areaName ? { areaName } : {}),
+		...(areaSlug ? { areaSlug } : {}),
+		...(citySlugs.length > 0 ? { citySlugs } : {}),
+		...(also ? { also } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(chapters.length > 0 ? { tourChapters: chapters } : {}),
-		...(subs.length > 0 ? { subtitles: subs } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
+		...(heat !== undefined ? { heat } : {}),
 		communityCount: num(raw.communityCount) ?? 0,
 		sampleCommunityNames: strings(raw.sampleCommunityNames).slice(0, 3),
 		stats: stats(raw.stats),
@@ -564,6 +565,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 
 	const county = str(raw.county);
 	const videoUrl = str(raw.videoUrl);
+	const stills = videoUrl ? [] : strings(raw.stills);
 	const posterUrl = str(raw.posterUrl);
 	const geoUnitId = str(raw.geoUnitId);
 	// Both or neither — a lone coordinate cannot place a point.
@@ -578,8 +580,8 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 	// (2026-08-15). No validation beyond non-empty strings: the server owns the
 	// vocabulary, and a stale build must not drop pills for the whole pool.
 	const signalList = signals(raw.signals);
+	const shows = strings(raw.filmTags);
 	const segments = tourSegments(raw.tourSegments);
-	const subs = parseSubtitles(raw.subtitles);
 	const frameCredits = parseSubtitles(raw.frameCredits);
 	const placeGlance = glance(raw.glance);
 	const facts = homeFacts(raw.homeFacts);
@@ -602,6 +604,7 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		heroUrl,
 		...(videoUrl ? { videoUrl } : {}),
 		...(videoUrl && posterUrl ? { posterUrl } : {}),
+		...(stills.length > 0 ? { stills } : {}),
 		...(geoUnitId ? { geoUnitId } : {}),
 		...(lat !== undefined && lng !== undefined ? { lat, lng } : {}),
 		...(priceLabel ? { priceLabel } : {}),
@@ -610,8 +613,8 @@ export function parseCommunity(v: unknown): CommunityCardV3 | null {
 		...(d.length > 0 ? { dims: d } : {}),
 		...(r.length > 0 ? { reasons: r } : {}),
 		...(signalList.length > 0 ? { signals: signalList } : {}),
+		...(shows.length > 0 ? { filmTags: shows } : {}),
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
-		...(subs.length > 0 ? { subtitles: subs } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
 		...(facts ? { homeFacts: facts } : {}),
@@ -704,6 +707,14 @@ function roomPhotos(v: unknown): Record<string, DoorPhoto[]> {
 	return out;
 }
 
+/** "33.8,-84.4", as `NEAR_HEADER` says where the phone is. */
+function nearPoint(v: unknown): FeedPool["near"] {
+	const [lat, lng] = (str(v) ?? "").split(",").map(Number.parseFloat);
+	return Number.isFinite(lat) && Number.isFinite(lng)
+		? { lat: lat as number, lng: lng as number }
+		: undefined;
+}
+
 export function parsePoolResponse(body: unknown): ParsedPoolPage {
 	const raw = rec(body);
 	const pool = rec(raw?.pool);
@@ -725,6 +736,20 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 	const geoUnits = Array.isArray(pool.geoUnits) ? pool.geoUnits : [];
 	const listings = Array.isArray(pool.listings) ? pool.listings : [];
 	const communities = Array.isArray(pool.communities) ? pool.communities : [];
+	// The metro areas' cards (phase1461), a field of their own. Only one with a
+	// film — or the photographs that stand in for it (phase1554) — and a page
+	// is a card: this deck has no other face for an area.
+	const areas = (Array.isArray(pool.areas) ? pool.areas : [])
+		.map(parseGeoUnit)
+		.filter(
+			(u): u is GeoUnit =>
+				u !== null &&
+				u.level === "area" &&
+				!!u.areaSlug &&
+				!!(u.videoUrl || u.stills),
+		);
+
+	const near = nearPoint(raw?.near);
 
 	const parsedListings = listings
 		.map(parseListing)
@@ -736,11 +761,15 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 				.map(parseGeoUnit)
 				.filter((u): u is GeoUnit => u !== null),
 			listings: parsedListings,
-			communities: communities
-				.map(parseCommunity)
-				.filter((c): c is CommunityCardV3 => c !== null),
+			communities: mostSold(
+				communities
+					.map(parseCommunity)
+					.filter((c): c is CommunityCardV3 => c !== null),
+			),
 			dimPhotos: dimPhotos(pool.dimPhotos),
 			roomPhotos: roomPhotos(pool.roomPhotos),
+			...(areas.length > 0 ? { areas } : {}),
+			...(near ? { near } : {}),
 		},
 		done: raw?.done === true,
 	};

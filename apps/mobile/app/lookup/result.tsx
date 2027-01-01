@@ -34,7 +34,7 @@ import { SpotlightPlayer } from "../../components/agent/SpotlightPlayer";
 import { HouseForSale } from "../../components/lookup/HouseForSale";
 import { SendToClient } from "../../components/lookup/SendToClient";
 import { PageBar } from "../../components/page-bar/PageBar";
-import { EmptySearchActions } from "../../components/search/EmptySearchActions";
+import { TourActions } from "../../components/search/TourActions";
 import { useHomesOn } from "../../hooks/use-test-homes";
 import type { PickTile } from "../../lib/agent/api";
 import { figuresLine } from "../../lib/agent/picks";
@@ -47,6 +47,7 @@ import {
 	tileLines,
 } from "../../lib/lookup/result";
 import { homeLines } from "../../lib/place/lines";
+import { openPlace } from "../../lib/place/open-card";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { colors, radii } from "../../theme/tokens";
@@ -57,14 +58,8 @@ function openHome(id: string | undefined) {
 	if (id) router.push({ pathname: "/listing/[id]", params: { id } });
 }
 
-/** A place's own page: a city's or a community's. */
-function openPlace(t: PickTile) {
-	router.push(
-		t.kind === "city"
-			? { pathname: "/city/[slug]", params: { slug: t.slug } }
-			: { pathname: "/community/[slug]", params: { slug: t.slug } },
-	);
-}
+const tilePath = (t: PickTile) =>
+	`/${t.kind === "city" ? "city" : "community"}/${t.slug}`;
 
 export default function LookupResultScreen() {
 	const { q = "" } = useLocalSearchParams<{ q?: string }>();
@@ -123,6 +118,12 @@ export default function LookupResultScreen() {
 
 	const view = lookupView(result);
 	const send = (t: PickTile) => setSending(t);
+	/** A place's card, among the filmed ones the page offers with it. */
+	const openTile = (t: PickTile) => {
+		const beside =
+			view.kind === "standIn" && view.lead ? [view.lead, ...view.rest] : [];
+		void openPlace(beside.map(tilePath), tilePath(t), "search");
+	};
 
 	/** A place drawn large: its tour, or its picture when it has none. */
 	const big = (t: PickTile & { miles?: number }) => (
@@ -140,7 +141,7 @@ export default function LookupResultScreen() {
 				/>
 			)}
 			<View style={styles.nameRow}>
-				<Pressable style={styles.nameText} onPress={() => openPlace(t)}>
+				<Pressable style={styles.nameText} onPress={() => openTile(t)}>
 					<Text style={styles.name}>{t.name}</Text>
 					<Text style={styles.muted}>{tileLines(t).where}</Text>
 				</Pressable>
@@ -202,7 +203,7 @@ export default function LookupResultScreen() {
 							) : null}
 							<Pressable
 								style={[isAgent ? styles.outline : styles.primary, styles.half]}
-								onPress={() => openPlace(view.card)}
+								onPress={() => openTile(view.card)}
 								accessibilityRole="button"
 							>
 								<Text
@@ -234,35 +235,28 @@ export default function LookupResultScreen() {
 									{...(isAgent
 										? { right: <SendPill onPress={() => send(t)} /> }
 										: {})}
-									onPress={() => openPlace(t)}
+									onPress={() => openTile(t)}
 								/>
 							))}
 						</View>
-						<EmptySearchActions
-							query={view.name ?? result.address?.line ?? q}
-							placeKind="community"
-							{...(view.name ? { placeName: view.name } : {})}
-							{...(result.community
-								? { placeCommunityId: result.community.id }
-								: {})}
-							candidates={[]}
-							picked={null}
-							onPick={() => {}}
-							onPlacePin={() => {}}
-							requested={requested}
-							onRequested={() => setRequested(true)}
-							side
-							known={
-								result.community
-									? { communityId: result.community.id }
-									: {
-											pin: {
-												lat: result.address?.lat ?? 0,
-												lng: result.address?.lng ?? 0,
-											},
-										}
-							}
-						/>
+						<View style={styles.actions}>
+							<TourActions
+								query={view.name ?? result.address?.line ?? q}
+								{...(view.name ? { name: view.name } : {})}
+								where={
+									result.community
+										? { communityId: result.community.id }
+										: {
+												pin: {
+													lat: result.address?.lat ?? 0,
+													lng: result.address?.lng ?? 0,
+												},
+											}
+								}
+								requested={requested}
+								onRequested={() => setRequested(true)}
+							/>
+						</View>
 					</>
 				) : null}
 
@@ -332,6 +326,7 @@ const styles = StyleSheet.create({
 	center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 10 },
 	body: { paddingBottom: 48 },
 	pad: { paddingHorizontal: 20 },
+	actions: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
 	address: { ...textStyles.footnote, color: colors.ink2, marginTop: 4 },
 	isIn: {
 		...textStyles.title1,

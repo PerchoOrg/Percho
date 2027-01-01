@@ -5,9 +5,11 @@
  * each list under it opens by itself.
  *
  * A row pulled left (phase1151, `SwipeRow`) shows Unread — or Read — and
- * Archive; on the page of archived ones, Unarchive and Delete (phase1154).
+ * Archive; on the page of archived ones, Unarchive and Delete (phase1154). The
+ * lists of a phone with no account (phase1643) have neither: no `onArchive`.
  */
 import { router } from "expo-router";
+import type { ReactNode } from "react";
 import {
 	Image,
 	Text as NativeText,
@@ -18,7 +20,7 @@ import {
 import type { InboxRow } from "../../lib/messages/inbox";
 import { lastIsOurs, lastLine, rowTime } from "../../lib/messages/thread";
 import type { BuyerPick } from "../../lib/you/agent-picks";
-import { colors, radii } from "../../theme/tokens";
+import { colors, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Face } from "../Face";
 import { Text, useTx } from "../Text";
@@ -34,16 +36,19 @@ export function Inbox({
 	onArchive,
 	onUnread,
 	onDelete,
+	foot,
 }: {
 	rows: readonly InboxRow[];
 	/** The rows marked unread by hand, by `mark`. */
 	unread: Readonly<Record<string, true>>;
 	/** These are the archived ones: the pull shows Unarchive and Delete. */
 	archived?: boolean;
-	onArchive: (row: InboxRow, on: boolean) => void;
-	onUnread: (row: InboxRow, on: boolean) => void;
+	onArchive?: (row: InboxRow, on: boolean) => void;
+	onUnread?: (row: InboxRow, on: boolean) => void;
 	/** An archived row's Delete. */
 	onDelete?: (row: InboxRow) => void;
+	/** Inside the card, under the rows. */
+	foot?: ReactNode;
 }) {
 	const say = useTx();
 	const now = new Date();
@@ -59,31 +64,33 @@ export function Inbox({
 					<SwipeRow
 						key={r.key}
 						actions={
-							archived
-								? [
-										{
-											label: "Unarchive",
-											tone: "ink",
-											onPress: () => onArchive(r, false),
-										},
-										{
-											label: "Delete",
-											tone: "danger",
-											onPress: () => onDelete?.(r),
-										},
-									]
-								: [
-										{
-											label: fresh ? "Read" : "Unread",
-											tone: "accent",
-											onPress: () => onUnread(r, !fresh),
-										},
-										{
-											label: "Archive",
-											tone: "ink",
-											onPress: () => onArchive(r, true),
-										},
-									]
+							!onArchive
+								? []
+								: archived
+									? [
+											{
+												label: "Unarchive",
+												tone: "ink",
+												onPress: () => onArchive(r, false),
+											},
+											{
+												label: "Delete",
+												tone: "danger",
+												onPress: () => onDelete?.(r),
+											},
+										]
+									: [
+											{
+												label: fresh ? "Read" : "Unread",
+												tone: "accent",
+												onPress: () => onUnread?.(r, !fresh),
+											},
+											{
+												label: "Archive",
+												tone: "ink",
+												onPress: () => onArchive(r, true),
+											},
+										]
 						}
 					>
 						<Pressable
@@ -124,29 +131,37 @@ export function Inbox({
 										onPress={() => openPick(p)}
 										accessibilityRole="button"
 									>
-										<View style={styles.top}>
-											{/* The list's name is the agent's own words. */}
-											<NativeText
-												style={[
-													t ? styles.pickTitle : styles.last,
-													!t && fresh && styles.lastUnread,
-												]}
-												numberOfLines={1}
-											>
-												{p.title}
-											</NativeText>
-											{!t && n === 0 && fresh ? (
-												<View style={styles.dot} />
-											) : null}
-										</View>
+										{/* The list's name is the agent's own words; once, when the
+										    last message is this list itself. */}
+										{r.picks.length === 1 && line === p.title ? null : (
+											<View style={styles.top}>
+												<NativeText
+													style={[
+														t ? styles.pickTitle : styles.last,
+														!t && fresh && styles.lastUnread,
+													]}
+													numberOfLines={1}
+												>
+													{p.title}
+												</NativeText>
+												{!t && n === 0 && fresh ? (
+													<View style={styles.dot} />
+												) : null}
+											</View>
+										)}
 										{p.covers.length > 0 ? (
 											<View style={styles.covers}>
 												{p.covers.map((uri) => (
-													<Image
-														key={uri}
-														source={{ uri }}
-														style={styles.cover}
-													/>
+													<View key={uri}>
+														<Image source={{ uri }} style={styles.cover} />
+														{p.likedCovers?.includes(uri) ? (
+															<View style={styles.heart}>
+																<NativeText style={styles.heartTxt}>
+																	♥
+																</NativeText>
+															</View>
+														) : null}
+													</View>
 												))}
 											</View>
 										) : null}
@@ -157,6 +172,7 @@ export function Inbox({
 					</SwipeRow>
 				);
 			})}
+			{foot}
 		</View>
 	);
 }
@@ -196,6 +212,18 @@ const styles = StyleSheet.create({
 	pick: { gap: 6, paddingTop: 2 },
 	pickTitle: { ...textStyles.note, fontSize: 13, color: colors.ink3, flex: 1 },
 	covers: { flexDirection: "row", gap: 7 },
+	heart: {
+		position: "absolute",
+		right: -4,
+		bottom: -4,
+		width: 18,
+		height: 18,
+		borderRadius: 9,
+		backgroundColor: colors.surface,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	heartTxt: { fontSize: 11, lineHeight: 14, color: redline.saved },
 	cover: {
 		width: 36,
 		height: 36,

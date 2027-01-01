@@ -36,6 +36,7 @@ import {
 } from "../../lib/search/map-places";
 import { colors, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Hint } from "../Hint";
 import { MapRail, type MapRailCard } from "../search/MapRail";
 import { ViewSwitch } from "../search/ViewSwitch";
 import { CountMark, MARK_TAP_RADIUS_PX } from "../search/map-marks";
@@ -191,13 +192,15 @@ export function HomesMap({
 			</MapView>
 
 			{points.length === 0 || (cards.length === 0 && inView.length > 0) ? (
-				<View style={styles.note} pointerEvents="none">
-					<Text style={styles.noteTxt}>
-						{points.length === 0
-							? "No homes to show here."
-							: "Tap a green dot to move in closer."}
-					</Text>
-				</View>
+				points.length === 0 ? (
+					<View style={styles.note} pointerEvents="none">
+						<Text style={styles.noteTxt}>No homes to show here.</Text>
+					</View>
+				) : (
+					<View style={styles.hint} pointerEvents="none">
+						<Hint line="Tap a green dot to zoom in" on="page" low />
+					</View>
+				)
 			) : null}
 
 			{cards.length > 0 ? (
@@ -299,6 +302,13 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.14,
 		shadowRadius: 6,
 		shadowOffset: { width: 0, height: 2 },
+	},
+	hint: {
+		position: "absolute",
+		top: 12,
+		left: 0,
+		right: 0,
+		alignItems: "center",
 	},
 	noteTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
 	price: {

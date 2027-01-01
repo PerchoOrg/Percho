@@ -48,14 +48,14 @@ const PAST_OPENING: SignalState = {
 	questionSkips: Object.fromEntries(OPENERS.map((q) => [q.id, 2])),
 };
 
-/** The first question in a deck's first eight cards — its seventh, a trade-off. */
+/** The first question in a deck's first twelve cards — its eleventh, a trade-off. */
 function firstQuestion(signals: SignalState): TradeoffCardV3 | undefined {
 	return generateFeed({
 		stage: 4,
 		signals,
 		pool,
 		seenIds: [],
-		count: 8,
+		count: 12,
 		listings: false,
 	}).cards.find((c): c is TradeoffCardV3 => c.kind === "tradeoff");
 }
@@ -200,10 +200,12 @@ describe("every place question, on the live pool", () => {
 		);
 	});
 
-	it("words the drive question's homes from the places behind each answer", () => {
+	it("words the drive question's homes and drive from the places behind each answer", () => {
 		const drive = DEALT.find((q) => q.id === "to-drive");
 		expect(drive?.options?.[0]?.detail).toMatch(/^Around [\d,]+ sq ft$/);
-		expect(drive?.options?.[1]?.detail).toMatch(/^Around [\d,]+ sq ft$/);
+		expect(drive?.options?.[1]?.detail).toMatch(
+			/^Around \d+ min to the highway$/,
+		);
 		expect(drive?.options?.[2]?.detail).toBeUndefined();
 	});
 

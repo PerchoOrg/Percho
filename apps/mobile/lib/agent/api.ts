@@ -14,6 +14,7 @@ import type {
 } from "@percho/shared/messages";
 import { apiBase } from "../api/base";
 import type { SentMedia } from "../messages/media";
+import { readsAreOld } from "../one-ask";
 import { supabase } from "../supabase";
 
 export type AgentCard = {
@@ -203,6 +204,10 @@ export async function apiCall<T>(
 		return { ok: true, data: json as T };
 	} catch {
 		return { ok: false, status: 0, error: "offline" };
+	} finally {
+		// A write may have changed the lists the tabs keep, answered or not:
+		// they are read again when next asked for (`oneAsk`, phase1601).
+		if (init?.method && init.method !== "GET") readsAreOld();
 	}
 }
 
@@ -239,10 +244,23 @@ export const placeFromPoints = (points: { lat: number; lng: number }[]) =>
 export const AREA_RADIUS_M = { small: 250, medium: 500, large: 1000 } as const;
 export type AreaSize = keyof typeof AREA_RADIUS_M;
 
-/** Where Google puts a typed name (phase448). */
-export const locatePlace = (q: string) =>
-	call<{ at: { lat: number; lng: number; label: string } | null }>(
-		`/places/locate?q=${encodeURIComponent(q)}`,
+/**
+ * Where Google puts a typed name (phase448): in the city typed beside it, or
+ * near where the photos were taken (phase1614). `city`: the answer is the
+ * city's own point.
+ */
+export const locatePlace = (
+	q: string,
+	where: { city: string } | { near: { lat: number; lng: number } },
+) =>
+	call<{
+		at: { lat: number; lng: number; label: string; city?: boolean } | null;
+	}>(
+		`/places/locate?q=${encodeURIComponent(q)}&${
+			"near" in where
+				? `near=${where.near.lat},${where.near.lng}`
+				: `city=${encodeURIComponent(where.city)}`
+		}`,
 	);
 
 /** The community a name, a pin and a size describe, or null for a new place (phase448). */
@@ -442,6 +460,15 @@ export type PickListItem = {
 	createdAt: string;
 	/** Each community in order: its cover, the client's answer, whether they looked. */
 	marks?: PickMark[];
+	// Lists by person (phase1636); all absent from an older server.
+	/** A link for several people: each who opens it has a list of their own, which says so by `fromId`. */
+	shared?: boolean;
+	/** The link this list belongs to, or the client's list it was opened from by somebody else. */
+	fromId?: string | null;
+	/** Its people, on a link for several. */
+	people?: { all: number; opened: number; sent: number };
+	/** When its client sent their shortlist. */
+	answeredAt?: string | null;
 };
 
 export type PickMark = {
@@ -478,6 +505,33 @@ export type PickDetail = PickListItem & {
 	places: (PickTile & { reaction: PickReaction | null })[];
 	fresh: PickHome[];
 	followers: number;
+	/**
+	 * Everybody with a list from this one (phase1636): a link's people, or those
+	 * who opened a client's own link beside them. Absent from an older server.
+	 */
+	persons?: PickPerson[];
+};
+
+/** One person of a list for several, with what they answered. */
+export type PickPerson = {
+	/** Their own list. */
+	id: string;
+	/** Null until they say it. */
+	name: string | null;
+	url: string;
+	/** They have the app and are connected. */
+	inApp: boolean;
+	/** They opened the link themselves: the agent did not name them. */
+	selfMade: boolean;
+	draft: boolean;
+	openedAt: string | null;
+	answeredAt: string | null;
+	answers: {
+		placeId: string;
+		answer: "like" | "maybe" | "pass" | null;
+		passReason: string | null;
+		note: string | null;
+	}[];
 };
 
 /** Picks the agent named and keeps, to send to other clients (phase893). */
@@ -499,7 +553,8 @@ export type PicksToSend = {
 	saved: {
 		id?: string;
 		name: string;
-		filters: FinderFilters;
+		/** `by`: they were asked of the homes for sale (phase1653). */
+		filters: FinderFilters & { by?: "homes" };
 		kind: FinderKind;
 		communityIds: string[];
 		cityIds: string[];
@@ -516,6 +571,11 @@ export type PicksToSend = {
 	watchNew: boolean;
 	/** Made at Create picks, a draft until shared (phase921). */
 	draft?: boolean;
+	/**
+	 * One link for all of them, each opening it to their own list (phase1636).
+	 * `id`: one made before, which these clients are added to.
+	 */
+	link?: { id?: string; title?: string; note?: string; lang: Lang };
 };
 
 /** The agent's clients, who waits first, and every list of theirs (phase1137). */
@@ -568,7 +628,9 @@ export const actOnClient = (
 		| { action: "block" | "unblock" }
 		| { action: "report"; installId: string }
 		/** The lists of the client `key` names are this person's too. */
-		| { action: "join"; key: string },
+		| { action: "join"; key: string }
+		/** It was somebody else who joined from this client's link (phase1636). */
+		| { action: "part" },
 ) => call<ClientDetail>(`/clients/${key}`, { method: "PATCH", body: act });
 
 export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
@@ -582,10 +644,13 @@ export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
 
 /** One list per client from the same picks, which are saved (phase893). */
 export const sendPicks = (input: PicksToSend) =>
-	call<{ saved: SavedPicks; picks: PickDetail[] }>("/picks", {
-		method: "POST",
-		body: input,
-	});
+	call<{ saved: SavedPicks; picks: PickDetail[]; link?: PickDetail }>(
+		"/picks",
+		{
+			method: "POST",
+			body: input,
+		},
+	);
 
 /** One saved picks with its communities and the lists sent from it (phase902). */
 export type SavedDetail = SavedPicks & {

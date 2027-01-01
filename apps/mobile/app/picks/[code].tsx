@@ -4,12 +4,24 @@ import {
 	PASS_REASONS,
 	PASS_REASON_WORDS,
 	type PassReason,
+	type PersonSaid,
+	answerSender,
+	placeSaid,
 } from "@percho/shared/picks";
-import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { router, useLocalSearchParams, useNavigation } from "expo-router";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import {
 	ActivityIndicator,
+	AppState,
 	Image,
+	KeyboardAvoidingView,
 	Text as NativeText,
 	Pressable,
 	ScrollView,
@@ -27,13 +39,18 @@ import {
  * letter, then each place — its tour playing in place, the agent's line, its
  * three figures, the homes in budget (a community's), and a heart / a pass / a
  * note that reach the agent as the page's do. "Explore this neighborhood"
- * (or city) opens the place's own page in the app, with its highlights, map
- * and tools. The list is marked opened when the screen loads.
+ * (or city) opens the place's card in the app (phase1471), and from it the
+ * place's own page, with its highlights, map and tools. The list is marked
+ * opened when the screen loads.
  *
- * Signed in, an answer here is also the app's own (phase921; owner: 「如果用户
- * 已经注册了 在picks里的喜欢与否应该直接反映在app里」): a heart likes and saves
- * the place, a pass hides it, as a card's buttons do (`state/verdict.ts`); and
- * the answers given on the web page before are taken in when the list opens.
+ * Signed in, a like here is also the app's own (phase921; owner: 「如果用户
+ * 已经注册了 在picks里的喜欢与否应该直接反映在app里」): it likes and saves the
+ * place, as a card's heart does; and the answers given on the web page before
+ * are taken in when the list opens. A pass is an answer to the agent alone
+ * (`state/pick-verdict.ts`).
+ *
+ * An answer that does not reach the server is tried again, and when it still
+ * does not, the card goes back to what the server has and says so (phase1586).
  *
  * A card runs as the web page's does since phase926 (phase947): name, the
  * agent's line, the figures as tiles, what research found about the community
@@ -56,8 +73,25 @@ import {
  * and Share link at the foot sends the client's own link. A preview has no link
  * of its own, so none can be passed on.
  *
+ * One link may be read by several, and each has answers of their own
+ * (phase1636; owner: 「每个人他的选项选择应该是单独的」): the reader is their
+ * account, or this phone while signed out. Opened signed in, the list is in
+ * their conversation with the agent from then on. Where it cannot be told
+ * whose it is, `WhoSheet` asks, on opening and again at the first answer. What
+ * the agent wrote to them before they had an account waits over the page,
+ * closed, for the link may have reached somebody else. Maybe and "Your
+ * shortlist" are on every list since (owner: 「没有看到这个 Send Short List 的这个
+ * 选项」). Under each place is what the others on the link said of it, by name
+ * (owner, later that day: 「所有人都可以在同一个 link 上看到其他人的这个输入」), read
+ * again when the app is come back to.
+ *
  * Under the agent's name are Message, Call and Email (phase1137): a message is
  * written in the app, and stays in one conversation with the lists sent there.
+ * Somebody whose conversation there is already is taken to it (phase1646).
+ *
+ * With no account, the phone keeps the list and what is answered on it
+ * (phase1643, `state/phone-picks.ts`), and once the shortlist has gone an
+ * account is offered, which takes it over (`components/picks/KeepList.tsx`).
  *
  * It is in the language the agent chose for this client (phase1135), as the
  * web page is, its tours' subtitles too; the band and Share link, which are the
@@ -72,14 +106,25 @@ import { NewBadge } from "../../components/agent/picks/NewBadge";
 import { ui } from "../../components/agent/picks/flow-ui";
 import { FactsInCard } from "../../components/community/Facts";
 import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
+import { Everybody } from "../../components/picks/Everybody";
+import { KeepList } from "../../components/picks/KeepList";
+import { AsWho, type SayWho, WhoSheet } from "../../components/picks/WhoSheet";
 import { FactsBlock } from "../../components/you/FactsBlock";
+import {
+	type BringUp,
+	useAboveKeyboard,
+	useKeyboardPage,
+} from "../../hooks/use-above-keyboard";
+import { useIsAgent } from "../../hooks/use-is-agent";
 import {
 	COLLAPSE_SCROLL_THROTTLE,
 	usePageCollapse,
 } from "../../hooks/use-page-collapse";
+import { useTabUnder } from "../../hooks/use-tab-under";
 import { updatePick } from "../../lib/agent/api";
 import { callAgent, contactAgent, emailAgent } from "../../lib/agent/contact";
 import {
+	type HomesSaid,
 	dollars,
 	figureParts,
 	homeSpecs,
@@ -89,7 +134,8 @@ import {
 } from "../../lib/agent/picks";
 import { sentTo } from "../../lib/agent/sent-to";
 import { shareOut } from "../../lib/agent/share-out";
-import type { RecentPlace } from "../../lib/feed/recent";
+import { Alert } from "../../lib/lang/alert";
+import { openPlace } from "../../lib/place/open-card";
 import { askForPush } from "../../lib/push/device";
 import { SHARE_HOST } from "../../lib/share/share-link";
 import { trackUsage } from "../../lib/usage/track";
@@ -98,15 +144,20 @@ import {
 	type BuyerPickPlace,
 	type BuyerVerdict,
 	type OwnPick,
+	type PickAnswer,
+	type PickWho,
 	answerPick,
 	claimPick,
+	getOthers,
 	getPickPage,
+	openWaiting,
+	sayWho,
 } from "../../lib/you/agent-picks";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
-import { useFeedSession } from "../../state/feed-session";
-import { useSavedStore } from "../../state/saved";
-import { clearLike, toggleDislike, toggleLike } from "../../state/verdict";
+import { useLastPick } from "../../state/last-pick";
+import { usePhonePicks } from "../../state/phone-picks";
+import { takeAnswer } from "../../state/pick-verdict";
 import { colors, explore, radii, redline } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -115,49 +166,27 @@ type Agent = Open["agent"];
 /** What the page does with an answer: told to its routes, or nothing in a preview. */
 type Tell = (
 	path: Parameters<typeof answerPick>[1],
-	body: Parameters<typeof answerPick>[2],
+	body: PickAnswer,
 ) => Promise<boolean>;
-
-/** A place as the app's hearts and Saved keep it: a city is an area. */
-const asPlace = (p: BuyerPickPlace): RecentPlace => ({
-	id: p.id,
-	kind: p.kind === "city" ? "area" : "community",
-	title: p.name,
-	subtitle: p.place,
-	...(p.cover ? { thumbUrl: p.cover } : {}),
-});
+/** An answer that waits for its person to say who they are. */
+type Unsaid = { path: "react" | "answer"; body: PickAnswer };
 
 const passReasonOf = (value: string | null | undefined): PassReason | null =>
 	PASS_REASONS.find((r) => r === value) ?? null;
-
-/**
- * Make the app's own verdict on a place match the one given on the list. A
- * maybe is neither a like nor a pass to the app: the place is not saved and
- * not hidden.
- */
-function matchApp(place: BuyerPickPlace, answer: BuyerVerdict | null) {
-	const verdict = answer === "maybe" ? null : answer;
-	const id = place.id;
-	const liked = useSavedStore.getState().isSaved(id);
-	const hidden = useFeedSession.getState().hiddenIds.includes(id);
-	if (verdict === "like" && !liked) toggleLike(asPlace(place));
-	else if (verdict === "pass" && !hidden) toggleDislike(asPlace(place));
-	else if (verdict === null) {
-		if (liked) clearLike(id, place.kind === "city" ? "area" : "community");
-		if (hidden) useFeedSession.getState().bringBack(id);
-	}
-}
 
 export default function BuyerPicksScreen() {
 	const {
 		code,
 		preview: asked,
 		client,
+		me,
 	} = useLocalSearchParams<{
 		code: string;
 		preview?: string;
 		/** The client of Send picks this is the preview for: sharing it moves the flow on. */
 		client?: string;
+		/** The browser the link was handed on from: the same person (phase1636). */
+		me?: string;
 	}>();
 	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();
@@ -167,47 +196,187 @@ export default function BuyerPicksScreen() {
 	const [failed, setFailed] = useState(false);
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const signedIn = useAuthStore((s) => s.session !== null);
+	const leave = useTabUnder(
+		useIsAgent() ? "agent" : "messages",
+		page !== null || failed,
+	);
+
+	/** Who is reading, and what the page has to ask them. */
+	const [who, setWho] = useState<PickWho | null>(null);
+	const [whoOpen, setWhoOpen] = useState(false);
+	/** The agent's name for them is theirs: they said so, or answered under it. */
+	const [sure, setSure] = useState(true);
+	const [asking, setAsking] = useState<Unsaid | null>(null);
+	/** What the agent wrote to them before they had an account is not opened yet. */
+	const [waiting, setWaiting] = useState(false);
+	/** Counts the readings: a list read again as somebody else's has cards of its own. */
+	const [reading, setReading] = useState(0);
+	/** What the others on the link said. */
+	const [others, setOthers] = useState<readonly PersonSaid[]>([]);
+	/** Their name was asked for after an answer, which is done once. */
+	const askedName = useRef(false);
+
+	/** The page on the screen was read with no account. */
+	const readSignedOut = useRef(false);
+	const read = useCallback(async () => {
+		const r = await getPickPage(code, asked === "1" ? undefined : me);
+		if (!r.ok) {
+			setFailed(true);
+			return;
+		}
+		const { page, mine } = r.data;
+		setPage(page);
+		if (!page.closed) setOthers(page.others ?? []);
+		setReading((n) => n + 1);
+		setMine(mine ?? null);
+		if (page.closed || asked === "1" || mine) return;
+		setWho(page.who);
+		setSure(page.who.is !== "free");
+		setWhoOpen(page.who.is === "ask");
+		setWaiting(page.messageWaiting);
+		useLastPick.getState().opened(code);
+		void answerPick(code, "seen", me ? { me } : {});
+		// What they answered on the web page, taken into the app.
+		const userId = useAuthStore.getState().session?.user.id;
+		readSignedOut.current = !userId;
+		if (userId) {
+			for (const p of page.places) {
+				void takeAnswer(userId, page.code, p, p.reaction.verdict, true);
+			}
+			// A new home in budget here comes to the phone first (phase945).
+			void askForPush();
+		} else if (page.who.is !== "ask") {
+			usePhonePicks.getState().keep(page, new Date().toISOString());
+		}
+	}, [code, asked, me]);
+	useEffect(() => {
+		if (code) void read();
+	}, [code, read]);
+	useEffect(() => {
+		const sub = AppState.addEventListener("change", (state) => {
+			if (!code || state !== "active") return;
+			void getOthers(code).then((now) => {
+				if (now) setOthers(now);
+			});
+		});
+		return () => sub.remove();
+	}, [code]);
 
 	// Opened signed in — from the link (phase931) or after signing in here — the
-	// list is the buyer's, under FROM YOUR AGENT. The server leaves out the
-	// agent who made it.
+	// list is the buyer's, in their conversation with the agent. The server
+	// leaves out the agent who made it. Once the page is read, for that reading
+	// to say whether anybody has been here before them.
+	const shown = reading > 0;
+	const [claimed, setClaimed] = useState(false);
+	/** Their conversation with the agent; null while they have none. */
+	const [threadId, setThreadId] = useState<string | null>(null);
+	/** They signed in with the list on the screen. */
+	const [joined, setJoined] = useState(false);
 	useEffect(() => {
-		if (code && signedIn && asked !== "1") void claimPick(code);
-	}, [code, signedIn, asked]);
-
-	useEffect(() => {
-		if (!code) return;
-		void getPickPage(code).then((r) => {
-			if (!r.ok) {
-				setFailed(true);
-				return;
-			}
-			setPage(r.data.page);
-			setMine(r.data.mine ?? null);
-			if (r.data.page.closed || asked === "1" || r.data.mine) return;
-			void answerPick(code, "seen", {});
-			// What they answered on the web page, taken into the app.
-			if (useAuthStore.getState().session) {
-				for (const p of r.data.page.places) {
-					// A maybe says nothing to the app: what they liked or hid there stays.
-					const said = p.reaction.verdict;
-					if (said === "like" || said === "pass") matchApp(p, said);
-				}
-				// A new home in budget here comes to the phone first (phase945).
-				void askForPush();
-			}
+		if (!code || !signedIn || asked === "1" || !shown) return;
+		void claimPick(code, me).then(({ status, threadId }) => {
+			setClaimed(status === 200);
+			setThreadId(threadId);
+			// Read before they signed in: the account may have a list of its own here.
+			if (!readSignedOut.current) return;
+			setJoined(status === 200);
+			void read();
 		});
-	}, [code, asked]);
+	}, [code, signedIn, asked, me, read, shown]);
+	// A link for anyone: claiming made them a list, under the name they go by.
+	const unlisted = who?.is === "new";
+	useEffect(() => {
+		if (!claimed || !unlisted) return;
+		void getPickPage(code).then((r) => {
+			if (r.ok && !r.data.page.closed) setWho(r.data.page.who);
+		});
+	}, [claimed, unlisted, code]);
+
+	const readBy = who?.name;
+	useEffect(() => {
+		if (readBy) usePhonePicks.getState().named(code, readBy);
+	}, [code, readBy]);
+	const onPhone = usePhonePicks((s) => s.lists.find((l) => l.code === code));
+
+	/** True when they have to say who they are first: the answer goes once they have. */
+	const askWho = (answer: Unsaid): boolean => {
+		if (preview || who?.is !== "ask") return false;
+		setAsking(answer);
+		setWhoOpen(true);
+		return true;
+	};
+	/** Who they said they are, while what they had answered is still to get there. */
+	const heard = useRef<string | null>(null);
+	/** The agent is not to be written to, by a block in their conversation. */
+	const [off, setOff] = useState(false);
+	/** Said who they are: what they had just answered goes on their list, and the page is theirs. */
+	const said = async (say: SayWho) => {
+		const called = JSON.stringify(say);
+		// Tried again for the answer alone: a name said twice is a second person's.
+		const came = heard.current === called ? "ok" : await sayWho(code, say);
+		if (came !== "ok") return came;
+		if (who?.is !== "ask" && who?.name === null && "name" in say) {
+			// The list was theirs already, and has a name now.
+			setWho({ ...who, is: "mine", name: say.name });
+			setWhoOpen(false);
+			return came;
+		}
+		if (asking) {
+			const status = await answerPick(code, asking.path, asking.body);
+			if (status === 403) setOff(true);
+			else if (status !== 200) {
+				heard.current = called;
+				return "failed";
+			}
+		}
+		heard.current = null;
+		setAsking(null);
+		await read();
+		setWhoOpen(false);
+		return came;
+	};
+	/** They are who the agent sent it to. */
+	const yes = async (id: string) => {
+		if ((await sayWho(code, { id })) === "ok") setSure(true);
+		// Somebody was faster, or it did not go through: the list as it is now.
+		else await read();
+	};
+	/** A link for anyone keeps the first answer and then asks whose it is, for the others to know. */
+	const askName = () => {
+		if (preview || who?.is === "ask" || who?.name !== null) return;
+		if (askedName.current) return;
+		askedName.current = true;
+		setWhoOpen(true);
+	};
+	/** The agent's earlier message: their conversation, once they have an account. */
+	const openMessage = async () => {
+		if (!signedIn) return router.push("/auth");
+		const threadId = await openWaiting(code);
+		if (!threadId)
+			return Alert.alert("Something went wrong. Please try again.");
+		setWaiting(false);
+		router.push({ pathname: "/messages/[id]", params: { id: threadId } });
+	};
+
+	const navigation = useNavigation();
+	/** Their conversation: the page under this one when the list was opened from it. */
+	const openThread = (id: string) => {
+		const under = navigation.getState()?.routes.at(-2);
+		const from = under?.name === "messages/[id]" ? under.params : undefined;
+		if ((from as { id?: string } | undefined)?.id === id) router.back();
+		else router.push({ pathname: "/messages/[id]", params: { id } });
+	};
 
 	const open = page && !page.closed ? page : null;
 	const fit = open?.homesAre === "brief";
+	const agentFirst = open?.agent.name.split(" ")[0] ?? open?.agent.name ?? "";
 	// Each card keeps its own answer; the screen keeps the count for the send box.
 	const [verdicts, setVerdicts] = useState<Record<string, BuyerVerdict | null>>(
 		{},
 	);
 	const [unsent, setUnsent] = useState(true);
 	const [mapOpen, setMapOpen] = useState(false);
-	const scroller = useRef<ScrollView | null>(null);
+	const { scroller, onScroll: onKeyboardScroll, bringUp } = useKeyboardPage();
 	const cardTops = useRef<Record<string, number>>({});
 	useEffect(() => {
 		if (!open) return;
@@ -224,8 +393,18 @@ export default function BuyerPicksScreen() {
 		[open],
 	);
 	const hasMap = fit && points.length > 1;
-	const tell: Tell = (path, body) =>
-		preview ? Promise.resolve(true) : answerPick(code, path, body);
+	const tell: Tell = async (path, body) => {
+		if (preview) return true;
+		const status = await answerPick(code, path, body);
+		// Somebody else was faster on this link: it is asked whose it is.
+		if (status === 409 && path === "react" && who) {
+			setWho({ ...who, is: "ask" });
+			setAsking({ path, body });
+			setWhoOpen(true);
+		}
+		if (status === 403) setOff(true);
+		return status === 200;
+	};
 	/** From the preview: the client's own link; sharing a draft makes it Active (phase921). */
 	const share = async () => {
 		if (!open) return;
@@ -237,23 +416,25 @@ export default function BuyerPicksScreen() {
 			if (r.ok) setMine({ ...mine, draft: false });
 			void useAgentStore.getState().loadPicks();
 		}
-		if (!client) return;
+		// Named by nobody when the link is for anyone (phase1636): the flow ends all the same.
+		if (client === undefined) return;
 		const userId = useAuthStore.getState().session?.user.id ?? null;
-		if (!sentTo(userId, client)) router.back();
+		if (!(await sentTo(userId, client))) router.back();
 	};
 	return (
 		<View style={styles.screen}>
 			<PageBar
-				{...(preview
-					? { onClose: () => router.back() }
-					: { onBack: () => router.back() })}
+				{...(preview ? { onClose: leave } : { onBack: leave })}
 				title={preview ? "Preview" : (open?.agent.name ?? "")}
 				collapsed={preview || collapsed}
 			/>
 			{preview && open ? (
 				<View style={styles.band}>
 					<Text style={styles.bandTxt}>
-						What {open.clientName} sees. Nothing you tap here is saved.
+						{open.who.names.length === 1
+							? `What ${open.clientName} sees.`
+							: "What they see."}{" "}
+						Nothing you tap here is saved.
 					</Text>
 				</View>
 			) : null}
@@ -275,94 +456,180 @@ export default function BuyerPicksScreen() {
 				</View>
 			) : (
 				<InLanguage lang={page.lang ?? "en"}>
-					<ScrollView
-						ref={scroller}
-						contentContainerStyle={[
-							styles.body,
-							preview && styles.bodyUnderBand,
-						]}
-						onScroll={onScroll}
-						scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
-					>
-						<AgentRow agent={page.agent} preview={preview} />
-						<PageTitle flush onLayout={onTitleLayout}>
-							{page.title}
-						</PageTitle>
-						{page.note ? (
-							<NativeText style={styles.note}>
-								{txLetter(page.note, page.lang ?? "en")}
-							</NativeText>
-						) : null}
-						{page.criteria.length > 0 ? (
-							<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
-						) : null}
-						{hasMap ? (
-							<>
-								<Pressable
-									style={styles.homesBtn}
-									onPress={() => {
-										if (!mapOpen) void tell("event", { kind: "map" });
-										setMapOpen((o) => !o);
-									}}
-									accessibilityRole="button"
-									accessibilityState={{ expanded: mapOpen }}
-								>
-									<Text style={styles.homesTxt}>
-										See all {points.length} on a map {mapOpen ? "▾" : "›"}
-									</Text>
-								</Pressable>
-								{mapOpen ? (
-									<PicksMap
-										points={points}
-										onPick={(id) => {
-											const y = cardTops.current[id];
-											if (y !== undefined)
-												scroller.current?.scrollTo({ y, animated: true });
-										}}
-									/>
-								) : null}
-							</>
-						) : null}
-						{(page.blocks ?? []).map((b) => (
-							<FactsBlock key={b.title.en} block={b} width={width - 40} />
-						))}
-						{page.places.map((p, i) => (
-							<View
-								key={p.id}
-								onLayout={(e) => {
-									cardTops.current[p.id] = e.nativeEvent.layout.y;
-								}}
-							>
-								<PlaceCard
-									tell={tell}
-									lang={page.lang ?? "en"}
-									preview={preview}
-									place={p}
-									number={hasMap && p.at ? i + 1 : null}
-									agent={page.agent}
-									fit={fit}
-									homesFit={page.homesFit ?? fit}
-									onVerdict={(v) =>
-										setVerdicts((all) => ({ ...all, [p.id]: v }))
-									}
-									onAnswer={() => setUnsent(true)}
+					{/* The page ends at the keyboard, so the note being written is above it. */}
+					<KeyboardAvoidingView style={styles.fill} behavior="padding">
+						<ScrollView
+							ref={scroller}
+							contentContainerStyle={[
+								styles.body,
+								preview && styles.bodyUnderBand,
+							]}
+							onScroll={(e) => {
+								onKeyboardScroll(e);
+								onScroll(e);
+							}}
+							scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
+							// Save note and Send take one tap while the keyboard is up.
+							keyboardShouldPersistTaps="handled"
+						>
+							{waiting && !preview ? (
+								<Waiting
+									name={page.clientName}
+									agentFirst={agentFirst}
+									onOpen={() => void openMessage()}
 								/>
-							</View>
-						))}
-						{fit ? (
+							) : null}
+							<AgentRow
+								agent={page.agent}
+								preview={preview}
+								onThread={threadId ? () => openThread(threadId) : null}
+							/>
+							<PageTitle flush onLayout={onTitleLayout}>
+								{page.title}
+							</PageTitle>
+							{page.note ? (
+								<NativeText style={styles.note}>
+									{txLetter(page.note, page.lang ?? "en")}
+								</NativeText>
+							) : null}
+							{page.criteria.length > 0 ? (
+								<Text style={styles.criteria}>{page.criteria.join(" · ")}</Text>
+							) : null}
+							<Text style={styles.criteria}>
+								Everyone with this link sees what the others pick and write.
+							</Text>
+							{who?.name && who.is !== "ask" && !preview ? (
+								<AsWho
+									name={who.name}
+									asks={!sure}
+									onYes={() => yes(who.names[0]?.id ?? "")}
+									onOther={() => setWhoOpen(true)}
+								/>
+							) : null}
+							{hasMap ? (
+								<>
+									<Pressable
+										style={styles.homesBtn}
+										onPress={() => {
+											if (!mapOpen) void tell("event", { kind: "map" });
+											setMapOpen((o) => !o);
+										}}
+										accessibilityRole="button"
+										accessibilityState={{ expanded: mapOpen }}
+									>
+										<Text style={styles.homesTxt}>
+											See all {points.length} on a map {mapOpen ? "▾" : "›"}
+										</Text>
+									</Pressable>
+									{mapOpen ? (
+										<PicksMap
+											points={points}
+											onPick={(id) => {
+												const y = cardTops.current[id];
+												if (y !== undefined)
+													scroller.current?.scrollTo({ y, animated: true });
+											}}
+										/>
+									) : null}
+								</>
+							) : null}
+							{(page.blocks ?? []).map((b) => (
+								<FactsBlock key={b.title.en} block={b} width={width - 40} />
+							))}
+							{page.places.map((p, i) => (
+								<View
+									key={`${reading}:${p.id}`}
+									onLayout={(e) => {
+										cardTops.current[p.id] = e.nativeEvent.layout.y;
+									}}
+								>
+									<PlaceCard
+										code={page.code}
+										tell={tell}
+										askWho={askWho}
+										lang={page.lang ?? "en"}
+										preview={preview}
+										place={p}
+										number={hasMap && p.at ? i + 1 : null}
+										agent={page.agent}
+										fit={fit}
+										homesSaid={
+											(page.homesFit ?? fit)
+												? "fit"
+												: page.homesAny
+													? "any"
+													: "budget"
+										}
+										onVerdict={(v) =>
+											setVerdicts((all) => ({ ...all, [p.id]: v }))
+										}
+										onAnswer={() => {
+											setUnsent(true);
+											setSure(true);
+										}}
+										onKept={askName}
+										others={others}
+										reader={preview ? null : (who?.name ?? null)}
+										bringUp={bringUp}
+									/>
+								</View>
+							))}
 							<SendAnswers
-								agentFirst={page.agent.name.split(" ")[0] ?? page.agent.name}
+								key={reading}
+								bringUp={bringUp}
+								agentFirst={agentFirst}
 								verdicts={page.places.map((p) => verdicts[p.id] ?? null)}
 								unsent={unsent}
-								sentBefore={page.answersSent === true}
-								onSend={async () => {
-									const ok = await tell("answer", {});
+								sentBefore={page.answersSentBefore}
+								messagesOff={off}
+								name={preview ? null : (who?.name ?? null)}
+								asksName={
+									!preview &&
+									who !== null &&
+									who.name === null &&
+									who.is !== "ask"
+								}
+								onNotMe={
+									preview || who?.is === "ask" ? null : () => setWhoOpen(true)
+								}
+								onSend={async (name) => {
+									if (askWho({ path: "answer", body: {} })) return null;
+									const ok = await tell("answer", name ? { name } : {});
 									if (ok) setUnsent(false);
+									if (ok && name && who) setWho({ ...who, is: "mine", name });
 									return ok;
 								}}
+								after={
+									preview ? null : !signedIn && onPhone && !onPhone.later ? (
+										<KeepList
+											list={onPhone}
+											onLater={() => usePhonePicks.getState().passBy(code)}
+										/>
+									) : signedIn && joined && who?.is === "mine" ? (
+										<Pressable
+											style={styles.kept}
+											onPress={() => router.navigate("/(tabs)/messages")}
+											accessibilityRole="button"
+										>
+											<Text style={styles.keptTxt}>
+												Kept in your account. See it in Messages ›
+											</Text>
+										</Pressable>
+									) : null
+								}
 							/>
-						) : null}
-					</ScrollView>
+						</ScrollView>
+					</KeyboardAvoidingView>
+					{whoOpen && who && !preview ? (
+						<WhoSheet
+							names={who.names.filter((n) => n.name !== who.name)}
+							onSay={said}
+							onClose={() => {
+								setAsking(null);
+								setWhoOpen(false);
+							}}
+						/>
+					) : null}
 				</InLanguage>
 			)}
 			{preview && open ? (
@@ -397,7 +664,16 @@ function Face({ agent, size }: { agent: Agent; size: number }) {
  * Who sent it, over the ways to reach them (phase1137; owner: 「message > call >
  * email, but we need all of them somewhere available for buyers to contact」).
  */
-function AgentRow({ agent, preview }: { agent: Agent; preview: boolean }) {
+function AgentRow({
+	agent,
+	preview,
+	onThread,
+}: {
+	agent: Agent;
+	preview: boolean;
+	/** Opens their conversation; null when there is none, and the sheet begins one. */
+	onThread: (() => void) | null;
+}) {
 	const { id, phone, email } = agent;
 	const canWrite = id !== undefined && email !== null && agent.messages;
 	return (
@@ -421,7 +697,10 @@ function AgentRow({ agent, preview }: { agent: Agent; preview: boolean }) {
 						style={[styles.pill, styles.pillFirst]}
 						// The agent looking over their own list writes to nobody.
 						disabled={preview}
-						onPress={() => contactAgent({ ...agent, agentId: id, email }, null)}
+						onPress={
+							onThread ??
+							(() => contactAgent({ ...agent, agentId: id, email }, null))
+						}
 						accessibilityRole="button"
 					>
 						<Text style={[styles.pillTxt, styles.pillFirstTxt]}>Message</Text>
@@ -447,6 +726,39 @@ function AgentRow({ agent, preview }: { agent: Agent; preview: boolean }) {
 				) : null}
 			</View>
 		</>
+	);
+}
+
+/**
+ * What the agent wrote before this client had an account (phase1636): that it
+ * is there, and whom it is for. It is shown once they open it.
+ */
+function Waiting({
+	name,
+	agentFirst,
+	onOpen,
+}: {
+	name: string;
+	agentFirst: string;
+	onOpen: () => void;
+}) {
+	return (
+		<View style={styles.waiting}>
+			<View style={styles.agentText}>
+				<Text
+					style={styles.agentName}
+					numberOfLines={2}
+				>{`A message for ${name}`}</Text>
+				<Text style={styles.sub} numberOfLines={1}>{`From ${agentFirst}`}</Text>
+			</View>
+			<Pressable
+				style={styles.waitingBtn}
+				onPress={onOpen}
+				accessibilityRole="button"
+			>
+				<Text style={styles.waitingTxt}>Open</Text>
+			</Pressable>
+		</View>
 	);
 }
 
@@ -498,18 +810,27 @@ function PicksMap({
 }
 
 function PlaceCard({
+	code,
 	tell,
+	askWho,
 	lang,
 	preview,
 	place,
 	number,
 	agent,
 	fit,
-	homesFit,
+	homesSaid,
 	onVerdict,
 	onAnswer,
+	onKept,
+	others,
+	reader,
+	bringUp,
 }: {
+	code: string;
 	tell: Tell;
+	/** Asks who they are first, when it has to be known: true when it asked. */
+	askWho: (answer: Unsaid) => boolean;
 	lang: Lang;
 	/** The agent's look: an answer stays off the app's own hearts too. */
 	preview: boolean;
@@ -519,11 +840,18 @@ function PlaceCard({
 	agent: Agent;
 	/** A page made for one buyer: a Maybe, reasons, the homes that fit. */
 	fit: boolean;
-	/** The homes answer more than a price: "that fit", not "in your budget". */
-	homesFit: boolean;
+	/** What the homes answer: more than a price, "that fit"; a price; or nothing. */
+	homesSaid: HomesSaid;
 	onVerdict: (v: BuyerVerdict | null) => void;
 	/** An answer of any kind was given: what was sent to the agent is no longer all of it. */
 	onAnswer: () => void;
+	/** The server has one of this card's answers. */
+	onKept: () => void;
+	/** What the others on the link said, and the reader's own name. */
+	others: readonly PersonSaid[];
+	reader: string | null;
+	/** Brings the note being written up over the keyboard. */
+	bringUp: BringUp;
 }) {
 	const { width } = useWindowDimensions();
 	const [verdict, setVerdict] = useState(place.reaction.verdict);
@@ -541,28 +869,83 @@ function PlaceCard({
 	// The films are cut tall; the card shows them tall, not past most of a screen.
 	const filmHeight = Math.min(Math.round((width - 40) * 1.46), 520);
 
-	const choose = (v: BuyerVerdict) => {
-		const next = verdict === v ? null : v;
-		setVerdict(next);
-		if (next !== "pass") setPassReason(null);
-		onVerdict(next);
-		onAnswer();
-		void tell("react", { communityId: place.id, verdict: next });
-		if (!preview && useAuthStore.getState().session) matchApp(place, next);
+	// What the server has, for an answer that does not get there.
+	const kept = useRef({ verdict, passReason, note: saved });
+	const [sendAnswer] = useState(() => answerSender());
+	const [sendNote] = useState(() => answerSender());
+	const [notSent, setNotSent] = useState(false);
+
+	const show = (v: BuyerVerdict | null, why: PassReason | null) => {
+		setVerdict(v);
+		setPassReason(why);
+		onVerdict(v);
 	};
-	const chooseReason = (r: PassReason) => {
-		const next = passReason === r ? null : r;
-		setPassReason(next);
+	const answer = async (
+		v: BuyerVerdict | null,
+		why: PassReason | null,
+		reason = false,
+	) => {
+		const body = {
+			communityId: place.id,
+			// A reason goes alone once its pass is there.
+			...(reason ? { passReason: why } : {}),
+			...(reason && kept.current.verdict === "pass" ? {} : { verdict: v }),
+		};
+		if (askWho({ path: "react", body })) return;
+		show(v, why);
+		setNotSent(false);
 		onAnswer();
-		void tell("react", { communityId: place.id, passReason: next });
+		const went = await sendAnswer(() => tell("react", body));
+		if (went === "failed") {
+			show(kept.current.verdict, kept.current.passReason);
+			setNotSent(true);
+		}
+		if (went !== "sent") return;
+		kept.current = { ...kept.current, verdict: v, passReason: why };
+		if (v !== null) onKept();
+		const userId = useAuthStore.getState().session?.user.id;
+		if (preview) return;
+		if (userId) void takeAnswer(userId, code, place, v);
+		else usePhonePicks.getState().like(code, place.id, v === "like");
 	};
-	const saveNote = () => {
+	const choose = (v: BuyerVerdict) =>
+		void answer(verdict === v ? null : v, null);
+	const chooseReason = (r: PassReason) =>
+		void answer("pass", passReason === r ? null : r, true);
+	const noteBox = useAboveKeyboard(writing, bringUp);
+
+	const saveNote = async () => {
 		const text = note.trim();
+		const body = { communityId: place.id, note: text || null };
+		if (askWho({ path: "react", body })) return;
 		setSaved(text);
 		setWriting(false);
+		setNotSent(false);
 		onAnswer();
-		void tell("react", { communityId: place.id, note: text || null });
+		const went = await sendNote(() => tell("react", body));
+		if (went === "sent") {
+			kept.current = { ...kept.current, note: text };
+			if (text) onKept();
+		}
+		if (went !== "failed") return;
+		// The words stay in the box, to be sent again.
+		setSaved(kept.current.note);
+		setWriting(true);
+		setNotSent(true);
 	};
+
+	// Nothing until somebody else has said something of this place; then the
+	// reader is counted among them.
+	const theirs = placeSaid(others, place.id);
+	const mine = {
+		placeId: place.id,
+		answer: verdict,
+		passReason: null,
+		note: null,
+	};
+	const all =
+		theirs &&
+		placeSaid([{ name: reader, answers: [mine] }, ...others], place.id);
 
 	return (
 		<View style={styles.card}>
@@ -657,15 +1040,17 @@ function PlaceCard({
 							adjustsFontSizeToFit
 							minimumFontScale={0.8}
 						>
-							{homesButtonLabel(homes.length, freshCount, homesFit)}{" "}
+							{homesButtonLabel(homes.length, freshCount, homesSaid)}{" "}
 							{homesOpen ? "▾" : "›"}
 						</Text>
 					</Pressable>
 				) : (
 					<Text style={styles.homesNone}>
-						{homesFit
+						{homesSaid === "fit"
 							? "No homes for sale that fit right now"
-							: "No homes for sale in your budget right now"}
+							: homesSaid === "any"
+								? "No homes for sale right now"
+								: "No homes for sale in your budget right now"}
 					</Text>
 				)}
 				{homesOpen
@@ -724,10 +1109,12 @@ function PlaceCard({
 							</Pressable>
 						))
 					: null}
-				{homesOpen && outside > 0 ? (
+				{homesOpen && outside > 0 && homesSaid !== "any" ? (
 					<Text style={styles.homesNone}>
 						{outside} more for sale here{" "}
-						{homesFit ? "outside your search" : "outside your budget"}
+						{homesSaid === "fit"
+							? "outside your search"
+							: "outside your budget"}
 					</Text>
 				) : null}
 
@@ -739,15 +1126,13 @@ function PlaceCard({
 						on={verdict === "like"}
 						onPress={() => choose("like")}
 					/>
-					{fit ? (
-						<Choice
-							label="Maybe"
-							glyph="?"
-							tone="maybe"
-							on={verdict === "maybe"}
-							onPress={() => choose("maybe")}
-						/>
-					) : null}
+					<Choice
+						label="Maybe"
+						glyph="?"
+						tone="maybe"
+						on={verdict === "maybe"}
+						onPress={() => choose("maybe")}
+					/>
 					<Choice
 						label="Not for us"
 						glyph="✕"
@@ -786,12 +1171,12 @@ function PlaceCard({
 					</View>
 				) : null}
 				{writing ? (
-					<View style={styles.noteBox}>
+					<View {...noteBox} style={styles.noteBox}>
 						<TextInput
 							style={styles.noteInput}
 							value={note}
 							onChangeText={setNote}
-							placeholder={`A note for ${agent.name.split(" ")[0] ?? agent.name}`}
+							placeholder={`A note about ${place.name}`}
 							placeholderTextColor={colors.ink3}
 							multiline
 							maxLength={1000}
@@ -799,7 +1184,7 @@ function PlaceCard({
 						/>
 						<Pressable
 							style={styles.noteSave}
-							onPress={saveNote}
+							onPress={() => void saveNote()}
 							accessibilityRole="button"
 						>
 							<Text style={styles.noteSaveTxt}>Save note</Text>
@@ -808,19 +1193,27 @@ function PlaceCard({
 				) : saved ? (
 					<NativeText style={styles.savedNote}>“{saved}”</NativeText>
 				) : null}
+				{notSent ? (
+					<Text style={styles.failed}>
+						That didn’t go through. Please try again.
+					</Text>
+				) : null}
+				{all && theirs ? (
+					<View style={styles.everybody}>
+						<Everybody said={all} notes={theirs.notes} />
+					</View>
+				) : null}
 
-				{/* Its own page in the app: the film's places, the map, the tools — the
-				    web card's Highlights / Map / Tools, at the foot as there. */}
+				{/* Its card in the app, and behind that its own page: the film's
+				    places, the map, the tools — the web card's Highlights / Map /
+				    Tools, at the foot as there. */}
 				<Pressable
 					style={styles.explore}
 					onPress={() =>
-						router.push(
-							city
-								? { pathname: "/city/[slug]", params: { slug: place.slug } }
-								: {
-										pathname: "/community/[slug]",
-										params: { slug: place.slug },
-									},
+						void openPlace(
+							[],
+							`/${city ? "city" : "community"}/${place.slug}`,
+							"messages",
 						)
 					}
 					accessibilityRole="button"
@@ -914,49 +1307,93 @@ function Choice({
  * moment the agent hears of them, and comes back when an answer changes.
  */
 function SendAnswers({
+	bringUp,
 	agentFirst,
 	verdicts,
 	unsent,
 	sentBefore,
+	messagesOff,
+	name,
+	asksName,
+	onNotMe,
 	onSend,
+	after,
 }: {
+	/** Brings the box up over the keyboard while the name is typed. */
+	bringUp: BringUp;
 	agentFirst: string;
 	verdicts: (BuyerVerdict | null)[];
 	unsent: boolean;
 	sentBefore: boolean;
-	onSend: () => Promise<boolean>;
+	messagesOff: boolean;
+	/** Who the answers are from, as the agent knows them; null until they have said. */
+	name: string | null;
+	/** A link for anyone: their name goes with the shortlist, or the agent cannot tell whose it is. */
+	asksName: boolean;
+	/** Somebody else is holding the phone; null where the page asks that itself. */
+	onNotMe: (() => void) | null;
+	/** Null when it has to be asked first who they are. */
+	onSend: (name: string | null) => Promise<boolean | null>;
+	/** Under "Sent": an account for the list (phase1643). */
+	after: ReactNode;
 }) {
 	const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
 	const [sentHere, setSentHere] = useState(false);
+	const [typed, setTyped] = useState("");
+	const [naming, setNaming] = useState(false);
+	const box = useAboveKeyboard(naming, bringUp);
+	const off =
+		verdicts.every((v) => v === null) ||
+		state === "sending" ||
+		(asksName && !typed.trim());
 	const count = (v: BuyerVerdict) => verdicts.filter((x) => x === v).length;
 	const answered = verdicts.filter((v) => v !== null).length;
 	const stale = unsent && (sentBefore || sentHere);
 	const submit = async () => {
 		setState("sending");
-		const ok = await onSend();
+		const ok = await onSend(asksName ? typed.trim() : null);
 		if (ok) setSentHere(true);
-		setState(ok ? "idle" : "failed");
+		setState(ok === false ? "failed" : "idle");
 	};
 	return (
-		<View style={styles.send}>
+		<View {...box} style={styles.send}>
 			<Text style={styles.sendTitle}>Your shortlist</Text>
 			<Text style={styles.sub}>
 				{answered === 0
 					? `Tap Like, Maybe or Not for us on the communities above, then send them to ${agentFirst}.`
 					: `${count("like")} liked · ${count("maybe")} maybe · ${count("pass")} not for us`}
 			</Text>
+			{name && onNotMe ? (
+				<View style={styles.as}>
+					<Text style={styles.sub}>{`You’re answering as ${name}.`}</Text>
+					<Pressable onPress={onNotMe} hitSlop={12} accessibilityRole="button">
+						<Text style={styles.notMe}>Not you?</Text>
+					</Pressable>
+				</View>
+			) : null}
+			{asksName && answered > 0 ? (
+				<TextInput
+					style={[styles.noteInput, styles.nameInput]}
+					value={typed}
+					onChangeText={setTyped}
+					onFocus={() => setNaming(true)}
+					onBlur={() => setNaming(false)}
+					placeholder={`Your name, so ${agentFirst} knows who this is`}
+					placeholderTextColor={colors.ink3}
+					textContentType="name"
+					autoComplete="name"
+					maxLength={80}
+				/>
+			) : null}
 			{!unsent ? (
 				<View style={styles.sent}>
 					<Text style={styles.sentTxt}>Sent to {agentFirst}</Text>
 				</View>
 			) : (
 				<Pressable
-					style={[
-						styles.explore,
-						(answered === 0 || state === "sending") && styles.dim,
-					]}
+					style={[styles.explore, off && styles.dim]}
 					onPress={submit}
-					disabled={answered === 0 || state === "sending"}
+					disabled={off}
 					accessibilityRole="button"
 				>
 					<Text style={styles.exploreTxt}>
@@ -966,16 +1403,22 @@ function SendAnswers({
 					</Text>
 				</Pressable>
 			)}
-			{state === "failed" ? (
+			{messagesOff ? (
+				<Text style={styles.failed}>
+					Messages are off in this conversation.
+				</Text>
+			) : state === "failed" ? (
 				<Text style={styles.failed}>
 					That didn’t go through. Please try again.
 				</Text>
 			) : null}
+			{!unsent ? after : null}
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
+	fill: { flex: 1 },
 	screen: { flex: 1, backgroundColor: colors.bg },
 	center: { flex: 1, alignItems: "center", justifyContent: "center" },
 	/** Over a preview: whose view it is. */
@@ -1005,6 +1448,29 @@ const styles = StyleSheet.create({
 	face: { backgroundColor: colors.surface2 },
 	faceEmpty: { alignItems: "center", justifyContent: "center" },
 	faceTxt: { fontWeight: "700", color: colors.accent },
+	waiting: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		backgroundColor: explore.posBg,
+		borderRadius: radii.tile,
+		paddingHorizontal: 14,
+		paddingVertical: 12,
+		marginTop: 4,
+		marginBottom: 14,
+	},
+	waitingBtn: {
+		height: 40,
+		justifyContent: "center",
+		borderRadius: radii.pill,
+		backgroundColor: colors.accent,
+		paddingHorizontal: 18,
+	},
+	waitingTxt: {
+		...textStyles.footnote,
+		fontWeight: "600",
+		color: colors.onCard,
+	},
 	reach: { flexDirection: "row", gap: 8, marginTop: 12, marginBottom: 14 },
 	pill: {
 		flex: 1,
@@ -1177,6 +1643,9 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 		padding: 16,
 	},
+	as: { flexDirection: "row", flexWrap: "wrap", columnGap: 6, marginTop: 4 },
+	notMe: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
+	nameInput: { minHeight: 48, marginTop: 12 },
 	sendTitle: { ...textStyles.headline, color: colors.ink, marginBottom: 4 },
 	sent: {
 		marginTop: 14,
@@ -1186,8 +1655,16 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 	},
 	sentTxt: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
+	kept: { minHeight: 44, justifyContent: "center", marginTop: 8 },
+	keptTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
 	dim: { opacity: 0.4 },
 	failed: { ...textStyles.footnote, color: redline.saved, marginTop: 8 },
+	everybody: {
+		marginTop: 14,
+		paddingTop: 12,
+		borderTopWidth: StyleSheet.hairlineWidth,
+		borderTopColor: colors.border,
+	},
 	choicePass: { borderColor: colors.ink, backgroundColor: colors.surface2 },
 	choiceNote: { borderColor: colors.accent },
 	choiceGlyph: { fontSize: 19, color: colors.ink },

@@ -58,8 +58,15 @@ interface SavedState {
 	 * lives HERE so every bookmark in the app (five call sites and counting)
 	 * gets it without repeating itself. The save waits for the sign-in and is
 	 * made then (`pendingSave`); `onSaved` runs when it is — a caller's like.
+	 * `name` is the place's, where the caller has it: sign-in says what it
+	 * is keeping (`pendingSaveName`, phase1514).
 	 */
-	toggle: (id: string, kind: SavedKind, onSaved?: () => void) => boolean;
+	toggle: (
+		id: string,
+		kind: SavedKind,
+		onSaved?: () => void,
+		name?: string,
+	) => boolean;
 	isSaved: (id: string) => boolean;
 }
 
@@ -124,9 +131,16 @@ async function fetchServerItems(uid: string): Promise<SavedItem[]> {
 let pendingSave: {
 	item: SavedItem;
 	onSaved: (() => void) | null;
+	name: string | null;
 	at: number;
 } | null = null;
 const PENDING_MS = 10 * 60 * 1000;
+
+/** The name of the place whose heart is waiting for an account, if it was given. */
+export function pendingSaveName(): string | null {
+	if (!pendingSave || Date.now() - pendingSave.at > PENDING_MS) return null;
+	return pendingSave.name;
+}
 
 /** Forget a waiting save. Exported for tests. */
 export function forgetPendingSave(): void {
@@ -148,7 +162,7 @@ export const useSavedStore = create<SavedState>()(
 			items: [],
 			hydrated: false,
 			migratedAt: null,
-			toggle: (id, kind, onSaved) => {
+			toggle: (id, kind, onSaved, name) => {
 				const before = get().items;
 				const has = before.some((x) => x.id === id);
 				const uid = useAuthStore.getState().session?.user.id;
@@ -160,6 +174,7 @@ export const useSavedStore = create<SavedState>()(
 						pendingSave = {
 							item: { id, kind },
 							onSaved: onSaved ?? null,
+							name: name ?? null,
 							at: Date.now(),
 						};
 					router.push("/auth");
@@ -226,6 +241,28 @@ function savedHydrated(): Promise<void> {
 }
 
 /**
+ * The server's list with the saved areas back in it, each over the save it
+ * stood over on this phone: the server holds none, and they were put at the
+ * foot at every launch, a city saved yesterday under everything (phase1600).
+ */
+export function withAreas(
+	server: readonly SavedItem[],
+	local: readonly SavedItem[],
+): SavedItem[] {
+	const out = [...server];
+	let below = out.length;
+	for (const item of [...local].reverse()) {
+		if (item.kind === "area") {
+			out.splice(below, 0, item);
+			continue;
+		}
+		const at = out.findIndex((x) => x.id === item.id);
+		if (at !== -1) below = at;
+	}
+	return out;
+}
+
+/**
  * Reconcile with the server for a freshly signed-in user. Exported for tests;
  * fired by the auth subscription below. A network failure leaves the local
  * cache in place — the next sign-in state change retries.
@@ -252,15 +289,19 @@ export async function syncSaved(uid: string): Promise<void> {
 
 	try {
 		const server = await fetchServerItems(uid);
-		const areas = useSavedStore
-			.getState()
-			.items.filter((x) => x.kind === "area");
-		useSavedStore.setState({ items: [...server, ...areas] });
+		useSavedStore.setState({
+			items: withAreas(server, useSavedStore.getState().items),
+		});
 	} catch {
 		// Offline sync failure: keep showing the cache.
 	}
 	makePendingSave();
 }
+
+/** The account's list as it comes in after a sign-in; done when none is on its way. */
+let syncing: Promise<void> = Promise.resolve();
+/** A heart set while it comes in would be lost to it: wait here first (phase1643). */
+export const savedSynced = (): Promise<void> => syncing;
 
 let lastUid: string | null = null;
 useAuthStore.subscribe((state) => {
@@ -268,7 +309,7 @@ useAuthStore.subscribe((state) => {
 	if (uid === lastUid) return;
 	lastUid = uid;
 	if (uid) {
-		void syncSaved(uid);
+		syncing = syncSaved(uid);
 	} else if (state.hydrated) {
 		// Sign-out (not cold start): the list belongs to the account, not the
 		// device. Keep `migratedAt` — the one-time push already happened.

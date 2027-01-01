@@ -5,10 +5,11 @@
  * 零散 还没有改成照片」, 「详情页房子的信息也太少了 你看看fmls传回来的data里有什么
  * 可以显示的」. Off `/demos/home-design-v5` (「做！」), top to bottom:
  *
- *   HomeTitleBar   back · the community over the city · save · more
+ *   HomeTitleBar   back · save · more
  *   PhotoHero      every photo whole, by hand; the next two and "all photos"
- *   Head           price and its last cut, beds · baths · sqft, address,
- *                  the FMLS number and update date, the feed card's highlights
+ *   Head           price and its last cut, beds · baths · sqft, address, its
+ *                  community (phase1612; it was the bar's title), the
+ *                  FMLS number and update date, the feed card's highlights
  *   About          the agent's remarks, as written
  *   Layout         beds and baths floor by floor
  *   Monthly cost   on the home's own tax bill and HOA when the listing has them
@@ -42,13 +43,8 @@
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import type { InsightTheme } from "@percho/shared/insights";
-import {
-	Redirect,
-	router,
-	useFocusEffect,
-	useLocalSearchParams,
-} from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
 import {
 	Pressable,
 	ScrollView,
@@ -59,9 +55,11 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
+import { DirectionsDisc } from "../../components/DirectionsDisc";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { Text } from "../../components/Text";
+import { UpRow } from "../../components/UpRow";
 import { ActionDock } from "../../components/listing/explore/ActionDock";
 import { CostBlock } from "../../components/listing/explore/CostBlock";
 import { InsightRail } from "../../components/listing/explore/InsightRail";
@@ -86,6 +84,8 @@ import {
 import { HomeTitleBar } from "../../components/listing/home/HomeTitleBar";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { coverWideUrl } from "../../lib/api/base";
+import { directionsLabel, openDirections } from "../../lib/directions";
 import { assumptionLine, buildCost } from "../../lib/listing/cost";
 import { useListingDetail } from "../../lib/listing/detail-dto";
 import {
@@ -118,7 +118,7 @@ import { useRates } from "../../lib/listing/rates";
 import { buildRoomGroups } from "../../lib/listing/rooms";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
-import { useAuthStore } from "../../state/auth";
+import { openPlace } from "../../lib/place/open-card";
 import { useEventQueue } from "../../state/event-queue";
 import { useFunnelStore } from "../../state/funnel";
 import { useInsightAffinity } from "../../state/insight-affinity";
@@ -141,7 +141,7 @@ export default function ListingRoute() {
 }
 
 function ListingExploreScreen() {
-	// `community` is the name the feed card already showed, so the title does
+	// `community` is the name the feed card already showed, so its row does
 	// not wait for the community's own fetch.
 	const params = useLocalSearchParams<{ id?: string; community?: string }>();
 	const insets = useSafeAreaInsets();
@@ -184,18 +184,6 @@ function ListingExploreScreen() {
 	const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 	const [moreOpen, setMoreOpen] = useState(false);
 	const [tourOpen, setTourOpen] = useState(false);
-	// "Request a tour" while signed out goes to sign in first; back on this
-	// page signed in, the sheet opens by itself — it had to be tapped again
-	// (phase1191). On focus, not on the session: the sheet is a Modal, and
-	// the sign-in page is still leaving when the session arrives.
-	const tourAfterSignIn = useRef(false);
-	useFocusEffect(
-		useCallback(() => {
-			if (!tourAfterSignIn.current) return;
-			tourAfterSignIn.current = false;
-			if (useAuthStore.getState().session) setTourOpen(true);
-		}, []),
-	);
 
 	// Not drawn yet: the page bar alone over the message, so there is a way
 	// back before the home's own title bar (phase915).
@@ -320,12 +308,15 @@ function ListingExploreScreen() {
 		);
 	};
 	const shareUrl = detail.shareUrl;
+	const address = `${detail.address}, ${cityLine}${detail.zip ? ` ${detail.zip}` : ""}`;
+	const driveTo = {
+		name: detail.address,
+		...(detail.visit ?? { address }),
+	};
 
 	return (
 		<View style={styles.screen}>
 			<HomeTitleBar
-				title={communityName ?? cityLine}
-				{...(communityName ? { subtitle: cityLine } : {})}
 				saved={saved}
 				topInset={insets.top}
 				onBack={() => router.back()}
@@ -365,10 +356,35 @@ function ListingExploreScreen() {
 						)}
 					</View>
 					{!!specs && <Text style={styles.specs}>{specs}</Text>}
-					<Text style={styles.address}>
-						{detail.address}, {cityLine}
-						{detail.zip ? ` ${detail.zip}` : ""}
-					</Text>
+					{/* The whole line is the button (phase1605). */}
+					<Pressable
+						style={({ pressed }) => [
+							styles.addressRow,
+							pressed && styles.pressed,
+						]}
+						onPress={() => openDirections(driveTo)}
+						hitSlop={8}
+						accessibilityRole="button"
+						accessibilityLabel={directionsLabel(driveTo)}
+					>
+						<Text style={styles.address}>{address}</Text>
+						<DirectionsDisc on="page" />
+					</Pressable>
+					{/* The way up, and where the home is for a buyer who came from
+					    Search, Saved or a message (phase1612). Not drawn where the
+					    community could not be read: it would open nothing. */}
+					{!!detail.communityId && community !== null && (
+						<View style={styles.community}>
+							<UpRow
+								kind="community"
+								name={communityName ?? " "}
+								{...(community ? { slug: community.slug } : {})}
+								{...(community?.heroUrl
+									? { photo: coverWideUrl(community.heroUrl) }
+									: {})}
+							/>
+						</View>
+					)}
 					{/* FMLS number and update date with the listing (13.7.b, 12.3(h)) */}
 					<FmlsListingTag
 						mlsNumber={detail.mlsNumber}
@@ -431,7 +447,7 @@ function ListingExploreScreen() {
 						? { features: home.communityFeatures }
 						: {})}
 					{...(home?.communityUnits ? { units: home.communityUnits } : {})}
-					onOpen={(slug) => router.push(`/community/${slug}`)}
+					onOpen={(slug) => void openPlace([], `/community/${slug}`, "feed")}
 				/>
 
 				{/* ——— After you move in (phase130) — absent when no approved card ——— */}
@@ -494,13 +510,8 @@ function ListingExploreScreen() {
 				bottomInset={insets.bottom}
 				onTour={() => {
 					enqueue(buildDockActionEvent(ctx(), { action: "tour" }));
-					// Same gate as saving: a tour request is contact, and the
-					// sheet prefills from the account.
-					if (!useAuthStore.getState().session) {
-						tourAfterSignIn.current = true;
-						router.push("/auth");
-						return;
-					}
+					// No account asked for (phase1614): the sheet takes a name and an
+					// email, which is all an agent needs to answer.
 					setTourOpen(true);
 				}}
 			/>
@@ -530,7 +541,7 @@ function ListingExploreScreen() {
 								accessibilityRole="button"
 								onPress={() => {
 									setMoreOpen(false);
-									router.push(`/community/${community.slug}`);
+									void openPlace([], `/community/${community.slug}`, "feed");
 								}}
 							>
 								<Text style={styles.moreLabel} numberOfLines={1}>
@@ -644,12 +655,20 @@ const styles = StyleSheet.create({
 		marginTop: 6,
 		fontFamily: fonts.ui,
 	},
+	addressRow: {
+		marginTop: 3,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	pressed: { opacity: 0.6 },
 	address: {
+		flexShrink: 1,
 		fontSize: 15,
 		color: explore.ink2,
-		marginTop: 3,
 		fontFamily: fonts.ui,
 	},
+	community: { marginTop: 12 },
 	costNote: {
 		...textStyles.note,
 		fontSize: 13,

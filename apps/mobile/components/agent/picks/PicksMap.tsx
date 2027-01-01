@@ -5,13 +5,13 @@
  * (`map-marks.tsx`) — green dots with a count, then photographs with their
  * names — and the same cards along the foot once the photographs are out.
  *
- *   · it draws what the filters and the box leave, and what is picked whether
- *     it passes or not: a green tick, never folded into a count.
+ *   · it draws what the filters leave, and what is picked whether it passes or
+ *     not: a green tick, never folded into a count.
  *   · a tap on a mark brings its card up; a tap on the CARD picks it. Marks
  *     stand close and a tap can land beside its mark (`MARK_TAP_RADIUS_PX`),
  *     so a mark does not pick by itself.
- *   · a new set of places — a filter, a name typed — flies to fit them. A tick
- *     moves nothing.
+ *   · other filters, another place: it flies to fit what they leave. A tick
+ *     moves nothing, nor does a home that sells meanwhile.
  *
  * A city's film is not a point, and stays in the list.
  */
@@ -27,12 +27,13 @@ import {
 import MapView, { type LatLng } from "react-native-maps";
 import type { PickTile } from "../../../lib/agent/api";
 import { coverCardUrl } from "../../../lib/api/base";
-import { rangeShort } from "../../../lib/place/lines";
 import type { MapRegion } from "../../../lib/schools/school-pins";
+import { LOOKS } from "../../../lib/search/map-looks";
 import {
-	clearOfTicks,
 	clusterAt,
 	clusterPlaces,
+	countsBeside,
+	nameOver,
 	namesThatFit,
 	nearestTo,
 	placesInView,
@@ -45,15 +46,15 @@ import { MapRail, type MapRailCard } from "../../search/MapRail";
 import { ViewSwitch } from "../../search/ViewSwitch";
 import {
 	CITY_DELTA,
-	CommunityMark,
 	CountMark,
-	MARK_LABEL_DELTA,
 	MARK_TAP_RADIUS_PX,
+	PlaceMark,
 	bandDelta,
 } from "../../search/map-marks";
+import type { PickSays } from "./steps";
 
 /** Where the map was, for coming back to it from the photographs. */
-export type KeptMap = { places: string; region: MapRegion };
+export type KeptMap = { asked: string; region: MapRegion };
 
 /** The List button over the foot of the map, and clear of the cards. */
 const SWITCH_FOOT = 16;
@@ -61,26 +62,34 @@ const RAIL_CLEARANCE = 118;
 /** The cards are drawn all at once: past this many, the ones nearest the middle. */
 const RAIL_MAX = 40;
 const FLY_MS = 500;
+/** How far outside a name a tap is still for it. */
+const NAME_REACH = 4;
 
 export function PicksMap({
 	places,
+	asked,
+	count,
 	chosen,
 	full,
-	homesWords,
+	saysOf,
 	note,
 	waiting,
 	kept,
 	onToggle,
 	onList,
 }: {
-	/** What the filters and the box leave. */
+	/** What the filters leave. */
 	places: readonly PickTile[];
+	/** What was asked for: the map moves when this changes, not as a home sells. */
+	asked: string;
+	/** How many pass, on the List button, once something is asked. */
+	count?: number | undefined;
 	/** What is picked, passing or not. */
 	chosen: readonly PickTile[];
-	/** Ten are picked: no more can be. */
+	/** As many are picked as can be. */
 	full: boolean;
-	/** "3 homes for sale"; null where they were not held to the filters. */
-	homesWords: (place: PickTile) => string | null;
+	/** The prices asked there and how many of its homes fit. */
+	saysOf: (place: PickTile) => PickSays;
 	note: string | null;
 	waiting: boolean;
 	kept: RefObject<KeptMap | null>;
@@ -99,15 +108,15 @@ export function PicksMap({
 	}, [passing, picked]);
 	const pickedIds = new Set(picked.map((p) => p.id));
 
-	const key = passing.map((p) => p.id).join();
 	const [region, setRegionNow] = useState<MapRegion>(() =>
-		kept.current?.places === key ? kept.current.region : regionAround(passing),
+		kept.current?.asked === asked ? kept.current.region : regionAround(passing),
 	);
-	/** The set the map last fitted; empty sets are not flown to. */
-	const fitted = useRef(key);
+	const empty = passing.length === 0;
+	/** What the map last fitted; nothing is not flown to. */
+	const fitted = useRef(empty ? "" : asked);
 	const setRegion = (r: MapRegion) => {
 		setRegionNow(r);
-		kept.current = { places: fitted.current, region: r };
+		kept.current = { asked: fitted.current, region: r };
 	};
 	const flyTo = (r: MapRegion) => {
 		map.current?.animateToRegion(r, FLY_MS);
@@ -115,21 +124,20 @@ export function PicksMap({
 		// say a flight of our own is over.
 		setRegion(r);
 	};
-	// biome-ignore lint/correctness/useExhaustiveDependencies: once per set of places
+	// biome-ignore lint/correctness/useExhaustiveDependencies: once for what was asked
 	useEffect(() => {
-		if (key === fitted.current || passing.length === 0) return;
-		fitted.current = key;
+		if (asked === fitted.current || empty) return;
+		fitted.current = asked;
 		flyTo(regionAround(passing));
-	}, [key]);
+	}, [asked, empty]);
 
 	const zoom = bandDelta(region.latitudeDelta, size.h);
 	const apart = zoom <= CITY_DELTA;
-	const named = zoom <= MARK_LABEL_DELTA;
 	const clusters = useMemo(
 		() =>
 			apart
 				? []
-				: clearOfTicks(
+				: countsBeside(
 						clusterPlaces(
 							drawn.filter((p) => !picked.includes(p)),
 							region,
@@ -142,18 +150,6 @@ export function PicksMap({
 		[apart, drawn, picked, region, size],
 	);
 	const marks = apart ? placesInView(drawn, region, 1.2) : picked;
-	/**
-	 * Names where there is room for them — sooner than on Search, whose names
-	 * wait for the street: here the name is what the agent chooses by. The
-	 * picked are first in `drawn`, and so first to be named.
-	 */
-	const fits = useMemo(
-		() =>
-			apart && !named
-				? namesThatFit(placesInView(drawn, region, 1.2), region, size)
-				: null,
-		[apart, named, drawn, region, size],
-	);
 
 	const cards = apart
 		? nearestTo(placesInView(drawn, region), region, RAIL_MAX).sort(
@@ -165,6 +161,22 @@ export function PicksMap({
 	const up = cards.some((c) => c.id === active)
 		? active
 		: (cards[0]?.id ?? null);
+
+	/**
+	 * Names where there is room for them — sooner than on Search, whose names
+	 * wait for the street: here the name is what the agent chooses by. The
+	 * picked are first in `drawn`, and so first to be named.
+	 */
+	const names = useMemo(
+		() =>
+			namesThatFit(
+				apart ? placesInView(drawn, region, 1.2) : [],
+				region,
+				size,
+				{ up },
+			),
+		[apart, drawn, region, size, up],
+	);
 
 	const lastZoom = useRef(0);
 	const zoomTo = (c: Parameters<typeof zoomRegionFor>[0]) => {
@@ -181,8 +193,19 @@ export function PicksMap({
 	const onTap = (at: LatLng) => {
 		Keyboard.dismiss();
 		if (apart) {
-			const hit = clusterAt(marks, at, region, size, MARK_TAP_RADIUS_PX);
-			if (hit) setActive(hit.id);
+			// On a photograph, on a name, else near one: a name written beside its
+			// photograph can end nearer to another.
+			const id =
+				clusterAt(marks, at, region, size, LOOKS.community.r)?.id ??
+				nameOver(
+					names,
+					{ lat: at.latitude, lng: at.longitude },
+					region,
+					size,
+					NAME_REACH,
+				) ??
+				clusterAt(marks, at, region, size, MARK_TAP_RADIUS_PX)?.id;
+			if (id) setActive(id);
 			return;
 		}
 		const alone = clusterAt(picked, at, region, size);
@@ -223,13 +246,14 @@ export function PicksMap({
 					/>
 				))}
 				{marks.map((p) => (
-					<CommunityMark
+					<PlaceMark
+						look="community"
 						key={p.id}
 						identifier={p.id}
 						coordinate={{ latitude: p.lat, longitude: p.lng }}
 						name={p.name}
 						heroUrl={coverCardUrl(p.place.cover)}
-						labelled={named || p.id === up || fits?.has(p.id) === true}
+						side={names.get(p.id)?.side}
 						active={p.id === up}
 						picked={pickedIds.has(p.id)}
 						onPress={() => (apart ? setActive(p.id) : zoomTo(asCluster(p)))}
@@ -252,20 +276,17 @@ export function PicksMap({
 					<MapRail
 						cards={cards.map((p): MapRailCard => {
 							const on = pickedIds.has(p.id);
-							const price = p.place.priceRange
-								? rangeShort(p.place.priceRange)
-								: p.place.price;
-							const homes = homesWords(p.place);
+							const { price, foot, minutes } = saysOf(p.place);
 							return {
 								path: p.id,
 								lines: {
 									name: p.name,
 									where: p.place.place,
 									...(price ? { price } : {}),
-									figures: [],
+									figures: minutes ? [minutes] : [],
 								},
 								thumbUrl: coverCardUrl(p.place.cover),
-								...(homes ? { foot: homes } : {}),
+								...(foot ? { foot } : {}),
 								picked: on,
 								dim: full && !on,
 							};
@@ -279,6 +300,7 @@ export function PicksMap({
 
 			<ViewSwitch
 				to="list"
+				{...(count ? { count } : {})}
 				bottom={cards.length > 0 ? RAIL_CLEARANCE : SWITCH_FOOT}
 				onPress={onList}
 			/>

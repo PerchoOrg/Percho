@@ -6,34 +6,38 @@
  * one question; `app/agent/picks/new.tsx` holds the answers (a draft that
  * saves itself) and moves between them.
  *
- *   1. Clients — a search box over the clients sent to before, with a ＋ at
+ *   1. Clients — a search box over the agent's clients, with a ＋ at
  *      its right end for one who is not among them (phase1128; owner: 「搜索框
  *      右侧加一个加号如何？少一个button」, 「1b」 off `/demos/picks-new-client-v1` —
  *      phase1117 had it as a row of its own under the box); the chosen ones
  *      ride under it as green chips.
- *   2. Communities — a search by name or city and one Filters button over the
- *      photographs of every community that passes, each ticked by a tap
- *      (phase1127), or over the same ones on a map (phase1132); or Saved picks, from the button beside the title (each card opens its page, or
+ *   2. Communities — Search's own box, Filters and tags (phase1653) over the
+ *      photographs of every community with a home that fits, each ticked by a
+ *      tap (phase1127), or over the same ones on a map (phase1132); or Saved
+ *      picks, from the button beside the title (each card opens its page, or
  *      "Use" takes it on to the name).
  *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
  *      the agent types one — and each community's ready phrases, a tap away
  *      from a line on why it was picked.
- *   4. Message — a letter card per client.
+ *   4. Message — a letter card; for several people, who gets theirs how
+ *      (`StepSend.tsx`), each letter behind its client's name.
  *   Then the preview of what the client sees, with Share at its foot; then
  *   "Sent".
  */
+import { type FinderFilters, groupsOn } from "@percho/shared/finder";
 import {
-	type FinderFilters,
-	filtersCount,
-	filtersLine,
-} from "@percho/shared/finder";
+	askingRange,
+	findByHomes,
+	homesWordsOf,
+} from "@percho/shared/finder-homes";
 import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
-import { type RefObject, useRef, useState } from "react";
+import { type RefObject, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
 	Image,
+	Modal,
 	Pressable,
 	StyleSheet,
 	Switch,
@@ -41,15 +45,25 @@ import {
 	TextInput,
 	View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+	type BringUp,
+	useAboveKeyboard,
+} from "../../../hooks/use-above-keyboard";
+import type { PickPlaces } from "../../../hooks/use-pick-places";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
-import { ago, initials, pickTags } from "../../../lib/agent/picks";
+import { initials, pickTags } from "../../../lib/agent/picks";
+import { meantClients } from "../../../lib/agent/several";
 import { PICKS } from "../../../lib/agent/words";
-import { coverCardUrl } from "../../../lib/api/base";
+import { coverCardUrl, coverWideUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
+import { whereNamed } from "../../../lib/search/where-places";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { PhotoTile, PlaceTag } from "../../PlaceTile";
 import { TAB_BAR_FONT, TAB_BAR_GLYPH } from "../../TabBarIconFont";
+import { FilterBar, PlaceField } from "../../search/FilterBar";
+import { PlacePage } from "../../search/PlacePage";
 import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../../search/ViewSwitch";
 import { ClientLanguage } from "./ClientLanguage";
 import { type KeptMap, PicksMap } from "./PicksMap";
@@ -57,23 +71,52 @@ import { Question, type QuestionButton, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
 
-export type KnownClient = { name: string; last: string };
+export type KnownClient = {
+	name: string;
+	/** They have the app and a conversation: picks reach them there. */
+	inApp: boolean;
+};
 
+/** As many as one send takes. */
+export const CLIENTS_MAX = 10;
+
+/**
+ * Several people are typed with commas between (phase1636; owner, 2026-12-31:
+ * 「在发送的时候应该要提示，用逗号分开每个人，然后我们自动识别每个人的名字」): each
+ * name is a chip as soon as its comma is there. The clients stand in two
+ * groups, for how picks reach them: in the app, or by a link the agent sends
+ * once. "Anyone with the link", a list for nobody in particular, stood over
+ * them for a day (phase1647; owner, 2027-01-01: 「拿掉」): any link opens for
+ * whoever has it, and that one only left out the names.
+ */
 export function StepClients({
 	known,
 	chosen,
+	typed,
+	onType,
+	unsure,
+	onAdd,
 	onToggle,
+	onSwap,
 }: {
 	known: readonly KnownClient[];
 	chosen: readonly string[];
-	/** Choose or drop a client; a new name is added by choosing it. */
+	/** What stands in the box. */
+	typed: string;
+	onType: (text: string) => void;
+	/** Continue was tapped on a name that may be a client already known. */
+	unsure: boolean;
+	/** The name in the box, as a new client. */
+	onAdd: () => void;
+	/** Choose or drop a client. */
 	onToggle: (name: string) => void;
+	/** The name typed was this known client. */
+	onSwap: (typed: string, known: string) => void;
 }) {
-	const [query, setQuery] = useState("");
 	/** The ＋ was tapped on an empty box: it asks for the name. */
 	const [naming, setNaming] = useState(false);
 	const input = useRef<TextInput>(null);
-	const q = query.trim();
+	const q = typed.trim();
 	const shown = q
 		? known.filter((k) => k.name.toLowerCase().includes(q.toLowerCase()))
 		: known;
@@ -83,42 +126,51 @@ export function StepClients({
 			(n) => n.toLowerCase() === q.toLowerCase(),
 		);
 	const noOne = isNew && shown.length === 0;
-	const add = () => {
-		if (!isNew) return;
-		onToggle(q);
-		setQuery("");
-	};
 	const startNew = () => {
 		setNaming(true);
 		input.current?.focus();
 	};
+	const groups = [
+		{
+			title: "In the app",
+			line: "Gets it in the app",
+			of: shown.filter((k) => k.inApp),
+		},
+		{
+			title: "By link",
+			line: "You send the link once",
+			of: shown.filter((k) => !k.inApp),
+		},
+	].filter((g) => g.of.length > 0);
+	const full = chosen.length >= CLIENTS_MAX;
 	return (
 		<>
 			<Question
 				title="Who are these picks for?"
-				line="Pick one or more. Each gets their own link, so you see what each person likes."
+				line="Several people? Put a comma between their names. They share one list."
 			/>
 			<View style={s.search}>
 				<SearchIcon />
 				<TextInput
 					ref={input}
 					style={s.searchInput}
-					value={query}
-					onChangeText={setQuery}
+					value={typed}
+					onChangeText={onType}
 					onBlur={() => setNaming(false)}
 					placeholder={naming ? "New client’s name" : "Client’s name"}
 					placeholderTextColor={colors.ink3}
 					autoCorrect={false}
-					maxLength={80}
+					autoCapitalize="words"
+					maxLength={400}
 					returnKeyType="done"
-					onSubmitEditing={add}
+					onSubmitEditing={isNew ? onAdd : undefined}
 				/>
 				{/* Pale while a client in the list may be the one meant; green
 				    once nobody there has the name. */}
 				{!q || isNew ? (
 					<Pressable
 						style={[s.plus, q.length > 0 && s.plusAdd, noOne && s.plusOn]}
-						onPress={q ? add : startNew}
+						onPress={q ? onAdd : startNew}
 						hitSlop={8}
 						accessibilityRole="button"
 						accessibilityLabel={
@@ -131,7 +183,13 @@ export function StepClients({
 					</Pressable>
 				) : null}
 			</View>
-			{noOne ? (
+			{full ? (
+				<Text style={s.noOne}>{CLIENTS_MAX} people at most in one send.</Text>
+			) : unsure && isNew ? (
+				<Text style={s.noOne}>
+					“{q}” isn’t added yet. Tap Add for a new client, or the one below.
+				</Text>
+			) : noOne ? (
 				<Text style={s.noOne}>No “{q}” yet. Tap Add for a new client.</Text>
 			) : null}
 			{chosen.length > 0 ? (
@@ -155,67 +213,81 @@ export function StepClients({
 					))}
 				</View>
 			) : null}
-			{shown.length > 0 ? (
-				<>
-					<Text style={ui.label}>{q ? "Clients" : "Recent clients"}</Text>
-					{shown.map((k, i) => (
-						<Pressable
-							key={k.name}
-							style={[ui.row, i === 0 && ui.rowFirst]}
-							onPress={() => onToggle(k.name)}
-							accessibilityRole="checkbox"
-							accessibilityState={{ checked: chosen.includes(k.name) }}
-						>
-							<Tick on={chosen.includes(k.name)} />
-							<View style={s.avatar}>
-								<Text style={s.initials}>{initials(k.name)}</Text>
-							</View>
-							<View style={ui.rowText}>
-								<Text style={ui.rowTitle} numberOfLines={1}>
-									{k.name}
-								</Text>
-								<Text style={ui.rowSub}>Last picks {ago(k.last)}</Text>
-							</View>
-						</Pressable>
-					))}
-				</>
-			) : null}
+			{meantClients(
+				chosen,
+				known.map((k) => k.name),
+			).map((m) => (
+				<View key={m.typed} style={s.meant}>
+					<Text style={s.meantTxt}>
+						Is {m.typed} your client {m.known}?
+					</Text>
+					<Pressable
+						onPress={() => onSwap(m.typed, m.known)}
+						hitSlop={10}
+						accessibilityRole="button"
+					>
+						<Text style={s.meantGo}>Yes</Text>
+					</Pressable>
+				</View>
+			))}
+			{groups.map((g) => (
+				<View key={g.title}>
+					<Text style={ui.label}>{g.title}</Text>
+					{g.of.map((k, i) => {
+						const on = chosen.includes(k.name);
+						return (
+							<Pressable
+								key={k.name}
+								style={[ui.row, i === 0 && ui.rowFirst]}
+								onPress={() => onToggle(k.name)}
+								disabled={full && !on}
+								accessibilityRole="checkbox"
+								accessibilityState={{ checked: on, disabled: full && !on }}
+							>
+								<Tick on={on} blocked={full} />
+								<View style={s.avatar}>
+									<Text style={s.initials}>{initials(k.name)}</Text>
+								</View>
+								<View style={ui.rowText}>
+									<Text style={ui.rowTitle} numberOfLines={1}>
+										{k.name}
+									</Text>
+									<Text style={ui.rowSub}>{g.line}</Text>
+								</View>
+							</Pressable>
+						);
+					})}
+				</View>
+			))}
 		</>
 	);
 }
 
 // ─── 2. Communities ─────────────────────────────────────────────────────────
 
-/** "3 homes for sale" — the ones a client would see: in the price range, as large as was asked. */
-const homesWords = (n: number) =>
-	n === 0 ? "None for sale now" : `${n} ${n === 1 ? "home" : "homes"} for sale`;
+/** What is said of a community now: the prices asked there, how many of its homes fit, the drive. */
+export interface PickSays {
+	price?: string;
+	foot?: string;
+	minutes?: string;
+}
 
 /** A place on its photograph, as Search draws it, with a tick; a city's own film says so. */
 function PickPhoto({
 	place,
-	rush,
-	close,
+	says: { price, foot, minutes },
 	on,
 	blocked,
 	onPress,
 }: {
 	place: PickTile;
-	/** Rush-hour minutes to the place of work chosen, in the city's stead. */
-	rush: number | undefined;
-	/** Shown for coming close: its homes were not held to the filters, so they are not counted. */
-	close: boolean;
+	says: PickSays;
 	on: boolean;
 	blocked: boolean;
 	onPress: () => void;
 }) {
 	const isCity = place.kind === "city";
-	const price = place.priceRange ? rangeShort(place.priceRange) : place.price;
-	const where = isCity
-		? "City tour"
-		: rush !== undefined
-			? `${rush} min`
-			: cityOf(place);
-	const homes = isCity || close ? null : homesWords(place.homes);
+	const where = isCity ? "City tour" : (minutes ?? cityOf(place));
 	return (
 		<PhotoTile
 			style={s.tile}
@@ -223,7 +295,7 @@ function PickPhoto({
 			name={place.name}
 			{...(price ? { price } : {})}
 			small={where}
-			{...(homes ? { foot: homes } : {})}
+			{...(foot ? { foot } : {})}
 			big={where}
 			size="small"
 			// Every tile here is a community: only a city says what it is.
@@ -231,7 +303,7 @@ function PickPhoto({
 			picked={on}
 			dim={blocked}
 			onPress={onPress}
-			accessibilityLabel={[place.name, where, price, homes]
+			accessibilityLabel={[place.name, where, price, foot]
 				.filter(Boolean)
 				.join(", ")}
 		/>
@@ -250,23 +322,18 @@ type Row =
 	| { key: string; kind: "tiles"; tiles: PickTile[] };
 
 /**
- * One row over the photographs (phase1127; owner, 2026-12-21, on Search's box
- * and four buttons here: 「感觉按钮太多 能不能搜索框和filter放在一行？」, then ①
- * off `/demos/picks-filter-v2`): a box that finds by community or city, and
- * one Filters button that opens Search's conditions as a single sheet. What is
- * set is a line of words under it. The row stays as the list scrolls, and over
- * the map that Search's Map button turns the photographs into (phase1132).
+ * Search's own box, Filters and tags over the photographs, by the same rule
+ * (phase1653; owner, 2027-01-01: 「同样的这个逻辑还有这个流程会在 agent 的
+ * community picks 那个地方也会用到」): what is set here means what it means on a
+ * buyer's Search. The phone finds, and no tap waits on the server. A place, or
+ * a community by its name, is chosen on the page the box opens; one tapped
+ * there is ticked. The bar stays as the list scrolls, and over the map that
+ * Search's Map button turns the photographs into (phase1132).
  */
 export function StepCommunities({
+	from: { tiles, places, offers, homes, failed, retry },
 	filters,
 	onFilters,
-	onClear,
-	found,
-	near,
-	cities,
-	allCities,
-	finding,
-	rushOf,
 	ticked,
 	chosen,
 	face,
@@ -276,19 +343,10 @@ export function StepCommunities({
 	line = `Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`,
 	button,
 }: {
+	/** What is chosen from (`usePickPlaces`). */
+	from: PickPlaces;
 	filters: FinderFilters;
-	onFilters: () => void;
-	onClear: () => void;
-	/** The communities that pass; null until the server first answers. */
-	found: readonly PickTile[] | null;
-	/** When none does: those that miss one thing. */
-	near: readonly PickTile[];
-	/** The filmed cities named in the filters (phase916): a city's own film is a pick. */
-	cities: readonly PickTile[];
-	/** Every filmed city, for one typed by name. */
-	allCities: readonly PickTile[];
-	finding: boolean;
-	rushOf: (id: string) => number | undefined;
+	onFilters: (patch: Partial<FinderFilters>) => void;
 	ticked: readonly string[];
 	/** The ticked ones as tiles: the map draws them whatever the filters say. */
 	chosen: readonly PickTile[];
@@ -302,104 +360,82 @@ export function StepCommunities({
 	/** Beside the title: Send picks' way to the saved lists (phase1187). */
 	button?: QuestionButton | undefined;
 }) {
-	const [query, setQuery] = useState("");
-	/** The box has the keyboard, and the foot with it: the Map button stands aside. */
-	const [typing, setTyping] = useState(false);
-	const q = query.trim().toLowerCase();
-	const set = filtersCount(filters);
+	const insets = useSafeAreaInsets();
+	/** The page of places, and what is typed on it. */
+	const [placing, setPlacing] = useState(false);
+	const [typed, setTyped] = useState("");
 	const full = ticked.length >= PICKS_MAX;
 	/** A list from when the limit was ten: its own places alone, until enough are taken out. */
 	const over = chosen.length > PICKS_MAX;
-	const none = found?.length === 0;
-	const inCities = q
-		? allCities.filter(
-				(c) => q.length > 2 && c.name.toLowerCase().startsWith(q),
-			)
-		: cities;
-	const inPlaces = (none ? near : (found ?? [])).filter(
-		(p) =>
-			!q ||
-			p.name.toLowerCase().includes(q) ||
-			cityOf(p).toLowerCase().startsWith(q),
+
+	const among = useMemo(() => ({ places, homes }), [places, homes]);
+	const narrowed = groupsOn(filters).length > 0;
+	/** What passes, as tiles; null while that is not known. */
+	const found = useMemo((): PickTile[] | null => {
+		if (!tiles || places.length === 0 || (narrowed && !homes)) return null;
+		return findByHomes(places, homes ?? new Map(), filters).flatMap(
+			(f) => tiles.get(f.place.id) ?? [],
+		);
+	}, [tiles, places, homes, filters, narrowed]);
+	const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
+	const named = useMemo(
+		() =>
+			placing
+				? whereNamed(
+						typed,
+						offers,
+						places.filter((p) => !p.level),
+						homes,
+					)
+				: [],
+		[placing, typed, offers, places, homes],
 	);
-	const waiting = found === null || (finding && found.length === 0);
-	const note =
-		!waiting && found.length === 0
-			? near.length > 0
-				? "Nothing matches all of it. Close:"
-				: "Nothing matches."
-			: !waiting && q && inCities.length + inPlaces.length === 0
-				? set > 0
-					? "Nothing by that name with these filters."
-					: "No community or city by that name has a tour yet."
-				: null;
-	const rows: Row[] = [{ key: "bar", kind: "bar" }];
-	if (waiting && !over) rows.push({ key: "wait", kind: "wait" });
-	const pairs = (list: readonly PickTile[]) => {
-		for (let i = 0; i < list.length; i += 2) {
-			const tiles = list.slice(i, i + 2);
-			rows.push({ key: tiles[0]?.id ?? String(i), kind: "tiles", tiles });
-		}
+
+	const saysOf = (tile: PickTile): PickSays => {
+		const place = byId.get(tile.id);
+		if (tile.kind === "city" || !place)
+			return tile.price ? { price: tile.price } : {};
+		const live = homes?.get(tile.id);
+		const asking = askingRange(live?.homes ?? []);
+		const work = filters.commute?.to;
+		const rush = work && place.features.rush?.[work];
+		return {
+			...(asking ? { price: rangeShort(asking) } : {}),
+			...(homes ? { foot: homesWordsOf(place, live, filters) } : {}),
+			...(rush !== undefined ? { minutes: `${rush} min` } : {}),
+		};
 	};
-	// "Close:" is said of the communities, so a named city's film stands over it.
-	if (over) pairs(chosen);
-	else if (note) {
-		pairs(inCities);
-		rows.push({ key: "note", kind: "note", words: note });
-		pairs(inPlaces);
-	} else pairs([...inCities, ...inPlaces]);
+
+	const note =
+		found === null && failed
+			? "The homes for sale didn’t load."
+			: found?.length === 0
+				? "No home for sale fits all of it. Take one off above."
+				: null;
+	const waiting = found === null && !failed;
+	const rows: Row[] = [{ key: "bar", kind: "bar" }];
+	const shown = over ? chosen : (found ?? []);
+	if (!over && waiting) rows.push({ key: "wait", kind: "wait" });
+	if (!over && note) rows.push({ key: "note", kind: "note", words: note });
+	for (let i = 0; i < shown.length; i += 2) {
+		const pair = shown.slice(i, i + 2);
+		rows.push({ key: pair[0]?.id ?? String(i), kind: "tiles", tiles: pair });
+	}
 
 	const bar = (
 		<View style={s.bar}>
-			<View style={s.barRow}>
-				<View style={[s.search, s.barBox]}>
-					<SearchIcon />
-					<TextInput
-						style={s.searchInput}
-						value={query}
-						onChangeText={setQuery}
-						onFocus={() => setTyping(true)}
-						onBlur={() => setTyping(false)}
-						placeholder="City or community"
-						placeholderTextColor={colors.ink3}
-						autoCorrect={false}
-						returnKeyType="done"
-						clearButtonMode="while-editing"
-					/>
-				</View>
-				<Pressable
-					style={({ pressed }) => [
-						s.filters,
-						set > 0 && s.filtersOn,
-						pressed && s.down,
-					]}
-					onPress={onFilters}
-					accessibilityRole="button"
-					accessibilityLabel={set > 0 ? `Filters, ${set} on` : "Filters"}
-				>
-					<Text
-						allowFontScaling={false}
-						style={[s.searchGlyph, s.filtersTxt, set > 0 && s.filtersTxtOn]}
-					>
-						{TAB_BAR_GLYPH.you}
-					</Text>
-					<Text style={[s.filtersWord, set > 0 && s.filtersTxtOn]}>
-						{set > 0 ? `Filters · ${set}` : "Filters"}
-					</Text>
-				</Pressable>
-			</View>
-			{set > 0 ? (
-				<View style={s.barLine}>
-					<Text style={s.barSet} numberOfLines={1} onPress={onFilters}>
-						{filtersLine(filters)}
-					</Text>
-					<Pressable onPress={onClear} hitSlop={10} accessibilityRole="button">
-						<Text style={s.barClear}>Clear</Text>
-					</Pressable>
-				</View>
-			) : null}
+			<FilterBar
+				among={among}
+				filters={filters}
+				onChange={onFilters}
+				onPlace={() => setPlacing(true)}
+			/>
 		</View>
 	);
+	const putAway = () => {
+		setPlacing(false);
+		setTyped("");
+	};
 
 	return (
 		<View style={s.list}>
@@ -409,10 +445,8 @@ export function StepCommunities({
 				contentContainerStyle={s.listBody}
 				data={rows}
 				// Every tile's tick, and the row over them, are drawn from here.
-				extraData={{ query, filters, ticked }}
+				extraData={{ filters, ticked, homes }}
 				keyExtractor={(r) => r.key}
-				keyboardShouldPersistTaps="handled"
-				keyboardDismissMode="on-drag"
 				ListHeaderComponent={
 					<View style={s.listHead}>
 						<Question title="Choose communities" line={line} button={button} />
@@ -426,7 +460,18 @@ export function StepCommunities({
 					) : item.kind === "wait" ? (
 						<ActivityIndicator style={s.wait} color={colors.ink3} />
 					) : item.kind === "note" ? (
-						<Text style={s.note}>{item.words}</Text>
+						<View style={s.noteBox}>
+							<Text style={s.note}>{item.words}</Text>
+							{found === null ? (
+								<Pressable
+									onPress={retry}
+									hitSlop={12}
+									accessibilityRole="button"
+								>
+									<Text style={s.retry}>Try again</Text>
+								</Pressable>
+							) : null}
+						</View>
 					) : (
 						<View style={s.pair}>
 							{item.tiles.map((p) => {
@@ -435,8 +480,7 @@ export function StepCommunities({
 									<PickPhoto
 										key={p.id}
 										place={p}
-										rush={rushOf(p.id)}
-										close={none}
+										says={saysOf(p)}
 										on={on}
 										blocked={!on && full}
 										onPress={() => onToggle(p.id)}
@@ -452,29 +496,45 @@ export function StepCommunities({
 				<View style={s.mapFace}>
 					{bar}
 					<PicksMap
-						places={inPlaces}
+						places={found ?? []}
+						asked={JSON.stringify(filters)}
+						count={narrowed ? found?.length : undefined}
 						chosen={chosen}
 						full={full}
-						homesWords={(p) => (none ? null : homesWords(p.homes))}
-						note={
-							note ??
-							(inPlaces.length === 0
-								? "No community with a tour here yet."
-								: null)
-						}
+						saysOf={saysOf}
+						note={note}
 						waiting={waiting}
 						kept={keptMap}
 						onToggle={onToggle}
 						onList={() => onFace("list")}
 					/>
 				</View>
-			) : typing ? null : (
+			) : (
 				<ViewSwitch
 					to="map"
 					bottom={SWITCH_FOOT}
 					onPress={() => onFace("map")}
 				/>
 			)}
+			<Modal visible={placing} animationType="fade" onRequestClose={putAway}>
+				<View style={[s.places, { paddingTop: insets.top + 8 }]}>
+					<PlaceField typed={typed} onType={setTyped} onBack={putAway} />
+					<PlacePage
+						typed={typed}
+						rows={named}
+						among={among}
+						filters={filters}
+						onChange={(where) => {
+							onFilters({ where });
+							setTyped("");
+						}}
+						onCommunity={(row) => onToggle(row.id)}
+						isOn={(id) => ticked.includes(id)}
+						full={full}
+						onDone={putAway}
+					/>
+				</View>
+			</Modal>
 		</View>
 	);
 }
@@ -570,7 +630,11 @@ export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 		<View style={s.tray}>
 			<View style={s.trayCovers}>
 				{chosen.slice(0, 7).map((p) => (
-					<Image key={p.id} source={{ uri: p.cover }} style={s.trayCover} />
+					<Image
+						key={p.id}
+						source={{ uri: coverWideUrl(p.cover) }}
+						style={s.trayCover}
+					/>
 				))}
 			</View>
 			<Text style={s.trayCount}>
@@ -591,12 +655,15 @@ export function StepName({
 	chosen,
 	reasons,
 	onReason,
+	bringUp,
 }: {
 	name: string;
 	onName: (n: string) => void;
 	chosen: readonly PickTile[];
 	reasons: Readonly<Record<string, string>>;
 	onReason: (id: string, text: string) => void;
+	/** Brings the note being written up over the keyboard and the button on it. */
+	bringUp: BringUp;
 }) {
 	/** Communities whose line is open for writing (owner: 「需要写再出现」). */
 	const [open, setOpen] = useState<readonly string[]>([]);
@@ -628,7 +695,10 @@ export function StepName({
 				return (
 					<View key={p.id} style={s.why}>
 						<View style={s.whyHead}>
-							<Image source={{ uri: p.cover }} style={s.whyCover} />
+							<Image
+								source={{ uri: coverWideUrl(p.cover) }}
+								style={s.whyCover}
+							/>
 							<Text style={[ui.rowTitle, s.whyName]} numberOfLines={1}>
 								{p.name}
 							</Text>
@@ -668,15 +738,10 @@ export function StepName({
 							) : null}
 						</View>
 						{writing ? (
-							<TextInput
-								style={s.reason}
-								value={text}
-								onChangeText={(t) => onReason(p.id, t)}
-								placeholder="Your note on why you picked it"
-								placeholderTextColor={colors.ink3}
-								multiline
-								autoFocus={text.length === 0}
-								maxLength={PICKS_REASON_MAX}
+							<NoteField
+								text={text}
+								onText={(t) => onReason(p.id, t)}
+								bringUp={bringUp}
 							/>
 						) : null}
 					</View>
@@ -686,51 +751,39 @@ export function StepName({
 	);
 }
 
-// ─── 4. Message ─────────────────────────────────────────────────────────────
-
-export type Letter = { title: string; note: string };
-
-/** The clients as chips to switch between, on the message. */
-export function ClientSwitch({
-	clients,
-	active,
-	onActive,
-	sent,
-	greeting,
+/** The agent's own line on a place. */
+function NoteField({
+	text,
+	onText,
+	bringUp,
 }: {
-	clients: readonly string[];
-	active: number;
-	onActive: (i: number) => void;
-	sent: readonly string[];
-	greeting: (client: string) => string;
+	text: string;
+	onText: (text: string) => void;
+	bringUp: BringUp;
 }) {
-	if (clients.length < 2) return null;
+	const [writing, setWriting] = useState(false);
+	const box = useAboveKeyboard(writing, bringUp);
 	return (
-		<View style={s.who}>
-			{clients.map((c, i) => (
-				<Pressable
-					key={c}
-					style={[s.whoItem, i === active && s.whoOn]}
-					onPress={() => onActive(i)}
-					accessibilityRole="tab"
-					accessibilityState={{ selected: i === active }}
-				>
-					<View style={s.whoAvatar}>
-						<Text style={s.chosenInitials}>
-							{sent.includes(c) ? "✓" : initials(c)}
-						</Text>
-					</View>
-					<Text
-						style={[s.whoTxt, i === active && s.whoTxtOn]}
-						numberOfLines={1}
-					>
-						{greeting(c)}
-					</Text>
-				</Pressable>
-			))}
+		<View {...box}>
+			<TextInput
+				style={s.reason}
+				value={text}
+				onChangeText={onText}
+				onFocus={() => setWriting(true)}
+				onBlur={() => setWriting(false)}
+				placeholder="Your note on why you picked it"
+				placeholderTextColor={colors.ink3}
+				multiline
+				autoFocus={text.length === 0}
+				maxLength={PICKS_REASON_MAX}
+			/>
 		</View>
 	);
 }
+
+// ─── 4. Message ─────────────────────────────────────────────────────────────
+
+export type Letter = { title: string; note: string };
 
 function Face({ agent, size }: { agent: AgentCard | null; size: number }) {
 	return agent?.photoUrl ? (
@@ -755,56 +808,37 @@ function Face({ agent, size }: { agent: AgentCard | null; size: number }) {
 	);
 }
 
+/** The letter of one client. */
 export function StepMessage({
 	agent,
-	clients,
-	active,
-	onActive,
-	letters,
+	title,
+	letter,
 	onLetter,
-	langOf,
+	lang,
 	onLang,
-	sent,
 	watchNew,
 	onWatchNew,
-	greeting,
 }: {
 	agent: AgentCard | null;
-	clients: readonly string[];
-	active: number;
-	onActive: (i: number) => void;
-	letters: Readonly<Record<string, Letter>>;
-	onLetter: (client: string, patch: Partial<Letter>) => void;
-	langOf: (client: string) => Lang;
-	onLang: (client: string, lang: Lang) => void;
-	sent: readonly string[];
+	title: string;
+	letter: Letter;
+	onLetter: (patch: Partial<Letter>) => void;
+	lang: Lang;
+	onLang: (lang: Lang) => void;
 	watchNew: boolean;
-	onWatchNew: (on: boolean) => void;
-	/** "Lily & Tom" for "Lily & Tom Chen". */
-	greeting: (client: string) => string;
+	/** None where it is asked once for several people (phase1636). */
+	onWatchNew?: ((on: boolean) => void) | undefined;
 }) {
-	const client = clients[active] ?? clients[0] ?? "";
-	const letter = letters[client] ?? { title: "", note: "" };
 	return (
 		<>
-			<Question title={`Write to ${greeting(client)}`} />
-			<ClientSwitch
-				clients={clients}
-				active={active}
-				onActive={onActive}
-				sent={sent}
-				greeting={greeting}
-			/>
-			<ClientLanguage
-				value={langOf(client)}
-				onChange={(lang) => onLang(client, lang)}
-			/>
+			<Question title={title} />
+			<ClientLanguage value={lang} onChange={onLang} />
 			<View style={s.letter}>
 				<Face agent={agent} size={44} />
 				<TextInput
 					style={s.letterTitle}
 					value={letter.title}
-					onChangeText={(t) => onLetter(client, { title: t })}
+					onChangeText={(t) => onLetter({ title: t })}
 					multiline
 					maxLength={120}
 					accessibilityLabel="Title"
@@ -812,24 +846,34 @@ export function StepMessage({
 				<TextInput
 					style={s.letterNote}
 					value={letter.note}
-					onChangeText={(t) => onLetter(client, { note: t })}
+					onChangeText={(t) => onLetter({ note: t })}
 					multiline
 					maxLength={1000}
 					accessibilityLabel="Note"
 				/>
 			</View>
-			<View style={s.switchRow}>
-				<View style={ui.rowText}>
-					<Text style={ui.rowTitle}>{PICKS.watch}</Text>
-					<Text style={ui.rowSub}>{PICKS.watchLine}</Text>
-				</View>
-				<Switch
-					value={watchNew}
-					onValueChange={onWatchNew}
-					trackColor={{ true: colors.accent, false: colors.border }}
-				/>
-			</View>
+			{onWatchNew ? <WatchNew value={watchNew} onChange={onWatchNew} /> : null}
 		</>
+	);
+}
+
+/** Whether new homes there are watched for. */
+export function WatchNew({
+	value,
+	onChange,
+}: { value: boolean; onChange: (on: boolean) => void }) {
+	return (
+		<View style={s.switchRow}>
+			<View style={ui.rowText}>
+				<Text style={ui.rowTitle}>{PICKS.watch}</Text>
+				<Text style={ui.rowSub}>{PICKS.watchLine}</Text>
+			</View>
+			<Switch
+				value={value}
+				onValueChange={onChange}
+				trackColor={{ true: colors.accent, false: colors.border }}
+			/>
+		</View>
 	);
 }
 
@@ -877,6 +921,18 @@ const s = StyleSheet.create({
 	plusTxt: { ...textStyles.headline, fontSize: 16, color: colors.accent },
 	plusTxtOn: { color: colors.onCard },
 	noOne: { ...textStyles.footnote, color: colors.ink2, marginTop: 8 },
+	meant: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		marginTop: 10,
+	},
+	meantTxt: { ...textStyles.footnote, color: colors.ink2, flexShrink: 1 },
+	meantGo: {
+		...textStyles.footnote,
+		fontWeight: "700",
+		color: colors.accent,
+	},
 	chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
 	chosen: {
 		flexDirection: "row",
@@ -953,58 +1009,22 @@ const s = StyleSheet.create({
 	listBody: { paddingBottom: SWITCH_FOOT * 2 + VIEW_SWITCH_HEIGHT },
 	mapFace: { ...StyleSheet.absoluteFill, backgroundColor: colors.bg },
 	listHead: { paddingHorizontal: 20 },
-	bar: {
-		backgroundColor: colors.bg,
-		paddingHorizontal: 20,
-		paddingTop: 6,
-		paddingBottom: 12,
-	},
-	barRow: { flexDirection: "row", gap: 8 },
-	barBox: { flex: 1, minWidth: 0 },
-	filters: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 7,
-		height: 46,
-		paddingHorizontal: 13,
-		borderRadius: radii.btn,
-		borderWidth: 1,
-		borderColor: colors.border,
-	},
-	filtersOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	filtersTxt: { color: colors.ink },
-	filtersWord: {
-		...textStyles.footnote,
-		fontWeight: "600",
-		color: colors.ink,
-	},
-	filtersTxtOn: { color: colors.onCard },
-	barLine: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingTop: 8,
-		paddingHorizontal: 2,
-	},
-	barSet: {
-		...textStyles.footnote,
-		fontSize: 14,
-		color: colors.ink2,
-		flex: 1,
-		minWidth: 0,
-	},
-	barClear: {
-		...textStyles.footnote,
-		fontSize: 14,
-		fontWeight: "600",
-		color: colors.accent,
-	},
+	// The bar keeps Search's own margins.
+	bar: { backgroundColor: colors.bg, paddingTop: 6, paddingBottom: 12 },
+	places: { flex: 1, backgroundColor: colors.surface },
+	noteBox: { alignItems: "center", gap: 10, paddingVertical: 20 },
 	note: {
 		...textStyles.footnote,
-		fontSize: 14,
+		fontSize: 15,
 		color: colors.ink2,
+		textAlign: "center",
 		paddingHorizontal: 20,
-		paddingBottom: 10,
+	},
+	retry: {
+		...textStyles.footnote,
+		fontSize: 15,
+		fontWeight: "600",
+		color: colors.accent,
 	},
 	pair: {
 		flexDirection: "row",
@@ -1088,29 +1108,6 @@ const s = StyleSheet.create({
 		marginTop: 8,
 		minHeight: 40,
 	},
-	who: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
-	whoItem: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		borderWidth: 1.5,
-		borderColor: colors.border,
-		borderRadius: radii.pill,
-		paddingLeft: 4,
-		paddingRight: 12,
-		height: 34,
-	},
-	whoOn: { borderColor: colors.accent, backgroundColor: explore.posBg },
-	whoAvatar: {
-		width: 26,
-		height: 26,
-		borderRadius: 13,
-		backgroundColor: colors.bg,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	whoTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
-	whoTxtOn: { color: colors.accent },
 	faceEmpty: {
 		backgroundColor: colors.surface2,
 		alignItems: "center",

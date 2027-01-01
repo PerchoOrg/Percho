@@ -1,5 +1,5 @@
 import { type Lang, langOf } from "@percho/shared/lang";
-import { filmUid, parseServed } from "@percho/shared/lang-served";
+import { filmUid } from "@percho/shared/lang-served";
 import { tx, txKnown } from "@percho/shared/lang-tx";
 import { PARTS } from "@percho/shared/lang-words";
 import { describe, expect, it } from "vitest";
@@ -93,6 +93,8 @@ describe("the dictionary", () => {
 				q.title,
 				q.hint,
 				q.topic,
+				q.link?.label,
+				q.link?.support,
 				...[q.left, q.right, ...(q.options ?? [])].flatMap((o) => [
 					o.label,
 					o.support,
@@ -108,6 +110,15 @@ describe("the dictionary", () => {
 		);
 		expect(unknown).toEqual([]);
 	});
+
+	it("says the figures a dealt question works out, and not as a place nearby", () => {
+		expect(tx("Around 2,100 sq ft", "zh")).toBe("约 2,100 平方尺");
+		expect(tx("Around $250/mo", "zh")).toBe("每月约 $250");
+		expect(tx("Lots around 0.3 acre", "es")).toBe("Lotes de unos 0.3 acres");
+		expect(tx("Around 10 min to the highway", "ko")).toBe(
+			"고속도로까지 약 10분",
+		);
+	});
 });
 
 describe("langOf", () => {
@@ -120,20 +131,7 @@ describe("langOf", () => {
 	});
 });
 
-describe("what the server adds", () => {
-	it("is read, and what is misshapen left out", () => {
-		expect(
-			parseServed({
-				words: { "City incorporation": "建市", bad: 3 },
-				films: { a: [[0, 0.1, "穿过石门"], ["x"]], b: "no" },
-			}),
-		).toEqual({
-			words: { "City incorporation": "建市" },
-			films: { a: [{ from: 0, to: 0.1, text: "穿过石门" }] },
-		});
-		expect(parseServed({ error: "unavailable" })).toBeNull();
-	});
-
+describe("filmUid", () => {
 	it("finds a film by its id", () => {
 		expect(
 			filmUid(

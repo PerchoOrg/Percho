@@ -11,18 +11,22 @@ import type {
 } from "./card-types";
 import type { FeedPool } from "./generate-feed";
 import {
+	type AreaFocus,
 	type SwipeHistory,
+	areaCities,
+	focusDeck,
 	homesButtonWords,
-	listStart,
 	narrowPool,
+	narrowedPlace,
 	parsePlaceFocus,
 	placeBandAccessibilityLabel,
 	placeBandLabel,
-	placeButtonLabel,
 	placeDeck,
 	placeHeader,
 	placeLinkAccessibilityLabel,
 	placeLinkLabel,
+	placeList,
+	placeParams,
 	placeWithin,
 	primeList,
 	withoutSwipedAway,
@@ -90,10 +94,7 @@ const pool: FeedPool = {
 	communities: [edinburgh, windward, harvest, northbrooke, aberdeen],
 };
 
-const NOTHING: SwipeHistory = {
-	seenIds: new Set(),
-	passedIds: new Set(),
-};
+const NOTHING: SwipeHistory = { seenIds: new Set() };
 const ids = (cards: readonly FeedCardV3[]) => cards.map((c) => c.id);
 
 describe("placeDeck — a place's own page", () => {
@@ -112,15 +113,30 @@ describe("placeDeck — a place's own page", () => {
 		]);
 	});
 
+	it("a city's has those with homes for sale first, among the new and the seen (phase1639)", () => {
+		const selling = (c: CommunityCardV3) => ({ ...c, homesForSale: 2 });
+		const some: FeedPool = {
+			geoUnits: [],
+			communities: [edinburgh, selling(harvest), aberdeen, selling(windward)],
+			listings: [],
+		};
+		const history: SwipeHistory = { seenIds: new Set(["harvest-park"]) };
+		expect(ids(placeDeck(some, "city", history))).toEqual([
+			"windward",
+			"edinburgh",
+			"aberdeen",
+			"harvest-park",
+		]);
+	});
+
 	it("a neighbourhood's is its homes, not its own card", () => {
 		const one: FeedPool = { ...narrowed, communities: [edinburgh] };
 		expect(ids(placeDeck(one, "community", NOTHING))).toEqual(["h1"]);
 	});
 
-	it("is all of the place: what is new first, what was passed last", () => {
+	it("is all of the place, what is new first", () => {
 		const history: SwipeHistory = {
 			seenIds: new Set(["edinburgh", "harvest-park"]),
-			passedIds: new Set(["harvest-park"]),
 		};
 		expect(ids(placeDeck(narrowed, "city", history))).toEqual([
 			"aberdeen",
@@ -222,9 +238,6 @@ describe("placeWithin — the place a card is the way into", () => {
 		} as const;
 		expect(placeLinkLabel(suwanee)).toBe("Communities");
 		expect(placeLinkLabel(edinburghFocus)).toBe("Homes");
-		// The card's round button has a narrow column: one community.
-		expect(placeButtonLabel(suwanee)).toBe("Community");
-		expect(placeButtonLabel(edinburghFocus)).toBe("Homes");
 		// Read aloud, it says whose.
 		expect(placeLinkAccessibilityLabel(suwanee)).toBe("Communities in Suwanee");
 		expect(placeLinkAccessibilityLabel(edinburghFocus)).toBe(
@@ -342,46 +355,142 @@ describe("placeHeader — the top of a place's own page", () => {
 	});
 });
 
-describe("a search's result as a deck (phase742)", () => {
-	const POOL: FeedPool = {
-		geoUnits: [],
-		listings: [],
-		communities: ["a", "b", "c"].map((id) => ({
-			kind: "community",
-			id,
-			slug: id,
-			name: id.toUpperCase(),
-			city: "Cumming",
-			state: "GA",
-			heroUrl: `hero-${id}`,
-		})),
-	};
+describe("a list's places as a deck (phase742)", () => {
+	const card = (id: string): FeedCardV3 => ({
+		kind: "community",
+		id,
+		slug: id,
+		name: id.toUpperCase(),
+		city: "Cumming",
+		state: "GA",
+		heroUrl: `hero-${id}`,
+	});
+	const EMPTY: FeedPool = { geoUnits: [], listings: [], communities: [] };
 
-	it("deals the communities found, in the finder's order, from the tile tapped", () => {
-		primeList(["c", "a", "gone"], 1);
+	it("keeps the cards in the list's order, from the one tapped", () => {
+		const id = primeList([card("c"), card("a")], 1, "search");
+		expect(placeList(id).cards.map((c) => c.id)).toEqual(["c", "a"]);
+		expect(placeList(id).start).toBe(1);
+		// A start past the end is the last card.
 		expect(
-			// Seen or not, the finder's order stands.
-			placeDeck(POOL, "list", {
-				seenIds: new Set(["c"]),
-				passedIds: new Set(),
-			}).map((c) => c.id),
-		).toEqual(["c", "a"]);
-		expect(listStart()).toBe(1);
-		// A start past the end is the last tile.
-		primeList(["a", "b"], 9);
-		expect(listStart()).toBe(1);
+			placeList(primeList([card("a"), card("b")], 9, "search")).start,
+		).toBe(1);
 	});
 
-	it("is a focus the page takes, headed by its count", () => {
-		const focus = parsePlaceFocus({
-			kind: "list",
-			id: "finder",
-			name: "16 places",
+	it("keeps a list under a page opened over it (phase1469)", () => {
+		const saved = primeList([card("a"), card("b")], 0, "saved");
+		const alike = primeList([card("x")], 0, "feed");
+		expect(alike).not.toBe(saved);
+		expect(placeList(saved).cards.map((c) => c.id)).toEqual(["a", "b"]);
+		expect(placeList(alike).cards.map((c) => c.id)).toEqual(["x"]);
+	});
+
+	it("is a focus the page takes, with no title of its own (phase1471)", () => {
+		const id = primeList([card("a")], 0, "search");
+		const focus = parsePlaceFocus({ kind: "list", id });
+		expect(focus).toEqual({ kind: "list", id, name: "" });
+		expect(focus && placeHeader(focus, EMPTY)).toEqual({
+			title: "",
+			subtitle: "",
 		});
-		expect(focus).toEqual({ kind: "list", id: "finder", name: "16 places" });
-		expect(focus && placeHeader(focus, POOL)).toEqual({
-			title: "16 places",
-			subtitle: "From your search",
+	});
+
+	it("is empty for a page reopened cold", () => {
+		expect(placeList("list-of-another-launch").cards).toEqual([]);
+	});
+});
+
+describe("a metro area's cities as a deck (phase1470)", () => {
+	const unit = (slug: string | undefined, id = `city:${slug}`) => ({
+		...city(id).unit,
+		...(slug ? { citySlug: slug } : {}),
+	});
+	const metro = {
+		...city("area:greater-atlanta-ga").unit,
+		level: "area" as const,
+		areaSlug: "greater-atlanta-ga",
+	};
+	const POOL: FeedPool = {
+		geoUnits: [
+			unit("suwanee-ga"),
+			unit("alpharetta-ga"),
+			unit("decatur-ga"),
+			// A city with no film has no page, and no card here.
+			unit(undefined, "city:milton-ga"),
+		],
+		areas: [metro],
+		listings: [home("h1", "edinburgh")],
+		communities: [edinburgh, windward],
+	};
+	const FOCUS: AreaFocus = {
+		kind: "area",
+		id: "greater-atlanta-ga",
+		name: "Greater Atlanta",
+		citySlugs: ["decatur-ga", "roswell-ga", "suwanee-ga", "decatur-ga"],
+	};
+
+	it("deals the area's cities that are in the pool, in the page's order, each once", () => {
+		expect(ids(areaCities(POOL, FOCUS.citySlugs))).toEqual([
+			"area-city:decatur-ga",
+			"area-city:suwanee-ga",
+		]);
+	});
+
+	it("is city cards only: no community, no home, not the area's own card", () => {
+		const deck = focusDeck(POOL, FOCUS, {
+			// Seen or not, the page's order stands.
+			seenIds: new Set(["area-city:decatur-ga"]),
 		});
+		expect(ids(deck)).toEqual(["area-city:decatur-ga", "area-city:suwanee-ga"]);
+		expect(
+			deck.every((c) => c.kind === "area" && c.unit.level === "city"),
+		).toBe(true);
+		expect(deck[0]).toEqual({
+			kind: "area",
+			id: "area-city:decatur-ga",
+			unit: POOL.geoUnits[2],
+		});
+	});
+
+	it("is empty when none of its cities has a film, or it names none", () => {
+		expect(areaCities(POOL, ["roswell-ga", "milton-ga"])).toEqual([]);
+		expect(areaCities(POOL, [])).toEqual([]);
+		expect(placeDeck(POOL, "area", NOTHING)).toEqual([]);
+		expect(areaCities({ geoUnits: [] }, FOCUS.citySlugs)).toEqual([]);
+	});
+
+	it("travels in the route's params and back", () => {
+		const params = placeParams(FOCUS);
+		expect(params).toEqual({
+			kind: "area",
+			id: "greater-atlanta-ga",
+			name: "Greater Atlanta",
+			cities: "decatur-ga,roswell-ga,suwanee-ga,decatur-ga",
+		});
+		expect(parsePlaceFocus(params)).toEqual(FOCUS);
+		// A page reopened without them has an empty deck, and says so.
+		expect(parsePlaceFocus({ kind: "area", id: "x" })).toEqual({
+			kind: "area",
+			id: "x",
+			name: "",
+			citySlugs: [],
+		});
+		expect(placeParams({ kind: "city", id: SUWANEE, name: "Suwanee" })).toEqual(
+			{ kind: "city", id: SUWANEE, name: "Suwanee" },
+		);
+	});
+
+	it("is headed by the area's name over what it holds, and narrows no pool", () => {
+		expect(placeHeader(FOCUS, POOL)).toEqual({
+			title: "Greater Atlanta",
+			subtitle: "Cities",
+		});
+		expect(narrowedPlace(FOCUS)).toBeUndefined();
+		expect(
+			narrowedPlace({ kind: "list", id: "finder", name: "" }),
+		).toBeUndefined();
+		expect(narrowedPlace(undefined)).toBeUndefined();
+		const suwanee = { kind: "city", id: SUWANEE, name: "Suwanee" } as const;
+		expect(narrowedPlace(suwanee)).toBe(suwanee);
 	});
 });

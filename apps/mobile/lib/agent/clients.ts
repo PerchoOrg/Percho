@@ -64,16 +64,18 @@ export function inviteText(name: string, listUrl: string | null): string {
 		: `${name}, I sent you a message on Percho. Get the app to read it and reply: ${APP_LINK}`;
 }
 
-/** When a list last moved: opened, else made. */
+/** When a list last moved: its shortlist sent, else opened, else made. */
 const movedAt = (p: PickListItem) =>
-	p.openedAt && Date.parse(p.openedAt) > Date.parse(p.createdAt)
-		? p.openedAt
-		: p.createdAt;
+	[p.openedAt, p.answeredAt].reduce<string>(
+		(latest, t) => (t && Date.parse(t) > Date.parse(latest) ? t : latest),
+		p.createdAt,
+	);
 
 /**
  * When a client last moved (phase1151): their last message, or a list made
- * for them or opened by them, whichever is later. Null for a client with
- * neither, which the server does not send.
+ * for them or opened by them, or their opening the agent's own link
+ * (phase1636), whichever is later. Null for a client with none of them, which
+ * the server does not send.
  */
 export function clientAt(
 	client: Client,
@@ -81,6 +83,7 @@ export function clientAt(
 ): string | null {
 	const times = [
 		...(client.last ? [client.last.at] : []),
+		...(client.joinedAt ? [client.joinedAt] : []),
 		...picks.filter((p) => client.pickIds.includes(p.id)).map(movedAt),
 	];
 	return times.reduce<string | null>(
@@ -131,7 +134,14 @@ export function clientLine(
 			line: `You: ${lastLine(last)}`,
 		};
 	}
-	if (!list) return { ...base, line: "" };
+	if (!list)
+		return client.joinedAt
+			? {
+					...base,
+					time: rowTime(client.joinedAt, now),
+					line: "Joined from your link",
+				}
+			: { ...base, line: "" };
 	return {
 		...base,
 		time: rowTime(movedAt(list), now),
@@ -140,31 +150,56 @@ export function clientLine(
 	};
 }
 
-/** Where a list stands: "Sent, not opened yet", "Watched 3 of 4 · 1 note". */
+/** Where a list stands: "Sent, not opened yet", "Watched 3 of 4 · 1 note", "Sent a shortlist". */
 function listLine(p: PickListItem): string {
 	if (p.closed) return "Closed";
 	if (p.draft) return "Draft, not sent yet";
-	if (!p.openedAt) return "Sent, not opened yet";
+	if (!p.openedAt && !p.answeredAt) return "Sent, not opened yet";
 	return [
-		p.watched > 0
-			? `Watched ${p.watched} of ${p.communities + (p.cities ?? 0)}`
-			: "Opened",
+		p.answeredAt
+			? "Sent a shortlist"
+			: p.watched > 0
+				? `Watched ${p.watched} of ${p.communities + (p.cities ?? 0)}`
+				: "Opened",
 		p.notes > 0 ? `${p.notes} ${p.notes === 1 ? "note" : "notes"}` : null,
 	]
 		.filter(Boolean)
 		.join(" · ");
 }
 
-/** The conversation of the client of this name, when they have one. */
+const called = (clients: readonly Client[], name: string) =>
+	clients.filter(
+		(c) => c.name.trim().toLowerCase() === name.trim().toLowerCase(),
+	);
+
+/** Two people of one name: the agent says which, from that client's page. */
+const onlyThread = (clients: readonly Client[]): string | null => {
+	const talking = clients.filter((c) => c.threadId !== null);
+	return talking.length === 1 ? (talking[0]?.threadId ?? null) : null;
+};
+
+/**
+ * The conversation of the client of this name, when they have one. Never that
+ * of somebody who gave themselves the name on a link (phase1645): anybody may
+ * write a client's name there, and what the agent sends their client is not
+ * for them.
+ */
 export const threadOf = (
 	clients: readonly Client[],
 	name: string,
+): string | null =>
+	onlyThread(called(clients, name).filter((c) => !c.selfNamed));
+
+/**
+ * The conversation of the client whose row the agent taps: somebody who named
+ * themselves too, where nobody the agent named is called the same.
+ */
+export const threadOfRow = (
+	clients: readonly Client[],
+	name: string,
 ): string | null => {
-	const same = clients.filter(
-		(c) =>
-			c.threadId !== null &&
-			c.name.trim().toLowerCase() === name.trim().toLowerCase(),
-	);
-	// Two people of one name: the agent says which, from that client's page.
-	return same.length === 1 ? (same[0]?.threadId ?? null) : null;
+	const same = called(clients, name);
+	return same.every((c) => c.selfNamed)
+		? onlyThread(same)
+		: threadOf(clients, name);
 };

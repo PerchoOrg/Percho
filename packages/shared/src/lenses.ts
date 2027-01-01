@@ -259,13 +259,13 @@ export interface Lens {
 export const REFERENCE_HOME_USD = 500_000;
 
 /**
- * Homeowner's insurance as a fraction of price per year. Same rate the listing
- * page's cost block has used since phase D (`apps/mobile/lib/listing/cost.ts`)
+ * Homeowner's insurance as a fraction of price per year, 0.55% since phase1599.
+ * The same rate as the listing page's cost block (`apps/mobile/lib/listing/cost.ts`)
  * — kept identical so a buyer is never shown two different insurance numbers
  * for one house. It is a metro-wide assumption, not an area metric, which is
  * why it does not vary across the map.
  */
-export const INSURANCE_RATE_ANNUAL = 0.0035;
+export const INSURANCE_RATE_ANNUAL = 0.0055;
 
 /** Monthly insurance on the reference home. */
 export const insuranceMonthlyUsd = Math.round((REFERENCE_HOME_USD * INSURANCE_RATE_ANNUAL) / 12);

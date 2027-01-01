@@ -50,8 +50,6 @@ export interface PicksDraft {
 	ticked: string[];
 	/** The tiles of the ticked communities, so they draw without asking again. */
 	tiles: Record<string, PickTile>;
-	/** The places and budget of the conditions, from the server ("Suwanee under $750K"). */
-	titleHint: string;
 	name: string;
 	/** The agent typed the name; until then it follows the clients and the places. */
 	nameEdited: boolean;
@@ -70,9 +68,14 @@ export interface PicksDraft {
 	 * ends there.
 	 */
 	chat: string | null;
-	/** The list made for each client at their first send, by name. */
+	/**
+	 * The list made for each client at their first send, by name; and, under
+	 * `LINK`, the one link for several (phase1636).
+	 */
 	lists: Record<string, string>;
 	sent: string[];
+	/** Whose share sheet closed without saying whether the link went (phase1179). */
+	unsure: string[];
 	updatedAt: string;
 }
 
@@ -86,7 +89,6 @@ const EMPTY: Omit<PicksDraft, "id" | "userId" | "updatedAt"> = {
 	kind: "all",
 	ticked: [],
 	tiles: {},
-	titleHint: "",
 	name: "",
 	nameEdited: false,
 	reasons: {},
@@ -97,6 +99,7 @@ const EMPTY: Omit<PicksDraft, "id" | "userId" | "updatedAt"> = {
 	chat: null,
 	lists: {},
 	sent: [],
+	unsure: [],
 };
 
 /** Unfinished picks kept beside the ones in hand, at most; the oldest go first. */
@@ -135,6 +138,16 @@ const fresh = (
 
 const sameName = (a: string, b: string) =>
 	a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/**
+ * A draft the phone kept of a link for anyone, which can be chosen no more
+ * (phase1647): its communities stay, and who it is for is asked. A link it had
+ * made is a list of its own on Community Picks.
+ */
+const forNobody = (d: PicksDraft): Partial<PicksDraft> =>
+	"anyone" in d && d.anyone === true && d.clients.length === 0
+		? { step: 1, lists: {}, sent: [], unsure: [] }
+		: {};
 
 /** The picks in hand and the ones kept, as one list: what must not be lost. */
 const unfinished = (
@@ -199,16 +212,21 @@ export const usePicksDraft = create<DraftState>()(
 		{
 			name: "percho-v3:picks-draft:v1",
 			storage: createJSONStorage(() => AsyncStorage),
-			// A draft kept from before phase1127 holds the old conditions: they are
-			// read as Search reads a kept search — bands as a range, the highway
-			// minutes let go.
+			// A draft holds the conditions of the build it was begun in: they are
+			// read as Search reads a kept search.
 			merge: (kept, current) => {
 				const raw = (kept ?? {}) as Partial<typeof current>;
 				const draft = raw.draft ?? current.draft;
 				return {
 					...current,
 					...raw,
-					kept: raw.kept ?? [],
+					kept: (raw.kept ?? []).map((k) => ({
+						...k,
+						filters: keptFilters(k.filters, k.kind),
+						kind: "all",
+						unsure: k.unsure ?? [],
+						...forNobody(k),
+					})),
 					draft: {
 						...draft,
 						// One kept from before phase1172 has no id, and was opened from no page.
@@ -218,6 +236,8 @@ export const usePicksDraft = create<DraftState>()(
 						kind: "all",
 						langs: draft.langs ?? {},
 						threads: draft.threads ?? {},
+						unsure: draft.unsure ?? [],
+						...forNobody(draft),
 					},
 				};
 			},

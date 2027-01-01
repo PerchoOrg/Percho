@@ -20,7 +20,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import type { ReactNode } from "react";
 import {
-	Image,
 	Pressable,
 	type StyleProp,
 	StyleSheet,
@@ -29,10 +28,11 @@ import {
 	type ViewStyle,
 } from "react-native";
 import { type PlaceLines, figuresLine } from "../lib/place/lines";
-import { colors, redline } from "../theme/tokens";
+import { type KindWord, colors, kindFill, redline } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { SaveGlyph } from "./SaveGlyph";
 import { Text } from "./Text";
+import { TimedImage } from "./TimedImage";
 
 /**
  * A place with its words on its photograph (phase1095): the name, and under
@@ -63,7 +63,7 @@ export function PhotoTile({
 	small: string;
 	/** Under the name on a big tile: "Suwanee, GA · 45 min at rush hour". */
 	big: string;
-	/** A last small line on a small tile — a home's FMLS number. */
+	/** A last small line — a home's FMLS number. */
 	foot?: string;
 	size: "small" | "big";
 	corner?: ReactNode;
@@ -94,7 +94,10 @@ export function PhotoTile({
 				]}
 			>
 				{!!imageUrl && (
-					<Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
+					<TimedImage
+						source={{ uri: imageUrl }}
+						style={StyleSheet.absoluteFill}
+					/>
 				)}
 				<LinearGradient
 					colors={[colors.cardGradFrom, colors.cardGradTo]}
@@ -111,6 +114,11 @@ export function PhotoTile({
 							<Text style={styles.lineBig} numberOfLines={1}>
 								{big}
 							</Text>
+							{!!foot && (
+								<Text style={styles.footSmall} numberOfLines={1}>
+									{foot}
+								</Text>
+							)}
 						</View>
 						{!!price && <Text style={styles.priceBig}>{price}</Text>}
 					</View>
@@ -160,8 +168,9 @@ export function PhotoTile({
 }
 
 /**
- * The figures line: the price in green, the rest after it in the line's own
- * grey. Each figure carries no-break spaces, so a wrap moves one whole.
+ * The figures line: the price in bold black, the rest after it in the line's
+ * own grey (the price was green until phase1652.6, see `PlaceRow`). Each figure
+ * carries no-break spaces, so a wrap moves one whole.
  */
 export function Figures({
 	lines,
@@ -186,11 +195,12 @@ export function Figures({
  * What a place is, in a word on its photograph — "Community", "City",
  * "Home". A tag since phase404.25 (owner: 「city和community可以变成tag之类的
  * 吗」); kept a word, not a drawn mark, in phase958 (「不要图标 还是文字tag」),
- * and sentence case on a light chip — it was an uppercase tracked pill.
+ * and sentence case — it was an uppercase tracked pill. On its kind's colour
+ * since phase1652, as on the card; it was a white chip.
  */
-export function PlaceTag({ word }: { word: string }) {
+export function PlaceTag({ word }: { word: KindWord }) {
 	return (
-		<View style={styles.tag}>
+		<View style={[styles.tag, { backgroundColor: kindFill[word] }]}>
 			<Text style={styles.tagTxt}>{word}</Text>
 		</View>
 	);
@@ -239,18 +249,17 @@ const styles = StyleSheet.create({
 		borderWidth: 3,
 		borderColor: colors.accent,
 	},
-	price: { color: colors.accent, fontWeight: "600" },
+	price: { color: colors.ink, fontWeight: "600" },
 	tag: {
 		paddingHorizontal: 7,
 		paddingVertical: 3,
 		borderRadius: 6,
-		backgroundColor: colors.glass,
 	},
 	tagTxt: {
 		...textStyles.caption,
 		textTransform: "none",
 		letterSpacing: 0,
-		color: colors.ink,
+		color: colors.onCard,
 	},
 
 	photo: {

@@ -1,49 +1,44 @@
-import type { Lang } from "@percho/shared/lang";
-import { parseServed } from "@percho/shared/lang-served";
 /**
- * What the server adds for a language (phase1123): the films' subtitles in it,
- * and the lines this build does not know — a city's history, an event's name
- * (`GET /api/mobile/lang/<lang>`).
+ * What the server adds for the buyer's language (phase1123): the lines this
+ * build does not know — a city's history, an event's name — which come with
+ * the page that draws them (`inLang` in its answer, phase1593). Until then
+ * every page's were asked for at each launch: 47,000 lines, 8 to 10 MB.
  *
- * One file a language, asked for once a launch and kept on the phone, so the
- * next open has the words before the first film. English asks for nothing.
+ * Held in place and not in a store: a page's lines are here before its data is
+ * handed to it, and a new object for each page read ahead would draw every
+ * line of the app again.
  */
+import { isLang } from "@percho/shared/lang";
+import type { Lang } from "@percho/shared/lang";
+import type { InLang } from "@percho/shared/lang-served";
+import { type Served, forgetLines } from "@percho/shared/lang-tx";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useLangStore } from "../../state/lang";
-import { langUrl } from "../api/base";
-import { useTranslatedFilms } from "./films";
 
-const keyFor = (lang: Lang) => `percho-v3:lang:${lang}:v1`;
+const held: Partial<Record<Lang, Record<string, string>>> = {};
 
-function use(lang: Lang, body: unknown): boolean {
-	const served = parseServed(body);
-	// The buyer changed the language while this one was on its way.
-	if (!served || useLangStore.getState().lang !== lang) return false;
-	useLangStore.setState({ served: served.words });
-	useTranslatedFilms.setState({ films: served.films });
-	return true;
+/** The lines the server has sent in `lang` so far. */
+export function servedIn(lang: Lang): Served | null {
+	return held[lang] ?? null;
 }
 
-export async function loadServed(lang: Lang): Promise<void> {
-	useTranslatedFilms.setState({ films: {} });
-	if (lang === "en") return;
-	const kept = await AsyncStorage.getItem(keyFor(lang)).catch(() => null);
-	if (kept) {
-		try {
-			use(lang, JSON.parse(kept));
-		} catch {
-			// Unreadable: the answer below takes its place.
-		}
+/** Take what an answer says in the buyer's language, before its page is drawn. */
+export function keepWords(answer: unknown): void {
+	const said = (answer as { inLang?: Partial<InLang> } | null)?.inLang;
+	if (!said || !isLang(said.lang) || typeof said.words !== "object") return;
+	held[said.lang] ??= {};
+	const words = held[said.lang] as Record<string, string>;
+	let added = false;
+	for (const [line, text] of Object.entries(said.words ?? {})) {
+		if (typeof text !== "string" || words[line] === text) continue;
+		words[line] = text;
+		added = true;
 	}
-	try {
-		const res = await fetch(langUrl(lang));
-		if (!res.ok) return;
-		const text = await res.text();
-		if (text === kept) return;
-		if (use(lang, JSON.parse(text))) {
-			await AsyncStorage.setItem(keyFor(lang), text);
-		}
-	} catch {
-		// Offline: what was kept, or English, until the next launch.
-	}
+	if (added) forgetLines();
+}
+
+/** The whole language as builds before phase1593 kept it on the phone: up to 10 MB, read by nothing now. */
+export function dropKeptLanguages(): void {
+	void AsyncStorage.multiRemove(
+		["zh", "ko", "es", "vi"].map((lang) => `percho-v3:lang:${lang}:v1`),
+	).catch(() => {});
 }

@@ -6,11 +6,11 @@
  * 自动存draft」), so Back, the progress line's names, leaving and returning,
  * and a visit to saved picks all find the flow where it was.
  *
- *   1. Clients — one or more, from those sent to before or added by name.
- *   2. Communities — found by name or city and by Search's filters, behind
- *      one button (phase1127), as photographs or on a map (phase1132), or
- *      Saved picks, by the small button beside the title (phase1187); at most
- *      ten, in a tray at the foot.
+ *   1. Clients — one or more, from the agent's own or added by name; several
+ *      are typed with commas between (phase1636).
+ *   2. Communities — found by Search's own box and Filters (phase1653), as
+ *      photographs or on a map (phase1132), or Saved picks, by the small button
+ *      beside the title (phase1187); in a tray at the foot.
  *   3. Name — drawn from the clients and places until the agent types one —
  *      and a line per community, behind "Add a line".
  *   4. Message — a letter per client, drafted in the agent's voice and in the
@@ -35,6 +35,13 @@
  *      both off on his phone (phase1179 「去掉这些绿框框 干扰」, phase1180 「都去
  *      掉」). A link for a client with the app is on the list's own page.
  *
+ *      For several people (phase1636) the step says who gets theirs how
+ *      (`StepSend`): one button for those in the app, one link for all the
+ *      others, where each taps their own name; everybody sees what the rest
+ *      said. A name opens that person's letter. Every list, and the link, is
+ *      made in one go at the first thing sent or previewed. It ends on the page that
+ *      shows who picked what.
+ *
  * Opened from a client's page (phase1172), it starts on step 2 with the client
  * set and goes on as any other: for a few hours step 2 could send from there
  * at once ("Send now"), which the owner took out on his phone (phase1176:
@@ -49,11 +56,7 @@
  * first one also saves the picks. Preview and Send bring it up to date with
  * the letter first, so a change after Create is in what the client opens.
  */
-import {
-	type FinderFilters,
-	NO_FILTERS,
-	nearPlaces,
-} from "@percho/shared/finder";
+import type { FinderFilters } from "@percho/shared/finder";
 import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, greetingName, picksName } from "@percho/shared/picks";
 import { Stack, router } from "expo-router";
@@ -72,8 +75,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { KeptMap } from "../../../components/agent/picks/PicksMap";
+import { StepSend, TO_APP } from "../../../components/agent/picks/StepSend";
 import { Foot, StepBar, ui } from "../../../components/agent/picks/flow-ui";
 import {
+	CLIENTS_MAX,
 	type KnownClient,
 	StepClients,
 	StepCommunities,
@@ -82,20 +87,19 @@ import {
 	StepSaved,
 	Tray,
 } from "../../../components/agent/picks/steps";
-import { SearchSheet } from "../../../components/search/SearchSheet";
-import { useFeedPool } from "../../../hooks/use-feed-pool";
+import { useKeyboardPage } from "../../../hooks/use-above-keyboard";
+import { usePickPlaces } from "../../../hooks/use-pick-places";
 import {
 	type PickDetail,
-	type PickTile,
 	type SavedPicks,
+	deletePick,
 	listSavedPicks,
 	placeCounts,
-	previewPicks,
 	sendPicks,
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
-import { threadOf } from "../../../lib/agent/clients";
+import { clientAt, threadOf, threadOfRow } from "../../../lib/agent/clients";
 import {
 	draftLetter,
 	langOfClient,
@@ -103,12 +107,19 @@ import {
 } from "../../../lib/agent/letter";
 import { sendText } from "../../../lib/agent/picks";
 import { sentTo } from "../../../lib/agent/sent-to";
+import {
+	LINK,
+	clientsToGoOnWith,
+	hasLink,
+	listsToDrop,
+	listsToLeave,
+	peopleWords,
+	typedClients,
+} from "../../../lib/agent/several";
 import { shareOut } from "../../../lib/agent/share-out";
-import { communityFeatures } from "../../../lib/feed/place-score";
 import { askForPush } from "../../../lib/push/device";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
-import { useFunnelStore } from "../../../state/funnel";
 import {
 	type DraftStep,
 	type PicksDraft,
@@ -142,129 +153,113 @@ export default function SendPicksScreen() {
 	}, [userId, resetDraft, patchDraft]);
 	const d = draft;
 
-	const [active, setActive] = useState(0);
-	// A client sent to, here or from their preview, gives way to the next.
-	useEffect(() => {
-		const { clients } = usePicksDraft.getState().draft;
-		const next = clients.findIndex((c) => !d.sent.includes(c));
-		if (d.sent.length > 0 && next >= 0) setActive(next);
-	}, [d.sent]);
-	const [busy, setBusy] = useState(false);
-	/** Clients whose share sheet closed without saying the link went (phase1179). */
-	const [unsure, setUnsure] = useState<Record<string, boolean>>({});
-	const [filtersOpen, setFiltersOpen] = useState(false);
+	/** The name being typed in step 1, and Continue tapped on one that may be known. */
+	const [typed, setTyped] = useState("");
+	const [unsureName, setUnsureName] = useState(false);
+	/** Of several people, the one whose letter is open. */
+	const [writing, setWriting] = useState<string | null>(null);
+	/** What is being made or sent: a client, `LINK`, `TO_APP`. */
+	const [busy, setBusy] = useState<string | null>(null);
 	/** Step 2 as photographs or on a map, kept while the flow is open. */
 	const [face, setFace] = useState<"list" | "map">("list");
 	const keptMap = useRef<KeptMap | null>(null);
-	const [found, setFound] = useState<PickTile[] | null>(null);
-	const [finding, setFinding] = useState(false);
 	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
-	/** Every filmed community, for saved picks' covers and what comes close to the filters. */
-	const [catalogue, setCatalogue] = useState<PickTile[] | null>(null);
 	/**
-	 * The filmed cities the filters name, each a pick of its own film
-	 * (phase916; owner: 「city 选1」, 「有可能只推动了几个城市」); and every one, for
-	 * a city typed by name and saved picks' covers and tiles.
+	 * Every community and city with a film, to choose from and for saved picks'
+	 * covers (a city's own film is a pick, phase916; owner: 「city 选1」, 「有可能
+	 * 只推动了几个城市」).
 	 */
-	const [foundCities, setFoundCities] = useState<PickTile[]>([]);
-	const [allCities, setAllCities] = useState<PickTile[]>([]);
+	const from = usePickPlaces({ cities: true });
 
 	useEffect(() => {
 		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
-		void previewPicks(NO_FILTERS, "all").then((r) => {
-			setCatalogue(r.ok ? r.data.places : []);
-			setAllCities(r.ok ? (r.data.cities ?? []) : []);
-		});
 	}, []);
 
 	// ── 1 ──
+	// The agent's clients, the latest first; one of two of the same name.
 	const known = useMemo((): KnownClient[] => {
-		const last = new Map<string, string>();
-		for (const p of picks) {
-			const before = last.get(p.clientName);
-			if (!before || before < p.createdAt) last.set(p.clientName, p.createdAt);
-		}
-		return [...last]
-			.map(([name, at]) => ({ name, last: at }))
-			.sort((a, b) => (a.last < b.last ? 1 : -1));
-	}, [picks]);
+		const at = (c: (typeof clients)[number]) => clientAt(c, picks) ?? "";
+		const names = [...clients]
+			.sort((a, b) => (at(a) < at(b) ? 1 : -1))
+			.map((c) => c.name.trim())
+			.filter(Boolean);
+		return [...new Set(names)].map((name) => ({
+			name,
+			// One already chosen stands where their list will go.
+			inApp: d.clients.includes(name)
+				? (d.threads[name] ?? threadOf(clients, name)) !== null
+				: threadOfRow(clients, name) !== null,
+		}));
+	}, [clients, picks, d.clients, d.threads]);
+	const knownNames = known.map((k) => k.name);
+	const choose = (names: string[]) =>
+		set({ clients: names.slice(0, CLIENTS_MAX) });
+	/**
+	 * A known client chosen by their row, in place of `instead`: theirs is the
+	 * conversation that row is of. The same name typed is never somebody's who
+	 * gave it to themselves (`threadOf`).
+	 */
+	const pick = (name: string, instead?: string) => {
+		const chosen = now().clients;
+		const thread = threadOfRow(clients, name);
+		choose(
+			instead === undefined
+				? [...chosen, name]
+				: chosen.map((c) => (c === instead ? name : c)),
+		);
+		if (thread) set({ threads: { ...now().threads, [name]: thread } });
+	};
+	const unpick = (name: string) => {
+		const { [name]: _, ...threads } = now().threads;
+		choose(now().clients.filter((c) => c !== name));
+		set({ threads });
+	};
+	const type = (text: string) => {
+		const cur = now().clients;
+		const { clients: names, rest } = typedClients(text, cur, knownNames);
+		setTyped(rest);
+		setUnsureName(false);
+		if (names.length > cur.length) choose(names);
+	};
+	const addTyped = () => {
+		choose([...now().clients, typed.trim()]);
+		setTyped("");
+		setUnsureName(false);
+	};
+	/** On with the clients chosen and the one still in the box. */
+	const clientsDone = () => {
+		const names = clientsToGoOnWith(typed, now().clients, knownNames);
+		if (!names) return setUnsureName(true);
+		if (names.length > 0) choose(names);
+		setTyped("");
+		go(2);
+	};
 
 	// ── 2 ──
-	// The options greyed in the filter sheet, and how many places it says are
-	// left, are read off the phone's own pool, as on Search; the results are
-	// the server's.
-	const stage = useFunnelStore((s) => s.stage);
-	const { pool } = useFeedPool({
-		stage,
-		cities: [],
-		likedCommunityIds: [],
-		enabled: true,
-	});
-	const places = useMemo(
-		() =>
-			pool.communities.map((card) => ({
-				id: card.id,
-				city: card.city,
-				features: communityFeatures(card),
-				...(card.priceRange ? { priceRange: card.priceRange } : {}),
-			})),
-		[pool.communities],
-	);
 	/** A saved list is chosen from only where there is one (phase1127). */
 	const mode = saved?.length === 0 ? "find" : d.mode;
-	/** Nothing passes: what misses one thing, as Search offers it. */
-	const near = useMemo(
-		() =>
-			found?.length === 0
-				? nearPlaces(places, d.filters).flatMap(
-						(p) => catalogue?.find((t) => t.id === p.id) ?? [],
-					)
-				: [],
-		[found, places, d.filters, catalogue],
-	);
-	/** The rush-hour drive a tile says once a place of work is chosen. */
-	const work = d.filters.commute?.to;
-	const rushOf = (id: string) =>
-		work && places.find((p) => p.id === id)?.features.rush?.[work];
-
-	// Ask the server whenever the conditions change; the last answer wins.
-	const asked = useRef(0);
-	useEffect(() => {
-		if (d.step !== 2 || mode !== "find") return;
-		const n = ++asked.current;
-		setFinding(true);
-		const timer = setTimeout(() => {
-			void previewPicks(d.filters, d.kind).then((r) => {
-				if (n !== asked.current) return;
-				setFinding(false);
-				if (!r.ok) return;
-				setFound(r.data.places);
-				setFoundCities(r.data.cities ?? []);
-				patchDraft(userId, { titleHint: r.data.title });
-			});
-		}, 250);
-		return () => clearTimeout(timer);
-	}, [d.filters, d.kind, d.step, mode, patchDraft, userId]);
-
-	const tileOf = (id: string) =>
-		d.tiles[id] ??
-		found?.find((t) => t.id === id) ??
-		catalogue?.find((t) => t.id === id) ??
-		allCities.find((t) => t.id === id);
+	const tileOf = (id: string) => d.tiles[id] ?? from.tiles?.get(id);
 	/** The ticked places as the server keeps them, and how many of each for the title. */
 	const placesNow = () => {
 		const cur = now();
 		return splitPlaces(cur.ticked, (id) => cur.tiles[id] ?? tileOf(id));
 	};
-	const langFor = (client: string) =>
-		now().langs[client] ?? langOfClient(picks, client);
+	/** A link for several is in the language they all read, else English. */
+	const linkLang = (): Lang => {
+		const all = new Set(now().clients.map((c) => langFor(c)));
+		const [one] = all;
+		return all.size === 1 && one ? one : "en";
+	};
+	const langFor = (client: string): Lang =>
+		now().langs[client] ??
+		(client === LINK ? linkLang() : langOfClient(picks, client));
 	/** The conversation a client's list goes to, when they have one. */
 	const threadFor = (client: string) =>
 		now().threads[client] ?? threadOf(clients, client);
 	const draftFor = (client: string, lang = langFor(client)) => {
 		const { communityIds, cityIds } = placesNow();
 		return draftLetter(
-			client,
+			client === LINK ? null : client,
 			agent?.name ?? "",
 			{ communities: communityIds.length, cities: cityIds.length },
 			lang,
@@ -311,14 +306,15 @@ export default function SendPicksScreen() {
 	/** More places than a list takes now: a list or a draft from when it took ten. */
 	const over = chosenTiles.length > PICKS_MAX;
 	const go = (to: DraftStep) => {
-		const step = over && to > 2 ? 2 : to;
+		const who = now().clients;
+		// The only client was taken out and a later step tapped on the line: who
+		// it is for is asked first (phase1645).
+		const step = who.length === 0 ? 1 : over && to > 2 ? 2 : to;
 		if (step === 4) {
 			const letters = { ...now().letters };
-			for (const c of now().clients) {
-				letters[c] ??= draftFor(c);
-			}
+			for (const c of who) letters[c] ??= draftFor(c);
 			set({ letters, step });
-			setActive((i) => Math.min(i, Math.max(0, d.clients.length - 1)));
+			setWriting(null);
 			return;
 		}
 		set({ step });
@@ -333,32 +329,73 @@ export default function SendPicksScreen() {
 	};
 	const back = () => {
 		if (d.step === 1) router.back();
+		else if (d.step === 4 && writing !== null) void doneWriting();
 		else if (d.step === 2 && mode === "saved") set({ mode: "find" });
 		else if (d.step === 2 && face === "map") setFace("list");
 		else go((d.step - 1) as DraftStep);
 	};
 
 	// ── sending ──
-	/** That client's list, made at their first send or brought up to date. */
-	const listFor = async (client: string): Promise<PickDetail | null> => {
+	/** What a list says to its client as the draft stands; the link's greets nobody. */
+	const wordsFor = (client: string) => {
+		const letter = now().letters[client] ?? draftFor(client);
+		return {
+			title: letter.title.trim() || draftFor(client).title,
+			note: letter.note,
+			lang: langFor(client),
+		};
+	};
+	/** The same for a list already made, with its places and the agent's lines. */
+	const patchFor = (client: string) => {
+		const words = wordsFor(client);
 		const cur = now();
-		const places = placesNow();
-		const letter = cur.letters[client] ?? draftFor(client);
-		const title = letter.title.trim() || draftFor(client).title;
-		const lang = langFor(client);
-		const existing = cur.lists[client];
-		if (existing) {
-			const r = await updatePick(existing, {
-				title,
-				note: letter.note || null,
-				lang,
-				watchNew: cur.watchNew,
-				...places,
-				reasons: cur.reasons,
+		return {
+			...words,
+			note: words.note || null,
+			...placesNow(),
+			reasons: cur.reasons,
+			...(client === LINK ? {} : { watchNew: cur.watchNew }),
+		};
+	};
+	/**
+	 * Every list this draft does not have yet, made in one go, each client's
+	 * and the link's (phase1636); lists it is no longer for are taken away
+	 * first. Those made, by client; null when it did not go through.
+	 */
+	const makeLists = async (): Promise<Record<string, PickDetail> | null> => {
+		const dropped = listsToDrop(now());
+		if (dropped.length > 0) {
+			const { lists } = now();
+			// The link takes the lists under it along.
+			const gone = dropped.includes(LINK) ? [LINK] : dropped;
+			await Promise.all(
+				gone.flatMap((n) => (lists[n] ? [deletePick(lists[n])] : [])),
+			);
+			set({
+				lists: Object.fromEntries(
+					Object.entries(lists).filter(([n]) => !dropped.includes(n)),
+				),
 			});
-			return r.ok ? r.data.pick : null;
 		}
-		const threadId = threadFor(client);
+		const left = listsToLeave(now());
+		if (left.length > 0) {
+			const { lists, unsure } = now();
+			set({
+				lists: Object.fromEntries(
+					Object.entries(lists).filter(([n]) => !left.includes(n)),
+				),
+				unsure: unsure.filter((n) => !left.includes(n)),
+			});
+		}
+		const cur = now();
+		const linked = hasLink(cur);
+		const linkId = cur.lists[LINK];
+		const people = cur.clients.filter((c) => !cur.lists[c]);
+		if (
+			people.length === 0 &&
+			(!linked || (linkId !== undefined && dropped.length === 0))
+		)
+			return {};
 		const r = await sendPicks({
 			saved: {
 				...(cur.savedId ? { id: cur.savedId } : {}),
@@ -370,40 +407,57 @@ export default function SendPicksScreen() {
 								cur.filters,
 								placeCounts(cur.ticked, (id) => cur.tiles[id] ?? tileOf(id)),
 							)) || "Community picks",
-				filters: cur.filters,
+				// Chosen by the homes for sale: the list's page is held to the same rule.
+				filters: { ...cur.filters, by: "homes" },
 				kind: cur.kind,
-				...places,
+				...placesNow(),
 				reasons: cur.reasons,
 			},
-			clients: [
-				{
+			clients: people.map((client) => {
+				const threadId = threadFor(client);
+				return {
 					name: client,
-					title,
-					note: letter.note,
-					lang,
+					...wordsFor(client),
 					...(threadId ? { threadId } : {}),
-				},
-			],
+				};
+			}),
 			watchNew: cur.watchNew,
 			// A draft until it is shared (phase921).
 			draft: true,
+			...(linked
+				? { link: { ...(linkId ? { id: linkId } : {}), ...wordsFor(LINK) } }
+				: {}),
 		});
-		const pick = r.ok ? r.data.picks[0] : undefined;
-		if (!r.ok || !pick) return null;
+		if (!r.ok) return null;
+		const { saved: kept, picks: got, link } = r.data;
+		if (got.length !== people.length || (linked && !link)) return null;
+		const made = Object.fromEntries([
+			...people.flatMap((c, i) => (got[i] ? [[c, got[i]] as const] : [])),
+			...(link ? [[LINK, link] as const] : []),
+		]);
 		set({
-			savedId: r.data.saved.id,
-			lists: { ...now().lists, [client]: pick.id },
+			savedId: kept.id,
+			lists: {
+				...now().lists,
+				...Object.fromEntries(Object.entries(made).map(([c, p]) => [c, p.id])),
+			},
 		});
-		return pick;
+		return made;
 	};
 
-	/** The active client's list, made or brought up to date — or an alert. */
-	const listNow = async (): Promise<PickDetail | null> => {
-		const client = d.clients[active];
-		if (!client) return null;
-		setBusy(true);
-		const pick = await listFor(client);
-		setBusy(false);
+	/** That client's list, or the link, made or brought up to date — or an alert. */
+	const listNow = async (client: string): Promise<PickDetail | null> => {
+		setBusy(client);
+		const made = await makeLists();
+		const before = now().lists[client];
+		const pick =
+			made?.[client] ??
+			(made && before
+				? await updatePick(before, patchFor(client)).then((r) =>
+						r.ok ? r.data.pick : null,
+					)
+				: null);
+		setBusy(null);
 		if (!pick) {
 			Alert.alert("Couldn’t save your picks", "Please try again.");
 			return null;
@@ -412,30 +466,37 @@ export default function SendPicksScreen() {
 		return pick;
 	};
 
-	const create = () => void listNow();
-
 	/** The client's page in the app, recording nothing. */
-	const preview = async () => {
-		const client = d.clients[active];
-		const pick = await listNow();
-		if (!client || !pick) return;
+	const preview = async (client: string) => {
+		const pick = await listNow(client);
+		if (!pick) return;
 		router.push({
 			pathname: "/picks/[code]",
 			params: { code: pick.code, preview: "1", client },
 		});
 	};
 
-	/** The list into the client's conversation, which opens after the last client. */
+	/** The letter of one among several is closed: what was changed goes on a list already made. */
+	const doneWriting = async () => {
+		const client = writing;
+		setWriting(null);
+		const made = client !== null ? now().lists[client] : undefined;
+		if (client === null || !made) return;
+		const r = await updatePick(made, patchFor(client));
+		if (!r.ok) Alert.alert("Couldn’t save your note", "Please try again.");
+	};
+
+	/** The list into the client's conversation, which opens after it. */
 	const sendInApp = async (client: string, id: string, threadId: string) => {
-		setBusy(true);
+		setBusy(client);
 		const r = await updatePick(id, { shared: true, notify: true });
-		setBusy(false);
+		setBusy(null);
 		if (!r.ok) {
 			Alert.alert("Couldn’t send your picks", "Please try again.");
 			return;
 		}
 		void loadPicks();
-		if (sentTo(userId, client)) {
+		if (await sentTo(userId, client)) {
 			router.push({
 				pathname: "/agent/clients/[id]",
 				params: { id: threadId },
@@ -443,22 +504,52 @@ export default function SendPicksScreen() {
 		}
 	};
 
+	/** To everybody who has the app, each their own list (phase1636). */
+	const sendAllInApp = async (names: string[]) => {
+		setBusy(TO_APP);
+		const made = await makeLists();
+		const { lists } = now();
+		const went = await Promise.all(
+			names.map(async (client) => {
+				const id = lists[client];
+				if (!made || !id) return false;
+				const r = await updatePick(id, {
+					...patchFor(client),
+					shared: true,
+					notify: true,
+				});
+				// Without a conversation it reached nobody: theirs is a link.
+				return r.ok && Boolean(r.data.pick.threadId);
+			}),
+		);
+		setBusy(null);
+		void loadPicks();
+		const missed = names.filter((_, i) => !went[i]);
+		if (missed.length > 0) {
+			Alert.alert(
+				`Couldn’t send to ${peopleWords(missed.map(greetingName))}`,
+				"Please try again.",
+			);
+		}
+		if (missed.length < names.length)
+			await sentTo(userId, ...names.filter((_, i) => went[i]));
+	};
+
 	/**
-	 * The link through the share sheet; then the next client not yet sent, or
-	 * the Agent tab. Any close of the sheet counts as sent: iOS reports some
-	 * real shares as dismissed (phase911's "stuck on the last page"). A client
-	 * in the app is told there instead (`sendInApp`).
+	 * A client's link, or the one for several, through the share sheet. Any
+	 * close of the sheet counted as sent until phase1179. A client in the app is
+	 * told there instead (`sendInApp`).
 	 */
-	const share = async () => {
-		const client = d.clients[active];
+	const share = async (client: string) => {
 		const { chat } = now();
-		const pick = await listNow();
-		if (!client || !pick) return;
-		if (pick.threadId) return sendInApp(client, pick.id, pick.threadId);
+		const pick = await listNow(client);
+		if (!pick) return;
+		if (client !== LINK && pick.threadId)
+			return sendInApp(client, pick.id, pick.threadId);
 		// Sent only when it was (phase1179): a sheet closed leaves the list a
 		// draft, and the foot offers to say it went after all.
 		if (!(await shareOut(sendText(pick.title, pick.url)))) {
-			setUnsure((now) => ({ ...now, [client]: true }));
+			set({ unsure: [...new Set([...now().unsure, client])] });
 			return;
 		}
 		await sentOut(client, pick.id, chat ?? pick.threadId ?? null);
@@ -468,12 +559,14 @@ export default function SendPicksScreen() {
 	 * The link is out: the list is no longer a draft — the agent's lists say
 	 * Active from here (phase921), and a client with the app has it in their
 	 * conversation, with no notice of ours. Begun on a client's page, or for a
-	 * client who has one, the flow ends there.
+	 * client who has one, the flow ends there. The one link for several has
+	 * reached each of them who is not in the app.
 	 */
 	const sentOut = async (client: string, id: string, page: string | null) => {
 		await updatePick(id, { shared: true });
 		void loadPicks();
-		if (sentTo(userId, client) && page) {
+		const reached = client === LINK ? [LINK, ...byLink] : [client];
+		if ((await sentTo(userId, ...reached)) && page && client !== LINK) {
 			router.push({ pathname: "/agent/clients/[id]", params: { id: page } });
 		}
 	};
@@ -497,15 +590,22 @@ export default function SendPicksScreen() {
 		}),
 	).current;
 
-	const activeClient = d.clients[active] ?? d.clients[0] ?? "";
-	const who = activeClient ? greetingName(activeClient) : "";
-	const made = Boolean(d.lists[activeClient]);
-	const sent = d.sent.includes(activeClient);
-	const madeList = picks.find((p) => p.id === d.lists[activeClient]);
-	const inApp = madeList
-		? Boolean(madeList.threadId)
-		: threadFor(activeClient) !== null;
-	const viaLink = !inApp;
+	const { scroller, onScroll, bringUp } = useKeyboardPage();
+
+	const several = d.clients.length > 1;
+	/** Whose letter step 4 shows; null on the list of several people. */
+	const person = several ? writing : (d.clients[0] ?? "");
+	/** Whether picks reach them in the app: as their list says once it is made. */
+	const isInApp = (client: string) => {
+		const made = picks.find((p) => p.id === d.lists[client]);
+		return made ? Boolean(made.threadId) : threadFor(client) !== null;
+	};
+	const byLink = d.clients.filter((c) => !isInApp(c));
+	const letterOf = (client: string) =>
+		d.letters[client] ?? { title: "", note: "" };
+	const made = person !== null && Boolean(d.lists[person]);
+	const sent = person !== null && d.sent.includes(person);
+	const viaLink = person !== null && !isInApp(person);
 	// The button says which of the two it does (phase1177).
 	const sendLabel = viaLink
 		? sent
@@ -514,6 +614,13 @@ export default function SendPicksScreen() {
 		: sent
 			? "Update"
 			: "Send in the app";
+	const watchChanged = (watchNew: boolean) => {
+		set({ watchNew });
+		if (watchNew) void askForPush();
+	};
+	/** How many the picks are for, with the name still in the box. */
+	const count = (clientsToGoOnWith(typed, d.clients, knownNames) ?? d.clients)
+		.length;
 
 	return (
 		<KeyboardAvoidingView
@@ -533,15 +640,9 @@ export default function SendPicksScreen() {
 			/>
 			{d.step === 2 && mode === "find" ? (
 				<StepCommunities
+					from={from}
 					filters={d.filters}
-					onFilters={() => setFiltersOpen(true)}
-					onClear={() => set({ filters: NO_FILTERS })}
-					found={found}
-					near={near}
-					cities={d.filters.where.length > 0 ? foundCities : []}
-					allCities={allCities}
-					finding={finding}
-					rushOf={rushOf}
+					onFilters={setFilters}
 					ticked={d.ticked}
 					chosen={chosenTiles}
 					face={face}
@@ -560,21 +661,32 @@ export default function SendPicksScreen() {
 				/>
 			) : (
 				<ScrollView
-					contentContainerStyle={ui.body}
+					ref={scroller}
+					onScroll={onScroll}
+					scrollEventThrottle={16}
+					contentContainerStyle={[
+						ui.body,
+						// Where the send step has no foot of its own (several people).
+						d.step === 4 &&
+							person === null && { paddingBottom: insets.bottom + 24 },
+					]}
 					keyboardShouldPersistTaps="handled"
 				>
 					{d.step === 1 ? (
 						<StepClients
 							known={known}
 							chosen={d.clients}
+							typed={typed}
+							onType={type}
+							unsure={unsureName}
+							onAdd={addTyped}
 							onToggle={(c) => {
-								const list = now().clients;
-								set({
-									clients: list.includes(c)
-										? list.filter((x) => x !== c)
-										: [...list, c],
-								});
+								if (now().clients.includes(c)) unpick(c);
+								else pick(c);
+								setTyped("");
+								setUnsureName(false);
 							}}
+							onSwap={(from, to) => pick(to, from)}
 						/>
 					) : d.step === 2 ? (
 						<StepSaved
@@ -605,41 +717,60 @@ export default function SendPicksScreen() {
 							onReason={(id, text) =>
 								set({ reasons: { ...now().reasons, [id]: text } })
 							}
+							bringUp={bringUp}
 						/>
-					) : d.step === 4 ? (
+					) : person === null ? (
+						<StepSend
+							inApp={d.clients.filter(isInApp)}
+							byLink={byLink}
+							titleOf={(c) => letterOf(c).title}
+							greeting={greetingName}
+							sent={d.sent}
+							unsure={d.unsure}
+							busy={busy}
+							onOpen={setWriting}
+							onSendInApp={(names) => void sendAllInApp(names)}
+							onShare={(c) => void share(c)}
+							onMarkSent={(c) => {
+								const id = d.lists[c];
+								if (id) void sentOut(c, id, null);
+							}}
+							watchNew={d.watchNew}
+							onWatchNew={watchChanged}
+						/>
+					) : (
 						<StepMessage
 							agent={agent}
-							clients={d.clients}
-							active={active}
-							onActive={setActive}
-							letters={d.letters}
-							onLetter={(c, patch) =>
+							title={`Write to ${greetingName(person)}`}
+							letter={letterOf(person)}
+							onLetter={(patch) =>
 								set({
 									letters: {
 										...now().letters,
-										[c]: { title: "", note: "", ...now().letters[c], ...patch },
+										[person]: {
+											title: "",
+											note: "",
+											...now().letters[person],
+											...patch,
+										},
 									},
 								})
 							}
-							langOf={langFor}
-							onLang={setLang}
-							sent={d.sent}
+							lang={langFor(person)}
+							onLang={(lang) => setLang(person, lang)}
 							watchNew={d.watchNew}
-							onWatchNew={(watchNew) => {
-								set({ watchNew });
-								if (watchNew) void askForPush();
-							}}
-							greeting={greetingName}
+							// For several it is asked once.
+							onWatchNew={several ? undefined : watchChanged}
 						/>
-					) : null}
+					)}
 				</ScrollView>
 			)}
 
 			{d.step === 1 ? (
 				<Foot
-					label="Continue"
-					onPress={() => go(2)}
-					disabled={d.clients.length === 0}
+					label={count > 1 ? `Continue · ${count} people` : "Continue"}
+					onPress={clientsDone}
+					disabled={d.clients.length === 0 && !typed.trim()}
 					bottom={insets.bottom}
 				/>
 			) : d.step === 2 ? (
@@ -662,13 +793,40 @@ export default function SendPicksScreen() {
 					disabled={!name.trim()}
 					bottom={insets.bottom}
 				/>
+			) : person === null ? null : several ? (
+				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
+					<View style={styles.pair}>
+						<Pressable
+							style={[ui.ghost, styles.half]}
+							onPress={() => void preview(person)}
+							disabled={busy !== null}
+							accessibilityRole="button"
+						>
+							{busy !== null ? (
+								<ActivityIndicator color={colors.accent} />
+							) : (
+								<Text style={ui.ghostTxt} numberOfLines={1}>
+									Preview as client
+								</Text>
+							)}
+						</Pressable>
+						<Pressable
+							style={[ui.cta, styles.half]}
+							onPress={() => void doneWriting()}
+							disabled={busy !== null}
+							accessibilityRole="button"
+						>
+							<Text style={ui.ctaTxt}>Done</Text>
+						</Pressable>
+					</View>
+				</View>
 			) : made ? (
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 					<View style={styles.pair}>
 						<Pressable
 							style={[ui.ghost, styles.half]}
-							onPress={() => void preview()}
-							disabled={busy}
+							onPress={() => void preview(person)}
+							disabled={busy !== null}
 							accessibilityRole="button"
 						>
 							<Text style={ui.ghostTxt} numberOfLines={1}>
@@ -676,12 +834,12 @@ export default function SendPicksScreen() {
 							</Text>
 						</Pressable>
 						<Pressable
-							style={[ui.cta, styles.half, busy && ui.ctaOff]}
-							onPress={() => void share()}
-							disabled={busy}
+							style={[ui.cta, styles.half, busy !== null && ui.ctaOff]}
+							onPress={() => void share(person)}
+							disabled={busy !== null}
 							accessibilityRole="button"
 						>
-							{busy ? (
+							{busy !== null ? (
 								<ActivityIndicator color={colors.onCard} />
 							) : (
 								<Text style={ui.ctaTxt} numberOfLines={1}>
@@ -692,16 +850,13 @@ export default function SendPicksScreen() {
 					</View>
 					{/* The share sheet closed without saying the link went: iOS says
 					  so of some real shares, so the agent may say it did. */}
-					{viaLink && !sent && unsure[activeClient] && madeList ? (
+					{viaLink && !sent && d.unsure.includes(person) ? (
 						<Pressable
 							style={styles.markSent}
-							onPress={() =>
-								void sentOut(
-									activeClient,
-									madeList.id,
-									d.chat ?? madeList.threadId ?? null,
-								)
-							}
+							onPress={() => {
+								const id = d.lists[person];
+								if (id) void sentOut(person, id, d.chat);
+							}}
 							hitSlop={8}
 							accessibilityRole="button"
 						>
@@ -714,31 +869,21 @@ export default function SendPicksScreen() {
 			) : (
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 					<Pressable
-						style={[ui.cta, busy && ui.ctaOff]}
-						onPress={create}
-						disabled={busy}
+						style={[ui.cta, busy !== null && ui.ctaOff]}
+						onPress={() => void listNow(person)}
+						disabled={busy !== null}
 						accessibilityRole="button"
 					>
-						{busy ? (
+						{busy !== null ? (
 							<ActivityIndicator color={colors.onCard} />
 						) : (
 							<Text style={ui.ctaTxt} numberOfLines={1}>
-								{d.clients.length > 1
-									? `Create picks for ${who}`
-									: "Create picks"}
+								Create picks
 							</Text>
 						)}
 					</Pressable>
 				</View>
 			)}
-
-			<SearchSheet
-				sheet={filtersOpen ? "all" : null}
-				places={places}
-				filters={d.filters}
-				onChange={setFilters}
-				onClose={() => setFiltersOpen(false)}
-			/>
 		</KeyboardAvoidingView>
 	);
 }

@@ -7,16 +7,23 @@
  * first set, 「我们不要assume他们都是买房子的人」 (`/demos/question-card-v2`).
  * So the first answer decides what is asked at all:
  *
- *       why     buying     the budget, after the first film; places that fit
- *                          come first (`strong`), and homes for sale are dealt
+ *       why     buying     the budget, one film later; places that fit come
+ *                          first (`strong`), and homes for sale are dealt
  *               renting    nothing more — every price on file is a sale price
  *               exploring  nothing more; trade-offs once they like a place
- *               agent      nothing more
- *               not said   the budget too; the answers lean the order (`soft`)
+ *               not said   nothing more of the opening; the trade-offs they
+ *                          answer lean the order (`soft`)
  *
- * An agent — by their account (sign-in asks agent or buyer) or an old "agent"
- * answer — is not asked why: they are asked where most of their clients buy
- * (`q-agent-area`), and nothing after it (phase1081).
+ * Why is asked after the third film, not before the first (phase1514,
+ * `isQuestionPosition`). Until then someone who had not said was asked the
+ * budget too; a question card passed by is not followed by another.
+ *
+ * An agent is asked what anyone is (phase1517; owner, 2026-12-30: 「有必要去区分
+ * 它是 agent 或者是 buyer 吗」 — an agent works from Search, and one who opens the
+ * feed is looking as a buyer or for one). It takes back their own question,
+ * where most of their clients buy (`q-agent-area`, phase1081), and 「经纪人不问
+ * 价位」 of 2026-12-20. An "agent" answer given to why before phase821 reads as
+ * not said.
  *
  * phase773 asked five: also whether they live in Atlanta, near where (or
  * which part) and how far along. The owner took them out (phase786):
@@ -28,14 +35,16 @@
  * searches (`search-signals.ts`) and their likes. A Price chosen in Search
  * is the budget said, and the question is not asked (`settled`).
  *
- * The budget is a CONDITION on a place; so is each condition chosen in
- * Search (`search-signals.ts`), counted beside it by the deck.
+ * The budget is a CONDITION on a place; so is a buyer's kind of home
+ * (`condition`, phase1635), and each condition chosen in Search
+ * (`search-signals.ts`), counted beside them by the deck.
  *
  * A place stands by how many conditions it misses. That is counted here, on
  * the phone, beside the shared score (`@percho/shared/recommend`) rather than
- * inside it: the score's answers part is one answer wide, and several stated
- * conditions have to add up. A trade-off answered later is not a condition —
- * it stays in the score, a tie-breaker among places that stand alike.
+ * inside it: a condition missed puts a place behind every one that meets it,
+ * whatever else it has. Any other trade-off is not a condition — it stays in
+ * the score, where the answers add up (`ANSWER_SPAN`, phase1635), and orders
+ * places that stand alike.
  *
  * Pure: answers in, readings out.
  */
@@ -49,7 +58,7 @@ import type { OptionMatch, TradeoffCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
 import type { TradeoffAnswer } from "./signals";
 
-export type Why = "buying" | "renting" | "agent" | "exploring";
+export type Why = "buying" | "renting" | "exploring";
 /** How hard a stated condition acts on the order. */
 export type Strength = "soft" | "strong";
 
@@ -70,22 +79,7 @@ const optionOf = (answers: Answers, cardId: string): string | undefined =>
 export function whyOf(answers: Answers): Why | undefined {
 	const v = optionOf(answers, "q-why");
 	if (v === "looking") return "exploring";
-	return v === "buying" || v === "renting" || v === "agent" || v === "exploring"
-		? v
-		: undefined;
-}
-
-/**
- * Why, as the deck reads it: an agent's account is an agent whatever was
- * answered.
- */
-function whyNow(answers: Answers, agent: boolean): Why | undefined {
-	return agent ? "agent" : whyOf(answers);
-}
-
-/** A buyer, or someone who has not said: the budget is theirs to be asked. */
-function mayBuy(why: Why | undefined): boolean {
-	return why === undefined || why === "buying";
+	return v === "buying" || v === "renting" || v === "exploring" ? v : undefined;
 }
 
 /** Only someone who said they are buying is narrowed. */
@@ -99,52 +93,38 @@ export function dealsHomes(answers: Answers): boolean {
 }
 
 /**
- * When the deck may ask at all: an agent is asked nothing after the first
- * question, and someone exploring nothing until they like a place — a
- * question then has a reason.
+ * When the deck may ask at all: someone exploring is asked nothing until they
+ * like a place — a question then has a reason.
  */
-export function asks(answers: Answers): "always" | "after-like" | "never" {
-	const why = whyOf(answers);
-	return why === "agent"
-		? "never"
-		: why === "exploring"
-			? "after-like"
-			: "always";
+export function asks(answers: Answers): "always" | "after-like" {
+	return whyOf(answers) === "exploring" ? "after-like" : "always";
 }
-
-/** An agent's one question: where most of their clients buy. */
-export const AGENT_QUESTION_ID = "q-agent-area";
 
 /**
  * The opening questions this person is asked, in order. `settled` holds the
- * questions what they did in Search already answered (`settledBySearch`);
- * `agent`, an agent's account (`GenerateFeedInput.agent`).
+ * questions what they did in Search already answered (`settledBySearch`).
  */
 export function openingPath(
 	answers: Answers,
 	settled?: ReadonlySet<string>,
-	agent = false,
 ): readonly TradeoffCardV3[] {
-	const why = whyNow(answers, agent);
+	const why = whyOf(answers);
 	return OPENERS.filter((q) => {
-		if (why === "agent") return q.id === AGENT_QUESTION_ID;
-		if (q.id === AGENT_QUESTION_ID) return false;
 		if (q.id === "q-why") return true;
 		if (settled?.has(q.id)) return false;
-		return q.id === "q-budget" ? mayBuy(why) : true;
+		return q.id === "q-budget" ? why === "buying" : true;
 	});
 }
 
 /**
  * The trade-offs each kind of person is asked (owner, 2026-12-20, on
- * `/demos/question-review-v2`, with 「租房也问新旧」「经纪人不问价位」):
+ * `/demos/question-review-v2`, with 「租房也问新旧」):
  *
  *       buying, or not said   every one
  *       renting               every one but gated-or-fees: the landlord pays
  *                             the association
  *       exploring             established-or-new and Saturday, once they like
  *                             a place (`asks`) — nothing of money or schools
- *       agent                 none (`openingPath` holds their one question)
  */
 const EXPLORING_ASKS: ReadonlySet<string> = new Set([
 	"to-trees-vs-new-streets",
@@ -152,14 +132,8 @@ const EXPLORING_ASKS: ReadonlySet<string> = new Set([
 ]);
 const RENTING_SKIPS: ReadonlySet<string> = new Set(["to-gate"]);
 
-export function asksTradeoff(
-	answers: Answers,
-	agent: boolean,
-	cardId: string,
-): boolean {
-	switch (whyNow(answers, agent)) {
-		case "agent":
-			return false;
+export function asksTradeoff(answers: Answers, cardId: string): boolean {
+	switch (whyOf(answers)) {
 		case "exploring":
 			return EXPLORING_ASKS.has(cardId);
 		case "renting":
@@ -170,14 +144,10 @@ export function asksTradeoff(
 }
 
 /** Whether a question is one of this person's at all — for My picks. */
-export function isAskedOf(
-	card: TradeoffCardV3,
-	answers: Answers,
-	agent: boolean,
-): boolean {
+export function isAskedOf(card: TradeoffCardV3, answers: Answers): boolean {
 	return card.first !== undefined
-		? openingPath(answers, undefined, agent).some((q) => q.id === card.id)
-		: asksTradeoff(answers, agent, card.id);
+		? openingPath(answers).some((q) => q.id === card.id)
+		: asksTradeoff(answers, card.id);
 }
 
 /**
@@ -265,13 +235,15 @@ function doorFit(f: ItemFeatures, m: PlaceMatch): boolean | undefined {
 
 /**
  * What the buyer has asked of a place: one condition per opening question
- * answered with something that narrows. "Not for us" and the questions
+ * answered with something that narrows, and for someone buying the kind of
+ * home (`condition`). "Not for us" and the questions
  * about the person — why, and the retired whether they live here and how
  * far along — state none. A retired question's answer states none, but for
  * the two-figure budget's.
  */
 export function conditionsOf(answers: Answers): Condition[] {
 	const out: Condition[] = [];
+	const buying = whyOf(answers) === "buying";
 	for (const a of answers ?? []) {
 		const q = TRADEOFFS.find((t) => t.id === a.cardId);
 		if (!q) continue;
@@ -283,7 +255,7 @@ export function conditionsOf(answers: Answers): Condition[] {
 			}
 			continue;
 		}
-		if (q.first === undefined) continue;
+		if (q.first === undefined && !(q.condition && buying)) continue;
 		if (a.option !== undefined) {
 			// A row the bank has says what it asks.
 			const option = a.option;

@@ -21,7 +21,7 @@ describe("conditions kept from before phase1127", () => {
 		const d = fromSaved(saved);
 		expect(d.filters).toEqual({
 			...NO_FILTERS,
-			where: ["Suwanee"],
+			where: ["Suwanee|GA"],
 			budget: { min: 500_000, max: 1_000_000 },
 		});
 		expect(d.kind).toBe("all");
@@ -56,10 +56,60 @@ describe("conditions kept from before phase1127", () => {
 		expect(d.kind).toBe("all");
 		expect(d.filters).toEqual({
 			...NO_FILTERS,
-			where: ["Cumming"],
+			where: ["Cumming|GA"],
 			budget: { min: null, max: 500_000 },
-			lotMin: 0.33,
+			lotMin: 0.25,
 		});
+	});
+
+	it("and so are those of the ones kept beside it", async () => {
+		const kept = {
+			...usePicksDraft.getState().draft,
+			id: "k",
+			userId: "u",
+			filters: { where: ["Cumming"], newHomes: true },
+		};
+		await AsyncStorage.setItem(
+			"percho-v3:picks-draft:v1",
+			JSON.stringify({ state: { draft: kept, kept: [kept] }, version: 0 }),
+		);
+		await usePicksDraft.persist.rehydrate();
+		expect(usePicksDraft.getState().kept[0]?.filters).toEqual({
+			...NO_FILTERS,
+			where: ["Cumming|GA"],
+			traits: ["new"],
+		});
+	});
+
+	it("of a link for anyone keep their places and ask who they are for", async () => {
+		const draft = {
+			...usePicksDraft.getState().draft,
+			userId: "u",
+			step: 4,
+			clients: [],
+			anyone: true,
+			ticked: ["a", "b"],
+			lists: { "": "link" },
+			unsure: [""],
+		};
+		await AsyncStorage.setItem(
+			"percho-v3:picks-draft:v1",
+			JSON.stringify({
+				state: { draft, kept: [draft, { ...draft, clients: ["Lily"] }] },
+				version: 0,
+			}),
+		);
+		await usePicksDraft.persist.rehydrate();
+		const s = usePicksDraft.getState();
+		for (const d of [s.draft, s.kept[0]])
+			expect(d).toMatchObject({
+				step: 1,
+				ticked: ["a", "b"],
+				lists: {},
+				unsure: [],
+			});
+		// Once somebody is chosen it goes on as any other.
+		expect(s.kept[1]?.step).toBe(4);
 	});
 });
 

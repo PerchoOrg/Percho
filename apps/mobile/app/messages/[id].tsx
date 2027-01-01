@@ -134,6 +134,12 @@ function Thread({ id }: { id: string }) {
 			items={page?.items ?? null}
 			conversation={c}
 			side="buyer"
+			{...(agent && page?.blocked === null
+				? {
+						hearsOf: firstName(agent.name),
+						empty: `You're connected. What ${firstName(agent.name)} sends you comes here.`,
+					}
+				: {})}
 			onPicks={(list) =>
 				router.push({
 					pathname: "/picks/[code]",

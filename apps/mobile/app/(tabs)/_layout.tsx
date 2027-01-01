@@ -21,18 +21,16 @@
 import { Tabs } from "expo-router";
 import { useEffect } from "react";
 import { AppState } from "react-native";
-import { ScreenLanguage } from "../../components/ScreenLanguage";
+import { GuardedScreen } from "../../components/PageGuard";
 import { TabBar } from "../../components/TabBar";
 import { useBarTabs } from "../../hooks/use-bar-tabs";
+import { readsAreOld } from "../../lib/one-ask";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useBuyerPicksStore } from "../../state/buyer-picks";
 import { useMessagesStore } from "../../state/messages";
-import { useTutorialStore } from "../../state/tutorial";
 
 export default function TabsLayout() {
-	// The feed's tutorial dims the bar and lights the tab it is about.
-	const spot = useTutorialStore((s) => s.barSpot);
 	const { tabs, badges } = useBarTabs();
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 	const authKnown = useAuthStore((s) => s.hydrated);
@@ -59,6 +57,8 @@ export default function TabsLayout() {
 		// 2026-12-20: 「全部按照推荐的做」 on `/demos/app-subtraction-v1`).
 		const sub = AppState.addEventListener("change", (state) => {
 			if (state !== "active") return;
+			// However lately they were read: the app has been elsewhere.
+			readsAreOld();
 			void loadAgent(userId);
 			void loadMessages(userId);
 		});
@@ -75,14 +75,13 @@ export default function TabsLayout() {
 	return (
 		<Tabs
 			screenOptions={{ headerShown: false }}
-			screenLayout={ScreenLanguage}
+			screenLayout={GuardedScreen}
 			tabBar={({ state, navigation }) => (
 				<TabBar
 					tabs={tabs}
 					badges={badges}
 					activeKey={state.routeNames[state.index] ?? "feed"}
 					onSelect={(key) => navigation.navigate(key)}
-					spot={spot}
 				/>
 			)}
 		>

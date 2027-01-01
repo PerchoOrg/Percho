@@ -49,6 +49,40 @@ export const PASS_REASON_WORDS: Record<PassReason, string> = {
 	other: "Something else",
 };
 
+/** Before a try that failed is made again, in ms. */
+const TRY_AGAIN_AFTER = [1000, 3000];
+
+/**
+ * The way of a client's answers on one place to their agent (phase1586), on the
+ * page and in the app: one at a time, tried again when it does not go through,
+ * and given up for a newer one. Until then a heart that did not reach the
+ * server stayed lit, and was gone when the list was next opened.
+ *
+ * Resolves to "failed" only for the newest answer: the caller puts back what
+ * the server has, and says so.
+ */
+export function answerSender(waits: readonly number[] = TRY_AGAIN_AFTER) {
+	let newest = 0;
+	let before: Promise<unknown> = Promise.resolve();
+	return (
+		send: () => Promise<boolean>,
+	): Promise<"sent" | "failed" | "replaced"> => {
+		newest += 1;
+		const mine = newest;
+		const run = async () => {
+			for (const wait of [0, ...waits]) {
+				if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+				if (mine !== newest) return "replaced";
+				if (await send()) return "sent";
+			}
+			return mine === newest ? "failed" : "replaced";
+		};
+		const done = before.then(run);
+		before = done;
+		return done;
+	};
+}
+
 /**
  * How the letter greets them: "Marcus" for "Marcus Reed", "Lily & Tom" for
  * "Lily & Tom Chen" — a couple keeps both first names and drops the shared
@@ -71,6 +105,78 @@ export function letterTitle(
 	cities = 0,
 ): string {
 	return `${greetingName(clientName)}, ${placesWords(communities, cities, "a")} I'd love to show you`;
+}
+
+/** A link for several people greets none by name: "4 communities I'd love to show you" (phase1636). */
+export function linkTitle(communities: number, cities = 0): string {
+	const places = placesWords(communities, cities, "a");
+	return `${places.charAt(0).toUpperCase()}${places.slice(1)} I'd love to show you`;
+}
+
+/** One person on a link, and what they said of its places (phase1636). Null until they say their name. */
+export type PersonSaid = {
+	name: string | null;
+	answers: readonly {
+		placeId: string;
+		answer: "like" | "maybe" | "pass" | null;
+		/** Why a place was passed. */
+		passReason: string | null;
+		note: string | null;
+	}[];
+};
+
+/** How many gave an answer, and those of them who have said their name. */
+export type Gave = { count: number; names: string[] };
+
+export type PlaceSaid = Record<"like" | "maybe" | "pass", Gave> & {
+	notes: { name: string | null; reason: string | null; note: string | null }[];
+};
+
+/**
+ * What everybody on a link said of one place, put together and still each
+ * their own (owner, 2026-12-31: 「不要 override 可以去累计」, 「看到谁谁谁点赞…以及
+ * 谁谁谁说了什么话」). Null when nobody has said anything of it.
+ */
+export function placeSaid(
+	people: readonly PersonSaid[],
+	placeId: string,
+): PlaceSaid | null {
+	const here = people.flatMap(({ name, answers }) => {
+		const a = answers.find((x) => x.placeId === placeId);
+		const reason = a?.answer === "pass" ? a.passReason : null;
+		return a && (a.answer || a.note)
+			? [{ name: name && greetingName(name), answer: a.answer, reason, note: a.note }]
+			: [];
+	});
+	if (here.length === 0) return null;
+	const gave = (answer: "like" | "maybe" | "pass"): Gave => {
+		const who = here.filter((x) => x.answer === answer);
+		return { count: who.length, names: who.flatMap((x) => x.name ?? []) };
+	};
+	return {
+		like: gave("like"),
+		maybe: gave("maybe"),
+		pass: gave("pass"),
+		notes: here
+			.filter((x) => x.note || x.reason)
+			.map(({ name, reason, note }) => ({ name, reason, note })),
+	};
+}
+
+/**
+ * The clients typed in one field (phase1636; owner, 2026-12-31: 「用逗号分开每个人，
+ * 然后我们自动识别每个人的名字」): a comma, a semicolon or a line between two
+ * people, in any script; "Lily & Tom Chen" stays the couple it is. Each once,
+ * as first typed.
+ */
+export function clientNames(typed: string): string[] {
+	const names = typed
+		.split(/[,，、;；\n]+/)
+		.map((n) => n.trim().replace(/\s+/g, " "))
+		.filter(Boolean);
+	return names.filter(
+		(n, i) => names.findIndex((m) => m.toLowerCase() === n.toLowerCase()) === i,
+	);
 }
 
 /**
@@ -96,13 +202,20 @@ export function placesWords(
 	return `${n === 1 ? one : n} ${noun}`;
 }
 
-/** The note, drafted in the agent's voice and signed with their first name. */
-export function letterNote(clientName: string, agentName: string): string {
+/**
+ * The note, drafted in the agent's voice and signed with their first name.
+ * Without a client it is on a link for several people.
+ *
+ * It says nothing the agent has not done and promises nothing for them: most
+ * write no line under each place (owner, 2026-12-31: 「agent不会一个一个都留言
+ * 不要overcommit」).
+ */
+export function letterNote(clientName: string | null, agentName: string): string {
 	const agentFirst = agentName.trim().split(/\s+/)[0] ?? agentName.trim();
 	return [
-		`Hi ${greetingName(clientName)},`,
+		clientName === null ? "Hi," : `Hi ${greetingName(clientName)},`,
 		"",
-		"I went through these myself with what you told me in mind, and left a line under each one on why I picked it. Watch the tours when you have ten minutes, tap ♥ on the ones you'd like to see in person, and I'll set up the visits.",
+		"I picked these with you in mind. Watch the tours when you have a few minutes, tap ♥ on the ones you like, and we can talk about which to see in person.",
 		"",
 		`— ${agentFirst}`,
 	].join("\n");

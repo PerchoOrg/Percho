@@ -84,7 +84,9 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		expect(SRC).toContain("<CardCorner");
 		expect(SRC).toContain("SAVE_TAP_TARGET");
 		// Filed as a community unless the face is drawing a city (phase329).
-		expect(SRC).toContain("toggleSaved(card.id, saveKind)");
+		expect(SRC).toContain(
+			"toggleSaved(card.id, saveKind, undefined, card.name)",
+		);
 		expect(SRC).toContain('saveKind = "community"');
 		// No community-specific offset survives: the control sits where the
 		// listing card's does, which is the whole point of the change.
@@ -115,6 +117,14 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		expect(guard).not.toMatch(/top\.kind === "/);
 	});
 
+	it("has its subtitles button pressed by the feed, as the speaker is", () => {
+		expect(SRC).toContain("arm(SUBTITLES_TAP_TARGET)");
+		const branch = FEED.slice(FEED.indexOf("target === SUBTITLES_TAP_TARGET"));
+		expect(branch.slice(0, branch.indexOf("return;"))).toContain(
+			"toggleSubtitles()",
+		);
+	});
+
 	it("draws nothing beside the name, and keeps a long name whole", () => {
 		// Owner 2026-11-21: "去掉community name旁边的小label 没啥用". The signal
 		// glyphs that sat right of the name since 2026-08-22 are gone, and so is
@@ -125,7 +135,12 @@ describe("community card immersive full-bleed layout (2026-08-16)", () => {
 		// One line, and a long name gives up size before letters (owner,
 		// 2026-11-27: 「名字太长两行不好看 控制在一行」; 2026-09-07: smaller
 		// size, not a cut). It wrapped to two lines from 2026-08-22.
-		expect(SRC).not.toContain("numberOfLines={2}");
+		// The one thing here with two is a photograph's line (phase1554).
+		const names = SRC.split("styles.name}").slice(1);
+		expect(names).toHaveLength(2);
+		for (const after of names) {
+			expect(after.trimStart()).toMatch(/^numberOfLines=\{1\}/);
+		}
 		expect(SRC).toContain("minimumFontScale={NAME_MIN_SCALE}");
 	});
 

@@ -4,6 +4,7 @@
  *
  *     Browse communities ›     a city → its neighbourhoods
  *     7 homes for sale ›       a neighbourhood → its homes
+ *     Browse cities ›          a metro area → its cities (`AreaDeckLink`)
  *
  * Owner, 2026-11-26, on `/demos/feed-focus-v2`: 「感觉放在explore page里比较好」 —
  * "only this place" is asked for here, on the page the buyer opened because
@@ -37,11 +38,15 @@ import { useTestHomes } from "../../hooks/use-test-homes";
 import type { ListingCardV3 } from "../../lib/feed/card-types";
 import type { FeedPool } from "../../lib/feed/generate-feed";
 import {
+	AREA_BAND_LABEL,
+	type AreaFocus,
 	type PlaceFocus,
 	type SwipeHistory,
+	areaCities,
 	placeBandAccessibilityLabel,
 	placeBandLabel,
 	placeDeck,
+	placeParams,
 } from "../../lib/feed/place-deck";
 import { placePool } from "../../lib/feed/test-homes";
 import { colors } from "../../theme/tokens";
@@ -50,10 +55,7 @@ import { Text } from "../Text";
 
 const NONE: readonly string[] = [];
 /** Whether there is a deck at all does not depend on what was swiped. */
-const NO_HISTORY: SwipeHistory = {
-	seenIds: new Set(),
-	passedIds: new Set(),
-};
+const NO_HISTORY: SwipeHistory = { seenIds: new Set() };
 
 export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 	const { pool } = useFeedPool({
@@ -91,10 +93,7 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 			onPress={() => {
 				// The answer this button was drawn from is the page's first pool.
 				if (deck.length > 0) primePlacePool(focus, pool);
-				router.push({
-					pathname: "/place",
-					params: { kind: focus.kind, id: focus.id, name: focus.name },
-				});
+				router.push({ pathname: "/place", params: placeParams(focus) });
 			}}
 			hitSlop={10}
 			style={({ pressed }) => [styles.link, pressed && styles.pressed]}
@@ -103,6 +102,42 @@ export function PlaceDeckLink({ focus }: { focus: PlaceFocus }) {
 		>
 			<Text style={styles.label} numberOfLines={1}>
 				{placeBandLabel(focus, homes)} ›
+			</Text>
+		</Pressable>
+	);
+}
+
+/**
+ * The same pill on a metro area's band (phase1470; owner 2026-12-29, of what
+ * a city's page has and an area's lacked: 「都做」): its cities that have a
+ * film, as the feed's own city cards, nearest the area's centre first. The
+ * area's card on the feed opens the same deck ("Cities", phase1523).
+ *
+ * Nothing is asked of the server for the area: its cities are cut from the
+ * whole pool, which holds every filmed city (`areaCities`) — read here as
+ * "You may also like" reads it, from the feed's last answer at once. Drawn
+ * only when at least one of them is in it.
+ */
+export function AreaDeckLink({ focus }: { focus: AreaFocus }) {
+	const { pool } = useFeedPool({
+		stage: 4,
+		cities: NONE,
+		likedCommunityIds: NONE,
+		enabled: true,
+	});
+	if (areaCities(pool, focus.citySlugs).length === 0) return null;
+	return (
+		<Pressable
+			onPress={() =>
+				router.push({ pathname: "/place", params: placeParams(focus) })
+			}
+			hitSlop={10}
+			style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+			accessibilityRole="button"
+			accessibilityLabel={`${AREA_BAND_LABEL} in ${focus.name}`}
+		>
+			<Text style={styles.label} numberOfLines={1}>
+				{AREA_BAND_LABEL} ›
 			</Text>
 		</Pressable>
 	);

@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { NO_FILTERS } from "@percho/shared/finder";
+import type { LiveHome } from "@percho/shared/finder-homes";
 import { describe, expect, it } from "vitest";
 import type { CommunityCardV3, FeedCardV3 } from "./card-types";
 import { TRADEOFFS } from "./content";
@@ -70,11 +71,55 @@ describe("the finder's conditions", () => {
 		expect(searchNarrows({ ...NO_SEARCH, kind: "golf" })).toBe(true);
 	});
 
+	const missesOf = (search: SearchSignals) =>
+		searchMisses(pool.communities, search, () => undefined);
+
 	it("count a miss as the Search tab does", () => {
+		const there = missesOf(where);
+		const anywhere = missesOf(NO_SEARCH);
 		for (const c of pool.communities) {
-			expect(searchMisses(c, where), c.name).toBe(c.city === city ? 0 : 1);
-			expect(searchMisses(c, NO_SEARCH)).toBe(0);
+			expect(there(c), c.name).toBe(c.city === city ? 0 : 1);
+			expect(anywhere(c)).toBe(0);
 		}
+	});
+
+	it("are asked of the homes for sale once the phone has them", () => {
+		const [fits, dear, none, unknown] = pool.communities;
+		if (!fits || !dear || !none || !unknown) throw new Error("short pool");
+		const home = (price: number, beds: number): LiveHome => ({
+			price,
+			beds,
+			baths: 3,
+			sqft: 2500,
+			acres: 0.3,
+			built: 2005,
+			kind: "house",
+			hoa: 0,
+			traits: 0,
+			pending: false,
+			high: null,
+		});
+		const asked: SearchSignals = {
+			...NO_SEARCH,
+			filters: {
+				...NO_FILTERS,
+				budget: { min: null, max: 500_000 },
+				bedsMin: 4,
+			},
+			live: new Map([
+				[fits.id, { has: [], homes: [home(499_000, 4)] }],
+				// One home is in the price and another has the bedrooms: none is both.
+				[dear.id, { has: [], homes: [home(450_000, 3), home(900_000, 5)] }],
+				[none.id, { has: [], homes: [] }],
+			]),
+		};
+		const miss = missesOf(asked);
+		expect(miss(fits)).toBe(0);
+		expect(miss(dear)).toBe(1);
+		expect(miss(none)).toBe(2);
+		// One the phone holds no homes of is read as before.
+		const { live: _, ...sold } = asked;
+		expect(miss(unknown)).toBe(missesOf(sold)(unknown));
 	});
 
 	it("put the places that meet them first, and take none out", () => {
@@ -138,6 +183,8 @@ describe("the questions Search has answered", () => {
 				features: ["basement"],
 				newHomes: true,
 				districts: ["Forsyth County"],
+				bathsMin: 3,
+				traits: ["new"],
 			},
 			kind: "golf",
 			queries: [],

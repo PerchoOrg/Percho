@@ -100,7 +100,13 @@ import {
 import { PAGE_DISC } from "../../lib/page-bar";
 import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
-import { colors, feedHeader, fonts } from "../../theme/tokens";
+import {
+	type KindWord,
+	colors,
+	feedHeader,
+	fonts,
+	kindFill,
+} from "../../theme/tokens";
 import { Text } from "../Text";
 import { BackDisc } from "../page-bar/PageBar";
 import { QuestionHeader } from "./QuestionHeader";
@@ -157,7 +163,8 @@ const NAME_CITY_GAP = 12;
 // the word in a deep-green tag with a pointed right end. The film no longer
 // says its name and kind; they are said here. The grey words went under the
 // name only when they did not fit beside it — which moved the tag; since
-// phase1009 they are always there (below).
+// phase1009 they are always there (below). Since phase1652 each kind has its
+// own colour (`kindFill`); a community's is still the green.
 const KIND_HEIGHT = 24;
 const KIND_SIZE = 12.3;
 const KIND_PAD_LEFT = 11;
@@ -287,12 +294,10 @@ interface PlaceBlockProps {
 				 * button」): the next card, where Map sits, and no title — the
 				 * home's card says all of it. Since phase834 (his pick B off
 				 * `/demos/next-home-v1`: 「那一行可以显示当前进度」) the row
-				 * between Back and Next shows which home of how many this is,
-				 * and Next is a disc that greys on the last home.
+				 * between Back and Next shows which home of how many this is.
+				 * After the last home Next is the deck's end page (phase1639).
 				 */
-				next?:
-					| { at: number; of: number; onPress?: (() => void) | undefined }
-					| undefined;
+				next?: { at: number; of: number; onPress: () => void } | undefined;
 		  }
 		| undefined;
 	/**
@@ -360,7 +365,13 @@ export function PlaceBlock({
 					<NamedLine
 						name={named.name}
 						where={named.where}
-						kind={model.kind === "city-tour" ? "City" : "Community"}
+						kind={
+							model.metro
+								? "Metro area"
+								: model.kind === "city-tour"
+									? "City"
+									: "Community"
+						}
 						styles={styles}
 						k={k}
 						{...(onOpenMap
@@ -462,12 +473,8 @@ export function PlaceBlock({
 				{header?.next !== undefined && (
 					<Pressable
 						onPress={header.next.onPress}
-						disabled={header.next.onPress === undefined}
 						accessibilityRole="button"
 						accessibilityLabel="Next home"
-						accessibilityState={{
-							disabled: header.next.onPress === undefined,
-						}}
 						hitSlop={{
 							top: MAP_SLOP + TOUCH_SLOP,
 							bottom: MAP_SLOP + TOUCH_SLOP,
@@ -476,19 +483,10 @@ export function PlaceBlock({
 						}}
 						style={({ pressed }) => [
 							styles.backDisc,
-							header.next?.onPress === undefined
-								? null
-								: pressed
-									? styles.nextPressed
-									: styles.nextDisc,
+							pressed ? styles.nextPressed : styles.nextDisc,
 						]}
 					>
-						<View
-							style={[
-								styles.nextArm,
-								header.next.onPress === undefined && styles.nextArmOff,
-							]}
-						/>
+						<View style={styles.nextArm} />
 					</Pressable>
 				)}
 
@@ -790,7 +788,7 @@ function NamedLine({
 }: {
 	name: string;
 	where: string;
-	kind: "Community" | "City";
+	kind: KindWord;
 	styles: BlockStyles;
 	k: number;
 	/** Absent in a place's own deck: no Map there. */
@@ -806,12 +804,14 @@ function NamedLine({
 				accessibilityLabel={`${kind}: ${where ? `${name}, ${where}` : name}`}
 			>
 				<View style={styles.kind}>
-					<View style={styles.kindBody}>
+					<View style={[styles.kindBody, { backgroundColor: kindFill[kind] }]}>
 						<Text style={styles.kindWord} numberOfLines={1}>
 							{kind}
 						</Text>
 					</View>
-					<View style={styles.kindPoint} />
+					<View
+						style={[styles.kindPoint, { borderLeftColor: kindFill[kind] }]}
+					/>
 				</View>
 				<Text
 					style={styles.name}
@@ -1006,7 +1006,6 @@ function sheet(k: number) {
 			borderColor: feedHeader.mapFill,
 			transform: [{ rotate: "45deg" }],
 		},
-		nextArmOff: { borderColor: feedHeader.trackOff },
 		/** Between Back and Next: the segments, then "3/12". */
 		track: {
 			flex: 1,
@@ -1171,7 +1170,6 @@ function sheet(k: number) {
 			paddingRight: KIND_PAD_RIGHT * k,
 			borderTopLeftRadius: 4 * k,
 			borderBottomLeftRadius: 4 * k,
-			backgroundColor: colors.accent,
 		},
 		kindWord: {
 			fontFamily: fonts.ui,
@@ -1179,7 +1177,7 @@ function sheet(k: number) {
 			fontWeight: "600",
 			color: "#FFFFFF",
 		},
-		/** The point: a triangle drawn with borders, the body's green. */
+		/** The point: a triangle drawn with borders, in the body's colour. */
 		kindPoint: {
 			width: 0,
 			height: 0,
@@ -1188,7 +1186,6 @@ function sheet(k: number) {
 			borderLeftWidth: KIND_POINT * k,
 			borderTopColor: "transparent",
 			borderBottomColor: "transparent",
-			borderLeftColor: colors.accent,
 		},
 		/**
 		 * Shrinks to the room its line has; the city is never cut. At the

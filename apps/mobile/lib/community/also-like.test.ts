@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CommunityCardV3 } from "../feed/card-types";
 import { parsePoolResponse } from "../feed/pool-dto";
-import { EMPTY_SIGNALS, applySwipe } from "../feed/signals";
+import { EMPTY_SIGNALS } from "../feed/signals";
 import { alsoLike, batchOf } from "./also-like";
 
 const pool = parsePoolResponse(
@@ -28,27 +28,31 @@ describe("alsoLike", () => {
 					hereId: windward.id,
 					pool,
 					signals: EMPTY_SIGNALS,
-					hiddenIds: [],
 					limit: 3,
 				}),
 			),
 		).toEqual(["Windermere", "Wild Timber", "Medlock Bridge"]);
 	});
 
-	it("never this place, nor one turned down or hidden", () => {
-		const down = applySwipe(EMPTY_SIGNALS, byName("Windermere"), "left");
+	it("has those with homes for sale first, of the same dozen (phase1639)", () => {
+		const ask = (p: typeof pool) =>
+			names(alsoLike({ hereId: windward.id, pool: p, signals: EMPTY_SIGNALS }));
+		const before = ask(pool);
+		const selling = before[11];
+		const after = ask({
+			...pool,
+			communities: pool.communities.map((c) =>
+				c.name === selling ? { ...c, homesForSale: 1 } : c,
+			),
+		});
+		expect(after).toEqual([selling, ...before.slice(0, 11)]);
+	});
+
+	it("never this place", () => {
 		const got = names(
-			alsoLike({
-				hereId: windward.id,
-				pool,
-				signals: down,
-				hiddenIds: [byName("Wild Timber").id],
-			}),
+			alsoLike({ hereId: windward.id, pool, signals: EMPTY_SIGNALS }),
 		);
-		expect(got.length).toBeGreaterThanOrEqual(3);
 		expect(got).not.toContain("Windward");
-		expect(got).not.toContain("Windermere");
-		expect(got).not.toContain("Wild Timber");
 	});
 
 	it("a neighbourhood with no film still gets three, nearest first", () => {
@@ -57,7 +61,6 @@ describe("alsoLike", () => {
 			herePoint: { lat: windward.lat as number, lng: windward.lng as number },
 			pool,
 			signals: EMPTY_SIGNALS,
-			hiddenIds: [],
 			limit: 3,
 		});
 		expect(got).toHaveLength(3);
@@ -69,7 +72,6 @@ describe("alsoLike", () => {
 			hereId: windward.id,
 			pool,
 			signals: EMPTY_SIGNALS,
-			hiddenIds: [],
 		});
 		expect(all).toHaveLength(12);
 		expect(new Set(all.map((c) => c.id)).size).toBe(12);

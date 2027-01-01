@@ -41,10 +41,7 @@ const sandbox: ListingCardV3 = {
 };
 
 const pool: FeedPool = { geoUnits: [], listings: [], communities: [edinburgh] };
-const NOTHING = {
-	seenIds: new Set<string>(),
-	passedIds: new Set<string>(),
-};
+const NOTHING = { seenIds: new Set<string>() };
 
 describe("the switch", () => {
 	it("is off wherever this is not a development bundle", () => {

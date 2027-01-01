@@ -44,7 +44,7 @@
  *
  * `communities.profile` is a researched document, and a community that has one
  * gets `ExploreBody` in place of everything between the headline and the
- * reviews: six verdict lines and a screen of tiles, each opening its chart.
+ * reviews: its Facts and its sections (`ExploreSections.tsx`, phase1540).
  * The sections above are what every other community still draws.
  */
 import { router, useLocalSearchParams } from "expo-router";
@@ -58,6 +58,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
+import { UpRow } from "../../components/UpRow";
+import { TourButtons } from "../../components/cards/TourButtons";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { AgeMark } from "../../components/community/AgeMark";
 import { AlsoLike } from "../../components/community/AlsoLike";
@@ -86,10 +88,12 @@ import type { RecentPlace } from "../../lib/feed/recent";
 import { parseSubtitles } from "../../lib/feed/subtitles";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { communityTour } from "../../lib/place/tour-ask";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { useAuthStore } from "../../state/auth";
+import { useLangStore } from "../../state/lang";
 import { useSavedStore } from "../../state/saved";
 import { toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
@@ -121,13 +125,10 @@ function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
 }
 
 export default function CommunityWhyScreen() {
-	// `open` is set when the page is reached from a figure under the feed
-	// card: the tile whose sheet to open (phase378).
-	const { slug, open } = useLocalSearchParams<{
-		slug: string;
-		open?: string;
-	}>();
+	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
+	// The page's lines come in it: a buyer who changes it is sent them again.
+	const lang = useLangStore((s) => s.lang);
 	const homesOn = useHomesOn();
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there (phase778).
@@ -192,7 +193,7 @@ export default function CommunityWhyScreen() {
 		return () => {
 			alive = false;
 		};
-	}, [slug]);
+	}, [slug, lang]);
 
 	/**
 	 * The interest chips, de-duplicated.
@@ -224,7 +225,7 @@ export default function CommunityWhyScreen() {
 			<View style={styles.root}>
 				<PageBar onBack={backOrFeed} />
 				<View style={styles.center}>
-					<Text style={styles.err}>Couldn't load this neighbourhood.</Text>
+					<Text style={styles.err}>Couldn't load this neighborhood.</Text>
 				</View>
 			</View>
 		);
@@ -268,6 +269,7 @@ export default function CommunityWhyScreen() {
 			: (data.tourSegments ?? []);
 	// Percho's own film's words (phase990); a Spotlight picked here has none.
 	const subtitles = ownFilm ? parseSubtitles(data.subtitles) : [];
+	const said = ownFilm ? parseSubtitles(data.inLang?.subtitles) : [];
 	const frameCredits = ownFilm ? parseSubtitles(data.frameCredits) : [];
 	// With one film the page's own fields say whose it is (phase858).
 	const filmBy = film ? film.by : data.videoBy;
@@ -308,6 +310,10 @@ export default function CommunityWhyScreen() {
 				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
+				// The payment calculator's figures are typed (phase1540).
+				automaticallyAdjustKeyboardInsets
+				keyboardDismissMode="on-drag"
+				keyboardShouldPersistTaps="handled"
 			>
 				{/*
 				 * The film with its places as a strip — the listing hero's pattern.
@@ -328,6 +334,7 @@ export default function CommunityWhyScreen() {
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
 					subtitles={subtitles}
+					said={said}
 					frameCredits={frameCredits}
 					showPlace
 					photos={photos}
@@ -349,9 +356,7 @@ export default function CommunityWhyScreen() {
 					portrait={filmPortrait}
 					saved={saved}
 					onBack={backOrFeed}
-					// The heart is a like and a save, the card's rule. No
-					// thumbs-down here since phase1087 (none on the card since
-					// phase1084); You → Recent still has one.
+					// The heart is a like and a save, the card's rule.
 					onToggleSave={() => toggleLike(verdictPlace)}
 					{...(center
 						? {
@@ -382,7 +387,6 @@ export default function CommunityWhyScreen() {
 					}
 				/>
 
-
 				<View style={styles.body}>
 					{/* Headline under the media, where the listing page puts its own:
 					    the name, then the city with the way into the neighbourhood's
@@ -392,6 +396,7 @@ export default function CommunityWhyScreen() {
 						name={data.name}
 						{...(place ? { place } : {})}
 						{...(profile?.age ? { mark: <AgeMark age={profile.age} /> } : {})}
+						{...(data.visit ? { go: { name: data.name, ...data.visit } } : {})}
 						{...(LISTINGS_IN_APP || homesOn
 							? {
 									deck: (
@@ -407,6 +412,18 @@ export default function CommunityWhyScreen() {
 							: {})}
 					/>
 
+					{data.cityPage && (
+						<View style={styles.tour}>
+							<UpRow kind="city" name={data.city} {...data.cityPage} />
+						</View>
+					)}
+
+					{!videoUrl && (
+						<View style={styles.tour}>
+							<TourButtons place={communityTour(data)} />
+						</View>
+					)}
+
 					{film && (
 						<CommunityFilms
 							films={films}
@@ -419,9 +436,11 @@ export default function CommunityWhyScreen() {
 					{profile && (
 						<ExploreBody
 							profile={profile}
-							place={{ name: data.name, slug: data.slug }}
+							place={{ name: data.name, slug: data.slug, city: data.city }}
+							photos={data.photos}
 							segments={data.tourSegments}
-							open={open}
+							crime={data.policeCrime ?? data.cityCrime}
+							priceTrend={data.priceTrend}
 							// Above Resources (owner, 2026-11-29: 「放在resources上面」).
 							beforeResources={
 								<AlsoLike hereId={data.id} herePoint={data.center} />
@@ -521,11 +540,13 @@ export default function CommunityWhyScreen() {
 						sources={
 							profile
 								? profile.sources.map((src) => src.name).join(" · ")
-								: "Resident-stated attributes and interests from Nextdoor neighbourhood profiles."
+								: "Resident-stated attributes and interests from Nextdoor neighborhood profiles."
 						}
 						google={data.photoCredits ?? []}
+						beside={
+							<WrongOnPage place={{ communityId: data.id, name: data.name }} />
+						}
 					/>
-					<WrongOnPage place={{ communityId: data.id, name: data.name }} />
 				</View>
 			</ScrollView>
 			{viewing !== null && (
@@ -609,4 +630,6 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 	},
 	chipTxt: { ...textStyles.footnote, fontSize: 16, color: colors.ink },
+	/** The two buttons of a place with no film, under its name. */
+	tour: { marginTop: 14 },
 });

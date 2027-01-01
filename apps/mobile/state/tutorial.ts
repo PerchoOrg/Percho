@@ -19,6 +19,21 @@
  * renamed from `guideDone` / `agentDone` in phase994, so the owner, the one
  * person who had seen the first draw of them, sees the fixed one.
  *
+ * phase1514: the feed's walk-through is one line over a playing film
+ * (`components/feed/SwipeHint.tsx`), done with at the first swipe on from a
+ * film. `stepsDone` is that too, so who went through the walk-through is not
+ * shown the line.
+ *
+ * phase1526: `backDone` is the same for the way back — swiped back once, or
+ * told how. A phone cannot say who read the walk-through's "Swipe right to go
+ * back" and who skipped it, so everyone is told once. The Agent tab's
+ * walk-through is a hint beside its ＋ (`agentStepsDone`: gone at the first
+ * tap on it, and for who had been through the walk-through), and nothing dims
+ * the tab bar any more.
+ *
+ * phase1639: `ownNextDone` — swiped on once from a place opened by itself, so
+ * the line that says what follows it has been read (`lib/place/onward.ts`).
+ *
  * The Search tab's walk-through (phase758) and its `searchDone` went in
  * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
  * `/demos/app-subtraction-v1`): its three steps said what the buttons already
@@ -37,16 +52,15 @@ interface TutorialState {
 	hydrated: boolean;
 	/** Finished or skipped: it does not come back. */
 	finish: () => void;
-	/** The Agent tab's walk-through (phase989), kept the same way. */
+	/** Swiped back to a card once, or told how (phase1526). */
+	backDone: boolean;
+	finishBack: () => void;
+	/** Swiped on from a place opened by itself (phase1639). */
+	ownNextDone: boolean;
+	finishOwnNext: () => void;
+	/** The Agent tab's ＋ has been tapped, or its walk-through (phase989) ended. */
 	agentStepsDone: boolean;
 	finishAgent: () => void;
-	/**
-	 * What the tab bar shows while a walk-through is up (phase756): `null`
-	 * when none is, else the keys of the tabs left lit — none lit dims the
-	 * whole bar. Not kept on the device.
-	 */
-	barSpot: readonly string[] | null;
-	setBarSpot: (spot: readonly string[] | null) => void;
 }
 
 export const useTutorialStore = create<TutorialState>()(
@@ -56,10 +70,12 @@ export const useTutorialStore = create<TutorialState>()(
 			stepsDone: false,
 			hydrated: false,
 			finish: () => set({ done: true, stepsDone: true }),
+			backDone: false,
+			finishBack: () => set({ backDone: true }),
+			ownNextDone: false,
+			finishOwnNext: () => set({ ownNextDone: true }),
 			agentStepsDone: false,
 			finishAgent: () => set({ agentStepsDone: true }),
-			barSpot: null,
-			setBarSpot: (spot) => set({ barSpot: spot }),
 		}),
 		{
 			name: "percho-v3:feed-tutorial:v4",
@@ -67,6 +83,8 @@ export const useTutorialStore = create<TutorialState>()(
 			partialize: (s) => ({
 				done: s.done,
 				stepsDone: s.stepsDone,
+				backDone: s.backDone,
+				ownNextDone: s.ownNextDone,
 				agentStepsDone: s.agentStepsDone,
 			}),
 			onRehydrateStorage: () => () => {

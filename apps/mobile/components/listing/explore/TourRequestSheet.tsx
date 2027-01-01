@@ -7,9 +7,11 @@
  * server-side — see `leadsUrl()` in `lib/api/base.ts`), tagged
  * `source: "mobile_tour"`.
  *
- * The caller gates on sign-in before opening, so the email is prefilled from
- * the session; name is the only thing most buyers type. Overlay pattern
- * matches the page's other overlays (PhotoGrid): mounted only while open.
+ * It takes no account (phase1614): signed in, the email is filled in from the
+ * session, and the session goes along so the request reaches the agent the
+ * buyer is with; signed out, the list the phone opened last names that agent.
+ * Overlay pattern matches the page's other overlays (PhotoGrid): mounted only
+ * while open.
  */
 import { useState } from "react";
 import {
@@ -22,7 +24,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { leadsUrl } from "../../../lib/api/base";
+import { firstName } from "../../../lib/messages/thread";
+import { supabase } from "../../../lib/supabase";
 import { useAuthStore } from "../../../state/auth";
+import { useLastPick } from "../../../state/last-pick";
 import { explore, exploreRadii, radii } from "../../../theme/tokens";
 import { Text, TextInput } from "../../Text";
 
@@ -44,6 +49,8 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 	const [phone, setPhone] = useState("");
 	const [message, setMessage] = useState("");
 	const [phase, setPhase] = useState<Phase>("form");
+	/** Who has the request, by first name, where the server says. */
+	const [agent, setAgent] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
 	const submit = async () => {
@@ -58,9 +65,16 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 		setError(null);
 		setPhase("sending");
 		try {
+			const { data } = await supabase()
+				.auth.getSession()
+				.catch(() => ({ data: { session: null } }));
+			const token = data.session?.access_token;
 			const res = await fetch(leadsUrl(), {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
+				headers: {
+					"Content-Type": "application/json",
+					...(token ? { Authorization: `Bearer ${token}` } : {}),
+				},
 				body: JSON.stringify({
 					listing_id: listingId,
 					name: name.trim(),
@@ -68,9 +82,12 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 					phone: phone.trim() || null,
 					message: message.trim() || null,
 					source: "mobile_tour",
+					pick_code: useLastPick.getState().code,
 				}),
 			});
 			if (!res.ok) throw new Error(String(res.status));
+			const sent = (await res.json().catch(() => ({}))) as { agent?: string };
+			setAgent(sent.agent ? firstName(sent.agent) : null);
 			setPhase("sent");
 		} catch {
 			setPhase("form");
@@ -106,7 +123,9 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 						<>
 							<Text style={styles.title}>Request sent</Text>
 							<Text style={styles.sub}>
-								An agent will reach out about {address} shortly.
+								{agent
+									? `${agent} will reach out about ${address} shortly.`
+									: `An agent will reach out about ${address} shortly.`}
 							</Text>
 							<Pressable style={styles.cta} onPress={onClose}>
 								<Text style={styles.ctaTxt}>Done</Text>

@@ -18,22 +18,32 @@
  * 「saved list 和grid保持文字一致格式」). A home kept the older tile for its
  * FMLS number until phase1096 (owner, 2026-12-21: 「homes也得是同样的卡片格式
  * saved里看到一个home和其他卡片不一样」): the number is the photo's last line.
+ *
+ * Large, one across and wide, where the buyer asked for large pictures, here
+ * or in Search (phase1624; owner, 2026-12-31: 「要用那种横屏那种 一行只有一个
+ * 卡片的那种形式」).
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { coverCardUrl } from "../../lib/api/base";
 import { KIND_WORD, figuresLine, tileLines } from "../../lib/place/lines";
+import { pickKindOf } from "../../lib/saved/pick";
 import type { SavedTile } from "../../lib/saved/shelves";
+import type { TileSize } from "../../state/finder";
 import { PhotoTile, PlaceTag } from "../PlaceTile";
 
 export interface SavedViewProps {
 	tiles: readonly SavedTile[];
+	/** Small, two across, or big, one across. */
+	size: TileSize;
 	selecting: boolean;
 	picked: readonly string[];
-	/** The kind the first pick locked the selection to. */
-	lockedKind: SavedTile["kind"] | null;
 	/** Tiles kept on the page with their heart off (`lib/saved/lifted.ts`). */
 	unsaved: ReadonlySet<string>;
-	/** Tiles that open no comparison: a city with no page of its own. */
+	/**
+	 * Tiles a tap cannot pick: a city with no page of its own, and what is not
+	 * of the kind picked first.
+	 */
 	unpickable: ReadonlySet<string>;
 	onPress: (tile: SavedTile) => void;
 	/** The tile's heart: off if it is saved, back on if it is not. */
@@ -47,18 +57,18 @@ const GRID_GAP = 10;
 function pickState(tile: SavedTile, p: SavedViewProps) {
 	return {
 		on: p.picked.includes(tile.id),
-		dim:
-			p.selecting &&
-			((p.lockedKind !== null && p.lockedKind !== tile.kind) ||
-				p.unsaved.has(tile.id) ||
-				p.unpickable.has(tile.id)),
+		dim: p.selecting && (p.unsaved.has(tile.id) || p.unpickable.has(tile.id)),
 	};
 }
+
+/** A metro area is saved as a city is, and says which it is, as its card does. */
+const kindWord = (tile: SavedTile) =>
+	pickKindOf(tile) === "metro" ? "Metro area" : KIND_WORD[tile.kind];
 
 /** Kind, name, where and figures — for a screen reader. */
 function spoken(tile: SavedTile): string {
 	return [
-		KIND_WORD[tile.kind],
+		kindWord(tile),
 		tile.lines.name,
 		tile.lines.where,
 		figuresLine(tile.lines),
@@ -67,16 +77,18 @@ function spoken(tile: SavedTile): string {
 		.join(", ");
 }
 
-/** Two across, the Search finder's tile (phase772), with the kind's tag. */
+/** The Search finder's tile (phase772), with the kind's tag. */
 export function SavedGrid(props: SavedViewProps) {
 	const { width } = useWindowDimensions();
-	const tileW = Math.floor((width - PAGE_PAD * 2 - GRID_GAP) / 2);
+	const big = props.size === "big";
+	const row = width - PAGE_PAD * 2;
+	const tileW = big ? row : Math.floor((row - GRID_GAP) / 2);
 	return (
 		<View style={styles.grid}>
 			{props.tiles.map((t) => {
 				const { on, dim } = pickState(t, props);
 				const foot = fmlsNumberLabel(t.mlsNumber);
-				const corner = <PlaceTag word={KIND_WORD[t.kind]} />;
+				const corner = <PlaceTag word={kindWord(t)} />;
 				const pick = props.selecting
 					? { picked: on }
 					: {
@@ -90,7 +102,10 @@ export function SavedGrid(props: SavedViewProps) {
 					<PhotoTile
 						key={t.id}
 						style={{ width: tileW }}
-						{...(t.thumbUrl ? { imageUrl: t.thumbUrl } : {})}
+						// Large: the row's width, from the photograph itself, as Search's.
+						{...(t.thumbUrl
+							? { imageUrl: big ? t.thumbUrl : coverCardUrl(t.thumbUrl) }
+							: {})}
 						name={t.lines.name}
 						{...(t.lines.price ? { price: t.lines.price } : {})}
 						// A home: its beds and baths. A place: "Suwanee, GA" → "Suwanee";
@@ -100,9 +115,13 @@ export function SavedGrid(props: SavedViewProps) {
 								? lines.figures.join(" · ")
 								: (t.lines.where.split(",")[0] ?? "")
 						}
-						big={t.lines.where}
+						big={
+							t.kind === "listing"
+								? [t.lines.where, ...lines.figures].join(" · ")
+								: t.lines.where
+						}
 						{...(foot ? { foot } : {})}
-						size="small"
+						size={props.size}
 						corner={corner}
 						{...pick}
 						dim={dim}

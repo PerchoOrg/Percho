@@ -1,23 +1,19 @@
-import { filmUid } from "@percho/shared/lang-served";
 import type { FilmSubtitle } from "@percho/shared/subtitles";
 import { useMemo } from "react";
 import { useWindowDimensions } from "react-native";
 import { SUBTITLE_SIZE, laidSubtitles } from "../feed/subtitles";
-import { useTranslatedFilms } from "./films";
 
 /**
- * A film's subtitles as they are to be shown: in the buyer's language, laid to
- * the `room` the line has on this phone, in points (phase1451). 0 — not yet
- * measured — leaves the lines as they were cut.
+ * A film's subtitles as they are to be shown: in the buyer's language where it
+ * has them (`said`), laid to the `room` the line has on this phone, in points
+ * (phase1451). 0 — not yet measured — leaves the lines as they were cut.
  */
 export function useSubtitles(
-	videoUrl: string | undefined,
 	english: readonly FilmSubtitle[],
+	said: readonly FilmSubtitle[] | undefined,
 	room: number,
 ): readonly FilmSubtitle[] {
-	const uid = filmUid(videoUrl);
-	const words =
-		useTranslatedFilms((s) => (uid ? s.films[uid] : undefined)) ?? english;
+	const words = said && said.length > 0 ? said : english;
 	// The phone's own text size draws the line larger.
 	const { fontScale } = useWindowDimensions();
 	return useMemo(

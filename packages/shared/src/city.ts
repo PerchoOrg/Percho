@@ -30,6 +30,8 @@
  */
 
 import type { CommunityFacts } from './community-profile';
+import type { InLang } from './lang-served';
+import type { PriceTrend } from './price-trend';
 import type { ReviewDimension } from './review-dimensions';
 import type { FilmSubtitle } from './subtitles';
 
@@ -104,6 +106,31 @@ export interface CityFundamentals {
   sources: CitySource[];
 }
 
+/**
+ * Work in a city, for the page's Work section (phase1551; owner 2026-12-30:
+ * 「在都会区和城市里应该有一个关于工作的 section」). Three things from three
+ * places, each absent where its source has nothing: what the people who LIVE
+ * here do (Census), the jobs that ARE here and who the largest employers are
+ * (the city's own report, as its Facts told it). Kept in `page_data.work`.
+ */
+export interface CityWork {
+  residents?: {
+    /** Share of workers who work from home, 0–100, here and in the state. */
+    home: number;
+    stateHome: number;
+    /** "Georgia" */
+    against: string;
+    /** The fields most residents work in, largest first; shares 0–100. */
+    fields: Array<{ name: string; pct: number }>;
+    /** "U.S. Census Bureau, ACS 2020–2024" */
+    source: string;
+  };
+  /** Jobs located in the city. */
+  jobs?: { count: number; year?: number };
+  /** The largest employers by head count, largest first. */
+  employers?: { rows: Array<{ name: string; people: number }>; year?: number };
+}
+
 /** Who made the photographs the city's film is cut from. */
 export interface CityFilmCredits {
   /** Google Maps contributors, by display name. */
@@ -125,6 +152,8 @@ export interface CityDetailDTO extends CityFundamentals {
   name: string;
   state: string;
   county?: string;
+  /** The metro area it is in, where that has a page, and its photograph (phase1612). */
+  area?: { slug: string; name: string; photo?: string };
   /** The feed's id for this city ("city:suwanee-ga") — what a save is keyed on. */
   geoUnitId?: string;
   /** HLS manifest of the city's film. Absent until one is assembled. */
@@ -152,6 +181,8 @@ export interface CityDetailDTO extends CityFundamentals {
   subtitles?: FilmSubtitle[];
   /** Who took each Google photo the film shows, credited on the frame (phase1067). */
   frameCredits?: FilmSubtitle[];
+  /** The page's lines and its film's subtitles in the language asked for (phase1593). */
+  inLang?: InLang;
   /**
    * The film's photos as stills, in film order (phase574) — the other half of
    * the hero's Video / Photos switch. The community page's shape
@@ -166,6 +197,8 @@ export interface CityDetailDTO extends CityFundamentals {
     credit?: string;
     width?: number;
     height?: number;
+    /** What it shows, most of all first: `CityPhotoKind` (phase1553). */
+    shows?: string[];
   }>;
   credits: CityFilmCredits;
   /**
@@ -191,14 +224,34 @@ export interface CityDetailDTO extends CityFundamentals {
    * for a city with no department of its own or no full year of figures.
    */
   /**
-   * The city's Facts — Good to know, Trade-off — as a community's page has
-   * them (phase1386): what a mover would learn only after six months there,
+   * The city's Facts as a community's page has them (phase1386): what a mover would learn only after six months there,
    * each with the page that says it. Read from `city_facts` as the page is
    * asked for; absent for a city not asked yet or with nothing found.
    */
   facts?: CommunityFacts;
   crime?: {
     violent: CrimeLevel;
+    /** "Georgia" */
+    against: string;
+    year: number;
+    /** "Duluth Police Department" */
+    agency: string;
+    source: CitySource;
+  };
+  /**
+   * Violent crime for each 100,000 residents in the last full year, as the
+   * city's own police department reported it to the FBI, with the state's
+   * figure and the country's beside it (phase1398). Owner 2026-12-28: the
+   * figure itself, on the Safety tile of every city with a department of its
+   * own and 10,000 residents or more, the same way for each — and no word of
+   * Percho's for whether it is high or low (it takes back 「只定性 … 不显示
+   * 具体数量」 of 2026-11-24, which `crime` above still serves to the app as
+   * it was before this). One figure for the whole city, never a part of it.
+   */
+  violentCrime?: {
+    rate: number;
+    stateRate: number;
+    usRate?: number;
     /** "Georgia" */
     against: string;
     year: number;
@@ -253,6 +306,24 @@ export interface CityDetailDTO extends CityFundamentals {
   };
   /** Places to go on from the page, each under a heading. */
   links?: Array<{ label: string; url: string; group?: string }>;
+  /**
+   * The middle sale of each city of the same metro area, lowest first, this
+   * city among them (phase1551): where its price stands, on the page's Price
+   * section. The figures are the cards' own (`city_home_facts`). Absent with
+   * fewer than five, or where the city has no figure of its own.
+   */
+  peers?: { area: string; cities: Array<{ name: string; mid: number }> };
+  /** What homes in the city have cost month by month, its metro area's beside it (phase1596). */
+  priceTrend?: PriceTrend;
+  /**
+   * The city's communities that have a film (phase1551): how many, and the
+   * ones the page's Communities section shows — cover, name, the card's price.
+   */
+  communities?: {
+    count: number;
+    rows: Array<{ slug: string; name: string; photo: string; mid?: number }>;
+  };
+  work?: CityWork;
   /**
    * Every scored public school in and around the city, best standing first
    * within each level (phase372). `share` is the community page's "Top N%"

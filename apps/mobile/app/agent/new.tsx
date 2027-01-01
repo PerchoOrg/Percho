@@ -71,7 +71,7 @@ type NewPlace = { name: string; lat: number; lng: number; size: AreaSize };
 
 export default function NewSpotlight() {
 	const insets = useSafeAreaInsets();
-	const reload = useAgentStore((s) => s.load);
+	const reload = useAgentStore((s) => s.reload);
 	const startUpload = useUploadsStore((s) => s.start);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 
@@ -482,6 +482,7 @@ function MarkPlace(props: {
 }) {
 	const map = useRef<MapView>(null);
 	const [q, setQ] = useState("");
+	const [town, setTown] = useState("");
 	const [pin, setPin] = useState(props.centre);
 	// Once the agent has put the pin somewhere, a name no longer moves it.
 	const [placed, setPlaced] = useState(false);
@@ -491,15 +492,18 @@ function MarkPlace(props: {
 		null,
 	);
 	const name = q.trim();
+	const city = town.trim();
+	const { located, centre } = props;
 
-	const moveTo = (at: { lat: number; lng: number }) => {
+	const moveTo = (at: { lat: number; lng: number; city?: boolean }) => {
+		const span = at.city ? 0.15 : 0.025;
 		setPin(at);
 		map.current?.animateToRegion(
 			{
 				latitude: at.lat,
 				longitude: at.lng,
-				latitudeDelta: 0.025,
-				longitudeDelta: 0.025,
+				latitudeDelta: span,
+				longitudeDelta: span,
 			},
 			400,
 		);
@@ -507,14 +511,21 @@ function MarkPlace(props: {
 
 	useEffect(() => {
 		setMatch(null);
-		if (name.length < 3 || placed) return;
+		if (placed || (located ? name.length < 3 : name.length + city.length < 3))
+			return;
+		let alive = true;
 		const t = setTimeout(() => {
-			void locatePlace(name).then((r) => {
-				if (r.ok && r.data.at) moveTo(r.data.at);
-			});
+			void locatePlace(name, located ? { near: centre } : { city }).then(
+				(r) => {
+					if (alive && r.ok && r.data.at) moveTo(r.data.at);
+				},
+			);
 		}, 700);
-		return () => clearTimeout(t);
-	}, [name, placed]);
+		return () => {
+			alive = false;
+			clearTimeout(t);
+		};
+	}, [name, city, placed, located, centre]);
 
 	const area = { name, lat: pin.lat, lng: pin.lng, size };
 	const next = async () => {
@@ -543,7 +554,7 @@ function MarkPlace(props: {
 			<Text style={styles.sub}>
 				{props.located
 					? "What do you call it? Then put the pin on it."
-					: "Your photos don’t say where they were taken. What do you call this neighborhood? Then put the pin on it."}
+					: "Your photos don’t say where they were taken. What do you call this neighborhood, and what city is it in? Then put the pin on it."}
 			</Text>
 			<TextInput
 				style={styles.input}
@@ -554,6 +565,16 @@ function MarkPlace(props: {
 				autoCorrect={false}
 				autoFocus
 			/>
+			{!located && (
+				<TextInput
+					style={styles.input}
+					value={town}
+					onChangeText={setTown}
+					placeholder="City and state"
+					placeholderTextColor={colors.ink3}
+					autoCorrect={false}
+				/>
+			)}
 			<MapView
 				ref={map}
 				style={styles.map}
