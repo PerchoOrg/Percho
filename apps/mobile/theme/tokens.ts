@@ -125,6 +125,14 @@ export const kindFill = {
 export type KindWord = keyof typeof kindFill;
 
 /**
+ * The same as a line: a card's outline, a photograph's edge, a ring on the map.
+ * The community's green is the map's brighter one, because the tag's reads as
+ * black in a thin line (owner, 2027-01-01: 「这底下的边框不明显」; A of
+ * `/demos/card-colours-v2`).
+ */
+export const kindLine = { ...kindFill, Community: colors.pos } as const;
+
+/**
  * Redline card tokens (2026-07-30) — the owner-supplied "Percho Swipe Cards"
  * redline + reference board, adopted verbatim for the four front faces
  * (listing / community / trade-off / insight). Owner instruction:

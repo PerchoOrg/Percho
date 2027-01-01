@@ -17,7 +17,8 @@
  * communities; one with no film, and a home, open their page.
  *
  * A card holds the same row as the Saved list (`PlaceRow`, phase958): the
- * kind leads the second line, since communities and homes share the rail.
+ * kind leads the second line, since communities and homes share the rail. Its
+ * outline has the kind's colour (`KindOutline`).
  *
  * Send picks' map lays the same rail (phase1132): there a card has a tick at
  * its right, and a tap picks the community instead of opening it.
@@ -36,9 +37,10 @@ import {
 	type PlaceKind,
 	type PlaceLines,
 } from "../../lib/place/lines";
-import { colors, radii } from "../../theme/tokens";
+import { type KindWord, colors, radii } from "../../theme/tokens";
 import { PlaceRow } from "../PlaceRow";
 import { Tick } from "../agent/picks/flow-ui";
+import { KindOutline } from "./KindOutline";
 
 /** One mark on the map, as its card. */
 export interface MapRailCard {
@@ -56,6 +58,10 @@ export interface MapRailCard {
 	/** Cannot be picked now. */
 	dim?: boolean;
 }
+
+/** What a card is: a community where nothing is said, as on Send picks. */
+const kindOf = (kind: MapRailCard["kind"]): KindWord =>
+	kind === "metro" ? "Metro area" : KIND_WORD[kind ?? "community"];
 
 const CARD_W = 300;
 const CARD_GAP = 10;
@@ -120,20 +126,14 @@ export function MapRail({
 		>
 			{cards.map((c) => {
 				const foot = fmlsNumberLabel(c.mlsNumber) ?? c.foot;
+				const kind = kindOf(c.kind);
 				return (
-					<View
-						key={c.path}
-						style={[styles.card, c.path === active && styles.cardActive]}
-					>
+					<View key={c.path} style={styles.card}>
 						<PlaceRow
 							{...(c.thumbUrl ? { imageUrl: c.thumbUrl } : {})}
 							lines={c.lines}
-							{...(c.kind
-								? {
-										kindWord:
-											c.kind === "metro" ? "Metro area" : KIND_WORD[c.kind],
-									}
-								: {})}
+							{...(c.kind ? { kindWord: kind } : {})}
+							edge={false}
 							{...(foot ? { foot } : {})}
 							{...(c.picked !== undefined
 								? {
@@ -145,6 +145,7 @@ export function MapRail({
 							dim={c.dim ?? false}
 							onPress={() => onOpen(c.path)}
 						/>
+						<KindOutline kind={kind} up={c.path === active} />
 					</View>
 				);
 			})}
@@ -157,16 +158,14 @@ const styles = StyleSheet.create({
 	rail: { gap: CARD_GAP, paddingHorizontal: RAIL_PAD },
 	card: {
 		width: CARD_W,
-		paddingHorizontal: 12,
+		paddingHorizontal: 13,
+		paddingVertical: 1,
 		backgroundColor: colors.surface,
 		borderRadius: radii.tile,
-		borderWidth: 1,
-		borderColor: colors.border,
 		shadowColor: "#000",
 		shadowOpacity: 0.1,
 		shadowRadius: 10,
 		shadowOffset: { width: 0, height: 2 },
 		elevation: 3,
 	},
-	cardActive: { borderColor: colors.ink },
 });

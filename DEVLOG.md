@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 20:35 UTC — phase1652.10: a place's card on Search has its outline in its kind's colour
+
+**Objective**: the owner's 「a」 of `/demos/card-colours-v2`: every card's outline in its kind's colour, thick on the one that is up, and its mark on the map the same.
+**Actions**: `apps/mobile`.
+- `kindLine` (`theme/tokens.ts`): the kinds' colours as a line. A community's is the map's green, since the tag's reads as black when thin. The map's rings (`TONE`) and the photo's edge read it too.
+- `components/search/KindOutline.tsx`: 1.5 pt, 3 on the card that is up. Laid over the card, so nothing in it moves. On the rail under the map (`MapRail`; Send picks' map lays the same one) and on a typed search's cards (`SearchPile`). A school and a name with no tour keep the grey hairline.
+- The photo's edge is gone on those cards (`PlaceRow`'s `edge={false}`). It stays where a row has no card round it: the saved places a message sends.
+- The mark that is up (`UP` in `lib/search/map-looks.ts`): 3 pt larger, a 4 pt ring of its own colour on a white rim, in place of the black ring. A dot with no tour the same. A home's price that is up is garnet, as its card is.
+**Issues**: phase1652.9 drew the results list without outlines and told the owner so. Wrong: I read `PlaceRow` and not `SearchPile`, which draws the card round it. Seen in the simulator, the list done as the rest, the demo put right, the owner told.
+**Checks**: typecheck, lint, all packages' tests, unreachable scan. In a simulator: a metro area, a city, a community and a place with no tour up on the map; results for "Atlanta", an address, a school with what is near it; a home's pin. Not seen: Send picks' map (needs an agent signed in) and Android.
+**Next steps**: on main, not on phones: an OTA on the owner's word.
+
 ## 2027-01-01 19:22 UTC — phase1654.3: OTA of the seamless update, to every version in use, 1.1.2 to 1.3.0
 
 **Objective**: the owner: 「需要对以前所有的版本都进行这个无缝的升级 … 在1.4.0之前，你已经可以把其他的所有版本都可以带上这个 OTA，然后让他们更新到和1.4.0相类似的或者接近的版本」. His word covers the older versions too, which had been left where they were since 2026-12-29.

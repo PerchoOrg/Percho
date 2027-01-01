@@ -3,6 +3,7 @@ import {
 	LOOKS,
 	type LookName,
 	type NameSide,
+	UP,
 	anchorOf,
 	lookOf,
 	nameAt,
@@ -31,6 +32,15 @@ describe("a place's look", () => {
 		// Nothing on a page is set under 12.
 		for (const look of looks) {
 			expect(LOOKS[look].size).toBeGreaterThanOrEqual(12);
+		}
+	});
+});
+
+describe("the mark whose card is up", () => {
+	it("is larger and stays inside its pad", () => {
+		for (const [look, { r, pad }] of Object.entries(LOOKS)) {
+			if (look === "count") continue;
+			expect(r + UP.more + UP.rim).toBeLessThanOrEqual(pad / 2);
 		}
 	});
 });
