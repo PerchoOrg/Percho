@@ -29,6 +29,12 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 15:22 UTC — phase1649.1: the three buttons under the box are out of the demo
+
+**Objective**: the owner on phase1649's demo: 「有 filtering，还需要底下那三个单独的 filtering 吗？」
+**Decision**: no. Price, Beds & baths and Home type are the first screen of Filters, so each was one tap either way. With nothing set there is the box and Filters alone; what is set shows as green tags under them, and a tap on one opens Filters at its own part. The three small sheets are gone with their buttons. Trulia, Compass and Homes.com have a box and one button too.
+**Actions**: `apps/web/public/demos/search-live-v2/index.html`, at the same address. Walked in headless Chrome, Search and Picks.
+
 ## 2027-01-01 09:10 UTC — phase1650.1: the five-minute refresh is running
 
 **Actions**: main `54fa18b5a` pulled into the reference worktree, `com.percho.fmls-refresh` loaded again with its new schedule.

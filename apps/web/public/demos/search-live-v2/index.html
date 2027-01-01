@@ -42,10 +42,10 @@ h2{font-size:18px;margin:0 0 8px}
 .fb{flex:none;height:46px;border-radius:23px;background:#F2F2F2!important;padding:0 15px!important;font-weight:600!important;font-size:16px;display:flex;align-items:center;gap:7px}
 .mapv.search .box,.mapv.search .fb{background:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 .hs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:9px 16px 3px}
-.pill{flex:none;height:36px;border-radius:18px;border:1px solid #DADADA;background:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;white-space:nowrap}
+.pill{flex:none;height:36px;border-radius:18px;border:1px solid #0E4534;font-size:15px;font-weight:500;display:flex;align-items:center;white-space:nowrap}
 .pill button{height:34px;padding:0 14px}.pill.on{background:#0E4534!important;border-color:#0E4534;color:#fff;font-weight:600}
 .pill.on .w{padding-right:4px}.pill .x{padding:0 11px 0 5px;display:flex;align-items:center}
-.mapv.search .pill{box-shadow:0 2px 6px rgba(0,0,0,.12)}.mapv.search .pill:not(.on){border-color:transparent}
+.mapv.search .pill{box-shadow:0 2px 6px rgba(0,0,0,.12)}
 
 .results{position:absolute;inset:0;overflow-y:auto;z-index:1;background:#fff}
 .mapv .results{display:none}
@@ -106,7 +106,7 @@ h2{font-size:18px;margin:0 0 8px}
 <body>
 <main>
 <h1>搜索和筛选，重新设计</h1>
-<p class="lead">手机可以点，里面是真实数据。地点在搜索框里选，其他条件在一排按钮和一个 Filters 里选。买家搜索和经纪人的 Community Picks 完全一样。</p>
+<p class="lead">手机可以点，里面是真实数据。地点在搜索框里选，其他条件都在 Filters 里选。买家搜索和经纪人的 Community Picks 完全一样。</p>
 <div class="pick" id="modes"><button data-m="search" aria-pressed="true">买家搜索</button><button data-m="picks" aria-pressed="false">经纪人 Community Picks</button></div>
 <div class="pick" id="tries"><button data-t="1">试：North Atlanta，$800K–$1.2M，4 房以上</button><button data-t="2">试：Gated，有 Pool</button><button data-t="0">清空</button></div>
 <div class="row">
@@ -115,8 +115,8 @@ h2{font-size:18px;margin:0 0 8px}
 <h2>改了什么</h2>
 <ol>
 <li><b>没有 Where 按钮了。</b>点搜索框就选地点，选好的地点写在框里，点 × 去掉。</li>
-<li><b>小箭头去掉了。</b>按钮上只有字。点 Price，只打开价格这一小块。</li>
-<li><b>按钮和标签合成一排。</b>选了价格，Price 就变成绿色的 “$800K–$1.2M ×”，并排到最前面。Filters 里选的也会出现在这一排。</li>
+<li><b>下面那一排按钮也没有了。</b>价格、房间、房型就在 Filters 打开的第一屏，点一下就到。没选条件时，屏幕上只有搜索框和 Filters。</li>
+<li><b>选了什么，一直看得见。</b>选了条件，下面才出现绿色的标签，比如 “$800K–$1.2M ×”。点 × 去掉，点文字就打开 Filters 里的那一项。</li>
 <li><b>选地点只有一屏。</b>7 个大区，12 个城市，点了就选中。其他城市、社区、学区、别的都会区，打字就有。上班通勤移到了 Filters 里。</li>
 <li><b>价格可以直接打数字。</b>打 $815,000 就按 $815,000 算，也可以拖。</li>
 </ol>
@@ -185,25 +185,22 @@ const dl=(d)=>/\bschools?\b/i.test(d)?d:d+" Schools";
 const areaOf=(k)=>A.find((a)=>a.k===k.slice(2));
 const label=(k)=>k[0]==="p"?PART[k.slice(2)]:k[0]==="c"?k.slice(2).split("|")[0]:k[0]==="d"?dl(k.slice(2)):areaOf(k).n;
 const money=(F)=>F.lo!==null&&F.hi!==null?`${usd(F.lo)}–${usd(F.hi)}`:F.lo!==null?`${usd(F.lo)} and up`:F.hi!==null?`Up to ${usd(F.hi)}`:"";
-// The row: what is set, each with its way off, then the three anyone asks first.
+// The row: what is set, each with its way off. Nothing set, no row.
 function pills(){
  const F=S.F,o=[],add=(t,open,off)=>o.push({t,open,off});
- const price=F.lo!==null||F.hi!==null,bb=F.beds||F.baths;
- if(price)add(money(F),"price",{lo:null,hi:null});
- if(bb)add([F.beds&&`${F.beds}+ beds`,F.baths&&`${F.baths}+ baths`].filter(Boolean).join(", "),"rooms",{beds:null,baths:null});
- if(F.kinds.length)add(F.kinds.map((k)=>KINDS[k]).join(", "),"kinds",{kinds:[]});
- if(F.sqft)add(`${F.sqft.toLocaleString("en-US")}+ sq ft`,"all",{sqft:null});
- if(F.lot)add(`${LOT[F.lot]}+`,"all",{lot:null});
- if(F.year)add(`Built since ${F.year}`,"all",{year:null});
- if(F.hoa)add(`HOA up to $${F.hoa}`,"all",{hoa:null});
- F.feat.forEach((f)=>add(FEAT.find((x)=>x[1]===f)[0],"all",{feat:F.feat.filter((x)=>x!==f)}));
- F.am.forEach((a)=>add(AM[a],"all",{am:F.am.filter((x)=>x!==a)}));
- if(F.nw)add("New construction","all",{nw:false});
- if(F.grade!==null)add(`${GR.find((g)=>g[0]===F.grade)[1]} schools`,"all",{grade:null});
- if(F.work)add(`${F.max} min to ${WORK[F.work]}`,"all",{work:null,max:null});
- const set=o.length;
- if(!price)add("Price","price");if(!bb)add("Beds & baths","rooms");if(!F.kinds.length)add("Home type","kinds");
- return{o,set};
+ if(F.lo!==null||F.hi!==null)add(money(F),"Price",{lo:null,hi:null});
+ if(F.beds||F.baths)add([F.beds&&`${F.beds}+ beds`,F.baths&&`${F.baths}+ baths`].filter(Boolean).join(", "),"Beds & baths",{beds:null,baths:null});
+ if(F.kinds.length)add(F.kinds.map((k)=>KINDS[k]).join(", "),"Home type",{kinds:[]});
+ if(F.sqft)add(`${F.sqft.toLocaleString("en-US")}+ sq ft`,"Size and age",{sqft:null});
+ if(F.lot)add(`${LOT[F.lot]}+`,"Size and age",{lot:null});
+ if(F.year)add(`Built since ${F.year}`,"Size and age",{year:null});
+ if(F.hoa)add(`HOA up to $${F.hoa}`,"HOA fee a month, at most",{hoa:null});
+ F.feat.forEach((f)=>add(FEAT.find((x)=>x[1]===f)[0],"The home has",{feat:F.feat.filter((x)=>x!==f)}));
+ F.am.forEach((a)=>add(AM[a],"The community has",{am:F.am.filter((x)=>x!==a)}));
+ if(F.nw)add("New construction","The community has",{nw:false});
+ if(F.grade!==null)add(`${GR.find((g)=>g[0]===F.grade)[1]} schools`,"School rating",{grade:null});
+ if(F.work)add(`${F.max} min to ${WORK[F.work]}`,"Rush-hour drive to work",{work:null,max:null});
+ return o;
 }
 const range=(hs)=>{if(!hs.length)return"";const p=hs.map((h)=>h[1]),a=usd(Math.min(...p),1),b=usd(Math.max(...p),1);return a===b?a:`${a}–${b}`};
 function homesLine(r){
@@ -240,10 +237,10 @@ map.on("moveend",drawNames);map.on("click",()=>{if(S.at!==null){S.at=null;drawDo
 const mid=(pts)=>{if(pts.length<12)return pts;const q=(i,f)=>{const a=pts.map((x)=>x[i]).sort((x,y)=>x-y);return a[Math.round(f*(a.length-1))]};return[[q(0,.04),q(1,.04)],[q(0,.96),q(1,.96)]]};
 function fit(){const pts=R.map((r)=>r.c.x).filter((x)=>x[0]>33&&x[0]<34.9);if(pts.length)map.fitBounds(L.latLngBounds(mid(pts)),{paddingTopLeft:[28,topEl.offsetHeight+16],paddingBottomRight:[28,90],maxZoom:13,animate:false})}
 function drawTop(){
- const{o,set}=pills(),w=S.F.where;
+ const o=pills(),w=S.F.where;
  topEl.innerHTML=(S.mode==="picks"?`<div class="pt">Choose communities</div><div class="pl">Pick up to ${MAX}. Your client gets a video tour of each, with the homes for sale in your price range.</div>`:"")
- +`<div class="l1"><button class="box${w.length?" has":""}" data-open="where">${I.glass}<span>${w.length?esc(w.map(label).join(", ")):"City, community, school"}</span>${w.length?`<i data-act="nowhere" aria-label="Clear the place">${I.x(13,"#5E5E5E")}</i>`:""}</button><button class="fb" data-open="all">${I.sliders}Filters${set?` · ${set}`:""}</button></div>`
- +`<div class="hs">${o.map((p,i)=>p.off?`<div class="pill on"><button class="w" data-open="${p.open}">${esc(p.t)}</button><button class="x" data-off="${i}" aria-label="Remove ${esc(p.t)}">${I.x(11)}</button></div>`:`<div class="pill"><button data-open="${p.open}">${p.t}</button></div>`).join("")}</div>`;
+ +`<div class="l1"><button class="box${w.length?" has":""}" data-open="where">${I.glass}<span>${w.length?esc(w.map(label).join(", ")):"City, community, school"}</span>${w.length?`<i data-act="nowhere" aria-label="Clear the place">${I.x(13,"#5E5E5E")}</i>`:""}</button><button class="fb" data-open="all">${I.sliders}Filters${o.length?` · ${o.length}`:""}</button></div>`
+ +(o.length?`<div class="hs">${o.map((p,i)=>`<div class="pill on"><button class="w" data-open="all" data-part="${esc(p.open)}">${esc(p.t)}</button><button class="x" data-off="${i}" aria-label="Remove ${esc(p.t)}">${I.x(11)}</button></div>`).join("")}</div>`:"");
  resEl.style.paddingTop=topEl.offsetHeight+"px";
 }
 const tile=(r)=>{const on=S.picked.includes(r.i),rg=range(HC[r.i]);return`<button class="tile${on?" on":""}" data-tile="${r.i}"><img loading="lazy" src="${cover(r.c.i)}" alt="">${S.mode==="picks"?`<em>${on?"✓":""}</em>`:""}<p><b>${esc(r.c.n)}</b><span>${rg?`<strong>${rg}</strong> · `:""}${esc(placeLine(r.c))}</span><span>${homesLine(r)}</span></p></button>`};
@@ -274,8 +271,7 @@ const num=(k)=>k===null?"":"$"+Math.round(k*1000).toLocaleString("en-US");
 const Price=()=>`<div class="mm"><label><small>Min</small><input id="lo" inputmode="numeric" autocomplete="off" placeholder="No min" value="${num(S.F.lo)}"></label><span>–</span><label><small>Max</small><input id="hi" inputmode="numeric" autocomplete="off" placeholder="No max" value="${num(S.F.hi)}"></label></div><div class="sl" id="sl"><div class="tk"></div><div class="fl"></div><div class="th"></div><div class="th"></div></div>`;
 const Rooms=()=>`<h4>Bedrooms</h4>${seg("beds",[2,3,4,5,6],(v)=>v+"+")}<h4>Bathrooms</h4>${seg("baths",[2,3,4,5],(v)=>v+"+")}`;
 const Kinds=()=>`<div class="wrap">${KIND.map((t,k)=>many("kinds",k,t)).join("")}</div>`;
-const sec=(t,b)=>`<div class="sec">${t?`<h3>${t}</h3>`:""}${b}</div>`;
-const SMALL={price:["Price",Price],rooms:["Beds & baths",()=>Rooms().replace("<h4>",'<h4 style="margin-top:0">')],kinds:["Home type",Kinds]};
+const sec=(t,b)=>`<div class="sec" data-sec="${esc(t)}">${t?`<h3>${t}</h3>`:""}${b}</div>`;
 const All=()=>sec("Price",Price())+sec("Beds & baths",Rooms())+sec("Home type",Kinds())
  +sec("Size and age",`<h4>Square feet</h4>${seg("sqft",[2000,2500,3000,4000],(v)=>v.toLocaleString("en-US")+"+")}<h4>Lot size</h4>${seg("lot",[0.25,0.5,1],(v)=>LOT[v]+"+")}<h4>Built since</h4>${seg("year",[2000,2010,2020],(v)=>v)}`)
  +sec("The home has",`<div class="wrap">${FEAT.map((f)=>many("feat",f[1],f[0])).join("")}</div>`)
@@ -302,10 +298,10 @@ function hits(q){
 const goWords=()=>{const n=find(S.F).length;return n?`Show ${plural(n,"community","communities")}`:outside().length?`Show ${outside()[0].n}`:"No home fits all of it"};
 function drawSheet(keep){
  const k=S.sheet,old=sheetEl.querySelector(".body"),top=keep&&old?old.scrollTop:0;
- const clear=k==="where"?S.F.where.length:k==="all"?pills().set:k==="price"?S.F.lo!==null||S.F.hi!==null:k==="rooms"?S.F.beds||S.F.baths:S.F.kinds.length;
+ const clear=k==="where"?S.F.where.length:pills().length;
  sheetEl.className="sheet"+(k==="all"?" tall":k==="where"?" full":"");
- sheetEl.innerHTML=(k==="where"?`<div class="sb"><button data-act="close" aria-label="Back">${I.back}</button><label>${I.glass}<input id="f" placeholder="City, community, school" autocomplete="off" value="${esc(S.typed)}"></label></div>`:`<div class="hd"><span>${k==="all"?"Filters":SMALL[k][0]}</span><button data-act="close" aria-label="Close">${I.x(18)}</button></div>`)
- +`<div class="body scroll">${k==="where"?`<div id="in">${S.typed.trim()?hits(S.typed.trim()):places()}</div>`:k==="all"?All():SMALL[k][1]()}</div>`
+ sheetEl.innerHTML=(k==="where"?`<div class="sb"><button data-act="close" aria-label="Back">${I.back}</button><label>${I.glass}<input id="f" placeholder="City, community, school" autocomplete="off" value="${esc(S.typed)}"></label></div>`:`<div class="hd"><span>Filters</span><button data-act="close" aria-label="Close">${I.x(18)}</button></div>`)
+ +`<div class="body scroll">${k==="where"?`<div id="in">${S.typed.trim()?hits(S.typed.trim()):places()}</div>`:All()}</div>`
  +`<div class="foot"><button class="cl" data-act="clear"${clear?"":" disabled"}>${k==="all"?"Clear all":"Clear"}</button><button class="go" data-act="close">${goWords()}</button></div>`;
  sheetEl.querySelector(".body").scrollTop=top;
  if(document.getElementById("sl"))slider();
@@ -313,7 +309,7 @@ function drawSheet(keep){
 const stop=(k,d)=>{if(k===null)return d;let i=0;while(i<LAST&&STEPS[i+1]<=k)i++;return i};
 function slider(){
  const el=document.getElementById("sl"),[,fl,a,b]=el.children,lo=document.getElementById("lo"),hi=document.getElementById("hi");let held=null;
- const line=()=>{const x=stop(S.F.lo,0)/LAST*100,y=stop(S.F.hi,LAST)/LAST*100;a.style.left=x+"%";b.style.left=y+"%";fl.style.left=x+"%";fl.style.width=y-x+"%";sheetEl.querySelector(".go").textContent=goWords();sheetEl.querySelector(".cl").disabled=S.sheet==="price"?S.F.lo===null&&S.F.hi===null:!pills().set};
+ const line=()=>{const x=stop(S.F.lo,0)/LAST*100,y=stop(S.F.hi,LAST)/LAST*100;a.style.left=x+"%";b.style.left=y+"%";fl.style.left=x+"%";fl.style.width=y-x+"%";sheetEl.querySelector(".go").textContent=goWords();sheetEl.querySelector(".cl").disabled=!pills().length};
  const at=(e)=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(LAST,Math.round((e.clientX-r.left)/r.width*LAST)))};
  const move=(e)=>{if(!held)return;const v=at(e),x=stop(S.F.lo,0),y=stop(S.F.hi,LAST);if(held==="lo"){const n=Math.min(v,y-1);S.F.lo=n<=0?null:STEPS[n]}else{const n=Math.max(v,x+1);S.F.hi=n>=LAST?null:STEPS[n]}lo.value=num(S.F.lo);hi.value=num(S.F.hi);line()};
  el.onpointerdown=(e)=>{const v=at(e),x=stop(S.F.lo,0),y=stop(S.F.hi,LAST);held=Math.abs(v-x)<Math.abs(v-y)||(x===y&&v<x)?"lo":"hi";el.setPointerCapture(e.pointerId);move(e)};
@@ -340,11 +336,11 @@ function set(o){
 ph.addEventListener("click",(e)=>{
  const b=e.target.closest("[data-act],[data-open],[data-off],[data-tile],[data-set],[data-goto]");if(!b)return;const d=b.dataset;
  if(d.act==="nowhere"){S.F.where=[];return drawAll(true)}
- if(d.act==="clear"){const k=S.sheet,E=EMPTY();Object.assign(S.F,k==="where"?{where:[]}:k==="price"?{lo:null,hi:null}:k==="rooms"?{beds:null,baths:null}:k==="kinds"?{kinds:[]}:{...E,where:S.F.where});drawAll();return drawSheet(true)}
+ if(d.act==="clear"){const k=S.sheet,E=EMPTY();Object.assign(S.F,k==="where"?{where:[]}:{...E,where:S.F.where});drawAll();return drawSheet(true)}
  if(d.act==="close"){S.sheet=null;S.typed="";document.activeElement?.blur();return drawAll(true)}
  if(d.act==="view"){S.view=S.view==="map"?"list":"map";drawAll();if(S.view==="map"){map.invalidateSize();fit()}return}
- if(d.open){S.sheet=d.open;S.typed="";drawSheet();ph.classList.add("open");if(d.open==="where"&&matchMedia("(hover:hover)").matches)document.getElementById("f").focus({preventScroll:true});return}
- if(d.off!==undefined){Object.assign(S.F,pills().o[d.off].off);return drawAll(true)}
+ if(d.open){S.sheet=d.open;S.typed="";drawSheet();if(d.part)sheetEl.querySelector(`[data-sec="${d.part}"]`).scrollIntoView();ph.classList.add("open");if(d.open==="where"&&matchMedia("(hover:hover)").matches)document.getElementById("f").focus({preventScroll:true});return}
+ if(d.off!==undefined){Object.assign(S.F,pills()[d.off].off);return drawAll(true)}
  if(d.set){set(JSON.parse(d.set));drawAll();return drawSheet(true)}
  if(d.goto!==undefined){const i=+d.goto;S.sheet=null;S.typed="";if(!R.some((r)=>r.i===i))S.F=EMPTY();S.view="map";S.at=i;drawAll();map.invalidateSize();map.setView(C[i].x,14,{animate:false});return drawDots()}
  if(d.tile!==undefined&&S.mode==="picks"){const i=+d.tile;S.picked=S.picked.includes(i)?S.picked.filter((x)=>x!==i):S.picked.length<MAX?[...S.picked,i]:S.picked;
