@@ -57,8 +57,12 @@ function serverSaid(error: { code?: string; status?: number }): string {
 	return `server ${error.code ?? error.status ?? "unreachable"}`;
 }
 
-/** Native Apple sheet. Resolves ok:false with no error if the user bails. */
-export async function signInWithApple(): Promise<AuthResult> {
+/**
+ * Native Apple sheet. Resolves ok:false with no error if the user bails.
+ * `known` is what their agent calls them (phase1643), for an account Apple
+ * gives no name.
+ */
+export async function signInWithApple(known?: string): Promise<AuthResult> {
 	let identityToken: string | null;
 	let name = "";
 	try {
@@ -91,8 +95,9 @@ export async function signInWithApple(): Promise<AuthResult> {
 	if (error) return fail(error.message, serverSaid(error));
 	// Apple tells the app the name, not Supabase, and only the first time this
 	// account signs in: kept now or never known (phase1137).
-	if (name && !accountName(data.user?.user_metadata)) {
-		await setAccountName(name);
+	const called = name || known;
+	if (called && !accountName(data.user?.user_metadata)) {
+		await setAccountName(called);
 	}
 	return { ok: true };
 }
@@ -153,8 +158,13 @@ export async function setPassword(password: string): Promise<AuthResult> {
 export async function signUpWithPassword(
 	email: string,
 	password: string,
+	name?: string,
 ): Promise<AuthResult> {
-	const { data, error } = await supabase().auth.signUp({ email, password });
+	const { data, error } = await supabase().auth.signUp({
+		email,
+		password,
+		...(name ? { options: { data: { full_name: name } } } : {}),
+	});
 	if (error) {
 		return fail(
 			/already registered/i.test(error.message)

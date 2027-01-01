@@ -28,6 +28,8 @@ export type BuyerPick = {
 	cities?: number;
 	liked: number;
 	covers: string[];
+	/** Those of `covers` they liked (phase1643); absent from an older server. */
+	likedCovers?: string[];
 	sentAt: string;
 };
 
@@ -263,15 +265,16 @@ export const sayWho = (
  * A signed-in buyer opened this list in the app (phase931): it is theirs, in
  * their conversation with the agent (phase1636). Where the link is another's
  * or offers names, they say who they are first and nothing is kept yet.
- * Signed out, nothing is sent.
+ * Signed out, nothing is sent. Answers with the status, 0 when nothing came
+ * back: 404 is a list that is closed or gone.
  */
-export async function claimPick(code: string, me?: string): Promise<boolean> {
-	if (!(await sessionToken())) return false;
+export async function claimPick(code: string, me?: string): Promise<number> {
+	if (!(await sessionToken())) return 401;
 	const r = await post("/api/mobile/picks/claim", {
 		code,
 		...(me ? { me } : {}),
 	});
-	return r?.ok === true;
+	return r?.status ?? 0;
 }
 
 /** Opens what the agent wrote before they had an account: the conversation it is in now. */
