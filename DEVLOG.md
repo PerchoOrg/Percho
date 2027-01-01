@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 23:45 UTC — phase1658: the phone over a conversation is whole again
+
+**Objective**: the owner, with a picture of a conversation: 「上面那个电话按钮 形状fix」.
+**Found**: the drawing in the font is right. `RedlineIcon` draws a fill glyph at 1.18 times its slot, and the text, left to measure itself, was held to the slot: what hung over the bottom was cut off, and the glyph stood about 2 pt right of the middle. Every fill icon had it, the phone showed it most. phase400 met the same with the heart and drew the heart smaller (`matchOutline`).
+**Actions**: the text in `RedlineIcon` is given the glyph's own em box as its width and height. A test in `icon-font.test.ts` holds it.
+**Decisions**: mended in the shared icon and not at the phone, so the check on the feed's questions, the camera where an agent adds photos and a community page's reasons are whole too. Nothing changes size. The outline icons and those with `matchOutline` come out as they were.
+**Checks**: in a simulator of my own, muted, removed since: every fill icon at 22 and 13 pt, old beside new, and the conversation's bar with the phone. `pnpm check`.
+**Not checked**: Android.
+**Next steps**: 「ota」 for the phones; it can go with phase1657.2's sign-in page.
+
 ## 2027-01-01 23:27 UTC — phase1657.2: the way in used last is on top of the sign-in form; its line is gone; a demo for turning notifications on
 
 **Objective**: the owner: 「做吧」 to phase1657.1's three, and of the sign-in page: 「那个登陆小字有没有必要说 pick up on any device」.
