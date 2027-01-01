@@ -58,9 +58,10 @@ rotation, not on the way in.
 - Read only while the page is on the screen and the app in front, because reading marks it read.
 - One listener for as long as the page is there, and not by focus: a channel left and joined again at once hears nothing.
 - The agent is never shown the client's email in place of a name.
-**Checks**: types, lint, 1,979 + 3,954 tests, the unreachable scan. The call reached two listeners in 0.05–0.16 s, five of five, and no other conversation's. In a muted simulator of my own, signed in as the demo client: the question, the name kept, the conversation opened, and messages of the demo agent on the screen.
+**Checks**: types, lint, 1,979 + 3,954 tests, the unreachable scan. The call reached two listeners in 0.05–0.16 s, five of five, and no other conversation's. In a muted simulator of my own, signed in as the demo client: the question, the name kept, the conversation opened, and messages of the demo agent on the screen. Then through production on `5a0d00330`, both ways between the two demo accounts: the phone had read each of six messages 0.3–0.5 s after it was saved, also after eight seconds away from the app. The test messages and the name are taken back.
+**Not checked**: a real phone; Android.
 **Risks**: two copies of one conversation open at once (a notification tapped while in it) share the channel; when the upper one closes, the lower one is back to the ten seconds. With Apple, the name comes just after the session, so the question may be drawn for a moment before the page goes on by itself.
-**Next steps**: 「ota」 for the app's half. Connections made before this keep "A buyer" until that client gives a name.
+**Next steps**: 「ota」 for the app's half; it applies cleanly on the five updates phase1658 went out with (44 `4cc05721`, 36 `421e065d`, 33 `3c5b25c0`, 27 `909c8b05`, 25 `e9cc8aac`), and phase1657.3 waits beside it. Connections made before this keep "A buyer" until that client gives a name.
 
 ## 2027-01-01 23:48 UTC — phase1657.3: the phone asks about notifications at the first message opened, and the list says when they are off; OTA of the sign-in page
 
