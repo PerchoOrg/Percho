@@ -5,9 +5,11 @@
  */
 import type { CommunityFacts } from "@percho/shared/community-profile";
 import type { Lang } from "@percho/shared/lang";
+import type { PersonSaid } from "@percho/shared/picks";
 import type { SpokenLine } from "@percho/shared/subtitle-lines";
 import type { Result } from "../agent/api";
 import { apiBase } from "../api/base";
+import { readerId } from "../install-id";
 import { supabase } from "../supabase";
 
 export type BuyerPick = {
@@ -53,8 +55,10 @@ export async function listMyPicks(): Promise<Result<{ picks: BuyerPick[] }>> {
 
 // ─── One list, read and answered in the app (phase919) ───────────────────────
 // The client page's own routes, `/api/picks/<code>/*`: the code is the right
-// to see and answer it. The session goes along with the read alone, so the
-// agent who made the list is told it is theirs (phase1122).
+// to see and answer it. Each call says who is reading (phase1636) — the
+// account, and this install's id, which is all there is signed out — so the
+// answers go on that person's own list, and the agent who made the list is told
+// it is theirs (phase1122).
 
 export type BuyerPickHome = {
 	id: string;
@@ -106,6 +110,19 @@ export type BuyerPickPlace = {
 	at?: { lat: number; lng: number } | null;
 };
 
+/**
+ * Who a list is read by (phase1636), as the server finds them: `mine`, their
+ * own list is open; `free`, it is theirs who answers first; `new`, they get
+ * their own at their first answer; `ask`, they say who they are first, by one
+ * of `names` or by typing another.
+ */
+export type PickWho = {
+	is: "mine" | "free" | "new" | "ask";
+	/** What the agent knows them by; null until they say it. */
+	name: string | null;
+	names: { id: string; name: string; taken: "no" | "browser" | "account" }[];
+};
+
 export type BuyerPickPage =
 	| { closed: true; agentName: string; lang?: Lang }
 	| {
@@ -113,6 +130,7 @@ export type BuyerPickPage =
 			code: string;
 			/** What the agent chose for this client (phase1135); absent from an older server. */
 			lang?: Lang;
+			who: PickWho;
 			clientName: string;
 			title: string;
 			note: string | null;
@@ -141,18 +159,30 @@ export type BuyerPickPage =
 			}[];
 			/** The answers as they stand have been sent to the agent. */
 			answersSent?: boolean;
+			/** They were sent once, so what is unsent now is a change (phase1636). */
+			answersSentBefore: boolean;
+			/** The agent wrote to them before they had an account, and it is not opened yet (phase1636). */
+			messageWaiting: boolean;
+			/** What the others on the link said, each under their name (owner, 2026-12-31); absent from an older server. */
+			others?: PersonSaid[];
 	  };
 
 /** The signed-in agent made this list: what sharing it from its preview needs. */
 export type OwnPick = { id: string; draft: boolean };
 
+/**
+ * `me` is the browser the link was handed on from, off its address (phase1636):
+ * what its person answered there is theirs here too.
+ */
 export async function getPickPage(
 	code: string,
+	me?: string,
 ): Promise<Result<{ page: BuyerPickPage; mine?: OwnPick }>> {
-	const token = await sessionToken();
+	const [token, browser] = await Promise.all([sessionToken(), readerId()]);
+	const by = new URLSearchParams({ browser, ...(me ? { me } : {}) });
 	try {
 		const res = await fetch(
-			`${apiBase()}/api/picks/${encodeURIComponent(code)}`,
+			`${apiBase()}/api/picks/${encodeURIComponent(code)}?${by}`,
 			token ? { headers: { Authorization: `Bearer ${token}` } } : {},
 		);
 		if (!res.ok)
@@ -166,50 +196,90 @@ export async function getPickPage(
 	}
 }
 
-/**
- * A heart, a maybe, a pass, a note — what was looked at — and, on a buyer's
- * own page, how far a tour was watched and the shortlist sent (phase1063.8),
- * as the web page sends them.
- */
-export function answerPick(
-	code: string,
-	path: "react" | "seen" | "event" | "answer",
-	body: {
-		communityId?: string;
-		verdict?: BuyerVerdict | null;
-		note?: string | null;
-		passReason?: string | null;
-		watched?: boolean;
-		homeId?: string;
-		kind?: "watch" | "map" | "homes";
-		placeId?: string;
-		pct?: 25 | 50 | 90;
-	},
-): Promise<boolean> {
-	return fetch(`${apiBase()}/api/picks/${encodeURIComponent(code)}/${path}`, {
+/** What the others on the link have said by now, for a page that is open already; null when it did not come. */
+export async function getOthers(code: string): Promise<PersonSaid[] | null> {
+	const [token, browser] = await Promise.all([sessionToken(), readerId()]);
+	const res = await fetch(
+		`${apiBase()}/api/picks/${encodeURIComponent(code)}/others?${new URLSearchParams({ browser })}`,
+		token ? { headers: { Authorization: `Bearer ${token}` } } : {},
+	).catch(() => null);
+	if (!res?.ok) return null;
+	return ((await res.json()) as { others: PersonSaid[] }).others;
+}
+
+/** What a list's own routes are told. */
+export type PickAnswer = {
+	communityId?: string;
+	verdict?: BuyerVerdict | null;
+	note?: string | null;
+	passReason?: string | null;
+	watched?: boolean;
+	homeId?: string;
+	kind?: "watch" | "map" | "homes";
+	placeId?: string;
+	pct?: 25 | 50 | 90;
+	/** With the shortlist, from somebody the agent has no name for. */
+	name?: string;
+	me?: string;
+};
+
+/** The answer's status; 0 when nothing came back. */
+async function post(path: string, body: object): Promise<Response | null> {
+	const [token, browser] = await Promise.all([sessionToken(), readerId()]);
+	return fetch(`${apiBase()}${path}`, {
 		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(body),
-	})
-		.then((r) => r.ok)
-		.catch(() => false);
+		headers: {
+			"Content-Type": "application/json",
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
+		},
+		body: JSON.stringify({ ...body, browser }),
+	}).catch(() => null);
 }
 
 /**
- * A signed-in buyer opened this list in the app (phase931): the server keeps it
- * under their FROM YOUR AGENT. Signed out, nothing is sent.
+ * A heart, a maybe, a pass, a note — what was looked at — how far a tour was
+ * watched and the shortlist sent (phase1063.8), as the web page sends them.
+ * Answers with the status, 0 when nothing came back: 409 is "say who you are".
  */
-export async function claimPick(code: string): Promise<boolean> {
-	const token = await sessionToken();
-	if (!token) return false;
-	return fetch(`${apiBase()}/api/mobile/picks/claim`, {
-		method: "POST",
-		headers: {
-			Authorization: `Bearer ${token}`,
-			"Content-Type": "application/json",
-		},
-		body: JSON.stringify({ code }),
-	})
-		.then((r) => r.ok)
-		.catch(() => false);
+export const answerPick = (
+	code: string,
+	path: "react" | "seen" | "event" | "answer",
+	body: PickAnswer,
+): Promise<number> =>
+	post(`/api/picks/${encodeURIComponent(code)}/${path}`, body).then(
+		(r) => r?.status ?? 0,
+	);
+
+/** They say who they are at a link: a name on it, or one they type (phase1636). */
+export const sayWho = (
+	code: string,
+	say: { id: string } | { name: string },
+): Promise<"ok" | "taken" | "failed"> =>
+	post(`/api/picks/${encodeURIComponent(code)}/who`, say).then((r) =>
+		r?.ok ? "ok" : r?.status === 409 ? "taken" : "failed",
+	);
+
+/**
+ * A signed-in buyer opened this list in the app (phase931): it is theirs, in
+ * their conversation with the agent (phase1636). Where the link is another's
+ * or offers names, they say who they are first and nothing is kept yet.
+ * Signed out, nothing is sent.
+ */
+export async function claimPick(code: string, me?: string): Promise<boolean> {
+	if (!(await sessionToken())) return false;
+	const r = await post("/api/mobile/picks/claim", {
+		code,
+		...(me ? { me } : {}),
+	});
+	return r?.ok === true;
+}
+
+/** Opens what the agent wrote before they had an account: the conversation it is in now. */
+export async function openWaiting(code: string): Promise<string | null> {
+	const r = await post("/api/mobile/picks/claim", { code, open: true });
+	if (!r?.ok) return null;
+	const { threadId } = (await r.json().catch(() => ({}))) as {
+		threadId?: string;
+	};
+	return threadId ?? null;
 }

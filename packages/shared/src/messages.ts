@@ -136,6 +136,11 @@ export type ThreadItem =
 			 * of it (phase1182): not sent in the app, and not undelivered.
 			 */
 			byLink?: boolean;
+			/**
+			 * Written before the client had an account, and not opened by them yet
+			 * (phase1636); the agent's side only.
+			 */
+			waiting?: boolean;
 			at: string;
 	  }
 	/** A Community Picks list the agent made for the buyer. */
@@ -229,6 +234,16 @@ export type Client = {
 	pickIds: string[];
 	last: LastMessage | null;
 	unread: boolean;
+	/** When they came by the agent's own code or link (phase1636); absent when they did not. */
+	joinedAt?: string;
+};
+
+/** An agent as their own code or link shows them (phase1636): no phone, no email. */
+export type AgentToConnect = {
+	id: string;
+	name: string;
+	brokerage: string | null;
+	photoUrl: string | null;
 };
 
 export type ClientPage = {
@@ -237,4 +252,17 @@ export type ClientPage = {
 	items: ThreadItem[];
 	/** Other clients of the agent this one can be joined to: lists with no account yet. */
 	joins: { key: string; name: string }[];
+	/**
+	 * How their account came to be this client (phase1636): by opening a list of
+	 * theirs, or by the agent's own link. Null before they have one, or when they
+	 * wrote first; absent from an older server.
+	 */
+	joined?: {
+		/** The name on the account; null when it has none. */
+		name: string | null;
+		at: string;
+		by: "picks" | "link";
+		/** The account does not plainly go by the client's name: "Not Lily?" is asked. */
+		doubt: boolean;
+	} | null;
 };

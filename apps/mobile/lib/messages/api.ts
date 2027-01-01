@@ -3,6 +3,7 @@
  * agent's side is among the agent's own calls (`lib/agent/api.ts`).
  */
 import type {
+	AgentToConnect,
 	BuyerThread,
 	BuyerThreadPage,
 	FoundAgent,
@@ -59,6 +60,29 @@ export async function listAgents(): Promise<FoundAgent[] | null> {
 		return null;
 	}
 }
+
+/** Whose code or link it is (phase1636), for anyone; null when it is nobody's, or could not be read. */
+export async function agentToConnect(
+	slug: string,
+): Promise<AgentToConnect | null> {
+	try {
+		const res = await fetch(
+			`${apiBase()}/api/mobile/messages/with/${encodeURIComponent(slug)}`,
+		);
+		if (!res.ok) return null;
+		const json = (await res.json()) as { agent?: AgentToConnect };
+		return json.agent ?? null;
+	} catch {
+		return null;
+	}
+}
+
+/** The conversation with the agent whose code or link was opened, begun if there was none. */
+export const connectWith = (slug: string) =>
+	apiCall<{ threadId: string }>(`/messages/with/${encodeURIComponent(slug)}`, {
+		method: "POST",
+		body: {},
+	});
 
 const opened = (
 	r: Result<{ thread: BuyerThreadPage }>,

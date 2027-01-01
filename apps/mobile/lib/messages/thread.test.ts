@@ -6,6 +6,7 @@ import {
 	firstName,
 	lastLine,
 	rowTime,
+	shortlistLines,
 	threadRows,
 	waitingState,
 } from "./thread";
@@ -162,6 +163,43 @@ describe("photos and videos", () => {
 		expect(line(0, 1)).toBe("Sent a video");
 		expect(line(0, 2)).toBe("Sent 2 videos");
 		expect(line(3, 1)).toBe("Sent 4 photos and videos");
+	});
+});
+
+describe("a client joining, and their shortlist (phase1636)", () => {
+	it("stands where it happened among the messages", () => {
+		const items = [message("a", at(21, 9)), message("b", at(21, 9, 30))];
+		const kinds = (joinedAt: string | null) =>
+			threadRows(items, now, joinedAt).map((r) =>
+				r.kind === "item" ? r.item.id : r.kind,
+			);
+		expect(kinds(null)).toEqual(["time", "a", "b"]);
+		expect(kinds(at(21, 9, 10))).toEqual(["time", "a", "joined", "b"]);
+		expect(kinds(at(21, 10))).toEqual(["time", "a", "b", "joined"]);
+		expect(threadRows([], now, at(21, 10))).toEqual([
+			{ kind: "joined", key: "joined" },
+		]);
+	});
+
+	const shortlist = {
+		question: "shortlist",
+		body: "My shortlist\n♥: Ashbury, Apalachee Farms\nNot for us: Art Foundry",
+	};
+	it("is a line an answer, the app's words apart from the places' names", () => {
+		expect(shortlistLines(shortlist)).toEqual([
+			{ words: "My shortlist", names: null },
+			{ words: "♥", names: "Ashbury, Apalachee Farms" },
+			{ words: "Not for us", names: "Art Foundry" },
+		]);
+		expect(shortlistLines({ question: null, body: "My shortlist" })).toBeNull();
+	});
+
+	it("is what they picked on the agent's row, and that it was sent on their own", () => {
+		const last = { ...shortlist, community: null, at: at(21, 9) };
+		expect(lastLine({ ...last, mine: false })).toBe(
+			"My shortlist · ♥ Ashbury, Apalachee Farms · Not for us: Art Foundry",
+		);
+		expect(lastLine({ ...last, mine: true })).toBe("My shortlist");
 	});
 });
 

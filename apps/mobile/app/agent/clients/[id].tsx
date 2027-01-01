@@ -54,7 +54,7 @@ import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
 import { useInboxMarks } from "../../../state/inbox-marks";
 import { usePicksDraft } from "../../../state/picks-draft";
-import { explore, radii } from "../../../theme/tokens";
+import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
 /** Back to where it was opened from; from an email's link, to the Agent tab. */
@@ -134,6 +134,31 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 			],
 		);
 
+	/** It was somebody else who opened this client's link (phase1636). */
+	const part = (account: string) =>
+		Alert.alert(
+			`Not ${who}?`,
+			`${account} keeps what they picked, on a page of their own. ${who}’s link is for ${who} again.`,
+			[
+				{ text: "Cancel", style: "cancel" },
+				{
+					text: `Not ${who}`,
+					onPress: async () => {
+						const r = await actOnClient(id, { action: "part" });
+						if (!r.ok) return Alert.alert(problem(r));
+						c.reload();
+						void loadPicks();
+					},
+				},
+			],
+		);
+	const joined = page?.joined ?? null;
+	const account = joined?.name ?? "Someone";
+	// The account goes by the name the agent knows them by: said once.
+	const sameName =
+		joined !== null &&
+		joined.name?.trim().toLowerCase() === client?.name.trim().toLowerCase();
+
 	const items: MenuItem[] = page
 		? [
 				...joinItems(page.joins, join),
@@ -158,6 +183,15 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 				client ? (
 					<ThreadBar
 						name={client.name}
+						// Under the name the agent gave them, the account's own.
+						{...(joined
+							? {
+									sub:
+										joined.name && !sameName
+											? `${joined.name} in the app`
+											: "In the app",
+								}
+							: {})}
 						photoUrl={null}
 						onBack={leave}
 						{...(items.length > 0
@@ -176,6 +210,32 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 			}
 			{...(page && page.client.threadId === null
 				? { undelivered: { name: who, onInvite: () => void invite() } }
+				: {})}
+			{...(page?.client.threadId && page.blocked === null
+				? { hearsOf: who }
+				: {})}
+			{...(joined
+				? {
+						joined: {
+							at: joined.at,
+							line: (
+								<>
+									{joined.by === "link"
+										? `${account} joined from your own link.`
+										: `${account} joined from ${sameName ? "your" : `${who}’s`} link.`}
+									{joined.doubt ? (
+										<Text
+											style={styles.part}
+											onPress={() => part(account)}
+											accessibilityRole="button"
+										>
+											{`  Not ${who}?`}
+										</Text>
+									) : null}
+								</>
+							),
+						},
+					}
 				: {})}
 		>
 			{page ? (
@@ -280,6 +340,7 @@ function NewHomes({ lists }: { lists: readonly PickListItem[] }) {
 
 const styles = StyleSheet.create({
 	down: { opacity: 0.8 },
+	part: { fontWeight: "700", color: colors.accent },
 	homes: {
 		flexDirection: "row",
 		alignItems: "center",

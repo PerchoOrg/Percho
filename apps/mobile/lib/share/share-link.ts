@@ -113,7 +113,9 @@ export type SharedRef = { kind: "community" | "city" | "area"; slug: string };
  * pages (`/c/<slug>`, its `/feed`, `/city/<slug>`, `/area/<slug>`) — opens the
  * SWIPE DECK with that card on top (phase337,
  * owner: "跳转到app的explore页面 不是swipe的页面"); the buyer swipes on from
- * it into everything else. Query and hash are dropped.
+ * it into everything else. Query and hash are dropped, but for a Community
+ * Picks link's `me` (phase1636): the browser it was handed on from, whose
+ * answers are the same person's.
  */
 export function appPathForSharedPath(path: string): string | null {
 	const bare = (path.split(/[?#]/)[0] ?? "").replace(
@@ -132,7 +134,13 @@ export function appPathForSharedPath(path: string): string | null {
 	if (home?.[1]) return `/listing/${home[1]}`;
 	// An agent's Community Picks open in the app (phase931; owner 「做b」).
 	const picks = /^\/p\/([a-z0-9]{6,16})\/?$/.exec(bare);
-	if (picks?.[1]) return `/picks/${picks[1]}`;
+	if (picks?.[1]) {
+		const me = /[?&]me=([a-z0-9]{8,32})(?:[&#]|$)/.exec(path)?.[1];
+		return `/picks/${picks[1]}${me ? `?me=${me}` : ""}`;
+	}
+	// An agent's own link or code (phase1636): connects with them.
+	const agent = /^\/messages\/with\/([a-z0-9-]{1,120})\/?$/.exec(bare);
+	if (agent?.[1]) return `/messages/with/${agent[1]}`;
 	// The link in a message's email (phase1137): the agent's side of the
 	// conversation, or the buyer's.
 	const client = /^\/messages\/client\/([0-9a-f-]{36})\/?$/.exec(bare);

@@ -38,6 +38,7 @@ import {
 	deletePick,
 	updatePick,
 } from "../../../lib/agent/api";
+import { ownLists } from "../../../lib/agent/people";
 import { askToClose, askToDelete } from "../../../lib/agent/pick-ask";
 import { picksIn, picksInOrder } from "../../../lib/agent/picks";
 import { PICKS } from "../../../lib/agent/words";
@@ -62,7 +63,7 @@ export default function CommunityPicksScreen() {
 	const resumeDraft = usePicksDraft((s) => s.resume);
 	const dropDraft = usePicksDraft((s) => s.drop);
 	const [filter, setFilter] = useState<ListFilter>("all");
-	const ordered = picksInOrder(picks);
+	const ordered = picksInOrder(ownLists(picks));
 	const hasDraft = draftInProgress(draft, userId);
 	// A list made at Create picks and not sent is its draft's own (phase1181):
 	// the draft's card stands for both, and goes on from where it stopped —

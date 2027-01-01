@@ -6,18 +6,24 @@
  */
 import type { Lang } from "@percho/shared/lang";
 import { tx } from "@percho/shared/lang-tx";
-import { letterNote, letterTitle } from "@percho/shared/picks";
+import { letterNote, letterTitle, linkTitle } from "@percho/shared/picks";
 
 export type Letter = { title: string; note: string };
 
+/** Without a client it is a link's, for several people (phase1636): it greets none by name. */
 export function draftLetter(
-	client: string,
+	client: string | null,
 	agentName: string,
 	places: { communities: number; cities: number },
 	lang: Lang,
 ): Letter {
 	return {
-		title: tx(letterTitle(client, places.communities, places.cities), lang),
+		title: tx(
+			client === null
+				? linkTitle(places.communities, places.cities)
+				: letterTitle(client, places.communities, places.cities),
+			lang,
+		),
 		note: letterNote(client, agentName)
 			.split("\n")
 			.map((line) => tx(line, lang))

@@ -31,7 +31,9 @@ export type ThreadRow =
 			mine: boolean;
 			media: MessageMedia[];
 	  }
-	| { kind: "item"; key: string; item: ThreadItem };
+	| { kind: "item"; key: string; item: ThreadItem }
+	/** The client's account joined here (phase1636); the agent's side only. */
+	| { kind: "joined"; key: string };
 
 /** A silence this long is given a time line. */
 const GAP_MS = 60 * 60 * 1000;
@@ -82,12 +84,21 @@ export function rowTime(iso: string, now: Date): string {
 export function threadRows(
 	items: readonly ThreadItem[],
 	now: Date,
+	/** When the client's account joined, to be said in its place. */
+	joinedAt: string | null = null,
 ): ThreadRow[] {
 	const rows: ThreadRow[] = [];
 	let last: number | null = null;
 	let about: string | null = null;
+	let joined =
+		joinedAt === null ? Number.POSITIVE_INFINITY : Date.parse(joinedAt);
+	const sayJoined = () => {
+		rows.push({ kind: "joined", key: "joined" });
+		joined = Number.POSITIVE_INFINITY;
+	};
 	for (const item of items) {
 		const at = new Date(item.at);
+		if (at.getTime() >= joined) sayJoined();
 		if (last === null || at.getTime() - last > GAP_MS) {
 			rows.push({
 				kind: "time",
@@ -133,7 +144,28 @@ export function threadRows(
 		}
 		if (said) rows.push({ kind: "item", key: `message:${item.id}`, item });
 	}
+	if (Number.isFinite(joined)) sayJoined();
 	return rows;
+}
+
+/** What a client's shortlist is kept under (`question`); `SHORTLIST` in the web's rules. */
+const SHORTLIST = "shortlist";
+
+/**
+ * A shortlist as it is drawn (phase1636): "My shortlist", then a line an
+ * answer, its words in the reader's language and the places' names as they are.
+ * Null for any other message.
+ */
+export function shortlistLines(
+	item: Pick<LastMessage, "question" | "body">,
+): { words: string; names: string | null }[] | null {
+	if (item.question !== SHORTLIST) return null;
+	return item.body.split("\n").map((line) => {
+		const at = line.indexOf(": ");
+		return at < 0
+			? { words: line, names: null }
+			: { words: line.slice(0, at), names: line.slice(at + 2) };
+	});
 }
 
 /**
@@ -164,7 +196,15 @@ export const firstName = (name: string): string =>
  * said in `CARD_SENT`'s words, which the reader's language has.
  */
 export const lastLine = (last: LastMessage): string =>
-	last.body.replace(/\s+/g, " ").trim() ||
+	// A shortlist: to the agent what was picked, to its sender that it was sent.
+	(last.question === SHORTLIST
+		? last.mine
+			? (last.body.split("\n")[0] ?? "")
+			: last.body.replace(/♥: /, "♥ ").replace(/\n/g, " · ")
+		: last.body
+	)
+		.replace(/\s+/g, " ")
+		.trim() ||
 	(last.media
 		? mediaSent(last.media)
 		: last.home
