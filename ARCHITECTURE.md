@@ -162,6 +162,7 @@ copied per entity.
 | `lib/place/` | `lines.ts` (phase958): how the Search and Saved tabs write a place — name, where, figures with the price first; a community's price is its range everywhere. Drawn by `components/PlaceTile.tsx` (grids) and `components/PlaceRow.tsx` (lists, map cards). |
 | `lib/media/` | Video on the phone: how a film is fitted to its frame, and `one-player.ts` — one film plays at a time, app-wide; every player takes over before it plays. |
 | `lib/gesture/` | Swipe physics and capability detection. |
+| `lib/updates/` | The app takes an OTA by itself (phase1654): `rules.ts` says when (come back to after ten minutes, on a tab, nothing going up), `seamless.ts` looks for one at each return and starts the app over, `restarted.ts` says this JS was started for an update, so the link and the notification iOS still holds are not opened again. |
 | `lib/share/` | Sharing a community or city (phase335): the link (`www.percho.co/watch/c/<slug>`, `/watch/city/<slug>` — the film alone on the web (phase336) and a universal link at once), the share sheet, and the path mapping `+native-intent.tsx` uses. |
 | `state/` | Zustand stores — funnel stage, sound, preferences. |
 | `theme/` | Design tokens and layout constants. Several tests here assert against component *source text*, so reformatting a card can break them. |

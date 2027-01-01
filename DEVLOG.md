@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 18:46 UTC — phase1654: the app takes a new version by itself
+
+**Objective**: the owner: 「这个 OTA 感觉你很难让用户去退出两次，然后获得这个更新。有没有什么别的方法」, then 「这个 feature 太重要了 … 一定要做，现在就做 … 无缝的升级，不用用户去干预」.
+**Found**: expo-updates looks for an update only when the app is started and runs it at the start after that. An app that is only put away and come back to never looks. In two weeks 33 phones opened the app (simulators left out, the team's counted): 13 of them ran an old version the last time, 12 had been started from closed once at most.
+**Actions**: `apps/mobile/lib/updates/`.
+- Each return to the app looks for an update, five minutes apart at least, and brings it onto the phone. So closing the app once is enough from now on.
+- Come back to after ten minutes, with an update on the phone, the app starts over on it and opens on the tab it was on (the feed on its card, phase1637).
+- Not from a page over the tabs (a message, a list of picks, a sign-in, a place's page), not while files go up or a video is fetched to share. Then the next return.
+- Never twice for one update: one that cannot start is rolled back by expo-updates, and would start the app over at every return.
+- iOS hands the restarted app the link and the notification the process was last opened by, as if just tapped. Both are passed over (`restarted.ts`).
+- The Dashboard: a start-over is an `app_open` with `updated: true`, not counted as an open.
+**Decisions**: ten minutes, because of 616 returns 112 were after ten and 46 after thirty. No "new version" notice: updates go out several times a day. No waiting for an update at the start (`fallbackToCacheTimeout`): every start would pay for it, and it takes a store build.
+**Checks**: `pnpm check`. In a simulator of my own, updates on, against an update server on this Mac, nothing sent to production: taken on the feed, same card; taken on Search, back on Search; not taken on a community's page opened by a link, then taken from the feed without opening the link again; a notification tapped after a restart opens its page, and the next restart does not open it again. Those with a wait of seconds; the true ten minutes once: away 30 s, nothing; away 10 min 30 s, the new version running 1.7 s after the return, then the launch drawing, then the feed.
+**Known**: this change itself still comes the old way, once. A new install's first open runs the store build's own code. A person who stays on a page over the tabs each time they leave takes the update when they next leave from a tab, or when the app is next started.
+**Next steps**: to every version in use, next entry.
+
 ## 2027-01-01 18:35 UTC — phase1653.5: OTA of the filters by homes for sale, to 1.3.0 and 1.2.0
 
 **Objective**: the owner: 「ota」, asked whether to send phase1653 to phones.
