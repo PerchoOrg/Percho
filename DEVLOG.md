@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 17:49 UTC — phase1652.6–1652.7: the kind's colour is the photograph's edge, and every row says its kind
+
+**Objective**: the owner on `/demos/card-colours-v1`: 「颜色放到照片边上 怎么样？ 首页feed里只有tag需要变颜色」 (C for the small card, the feed as it is), then on pictures of it in the app: 「另外两张卡片上都有城市和都会区的这个文字的话，那小区应该也要加上这个文字」.
+**Actions**:
+- `PlaceRow.tsx`: a 2.5 edge in `kindFill` round the photograph where kinds are mixed; the word for the kind is black again. `Figures` in `PlaceTile.tsx`: the price is bold black, not green. So one card has one colour. Drawn by the cards under the Search map, the results, Messages' saved list and an address's page.
+- `search.tsx`: a community's and a home's result say "Community" and "Home", as a city's and a metro area's did (left out since phase1500). Rows under "Communities near …" lead with how far, as before, and have the edge.
+- Not touched: the feed (coloured tag, green figures), tiles in Saved, the map (a selected mark keeps its black ring), the row one level up.
+**Checks**: `pnpm check`'s parts. Simulator in Chinese, muted: the map's cards, "Atlanta" (city, metro area, community), an address, "Lambert High School" with communities near it.
+**Known**: on a 390 wide phone an address's ZIP is cut from its second line, "房子 · In Hillbrooke · Alpharetta, GA…".
+**Next steps**: on phones with the next OTA, which waits for his word.
+
 ## 2027-01-01 17:28 UTC — phase1652.5: one card, fewer colours (demo)
 
 **Objective**: the owner, with the kinds' colours on his phone and two screenshots of the card under the Search map: 「同一个卡片上的颜色太杂乱了 再设计一下给我demo」. One card had a black name, a blue or purple word for its kind and a green price. The feed's card has the same: a blue tag over four green figures.

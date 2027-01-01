@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: the small cards under the map and in search results are calmer: the words are black and grey, and the color that says what a place is goes round its photo, as on the map. Every result now says whether it is a community, a city, a metro area or a home. On phones with the next update
 - App: what a place is can be told by its colour: green for a community, blue for a city, purple for a metro area, red for a home. The tag on a card and on Saved has it, and so do the rings and dots on the map and the word in a search result. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - Homes for sale: 64 homes that showed no square feet and 54 that showed no HOA fee now show them. There now without an update
 - Homes for sale now follow FMLS within about five minutes: a new price, a home that sold or came off the market, a new home. It used to take up to six hours. This morning 499 homes whose listings had ended with the year were taken down. There now without an update

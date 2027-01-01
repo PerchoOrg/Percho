@@ -53,7 +53,7 @@ export function PlaceRow({
 	corner?: ReactNode;
 	/** "Community" / "City" / "Home" — only where kinds are mixed. */
 	kindWord?: string;
-	/** The photograph's edge, where kinds are mixed and the word is left out. */
+	/** The photograph's edge, where other words stand in the kind's place. */
 	kind?: KindWord | undefined;
 	/** A home's FMLS number. */
 	foot?: string;
