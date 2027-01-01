@@ -24,6 +24,10 @@
  * beds, baths and square feet are the three figures under that title, as
  * every card has three (phase551) — the card is the size every card is.
  *
+ * The foot said "In <community>" under the address until phase1107: on a
+ * community's own deck its name is the deck's title (owner, 2026-12-21:
+ * 「去掉那个in waterside 重复信息」).
+ *
  * The foot carried two more lines until phase549: up to three highlights and
  * "Listed by <brokerage> · FMLS #". Owner on `/demos/home-design-v6`:
  * 「primary on main那一行移到详情 listed by 那块一定要有吗？」 — the highlights
@@ -53,7 +57,6 @@ import {
 	Image,
 	type LayoutChangeEvent,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import {
@@ -62,6 +65,7 @@ import {
 	type GestureType,
 } from "react-native-gesture-handler";
 import Animated, {
+	FadeOut,
 	cancelAnimation,
 	runOnJS,
 	type SharedValue,
@@ -81,11 +85,11 @@ import {
 } from "../../lib/feed/photo-strip";
 import { homeAddressLine, homeSpecLine } from "../../lib/feed/place-block";
 import {
-	HIDE_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
 	type TapSlot,
 } from "../../lib/gesture/tap-slot";
+import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
@@ -93,8 +97,10 @@ import { useStripHintStore } from "../../state/strip-hint";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { FmlsLogo } from "../FmlsListingTag";
+import { Hint } from "../Hint";
+import { Text } from "../Text";
 import { CardCorner } from "./CardCorner";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
+import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 /** The JS side redraws the strip's window each time it moves this far. */
 const WINDOW_STEP = 120;
@@ -118,7 +124,6 @@ interface HomePhotoFaceProps {
 	deckGesture?: GestureType;
 	/** Absent when the title over the card has "more", which holds Share. */
 	onShare?: () => void;
-	onHide?: () => void;
 	/**
 	 * On its neighbourhood's deck (phase826; owner off `/demos/deck-titles-v3`,
 	 * 「透明2」): the card carries all its facts, and the photos run to its
@@ -136,7 +141,6 @@ export function HomePhotoFace({
 	tapSlot,
 	deckGesture,
 	onShare,
-	onHide,
 	overlay = false,
 }: HomePhotoFaceProps) {
 	const saved = useSavedStore((s) => s.isSaved(card.id));
@@ -165,6 +169,18 @@ export function HomePhotoFace({
 	/** The offset the drawn window was last placed at (JS side). */
 	const [at, setAt] = useState(0);
 	const [manual, setManual] = useState(false);
+	/**
+	 * The hint says its piece and goes (owner, 2026-12-21: 「touch to browse
+	 * 几秒后应该消失」) — each time a card comes on top, until a strip has once
+	 * been dragged (`learnt`).
+	 */
+	const [hintUp, setHintUp] = useState(false);
+	useEffect(() => {
+		if (!isTop) return;
+		setHintUp(true);
+		const t = setTimeout(() => setHintUp(false), HINT_MS);
+		return () => clearTimeout(t);
+	}, [isTop]);
 
 	// A card arriving on top starts from its first photo, drifting.
 	useEffect(() => {
@@ -246,7 +262,6 @@ export function HomePhotoFace({
 	const musicUrl = card.musicUrl;
 	const player = useVideoPlayer(isTop && musicUrl ? musicUrl : null, (p) => {
 		p.loop = true;
-		p.muted = true;
 	});
 	// The app put away. expo-video pauses a player only through its VideoView
 	// when the app leaves the screen, and this one has none — and the build may
@@ -265,16 +280,15 @@ export function HomePhotoFace({
 	useEffect(() => {
 		if (!musicUrl) return;
 		if (playing) {
-			player.muted = !soundOn;
+			setMuted(player, !soundOn);
 			takeOver(player, "home card");
 			player.play();
 		} else {
 			player.pause();
-			player.muted = true;
 		}
 	}, [playing, player, musicUrl]);
 	useEffect(() => {
-		if (musicUrl && playing) player.muted = !soundOn;
+		if (musicUrl && playing) setMuted(player, !soundOn);
 	}, [soundOn, playing, player, musicUrl]);
 	useEffect(() => () => letGo(player), [player]);
 
@@ -319,15 +333,14 @@ export function HomePhotoFace({
 							{`${current + 1} / ${photos.length}`}
 						</Text>
 					</View>
-					{!learnt && !manual && (
-						<View
+					{!learnt && !manual && hintUp && (
+						<Animated.View
 							style={[styles.hint, overlay && { bottom: under + 16 }]}
 							pointerEvents="none"
+							exiting={FadeOut.duration(400)}
 						>
-							<Text style={styles.hintText}>
-								Touch to browse at your own pace
-							</Text>
-						</View>
+							<Hint line="Drag to browse" arrow="updown" on="picture" />
+						</Animated.View>
 					)}
 					{/* With the listing, on its photo: FMLS's logo (VOW 12.3(i)) and
 					    its number (IDX 13.7.b). */}
@@ -360,14 +373,6 @@ export function HomePhotoFace({
 							share: {
 								onPress: onShare,
 								...(tapSlot ? { onTouchStart: arm(SHARE_TAP_TARGET) } : {}),
-							},
-						}
-					: {})}
-				{...(onHide
-					? {
-							hide: {
-								onPress: onHide,
-								...(tapSlot ? { onTouchStart: arm(HIDE_TAP_TARGET) } : {}),
 							},
 						}
 					: {})}
@@ -407,11 +412,6 @@ export function HomePhotoFace({
 					<Text style={[styles.address, styles.shade]}>
 						{homeAddressLine(card)}
 					</Text>
-					{!!card.communityName && (
-						<Text style={[styles.address, styles.shade]}>
-							In {card.communityName}
-						</Text>
-					)}
 					<View
 						style={styles.sheetExplore}
 						accessibilityRole="button"
@@ -472,6 +472,9 @@ const SHEET_STOPS = [0, 0.22, 1] as const;
 const ON_GREEN = "#FFFFFF";
 const ON_GREEN_2 = "rgba(255,255,255,0.84)";
 
+/** How long the browse hint stays on a card come on top. */
+const HINT_MS = 3500;
+
 const styles = StyleSheet.create({
 	face: {
 		flex: 1,
@@ -530,17 +533,6 @@ const styles = StyleSheet.create({
 		backgroundColor: "rgba(255,255,255,0.94)",
 	},
 	fmlsNumber: { ...textStyles.note, fontWeight: "600", color: colors.ink },
-	hintText: {
-		...textStyles.footnote,
-		fontSize: 14,
-		fontWeight: "600",
-		color: "#FFFFFF",
-		backgroundColor: PILL,
-		borderRadius: 16,
-		overflow: "hidden",
-		paddingHorizontal: 14,
-		paddingVertical: 7,
-	},
 	foot: {
 		flexDirection: "row",
 		alignItems: "center",

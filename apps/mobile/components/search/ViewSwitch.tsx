@@ -11,10 +11,10 @@
  * neither. The pin is the feed's Map button's (`PlaceBlock.tsx`): one box,
  * three corners round, turned so the sharp one points down.
  */
-import { useRef } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 /** The button's height — what a list under it must leave clear. */
 export const VIEW_SWITCH_HEIGHT = 44;
@@ -24,46 +24,21 @@ const STROKE = 1.5;
 
 export function ViewSwitch({
 	to,
+	count,
 	bottom,
 	onPress,
-	onButtonLayout,
 }: {
 	/** Where a tap goes. */
 	to: "list" | "map";
+	/** How many the list holds, said over the map, which shows no number (phase1653). */
+	count?: number;
 	/** How far up from the foot of the screen it floats. */
 	bottom: number;
 	onPress: () => void;
-	/** The button's box in the parent's coordinates (the Search tutorial). */
-	onButtonLayout?: (box: {
-		x: number;
-		y: number;
-		width: number;
-		height: number;
-	}) => void;
 }) {
-	// The button is laid out inside the full-width row: its box on the page is
-	// the row's top plus its own place in the row.
-	const rowY = useRef<number | null>(null);
-	const own = useRef<{ x: number; width: number; height: number } | null>(null);
-	const report = () => {
-		if (rowY.current === null || own.current === null) return;
-		onButtonLayout?.({ ...own.current, y: rowY.current });
-	};
 	return (
-		<View
-			style={[styles.wrap, { bottom }]}
-			pointerEvents="box-none"
-			onLayout={(e) => {
-				rowY.current = e.nativeEvent.layout.y;
-				report();
-			}}
-		>
+		<View style={[styles.wrap, { bottom }]} pointerEvents="box-none">
 			<Pressable
-				onLayout={(e) => {
-					const { x, width, height } = e.nativeEvent.layout;
-					own.current = { x, width, height };
-					report();
-				}}
 				style={({ pressed }) => [styles.button, pressed && styles.pressed]}
 				onPress={onPress}
 				accessibilityRole="button"
@@ -81,7 +56,13 @@ export function ViewSwitch({
 						<View style={styles.line} />
 					</View>
 				)}
-				<Text style={styles.word}>{to === "map" ? "Map" : "List"}</Text>
+				<Text style={styles.word}>
+					{to === "map"
+						? "Map"
+						: count
+							? `List · ${count.toLocaleString("en-US")}`
+							: "List"}
+				</Text>
 			</Pressable>
 		</View>
 	);

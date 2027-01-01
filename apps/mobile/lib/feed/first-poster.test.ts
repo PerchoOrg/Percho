@@ -15,6 +15,18 @@ describe("cardPoster", () => {
 		).toBe("https://x/l.jpg");
 	});
 
+	it("is a filmed community's opening frame, not its cover", () => {
+		expect(
+			cardPoster(
+				card({
+					kind: "community",
+					heroUrl: "https://x/cover.jpg",
+					posterUrl: "https://x/frame0.jpg",
+				}),
+			),
+		).toBe("https://x/frame0.jpg");
+	});
+
 	it("is the unit's hero on an area card", () => {
 		expect(
 			cardPoster(card({ kind: "area", unit: { heroUrl: "https://x/a.jpg" } })),

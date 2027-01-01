@@ -83,9 +83,9 @@ export const COMMUNITY_ONLY_MIX: readonly Slot[] = [{ fill: "community" }];
  * deck it was pulled from on 2026-08-22 — but only a city with a film: this
  * deck is films only, and `generateFeed` hands the geo slot nothing else.
  *
- * City first, because a city is the frame its communities are read in. One in
- * four, so with a single city film the slot is spent on the first card and
- * then falls to a community like any dry slot.
+ * One in four, so with a single city film the slot is spent once and then
+ * falls to a community like any dry slot. The feed's very first card is a
+ * community all the same (phase1639, `OPENING_SLOT` in `generate-feed.ts`).
  */
 export const CITY_FILM_MIX: readonly Slot[] = [
 	{ fill: "geo", level: "finest" },

@@ -51,6 +51,13 @@ export interface SwipeEvent extends EventBase {
 	/** ms since the previous swipe; absent for the first swipe of a session. */
 	dtSincePrevSwipe?: number;
 	activeIndex: number;
+	/** A question's list row tapped, from 0 (phase1038). */
+	option?: number;
+	/**
+	 * The words of a question's answer (phase1038), so the admin Dashboard can
+	 * say what people chose without the app's question bank.
+	 */
+	answer?: string;
 }
 
 /**
@@ -110,10 +117,28 @@ export interface SwipeEventInput {
 	activeIndex: number;
 	/** Epoch ms of the previous swipe; omit for the first swipe of a session. */
 	prevSwipeAt?: number;
+	/** A question answered by one of its list rows: which, from 0. */
+	option?: number;
+}
+
+/** A question's answer in words: the row tapped, else the door. */
+function answerWords(
+	card: FeedCardV3,
+	verdict: SwipeVerdict,
+	option?: number,
+): string | undefined {
+	if (card.kind !== "tradeoff") return undefined;
+	const words =
+		option !== undefined
+			? card.options?.[option]?.label
+			: card[verdict].label ||
+				card.options?.[verdict === "right" ? 1 : 0]?.label;
+	return words ? words.slice(0, 80) : undefined;
 }
 
 export function buildSwipeEvent(input: SwipeEventInput): SwipeEvent {
 	const geoLevel = geoLevelOf(input.card);
+	const answer = answerWords(input.card, input.verdict, input.option);
 	return {
 		type: "swipe",
 		seq: input.seq,
@@ -128,6 +153,8 @@ export function buildSwipeEvent(input: SwipeEventInput): SwipeEvent {
 			? { dtSincePrevSwipe: Math.max(0, input.at - input.prevSwipeAt) }
 			: {}),
 		activeIndex: input.activeIndex,
+		...(input.option !== undefined ? { option: input.option } : {}),
+		...(answer ? { answer } : {}),
 	};
 }
 

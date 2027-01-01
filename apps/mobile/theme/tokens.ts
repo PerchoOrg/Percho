@@ -108,25 +108,19 @@ export const colors = {
 } as const;
 
 /**
- * One colour per compared place (phase386) — the side-by-side screen's bars,
- * lines and dots. A place keeps its colour down the whole page, by the column
- * it was picked in; five slots because five is the most a compare holds.
- *
- * Since phase390 also the parts of one total on a place's own page (the
- * cost donut) — the same job, telling things apart.
- *
- * Identity only: never "better" or "worse" (`pos` / `neg` say that), and every
- * mark that wears one also carries the place's name. Checked as a set against
- * the white surface for colour-blind separation of neighbouring slots — keep
- * the order when changing a value.
+ * What a place is, by the colour of its tag (phase1652): the card's, over the
+ * film, and the tiles' in Search, Saved and Send picks. White words on all
+ * four, 7:1 or more. Owner, 2027-01-01, off `/demos/kind-tags-v2`: 「大小不用
+ * 改变 … 变颜色就行 宝石色吧」 — for this tag alone; the rest of the app has one
+ * colour, the green, which is a community's here.
  */
-export const compareSeries = [
-	"#00856A",
-	"#3272C0",
-	"#D2622A",
-	"#B8508A",
-	"#B98A10",
-] as const;
+export const kindFill = {
+	Community: "#0E4534",
+	City: "#1D4FA0",
+	"Metro area": "#6B2F86",
+	Home: "#A3283F",
+} as const;
+export type KindWord = keyof typeof kindFill;
 
 /**
  * Redline card tokens (2026-07-30) — the owner-supplied "Percho Swipe Cards"
@@ -279,6 +273,8 @@ export const feedHeader = {
 	title: "#111111",
 	/** The figures. */
 	figure: "#0E4534",
+	/** The lines between the figures: a step darker than `colors.border`. */
+	figureRule: "#D4D4D4",
 	/** The context row and the figures' labels. */
 	context: "#5E5E5E",
 	/** Map pill label, pin and outline. */
@@ -293,17 +289,76 @@ export const feedHeader = {
 	backArm: "#0E4534",
 	/** The homes deck's Next disc, pressed (phase834). */
 	nextPressed: "#0A3226",
-	/** Its progress: homes ahead, homes passed, and Next on the last home. */
+	/** Its progress: homes ahead, homes passed. */
 	trackAhead: "#E3E3DF",
 	trackSeen: "#9DBDB0",
-	trackOff: "#C4C4C0",
 } as const;
+
+/**
+ * The slices of a metro area's jobs by field, in their order (phase1599): six
+ * fields and what is left over. The only many-coloured chart in the app; the
+ * six were checked against each other for colour-blind readers in THIS order,
+ * so a slice is not to be given another's place. `ink` is its percentage's.
+ */
+export const jobSlice = [
+	{ fill: "#257DE0", ink: "#FFFFFF" },
+	{ fill: "#F47230", ink: "#111111" },
+	{ fill: "#00B894", ink: "#111111" },
+	{ fill: "#F2A600", ink: "#111111" },
+	{ fill: "#EE7FAC", ink: "#111111" },
+	{ fill: "#008A17", ink: "#FFFFFF" },
+	{ fill: "#BDBDBD", ink: "#111111" },
+] as const;
 
 /**
  * Redline radii the redline names that the app's five-step `radii` scale has no
  * slot for. Kept separate so `radii` stays the chrome's scale rather than growing
  * a step per card.
  */
+/**
+ * The question cards (phase979): the owner's own design, `Percho-V4.html`,
+ * shown on `/demos/question-cards-v7` and approved there (「可以」). Its values,
+ * as he drew them — the green is his #104E3D, a hair off `colors.accent`; the
+ * chosen answer's ring and tick a brighter green; the pale greens behind a
+ * chosen answer, a glyph and the reply line.
+ *
+ * Look B of `/demos/question-cards-v6` (his 「b」): a white card with a hairline
+ * and a soft shadow, so it reads as a card on the white feed.
+ */
+export const questionCard = {
+	green: "#104E3D",
+	ink: "#111F1A",
+	soft: "#576660",
+	/** The tick, ring and number on the answer chosen. */
+	brand: "#08724F",
+	/** Behind the answer chosen. */
+	chosenFill: "#EAF6EE",
+	chosenInk: "#0B543E",
+	chosenSoft: "#32594C",
+	/** Behind a glyph; behind it once chosen. */
+	glyphFill: "#EAF4ED",
+	glyphFillOn: "#D1EBDC",
+	glyph: "#125A44",
+	/** The reply line under the answers. */
+	glow: "#E9F5ED",
+	skip: "#5C6B64",
+	/** The card's hairline and an answer's. */
+	edge: "#D5DBD7",
+	answerEdge: "rgba(22,46,34,0.12)",
+	shadow: "#10281E",
+	/** An unchosen tick's ring on a list answer. */
+	tickRing: "#BDC9C4",
+	/** An unchosen tick on a picture. */
+	tickOnPhoto: "rgba(13,37,29,0.2)",
+	/** A picture not chosen, once one is: dimmed a little. */
+	dim: "rgba(0,0,0,0.12)",
+	sceneFill: "#E5F4F0",
+	photoFill: "#DCE8E4",
+	white: "#FFFFFF",
+	/** Nothing: an unchosen list tick's fill. */
+	clear: "rgba(255,255,255,0)",
+} as const;
+
 export const redlineRadii = {
 	/** Community lifestyle block. */
 	tile: 18,
@@ -404,6 +459,8 @@ export const explore = {
 	posInk: "#0E4534",
 	negBg: "#F6E7D6",
 	negInk: "#96551A",
+	/** The Heads up strip of a place's facts: `negBg` thinned to a wash (phase1210). */
+	negWash: "#FFFAF4",
 	/** `--scrim` — dark glass chip over the hero media (counter, ⊞, 🔊). */
 	scrim: "rgba(8,16,13,0.55)",
 	/** Light glass disc over the hero media (← / ↑ / save). */

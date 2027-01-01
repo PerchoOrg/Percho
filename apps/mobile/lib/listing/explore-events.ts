@@ -138,19 +138,6 @@ export interface PhotoFullscreenEvent extends ExploreEventBase {
 	room: string;
 }
 
-/** `fit_dwell(ms)` — how long the FitCard was actually on screen. */
-export interface FitDwellEvent extends ExploreEventBase {
-	type: "fit_dwell";
-	ms: number;
-}
-
-/** `tradeoff_vote(axis, value)` — the FitCard's one-question vote. */
-export interface TradeoffVoteEvent extends ExploreEventBase {
-	type: "tradeoff_vote";
-	axis: string;
-	value: "worth" | "not";
-}
-
 /** `cost_adjust(downPct, ratePct)` — the calculator's inputs moved. */
 export interface CostAdjustEvent extends ExploreEventBase {
 	type: "cost_adjust";
@@ -158,10 +145,13 @@ export interface CostAdjustEvent extends ExploreEventBase {
 	ratePct: number;
 }
 
-/** `dock_action` — ✕ / save / Request a tour, same semantics as the feed swipe. */
+/**
+ * `dock_action` — "Request a tour", the one thing the dock holds. Builds before
+ * phase1083 also sent `pass`, `save` and `unsave` from its ✕ and save.
+ */
 export interface DockActionEvent extends ExploreEventBase {
 	type: "dock_action";
-	action: "pass" | "save" | "unsave" | "tour";
+	action: "tour";
 }
 
 // ─── Phase129 "After you move in" events ────────────────────────────────────
@@ -202,8 +192,6 @@ export type ExploreEvent =
 	| MediaSwipeEvent
 	| RoomJumpEvent
 	| PhotoFullscreenEvent
-	| FitDwellEvent
-	| TradeoffVoteEvent
 	| CostAdjustEvent
 	| DockActionEvent
 	| InsightFocusEvent
@@ -325,26 +313,6 @@ export function buildPhotoFullscreenEvent(
 	input: { index: number; room: string },
 ): PhotoFullscreenEvent {
 	return { ...ctx, type: "photo_fullscreen", ...input };
-}
-
-/**
- * Null under 500ms: that is a scroll-past, and recording it as a dwell would
- * teach the engine that every buyer studies the FitCard.
- */
-export function buildFitDwellEvent(
-	ctx: Ctx,
-	input: { ms: number },
-): FitDwellEvent | null {
-	const ms = Math.round(input.ms);
-	if (ms < 500) return null;
-	return { ...ctx, type: "fit_dwell", ms };
-}
-
-export function buildTradeoffVoteEvent(
-	ctx: Ctx,
-	input: { axis: string; value: TradeoffVoteEvent["value"] },
-): TradeoffVoteEvent {
-	return { ...ctx, type: "tradeoff_vote", ...input };
 }
 
 export function buildDockActionEvent(

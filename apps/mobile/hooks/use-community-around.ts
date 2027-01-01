@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { cityAroundUrl, communityAroundUrl } from "../lib/api/base";
 import { type Around, parseAround } from "../lib/community/around";
 import { loadJson } from "../lib/net/json-cache";
+import { useLangStore } from "../state/lang";
 
 export function useCommunityAround(
 	idOrSlug: string,
@@ -16,10 +17,12 @@ export function useCommunityAround(
 	scope: "community" | "city" = "community",
 ): Around | null {
 	const [around, setAround] = useState<Around | null>(null);
-	const asked = useRef(false);
+	/** The language it was asked for in. */
+	const asked = useRef<string | null>(null);
+	const lang = useLangStore((s) => s.lang);
 	useEffect(() => {
-		if (!enabled || asked.current) return;
-		asked.current = true;
+		if (!enabled || asked.current === lang) return;
+		asked.current = lang;
 		(async () => {
 			try {
 				const json = await loadJson<unknown>(
@@ -32,6 +35,6 @@ export function useCommunityAround(
 				console.warn("[around] read failed", err);
 			}
 		})();
-	}, [idOrSlug, enabled, scope]);
+	}, [idOrSlug, enabled, scope, lang]);
 	return around;
 }

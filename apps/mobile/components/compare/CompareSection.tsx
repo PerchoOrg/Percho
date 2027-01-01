@@ -21,9 +21,10 @@ import type { CompareTableRow } from "@percho/shared/compare-table";
  * why four and five still stack.
  */
 import type { ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
 
 /**
  * Above this many columns the label goes back above its cells.

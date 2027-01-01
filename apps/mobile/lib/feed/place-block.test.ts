@@ -19,10 +19,11 @@ import type {
 import type { GeoUnit } from "./geo-unit";
 import {
 	type PlaceBlockInput,
+	blockNamesCard,
 	cellAccessibilityLabel,
 	deckNamed,
 	deckProgress,
-	figureColumnWeights,
+	figureAlign,
 	homeAddressLine,
 	homeCells,
 	homeSpecCells,
@@ -124,7 +125,11 @@ describe("community tour", () => {
 		const m = model({
 			card: { ...RIVER_GREEN, glance: { ...GLANCE, named } },
 		});
-		expect(m.named).toEqual({ name: RIVER_GREEN.name, cells: named });
+		expect(m.named).toEqual({
+			name: RIVER_GREEN.name,
+			where: "Canton",
+			cells: named,
+		});
 		// The city is still the line's lead: it is what follows the name.
 		expect(m.lead).toBe("Canton");
 		// An older server: the line and the figures as before.
@@ -215,6 +220,29 @@ describe("city tour", () => {
 		expect(m.mapUnitId).toBe(CANTON.id);
 		// The unit IS the subject — no tighter point exists for a city.
 		expect(m.mapPoint).toBeNull();
+		// Written as a community's card is: the name, then where it is — its
+		// county and state, as the city's own page has them.
+		expect(m.named).toEqual({
+			name: CANTON.name,
+			where: `Cherokee County, ${CANTON.state}`,
+			cells: m.cells,
+		});
+	});
+
+	it("is named over the metro area it is in, when it is in one (phase1639)", () => {
+		const m = model({
+			card: area({ citySlug: "canton-ga" }),
+			areas: [
+				{
+					...CANTON,
+					id: "area:atlanta",
+					level: "area",
+					name: "Greater Atlanta",
+					citySlugs: ["canton-ga"],
+				},
+			],
+		});
+		expect(m.named?.where).toBe("Greater Atlanta");
 	});
 
 	/**
@@ -301,10 +329,100 @@ describe("general trade-off", () => {
 	it("has one line of its own, no figures and no map", () => {
 		const m = model({ card: tradeoff() });
 		expect(m.kind).toBe("trade-off");
-		expect(m.lead).toBe("Your preferences");
+		expect(m.lead).toBe("Trade-off");
 		expect(m.cells).toEqual([]);
 		expect(m.explore).toBeNull();
 		expect(m.mapUnitId).toBeNull();
+	});
+
+	/** No bar — the trade-offs have no end to count to — and the way to You. */
+	it("says what an answer does and where the answers are", () => {
+		const q = model({ card: tradeoff() }).question;
+		expect(q?.note).toBe("Places that fit your answers come first.");
+		expect(q?.toYou).toBe(true);
+	});
+});
+
+describe("the owner's question cards (phase979)", () => {
+	it("is the card's header and its question, its line break kept", () => {
+		const m = model({
+			card: {
+				...tradeoff(),
+				look: "grid",
+				title: "What’s your ideal\nSaturday?",
+			},
+		});
+		expect(m.kind).toBe("trade-off");
+		expect(m.tune).toEqual({ title: "What’s your ideal\nSaturday?" });
+		// No place line, no figures, no line of its own: the header says it.
+		expect(m.lead).toBe("");
+		expect(m.question).toBeNull();
+		expect(m.cells).toEqual([]);
+	});
+
+	it("is not drawn over any other card", () => {
+		expect(model({ card: tradeoff() }).tune).toBeNull();
+	});
+});
+
+describe("opening question", () => {
+	const opener = (id: string, part: "move" | "live"): TradeoffCardV3 => ({
+		...tradeoff(),
+		id,
+		first: 1,
+		part,
+	});
+
+	const answer = (cardId: string, option?: string) => ({
+		axis: "",
+		cardId,
+		chose: "left" as const,
+		...(option ? { option } : {}),
+	});
+
+	/** Owner, 2026-12-08: 「1 of 2 没必要了 换一个title」 (phase788). */
+	it("titles the first question as one quick one — no count, no bar", () => {
+		const m = model({ card: opener("q-why", "move"), answers: [] });
+		expect(m.lead).toBe("One quick question");
+		expect(m.lead).not.toMatch(/\d/);
+		expect(m.question).toEqual({
+			note: "So we show you the right places.",
+			toYou: false,
+		});
+	});
+
+	it("titles a buyer's budget, after it, as the last", () => {
+		const m = model({
+			card: opener("q-budget", "live"),
+			answers: [answer("q-why", "buying")],
+		});
+		expect(m.lead).toBe("One last question");
+		expect(m.question?.note).toBe("Places that fit your answers come first.");
+	});
+
+	/** The only question on a path is not "the last" of anything. */
+	it("calls a question with none before it a quick one", () => {
+		const renter = model({
+			card: opener("q-why", "move"),
+			answers: [answer("q-why", "renting")],
+		});
+		expect(renter.lead).toBe("One quick question");
+		const priced = model({
+			card: opener("q-why", "move"),
+			answers: [],
+			settled: new Set(["q-budget"]),
+		});
+		expect(priced.lead).toBe("One quick question");
+		// The budget, when why was swiped past.
+		expect(model({ card: opener("q-budget", "live"), answers: [] }).lead).toBe(
+			"One quick question",
+		);
+	});
+
+	/** Other cards carry no question row. */
+	it("is absent from a place's card", () => {
+		expect(model({ card: tradeoff() }).question).not.toBeNull();
+		expect(model().question).toBeNull();
 	});
 });
 
@@ -353,11 +471,15 @@ describe("accessibility labels", () => {
 		expect(placeAccessibilityLabel(model({ card: area() }))).toBe("Canton, GA");
 	});
 
-	it("gives the price's column more room when there are three", () => {
-		expect(figureColumnWeights(3)).toEqual([42, 29, 29]);
-		expect(figureColumnWeights(4)).toEqual([1, 1, 1, 1]);
-		expect(figureColumnWeights(2)).toEqual([1, 1]);
-		expect(figureColumnWeights(0)).toEqual([]);
+	it("puts the first figure on the left edge, the last on the right", () => {
+		expect([0, 1, 2, 3].map((i) => figureAlign(i, 4))).toEqual([
+			"start",
+			"center",
+			"center",
+			"end",
+		]);
+		expect([0, 1].map((i) => figureAlign(i, 2))).toEqual(["start", "end"]);
+		expect(figureAlign(0, 1)).toBe("start");
 	});
 
 	it("reads a figure with what it is a figure of", () => {
@@ -415,6 +537,7 @@ describe("deckNamed — a card in a place's own deck opens on its own name", () 
 		const card = { ...RIVER_GREEN, glance: { ...GLANCE, named } };
 		expect(deckNamed(card, model({ card }))).toEqual({
 			name: "River Green",
+			where: "Canton",
 			cells: named,
 		});
 	});
@@ -423,8 +546,16 @@ describe("deckNamed — a card in a place's own deck opens on its own name", () 
 		const card = { ...RIVER_GREEN, glance: GLANCE };
 		expect(deckNamed(card, model({ card }))).toEqual({
 			name: "River Green",
+			where: "Canton",
 			cells: GLANCE.cells,
 		});
+	});
+
+	it("names a city as the feed does (phase1471)", () => {
+		const card = area();
+		const drawn = model({ card });
+		expect(drawn.named).not.toBeNull();
+		expect(deckNamed(card, drawn)).toEqual(drawn.named);
 	});
 
 	it("names nothing else — a home carries its facts on its card", () => {
@@ -476,5 +607,31 @@ describe("deckProgress (phase834)", () => {
 	it("draws one bar past thirty homes", () => {
 		expect(deckProgress(30, 30).kind).toBe("segments");
 		expect(deckProgress(10, 40)).toEqual({ kind: "bar", share: 0.25 });
+	});
+});
+
+describe("blockNamesCard (phase990)", () => {
+	const named = {
+		...GLANCE,
+		named: GLANCE.cells,
+	};
+
+	it("names a community the server sends named figures for", () => {
+		expect(blockNamesCard({ ...RIVER_GREEN, glance: named }, false)).toBe(true);
+	});
+
+	it("does not name a community without them, except in its deck", () => {
+		expect(blockNamesCard(RIVER_GREEN, false)).toBe(false);
+		expect(blockNamesCard(RIVER_GREEN, true)).toBe(true);
+	});
+
+	it("names a city on the feed and in a list's deck", () => {
+		expect(blockNamesCard(area(), false)).toBe(true);
+		expect(blockNamesCard(area(), true)).toBe(true);
+	});
+
+	it("never names a home or a question for a film", () => {
+		expect(blockNamesCard(listing(), false)).toBe(false);
+		expect(blockNamesCard(tradeoff(), false)).toBe(false);
 	});
 });

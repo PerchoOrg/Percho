@@ -1,13 +1,14 @@
 /**
  * CardVideo — expo-video wrapper enforcing the §0.7 video rules.
  *
- *   - mounts muted + looped with a poster behind it, and the poster itself,
+ *   - mounts paused + looped with a poster behind it, and the poster itself,
  *     sharp, until the film's first frame is drawn (phase844),
  *   - only the top card plays; on becoming top it resets to currentTime=0 then
- *     plays, everything else pauses + mutes,
- *   - `suspended` (the feed screen lost focus) pauses + mutes the top card
+ *     plays, everything else pauses,
+ *   - `suspended` (the feed screen lost focus) pauses the top card
  *     WITHOUT rewinding, and resumes it when the screen comes back,
- *   - audio follows the global soundOn store,
+ *   - audio follows the global soundOn store, and nothing else writes `muted`
+ *     (`lib/media/mute.ts` — two opposite writes close together break the sound),
  *   - playback error → mute-and-retry once (§0.7's "play() reject" rule; on
  *     native, `play()` returns void and failures surface via `statusChange`),
  *   - fires `onNearEnd` once when playback reaches 82–99%; the latch resets on
@@ -15,7 +16,9 @@
  *   - writes 0..1 playback progress into the caller's `progress` shared value,
  *     for a caller that wants to draw a progress bar (see `CommunityFace`),
  *   - a card that is not on top leaves the network to a top card that is
- *     still starting cold (`lib/media/front-film.ts`).
+ *     still starting cold (`lib/media/front-film.ts`),
+ *   - a film is started only once it is loaded (`ready`): the first card of
+ *     a deck starts the way every later card does.
  *
  * A no-video card is a first-class state elsewhere (task-1 renders a static
  * hero); this component assumes a real `url`.
@@ -60,7 +63,9 @@ import {
 } from "react-native-reanimated";
 import { type MediaSize, mediaFit } from "../lib/media/fit";
 import { frontFilm } from "../lib/media/front-film";
+import { setMuted } from "../lib/media/mute";
 import { letGo, takeOver } from "../lib/media/one-player";
+import { markFilmStart } from "../lib/usage/timing";
 import { useFilmWatch } from "../lib/usage/use-film-watch";
 import { useSoundStore } from "../state/sound";
 import { colors } from "../theme/tokens";
@@ -89,8 +94,8 @@ interface CardVideoProps {
 	isTop: boolean;
 	/**
 	 * The screen this card sits on is not the one the buyer is looking at —
-	 * the feed pushed an explore page (or another tab took over). Pauses and
-	 * mutes WITHOUT rewinding, and resumes where it left off when cleared.
+	 * the feed pushed an explore page (or another tab took over). Pauses
+	 * WITHOUT rewinding, and resumes where it left off when cleared.
 	 *
 	 * A separate flag from `isTop` on purpose: `isTop` going false-then-true
 	 * is a card swap and restarts the film from 0, which is wrong for a buyer
@@ -239,6 +244,13 @@ export function CardVideo({
 	 * (phase844).
 	 */
 	const [framed, setFramed] = useState(false);
+	/**
+	 * When this card came to the front with no frame drawn yet — what a person
+	 * waits through before the film moves (phase1054). Null once filed.
+	 */
+	const waitingSince = useRef<number | null>(null);
+	/** `framed`, readable by the play gate the moment a new player arrives. */
+	const framedNow = useRef(false);
 
 	/**
 	 * Whether this card's film is loaded. The top card's always is; a card
@@ -265,7 +277,6 @@ export function CardVideo({
 
 	const player = useVideoPlayer(load || isTop ? url : null, (p) => {
 		p.loop = true;
-		p.muted = true;
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
 	});
 	useFilmWatch(player, watchId, "feed", isTop);
@@ -273,6 +284,7 @@ export function CardVideo({
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new player is the trigger
 	useEffect(() => {
 		setFramed(false);
+		framedNow.current = false;
 	}, [player]);
 
 	/**
@@ -318,6 +330,40 @@ export function CardVideo({
 		[player, progress],
 	);
 
+	/**
+	 * This player's film is loaded (`readyToPlay`), or has had long enough.
+	 *
+	 * Nothing starts a film before this (phase1076). A deck's first card used
+	 * to be told to rewind, unmute and play while its film was still loading —
+	 * the only card that was: every later one loads paused behind another and
+	 * is started when it comes to the front. And the first card was the only
+	 * one whose sound dropped out, all the way through and again on coming
+	 * back to it (owner on a phone, 2026-12-20: 「只有第一个卡 第二个不卡 滑回
+	 * 第一个还是接着卡」, 「explore里也不卡 就feed卡」 — the same film, fine on its
+	 * Explore page, which never seeks while loading). expo-video keeps a seek
+	 * asked for during loading and runs it, zero tolerance, the moment the
+	 * item is attached, with play already asked for.
+	 *
+	 * A latch per player: a stall later in the film does not unset it.
+	 */
+	const [readyPlayer, setReadyPlayer] = useState<object | null>(null);
+	const ready = readyPlayer === player;
+	useEffect(() => {
+		if (player.status === "readyToPlay") {
+			setReadyPlayer(player);
+			return;
+		}
+		const sub = player.addListener("statusChange", ({ status }) => {
+			if (status === "readyToPlay") setReadyPlayer(player);
+		});
+		// A film that never says it is ready is started anyway.
+		const timer = setTimeout(() => setReadyPlayer(player), FRONT_FIRST_MS);
+		return () => {
+			sub.remove();
+			clearTimeout(timer);
+		};
+	}, [player]);
+
 	// Play-gate + reset. Reset the 82% latch on every top-change (= card swap).
 	// biome-ignore lint/correctness/useExhaustiveDependencies: soundOn read once here on purpose — the effect below tracks it without restarting playback
 	useEffect(() => {
@@ -329,16 +375,23 @@ export function CardVideo({
 		// previous card must not be left holding the bar against it.
 		pendingSeek.current = null;
 		if (progress) progress.value = 0;
+		waitingSince.current = null;
 		if (isTop) {
-			if (player.status !== "readyToPlay") frontFilm.start(player);
-			player.currentTime = 0;
-			player.muted = !soundOn;
-			takeOver(player, "feed card");
-			player.play();
+			if (framedNow.current) markFilmStart(0);
+			else waitingSince.current = Date.now();
+			if (player.status !== "readyToPlay") {
+				// Still loading, so still at 0: the focus gate below starts it
+				// once it is `ready`.
+				frontFilm.start(player);
+			} else {
+				player.currentTime = 0;
+				setMuted(player, !soundOn);
+				takeOver(player, "feed card");
+				player.play();
+			}
 		} else {
 			frontFilm.settle(player);
 			player.pause();
-			player.muted = true;
 		}
 	}, [isTop, player]);
 
@@ -350,13 +403,12 @@ export function CardVideo({
 		if (!isTop) return;
 		if (suspended) {
 			player.pause();
-			player.muted = true;
-		} else {
-			player.muted = !soundOn;
+		} else if (ready) {
+			setMuted(player, !soundOn);
 			takeOver(player, "feed card");
 			player.play();
 		}
-	}, [suspended, isTop, player]);
+	}, [suspended, isTop, player, ready]);
 
 	// Let `one-player` and `front-film` forget it when `useVideoPlayer` releases it.
 	useEffect(
@@ -386,8 +438,8 @@ export function CardVideo({
 
 	// Live audio follow without disturbing playback position.
 	useEffect(() => {
-		if (isTop && !suspended) player.muted = !soundOn;
-	}, [soundOn, isTop, suspended, player]);
+		if (isTop && !suspended && ready) setMuted(player, !soundOn);
+	}, [soundOn, isTop, suspended, player, ready]);
 
 	// §0.7 mute-and-retry: an unmuted play can be refused (audio session, silent
 	// switch). Fall back to muted once, then give up so we don't spin.
@@ -396,7 +448,7 @@ export function CardVideo({
 			if (status !== "error" || !error) return;
 			if (!isTop || mutedRetried.current) return;
 			mutedRetried.current = true;
-			player.muted = true;
+			setMuted(player, true);
 			player.play();
 		});
 		return () => sub.remove();
@@ -598,7 +650,14 @@ export function CardVideo({
 			)}
 			<VideoView
 				player={player}
-				onFirstFrameRender={() => setFramed(true)}
+				onFirstFrameRender={() => {
+					setFramed(true);
+					framedNow.current = true;
+					if (waitingSince.current != null) {
+						markFilmStart(Date.now() - waitingSince.current);
+						waitingSince.current = null;
+					}
+				}}
 				style={StyleSheet.absoluteFill}
 				// The owner's rule, for every aspect ratio. Never `cover` —
 				// EXCEPT when the caller knows the source aspect already matches

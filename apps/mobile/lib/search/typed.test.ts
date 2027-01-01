@@ -35,4 +35,15 @@ describe("matchPlaces", () => {
 		expect(fold("Ward’s Crossing")).toBe("wards crossing");
 		expect(fold("  St. Ives  ")).toBe("st ives");
 	});
+
+	it("puts a city's places before a name with the letters inside a word", () => {
+		const places = [
+			{ name: "Hamilton Mill", city: "Mulberry" },
+			{ name: "Avensong", city: "Milton" },
+			{ name: "The Milton Club", city: "Alpharetta" },
+		];
+		expect(
+			matchPlaces(places, "milton", (p) => p.name).map((p) => p.name),
+		).toEqual(["The Milton Club", "Avensong", "Hamilton Mill"]);
+	});
 });

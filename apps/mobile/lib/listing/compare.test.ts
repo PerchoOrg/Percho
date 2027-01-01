@@ -65,7 +65,7 @@ describe("buildCompareTable", () => {
 		expect(basics("Per sqft")).toEqual(["$200", undefined]);
 		expect(basics("Beds · baths")).toEqual(["4 · 3", "3 · —"]);
 		expect(basics("HOA")).toEqual(["$100/mo", undefined]);
-		expect(basics("Neighbourhood")).toEqual(["Sugarloaf", undefined]);
+		expect(basics("Neighborhood")).toEqual(["Sugarloaf", undefined]);
 		expect(basics("Monthly")?.[0]).toMatch(/^\$[\d,]+\/mo$/);
 		// The percentage alone since phase281 — the name ran the cell to three
 		// lines and lives on the home's page. The bar carries the comparison.
@@ -208,7 +208,7 @@ describe("buildCompareTable — basics order follows declared priorities", () =>
 			commute: 1,
 			community: 3,
 		});
-		expect(t.basics[0]?.label).toBe("Neighbourhood");
+		expect(t.basics[0]?.label).toBe("Neighborhood");
 		// Nothing was dropped — a weight orders, it never filters.
 		expect(t.basics.some((r) => r.label === "Monthly")).toBe(true);
 	});

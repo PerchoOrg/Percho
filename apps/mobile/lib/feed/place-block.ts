@@ -49,6 +49,9 @@ import type { GlanceCell } from "@percho/shared/glance";
 import { abbreviateAddress } from "./abbreviate-address";
 import type { CommunityCardV3, FeedCardV3, ListingCardV3 } from "./card-types";
 import type { GeoUnit } from "./geo-unit";
+import { isMetroArea } from "./metro-area";
+import { openingProgress } from "./opening";
+import type { TradeoffAnswer } from "./signals";
 
 /**
  * Which card the block is a read of. `empty` belongs to no card — the deck
@@ -66,8 +69,31 @@ export type PlaceBlockKind =
 	| "trade-off"
 	| "empty";
 
-/** A trade-off has no place and must not borrow one. */
-const TRADEOFF_LEAD = "Your preferences";
+/**
+ * A question card has no place and must not borrow one. In its place, a
+ * title that says how few questions there are, and what an answer is for:
+ *
+ *     One quick question
+ *     So we show you the right places.
+ *
+ * — "One last question" on the last of this person's own path
+ * (`openingPath`), when there was one before it — and, on the trade-offs
+ * after the opening, "Trade-off" over what an answer does and the way to the
+ * You tab, where the answers are kept and changed.
+ *
+ * A count and a bar of steps came in with phase753, went out with phase763
+ * (「不用写一共几个问题 还有进度」, when there were nine), came back with
+ * phase779 (「还是改成之前问题进度模式 现在很confuse」) and went out again with
+ * phase788, once there were two (「1 of 2 没必要了 换一个title」).
+ *
+ * The line read "never hide a place" until a buyer looking at homes could be
+ * dealt a deck without the places over their budget (phase759).
+ */
+const FIRST_LEAD = "One quick question";
+const LAST_LEAD = "One last question";
+const TRADEOFF_LEAD = "Trade-off";
+const MOVE_NOTE = "So we show you the right places.";
+const QUESTION_NOTE = "Places that fit your answers come first.";
 
 export interface PlaceBlockModel {
 	/** The card this block is a read of. `null` in the `empty` state. */
@@ -81,6 +107,8 @@ export interface PlaceBlockModel {
 	cells: readonly GlanceCell[];
 	/** The page a figure opens, or null — then the figures are text. */
 	explore: { kind: "community" | "city"; slug: string } | null;
+	/** A metro area's card (phase1461): the kind word is "Metro area". */
+	metro?: boolean;
 	/** What the Map button's label names. */
 	mapName: string;
 	/** Geo-unit id for `?focus=`, or null. The FALLBACK target — `mapPoint`
@@ -93,6 +121,11 @@ export interface PlaceBlockModel {
 	 */
 	mapPoint: { lat: number; lng: number; kind: "community" | "home" } | null;
 	/**
+	 * A question card's row under the line, in place of the figures; null on
+	 * every other card. `toYou` is the link to the You tab's answers.
+	 */
+	question: { note: string; toYou: boolean } | null;
+	/**
 	 * A community's card on the feed (phase795): the block opens on the
 	 * community's NAME with its city after it in small type, over three
 	 * figures that each say they are the place's (`glance.named`). Owner,
@@ -100,15 +133,32 @@ export interface PlaceBlockModel {
 	 * on the film. Null for every other card, and for a community from a
 	 * server that sends no such figures — those keep `lead` / `rest` / `cells`.
 	 * A card in a place's own deck is named by `deckNamed` (phase823).
+	 *
+	 * A city's card is written the same way (phase801; owner, 2026-12-08:
+	 * 「city卡也保持一致的格式」): the city's name, then its county and state
+	 * as its own page writes them ("Fulton County, GA"), over its figures.
+	 * `where` is what follows the name.
 	 */
-	named: { name: string; cells: readonly GlanceCell[] } | null;
+	named: { name: string; where: string; cells: readonly GlanceCell[] } | null;
+	/**
+	 * A question card in the owner's look (phase979, `/demos/question-cards-v7`):
+	 * the block is the card's header — the mark, "Tune your feed", My picks —
+	 * over the question itself, its line break kept. Null for every other card.
+	 */
+	tune: { title: string } | null;
 }
 
 export interface PlaceBlockInput {
 	/** `deck[activeIndex]`. Undefined while the deck is empty. */
 	card: FeedCardV3 | undefined;
 	geoUnits: readonly GeoUnit[];
+	/** The metro areas: a city in one is named over it, not over its county. */
+	areas?: readonly GeoUnit[] | undefined;
 	communities: readonly CommunityCardV3[];
+	/** The questions answered — a question card's progress. */
+	answers?: readonly TradeoffAnswer[] | undefined;
+	/** The questions Search answered (`settledBySearch`): not counted. */
+	settled?: ReadonlySet<string>;
 }
 
 /**
@@ -172,7 +222,9 @@ const EMPTY: PlaceBlockModel = {
 	mapName: "",
 	mapUnitId: null,
 	mapPoint: null,
+	question: null,
 	named: null,
+	tune: null,
 };
 
 /**
@@ -231,15 +283,36 @@ export function homeSpecCells(card: ListingCardV3): GlanceCell[] {
  *     Edinburgh                Suwanee, GA      a neighbourhood in a city's deck
  *
  * A community from a server without its own figures keeps the line's lead
- * and figures under its name. Null for anything else — a home in its
- * neighbourhood's deck carries everything on its card (phase826).
+ * and figures under its name. A city or a metro area in a list's deck is
+ * named as on the feed too (phase1471; owner, 2026-12-29: 「点击后应该和真实的
+ * feed和卡上面的数字文字卡一摸一样 除了左上角的返回键」) — it stood under "1 place ·
+ * From your search", with its name on the film. Null for anything else — a
+ * home in its neighbourhood's deck carries everything on its card (phase826).
  */
 export function deckNamed(
 	card: FeedCardV3 | undefined,
 	model: PlaceBlockModel,
 ): PlaceBlockModel["named"] {
+	if (card?.kind === "area") return model.named;
 	if (card?.kind !== "community") return null;
-	return model.named ?? { name: card.name, cells: model.cells };
+	return (
+		model.named ?? { name: card.name, where: model.lead, cells: model.cells }
+	);
+}
+
+/**
+ * Whether the block over this card writes the card's own name (phase990) —
+ * then the film need not, and shows its subtitles there instead. A community
+ * is named when the server sends its named figures, and always in a deck
+ * opened over the feed (`deckNamed`); a city always (phase801, phase1471).
+ */
+export function blockNamesCard(
+	card: FeedCardV3,
+	/** The feed is showing a place's own deck or a list's. */
+	inDeck: boolean,
+): boolean {
+	if (card.kind === "community") return inDeck || !!card.glance?.named;
+	return card.kind === "area";
 }
 
 /**
@@ -294,7 +367,10 @@ export function deckProgress(at: number, of: number): DeckProgress {
 export function placeBlockModel({
 	card,
 	geoUnits,
+	areas,
 	communities,
+	answers,
+	settled,
 }: PlaceBlockInput): PlaceBlockModel {
 	// No card, no claim.
 	if (card === undefined) return EMPTY;
@@ -307,6 +383,23 @@ export function placeBlockModel({
 			// unit says neither: the server names one from the city's own row,
 			// and without it the line is the city alone.
 			const place = card.unit.glance?.place;
+			// A metro area (phase1461) is drawn as a city is, under its own
+			// kind word and over its state. Its figures are text and it has no
+			// Map: both lead to a city's page or a city's mark.
+			if (isMetroArea(card.unit)) {
+				const cells = card.unit.glance?.cells ?? [];
+				return {
+					...EMPTY,
+					activeCardId: card.id,
+					kind: "city-tour",
+					metro: true,
+					lead: place?.lead ?? card.unit.name,
+					rest: place?.rest ?? "",
+					cells,
+					named: { name: card.unit.name, where: card.unit.state, cells },
+					mapName: card.unit.name,
+				};
+			}
 			return {
 				...EMPTY,
 				activeCardId: card.id,
@@ -314,6 +407,16 @@ export function placeBlockModel({
 				lead: place?.lead ?? cityState(card.unit.name, card.unit.state) ?? "",
 				rest: place?.rest ?? "",
 				cells: card.unit.glance?.cells ?? [],
+				named: {
+					name: card.unit.name,
+					// The county is the line's second half; the state follows it.
+					where:
+						areas?.find((a) => a.citySlugs?.includes(card.unit.citySlug ?? ""))
+							?.name ??
+						card.unit.areaName ??
+						present(place?.rest, card.unit.state).join(", "),
+					cells: card.unit.glance?.cells ?? [],
+				},
 				explore: card.unit.citySlug
 					? { kind: "city", slug: card.unit.citySlug }
 					: null,
@@ -337,7 +440,7 @@ export function placeBlockModel({
 				rest,
 				cells: card.glance?.cells ?? [],
 				named: card.glance?.named
-					? { name: card.name, cells: card.glance.named }
+					? { name: card.name, where: lead, cells: card.glance.named }
 					: null,
 				explore: { kind: "community", slug: card.slug },
 				mapName: card.name,
@@ -384,15 +487,38 @@ export function placeBlockModel({
 			};
 		}
 
-		case "tradeoff":
+		case "tradeoff": {
 			// No place, no Map, no fabricated location. Its question and its
 			// doors stay on the card.
+			if (card.look !== undefined) {
+				return {
+					...EMPTY,
+					activeCardId: card.id,
+					kind: "trade-off",
+					tune: { title: card.title ?? card.prompt },
+				};
+			}
+			if (card.first === undefined) {
+				return {
+					...EMPTY,
+					activeCardId: card.id,
+					kind: "trade-off",
+					lead: TRADEOFF_LEAD,
+					question: { note: QUESTION_NOTE, toYou: true },
+				};
+			}
+			const { number, steps } = openingProgress(card.id, answers, settled);
 			return {
 				...EMPTY,
 				activeCardId: card.id,
 				kind: "trade-off",
-				lead: TRADEOFF_LEAD,
+				lead: number > 1 && number === steps.length ? LAST_LEAD : FIRST_LEAD,
+				question: {
+					note: card.part === "move" ? MOVE_NOTE : QUESTION_NOTE,
+					toYou: false,
+				},
 			};
+		}
 	}
 }
 
@@ -406,18 +532,13 @@ export function mapAccessibilityLabel(model: PlaceBlockModel): string {
 	return `Show ${model.mapName} on the map`;
 }
 
-/**
- * How wide each column of the figures row is, as shares (phase831; owner off
- * `/demos/card-figures-v1`: 「做a 所有卡片都用这个format」). The columns sit
- * where they sit whatever their figures say, so nothing moves from card to
- * card. Three figures open on a price — a community's range, a city's median,
- * a home's list price — and the price is the long one ("$690K–$1.9M"), so
- * its column takes 42 of 100 and the other two 29 each. Any other count is
- * even (a home's beds, baths, sqft, built).
- */
-export function figureColumnWeights(count: number): number[] {
-	if (count === 3) return [42, 29, 29];
-	return Array.from({ length: count }, () => 1);
+/** Which side a figure and its words share: the outer two, the row's edges. */
+export function figureAlign(
+	index: number,
+	count: number,
+): "start" | "center" | "end" {
+	if (index === 0) return "start";
+	return index === count - 1 ? "end" : "center";
 }
 
 /** A figure and what it is a figure of, read as one phrase. */

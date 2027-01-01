@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import type { SharedValue } from "react-native-reanimated";
 import type { AreaCardV3 } from "../../lib/feed/card-types";
 import {
@@ -13,9 +13,10 @@ import { redline, redlineRadii } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
 import { CardPhoto } from "../CardPhoto";
 import { CardVideo } from "../CardVideo";
+import { Text } from "../Text";
 import { CardCorner } from "./CardCorner";
 import { CardSurface } from "./CardSurface";
-import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./ListingFace";
+import { EXPLORE_TAP_TARGET, SAVE_TAP_TARGET } from "./tap-targets";
 
 interface AreaFaceProps {
 	card: AreaCardV3;
@@ -102,7 +103,8 @@ export function AreaFace({
 					: {})}
 				save={{
 					saved,
-					onPress: () => toggleSaved(card.id, "area"),
+					onPress: () =>
+						toggleSaved(card.id, "area", undefined, card.unit.name),
 					...(tapSlot ? { onTouchStart: arm(SAVE_TAP_TARGET) } : {}),
 				}}
 				{...(onShare

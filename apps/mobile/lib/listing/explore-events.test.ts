@@ -11,12 +11,10 @@ import {
 	buildActionTapEvent,
 	buildDatapointFocusEvent,
 	buildEvidenceCitedEvent,
-	buildFitDwellEvent,
 	buildHotspotEvent,
 	buildMediaSwipeEvent,
 	buildSaveFeatureEvent,
 	buildTourEvent,
-	buildTradeoffVoteEvent,
 } from "./explore-events";
 
 const ctx = {
@@ -131,23 +129,5 @@ describe("phase119 constructors", () => {
 			dwellMs: -120,
 		});
 		expect(e).toMatchObject({ type: "media_swipe", index: 3, dwellMs: 0 });
-	});
-
-	it("fit_dwell refuses a scroll-past under 500ms", () => {
-		expect(buildFitDwellEvent(ctx, { ms: 499 })).toBeNull();
-		expect(buildFitDwellEvent(ctx, { ms: 500 })?.ms).toBe(500);
-	});
-
-	it("tradeoff_vote carries the axis and the choice", () => {
-		const e = buildTradeoffVoteEvent(ctx, {
-			axis: "price_vs_space",
-			value: "worth",
-		});
-		expect(e).toMatchObject({
-			type: "tradeoff_vote",
-			axis: "price_vs_space",
-			value: "worth",
-			listingId: "listing-1",
-		});
 	});
 });

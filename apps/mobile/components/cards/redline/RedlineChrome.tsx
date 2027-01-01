@@ -15,7 +15,8 @@
  * so the real artwork now ships via `expo-font` with none of the RNSVG risk.
  * See `./icon-font.ts` for the glyph table and the subsetting command.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../Text";
 import {
 	ICON_ART_WIDTH,
 	ICON_FONT,

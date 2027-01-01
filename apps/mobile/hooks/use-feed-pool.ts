@@ -14,14 +14,24 @@
  * so far instead of only the newest slice.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { feedPoolUrl, feedRankedUrl } from "../lib/api/base";
-import type { FunnelStage } from "../lib/feed/card-types";
+import {
+	basicCardUrl,
+	basicWithinUrl,
+	feedPoolUrl,
+	feedRankedUrl,
+} from "../lib/api/base";
+import type { FeedCardV3, FunnelStage } from "../lib/feed/card-types";
 import { samplerEnabled } from "../lib/feed/dev-sampler";
 import { EMPTY_POOL, type FeedPool } from "../lib/feed/generate-feed";
 import { readStoredPool, storePool, storedPool } from "../lib/feed/pool-cache";
 import { parsePoolResponse } from "../lib/feed/pool-dto";
 import type { RankedBody } from "../lib/feed/ranked-request";
 import { FIRST_PAGE_SIZE, PAGE_RETRIES } from "../lib/feed/ratios";
+import { type WholePool, askWhole } from "../lib/feed/whole-ask";
+import { type SharedRef, sharedCardInPool } from "../lib/share/share-link";
+
+/** The server's word for about where this phone is (`apps/web/lib/feed/near.ts`). */
+const NEAR_HEADER = "x-percho-near";
 
 /** The feed endpoint's own ceiling (`lib/zod/feed-pool.ts`). */
 const SAMPLER_PAGE_SIZE = 40;
@@ -129,6 +139,73 @@ export function wholePool(): FeedPool | null {
 	return lastWhole;
 }
 
+/** A buyer is waiting on the tap: past this the place opens its page instead. */
+const ASK_TIMEOUT_MS = 5_000;
+
+/**
+ * One place's card, asked of the server by name (phase1469) — for a place the
+ * phone's pool does not hold. The pool is read once, as the app opens, so a
+ * place put on show since is not in it, and it opened on its Explore page
+ * from a shared link and from Search (owner, 2026-12-29, with Bothell: on show
+ * at 10:42, the app open since 10:35). A place with no film has the card of
+ * its photographs (phase1554); both are asked at once, and that one answers
+ * first. Null when the place has neither, or the server did not say.
+ */
+export async function askPlaceCard(ref: SharedRef): Promise<FeedCardV3 | null> {
+	const [basic, film] = [
+		askCard(basicCardUrl(ref.kind, ref.slug), ref),
+		// The server narrows a pool to a city or a community, not to a metro area.
+		ref.kind === "area" ? null : askFilmCard({ ...ref, kind: ref.kind }),
+	];
+	return (await basic) ?? (await film);
+}
+
+/** A pool holding one place, by the server's answer; null when it has none. */
+async function askPool(url: string): Promise<FeedPool | null> {
+	try {
+		const res = await fetchWithin(url, undefined, ASK_TIMEOUT_MS);
+		return res.ok ? parsePoolResponse(await res.json()).pool : null;
+	} catch {
+		return null;
+	}
+}
+
+async function askCard(
+	url: string,
+	ref: SharedRef,
+): Promise<FeedCardV3 | null> {
+	const pool = await askPool(url);
+	return pool && sharedCardInPool(pool, ref);
+}
+
+/** A city's communities that have no film, as cards; none when the server did not say. */
+export async function askBasicWithin(
+	citySlug: string,
+): Promise<readonly FeedCardV3[]> {
+	return (await askPool(basicWithinUrl(citySlug)))?.communities ?? [];
+}
+
+function askFilmCard(ref: {
+	kind: "city" | "community";
+	slug: string;
+}): Promise<FeedCardV3 | null> {
+	return askCard(
+		feedPoolUrl({
+			stage: 4,
+			offset: 0,
+			limit: FIRST_PAGE_SIZE,
+			videosOnly: true,
+			listings: false,
+			focus: {
+				kind: ref.kind,
+				// A city's unit id (`cityUnitId` on the server).
+				id: ref.kind === "city" ? `city:${ref.slug}` : ref.slug,
+			},
+		}),
+		ref,
+	);
+}
+
 export function primePlacePool(
 	focus: { kind: "city" | "community"; id: string },
 	pool: FeedPool,
@@ -148,6 +225,9 @@ function mergePool(prev: FeedPool, next: FeedPool): FeedPool {
 		// Geo units are the full city set on every response, not a page, so the
 		// newest response wins rather than accumulating duplicates.
 		geoUnits: next.geoUnits.length > 0 ? next.geoUnits : prev.geoUnits,
+		// The metro areas likewise: every one of them on every response.
+		areas: next.areas && next.areas.length > 0 ? next.areas : prev.areas,
+		near: next.near ?? prev.near,
 		listings: byId(prev.listings, next.listings),
 		communities: byId(prev.communities, next.communities),
 		// Trade-off door photos ACCUMULATE, newest winning a key it fills. Each
@@ -157,6 +237,31 @@ function mergePool(prev: FeedPool, next: FeedPool): FeedPool {
 		dimPhotos: { ...prev.dimPhotos, ...next.dimPhotos },
 		roomPhotos: { ...prev.roomPhotos, ...next.roomPhotos },
 	};
+}
+
+/**
+ * The pool at `url`. With `wholeAt`, the stage it is read for, it is the whole
+ * pool's first page: asked for once whoever wants it (`askWhole`), and kept on
+ * the phone for the next cold open to deal from.
+ */
+async function poolAt(
+	url: string,
+	timeoutMs: number,
+	wholeAt: FunnelStage | null,
+): Promise<WholePool> {
+	const ask = async () => {
+		const res = await fetchWithin(url, undefined, timeoutMs);
+		if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
+		// Where the phone is comes beside the answer, which is one for everyone.
+		// Kept with it, so the next cold open deals by it too.
+		const body: unknown = {
+			...(await res.json()),
+			near: res.headers.get(NEAR_HEADER),
+		};
+		if (wholeAt !== null) storePool(wholeAt, body);
+		return parsePoolResponse(body);
+	};
+	return wholeAt === null ? ask() : askWhole(url, ask);
 }
 
 /**
@@ -286,7 +391,10 @@ export function useFeedPool({
 				}
 				const scopedCities = citiesRef.current;
 				const scopedLiked = likedRef.current;
-				const res = await fetchWithin(
+				// The whole pool is one request for every screen that reads it.
+				const whole =
+					offset === 0 && focusKind === undefined && !samplerEnabled();
+				const parsed = await poolAt(
 					feedPoolUrl({
 						// DEV SAMPLER: request the pool as stage 4 so listings and
 						// communities are in the payload at all. The §0.2 gate is not
@@ -344,17 +452,10 @@ export function useFeedPool({
 								? { listings: true }
 								: {}),
 					}),
-					undefined,
 					failures.current === 0 ? FIRST_TRY_TIMEOUT_MS : FETCH_TIMEOUT_MS,
+					whole ? stage : null,
 				);
-				if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
-				const body: unknown = await res.json();
-				const parsed = parsePoolResponse(body);
 				if (mine !== token.current) return;
-				// The whole pool's first page is what the next cold open deals from.
-				if (offset === 0 && focusKind === undefined && !samplerEnabled()) {
-					storePool(stage, body);
-				}
 
 				failures.current = 0;
 				setOffline(false);

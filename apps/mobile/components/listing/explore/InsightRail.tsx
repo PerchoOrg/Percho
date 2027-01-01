@@ -22,13 +22,13 @@ import {
 	FlatList,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 	type ViewToken,
 } from "react-native";
 import type { InsightDTO } from "../../../lib/listing/detail-dto";
 import type { KindCount } from "../../../lib/listing/insights";
 import { explore, exploreRadii, fonts } from "../../../theme/tokens";
+import { Text } from "../../Text";
 
 /** Card width; the rail shows one card and the edge of the next. */
 const CARD_W = 284;

@@ -70,12 +70,6 @@ export const SOUND_TAP_TARGET = "sound";
 export const SHARE_TAP_TARGET = "share";
 
 /**
- * The card-corner thumbs-down (phase414): this card is not for the buyer. Here for
- * the same reason as the other corner controls.
- */
-export const HIDE_TAP_TARGET = "hide";
-
-/**
  * The agent's button under the heart (phase442), on a card whose film is an
  * agent's Spotlight. Here for the same reason as the other corner controls.
  */
@@ -88,19 +82,6 @@ export const AGENT_TAP_TARGET = "agent";
  */
 export const DECK_TAP_TARGET = "deck";
 
-/**
- * The place label at a film card's top left (phase596): a tap opens the map
- * on the place the film is showing. The label changes as the film plays, so
- * the target carries WHICH place — its index in the card's `tourSegments`.
- */
-const PLACE_TAP_PREFIX = "place:";
-export const placeTapTarget = (index: number) => `${PLACE_TAP_PREFIX}${index}`;
-/** The index a place target carries, or null for any other target. */
-export function placeTapIndex(target: string): number | null {
-	if (!target.startsWith(PLACE_TAP_PREFIX)) return null;
-	const digits = target.slice(PLACE_TAP_PREFIX.length);
-	return /^\d+$/.test(digits) ? Number(digits) : null;
-}
 
 /**
  * The page after a community's film (phase663). `AROUND_PAGE` arms any touch
@@ -110,7 +91,6 @@ export function placeTapIndex(target: string): number | null {
 export const AROUND_PAGE_TAP_TARGET = "around-page";
 export const AROUND_PHOTOS_TAP_TARGET = "around-photos";
 export const AROUND_MAP_TAP_TARGET = "around-map";
-export const AROUND_RESOURCES_TAP_TARGET = "around-resources";
 export const AROUND_OPEN_TAP_TARGET = "around-open";
 export const AROUND_REPLAY_TAP_TARGET = "around-replay";
 /** The two views of a city's map on that page (phase717). */
@@ -126,15 +106,6 @@ export function aroundPlaceId(target: string): string | null {
 		? target.slice(AROUND_PLACE_PREFIX.length) || null
 		: null;
 }
-/** A link on the page's Resources side (phase686): the target carries its URL. */
-const AROUND_LINK_PREFIX = "around-link:";
-export const aroundLinkTarget = (url: string) => `${AROUND_LINK_PREFIX}${url}`;
-export function aroundLinkUrl(target: string): string | null {
-	return target.startsWith(AROUND_LINK_PREFIX)
-		? target.slice(AROUND_LINK_PREFIX.length) || null
-		: null;
-}
-
 /**
  * A question card's two doors (phase427): since a swipe only turns the page
  * (phase414), a question is answered by tapping one. Here for the same reason
@@ -142,6 +113,38 @@ export function aroundLinkUrl(target: string): string | null {
  */
 export const DOOR_LEFT_TAP_TARGET = "door-left";
 export const DOOR_RIGHT_TAP_TARGET = "door-right";
+
+/**
+ * A row of a list question (phase759): the target carries WHICH option — its
+ * index in the card's `options`.
+ */
+const OPTION_TAP_PREFIX = "option:";
+export const optionTapTarget = (index: number) =>
+	`${OPTION_TAP_PREFIX}${index}`;
+/** The index an option target carries, or null for any other target. */
+export function optionTapIndex(target: string): number | null {
+	if (!target.startsWith(OPTION_TAP_PREFIX)) return null;
+	const digits = target.slice(OPTION_TAP_PREFIX.length);
+	return /^\d+$/.test(digits) ? Number(digits) : null;
+}
+
+/**
+ * "Skip" on a question card (phase763): turns the page, as a swipe past the
+ * question does — the control says that it may be left unanswered.
+ */
+export const QUESTION_SKIP_TAP_TARGET = "question-skip";
+
+/**
+ * The arrow on a skipped question card's foot (phase979): takes the skip
+ * back. Its "Next up · …" line, after an answer, went in phase1075.
+ */
+export const QUESTION_UNDO_TAP_TARGET = "question-undo";
+
+/**
+ * A question card's row that is not an answer (phase1514, `card.link`): the
+ * first question's "I'm a real estate agent".
+ */
+export const QUESTION_LINK_TAP_TARGET = "question-link";
 
 /** The exclusive-tap gesture's slot; never read by the card faces. */
 export interface TapSlot {

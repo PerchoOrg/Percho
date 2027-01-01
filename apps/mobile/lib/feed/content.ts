@@ -63,8 +63,57 @@
  * 1974 one. That pairing is what lights the era, size and price questions,
  * whose labels name no room of their own.
  */
-import type { TradeoffCardV3 } from "./card-types";
+import { PRICE_BANDS } from "@percho/shared/finder";
+
+/** A list question's answers, at most (owner, 2026-12-07: 「不要超过4个」). */
+export const OPTIONS_MAX = 4;
+
+/**
+ * The budget's rows: Search's price bands, the two over a million as one —
+ * four rows, and the places up there are few (11 of 59 on 2026-12-07).
+ */
+const BUDGET_BANDS = [
+	...PRICE_BANDS.slice(0, OPTIONS_MAX - 1).map((b) => ({
+		id: b.value as string,
+		label: b.label as string,
+		from: b.from as number,
+		to: b.to as number,
+	})),
+	{
+		id: "over1m",
+		label: "Over $1M",
+		from: 1_000_000,
+		to: Number.POSITIVE_INFINITY,
+	},
+];
+import type { QuestionOptionV3, TradeoffCardV3 } from "./card-types";
 import { QUESTION_FRAMES } from "./question-frames";
+
+/** A list question has no doors; nothing draws these. */
+const NO_DOOR = { label: "", support: "" } as const;
+
+/**
+ * "Where do you need to be near?" — the row that is always there (phase767).
+ * The other rows are the parts of the metro with filmed places, filled in
+ * when the card is dealt (`regions.ts`, `generate-feed.ts`).
+ *
+ * No film is intown yet, so "near intown" is a reach, not a region: 25 miles
+ * by straight line from Midtown, which takes in about a third of the filmed
+ * places (2026-12-07: 21 of 59). Drive times would say it better and are not
+ * on file.
+ *
+ * Four job centres stood here for a day — Midtown / Downtown, Perimeter,
+ * Alpharetta, Duluth / Gwinnett. The owner found a city too fine a choice to
+ * open on (「哪个城市太具体了。你可以说大的范围」), and two of them were cities.
+ */
+const NEAR_PLACES: readonly QuestionOptionV3[] = [
+	{
+		id: "intown",
+		label: "Intown Atlanta",
+		support: "Downtown · Midtown",
+		where: { field: "near", lat: 33.781, lng: -84.386, miles: 25 },
+	},
+];
 
 /**
  * The bank, grouped by theme. Order inside a theme is the order the engine
@@ -379,10 +428,12 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-quiet-vs-walkable",
+		// Folded into the Saturday question (`to-saturday`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "location",
 		axis: "density",
 		places: true,
-		prompt: "Quiet, or in the middle of it?",
+		prompt: "What’s outside the door?",
 		left: {
 			label: "A quiet street",
 			support: "Nobody drives past",
@@ -392,17 +443,18 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			frames: QUESTION_FRAMES.quietStreet,
 		},
 		right: {
-			label: "Walk to everything",
-			support: "Coffee without the car",
+			label: "Coffee and dinner on foot",
+			support: "Leave the car at home",
 			icon: "walk",
 			dim: "walkable",
 			place: { field: "tag", tag: "walkable" },
-			frames: QUESTION_FRAMES.walkable,
 		},
 	},
 	{
 		kind: "tradeoff",
 		id: "to-closer-vs-more",
+		// Folded into the drive question (`to-drive`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "location",
 		axis: "commute",
 		places: true,
@@ -427,25 +479,28 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "neighborhood-age",
 		places: true,
-		asks: "room-or-reach",
-		prompt: "Grown in, or brand new?",
+		prompt: "Established or brand new?",
+		look: "duo",
+		title: "Established or\nbrand new?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Neighborhood age",
 		left: {
-			label: "Mature trees",
-			support: "Forty years of shade",
+			label: "Established",
+			support: "Tall trees, built before 2005",
 			icon: "tree",
 			dim: "trails",
 			// By the homes sold there (phase741): until then only a place whose
 			// price line read "new homes from" was new, four of fifty-nine.
-			place: { field: "built", op: "lte", value: 2007 },
+			place: { field: "built", op: "lte", value: 2005 },
 			figure: "lotAcres",
 			frames: QUESTION_FRAMES.matureTrees,
 		},
 		right: {
-			label: "Brand-new streets",
-			support: "Nothing has worn out yet",
+			label: "Brand new",
+			support: "Built in the last ten years",
 			icon: "sparkle",
 			dim: "move_in",
-			place: { field: "built", op: "gte", value: 2018 },
+			place: { field: "built", op: "gte", value: 2015 },
 			figure: "lotAcres",
 			frames: QUESTION_FRAMES.newStreets,
 		},
@@ -706,7 +761,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "money",
 		axis: "budget",
 		places: true,
-		first: 1,
+		// The price bands (`q-budget`) replaced it in phase759; an answer
+		// already given still places the price.
+		retired: true,
 		prompt: "Where does your budget sit?",
 		// The two figures are the quarter points of what is left to show,
 		// filled in when the card is dealt (`generate-feed.ts`).
@@ -726,6 +783,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-highway",
+		// Folded into the drive question (`to-drive`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "location",
 		axis: "highway",
 		places: true,
@@ -745,12 +804,13 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			icon: "tree",
 			place: { field: "minutes", op: "gte", value: 13 },
 			figure: "homeSqft",
-			frames: QUESTION_FRAMES.tuckedAway,
 		},
 	},
 	{
 		kind: "tradeoff",
 		id: "to-club",
+		// Folded into the Saturday question (`to-saturday`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "money",
 		axis: "club",
 		places: true,
@@ -772,6 +832,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-outside-the-gate",
+		// Folded into the Saturday question (`to-saturday`, phase968); kept so its answers still read.
+		retired: true,
 		theme: "daily",
 		axis: "outside",
 		places: true,
@@ -799,10 +861,13 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 	{
 		kind: "tradeoff",
 		id: "to-side",
+		// Where to live is read from Search and likes (phase786); not asked since phase968.
+		retired: true,
 		theme: "location",
 		axis: "side-of-town",
 		places: true,
-		first: 2,
+		// A trade-off since phase759: it names highways, and the opening asks
+		// only what someone new to Atlanta can answer (`q-near`).
 		prompt: "Which side of town?",
 		// The two highways with the most places on them, and the cities along
 		// each, are filled in when the card is dealt (`generate-feed.ts`).
@@ -825,19 +890,28 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "layout",
 		axis: "home-kind",
 		places: true,
-		first: 3,
-		prompt: "A house, or a townhome?",
+		turn: 1,
+		condition: true,
+		prompt: "A house or a townhome?",
+		look: "duo",
+		title: "A house or\na townhome?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Home type",
 		left: {
-			label: "A house and a yard",
-			support: "Your own four walls and grass",
+			label: "House",
+			support: "A detached home",
 			icon: "yard",
-			place: { field: "homeKind", kind: "house", only: true },
+			// Houses among others too (phase1635): the answer puts every place
+			// that misses it last, and a place with both has the house.
+			place: { field: "homeKind", kind: "house" },
+			frames: QUESTION_FRAMES.house,
 		},
 		right: {
-			label: "A townhome",
-			support: "Less to keep up",
+			label: "Townhome",
+			support: "Shared walls",
 			icon: "check",
 			place: { field: "homeKind", kind: "townhome" },
+			frames: QUESTION_FRAMES.townhome,
 		},
 	},
 	{
@@ -846,20 +920,397 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "money",
 		axis: "gate",
 		places: true,
-		prompt: "Behind a gate, or lower dues?",
+		prompt: "Gated access or lower HOA fees?",
+		look: "duo",
+		title: "Gated access or\nlower HOA fees?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "HOA fees",
 		left: {
-			label: "A gated community",
+			label: "Gated entry",
 			support: "The dues pay for the gate",
 			icon: "shieldCheck",
 			place: { field: "amenity", amenity: "gated" },
 			figure: "dues",
+			frames: QUESTION_FRAMES.gated,
 		},
 		right: {
-			label: "Open streets",
+			label: "Lower fees",
 			support: "Less to pay each month",
 			icon: "check",
 			place: { field: "dues", op: "lte", value: 100 },
 			figure: "dues",
+			frames: QUESTION_FRAMES.lowerFees,
 		},
+	},
+	// ── The opening questions (phase759; reworded phase763) ─────────────────
+	//
+	// Owner, 2026-12-07: 「开场的问题要generic一些 tradeoff可以specific」, 「你需要
+	// 问fundamental的问题 我们的app是帮助人们 live before you move」, 「先问下用户的
+	// 目的 和 买房的阶段」; then, on the first set, 「我们不要assume他们都是买房子
+	// 的人」 — so the first question asks what someone is here for, and only a
+	// buyer is asked how far along, the budget and the kind of home. The set
+	// below is `/demos/question-card-v2` as he answered it (「好」, a fourth
+	// answer to the first, 「不要超过4个」).
+	//
+	// No "I'm an agent" ANSWER since phase821 (owner, 2026-12-08: 「第一个问题也
+	// 问这个 重复了」, when sign-in asked agent or buyer): an "agent" answer
+	// given before still reads (`whyOf`). Since phase1514 nothing asks agent
+	// or buyer before this card, and its fourth row is the agent's way in
+	// (`link`; owner 2026-12-29, `/demos/content-first-v1`) — a row that goes
+	// somewhere, not an answer. One line and no line under it (owner,
+	// 2026-12-29: 「What brings you here 放在同一行不行吗」, and of "So we show
+	// you the right places." 「对 agent 来讲这。不适用」).
+	//
+	// Two since phase786 (owner, 2026-12-07: 「你住在亚特兰大吗 想住在哪一带附近
+	// 这些没必要， 如果没有明显的用户的benefit，多余的动作只会增加用户的流失 用户
+	// 很多的动作已经说明需求了，比如filter的筛选，search的小区和城市」, then
+	// 「可以」 to dropping how far along too). Why, after the third film
+	// (`part: "move"`, phase1514); then, one film later, a buyer's budget
+	// (`part: "live"`) —
+	// not asked of someone who chose a Price in Search. Where they want to be
+	// is read from what they do (`search-signals.ts`, likes). Whether they live
+	// in Atlanta, near where, which part and how far along are retired: kept
+	// so an answer given to them still reads on the You tab. Phase773 had five,
+	// phase759 eight. Schools, the kind of home, what is outside the door and
+	// new or grown in are trade-offs, dealt between films. What each does is
+	// `opening.ts`.
+	//
+	// They ask about the move and the place wanted, never about who is moving
+	// (children, age, origin): a feed ordered by that would be steering.
+	{
+		kind: "tradeoff",
+		id: "q-why",
+		theme: "location",
+		axis: "why",
+		places: true,
+		first: 1,
+		part: "move",
+		prompt: "What brings you here?",
+		// The owner's look (phase979, `/demos/question-cards-v7`: 「可以」); the
+		// supports and replies are mine, not his design's.
+		look: "list",
+		title: "What brings you here?",
+		topic: "Why you’re here",
+		link: {
+			to: "agent",
+			label: "I’m a real estate agent",
+			support: "Branded community video tours for your clients",
+			glyph: "briefcase",
+		},
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "buying",
+				label: "Buying a home",
+				support: "Neighborhoods in your budget",
+				glyph: "house",
+				open: true,
+			},
+			{
+				id: "renting",
+				label: "Renting",
+				support: "Neighborhoods to live in",
+				glyph: "key",
+				open: true,
+			},
+			{
+				id: "exploring",
+				label: "Just exploring",
+				support: "A look around",
+				glyph: "compass",
+				open: true,
+			},
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-live",
+		theme: "location",
+		axis: "live",
+		places: true,
+		retired: true,
+		prompt: "Do you live in Atlanta?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{ id: "yes", label: "Yes, I live here" },
+			{ id: "new", label: "No, I’d be new" },
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-near",
+		theme: "location",
+		axis: "near",
+		places: true,
+		retired: true,
+		prompt: "Where do you need to be near?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: NEAR_PLACES,
+	},
+	{
+		kind: "tradeoff",
+		id: "q-area",
+		theme: "location",
+		axis: "near",
+		places: true,
+		retired: true,
+		prompt: "Which part of Atlanta?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		// The parts of the metro with filmed places (`regions.ts`), filled in
+		// when the card is dealt (`generate-feed.ts`). Cities for a day; the
+		// owner found a city too fine a choice to open on (phase765).
+		options: [],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-stage",
+		theme: "location",
+		axis: "stage",
+		places: true,
+		retired: true,
+		prompt: "How far along are you?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{ id: "starting", label: "Just starting" },
+			{ id: "choosing", label: "Choosing an area" },
+			{ id: "homes", label: "Looking at homes" },
+			{ id: "ready", label: "Ready to buy" },
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-budget",
+		theme: "money",
+		axis: "budget",
+		places: true,
+		first: 2,
+		part: "live",
+		prompt: "What’s your budget?",
+		look: "list",
+		title: "What’s your\nbudget?",
+		hint: "Places in your range come first.",
+		topic: "Budget",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: BUDGET_BANDS.map((b) => ({
+			id: b.id,
+			label: b.label,
+			where: { field: "priceBand" as const, from: b.from, to: b.to },
+		})),
+	},
+	// An agent's one question from phase1081, asked of nobody since phase1517:
+	// the feed is one for everyone (`opening.ts`). Kept so an answer given to it
+	// still reads (`apps/web/lib/usage/person-story.ts`); it no longer orders
+	// the feed, for no page shows it any more to change it.
+	{
+		kind: "tradeoff",
+		id: "q-agent-area",
+		theme: "location",
+		axis: "agent-area",
+		places: true,
+		retired: true,
+		prompt: "Where do most of your clients buy?",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "north",
+				label: "North Atlanta",
+				support: "GA‑400 · Alpharetta, Johns Creek, Cumming",
+				where: { field: "region", value: "north" },
+			},
+			{
+				id: "northeast",
+				label: "Northeast Atlanta",
+				support: "I‑85 · Duluth, Suwanee, Buford",
+				where: { field: "region", value: "northeast" },
+			},
+			{
+				id: "northwest",
+				label: "Northwest Atlanta",
+				support: "I‑75 · Marietta, Kennesaw, Woodstock",
+				where: { field: "region", value: "northwest" },
+			},
+			{
+				id: "intown",
+				label: "Intown Atlanta",
+				support: "Atlanta and Decatur",
+				where: { field: "region", value: "intown" },
+			},
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "q-schools",
+		// Asked in three steps since phase968 (`to-schools`); kept so its answers still read.
+		retired: true,
+		theme: "location",
+		axis: "schools",
+		places: true,
+		prompt: "Do schools decide it?",
+		left: {
+			label: "Yes, top-rated schools",
+			support: "Excellent or better",
+			icon: "check",
+			// `SCHOOL_GRADES`: Top-rated (A+) is 0, Excellent (A) is 1.
+			place: { field: "grade", op: "lte", value: 1 },
+		},
+		right: {
+			label: "Not for us",
+			support: "Any school is fine",
+			icon: "walk",
+			place: { field: "grade", op: "gte", value: 2 },
+			open: true,
+		},
+	},
+	// ── The owner's question cards (phase968, `Percho-V4.html`) ─────────────
+	//
+	// Three that fold seven of the two-door questions into one card each, as
+	// `/demos/question-cards-v3` proposed (owner, 2026-12-12: 「内容可以」), in
+	// the look he then drew. Each answer states a condition the score already
+	// reads; an answer marked `open` narrows nothing.
+	{
+		kind: "tradeoff",
+		id: "to-saturday",
+		theme: "daily",
+		axis: "saturday",
+		places: true,
+		prompt: "What’s your ideal Saturday?",
+		look: "grid",
+		title: "What’s your ideal\nSaturday?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Weekends",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "trails",
+				label: "Trails and parks",
+				support: "A walk close to home",
+				place: { field: "tag", tag: "trails" },
+				frame: QUESTION_FRAMES.trailsAndWater[0],
+				focusY: 0.41,
+			},
+			{
+				id: "dining",
+				label: "Dinner nearby",
+				support: "Patios and cafés",
+				// What "Coffee and dinner on foot" asked: eleven places, where
+				// the restaurant tag alone has four.
+				place: { field: "tag", tag: "walkable" },
+				frame: QUESTION_FRAMES.restaurants[0],
+				focusY: 0.48,
+			},
+			{
+				id: "club",
+				label: "At the club",
+				support: "Golf or a country club",
+				place: { field: "tag", tag: "club" },
+				frame: QUESTION_FRAMES.club[0],
+				focusY: 0.7,
+			},
+			{
+				id: "yard",
+				label: "A quiet yard",
+				support: "On a calm street",
+				place: { field: "tag", tag: "quiet" },
+				frame: QUESTION_FRAMES.quietStreet[0],
+				focusY: 0.55,
+			},
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "to-drive",
+		theme: "location",
+		axis: "drive",
+		places: true,
+		prompt: "A shorter drive or more space?",
+		look: "list",
+		title: "A shorter drive or\nmore space?",
+		hint: "We’ll show matching neighborhoods first.",
+		topic: "Commute",
+		scene: "commute",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "highway",
+				label: "Closer to the highway",
+				support: "8 minutes or less",
+				glyph: "highway",
+				place: { field: "minutes", op: "lte", value: 8 },
+				against: { field: "minutes", op: "gte", value: 13 },
+				figure: "homeSqft",
+			},
+			{
+				id: "space",
+				label: "A bigger home",
+				support: "3,000 sq ft or more",
+				glyph: "house",
+				// By the homes sold there (phase1635). Until then by the drive, 13
+				// minutes or more: 57 of those 197 places had homes smaller than
+				// the middle one.
+				place: { field: "homeSqft", op: "gte", value: 3000 },
+				against: { field: "minutes", op: "lte", value: 8 },
+				figure: "minutes",
+			},
+			{
+				id: "remote",
+				label: "I work from home",
+				support: "Drive time doesn’t matter",
+				glyph: "laptop",
+				open: true,
+			},
+		],
+	},
+	{
+		kind: "tradeoff",
+		id: "to-schools",
+		theme: "location",
+		axis: "schools-weight",
+		places: true,
+		turn: 2,
+		prompt: "How much do schools matter?",
+		look: "list",
+		title: "How much do\nschools matter?",
+		hint: "Your pick changes how we rank places.",
+		topic: "Schools",
+		scene: "school",
+		left: NO_DOOR,
+		right: NO_DOOR,
+		options: [
+			{
+				id: "top",
+				label: "A top priority",
+				support: "Put excellent schools first",
+				glyph: "school",
+				// `SCHOOL_GRADES`: Top-rated (A+) is 0, Excellent (A) is 1. For
+				// Excellent or better, and half against the rest, as "Yes,
+				// top-rated schools" was.
+				place: { field: "grade", op: "lte", value: 1 },
+				against: { field: "grade", op: "gte", value: 2 },
+			},
+			{
+				id: "some",
+				label: "One factor of many",
+				support: "Give school ratings some weight",
+				glyph: "book",
+				// Great (A−) or better, and against nothing: a lift, never a push down.
+				place: { field: "grade", op: "lte", value: 2 },
+			},
+			{
+				id: "none",
+				label: "Not a factor",
+				support: "Leave school ratings out",
+				glyph: "leaf",
+				open: true,
+			},
+		],
 	},
 ];

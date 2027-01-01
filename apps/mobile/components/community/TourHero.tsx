@@ -1,46 +1,37 @@
-import {
-	type TourSegment,
-	buildTourGroups,
-	tourGroupProgress,
-} from "@percho/shared/tour-buckets";
+import { type FilmFrame, figureFrame } from "@percho/shared/figure-frame";
+import { type FilmSubtitle, subtitleAt } from "@percho/shared/subtitles";
+import type { TourSegment } from "@percho/shared/tour-buckets";
 /**
- * TourHero — the community explore page's hero, built like the listing page's
- * `MediaCarousel` (owner, 2026-09-04: the community page's first section
- * should follow the listing pattern, so users can select parts to view).
+ * TourHero — the photos and the film at the head of a community's or a city's
+ * Explore page.
  *
- * The listing hero pages through a video and photos, with a room strip at its
- * foot that jumps between them. A community has ONE film — the assembled tour
- * the feed card plays — so the strip's parts are the film's own: one chip per
- * CATEGORY the tour visits ("Schools 2", "Shopping 3"), in film order, with
- * the count of places in it. The lit chip follows playback; tapping one seeks
- * the film to where that category's first place starts. Grouping and labels
- * are `lib/community/tour-buckets.ts` — the listing's `rooms.ts` for a film.
+ * Since phase1087 (owner, 2026-12-21, 「explore界面上的照片视频部分 重新设计一下
+ * 东西太杂了」, then 「右边a」 off `/demos/explore-hero-v3`) photos and film
+ * share one plain frame:
  *
- * Categories, not place names, and no rank numbers on the chips: owner
- * 2026-09-05, "no need to show numbers" and "dont say the poi name, just group
- * them by tag or category, it is too long to show all of them". The count IS a
- * number and it stays — it measures the neighbourhood, where an ordinal only
- * counted the chips.
+ *   · the top row — Back, the place on screen with its distance (the feed
+ *     card's label, beside Back on the discs' middle line), and at the right
+ *     the feed card's discs: heart, share, and sound while the film plays;
+ *   · the bottom row — the film's subtitle at the left (the feed's face, 15
+ *     pt) and at the right a two-word switch, Photos · Video, the chosen word
+ *     white and underlined ("A" off the same demo); over the switch, while the
+ *     film plays, the full-screen button (his 「需要全屏按钮」) and, beside it,
+ *     the feed card's button for the subtitles (phase1607);
+ *   · one continuous line along the foot, as on the feed card (phase1084):
+ *     the film's progress, which a touch moves; among the photos, how far
+ *     through them.
  *
- * Since phase578 the strip is not chips: it is the film as a bar in
- * segments, one per group, each filling as its part plays, the names under
- * it and no counts (owner's pick "B" off `/demos/explore-film-controls-v1`,
- * after 「下面的标签太零散」 and 「底下的categories换一种样式」). A tap still
- * seeks to the group's first place.
+ * Gone with it: the thumbs-down, the count beside Photos and the "3 / 51"
+ * over them, the bar cut into the film's parts with their names under it
+ * (phase578), the sound disc over a photo, and the page that covered the
+ * hero when the film ended — the film now ends on the photos (it loops when
+ * there are none). The page opens on its photos (phase1085).
  *
- * The strip hides itself when the film's structure is unknown (a legacy AI
- * video, or no tour at all) — no empty chrome.
- *
- * Chrome: a back disc on the left and, on the right, the feed card's own row —
- * sound, save, share as dark-glass discs with the same glyphs, in the same
- * order (phase401, owner: 「explore 界面里的分享和声音按键要和feed里保持一致」).
- * Before, this was the listing hero's white discs with a "↑" for share and an
- * emoji speaker under the back button. A top cap and a foot wash. The page's paper body palette
- * stays out of here — this is media, and `explore.*` is what the listing hero
- * already draws over media.
+ * The discs are the feed card's own, in its order and on the same line across
+ * the screen (phase401, owner: 「explore 界面里的分享和声音按键要和feed里保持一致」).
  */
 import { LinearGradient } from "expo-linear-gradient";
-import { router, useIsFocused } from "expo-router";
+import { useIsFocused } from "expo-router";
 import { VideoView, useVideoPlayer } from "expo-video";
 import {
 	type MutableRefObject,
@@ -51,48 +42,41 @@ import {
 } from "react";
 import {
 	FlatList,
+	type GestureResponderEvent,
 	Image,
 	type NativeScrollEvent,
 	type NativeSyntheticEvent,
+	Text as NativeText,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useCommunityAround } from "../../hooks/use-community-around";
-import type { AroundLevel } from "../../lib/community/around";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
-import {
-	AROUND_CITY_TAP_TARGET,
-	AROUND_MAP_TAP_TARGET,
-	AROUND_OPEN_TAP_TARGET,
-	AROUND_PHOTOS_TAP_TARGET,
-	AROUND_REGION_TAP_TARGET,
-	AROUND_REPLAY_TAP_TARGET,
-	AROUND_RESOURCES_TAP_TARGET,
-	aroundLinkUrl,
-	aroundPlaceId,
-} from "../../lib/gesture/tap-slot";
+import { awayDistance } from "../../lib/community/explore";
+import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
+import { useSubtitles } from "../../lib/lang/use-subtitles";
+import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
-import { type PortraitFrame, portraitFrame } from "../../lib/media/portrait";
-import { openLink } from "../../lib/open-link";
+import { portraitFrame } from "../../lib/media/portrait";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
-import type { AroundMode } from "../../state/around";
 import { useSoundStore } from "../../state/sound";
+import { useSubtitlesStore } from "../../state/subtitles";
 import { GUTTER } from "../../theme/feed-page";
-import { colors, explore, fonts, redline } from "../../theme/tokens";
+import { explore, fonts, redline } from "../../theme/tokens";
 import { redlineText } from "../../theme/typography";
+import { FrameCredit } from "../FrameCredit";
+import { Text } from "../Text";
 import {
 	CORNER_DISC,
-	CORNER_DISC_STYLE,
 	CORNER_GAP,
 	CORNER_INSET,
 	CardCorner,
 	PortraitAsk,
 } from "../cards/CardCorner";
 import { PinIcon } from "../cards/CommunityFace";
-import { AroundPage } from "./AroundPage";
+import { SubtitlesDisc, useSubtitlesNote } from "../cards/SubtitlesDisc";
+import { BackDisc } from "../page-bar/PageBar";
 
 export interface TourHeroProps {
 	width: number;
@@ -109,15 +93,19 @@ export interface TourHeroProps {
 	initial: string;
 	segments: readonly TourSegment[];
 	saved: boolean;
-	/** The place is hidden from the feed (the thumbs-down is on). */
-	hidden: boolean;
 	onBack: () => void;
 	/** The heart: a like and a save (`state/verdict.ts`). */
 	onToggleSave: () => void;
-	/** The thumbs-down: hide the place from the feed, or take that back. */
-	onToggleHide: () => void;
 	/** Absent for a page with no public link to share. Every page has one since phase335. */
 	onShare?: () => void;
+	/**
+	 * The way to the place on the map, a word on the film's glass before the
+	 * discs (phase1111). It stood on the name band from phase795 (owner,
+	 * 2026-12-08: Map there, not on the film) until the band's place went to
+	 * the deck's button: owner, 2026-12-21, C on `/demos/place-name-band-v2`,
+	 * the word kept (「map不用变化」, v3).
+	 */
+	map?: { onPress: () => void; label: string };
 	/**
 	 * The agent whose Spotlight is playing (phase515) — the feed card's tag,
 	 * under the row. Absent for Percho's own film.
@@ -132,58 +120,71 @@ export interface TourHeroProps {
 	 */
 	portrait?: boolean;
 	/**
-	 * Name the place on screen, and how far it is, at the film's lower left —
-	 * the feed card's label (phase570; lower left since phase573, owner:
-	 * 「地址放到左下角」). A buyer who opens a shared link on this page never
-	 * saw the card.
+	 * Figures are burned into the film (a city's): at the whole screen it is
+	 * drawn so that none is trimmed at the side (`figureFrame`).
+	 */
+	figures?: boolean;
+	/**
+	 * Name the place on screen, and how far it is — the feed card's label
+	 * (phase570), on a photo too, beside Back since phase1087 (owner: 「位置距离
+	 * 放到返回键右侧」; it was at the lower left from phase573). A buyer who
+	 * opens a shared link on this page never saw the card.
 	 */
 	showPlace?: boolean;
 	/**
 	 * The place's photos as stills (phase572). With a film they are the other
-	 * half of a Video / Photos switch at the lower right, and are paged
+	 * half of the Photos · Video switch at the lower right, and are paged
 	 * through here, in the film's own frame (phase573, owner: 「photos 和video
 	 * 可以自由切换… 不要到另一个页面了」). Absent or empty when there are none.
 	 */
 	photos?: readonly CommunityPhotoDTO[];
+	/**
+	 * Open on the photos, the film a tap away on the switch (phase1085; owner,
+	 * 2026-12-21: 「explore里还要播放视频吗 还是直接放照片」). Whoever reaches a
+	 * place's page has, since phase1083, come through its film; the page is
+	 * for its figures, and a film starting over with its sound talked over
+	 * them. False where the film is what was asked for — one picked from the
+	 * page's own row of videos. With no photos the film plays, as before.
+	 */
+	photosFirst?: boolean;
 	/**
 	 * A still was tapped (phase574, owner: 「点一下看大图」): the page opens
 	 * the whole photo over itself (`PhotoViewer`).
 	 */
 	onOpenPhoto?: (index: number) => void;
 	/**
-	 * One chip per class of place — Community, Outdoors, Schools, Food &
-	 * shops, Activities — instead of one per bucket (phase575). For a
-	 * community's film; a city's chapters are already that broad.
-	 */
-	chipClasses?: boolean;
-	/**
 	 * The film at the whole screen, in place (phase677, redone in phase680:
 	 * 「把 Explore 页的视频原地放大 - 要显示location和distance」). The page owns
-	 * the height; the hero draws the way in — the feed card's white disc at
-	 * the lower right, four corners in it, or a tap on the film — and while it
-	 * is on, back and the same disc are the way out. phase677's way in was a
-	 * small glass box (「太不明显了 … 搞成四个角那种 换一个位置」); phase679 opened
-	 * the feed card on its own page instead, which was not what he meant.
+	 * the height; the hero draws the way in — a disc with four corners over
+	 * the switch, the top row's dark glass since phase1087 (it was the feed
+	 * card's white disc) — and while it is on, back and the same disc are the
+	 * way out.
 	 */
 	expanded?: boolean;
 	onToggleExpand?: () => void;
 	/** The place's name over where it is, drawn at the whole screen only. */
 	title?: { name: string; where?: string };
 	/**
-	 * The community whose places close the film — the feed card's page after
-	 * the film, photos and map (`AroundPage`), at either size (phase681;
-	 * owner: 「小屏幕 以及大屏幕 的最后结尾要和feed里保持一样」). `body`: the
-	 * film playing is the cut without its end card, as on the card. Absent for
-	 * a Spotlight. `scope`: the place is a city (phase714), read by its slug.
+	 * The film's subtitles (phase990), at the lower left, the switch beside
+	 * them on the same line (phase1087, owner: 「video字幕和他们在同一排 字体15
+	 * 和feed保持一致」). Only for Percho's own film; switched off, none are
+	 * shown and their button stays.
 	 */
-	aroundOf?: { slug: string; body: boolean; scope?: "city" };
+	subtitles?: readonly FilmSubtitle[];
+	/** The same in the buyer's language, where the film has them in it (phase1593). */
+	said?: readonly FilmSubtitle[];
+	/**
+	 * Who took each Google photo the film shows (phase1067), credited at the
+	 * frame's lower right while it is on screen. Always shown, not a setting.
+	 */
+	frameCredits?: readonly FilmSubtitle[];
 }
+
+/** How far up from its foot a film short of the screen's begins to go dark. */
+const FOOT_MELT = 72;
 
 /** Air between the row's foot and a talking portrait's circle. */
 const PORTRAIT_CLEAR = 10;
-
-/** A touch on the page after the film that moved less than this was a tap. */
-const TAP_SLOP = 10;
 
 /** Where each corner of the disc's frame sits, and which two sides draw it. */
 const CORNER_AT = {
@@ -193,10 +194,10 @@ const CORNER_AT = {
 	BR: { bottom: 0, right: 0 },
 } as const;
 const CORNER_SIDES = {
-	TL: { borderTopWidth: 2.5, borderLeftWidth: 2.5 },
-	TR: { borderTopWidth: 2.5, borderRightWidth: 2.5 },
-	BL: { borderBottomWidth: 2.5, borderLeftWidth: 2.5 },
-	BR: { borderBottomWidth: 2.5, borderRightWidth: 2.5 },
+	TL: { borderTopWidth: 2, borderLeftWidth: 2 },
+	TR: { borderTopWidth: 2, borderRightWidth: 2 },
+	BL: { borderBottomWidth: 2, borderLeftWidth: 2 },
+	BR: { borderBottomWidth: 2, borderRightWidth: 2 },
 } as const;
 /** Turned to face the middle, a corner is drawn as its opposite. */
 const CORNER_FACING = { TL: "BR", TR: "BL", BL: "TR", BR: "TL" } as const;
@@ -205,19 +206,34 @@ const CORNER_FACING = { TL: "BR", TR: "BL", BL: "TR", BR: "TL" } as const;
 const TIME_UPDATE_INTERVAL_S = 0.25;
 
 /**
- * After a chip tap, how long the tapped chip stays lit regardless of what
- * `timeUpdate` reports. A seek is a request, not a jump: for a tick or two
- * the player still reports the pre-seek position, which would flick the lit
- * chip back to where the buyer just left (CardVideo has the long version).
+ * After a seek, how long a tick far from where it was asked to go is taken
+ * for a stale one. A seek is a request, not a jump: for a tick or two the
+ * player still reports the pre-seek position, which would flick the line
+ * back to where the buyer just left (CardVideo has the long version).
  */
 const SEEK_HOLD_MS = 1500;
+/** A tick this close to the seek's target, in seconds, is the seek landing. */
+const SEEK_LANDED_S = 1.5;
 
-/** Which place a 0..1 position falls in. */
-function segmentAt(ratio: number, segments: readonly TourSegment[]): number {
+/** The line along the foot: its weight, how far up, and the band a finger gets. */
+const LINE_H = 3;
+const LINE_BOTTOM = 12;
+const LINE_HIT = 28;
+/** Line → the bottom row. */
+const FOOT_GAP = 10;
+/** A film with no subtitles; one array, so its lines are not laid at every tick. */
+const NO_WORDS: readonly FilmSubtitle[] = [];
+/** The subtitle's line, which the switch's words share. */
+const SUBTITLE_LINE = 20;
+/** The full-screen disc: the top row's 36, a size down. */
+const FULL_DISC = 32;
+
+/** Which place a 0..1 position falls in; 0 for a film with none. */
+function placeIndexAt(ratio: number, segments: readonly TourSegment[]): number {
 	for (let i = 0; i < segments.length; i++) {
 		if (ratio <= (segments[i]?.endFraction ?? 1)) return i;
 	}
-	return segments.length - 1;
+	return Math.max(0, segments.length - 1);
 }
 
 function TourVideo({
@@ -229,8 +245,7 @@ function TourVideo({
 	onActiveChange,
 	seekRef,
 	suspended,
-	stopAt,
-	onStop,
+	onEnd,
 	frame,
 }: {
 	url: string;
@@ -240,28 +255,28 @@ function TourVideo({
 	segments: readonly TourSegment[];
 	/** Called on every tick with the place on screen and the film's 0..1 position. */
 	onActiveChange: (index: number, ratio: number) => void;
-	seekRef: MutableRefObject<((index: number) => void) | null>;
+	/** Set here: go to a 0..1 position in the film. */
+	seekRef: MutableRefObject<((fraction: number) => void) | null>;
 	/** Another page is over this one: the film and its sound wait. */
 	suspended: boolean;
-	/** Where, 0..1, to say the film is over (`onStop`); the caller suspends it. */
-	stopAt?: number;
-	onStop?: () => void;
-	/** Where the film lands when it is not simply centred (`portraitFrame`). */
-	frame?: PortraitFrame;
+	/** The film ran out; it is rewound and waits. Absent: it loops. */
+	onEnd?: () => void;
+	/** Where the film lands when it is not simply centred (`portraitFrame`, `figureFrame`). */
+	frame?: FilmFrame;
 }) {
 	const soundOn = useSoundStore((s) => s.soundOn);
 	const player = useVideoPlayer(url, (p) => {
-		p.loop = true;
+		p.loop = !onEnd;
 		p.muted = !soundOn;
 		p.timeUpdateEventInterval = TIME_UPDATE_INTERVAL_S;
 		takeOver(p, "explore film");
 		p.play();
 	});
-	const hold = useRef<{ index: number; until: number } | null>(null);
+	const hold = useRef<{ at: number; until: number } | null>(null);
 	useFilmWatch(player, watchId, "page", true);
 
 	useEffect(() => {
-		player.muted = !soundOn;
+		setMuted(player, !soundOn);
 	}, [player, soundOn]);
 
 	// A place's deck opens OVER this page (phase404.5) and its first card
@@ -279,39 +294,51 @@ function TourVideo({
 	// Let `one-player` forget it when `useVideoPlayer` releases it.
 	useEffect(() => () => letGo(player), [player]);
 
-	// The strip's seek. `seekBy`, not `player.currentTime = …`: on an HLS
+	// The line's seek. `seekBy`, not `player.currentTime = …`: on an HLS
 	// source the setter seeks with zero tolerance and a slow seek is abandoned
-	// silently (DEVLOG 2026-08-23). Nearest keyframe is fine for a chip.
+	// silently (DEVLOG 2026-08-23). Nearest keyframe is fine for a finger.
 	useEffect(() => {
-		seekRef.current = (index) => {
+		seekRef.current = (fraction) => {
 			const dur = player.duration;
 			if (!dur || dur <= 0) return;
-			const start = index === 0 ? 0 : (segments[index - 1]?.endFraction ?? 0);
-			player.seekBy(Math.min(start, 0.999) * dur - player.currentTime);
-			hold.current = { index, until: Date.now() + SEEK_HOLD_MS };
-			onActiveChange(index, start);
+			const at = Math.min(Math.max(fraction, 0), 0.999);
+			player.seekBy(at * dur - player.currentTime);
+			hold.current = { at, until: Date.now() + SEEK_HOLD_MS };
+			onActiveChange(placeIndexAt(at, segments), at);
 		};
 		return () => {
 			seekRef.current = null;
 		};
 	}, [player, segments, seekRef, onActiveChange]);
 
+	// Every tick, with or without the film's places: the line needs it.
 	useEffect(() => {
-		if (segments.length === 0) return;
 		const sub = player.addListener("timeUpdate", ({ currentTime }) => {
 			const dur = player.duration;
 			if (!dur || dur <= 0) return;
-			const next = segmentAt(currentTime / dur, segments);
+			const at = currentTime / dur;
 			const h = hold.current;
 			if (h) {
-				if (Date.now() < h.until && next !== h.index) return;
+				const landed = Math.abs(at - h.at) * dur < SEEK_LANDED_S;
+				if (Date.now() < h.until && !landed) return;
 				hold.current = null;
 			}
-			onActiveChange(next, currentTime / dur);
-			if (stopAt !== undefined && currentTime / dur >= stopAt) onStop?.();
+			onActiveChange(placeIndexAt(at, segments), at);
 		});
 		return () => sub.remove();
-	}, [player, segments, onActiveChange, stopAt, onStop]);
+	}, [player, segments, onActiveChange]);
+
+	// The end: back to the start, waiting, and the page told (it shows the
+	// photos). Only when it does not loop.
+	useEffect(() => {
+		if (!onEnd) return;
+		const sub = player.addListener("playToEnd", () => {
+			player.pause();
+			player.seekBy(-player.currentTime);
+			onEnd();
+		});
+		return () => sub.remove();
+	}, [player, onEnd]);
 
 	if (frame) {
 		return (
@@ -328,6 +355,20 @@ function TourVideo({
 					contentFit="cover"
 					nativeControls={false}
 				/>
+				{/* Short of the foot, the film goes down into the dark under it. */}
+				{frame.top + frame.height < height && (
+					<LinearGradient
+						colors={["rgba(11,15,17,0)", explore.overlayBg]}
+						style={{
+							position: "absolute",
+							left: 0,
+							right: 0,
+							top: frame.top + frame.height - FOOT_MELT,
+							height: FOOT_MELT + 1,
+						}}
+						pointerEvents="none"
+					/>
+				)}
 			</View>
 		);
 	}
@@ -351,21 +392,23 @@ export function TourHero(props: TourHeroProps) {
 		initial,
 		segments,
 		saved,
-		hidden,
 		onBack,
 		onToggleSave,
-		onToggleHide,
 		onShare,
+		map,
 		agent,
 		portrait = false,
+		figures = false,
 		showPlace = false,
 		photos,
+		photosFirst = false,
 		onOpenPhoto,
-		chipClasses = false,
 		expanded = false,
 		onToggleExpand,
 		title,
-		aroundOf,
+		subtitles,
+		said,
+		frameCredits,
 	} = props;
 	const insets = useSafeAreaInsets();
 	const frame =
@@ -384,17 +427,15 @@ export function TourHero(props: TourHeroProps) {
 		setActiveIndex(index);
 		setRatio(at);
 	}, []);
-	const seekRef = useRef<((index: number) => void) | null>(null);
+	const seekRef = useRef<((fraction: number) => void) | null>(null);
 	const pageFocused = useIsFocused();
 
-	const { groups, keyByIndex } = buildTourGroups(segments, {
-		classes: chipClasses,
-	});
-	/** The lit chip: the group the place now on screen belongs to. */
-	const activeKey = keyByIndex[activeIndex] ?? null;
-	// The switch needs both halves; without a film there is nothing to switch.
-	const stills = videoUrl && photos && photos.length > 0 ? photos : null;
-	const [mode, setMode] = useState<"video" | "photos">("video");
+	// Without a film the photos have the frame to themselves (phase1554); the
+	// switch needs both halves.
+	const stills = photos && photos.length > 0 ? photos : null;
+	const [mode, setMode] = useState<"video" | "photos">(
+		photosFirst || !videoUrl ? "photos" : "video",
+	);
 	const [photoIndex, setPhotoIndex] = useState(0);
 	const showingPhotos = !!stills && mode === "photos";
 	const photo = showingPhotos ? stills[photoIndex] : undefined;
@@ -405,6 +446,20 @@ export function TourHero(props: TourHeroProps) {
 			: videoUrl
 				? segments[activeIndex]
 				: undefined;
+	const subtitlesOn = useSubtitlesStore((s) => s.subtitlesOn);
+	/** How wide the line is beside the switch on this phone, once laid out. */
+	const [wordRoom, setWordRoom] = useState(0);
+	const words = useSubtitles(subtitles ?? NO_WORDS, said, wordRoom);
+	const toggleSubtitles = useSubtitlesStore((s) => s.toggle);
+	/** The film has words to show here: their line and their button are drawn. */
+	const captioned = !!videoUrl && !showingPhotos && words.length > 0;
+	const spoken =
+		captioned && subtitlesOn ? (subtitleAt(words, ratio)?.text ?? "") : "";
+	const subtitlesNote = useSubtitlesNote();
+	const credit =
+		videoUrl && !showingPhotos && frameCredits && frameCredits.length > 0
+			? subtitleAt(frameCredits, ratio)?.text
+			: undefined;
 	const onPhotoScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
 		const next = Math.round(e.nativeEvent.contentOffset.x / width);
 		if (stills && next !== photoIndex && next >= 0 && next < stills.length) {
@@ -412,118 +467,30 @@ export function TourHero(props: TourHeroProps) {
 		}
 	};
 
-	// The film as a bar in segments, one per group, each filling as its part
-	// plays, with the names under it (phase578, owner's pick "B" off
-	// `/demos/explore-film-controls-v1`). It was a scrolling row of pills.
-	const progress = tourGroupProgress(segments, keyByIndex, ratio);
-
-	// The page after the film. The mark is on the film that is playing: the
-	// body cut's own, or the whole film's.
-	const aroundSlug = aroundOf?.slug;
-	const aroundScope = aroundOf?.scope;
-	const around = useCommunityAround(
-		aroundSlug ?? "",
-		!!aroundSlug,
-		aroundScope ?? "community",
-	);
-	const stopAt =
-		around && around.kinds.length > 0
-			? aroundOf?.body
-				? around.endCardAt
-				: around.wholeEndCardAt
-			: undefined;
 	// A tap on the film holds it, and another lets it go (phase681; owner:
 	// 「点击视频应该可以暂停 而不是全屏，只有点击放大按钮才这样」).
 	const [paused, setPaused] = useState(false);
-	const [ended, setEnded] = useState(false);
-	const onStop = useCallback(() => setEnded(true), []);
-	const [aroundMode, setAroundMode] = useState<AroundMode>("photos");
-	// A city's map: the city itself first, or the metro round it.
-	const [aroundLevel, setAroundLevel] = useState<AroundLevel>("city");
-	const watchAgain = () => {
-		seekRef.current?.(0);
-		setAroundMode("photos");
-		setEnded(false);
-	};
-	const showAround = ended && !!around;
-	/*
-	 * `AroundPage`'s controls arm a target on touch start and expect the feed
-	 * to act on release if the touch was a tap. There is no feed here: the
-	 * target waits in `armed`, and the frame around the page acts on a touch
-	 * that ended where it began (a drag is the page scrolling).
-	 */
-	const armed = useRef<string | null>(null);
-	const touchAt = useRef<{ x: number; y: number } | null>(null);
-	const arm = (target: string) => () => {
-		armed.current = target;
-	};
-	const onAroundTap = (target: string) => {
-		if (target === AROUND_PHOTOS_TAP_TARGET) return setAroundMode("photos");
-		if (target === AROUND_MAP_TAP_TARGET) return setAroundMode("map");
-		if (target === AROUND_RESOURCES_TAP_TARGET)
-			return setAroundMode("resources");
-		const link = aroundLinkUrl(target);
-		if (link !== null) return void openLink(link);
-		if (target === AROUND_REPLAY_TAP_TARGET) return watchAgain();
-		if (target === AROUND_CITY_TAP_TARGET) return setAroundLevel("city");
-		if (target === AROUND_REGION_TAP_TARGET) return setAroundLevel("region");
-		if (!aroundSlug) return;
-		// A city's map opens in its scope, on the view this page was showing.
-		const params = aroundScope
-			? { slug: aroundSlug, scope: aroundScope }
-			: { slug: aroundSlug };
-		if (target === AROUND_OPEN_TAP_TARGET) {
-			router.push({
-				pathname: "/around/[slug]",
-				params: aroundScope ? { ...params, level: aroundLevel } : params,
-			});
-			return;
-		}
-		const place = aroundPlaceId(target);
-		if (place !== null) {
-			router.push({
-				pathname: "/around/[slug]",
-				params: { ...params, place },
-			});
-		}
-	};
+	// The film's end is the photos when there are some (phase1087) — at the
+	// whole screen too, which it leaves. With none it loops.
+	const onEnd = useCallback(() => {
+		if (expanded) onToggleExpand?.();
+		setMode("photos");
+	}, [expanded, onToggleExpand]);
+
+	// A finger on the line along the foot: where it is, 0..1, while it is down.
+	// The film is asked to go there when it lifts, as on the feed card.
+	const [dragAt, setDragAt] = useState<number | null>(null);
+	const lineWidth = width - 24;
+	const along = (e: GestureResponderEvent) =>
+		Math.min(Math.max(e.nativeEvent.locationX / lineWidth, 0), 1);
+	const scrubs = !!videoUrl && !showingPhotos;
+	const lineAt =
+		dragAt ??
+		(showingPhotos && stills ? (photoIndex + 1) / stills.length : ratio);
+	const hasLine = showingPhotos ? (stills?.length ?? 0) > 1 : !!videoUrl;
 
 	// At the whole screen the foot clears the home indicator.
 	const lift = expanded ? insets.bottom : 0;
-	const strip =
-		videoUrl && groups.length > 0 ? (
-			<View style={[styles.jumpRow, { bottom: 12 + lift }]}>
-				{groups.map((g) => {
-					const active = g.key === activeKey;
-					return (
-						<Pressable
-							key={g.key}
-							accessibilityRole="button"
-							accessibilityLabel={`Play the tour from ${g.label}`}
-							accessibilityState={{ selected: active }}
-							onPress={() => seekRef.current?.(g.firstSegmentIndex)}
-							hitSlop={{ top: 10, bottom: 12 }}
-							style={styles.jumpCell}
-						>
-							<View style={styles.jumpTrack}>
-								<View
-									style={[
-										styles.jumpFill,
-										{ width: `${(progress[g.key] ?? 0) * 100}%` },
-									]}
-								/>
-							</View>
-							<Text
-								style={[styles.jumpLabel, active && styles.jumpLabelActive]}
-								numberOfLines={1}
-							>
-								{g.label}
-							</Text>
-						</Pressable>
-					);
-				})}
-			</View>
-		) : null;
 
 	return (
 		<View style={{ width, height, backgroundColor: explore.overlayBg }}>
@@ -542,9 +509,13 @@ export function TourHero(props: TourHeroProps) {
 						onActiveChange={onTick}
 						seekRef={seekRef}
 						// The film and its sound wait under the photos too.
-						suspended={!pageFocused || showingPhotos || showAround || paused}
-						{...(stopAt !== undefined ? { stopAt, onStop } : {})}
-						{...(frame ? { frame } : {})}
+						suspended={!pageFocused || showingPhotos || paused}
+						{...(stills ? { onEnd } : {})}
+						{...(frame
+							? { frame }
+							: figures
+								? { frame: figureFrame(width, height) }
+								: {})}
 					/>
 				</Pressable>
 			) : heroUrl ? (
@@ -604,7 +575,7 @@ export function TourHero(props: TourHeroProps) {
 				pointerEvents="none"
 			/>
 
-			{paused && !showingPhotos && !showAround && (
+			{paused && !showingPhotos && (
 				<View style={styles.pausedWrap} pointerEvents="none">
 					<View style={styles.pausedDisc}>
 						<View style={styles.pausedGlyph} />
@@ -612,46 +583,7 @@ export function TourHero(props: TourHeroProps) {
 				</View>
 			)}
 
-			{showAround && around && (
-				<View style={StyleSheet.absoluteFill}>
-					<View
-						style={StyleSheet.absoluteFill}
-						onTouchStart={(e) => {
-							touchAt.current = {
-								x: e.nativeEvent.pageX,
-								y: e.nativeEvent.pageY,
-							};
-						}}
-						onTouchCancel={() => {
-							armed.current = null;
-						}}
-						onTouchEnd={(e) => {
-							const target = armed.current;
-							const from = touchAt.current;
-							armed.current = null;
-							if (!target || !from) return;
-							const moved = Math.hypot(
-								e.nativeEvent.pageX - from.x,
-								e.nativeEvent.pageY - from.y,
-							);
-							if (moved < TAP_SLOP) onAroundTap(target);
-						}}
-					>
-						<AroundPage
-							around={around}
-							{...(heroUrl ? { poster: heroUrl } : {})}
-							mode={aroundMode}
-							level={aroundLevel}
-							arm={arm}
-							// Level with the top row, past the back button.
-							top={insets.top + CORNER_INSET}
-							againLeft={GUTTER + CORNER_INSET + CORNER_DISC + CORNER_GAP}
-						/>
-					</View>
-				</View>
-			)}
-
-			{frame && agent && !showingPhotos && !showAround && (
+			{frame && agent && !showingPhotos && (
 				<PortraitAsk
 					agent={agent}
 					style={{
@@ -665,168 +597,244 @@ export function TourHero(props: TourHeroProps) {
 				/>
 			)}
 
-			{/* Over the page after the film too: back, and the card's row — like,
-			    hide, share (phase681; owner: 「还要有其他按钮 尤其是退出按钮」). */}
+			{/* The top row: Back, the place on screen, and the feed card's discs. */}
 			<View style={[styles.nav, { top: insets.top + CORNER_INSET }]}>
-				<Pressable
-					onPress={expanded && onToggleExpand ? onToggleExpand : onBack}
-					hitSlop={10}
-					style={({ pressed }) => [
-						CORNER_DISC_STYLE,
-						pressed && styles.pressed,
-					]}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					<Text style={styles.backGlyph}>←</Text>
-				</Pressable>
-				{/* The feed card's row. Sound is the global setting, so muting
-				    here mutes the feed too, as before; only a film has one. */}
+				{/* The page bar's disc on the film's glass (phase915), not a "←". */}
+				<View style={styles.navSide}>
+					<BackDisc
+						onPress={expanded && onToggleExpand ? onToggleExpand : onBack}
+						tone="onPhoto"
+					/>
+				</View>
+				{/* The feed card's label — the distance, then the place — on the
+				    discs' middle line, as on the card (phase1087, owner: 「位置距离
+				    放到返回键右侧」). A long name is what gets cut. */}
+				<View style={styles.navPlace} pointerEvents="none">
+					{!!place?.name && (
+						<View style={styles.placePill}>
+							<PinIcon />
+							{!!awayDistance(place.distance) && (
+								<>
+									<Text style={styles.placeDistance}>{place.distance}</Text>
+									<View style={styles.placeRule} />
+								</>
+							)}
+							<Text style={styles.placeName} numberOfLines={1}>
+								{place.name}
+							</Text>
+						</View>
+					)}
+				</View>
+				{map && (
+					<View style={[styles.navSide, styles.mapSide]}>
+						<Pressable
+							onPress={map.onPress}
+							hitSlop={8}
+							accessibilityRole="button"
+							accessibilityLabel={map.label}
+							style={({ pressed }) => [
+								styles.placePill,
+								pressed && styles.pressed,
+							]}
+						>
+							<Text style={styles.placeName}>Map</Text>
+						</Pressable>
+					</View>
+				)}
+				{/* Sound is the global setting, so muting here mutes the feed too;
+				    only while the film plays — not over a photo (phase1087). */}
 				<CardCorner
 					inline
-					{...(videoUrl
+					{...(videoUrl && !showingPhotos
 						? { sound: { on: soundOn, onPress: toggleSound } }
 						: {})}
 					save={{ saved, onPress: onToggleSave }}
 					{...(onShare ? { share: { onPress: onShare } } : {})}
-					hide={{ on: hidden, onPress: onToggleHide }}
 					{...(agent && !frame ? { agent } : {})}
 				/>
 			</View>
 
-			{videoUrl && onToggleExpand && !showingPhotos && (
-				<Pressable
-					onPress={onToggleExpand}
-					hitSlop={8}
-					accessibilityRole="button"
-					accessibilityLabel={
-						expanded ? "Back to the page" : "Watch the film full screen"
-					}
-					style={({ pressed }) => [
-						styles.openFilm,
-						// On the white page after the film: the green, white corners.
-						showAround && styles.openFilmOnPage,
-						{
-							bottom: showAround
-								? 14 + lift
-								: (strip ? 50 : 14) + (stills ? 46 : 0) + lift,
-						},
-						pressed && styles.pressed,
-					]}
-				>
-					{/* Four corners of a frame; turned to face the middle for "back". */}
-					<View style={styles.corners}>
-						{(["TL", "TR", "BL", "BR"] as const).map((at) => (
-							<View
-								key={at}
-								style={[
-									styles.corner,
-									showAround && styles.cornerOnPage,
-									CORNER_AT[at],
-									CORNER_SIDES[expanded ? CORNER_FACING[at] : at],
-								]}
-							/>
-						))}
-					</View>
-				</Pressable>
-			)}
-
-			{/* Over the strip's line: the place at the left, the switch at the
-			    right. Both stay put when the switch is thrown. */}
-			{!showAround && (
+			{/* The bottom row: the subtitle, and at the right the switch with the
+			    way to the whole screen over it (phase1087). At the whole screen
+			    the place's own name and town sit over the subtitle, as the
+			    card's do — the page's headline is off the screen. */}
+			<View
+				style={[
+					styles.foot,
+					{ bottom: LINE_BOTTOM + LINE_H + FOOT_GAP + lift },
+				]}
+				pointerEvents="box-none"
+			>
 				<View
-					style={[styles.foot, { bottom: (strip ? 50 : 14) + lift }]}
-					pointerEvents="box-none"
+					style={styles.footLeft}
+					pointerEvents="none"
+					onLayout={(e) => setWordRoom(e.nativeEvent.layout.width)}
 				>
-					{/* The card's label: the distance, then the place, on one line.
-				    At the whole screen the place's own name and town sit over it,
-				    as the card's do — the page's headline is off the screen. */}
-					{place?.name || (expanded && title) ? (
-						<View style={styles.footLeft}>
-							{expanded && title && (
-								<View style={styles.titleBlock}>
-									<Text style={styles.titleName} numberOfLines={1}>
-										{title.name}
-									</Text>
-									{!!title.where && (
-										<Text style={styles.titleWhere} numberOfLines={1}>
-											{title.where}
-										</Text>
-									)}
-								</View>
-							)}
-							{!!place?.name && (
-								<View style={styles.placePill}>
-									<PinIcon />
-									{!!place.distance && (
-										<>
-											<Text style={styles.placeDistance}>{place.distance}</Text>
-											<View style={styles.placeRule} />
-										</>
-									)}
-									<Text style={styles.placeName} numberOfLines={1}>
-										{place.name}
-									</Text>
-								</View>
+					{expanded && title && (
+						<View style={styles.titleBlock}>
+							<Text style={styles.titleName} numberOfLines={1}>
+								{title.name}
+							</Text>
+							{!!title.where && (
+								<Text style={styles.titleWhere} numberOfLines={1}>
+									{title.where}
+								</Text>
 							)}
 						</View>
-					) : (
-						<View />
 					)}
-					{stills && (
-						<View style={styles.switch}>
-							{(["video", "photos"] as const).map((m) => {
+					{captioned && (
+						// One line, as on the card (phase997). The place is kept with
+						// the subtitles off: their button answers in it.
+						<View style={styles.subtitleBox}>
+							{!spoken && subtitlesNote ? (
+								<Text style={styles.subtitle} numberOfLines={1}>
+									{subtitlesNote}
+								</Text>
+							) : (
+								<NativeText
+									style={styles.subtitle}
+									numberOfLines={1}
+									adjustsFontSizeToFit
+									minimumFontScale={0.8}
+									accessibilityLiveRegion="polite"
+								>
+									{spoken}
+								</NativeText>
+							)}
+						</View>
+					)}
+				</View>
+				<View style={styles.footRight} pointerEvents="box-none">
+					{videoUrl && !showingPhotos && (
+						// The film's two buttons side by side (phase1607; owner,
+						// 2026-12-31: 「小区详情页顶部那个片子也可以加同样的这个 CC」).
+						// Not over the words, as on the card: this frame is shorter,
+						// and a city film's printed figures stand there; they end at
+						// 76% of the width (`figureFrame`), left of both.
+						<View style={styles.filmDiscs}>
+							{captioned && (
+								<SubtitlesDisc
+									on={subtitlesOn}
+									onPress={toggleSubtitles}
+									size={FULL_DISC}
+								/>
+							)}
+							{onToggleExpand && (
+								<Pressable
+									onPress={onToggleExpand}
+									hitSlop={8}
+									accessibilityRole="button"
+									accessibilityLabel={
+										expanded ? "Back to the page" : "Watch the tour full screen"
+									}
+									style={({ pressed }) => [
+										styles.fullDisc,
+										pressed && styles.pressed,
+									]}
+								>
+									{/* Four corners of a frame; turned to face the middle for "back". */}
+									<View style={styles.corners}>
+										{(["TL", "TR", "BL", "BR"] as const).map((at) => (
+											<View
+												key={at}
+												style={[
+													styles.corner,
+													CORNER_AT[at],
+													CORNER_SIDES[expanded ? CORNER_FACING[at] : at],
+												]}
+											/>
+										))}
+									</View>
+								</Pressable>
+							)}
+						</View>
+					)}
+					{stills && videoUrl && (
+						// Two words, the chosen one white and underlined — no box
+						// ("A" off `/demos/explore-hero-v3`).
+						<View style={styles.switch} accessibilityRole="tablist">
+							{(["photos", "video"] as const).map((m) => {
 								const on = mode === m;
 								return (
 									<Pressable
 										key={m}
 										onPress={() => setMode(m)}
-										hitSlop={{ top: 8, bottom: 8 }}
-										accessibilityRole="button"
+										hitSlop={{ top: 12, bottom: 12, left: 7, right: 7 }}
+										accessibilityRole="tab"
 										accessibilityState={{ selected: on }}
-										accessibilityLabel={
-											m === "video" ? "Video" : `${stills.length} photos`
-										}
-										style={[styles.switchCell, on && styles.switchCellOn]}
 									>
 										<Text
-											style={[styles.switchLabel, on && styles.switchLabelOn]}
+											style={[styles.switchWord, on && styles.switchWordOn]}
 										>
-											{m === "video" ? "Video" : `Photos  ${stills.length}`}
+											{m === "video" ? "Video" : "Photos"}
 										</Text>
+										{on && <View style={styles.switchMark} />}
 									</Pressable>
 								);
 							})}
 						</View>
 					)}
 				</View>
+			</View>
+
+			{/* One line along the foot, as on the feed card (phase1084). */}
+			{hasLine && (
+				<View
+					style={[
+						styles.lineBand,
+						{ bottom: LINE_BOTTOM - (LINE_HIT - LINE_H) / 2 + lift },
+					]}
+					accessibilityLabel={showingPhotos ? undefined : "Tour progress"}
+					{...(scrubs
+						? {
+								onStartShouldSetResponder: () => true,
+								onMoveShouldSetResponder: () => true,
+								onResponderTerminationRequest: () => false,
+								onResponderGrant: (e: GestureResponderEvent) =>
+									setDragAt(along(e)),
+								onResponderMove: (e: GestureResponderEvent) =>
+									setDragAt(along(e)),
+								onResponderRelease: (e: GestureResponderEvent) => {
+									seekRef.current?.(along(e));
+									setDragAt(null);
+								},
+								onResponderTerminate: () => setDragAt(null),
+							}
+						: { pointerEvents: "none" as const })}
+				>
+					<View style={styles.lineTrack} pointerEvents="none">
+						<View style={[styles.lineFill, { width: `${lineAt * 100}%` }]} />
+					</View>
+				</View>
 			)}
 
-			{showAround ? null : showingPhotos ? (
-				// Where the film's chips were: which photo this is, and whose —
-				// Google asks for the author wherever its photo is shown.
-				<View
-					style={[styles.photoLine, { bottom: 14 + lift }]}
+			{/* Who took the photo on screen — Google asks for the author wherever
+			    its photo is shown (phase1067) — under the line at the right: the
+			    film's frame as the feed card says it, a still as it always was. */}
+			{!showingPhotos && (
+				<FrameCredit
+					author={credit}
+					style={{ right: 14, bottom: expanded ? Math.max(2, lift - 20) : 1 }}
+				/>
+			)}
+			{showingPhotos && !!photo?.credit && (
+				<Text
+					style={[
+						styles.credit,
+						{ bottom: expanded ? Math.max(2, lift - 20) : 1 },
+					]}
+					numberOfLines={1}
 					pointerEvents="none"
 				>
-					<Text style={styles.photoCount}>
-						{photoIndex + 1} / {stills.length}
-					</Text>
-					{!!photo?.credit && (
-						<Text style={styles.photoCredit} numberOfLines={1}>
-							Photo: {photo.credit}
-						</Text>
-					)}
-				</View>
-			) : (
-				strip
+					Photo: {photo.credit}
+				</Text>
 			)}
 		</View>
 	);
 }
 
 const styles = StyleSheet.create({
-	topWash: { position: "absolute", top: 0, left: 0, right: 0, height: 90 },
+	topWash: { position: "absolute", top: 0, left: 0, right: 0, height: 110 },
 	footWash: { position: "absolute", bottom: 0, left: 0, right: 0, height: 150 },
 	/**
 	 * Where the row sits on the feed card, on screen: the card is `GUTTER` in
@@ -840,22 +848,24 @@ const styles = StyleSheet.create({
 		left: GUTTER + CORNER_INSET,
 		right: GUTTER + CORNER_INSET,
 		flexDirection: "row",
-		justifyContent: "space-between",
+		alignItems: "flex-start",
 	},
-	/** The line over the segmented bar (its 38 with the 12 below it). */
-	foot: {
-		position: "absolute",
-		left: 12,
-		right: 12,
-		flexDirection: "row",
-		alignItems: "flex-end",
-		justifyContent: "space-between",
-		gap: CORNER_GAP,
+	/** Back, centred on the discs' line — the agent's tag may hang under them. */
+	navSide: { height: CORNER_DISC, justifyContent: "center" },
+	/** Map, between the place's label and the discs. */
+	mapSide: { marginRight: CORNER_GAP },
+	/** The label between Back and the discs, on the same middle line. */
+	navPlace: {
+		flex: 1,
+		minWidth: 0,
+		height: CORNER_DISC,
+		justifyContent: "center",
+		alignItems: "flex-start",
+		marginHorizontal: CORNER_GAP,
 	},
 	/** The feed card's place label (`CommunityFace`), same glass and type. */
 	placePill: {
-		flexShrink: 1,
-		minWidth: 0,
+		maxWidth: "100%",
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 5,
@@ -882,41 +892,106 @@ const styles = StyleSheet.create({
 		fontWeight: "400",
 		color: redline.onPhotoDim,
 	},
-	backGlyph: { fontSize: 18, fontWeight: "600", color: redline.onPhoto },
 	pressed: { opacity: 0.7 },
-	/**
-	 * Video | Photos: a square two-cell box on the label's glass, the half in
-	 * use in white (phase578, owner: 「photo video不要圆角button」).
-	 */
-	switch: {
-		flexDirection: "row",
-		height: 34,
-		borderRadius: 6,
-		overflow: "hidden",
-		backgroundColor: redline.photoPill,
-	},
-	/** The feed card's white disc (`CommunityFace` `actionDisc`), over the switch. */
-	openFilm: {
+	/** The bottom row: the subtitle at the left, the switch at the right. */
+	foot: {
 		position: "absolute",
+		left: 12,
 		right: 12,
-		width: 48,
-		height: 48,
-		borderRadius: 24,
+		flexDirection: "row",
+		alignItems: "flex-end",
+		gap: 12,
+	},
+	footLeft: { flex: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
+	footRight: { alignItems: "flex-end", gap: 10 },
+	filmDiscs: { flexDirection: "row", gap: CORNER_GAP },
+	/** The subtitles, as the feed card draws them (phase990). */
+	subtitleBox: { minHeight: SUBTITLE_LINE, justifyContent: "flex-end" },
+	subtitle: {
+		// The app's display serif (owner's pick C off `/demos/film-subtitles-v9`,
+		// 2026-12-13: 「辨识度不高」 in the labels' own face), at 15 pt since
+		// 2026-12-20 so a line holds more (`/demos/film-subtitles-v11`). The
+		// lines are laid to this face and size in `lib/feed/subtitles.ts`.
+		fontFamily: fonts.display,
+		fontSize: SUBTITLE_SIZE,
+		lineHeight: SUBTITLE_LINE,
+		fontWeight: "600",
+		color: "#FFFFFF",
+		textShadowColor: "rgba(0,0,0,0.85)",
+		textShadowOffset: { width: 0, height: 1 },
+		textShadowRadius: 3,
+	},
+	/** Photos · Video: two words on the subtitle's line, 13 pt to its 15. */
+	switch: { flexDirection: "row", gap: 14 },
+	switchWord: {
+		fontFamily: fonts.ui,
+		fontSize: 13,
+		lineHeight: SUBTITLE_LINE,
+		fontWeight: "600",
+		color: "rgba(255,255,255,0.6)",
+		textShadowColor: "rgba(0,0,0,0.7)",
+		textShadowOffset: { width: 0, height: 1 },
+		textShadowRadius: 3,
+	},
+	switchWordOn: { color: "#FFFFFF" },
+	switchMark: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: -1,
+		height: 2,
+		borderRadius: 1,
+		backgroundColor: "#FFFFFF",
+	},
+	/** The way to the whole screen: the top row's dark glass, a size down. */
+	fullDisc: {
+		width: FULL_DISC,
+		height: FULL_DISC,
+		borderRadius: FULL_DISC / 2,
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: "rgba(255,255,255,0.92)",
+		backgroundColor: redline.photoPill,
 	},
-	openFilmOnPage: { backgroundColor: colors.cta },
-	cornerOnPage: { borderColor: colors.bg },
 	/** Four corners of a frame, drawn from borders: the glyph font has none. */
-	corners: { width: 20, height: 20 },
+	corners: { width: 15, height: 15 },
 	corner: {
 		position: "absolute",
-		width: 7,
-		height: 7,
-		borderColor: explore.ink,
+		width: 6,
+		height: 6,
+		borderColor: explore.onMedia,
 	},
-	footLeft: { flexShrink: 1, minWidth: 0, alignItems: "flex-start", gap: 8 },
+	/** The line's touch band: the line in its middle, a finger's height round it. */
+	lineBand: {
+		position: "absolute",
+		left: 12,
+		right: 12,
+		height: LINE_HIT,
+		justifyContent: "center",
+	},
+	lineTrack: {
+		height: LINE_H,
+		borderRadius: LINE_H / 2,
+		backgroundColor: "rgba(255,255,255,0.28)",
+		overflow: "hidden",
+	},
+	lineFill: {
+		height: LINE_H,
+		borderRadius: LINE_H / 2,
+		backgroundColor: "#FFFFFF",
+	},
+	/** `FrameCredit`'s faint type. */
+	credit: {
+		position: "absolute",
+		right: 14,
+		maxWidth: "70%",
+		fontFamily: fonts.ui,
+		fontSize: 9,
+		lineHeight: 11,
+		color: "rgba(255,255,255,0.4)",
+		textShadowColor: "rgba(0,0,0,0.25)",
+		textShadowOffset: { width: 0, height: 0.5 },
+		textShadowRadius: 1,
+	},
 	titleBlock: { gap: 1 },
 	titleName: {
 		fontFamily: fonts.ui,
@@ -952,66 +1027,6 @@ const styles = StyleSheet.create({
 		borderBottomColor: "transparent",
 		borderLeftColor: explore.onMedia,
 	},
-	switchCell: {
-		paddingHorizontal: 12,
-		justifyContent: "center",
-	},
-	switchCellOn: { backgroundColor: explore.onMedia },
-	switchLabel: {
-		color: explore.onMedia,
-		fontSize: 14,
-		fontWeight: "600",
-		fontFamily: fonts.ui,
-	},
-	switchLabelOn: { color: explore.ink },
-	photoLine: {
-		position: "absolute",
-		left: 12,
-		right: 12,
-		bottom: 14,
-		height: 32,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 10,
-	},
-	photoCount: {
-		color: explore.onMedia,
-		fontSize: 14,
-		fontWeight: "600",
-		fontVariant: ["tabular-nums"],
-		fontFamily: fonts.ui,
-	},
-	photoCredit: {
-		flexShrink: 1,
-		color: explore.onMediaDim,
-		fontSize: 13,
-		fontFamily: fonts.ui,
-	},
-	jumpRow: {
-		position: "absolute",
-		left: 12,
-		right: 12,
-		bottom: 12,
-		flexDirection: "row",
-		gap: 5,
-	},
-	/** Sized to its name, so "Food & shops" is not cut to fit "More". */
-	jumpCell: { flexGrow: 1, flexShrink: 1, minWidth: 0 },
-	jumpTrack: {
-		height: 3,
-		borderRadius: 2,
-		backgroundColor: "rgba(255,255,255,0.3)",
-		overflow: "hidden",
-	},
-	jumpFill: { height: 3, backgroundColor: explore.onMedia },
-	jumpLabel: {
-		marginTop: 6,
-		color: explore.onMediaDim,
-		fontSize: 12.5,
-		fontWeight: "500",
-		fontFamily: fonts.ui,
-	},
-	jumpLabelActive: { color: explore.onMedia, fontWeight: "700" },
 	// The no-media hero: the initial, large and quiet, on the overlay ground.
 	// Legible as a deliberate mark rather than a failed image load.
 	initialWrap: { alignItems: "center", justifyContent: "center" },

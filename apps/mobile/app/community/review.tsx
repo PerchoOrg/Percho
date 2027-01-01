@@ -17,16 +17,22 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
-	TextInput,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text, TextInput } from "../../components/Text";
+import { PageBar } from "../../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../../hooks/use-page-collapse";
 import {
 	REVIEW_BODY_MAX,
+	REVIEW_NOUN,
 	type ReviewPlace,
 	draftProblem,
 	fetchMyReview,
+	reviewKind,
 	submitReview,
 } from "../../lib/reviews/reviews";
 import { useAuthStore } from "../../state/auth";
@@ -72,17 +78,19 @@ function ScoreRow({
 
 export default function ReviewScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const { id, name, kind } = useLocalSearchParams<{
 		id: string;
 		name?: string;
-		/** "city" for a city's review; a community's when absent. */
+		/** "city" or "area" for a city's or a metro area's review; a community's when absent. */
 		kind?: string;
 	}>();
 	const place = useMemo(
-		(): ReviewPlace => ({ kind: kind === "city" ? "city" : "community", id }),
+		(): ReviewPlace => ({ kind: reviewKind(kind), id }),
 		[kind, id],
 	);
-	const noun = place.kind === "city" ? "city" : "neighbourhood";
+	const noun = REVIEW_NOUN[place.kind];
+	const title = name ?? `This ${noun}`;
 	const uid = useAuthStore((s) => s.session?.user.id);
 
 	const [rating, setRating] = useState<number | undefined>(undefined);
@@ -149,24 +157,28 @@ export default function ReviewScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
+			<PageBar
+				onClose={() => router.back()}
+				title={title}
+				collapsed={collapsed}
+			/>
 			<ScrollView
 				contentContainerStyle={[
 					styles.body,
-					{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+					{ paddingBottom: insets.bottom + 24 },
 				]}
 				keyboardShouldPersistTaps="handled"
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
-				<Pressable
-					style={styles.cancel}
-					onPress={() => router.back()}
-					accessibilityRole="button"
-					accessibilityLabel="Close"
-				>
-					<Text style={styles.cancelTxt}>{done ? "Done" : "Cancel"}</Text>
-				</Pressable>
-
 				<Text style={styles.eyebrow}>RESIDENT REVIEW</Text>
-				<Text style={styles.title}>{name ?? `This ${noun}`}</Text>
+				<Text
+					style={styles.title}
+					onLayout={onTitleLayout}
+					accessibilityRole="header"
+				>
+					{title}
+				</Text>
 
 				{done ? (
 					<View style={styles.doneBox}>
@@ -188,10 +200,10 @@ export default function ReviewScreen() {
 								: "Only people who live or have lived here, please. Reviews are shown without your name."}
 						</Text>
 
-						<Text style={styles.sectionHead}>OVERALL</Text>
+						<Text style={styles.sectionHead}>Overall</Text>
 						<ScoreRow label="Rating" value={rating} onChange={setRating} />
 
-						<Text style={styles.sectionHead}>IN YOUR WORDS</Text>
+						<Text style={styles.sectionHead}>In your words</Text>
 						<TextInput
 							style={styles.input}
 							multiline
@@ -233,9 +245,7 @@ export default function ReviewScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	body: { paddingHorizontal: 20 },
-	cancel: { alignSelf: "flex-end", padding: 6 },
-	cancelTxt: { ...textStyles.body, color: colors.accent },
-	eyebrow: { ...textStyles.caption, color: colors.ink2, marginTop: 8 },
+	eyebrow: { ...textStyles.caption, color: colors.ink2, marginTop: 4 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 6 },
 	sub: {
 		...textStyles.footnote,
@@ -244,8 +254,8 @@ const styles = StyleSheet.create({
 		lineHeight: 21,
 	},
 	sectionHead: {
-		...textStyles.caption,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 26,
 		marginBottom: 10,
 	},

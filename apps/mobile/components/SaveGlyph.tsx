@@ -31,7 +31,7 @@
  * control now matches the card a tap away.
  *
  * `size` is per-surface on purpose: these discs are not all one size (36pt
- * glass on the heroes, 50pt on the dock), and each glyph is set to sit with the
+ * glass on the heroes, 30pt on a Saved tile), and each glyph is set to sit with the
  * typographic chrome beside it — the `←` / `↑` / `✕` those surfaces still draw.
  * Unifying THAT chrome is a separate job; this file only claims the save mark.
  *

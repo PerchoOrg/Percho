@@ -1,16 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+	type FinderFilters,
 	type FinderPlace,
 	NO_FILTERS,
-	countOfKind,
-	countWith,
 	findPlaces,
 	groupsOn,
-	kindsWords,
-	moreCount,
-	nearPlaces,
-	priceWords,
 	rangeWords,
 	toggled,
 	whereWords,
@@ -112,7 +107,7 @@ describe("findPlaces", () => {
 	});
 
 	it("lays a kind over the conditions", () => {
-		expect(countOfKind(PLACES, NO_FILTERS, "all")).toBe(59);
+		expect(findPlaces(PLACES, NO_FILTERS, "all")).toHaveLength(59);
 		const lake = findPlaces(PLACES, NO_FILTERS, "lake");
 		expect(lake.length).toBeGreaterThan(2);
 		expect(names(lake)).toContain("Windward");
@@ -121,61 +116,24 @@ describe("findPlaces", () => {
 				.length,
 		).toBeLessThan(lake.length);
 	});
-});
 
-describe("counts beside the options", () => {
-	it("says how many are left if an option is chosen, the rest as they stand", () => {
-		const f = { ...NO_FILTERS, where: ["Cumming"] };
-		// In a group that takes several, the count is for that one alone.
-		expect(countWith(PLACES, f, "all", "where", "Suwanee")).toBe(9);
-		expect(countWith(PLACES, NO_FILTERS, "all", "kinds", "condo")).toBe(
-			findPlaces(PLACES, { ...NO_FILTERS, kinds: ["condo"] }).length,
-		);
-		// Amenities narrow as they add up.
-		const gated = { ...NO_FILTERS, amenities: ["gated" as const] };
-		expect(countWith(PLACES, gated, "all", "amenities", "golf")).toBe(
-			findPlaces(PLACES, { ...NO_FILTERS, amenities: ["gated", "golf"] })
-				.length,
-		);
-		expect(countWith(PLACES, f, "all", "price", "to750")).toBe(
-			findPlaces(PLACES, { ...f, price: ["to750"] }).length,
-		);
-		expect(countWith(PLACES, f, "all", "minutes", 10)).toBe(
-			findPlaces(PLACES, { ...f, minutes: 10 }).length,
-		);
-	});
-});
-
-describe("nearPlaces", () => {
-	it("offers what misses one thing when nothing passes, the asked city first", () => {
-		const f = {
-			...NO_FILTERS,
-			where: ["Cumming"],
-			kinds: ["condo" as const],
-		};
-		expect(findPlaces(PLACES, f)).toEqual([]);
-		const near = nearPlaces(PLACES, f);
-		expect(near.length).toBeGreaterThan(0);
-		expect(near.length).toBeLessThanOrEqual(6);
-		expect(near[0]?.city).toBe("Cumming");
-	});
-
-	it("offers nothing when nothing was asked", () => {
-		expect(nearPlaces(PLACES, NO_FILTERS)).toEqual([]);
+	it("finds by big lots the places whose middle lot is a third of an acre or more", () => {
+		const big = findPlaces(PLACES, NO_FILTERS, "lots");
+		expect(big.length).toBeGreaterThan(0);
+		expect(big.length).toBeLessThan(PLACES.length);
+		const found = new Set(big.map((p) => p.id));
+		for (const p of PLACES) {
+			const acres = p.features.lotAcres;
+			expect(found.has(p.id)).toBe(acres !== undefined && acres >= 0.33);
+		}
 	});
 });
 
 describe("words", () => {
 	it("says the conditions as the slots print them", () => {
 		// Unset, a slot names itself.
-		expect(priceWords([])).toBe("Price");
-		expect(priceWords(["to750"])).toBe("$500K – $750K");
-		expect(priceWords(["to1m", "under500"])).toBe("Under $500K +1");
 		expect(whereWords([])).toBe("Where");
 		expect(whereWords(["Cumming", "Suwanee", "Duluth"])).toBe("Cumming +2");
-		expect(kindsWords([])).toBe("Home");
-		expect(kindsWords(["townhome"])).toBe("Townhomes");
-		expect(moreCount({ ...NO_FILTERS, grade: 2, dues: ["low"] })).toBe(2);
 		expect(toggled(["a", "b"], "a")).toEqual(["b"]);
 		expect(toggled(["a"], "b")).toEqual(["a", "b"]);
 	});
@@ -217,5 +175,34 @@ describe("price ranges (phase776)", () => {
 		expect(rangeWords({ lo: 452_000, hi: 898_000 })).toBe("$452K – $898K");
 		expect(rangeWords({ lo: 950_000, hi: 1_240_000 })).toBe("$950K – $1.24M");
 		expect(rangeWords({ lo: 600_000, hi: 600_400 })).toBe("$600K");
+	});
+});
+
+describe("conditions kept by an older build (phase1095)", () => {
+	it("are read without the groups added since, as none", () => {
+		// The agent's Picks draft, kept on the phone before phase1095.
+		const old = {
+			where: ["Cumming"],
+			price: [],
+			kinds: [],
+			grade: null,
+			minutes: null,
+			amenities: [],
+			built: [],
+			size: [],
+			dues: [],
+		} as unknown as FinderFilters;
+		expect(() => findPlaces(PLACES, old)).not.toThrow();
+		expect(findPlaces(PLACES, old)).toHaveLength(10);
+		expect(groupsOn(old)).toEqual(["where"]);
+	});
+
+	it("count a place of work with no most as nothing chosen", () => {
+		expect(
+			groupsOn({ ...NO_FILTERS, commute: { to: "perimeter", max: null } }),
+		).toEqual([]);
+		expect(
+			groupsOn({ ...NO_FILTERS, commute: { to: "perimeter", max: 45 } }),
+		).toEqual(["commute"]);
 	});
 });

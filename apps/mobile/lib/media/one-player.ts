@@ -11,8 +11,12 @@
  *
  * So the rule is held here as well, once, instead of by every screen getting
  * its focus right: a player about to play takes over, and the one that was
- * playing is paused and muted. Whoever is in front resumes its own when it
- * is back in front, and takes over again.
+ * playing is paused. Whoever is in front resumes its own when it is back in
+ * front, and takes over again.
+ *
+ * Paused, not muted (phase1078): a paused player is silent, a muted one stayed
+ * muted when its page came back, and a second write of `muted` close to
+ * another breaks a player's sound (`mute.ts`).
  *
  * In a development bundle a takeover is reported to Metro's log, so an
  * overlap the screens should have prevented shows up as the pair involved.
@@ -22,7 +26,6 @@
 
 /** The part of an expo-video player this needs. */
 export interface Playing {
-	muted: boolean;
 	pause(): void;
 }
 
@@ -39,7 +42,6 @@ export function takeOver(player: Playing, who: string): string | null {
 	current = { player, who };
 	if (before === null || before.player === player) return null;
 	before.player.pause();
-	before.player.muted = true;
 	if (typeof __DEV__ !== "undefined" && __DEV__) {
 		console.warn(`[one-player] ${who} started while ${before.who} was playing`);
 	}

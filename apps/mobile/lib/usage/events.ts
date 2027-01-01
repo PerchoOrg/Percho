@@ -24,6 +24,8 @@ export interface AppOpenEvent extends UsageBase {
 	runtime: string | null;
 	/** The OTA update running, null on the build's own bundle. */
 	updateId: string | null;
+	/** The app started over by itself to run that update: not an open. */
+	updated?: true;
 }
 
 /** The app was put away, after `activeMs` in front. */
@@ -44,6 +46,35 @@ export interface LinkOpenEvent extends UsageBase {
 	path: string;
 	/** True when the link launched the app rather than resumed it. */
 	initial: boolean;
+}
+
+/**
+ * A side-by-side came up with its places loaded (phase1210; of cities and
+ * metro areas since phase1553). The screen's path is a `screen_view` already;
+ * this says how many were compared.
+ */
+export interface CompareOpenEvent extends UsageBase {
+	type: "compare_open";
+	kind: "community" | "city" | "area";
+	places: number;
+}
+
+/**
+ * A tab of the side-by-side was opened: which, among how many places. The bars
+ * are "numbers" since phase1553; they were "tradeoff" until then.
+ */
+export interface CompareTabEvent extends UsageBase {
+	type: "compare_tab";
+	tab: string;
+	places: number;
+}
+
+/** A place's facts were opened: from the side-by-side, its own page, or an agent's list. */
+export interface FactsOpenEvent extends UsageBase {
+	type: "facts_open";
+	from: "compare" | "place" | "picks";
+	/** The community's slug. */
+	place: string;
 }
 
 /**
@@ -104,6 +135,37 @@ export interface AuthEvent extends UsageBase {
 	/** The form the screen was on: `signIn`, `signUp` or `reset`. */
 	mode: string;
 	ok: boolean;
+	/**
+	 * Why it did not go through (phase1614): `canceled` when the sheet was put
+	 * away, else what failed — a figure of failures says nothing without it.
+	 */
+	why?: string;
+}
+
+/** Something broke (phase1614): see `errors.ts`. */
+export interface AppErrorEvent extends UsageBase {
+	type: "app_error";
+	name: string;
+	message: string;
+	stack: string | null;
+	/** Nothing caught it and the app went down. */
+	fatal: boolean;
+	/** The route that would not draw; null for an error outside of one. */
+	screen: string | null;
+	version: string | null;
+	updateId: string | null;
+}
+
+/**
+ * "I'm a real estate agent" tapped, and on which of its rows (phase1514):
+ * the first question card, the You tab or the foot of sign-in. Sent before
+ * any sign-in. From phase1038 to phase1512 it was the answer to the first
+ * open's question, `buyer` or `agent`, with no `from`.
+ */
+export interface RolePickEvent extends UsageBase {
+	type: "role_pick";
+	role: "buyer" | "agent";
+	from?: "question" | "you" | "sign-in";
 }
 
 /** A place opened from the Search tab's finder: what had been asked, and where in the result it was. */
@@ -113,10 +175,21 @@ export interface FinderOpenEvent extends UsageBase {
 	places: number;
 	/** The tile tapped, from 0. */
 	index: number;
-	/** The groups a condition was set in: "where", "price", "kinds"… */
+	/** What was asked, by name: "where", "budget", "kinds:townhome", "traits:ownPool"… */
 	conditions: string[];
-	/** The kind picked from the row of words; "all" for none. */
-	kind: string;
+}
+
+/**
+ * A wait, as the phone saw it (phase1054) — see `timing.ts`. `route` and
+ * `status` are a request's; `status` 0 is no answer at all. A picture's
+ * `route` is what kind of picture it was (`pictureKind`).
+ */
+export interface TimingEvent extends UsageBase {
+	type: "timing";
+	what: "request" | "feed_ready" | "film_start" | "picture";
+	ms: number;
+	route?: string;
+	status?: number;
 }
 
 export type UsageEvent =
@@ -129,8 +202,14 @@ export type UsageEvent =
 	| ShareEvent
 	| SearchEvent
 	| FinderOpenEvent
+	| CompareOpenEvent
+	| CompareTabEvent
+	| FactsOpenEvent
 	| TutorialEndEvent
-	| AuthEvent;
+	| RolePickEvent
+	| AuthEvent
+	| AppErrorEvent
+	| TimingEvent;
 
 type Unstamped<T> = T extends unknown ? Omit<T, "seq" | "at"> : never;
 /** A usage event before the queue numbers and dates it. */

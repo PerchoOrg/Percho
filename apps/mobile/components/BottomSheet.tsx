@@ -14,7 +14,6 @@ import {
 	Modal,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
@@ -26,6 +25,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { haptics } from "../lib/haptics";
 import { colors, radii } from "../theme/tokens";
+import { Text } from "./Text";
 
 type Detent = "medium" | "large";
 const DETENT_FRACTION: Record<Detent, number> = { medium: 0.5, large: 0.9 };

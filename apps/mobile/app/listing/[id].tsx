@@ -5,11 +5,11 @@
  * 零散 还没有改成照片」, 「详情页房子的信息也太少了 你看看fmls传回来的data里有什么
  * 可以显示的」. Off `/demos/home-design-v5` (「做！」), top to bottom:
  *
- *   HomeTitleBar   back · the community over the city · save · more
+ *   HomeTitleBar   back · save · more
  *   PhotoHero      every photo whole, by hand; the next two and "all photos"
- *   Head           price and its last cut, beds · baths · sqft, address,
- *                  the FMLS number and update date, the feed card's highlights
- *   FitCard        ★ locally-derived match & trade-off rows (`lib/listing/fit`)
+ *   Head           price and its last cut, beds · baths · sqft, address, its
+ *                  community (phase1612; it was the bar's title), the
+ *                  FMLS number and update date, the feed card's highlights
  *   About          the agent's remarks, as written
  *   Layout         beds and baths floor by floor
  *   Monthly cost   on the home's own tax bill and HOA when the listing has them
@@ -21,11 +21,19 @@
  *   Listed by      agent, brokerage, their numbers
  *   FMLS           the detail disclosure — the only place the page carries
  *                  FMLS's terms
- *   ActionDock     ✕ / save / Request a tour
+ *   ActionDock     Request a tour
  *
  * Every card can be independently absent — absence over placeholder, always.
- * A listing with no FMLS facts (`detail.home`) keeps the head, fit, remarks,
- * cost and the nearest-schools block it always had.
+ * A listing with no FMLS facts (`detail.home`) keeps the head, remarks, cost
+ * and the nearest-schools block it always had.
+ *
+ * phase1083 (owner, 2026-12-20, 「全部按照推荐的做」 on
+ * `/demos/app-subtraction-v1`) took what the page said twice: the dock's ✕ and
+ * save (the title bar has Back and save), "How it fits you" (it needed three
+ * saved homes, and the feed no longer deals homes) and the three census
+ * figures in "Living in …". The two sentences under Monthly cost were on that
+ * list as a repeat of its rows and are still here: they are the listing's
+ * own tax bill and year and what the association covers, which no row says.
  *
  * Left out, their components still in the repo: the film slide and the
  * cover-cropped carousel (`MediaCarousel`), the rent-out block (`RoiBlock`),
@@ -36,23 +44,24 @@
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import type { InsightTheme } from "@percho/shared/insights";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
 	Pressable,
 	ScrollView,
 	Share,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
+import { DirectionsDisc } from "../../components/DirectionsDisc";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
+import { Text } from "../../components/Text";
+import { UpRow } from "../../components/UpRow";
 import { ActionDock } from "../../components/listing/explore/ActionDock";
 import { CostBlock } from "../../components/listing/explore/CostBlock";
-import { FitCard } from "../../components/listing/explore/FitCard";
 import { InsightRail } from "../../components/listing/explore/InsightRail";
 import { SchoolsBlock } from "../../components/listing/explore/SchoolsBlock";
 import { TourRequestSheet } from "../../components/listing/explore/TourRequestSheet";
@@ -73,21 +82,21 @@ import {
 	PhotoHero,
 } from "../../components/listing/home/HomePhotos";
 import { HomeTitleBar } from "../../components/listing/home/HomeTitleBar";
+import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { coverWideUrl } from "../../lib/api/base";
+import { directionsLabel, openDirections } from "../../lib/directions";
 import { assumptionLine, buildCost } from "../../lib/listing/cost";
 import { useListingDetail } from "../../lib/listing/detail-dto";
 import {
 	buildDockActionEvent,
 	buildExploreOpenEvent,
-	buildFitDwellEvent,
 	buildInsightFocusEvent,
 	buildInsightSourceTapEvent,
 	buildInsightVerifyTapEvent,
 	buildMediaSwipeEvent,
 	buildPhotoFullscreenEvent,
-	buildTradeoffVoteEvent,
 } from "../../lib/listing/explore-events";
-import { deriveFit } from "../../lib/listing/fit";
 import {
 	areaLine,
 	bathsLabel,
@@ -107,28 +116,15 @@ import {
 } from "../../lib/listing/monthly";
 import { useRates } from "../../lib/listing/rates";
 import { buildRoomGroups } from "../../lib/listing/rooms";
-import { useListingSummaries } from "../../lib/listing/summaries";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { openLink } from "../../lib/open-link";
-import { useAuthStore } from "../../state/auth";
+import { openPlace } from "../../lib/place/open-card";
 import { useEventQueue } from "../../state/event-queue";
-import { useFeedSession } from "../../state/feed-session";
 import { useFunnelStore } from "../../state/funnel";
 import { useInsightAffinity } from "../../state/insight-affinity";
 import { useSavedStore } from "../../state/saved";
 import { colors, explore, fonts } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-
-/**
- * The feed's geo-unit id for a city — MUST mirror the server's `citySlug`
- * (`app/api/mobile/feed/route.ts`), because `SignalState.geo` is keyed by it.
- */
-function cityGeoUnitId(city: string, state: string): string {
-	return `city:${`${city}-${state}`
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-|-$/g, "")}`;
-}
 
 /**
  * The communities-only build (`lib/listings-in-app.ts`) has no home screens:
@@ -145,11 +141,11 @@ export default function ListingRoute() {
 }
 
 function ListingExploreScreen() {
-	// `community` is the name the feed card already showed, so the title does
+	// `community` is the name the feed card already showed, so its row does
 	// not wait for the community's own fetch.
 	const params = useLocalSearchParams<{ id?: string; community?: string }>();
 	const insets = useSafeAreaInsets();
-	const { width, height: screenH } = useWindowDimensions();
+	const { width } = useWindowDimensions();
 	const state = useListingDetail(params.id);
 	const rate = useRates();
 	const community = useCommunity(
@@ -164,8 +160,6 @@ function ListingExploreScreen() {
 	const toggleSaved = useSavedStore((s) => s.toggle);
 	const insightAffinity = useInsightAffinity((s) => s.focus);
 	const bumpInsightAffinity = useInsightAffinity((s) => s.bump);
-	const seenListingCount = useFeedSession((s) => s.seenListingIds.length);
-	const geoSignals = useFeedSession((s) => s.signals.geo);
 
 	const listingId = params.id ?? "";
 
@@ -186,82 +180,46 @@ function ListingExploreScreen() {
 		enqueue(buildExploreOpenEvent(ctx()));
 	}, [listingId, enqueue, ctx]);
 
-	// ——— saves → summaries (rail + fit inputs). Listing saves only: the v2
-	// store also holds communities, which no listing endpoint can resolve. ———
-	const savedListingIds = savedItems
-		.filter((item) => item.kind === "listing")
-		.map((item) => item.id);
-	const summaries = useListingSummaries(savedListingIds);
-
 	// ——— overlays ———
 	const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 	const [moreOpen, setMoreOpen] = useState(false);
 	const [tourOpen, setTourOpen] = useState(false);
 
-	// ——— vote (optimistic; the offline-durable queue reports behind it) ———
-	const [vote, setVote] = useState<"worth" | "not" | null>(null);
-
-	// ——— scroll bookkeeping: fit dwell ———
-
-	const fitSpan = useRef<{ y: number; h: number } | null>(null);
-	const fitShownAt = useRef<number | null>(null);
-	const fitDwellMs = useRef(0);
-
-	const settleFitDwell = useCallback((visible: boolean) => {
-		const now = Date.now();
-		if (visible && fitShownAt.current === null) fitShownAt.current = now;
-		if (!visible && fitShownAt.current !== null) {
-			fitDwellMs.current += now - fitShownAt.current;
-			fitShownAt.current = null;
-		}
-	}, []);
-
-	/**
-	 * §5 `fit_dwell`, emitted once when the page is left. The emitter lives in
-	 * a ref so the unmount effect can stay mount-scoped without closing over a
-	 * stale `ctx` (the same staleness class DEVLOG 2026-08-23 records).
-	 */
-	const emitFitDwell = useRef(() => {});
-	emitFitDwell.current = () => {
-		settleFitDwell(false);
-		const e = buildFitDwellEvent(ctx(), { ms: fitDwellMs.current });
-		if (e) enqueue(e);
-	};
-	useEffect(() => () => emitFitDwell.current(), []);
-
-	const handleScroll = (y: number) => {
-		// Fit dwell: visible while any part of the card is inside the viewport.
-		const span = fitSpan.current;
-		if (span) settleFitDwell(span.y < y + screenH && span.y + span.h > y);
-	};
-
+	// Not drawn yet: the page bar alone over the message, so there is a way
+	// back before the home's own title bar (phase915).
 	if (state.status === "loading") {
 		return (
-			<View style={styles.center}>
-				<Text style={styles.dim}>Loading…</Text>
+			<View style={styles.wait}>
+				<PageBar onBack={() => router.back()} />
+				<View style={styles.center}>
+					<Text style={styles.dim}>Loading…</Text>
+				</View>
 			</View>
 		);
 	}
 
 	if (state.status === "missing") {
 		return (
-			<View style={styles.center}>
-				<Text style={styles.centerTitle}>This home is no longer listed.</Text>
-				<Pressable onPress={() => router.back()} style={styles.backBtn}>
-					<Text style={styles.backLabel}>← Back</Text>
-				</Pressable>
+			<View style={styles.wait}>
+				<PageBar onBack={() => router.back()} />
+				<View style={styles.center}>
+					<Text style={styles.centerTitle}>This home is no longer listed.</Text>
+				</View>
 			</View>
 		);
 	}
 
 	if (state.status === "error") {
 		return (
-			<View style={styles.center}>
-				<Text style={styles.centerTitle}>Couldn't load this home.</Text>
-				<Text style={styles.dim}>{state.message}</Text>
-				<Pressable onPress={state.reload} style={styles.backBtn}>
-					<Text style={styles.backLabel}>Try again</Text>
-				</Pressable>
+			<View style={styles.wait}>
+				<PageBar onBack={() => router.back()} />
+				<View style={styles.center}>
+					<Text style={styles.centerTitle}>Couldn't load this home.</Text>
+					<Text style={styles.dim}>{state.message}</Text>
+					<Pressable onPress={state.reload} style={styles.backBtn}>
+						<Text style={styles.backLabel}>Try again</Text>
+					</Pressable>
+				</View>
 			</View>
 		);
 	}
@@ -270,24 +228,6 @@ function ListingExploreScreen() {
 	const home = detail.home;
 	const saved = savedItems.some((item) => item.id === detail.id);
 	const rooms = buildRoomGroups(detail.photos);
-
-	// Saves other than this home — comparing a home to itself teaches nothing.
-	const otherSaves = summaries.filter((s) => s.id !== detail.id);
-
-	const citySignal = geoSignals.find(
-		(g) => g.unitId === cityGeoUnitId(detail.city, detail.state),
-	);
-	const fit = deriveFit({
-		...(detail.price !== undefined ? { price: detail.price } : {}),
-		...(detail.sqft !== undefined ? { sqft: detail.sqft } : {}),
-		...(detail.beds !== undefined ? { beds: detail.beds } : {}),
-		city: detail.city,
-		saves: otherSaves,
-		seenListingCount,
-		...(citySignal
-			? { citySignal: { right: citySignal.right, left: citySignal.left } }
-			: {}),
-	});
 
 	// The home's own HOA and tax bill when the listing has them; the parsed
 	// text and the default rate when it does not.
@@ -358,15 +298,6 @@ function ListingExploreScreen() {
 		.filter((s): s is string => s !== null)
 		.join(" · ");
 
-	const toggleSave = (surface: "dock" | "hero") => {
-		const nowSaved = toggleSaved(detail.id, "listing");
-		if (surface === "dock") {
-			enqueue(
-				buildDockActionEvent(ctx(), { action: nowSaved ? "save" : "unsave" }),
-			);
-		}
-	};
-
 	const openPhotos = (photoIndex: number) => {
 		setViewerIndex(photoIndex);
 		enqueue(
@@ -377,23 +308,24 @@ function ListingExploreScreen() {
 		);
 	};
 	const shareUrl = detail.shareUrl;
+	const address = `${detail.address}, ${cityLine}${detail.zip ? ` ${detail.zip}` : ""}`;
+	const driveTo = {
+		name: detail.address,
+		...(detail.visit ?? { address }),
+	};
 
 	return (
 		<View style={styles.screen}>
 			<HomeTitleBar
-				title={communityName ?? cityLine}
-				{...(communityName ? { subtitle: cityLine } : {})}
 				saved={saved}
 				topInset={insets.top}
 				onBack={() => router.back()}
-				onToggleSave={() => toggleSave("hero")}
+				onToggleSave={() => toggleSaved(detail.id, "listing")}
 				onMore={() => setMoreOpen(true)}
 			/>
 			<ScrollView
 				contentContainerStyle={{ paddingBottom: insets.bottom + 96 }}
 				showsVerticalScrollIndicator={false}
-				scrollEventThrottle={64}
-				onScroll={(e) => handleScroll(e.nativeEvent.contentOffset.y)}
 			>
 				<PhotoHero
 					photos={detail.photos}
@@ -424,10 +356,35 @@ function ListingExploreScreen() {
 						)}
 					</View>
 					{!!specs && <Text style={styles.specs}>{specs}</Text>}
-					<Text style={styles.address}>
-						{detail.address}, {cityLine}
-						{detail.zip ? ` ${detail.zip}` : ""}
-					</Text>
+					{/* The whole line is the button (phase1605). */}
+					<Pressable
+						style={({ pressed }) => [
+							styles.addressRow,
+							pressed && styles.pressed,
+						]}
+						onPress={() => openDirections(driveTo)}
+						hitSlop={8}
+						accessibilityRole="button"
+						accessibilityLabel={directionsLabel(driveTo)}
+					>
+						<Text style={styles.address}>{address}</Text>
+						<DirectionsDisc on="page" />
+					</Pressable>
+					{/* The way up, and where the home is for a buyer who came from
+					    Search, Saved or a message (phase1612). Not drawn where the
+					    community could not be read: it would open nothing. */}
+					{!!detail.communityId && community !== null && (
+						<View style={styles.community}>
+							<UpRow
+								kind="community"
+								name={communityName ?? " "}
+								{...(community ? { slug: community.slug } : {})}
+								{...(community?.heroUrl
+									? { photo: coverWideUrl(community.heroUrl) }
+									: {})}
+							/>
+						</View>
+					)}
 					{/* FMLS number and update date with the listing (13.7.b, 12.3(h)) */}
 					<FmlsListingTag
 						mlsNumber={detail.mlsNumber}
@@ -438,35 +395,6 @@ function ListingExploreScreen() {
 					/>
 					<Chips items={detail.highlights ?? []} />
 				</View>
-
-				{/* ——— FitCard — absent when underivable, never faked ——— */}
-				{fit && (
-					<View
-						style={styles.fit}
-						onLayout={(e) => {
-							fitSpan.current = {
-								y: e.nativeEvent.layout.y,
-								h: e.nativeEvent.layout.height,
-							};
-						}}
-					>
-						<FitCard
-							fit={fit}
-							vote={vote}
-							onVote={(value) => {
-								setVote(value);
-								if (fit.question) {
-									enqueue(
-										buildTradeoffVoteEvent(ctx(), {
-											axis: fit.question.axis,
-											value,
-										}),
-									);
-								}
-							}}
-						/>
-					</View>
-				)}
 
 				<AboutCard paragraphs={detail.description ?? []} />
 
@@ -486,6 +414,10 @@ function ListingExploreScreen() {
 								...(ownTax ? { ownTax } : {}),
 							})}
 						/>
+						{/* What the listing itself says: the tax bill and its year,
+						    what the association covers, its one-time fee. The rows
+						    above are estimates and say none of it (phase1083: taken
+						    out as a repeat, put back the same day — it is not one). */}
 						{costNotes(home).map((line) => (
 							<Text key={line} style={styles.costNote}>
 								{line}
@@ -515,7 +447,7 @@ function ListingExploreScreen() {
 						? { features: home.communityFeatures }
 						: {})}
 					{...(home?.communityUnits ? { units: home.communityUnits } : {})}
-					onOpen={(slug) => router.push(`/community/${slug}`)}
+					onOpen={(slug) => void openPlace([], `/community/${slug}`, "feed")}
 				/>
 
 				{/* ——— After you move in (phase130) — absent when no approved card ——— */}
@@ -575,21 +507,11 @@ function ListingExploreScreen() {
 			</ScrollView>
 
 			<ActionDock
-				saved={saved}
 				bottomInset={insets.bottom}
-				onPass={() => {
-					enqueue(buildDockActionEvent(ctx(), { action: "pass" }));
-					router.back();
-				}}
-				onToggleSave={() => toggleSave("dock")}
 				onTour={() => {
 					enqueue(buildDockActionEvent(ctx(), { action: "tour" }));
-					// Same gate as saving: a tour request is contact, and the
-					// sheet prefills from the account.
-					if (!useAuthStore.getState().session) {
-						router.push("/auth");
-						return;
-					}
+					// No account asked for (phase1614): the sheet takes a name and an
+					// email, which is all an agent needs to answer.
 					setTourOpen(true);
 				}}
 			/>
@@ -619,7 +541,7 @@ function ListingExploreScreen() {
 								accessibilityRole="button"
 								onPress={() => {
 									setMoreOpen(false);
-									router.push(`/community/${community.slug}`);
+									void openPlace([], `/community/${community.slug}`, "feed");
 								}}
 							>
 								<Text style={styles.moreLabel} numberOfLines={1}>
@@ -667,6 +589,7 @@ function ListingExploreScreen() {
 const styles = StyleSheet.create({
 	/** Grey under white cards, so each card is its own (phase546). */
 	screen: { flex: 1, backgroundColor: colors.surface2 },
+	wait: { flex: 1, backgroundColor: explore.bg },
 	center: {
 		flex: 1,
 		alignItems: "center",
@@ -732,13 +655,20 @@ const styles = StyleSheet.create({
 		marginTop: 6,
 		fontFamily: fonts.ui,
 	},
+	addressRow: {
+		marginTop: 3,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	pressed: { opacity: 0.6 },
 	address: {
+		flexShrink: 1,
 		fontSize: 15,
 		color: explore.ink2,
-		marginTop: 3,
 		fontFamily: fonts.ui,
 	},
-	fit: { paddingHorizontal: 12, paddingTop: 12 },
+	community: { marginTop: 12 },
 	costNote: {
 		...textStyles.note,
 		fontSize: 13,

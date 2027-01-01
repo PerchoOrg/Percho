@@ -3,7 +3,6 @@ import { type Playing, letGo, takeOver } from "./one-player";
 
 function player(): Playing & { paused: number } {
 	return {
-		muted: false,
 		paused: 0,
 		pause() {
 			this.paused += 1;
@@ -18,9 +17,7 @@ describe("one film at a time", () => {
 	beforeEach(() => {
 		letGo(card);
 		letGo(hero);
-		card.muted = false;
 		card.paused = 0;
-		hero.muted = false;
 		hero.paused = 0;
 	});
 
@@ -29,11 +26,10 @@ describe("one film at a time", () => {
 		expect(card.paused).toBe(0);
 	});
 
-	it("stops and mutes the one that was playing when another starts", () => {
+	it("stops the one that was playing when another starts", () => {
 		takeOver(card, "feed card");
 		expect(takeOver(hero, "explore film")).toBe("feed card");
 		expect(card.paused).toBe(1);
-		expect(card.muted).toBe(true);
 		expect(hero.paused).toBe(0);
 	});
 

@@ -35,6 +35,17 @@ export function answeredRows(
 	for (const answer of answers ?? []) {
 		const question = TRADEOFFS.find((q) => q.id === answer.cardId);
 		if (!question?.places) continue;
+		// A list question (phase759): the row tapped, in the card's own words.
+		// It has no other door; the answer is changed by removing it.
+		if (question.options !== undefined) {
+			const label =
+				answer.said ??
+				question.options.find((o) => o.id === answer.option)?.label;
+			if (label !== undefined) {
+				out.push({ cardId: question.id, prompt: question.prompt, label });
+			}
+			continue;
+		}
 		const chosen = answer.chose === "left" ? question.left : question.right;
 		const passed = answer.chose === "left" ? question.right : question.left;
 		// The budget's figures and the side of town's highways were named when

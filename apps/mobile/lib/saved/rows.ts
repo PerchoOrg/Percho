@@ -47,13 +47,17 @@ export function areaUnitId(cardId: string): string {
  * endpoint and the feed's city units both carry them — so the line and the
  * card cannot disagree. A price says what it is on its own; any other figure
  * keeps the label the card prints under it, because "A+" or "6 min" alone in
- * a line is not a fact. Undefined when the server sent no figures.
+ * a line is not a fact. The price is the first "$" figure: the HOA fee
+ * (phase1103, "$125/mo") is one too and keeps its words. Undefined when the
+ * server sent no figures.
  */
 export function glanceFact(
 	glance: PlaceGlance | undefined,
 ): string | undefined {
-	const parts = (glance?.cells ?? []).map((c) =>
-		c.value.startsWith("$") ? c.value : `${c.value} ${c.label}`,
+	const cells = glance?.cells ?? [];
+	const price = cells.find((c) => c.value.startsWith("$"));
+	const parts = cells.map((c) =>
+		c === price ? c.value : `${c.value} ${c.label}`,
 	);
 	return parts.length > 0 ? parts.join(" · ") : undefined;
 }

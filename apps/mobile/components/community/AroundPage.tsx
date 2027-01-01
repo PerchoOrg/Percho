@@ -18,8 +18,10 @@ import { LinearGradient } from "expo-linear-gradient";
  *
  * phase686, his picks "D" and "2" off `/demos/nearby-ending-v4` (「现在最后一页
  * 黑色背景 有点不搭配」): the page is white — the poster at its head fading
- * into it, ink type — Watch again is a pill in the place label's slot, and a
- * third side, Resources, holds the community's links as a grid of site icons.
+ * into it, ink type — Watch again is a pill in the place label's slot. A
+ * third side, Tools, held the community's links as a grid of site icons
+ * until phase1083 (owner, 2026-12-20: 「好」 to taking it out — the Explore
+ * page has the same links).
  *
  * phase714: a city's film ends here too, and the rows hold the film's own
  * places. phase715, the owner on the first build: no title — the tabs say
@@ -32,6 +34,12 @@ import { LinearGradient } from "expo-linear-gradient";
  * map has a City | Region switch at its top right — the city and its places,
  * or the metro with the anchors as named dots and no drives.
  *
+ * phase1320, his pick "A" off `/demos/last-page-v1` (「用户没有很容易找到explore
+ * 和home等button 因为highlight等占据大部分面板」): the two ways on stand at the
+ * card's foot and stay there, the photos passing behind them, and the first is
+ * called Explore, as the round button at that end of the card is while the
+ * film plays. Over the tabs they were where nobody had last seen them.
+ *
  * Every control arms a target in `tapSlot` and the FEED acts on it
  * (`state/around.ts`), as every control on a deck card does. A touch bubbles
  * from a control to the page, so the page arms its own catch-all only when no
@@ -39,24 +47,22 @@ import { LinearGradient } from "expo-linear-gradient";
  * control's, and Map and Watch again did nothing.
  */
 import { type Ref, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 import MapView, { Marker, Polygon, Polyline } from "react-native-maps";
 import Svg, { Circle, Path } from "react-native-svg";
 import {
 	type Around,
 	type AroundLevel,
-	type AroundPlace,
+	type MapFrame,
+	type NearCommunity,
 	alsoHereLine,
 	aroundRegion,
 	labelSides,
 	mapPlaces,
 	numberedPlaces,
-	pairRegion,
-	ratingLine,
 	regionFrame,
 } from "../../lib/community/around";
-import { linkGroups } from "../../lib/community/explore";
 import {
 	AROUND_CITY_TAP_TARGET,
 	AROUND_MAP_TAP_TARGET,
@@ -65,14 +71,12 @@ import {
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
-	AROUND_RESOURCES_TAP_TARGET,
-	aroundLinkTarget,
 	aroundPlaceTarget,
 } from "../../lib/gesture/tap-slot";
 import type { AroundMode } from "../../state/around";
 import { colors, fonts, redline } from "../../theme/tokens";
+import { Text } from "../Text";
 import { ActionGlyph } from "../cards/ActionGlyph";
-import { ResourceGrid } from "./ResourceGrid";
 
 /** Photos a row holds. */
 const PER_ROW = 3;
@@ -113,30 +117,33 @@ export function AroundPage({
 	/** Watch again's left edge — past the hero's back button on a page. */
 	againLeft?: number;
 	/**
-	 * The card's two ways on, over the tabs, as worded buttons (phase717;
-	 * owner: 「两个按钮换个形状比如稍微圆角的长方形 名字和顺序是 More about Suwanee /
-	 * Communities in Suwanee」). `more` is the card's Explore — a round button
-	 * until then (phase690) — and `deck` its homes or communities (phase692).
-	 * Each arms `target` like the page's own controls.
+	 * The card's two ways on, at its foot (phase1320), as worded buttons
+	 * (phase717; owner: 「两个按钮换个形状比如稍微圆角的长方形」). `more` is the
+	 * card's Explore — a round button until then (phase690) — and `deck` its
+	 * homes or communities (phase692). Each arms `target` like the page's own
+	 * controls.
 	 *
 	 * Side by side since phase725 (owner: 「有点呆板 搞成左右两个按键」, his pick
-	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its words on two
-	 * lines — half the width does not hold "Communities in Suwanee" on one.
-	 * `label` is read aloud; `lines` is what shows.
+	 * "C" off `/demos/end-page-buttons-v2`): each its icon and its words. No
+	 * name since phase1330 (owner, on Coosawattee River Resort: 「不要写名字了
+	 * 太小了」) — it is over the card already, and a long one shrank the line —
+	 * and "Explore" and "Communities" alone said too little (phase1338:
+	 * 「explore什么不明确 并且communities 也不是很明白」), so "this community"
+	 * and "this city" stand where the name did.
+	 * `label` is read aloud, with the name; `words` is what shows, two lines.
 	 */
-	more?: { target: string; label: string; lines: [string, string] };
+	more?: { target: string; label: string; words: string };
 	deck?: {
 		target: string;
 		label: string;
-		lines: [string, string];
+		words: string;
 		icon: "home" | "homes";
 	};
 }) {
 	const places = numberedPlaces(around);
 	const inCity = around.scope === "city";
-	const resources = linkGroups(around.links);
 	// Each tab is scrolled on its own: where Highlights was left is not where
-	// Map or Tools opens (owner 2026-12-06: 「他们是独立的」).
+	// Map opens (owner 2026-12-06: 「他们是独立的」).
 	const scrolled = useRef<Partial<Record<AroundMode, number>>>({});
 	const control = useRef(false);
 	const press = (target: string) => () => {
@@ -155,15 +162,6 @@ export function AroundPage({
 		// "Highlights" since phase693 (owner: 「rename photos to highlights」).
 		{ mode: "photos", label: "Highlights", target: AROUND_PHOTOS_TAP_TARGET },
 		{ mode: "map", label: "Map", target: AROUND_MAP_TAP_TARGET },
-		...(resources.length > 0
-			? [
-					{
-						mode: "resources" as const,
-						label: "Tools",
-						target: AROUND_RESOURCES_TAP_TARGET,
-					},
-				]
-			: []),
 	];
 	// The picture runs from the page's top to under the title, white by there.
 	const pictureH = top + CONTROL_H + PICTURE_UNDER;
@@ -194,46 +192,6 @@ export function AroundPage({
 			</View>
 
 			<View style={[styles.head, { paddingTop: top + CONTROL_H + 50 }]}>
-				{(more || deck) && (
-					<View style={styles.ways}>
-						{more && (
-							<View
-								style={[styles.way, styles.wayFirst]}
-								onTouchStart={press(more.target)}
-								accessibilityRole="button"
-								accessibilityLabel={more.label}
-							>
-								<ActionGlyph name="explore" color={colors.onCard} />
-								<Text
-									style={[styles.wayText, styles.wayFirstText]}
-									numberOfLines={2}
-									adjustsFontSizeToFit
-									minimumFontScale={WAY_MIN_SCALE}
-								>
-									{more.lines.join("\n")}
-								</Text>
-							</View>
-						)}
-						{deck && (
-							<View
-								style={styles.way}
-								onTouchStart={press(deck.target)}
-								accessibilityRole="button"
-								accessibilityLabel={deck.label}
-							>
-								<ActionGlyph name={deck.icon} color={colors.accent} />
-								<Text
-									style={styles.wayText}
-									numberOfLines={2}
-									adjustsFontSizeToFit
-									minimumFontScale={WAY_MIN_SCALE}
-								>
-									{deck.lines.join("\n")}
-								</Text>
-							</View>
-						)}
-					</View>
-				)}
 				<View style={styles.seg}>
 					{tabs.map((t) => (
 						<View
@@ -263,12 +221,7 @@ export function AroundPage({
 					scrolled.current[mode] = e.nativeEvent.contentOffset.y;
 				}}
 			>
-				{mode === "resources" ? (
-					<ResourceGrid
-						groups={resources}
-						touch={(url) => press(aroundLinkTarget(url))}
-					/>
-				) : mode === "photos" ? (
+				{mode === "photos" ? (
 					<>
 						{around.kinds.map((kind) => (
 							<View key={kind.key} style={styles.kind}>
@@ -361,6 +314,53 @@ export function AroundPage({
 					</>
 				)}
 			</ScrollView>
+
+			{/* Over the scroller: always in reach, wherever the photos are. */}
+			{(more || deck) && (
+				<View style={styles.foot}>
+					<LinearGradient
+						colors={["rgba(255,255,255,0)", "#FFFFFF"]}
+						style={styles.footFade}
+						pointerEvents="none"
+					/>
+					{more && (
+						<View
+							style={[styles.way, styles.wayFirst]}
+							onTouchStart={press(more.target)}
+							accessibilityRole="button"
+							accessibilityLabel={more.label}
+						>
+							<ActionGlyph name="explore" color={colors.onCard} />
+							<Text
+								style={[styles.wayText, styles.wayFirstText]}
+								numberOfLines={2}
+								adjustsFontSizeToFit
+								minimumFontScale={WAY_MIN_SCALE}
+							>
+								{more.words}
+							</Text>
+						</View>
+					)}
+					{deck && (
+						<View
+							style={styles.way}
+							onTouchStart={press(deck.target)}
+							accessibilityRole="button"
+							accessibilityLabel={deck.label}
+						>
+							<ActionGlyph name={deck.icon} color={colors.accent} />
+							<Text
+								style={styles.wayText}
+								numberOfLines={2}
+								adjustsFontSizeToFit
+								minimumFontScale={WAY_MIN_SCALE}
+							>
+								{deck.words}
+							</Text>
+						</View>
+					)}
+				</View>
+			)}
 		</View>
 	);
 }
@@ -368,12 +368,17 @@ export function AroundPage({
 /** The height of the row of discs Watch again sits level with. */
 const CONTROL_H = 36;
 /**
- * How far a way on's words may shrink to keep a long name on its line: half
- * the page leaves about 110 pt for "Homes for sale" / "in Peachtree Corners".
+ * How far a way on's words may shrink on a narrow card, or in a language
+ * whose words are longer: half of a 393 pt phone's leaves 109 pt.
  */
 const WAY_MIN_SCALE = 0.8;
 /** How much of the picture shows under that row before the page is white. */
 const PICTURE_UNDER = 110;
+/** A way on's height, and the room under it to the card's edge. */
+const WAY_H = 54;
+const FOOT_PAD = 16;
+/** Where the photos go to white, above them. */
+const FOOT_FADE = 24;
 
 /**
  * A city map's two views, `City | Region`, at the map's top right (phase717).
@@ -428,16 +433,27 @@ export function AroundMap({
 	mapRef,
 	focus,
 	level = "city",
+	near,
+	onNear,
+	onPress,
 }: {
 	around: Around;
 	still?: boolean;
 	selected?: string | null;
 	onSelect?: (id: string) => void;
 	mapRef?: Ref<MapView>;
-	/** Open on this place, a few streets either side, instead of on them all. */
-	focus?: { lat: number; lng: number } | null;
+	/** Open on this view instead of on every place. */
+	focus?: MapFrame | null;
 	/** Which view a city's map shows; a place opened on is in the city. */
 	level?: AroundLevel;
+	/**
+	 * The communities near the picked place, while its card is open
+	 * (phase1338): each its price at its point, and no other place's photo.
+	 */
+	near?: readonly NearCommunity[];
+	onNear?: (slug: string) => void;
+	/** A tap on the map itself, not on a mark. */
+	onPress?: () => void;
 }) {
 	const all = aroundRegion(around);
 	if (!all) return null;
@@ -446,17 +462,7 @@ export function AroundMap({
 		lat !== undefined && lng !== undefined ? { lat, lng } : undefined;
 	const city = around.scope === "city" ? around.region : undefined;
 	const wide = level === "region" && !focus ? regionFrame(around) : null;
-	// Opened on a place: the community and the place together (phase698).
-	const region = !focus
-		? (wide ?? all)
-		: home
-			? pairRegion(home, focus)
-			: {
-					latitude: focus.lat,
-					longitude: focus.lng,
-					latitudeDelta: FOCUS_DELTA,
-					longitudeDelta: FOCUS_DELTA,
-				};
+	const region = focus ?? wide ?? all;
 	const picked =
 		selected && !wide
 			? mapPlaces(around).find((p) => p.id === selected)
@@ -467,8 +473,12 @@ export function AroundMap({
 		<MapView
 			// A new focus or view is a new starting view: `initialRegion` is
 			// read once.
-			key={`${wide ? "region" : "places"}|${focus ? `${focus.lat},${focus.lng}` : "all"}`}
+			key={`${wide ? "region" : "places"}|${focus ? `${focus.latitude},${focus.longitude}` : "all"}`}
 			ref={mapRef}
+			onPress={(e) => {
+				// iOS says "press" for a mark's tap too.
+				if (e.nativeEvent.action !== "marker-press") onPress?.();
+			}}
 			style={StyleSheet.absoluteFill}
 			mapType="mutedStandard"
 			showsPointsOfInterests
@@ -516,15 +526,49 @@ export function AroundMap({
 					<HomeHeart />
 				</Marker>
 			)}
-			{(wide ? [] : mapPlaces(around)).map((p) => (
-				<PhotoPin
-					key={p.id}
-					place={p}
-					selected={p.id === selected}
-					onPress={onSelect ? () => onSelect(p.id) : undefined}
+			{near?.map((c) => (
+				<PriceTag
+					key={c.slug}
+					community={c}
+					onPress={onNear ? () => onNear(c.slug) : undefined}
 				/>
 			))}
+			{(wide ? [] : near ? (picked ? [picked] : []) : mapPlaces(around)).map(
+				(p) => (
+					<PhotoPin
+						key={p.id}
+						place={p}
+						selected={p.id === selected}
+						onPress={onSelect ? () => onSelect(p.id) : undefined}
+					/>
+				),
+			)}
 		</MapView>
+	);
+}
+
+/** A community near the picked place: its median price where it stands. */
+function PriceTag({
+	community,
+	onPress,
+}: {
+	community: NearCommunity;
+	onPress?: () => void;
+}) {
+	return (
+		<Marker
+			coordinate={{ latitude: community.lat, longitude: community.lng }}
+			anchor={{ x: 0.5, y: 0.5 }}
+			onPress={onPress}
+			zIndex={1}
+			tracksViewChanges={false}
+		>
+			<View style={styles.tag}>
+				<Text style={styles.tagText} numberOfLines={1}>
+					{community.price ?? community.name}
+				</Text>
+			</View>
+		</Marker>
 	);
 }
 
@@ -642,67 +686,6 @@ function HomeHeart() {
 const HEART = 36;
 const HEART_RED = "#E5484D";
 
-/**
- * What a picked place is, under the map (owner 2026-12-04: 「下方显示一些基本
- * highlight介绍」): its photo, its kind and distance, Google's rating, Google's
- * own one-line description when there is one, and what a centre holds.
- */
-export function PlaceCard({
-	place,
-	from,
-}: {
-	place: AroundPlace & { kind?: string };
-	/**
-	 * The community the distance is measured from: "0.7 mi from Avensong".
-	 * `null` for a city's place, which shows no distance (phase722).
-	 */
-	from?: string | null;
-}) {
-	const ink = styles.cardInk;
-	const dim = styles.cardDim;
-	const rating = ratingLine(place);
-	return (
-		<View style={styles.card}>
-			<Image
-				source={{ uri: place.photoUrl }}
-				style={styles.cardPhoto}
-				resizeMode="cover"
-			/>
-			<View style={styles.cardText}>
-				<Text style={[styles.cardName, ink]} numberOfLines={2}>
-					{place.name}
-				</Text>
-				<Text style={[styles.cardMeta, dim]} numberOfLines={2}>
-					{[
-						place.type ?? place.kind,
-						from === null
-							? ""
-							: from
-								? `${place.distance} from ${from}`
-								: place.distance,
-					]
-						.filter(Boolean)
-						.join(" · ")}
-				</Text>
-				{!!rating && <Text style={[styles.cardMeta, dim]}>{rating}</Text>}
-				{!!place.summary && (
-					<Text style={[styles.cardSummary, ink]} numberOfLines={3}>
-						{place.summary}
-					</Text>
-				)}
-				{!!place.alsoHere?.length && (
-					<Text style={[styles.cardMeta, dim]} numberOfLines={2}>
-						Also here: {place.alsoHere.join(", ")}
-					</Text>
-				)}
-			</View>
-		</View>
-	);
-}
-
-/** How close a focused map opens: a few streets either side. */
-const FOCUS_DELTA = 0.02;
-
 const styles = StyleSheet.create({
 	listThumb: {
 		width: 44,
@@ -710,29 +693,6 @@ const styles = StyleSheet.create({
 		borderRadius: 6,
 		backgroundColor: colors.surface2,
 	},
-	card: {
-		flexDirection: "row",
-		gap: 12,
-		padding: 10,
-		borderRadius: 16,
-		backgroundColor: colors.bg,
-		shadowColor: colors.ink,
-		shadowOpacity: 0.18,
-		shadowRadius: 10,
-		shadowOffset: { width: 0, height: 3 },
-	},
-	cardPhoto: { width: 84, height: 84, borderRadius: 10 },
-	cardText: { flex: 1, gap: 2 },
-	cardName: { fontFamily: fonts.ui, fontSize: 16, fontWeight: "700" },
-	cardMeta: { fontFamily: fonts.ui, fontSize: 13 },
-	cardSummary: {
-		fontFamily: fonts.ui,
-		fontSize: 14,
-		lineHeight: 19,
-		marginTop: 2,
-	},
-	cardInk: { color: colors.ink },
-	cardDim: { color: colors.ink2 },
 	page: {
 		position: "absolute",
 		top: 0,
@@ -763,25 +723,45 @@ const styles = StyleSheet.create({
 		color: colors.onCard,
 	},
 	head: { paddingHorizontal: 20 },
-	ways: { flexDirection: "row", gap: 10 },
+	foot: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: 0,
+		flexDirection: "row",
+		gap: 10,
+		paddingBottom: FOOT_PAD,
+		paddingHorizontal: 16,
+		// Solid, and it takes the touch: a photo under it is not tapped by a
+		// finger that lands between the two.
+		backgroundColor: colors.bg,
+	},
+	footFade: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		top: -FOOT_FADE,
+		height: FOOT_FADE,
+	},
 	way: {
 		flex: 1,
 		flexDirection: "row",
 		alignItems: "center",
+		justifyContent: "center",
 		gap: 7,
-		height: 54,
+		height: WAY_H,
 		borderRadius: 10,
-		paddingHorizontal: 10,
+		paddingHorizontal: 8,
 		borderWidth: 1.5,
 		borderColor: colors.accent,
 		backgroundColor: colors.bg,
 	},
 	wayFirst: { backgroundColor: colors.accent },
 	wayText: {
-		flex: 1,
+		flexShrink: 1,
 		fontFamily: fonts.ui,
-		fontSize: 14,
-		lineHeight: 18,
+		fontSize: 16,
+		lineHeight: 20,
 		fontWeight: "600",
 		color: colors.accent,
 	},
@@ -791,7 +771,6 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface2,
 		borderRadius: 10,
 		padding: 3,
-		marginTop: 14,
 	},
 	segItem: {
 		flex: 1,
@@ -814,7 +793,11 @@ const styles = StyleSheet.create({
 	},
 	segTextOn: { color: colors.accent },
 	body: { flex: 1, marginTop: 12 },
-	bodyContent: { paddingHorizontal: 20, paddingBottom: 96 },
+	/** The last row clears the ways on. */
+	bodyContent: {
+		paddingHorizontal: 20,
+		paddingBottom: WAY_H + FOOT_PAD + FOOT_FADE,
+	},
 	kind: { marginBottom: 14 },
 	kindLabel: {
 		fontFamily: fonts.ui,
@@ -874,6 +857,20 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		fontWeight: "600",
 		color: colors.ink,
+	},
+	tag: {
+		borderRadius: 12,
+		borderWidth: 1.5,
+		borderColor: colors.accent,
+		backgroundColor: colors.bg,
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+	},
+	tagText: {
+		fontFamily: fonts.ui,
+		fontSize: 13,
+		fontWeight: "700",
+		color: colors.accent,
 	},
 	levelsAt: { position: "absolute", top: 8, right: 8 },
 	levels: {

@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	type ShelfEntry,
-	buildShelves,
-	buildTiles,
-	shelfCountLine,
-	shelfListingIds,
-} from "./shelves";
+import { type ShelfEntry, buildShelves, buildTiles } from "./shelves";
 
 const home = (id: string, place?: string): ShelfEntry => ({
 	id,
@@ -23,12 +17,11 @@ const hood = (id: string, place: string): ShelfEntry => ({
 	sub: `${place}, GA · Forsyth County`,
 	href: `/community/${id}`,
 });
-const area = (id: string, place: string, areaKey?: string): ShelfEntry => ({
+const area = (id: string, place: string): ShelfEntry => ({
 	id,
 	kind: "area",
 	place,
 	placeLine: "Woodstock, GA · Cherokee County",
-	...(areaKey ? { areaKey } : {}),
 });
 
 describe("buildShelves", () => {
@@ -45,14 +38,11 @@ describe("buildShelves", () => {
 
 	it("turns a saved area into the shelf header rather than a card", () => {
 		const { shelves } = buildShelves([
-			area("area-woodstock", "Woodstock", "cherokee"),
+			area("area-woodstock", "Woodstock"),
 			home("h1", "Woodstock"),
 		]);
 		expect(shelves).toHaveLength(1);
-		expect(shelves[0]?.area).toEqual({
-			id: "area-woodstock",
-			areaKey: "cherokee",
-		});
+		expect(shelves[0]?.area).toEqual({ id: "area-woodstock" });
 		// The area contributes NO card — it is the header.
 		expect(shelves[0]?.cards.map((c) => c.id)).toEqual(["h1"]);
 	});
@@ -61,8 +51,6 @@ describe("buildShelves", () => {
 		const { shelves } = buildShelves([area("area-dallas", "Dallas")]);
 		expect(shelves[0]?.place).toBe("Dallas");
 		expect(shelves[0]?.cards).toEqual([]);
-		// No lens figures outside the covered metro — no key, and that is fine.
-		expect(shelves[0]?.area?.areaKey).toBeUndefined();
 	});
 
 	it("holds back a save whose place has not resolved yet", () => {
@@ -84,76 +72,44 @@ describe("buildShelves", () => {
 	});
 });
 
-describe("shelfCountLine", () => {
-	it("pluralises each kind and omits the one that is absent", () => {
-		const { shelves } = buildShelves([
-			home("h1", "Woodstock"),
-			home("h2", "Woodstock"),
-			hood("c1", "Woodstock"),
-		]);
-		expect(shelfCountLine(shelves[0] as never)).toBe("2 homes · 1 community");
-		const only = buildShelves([hood("c1", "Marietta")]).shelves[0];
-		expect(shelfCountLine(only as never)).toBe("1 community");
-	});
-
-	it("is empty for a shelf that is only its header", () => {
-		const { shelves } = buildShelves([area("area-dallas", "Dallas")]);
-		expect(shelfCountLine(shelves[0] as never)).toBe("");
-	});
-});
-
-describe("shelfListingIds", () => {
-	it("returns the homes only, in shelf order", () => {
-		const { shelves } = buildShelves([
-			home("h1", "Woodstock"),
-			hood("c1", "Woodstock"),
-			home("h2", "Woodstock"),
-		]);
-		expect(shelfListingIds(shelves[0] as never)).toEqual(["h1", "h2"]);
-	});
-});
-
 describe("buildTiles", () => {
 	it("makes a tile of every resolved save, an area included, in saved order", () => {
+		const lines = {
+			name: "Ashley Crossing",
+			where: "Cumming, GA",
+			price: "$450K–$900K",
+			figures: ["A+ schools"],
+		};
 		const tiles = buildTiles([
-			{ ...hood("c1", "Cumming"), fact: "Schools Top 12%" },
+			{ ...hood("c1", "Cumming"), lines },
 			{
-				...area("area-city:alpharetta", "Alpharetta", "fulton"),
+				...area("area-city:alpharetta", "Alpharetta"),
 				href: "/city/alpharetta",
 			},
 			home("h1", "Cumming"),
 		]);
-		expect(tiles.map((t) => [t.kind, t.title, t.sub])).toEqual([
-			["community", "Ashley Crossing", "Cumming, GA · Forsyth County"],
-			["area", "Alpharetta", "Woodstock, GA · Cherokee County"],
-			["listing", "$624,000 · 4 bd", "Cumming"],
-		]);
-		expect(tiles[0]?.fact).toBe("Schools Top 12%");
+		expect(tiles.map((t) => t.kind)).toEqual(["community", "area", "listing"]);
+		expect(tiles[0]?.lines).toBe(lines);
 		expect(tiles[1]?.href).toBe("/city/alpharetta");
 	});
 
-	it("gives the grid the finder's line: where, then the price", () => {
+	it("falls back to the name and line a save kept from an older build had", () => {
 		const tiles = buildTiles([
-			{ ...hood("c1", "Cumming"), fact: "$685K · A+ school grade" },
-			{ ...area("area-city:alpharetta", "Alpharetta", "fulton"), fact: "A" },
-			home("h1", "Cumming"),
+			hood("c1", "Cumming"),
+			area("area-city:alpharetta", "Alpharetta"),
 		]);
-		expect(tiles.map((t) => [t.where, t.price])).toEqual([
-			["Cumming", "$685K"],
-			["Cherokee County", undefined],
-			["Cumming", undefined],
-		]);
-	});
-
-	it("prints a community's price range over its card's figure", () => {
-		const [tile] = buildTiles([
+		expect(tiles.map((t) => t.lines)).toEqual([
 			{
-				...hood("c1", "Cumming"),
-				fact: "$685K · A+ school grade",
-				priceRange: "$450K – $900K",
+				name: "Ashley Crossing",
+				where: "Cumming, GA · Forsyth County",
+				figures: [],
+			},
+			{
+				name: "Alpharetta",
+				where: "Woodstock, GA · Cherokee County",
+				figures: [],
 			},
 		]);
-		expect(tile?.price).toBe("$450K – $900K");
 	});
 
 	it("leaves out a save that has not resolved", () => {

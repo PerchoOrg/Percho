@@ -18,32 +18,54 @@
  * signs in, `onAuthStateChange` fills the store and the effect below leaves
  * the screen — back to the caller, or on to Set a password after a reset.
  *
- * Opened by "agent or buyer?" (phase876, `lib/agent/role-ask.ts`) it carries
- * `role`: no Cancel and no swipe, a Back to the question instead, and sign-up
- * first. The two pages are laid out alike (phase885, owner: 「buyer account
- * 和 agent account creation 页面应该是一致的」): the agent's says it is step
- * 1 of 2, the buyer's ends on "Not now". Neither has a subtitle (phase884,
- * owner: 「不要小标题解释 以及除了第一页之外的其他bullet points」) — the
- * reasons to sign up are on the question's own page.
+ * Opened by "agent or buyer?" for an agent (phase876,
+ * `lib/agent/role-ask.ts`) it carries `role=agent`: no Cancel and no swipe, a
+ * Back to the question instead, sign-up first, and "step 1 of 2". No subtitle
+ * (phase884, owner: 「不要小标题解释 以及除了第一页之外的其他bullet points」) —
+ * the reasons to sign up are on the question's own page. A buyer had the same
+ * page ending on "Not now" until phase1083 (owner 2026-12-20, on
+ * `/demos/app-subtraction-v1`): a buyer now goes from the question to the
+ * feed, and meets this screen as plain sign-in at the first heart.
+ *
+ * phase1514 (owner 2026-12-29, 「按照你说的做」 on `/demos/content-first-v1`):
+ *   - a phone no account has been signed in on opens on "Create account"
+ *     (`useAuthStore`'s `returning`), and one opened by a heart says what it
+ *     is keeping: "Save Seven Oaks" (`pendingSaveName`);
+ *   - Apple and Google say "Continue with", which is true of both forms —
+ *     still under the email form, as he set on 2026-11-14;
+ *   - opened from an agent's list on this phone (`keep=<code>`, phase1643) it
+ *     says whose list it keeps, with the name the agent knows them by already
+ *     in: what the agent calls them, for them to change;
+ *   - the foot has "I'm a real estate agent" as a row: it turns this screen
+ *     into the agent's (`role=agent`). There is no question to go back to —
+ *     the agent's Back takes the tap back and leaves the screen.
  */
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
-	Image,
 	KeyboardAvoidingView,
+	Text as NativeText,
 	Platform,
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
-	TextInput,
 	View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AgentRow } from "../components/AgentRow";
+import { Face } from "../components/Face";
+import { GoogleButton } from "../components/GoogleButton";
+import { Text, TextInput } from "../components/Text";
+import { PageBar, PageTitle } from "../components/page-bar/PageBar";
+import {
+	COLLAPSE_SCROLL_THROTTLE,
+	usePageCollapse,
+} from "../hooks/use-page-collapse";
 import {
 	appleSignInAvailable,
+	outcome,
 	requestEmailCode,
 	signInWithApple,
 	signInWithGoogle,
@@ -60,13 +82,13 @@ import {
 } from "../lib/auth-form";
 import { trackUsage } from "../lib/usage/track";
 import { useAuthStore } from "../state/auth";
-import { useRoleAsk } from "../state/role-ask";
+import { firstName, usePhonePicks } from "../state/phone-picks";
+import { startAgent, useRoleAsk } from "../state/role-ask";
+import { pendingSaveName } from "../state/saved";
 import { colors, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 
 type Mode = "signIn" | "signUp" | "reset";
-
-const GOOGLE_G = require("../assets/google-g.png");
 
 const TITLES: Record<Mode, string> = {
 	signIn: "Sign in",
@@ -76,15 +98,29 @@ const TITLES: Record<Mode, string> = {
 
 export default function AuthScreen() {
 	const insets = useSafeAreaInsets();
+	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
 	const session = useAuthStore((s) => s.session);
 	const setStage = useRoleAsk((s) => s.set);
-	const { role } = useLocalSearchParams<{ role?: string }>();
-	const flow = role === "agent" || role === "buyer" ? role : null;
+	const { role, keep } = useLocalSearchParams<{
+		role?: string;
+		keep?: string;
+	}>();
+	const agentFlow = role === "agent";
 
 	const [appleAvailable, setAppleAvailable] = useState(false);
-	const [mode, setMode] = useState<Mode>(flow ? "signUp" : "signIn");
+	const [mode, setMode] = useState<Mode>(() =>
+		agentFlow || !useAuthStore.getState().returning ? "signUp" : "signIn",
+	);
+	/** The place whose heart opened this screen, when the heart said. */
+	const [saving] = useState(pendingSaveName);
 	/** Reset only: whether the code has been sent and we are waiting for it. */
 	const [codeSent, setCodeSent] = useState(false);
+	/** The agent's list this is to keep, and what its reader is called. */
+	const [list] = useState(() =>
+		usePhonePicks.getState().lists.find((l) => l.code === keep),
+	);
+	const [name, setName] = useState(list?.name ?? "");
+	const [naming, setNaming] = useState(!list?.name);
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [code, setCode] = useState("");
@@ -119,8 +155,8 @@ export default function AuthScreen() {
 	const runApple = async () => {
 		setError(null);
 		setBusy(true);
-		const res = await signInWithApple();
-		trackUsage({ type: "auth", method: "apple", mode, ok: res.ok });
+		const res = await signInWithApple(name.trim() || undefined);
+		trackUsage({ type: "auth", method: "apple", mode, ...outcome(res) });
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
 	};
@@ -129,7 +165,7 @@ export default function AuthScreen() {
 		setError(null);
 		setBusy(true);
 		const res = await signInWithGoogle();
-		trackUsage({ type: "auth", method: "google", mode, ok: res.ok });
+		trackUsage({ type: "auth", method: "google", mode, ...outcome(res) });
 		setBusy(false);
 		if (!res.ok && res.error) setError(res.error);
 	};
@@ -149,9 +185,9 @@ export default function AuthScreen() {
 		const addr = normalizeEmail(email);
 		const res =
 			mode === "signUp"
-				? await signUpWithPassword(addr, password)
+				? await signUpWithPassword(addr, password, name.trim() || undefined)
 				: await signInWithPassword(addr, password);
-		trackUsage({ type: "auth", method: "password", mode, ok: res.ok });
+		trackUsage({ type: "auth", method: "password", mode, ...outcome(res) });
 		setBusy(false);
 		// Success dismisses via the session effect; only failure lands here.
 		if (!res.ok) setError(res.error ?? "That didn’t work.");
@@ -210,30 +246,40 @@ export default function AuthScreen() {
 		/>
 	);
 
-	/** Back to "agent or buyer?", answered afresh. */
-	const backToQuestion = () => {
+	/** "I'm a real estate agent" taken back: the phone owes nothing again. */
+	const leaveAgent = () => {
 		setStage("none");
-		router.replace("/welcome");
-	};
-
-	const notNow = () => {
-		setStage("done");
 		router.back();
 	};
 
-	const title =
-		mode === "signUp" && flow === "agent"
-			? "Create your agent account"
-			: mode === "signUp" && flow === "buyer"
-				? "Create your account"
-				: TITLES[mode];
+	/** The foot's row: this screen becomes the agent's first step. */
+	const becomeAgent = () => {
+		startAgent("sign-in");
+		router.setParams({ role: "agent" });
+		switchMode("signUp");
+	};
 
+	const keeping = mode === "signUp" && !agentFlow && saving !== null;
+	const title =
+		mode !== "signUp"
+			? TITLES[mode]
+			: agentFlow
+				? "Create your agent account"
+				: keeping
+					? `Save ${saving}`
+					: TITLES.signUp;
+
+	const agentName = list ? firstName(list.agent.name) : null;
 	const sub =
 		mode === "reset"
 			? "We’ll email you a 6-digit code. Enter it, then choose a new password."
-			: flow
+			: agentFlow
 				? null
-				: "Keep what you save, and pick up on any device.";
+				: agentName
+					? `Keep ${agentName}’s list, and hear when ${agentName} writes.`
+					: keeping
+						? "Create an account to keep it on any device."
+						: "Keep what you save, and pick up on any device.";
 
 	const cta = (label: string, onPress: () => void) => (
 		<Pressable
@@ -255,40 +301,37 @@ export default function AuthScreen() {
 			style={styles.screen}
 			behavior={Platform.OS === "ios" ? "padding" : undefined}
 		>
+			{agentFlow ? (
+				<>
+					<Stack.Screen options={{ gestureEnabled: false }} />
+					<PageBar
+						onBack={leaveAgent}
+						discLabel="Back"
+						title={title}
+						collapsed={collapsed}
+						right={<Text style={styles.step}>STEP 1 OF 2</Text>}
+					/>
+				</>
+			) : (
+				<PageBar
+					onClose={() => router.back()}
+					discLabel="Close sign-in"
+					title={title}
+					collapsed={collapsed}
+				/>
+			)}
 			<ScrollView
 				contentContainerStyle={[
 					styles.body,
-					{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+					{ paddingBottom: insets.bottom + 24 },
 				]}
 				keyboardShouldPersistTaps="handled"
+				onScroll={onScroll}
+				scrollEventThrottle={COLLAPSE_SCROLL_THROTTLE}
 			>
-				{flow ? (
-					<View style={styles.flowBar}>
-						<Stack.Screen options={{ gestureEnabled: false }} />
-						<Pressable
-							style={styles.back}
-							onPress={backToQuestion}
-							accessibilityRole="button"
-							accessibilityLabel="Back to agent or buyer"
-						>
-							<Text style={styles.backTxt}>‹ Back</Text>
-						</Pressable>
-						{flow === "agent" ? (
-							<Text style={styles.step}>STEP 1 OF 2</Text>
-						) : null}
-					</View>
-				) : (
-					<Pressable
-						style={styles.cancel}
-						onPress={() => router.back()}
-						accessibilityRole="button"
-						accessibilityLabel="Close sign-in"
-					>
-						<Text style={styles.cancelTxt}>Cancel</Text>
-					</Pressable>
-				)}
-
-				<Text style={styles.title}>{title}</Text>
+				<PageTitle flush onLayout={onTitleLayout}>
+					{title}
+				</PageTitle>
 				{sub ? (
 					<Text style={styles.sub}>{sub}</Text>
 				) : (
@@ -325,8 +368,45 @@ export default function AuthScreen() {
 					</>
 				) : (
 					<>
+						{agentName && mode === "signUp" && !agentFlow ? (
+							naming ? (
+								<TextInput
+									style={styles.input}
+									value={name}
+									onChangeText={setName}
+									placeholder="Your name"
+									placeholderTextColor={colors.ink3}
+									textContentType="name"
+									autoComplete="name"
+									maxLength={80}
+									editable={!busy}
+								/>
+							) : (
+								<View style={styles.name}>
+									<Face name={name} photoUrl={null} size={38} />
+									<View style={styles.nameText}>
+										<NativeText style={styles.nameIs} numberOfLines={1}>
+											{name}
+										</NativeText>
+										<Text
+											style={styles.nameOf}
+										>{`The name ${agentName} knows you by`}</Text>
+									</View>
+									<Pressable
+										onPress={() => setNaming(true)}
+										hitSlop={12}
+										accessibilityRole="button"
+									>
+										<Text style={styles.footLink}>Change</Text>
+									</Pressable>
+								</View>
+							)
+						) : null}
 						{emailInput}
 						<TextInput
+							// A field of its own: iOS goes on offering a strong password in
+							// one that began as a new password (phase1645).
+							key={mode}
 							ref={passwordRef}
 							style={styles.input}
 							value={password}
@@ -367,16 +447,14 @@ export default function AuthScreen() {
 
 				{/* Apple and Google sit under the email form, after an "or"
 				    (owner 2026-11-14: "Sign in with Google 放到登录框下面") —
-				    on the agent's and the buyer's page alike (phase885). */}
+				    the agent's page has them too (phase885). */}
 				{mode !== "reset" ? (
 					<>
 						<Text style={styles.divider}>or</Text>
 						{appleAvailable ? (
 							<AppleAuthentication.AppleAuthenticationButton
 								buttonType={
-									mode === "signUp"
-										? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP
-										: AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
+									AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
 								}
 								buttonStyle={
 									AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
@@ -386,21 +464,11 @@ export default function AuthScreen() {
 								onPress={busy ? () => {} : runApple}
 							/>
 						) : null}
-						{/* Google's branding rules: white, a grey outline, the
-							    full-colour G, and "Sign in / up with Google". */}
-						<Pressable
-							style={styles.googleBtn}
+						<GoogleButton
+							label="Continue with Google"
 							onPress={runGoogle}
 							disabled={busy}
-							accessibilityRole="button"
-						>
-							<Image source={GOOGLE_G} style={styles.googleG} />
-							<Text style={styles.googleTxt}>
-								{mode === "signUp"
-									? "Sign up with Google"
-									: "Sign in with Google"}
-							</Text>
-						</Pressable>
+						/>
 					</>
 				) : null}
 
@@ -438,14 +506,10 @@ export default function AuthScreen() {
 							Back to sign in
 						</Text>
 					)}
-					{flow === "buyer" ? (
-						<Pressable
-							style={styles.notNow}
-							onPress={notNow}
-							accessibilityRole="button"
-						>
-							<Text style={styles.notNowTxt}>Not now</Text>
-						</Pressable>
+					{!agentFlow && mode !== "reset" ? (
+						<View style={styles.agentRow}>
+							<AgentRow onPress={becomeAgent} />
+						</View>
 					) : null}
 				</View>
 			</ScrollView>
@@ -456,26 +520,8 @@ export default function AuthScreen() {
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	body: { flexGrow: 1, paddingHorizontal: 24 },
-	cancel: {
-		alignSelf: "flex-end",
-		minHeight: 44,
-		justifyContent: "center",
-		paddingHorizontal: 4,
-	},
-	cancelTxt: { ...textStyles.headline, color: colors.ink2 },
-	flowBar: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-		minHeight: 44,
-	},
-	back: { minHeight: 44, justifyContent: "center", paddingRight: 12 },
-	backTxt: { ...textStyles.headline, color: colors.accent },
 	step: { ...textStyles.caption, color: colors.ink3 },
 	titleGap: { height: 28 },
-	notNow: { minHeight: 44, justifyContent: "center", marginTop: 8 },
-	notNowTxt: { ...textStyles.footnote, color: colors.ink3 },
-	title: { ...textStyles.title1, color: colors.ink, marginTop: 8 },
 	sub: {
 		...textStyles.body,
 		color: colors.ink2,
@@ -483,19 +529,6 @@ const styles = StyleSheet.create({
 		marginBottom: 28,
 	},
 	appleBtn: { height: 48, width: "100%", marginBottom: 12 },
-	googleBtn: {
-		height: 48,
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 10,
-		backgroundColor: "#FFFFFF",
-		borderWidth: 1,
-		borderColor: "#747775",
-		borderRadius: radii.btn,
-	},
-	googleG: { width: 18, height: 18 },
-	googleTxt: { ...textStyles.headline, color: "#1F1F1F" },
 	divider: {
 		...textStyles.footnote,
 		color: colors.ink3,
@@ -512,6 +545,21 @@ const styles = StyleSheet.create({
 		paddingVertical: 14,
 		marginBottom: 12,
 	},
+	/** What the agent calls them, in the account unless they change it. */
+	name: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		borderRadius: radii.btn,
+		borderWidth: 1,
+		borderColor: colors.border,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		marginBottom: 12,
+	},
+	nameText: { flex: 1, minWidth: 0 },
+	nameIs: { ...textStyles.headline, color: colors.ink },
+	nameOf: { ...textStyles.footnote, color: colors.ink2 },
 	forgot: {
 		alignSelf: "flex-end",
 		minHeight: 32,
@@ -538,4 +586,5 @@ const styles = StyleSheet.create({
 	},
 	footTxt: { ...textStyles.footnote, color: colors.ink2 },
 	footLink: { ...textStyles.footnote, color: colors.accent, fontWeight: "600" },
+	agentRow: { alignSelf: "stretch", marginTop: 20 },
 });

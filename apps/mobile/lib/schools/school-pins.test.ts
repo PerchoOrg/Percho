@@ -228,12 +228,10 @@ describe("naming a pin", () => {
 		expect(shortSchoolName("Trickum Middle School")).toBe("Trickum Mid.");
 	});
 
-	it("truncates a name too long for a map pin", () => {
-		const out = shortSchoolName(
-			"Dr Martin Luther King Junior Memorial Academy School",
+	it("cuts no name: a long one takes another line on the map (phase1573)", () => {
+		expect(shortSchoolName("Sara Rawson Smith Elementary School")).toBe(
+			"Sara Rawson Smith Elem.",
 		);
-		expect(out.length).toBeLessThanOrEqual(22);
-		expect(out.endsWith("…")).toBe(true);
 	});
 
 	it("never returns an empty label", () => {

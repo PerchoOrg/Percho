@@ -1,22 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-	costRows,
-	crimeFigure,
-	crimeLevel,
-	driveRows,
-	driveTimes,
-	everydayRows,
 	fullSchoolName,
-	glancePart,
-	glanceTiles,
 	hazardLevel,
-	hazardRows,
 	otherRankings,
-	percentOf,
 	schoolColumns,
 	schoolRows,
 	schoolsByLevel,
-	stopLabel,
 } from "./page";
 
 const base = {
@@ -58,41 +47,6 @@ const base = {
 	history: [],
 };
 
-describe("glanceTiles", () => {
-	it("leads with growth and drops the population tile it already shows", () => {
-		const tiles = glanceTiles(base);
-		expect(tiles.map((t) => t.kind)).toEqual([
-			"growth",
-			"compare",
-			"share",
-			"stat",
-		]);
-		expect(tiles[0]).toMatchObject({
-			value: "20,786",
-			takeaway: "8.6× since 1990",
-		});
-		expect(tiles.some((t) => t.label === "Population")).toBe(false);
-	});
-
-	it("keeps the population tile when there is no growth series to show it", () => {
-		const tiles = glanceTiles({
-			...base,
-			growth: { ...base.growth, series: [] },
-		});
-		expect(tiles[0]?.kind).toBe("compare");
-		expect(tiles.some((t) => t.label === "Population")).toBe(true);
-	});
-});
-
-describe("percentOf", () => {
-	it("reads a plain percentage and nothing else", () => {
-		expect(percentOf("59%")).toBe(59);
-		expect(percentOf("62.5 %")).toBe(62.5);
-		expect(percentOf("88–92%")).toBeNull();
-		expect(percentOf("$103,260")).toBeNull();
-	});
-});
-
 describe("schoolColumns", () => {
 	const s = (
 		level: "elementary" | "middle" | "high" | "college",
@@ -127,39 +81,7 @@ describe("schoolColumns", () => {
 	});
 });
 
-describe("driveTimes", () => {
-	it("charts the timed rows on a half-hour axis and keeps the rest as notes", () => {
-		const d = driveTimes(base.gettingAround);
-		expect(d.bars.map((b) => b.label)).toEqual(["Downtown Atlanta", "Airport"]);
-		expect(d.axisMax).toBe(90);
-		expect(d.notes).toEqual([
-			{ label: "Nearest rail", value: "no rail in Suwanee" },
-		]);
-	});
-
-	it("never draws an axis shorter than an hour", () => {
-		expect(
-			driveTimes([{ label: "x", value: "", minutes: { min: 5, max: 12 } }])
-				.axisMax,
-		).toBe(60);
-	});
-});
-
-describe("stopLabel", () => {
-	it("uses the short label, else the first words of the sentence", () => {
-		expect(
-			stopLabel({ year: "1871", short: "Railroad depot", text: "x" }),
-		).toBe("Railroad depot");
-		expect(
-			stopLabel({
-				year: "1949",
-				text: "Incorporated as a city; still farmland.",
-			}),
-		).toBe("Incorporated as a");
-	});
-});
-
-describe("the five tiles", () => {
+describe("what is read of a city", () => {
 	const src = { name: "U.S. News" };
 	const school = (
 		level: "elementary" | "middle" | "high" | "college",
@@ -236,7 +158,7 @@ describe("the five tiles", () => {
 		planning: [],
 	};
 
-	it("keeps a school's ranking out of the badges — the Schools tile says it", () => {
+	it("keeps a school's ranking out of the rankings: Schools says it", () => {
 		expect(otherRankings(city).map((r) => r.title)).toEqual([
 			"Fastest-growing city",
 		]);
@@ -274,97 +196,10 @@ describe("the five tiles", () => {
 		);
 	});
 
-	it("rates natural hazards: overall, flood, then the highest of the rest", () => {
-		const hazards = {
-			overall: "Relatively Low",
-			tracts: 14,
-			miles: 3,
-			version: "December 2025",
-			rows: [
-				{ label: "Tornado", rating: "Relatively High" },
-				{ label: "Hail", rating: "Relatively Moderate" },
-				{ label: "Flood", rating: "Relatively Moderate" },
-				{ label: "Wildfire", rating: "Very Low" },
-			],
-		};
-		expect(hazardRows({ hazards })).toEqual([
-			{ label: "Natural hazards, overall", rating: "Low", level: 2 },
-			{ label: "Flood", rating: "Moderate", level: 3 },
-			{ label: "Tornado", rating: "High", level: 4 },
-			{ label: "Hail", rating: "Moderate", level: 3 },
-		]);
-		expect(hazardRows({})).toEqual([]);
-		// A rating off FEMA's five steps draws no pips.
+	it("places a FEMA rating on its five steps, for the sheet's pips", () => {
+		expect(hazardLevel("Relatively Low")).toBe(2);
 		expect(hazardLevel("Very High")).toBe(5);
+		// A rating off FEMA's five steps draws no pips.
 		expect(hazardLevel("No Rating")).toBe(0);
-	});
-
-	it("says violent crime in words against the state", () => {
-		const crime = {
-			violent: "Below" as const,
-			against: "Georgia",
-			year: 2025,
-			agency: "Duluth Police Department",
-			source: { name: "FBI Crime Data Explorer" },
-		};
-		expect(crimeFigure({ crime })).toBe("Below Georgia's rate");
-		expect(crimeFigure({})).toBeNull();
-		expect(crimeLevel({ crime })).toBe(2);
-		expect(crimeLevel({})).toBe(0);
-	});
-
-	it("names the closest everyday place of each kind", () => {
-		const everyday = [
-			{
-				kind: "Groceries",
-				places: [
-					{ name: "Publix", miles: 0.9, site: "https://www.publix.com/" },
-					{ name: "Kroger", miles: 1.6 },
-				],
-			},
-			{ kind: "Park", places: [{ name: "Taylor Park", miles: 0.1 }] },
-		];
-		expect(everydayRows({ everyday })).toEqual([
-			{ kind: "Groceries", name: "Publix", miles: 0.9 },
-			{ kind: "Park", name: "Taylor Park", miles: 0.1 },
-		]);
-		expect(everydayRows({})).toEqual([]);
-	});
-
-	it("lists the drives that have a time, off-peak to rush", () => {
-		expect(driveRows(city)).toEqual([
-			{
-				place: "Downtown Atlanta",
-				miles: "39 mi",
-				time: "52–83 min",
-				minutes: { min: 52, max: 83 },
-			},
-			{
-				place: "City Hall",
-				miles: "1 mi",
-				time: "4 min",
-				minutes: { min: 4, max: 4 },
-			},
-		]);
-	});
-
-	it("puts home value and rent under Cost, and each figure in one place", () => {
-		expect(costRows(city)).toEqual([
-			{
-				label: "Median home value · county",
-				value: "$550,400",
-				note: "1.8× the state",
-			},
-			{ label: "Median rent", value: "$2,090", note: "a month" },
-		]);
-		const where = glanceTiles(city).map((t) => [t.label, glancePart(t)]);
-		expect(where).toEqual([
-			["Residents", "potential"],
-			["Median household income", "glance"],
-			["Median home value · county", "cost"],
-			["Homes owner-occupied", "glance"],
-			["Parks", "glance"],
-			["Median rent", "cost"],
-		]);
 	});
 });

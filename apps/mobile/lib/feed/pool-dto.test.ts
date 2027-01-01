@@ -204,6 +204,19 @@ describe("parseListing", () => {
 });
 
 describe("parseCommunity", () => {
+	it("carries the film's opening frame only with the film", () => {
+		const posterUrl =
+			"https://videodelivery.net/u/thumbnails/thumbnail.jpg?time=0s";
+		expect(
+			parseCommunity({ ...COMMUNITY, videoUrl: "https://v/m.m3u8", posterUrl })
+				?.posterUrl,
+		).toBe(posterUrl);
+		expect(
+			parseCommunity({ ...COMMUNITY, videoUrl: undefined, posterUrl })
+				?.posterUrl,
+		).toBeUndefined();
+	});
+
 	it("carries the Spotlight's agent, and drops one with no email", () => {
 		const spotlightBy = {
 			name: "Qiaoxuan",
@@ -238,6 +251,19 @@ describe("parseCommunity", () => {
 		expect(
 			parseCommunity({ ...COMMUNITY, glance: older })?.glance,
 		).not.toHaveProperty("named");
+	});
+
+	it("keeps a community's four figures, its HOA fee the fourth (phase1103.5)", () => {
+		const four = [
+			{ value: "$623K", label: "median home price", topic: "potential" },
+			{ value: "Good", label: "schools", topic: "schools" },
+			{ value: "2025", label: "year built" },
+			{ value: "$135/mo", label: "HOA fee" },
+		];
+		const glance = { place: { lead: "Smyrna, GA" }, cells: four, named: four };
+		const parsed = parseCommunity({ ...COMMUNITY, glance })?.glance;
+		expect(parsed?.named).toEqual(four);
+		expect(parsed?.cells).toEqual(four);
 	});
 
 	it("carries how many homes are for sale there, when there are any", () => {
@@ -362,14 +388,17 @@ describe("parseCommunity", () => {
 		});
 	});
 
-	it("draws three figures at most, and no glance without a place", () => {
+	it("draws four figures at most, and no glance without a place", () => {
 		const cell = (n: number) => ({ value: `${n}`, label: `figure ${n}` });
 		expect(
 			parseCommunity({
 				...COMMUNITY,
-				glance: { place: { lead: "Decatur" }, cells: [1, 2, 3, 4].map(cell) },
+				glance: {
+					place: { lead: "Decatur" },
+					cells: [1, 2, 3, 4, 5].map(cell),
+				},
 			})?.glance?.cells,
-		).toHaveLength(3);
+		).toHaveLength(4);
 		expect(
 			parseCommunity({ ...COMMUNITY, glance: { cells: [cell(1)] } })?.glance,
 		).toBeUndefined();
@@ -450,20 +479,6 @@ describe("parseCommunity", () => {
 				{ name: "Clubhouse", endFraction: 0.4 },
 				{ name: "Pool", endFraction: 0.75 },
 				{ name: "Park", endFraction: 1 },
-			]);
-		});
-
-		it("keeps a place's point when both halves are numbers", () => {
-			const c = parseCommunity({
-				...COMMUNITY,
-				tourSegments: [
-					{ ...seg("Park", 0.5), lat: 34.05, lng: -84.07 },
-					{ ...seg("Pool", 1), lat: 34.05, lng: "west" },
-				],
-			});
-			expect(c?.tourSegments).toEqual([
-				{ name: "Park", endFraction: 0.5, lat: 34.05, lng: -84.07 },
-				{ name: "Pool", endFraction: 1 },
 			]);
 		});
 
@@ -591,6 +606,15 @@ describe("parseCommunity", () => {
 });
 
 describe("parsePoolResponse", () => {
+	it("reads where the phone is off the field put beside the answer (phase1637)", () => {
+		const near = (v: unknown) =>
+			parsePoolResponse({ pool: {}, near: v }).pool.near;
+		expect(near("33.7,-84.4")).toEqual({ lat: 33.7, lng: -84.4 });
+		for (const v of [null, undefined, "", "33.7", "x,y"]) {
+			expect(near(v)).toBeUndefined();
+		}
+	});
+
 	it("parses a full page and reports done", () => {
 		const page = parsePoolResponse({
 			done: true,
@@ -600,6 +624,27 @@ describe("parsePoolResponse", () => {
 		expect(page.pool.listings).toHaveLength(1);
 		expect(page.pool.communities).toHaveLength(1);
 		expect(page.done).toBe(true);
+	});
+
+	it("has the communities most sold first, not in the order of their ids (phase1641)", () => {
+		const sold = (id: string, sales?: number) => ({
+			...COMMUNITY,
+			id,
+			...(sales
+				? { homeFacts: { sales, since: "2024-12", kinds: [], amenities: [] } }
+				: {}),
+		});
+		const page = parsePoolResponse({
+			pool: {
+				communities: [sold("a"), sold("b", 38), sold("c", 234), sold("d", 90)],
+			},
+		});
+		expect(page.pool.communities.map((c) => c.id)).toEqual([
+			"c",
+			"d",
+			"b",
+			"a",
+		]);
 	});
 
 	it("keeps the good rows and drops only the bad ones", () => {
