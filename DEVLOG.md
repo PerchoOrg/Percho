@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 00:15 UTC — phase1633: a place opened by itself goes on to the next one, drawn from a working prototype (`/demos/swipe-goes-on-v1`); nothing is merged into the app
+
+**Owner**, after a test with a user: from a city they tapped Greater Atlanta, swiped on, and were told there was nothing more; 「有没有别的更 user friendly 的方案？… 怎么把这个层级的概念能更丝滑的表现出来」. His rule: a metro area, a city and a community can be in the feed; homes are found only from a community.
+**Cause**: `openPlace([], …)` opens a deck of one card, so the first swipe is "That's all of them for now". Eight taps do it: the three `UpRow`s (home → community, community → city, city → metro area; on phones since phase1612's OTA), "Living in" and "About …" on a home, a photograph in a city page's Communities row, a community in a message, "Explore this neighborhood" on a Picks page. The deck looks like the feed and lights the Feed tab.
+**The design**: a swipe always has a next card, what is inside the place first, then what is beside it.
+- Metro area → its cities, nearest the centre first. City → its communities, then the nearest cities. Community → its city's others nearest first, then the nearest elsewhere. Never a home.
+- The first card says what follows, in the app's one hint ("Swipe for its cities" / "its communities" / "cities nearby" / "communities nearby"); once a level, then never again.
+- A city's card is named over its metro area, not its county, as its page is since phase1612 (「都会区换掉县名」). Each card then names the level above it.
+- The real end gets "Keep exploring" (the feed) over Back.
+**Why "beside" too**: of 89 filmed cities 27 have no filmed community (all 13 of Greater Seattle) and 24 have one to three.
+**Left alone**: the feed's order; decks the buyer asked for (search results, Saved, Cities / Communities / Homes) still end.
+**Actions**: the prototype is the local branch `phase1632/swipe-goes-on-app` (the number was taken by another session meanwhile) and `~/.config/percho/session-notes/swipe-goes-on-2026-12-31/app.patch`: `lib/place/onward.ts`, and a few lines in `open-card.ts`, `place-deck.ts`, `place-block.ts`, `feed.tsx`, `SwipeHint.tsx`, `ExhaustedCard.tsx`, `CitySections.tsx`. No server change: the phone's pool holds all 889 communities and 140 cities.
+**Checked**: in a simulator (iPhone 17, production data, muted, updates off): the owner's walk on today's main and on the prototype; Windward → Alpharetta → its communities; a home → Windward → its neighbours; Bellevue → Greater Seattle → all 13 → the end → the feed. The rule run on the live pool for all 980 places: at least 13 cards after each, no home among them. The prototype's types pass.
+**Not done in the prototype**: the hint comes up every time (no "once a level" yet); no rows for the new lines in the four languages; no tests; a city whose communities have photographs only goes on to the cities nearby, not to those.
+**Next steps**: his 「做」, or 「做，县名留着」. JavaScript only, so an OTA carries it, on his word.
+
 ## 2027-01-01 00:03 UTC — phase1632: a community's and a city's full page are for admins for now; anyone else gets the shared film
 
 **Objective**: owner: the full page is useful but he has not decided how to use it, 「要不要有什么方法让他们先不要被 public access」; then 「可以这么搞」 to what follows.

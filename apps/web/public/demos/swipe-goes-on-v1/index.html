@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>往后滑，接着有得看</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:21px;line-height:1.35;margin:44px 0 4px;color:#0E4534}
+h3{font-size:17px;line-height:1.4;margin:0}
+p{margin:0}
+.lead{color:#4F5B55;max-width:760px}
+ol,ul{padding-left:22px;margin:10px 0 0;max-width:760px;color:#4F5B55}li{margin:8px 0}li b{color:#111}
+.row{display:flex;flex-wrap:wrap;gap:34px 28px;margin-top:18px;align-items:flex-start}
+.opt{width:340px;max-width:100%}
+.opt>p{margin:3px 0 12px;color:#4F5B55;font-size:14.5px;line-height:1.55}
+@media(min-width:760px){.opt>p{min-height:46px}}
+.ph{position:relative;width:100%;aspect-ratio:402/874;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #CDD4D0,0 8px 26px rgba(0,0,0,.10)}
+.ph video,.ph>img{display:block;width:100%;height:100%;object-fit:cover}
+.strip{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.strip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;color:#4F5B55;font-size:14px}
+.nav button{border:1px solid #B9C6BF;background:#fff;color:#0E4534;font:inherit;font-weight:600;border-radius:999px;min-width:44px;height:44px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.ask{margin-top:44px;padding:18px 20px;border-radius:18px;background:#0E4534;color:#fff;max-width:760px}
+</style>
+</head>
+<body><main>
+<h1>往后滑，接着有得看</h1>
+<p class="lead">这不怪用户。从城市页点进 Greater Atlanta，打开的那一叠里只有这一张卡，滑一下就到底。可它长得和 Feed 一样，底下亮着的也是 Feed，谁都会以为后面还有。从小区页点进城市、从房子点进小区，现在也是这样。</p>
+
+<div class="row">
+	<div class="opt"><h3>现在</h3><p>Greater Atlanta 后面什么都没有。</p><div class="ph"><video src="/demos/swipe-goes-on-v1/now.mp4" poster="/demos/swipe-goes-on-v1/now-poster.jpg" autoplay muted loop playsinline></video></div></div>
+	<div class="opt"><h3>改后</h3><p>后面接着是它的城市：Atlanta、Decatur、Brookhaven，一共 61 个。</p><div class="ph"><video src="/demos/swipe-goes-on-v1/new.mp4" poster="/demos/swipe-goes-on-v1/new-poster.jpg" autoplay muted loop playsinline></video></div></div>
+</div>
+<p class="lead" style="margin-top:14px">两段都是在模拟器里真的跑出来的。改后这一版还没有放到手机上。</p>
+
+<h2>改四处</h2>
+<ol>
+	<li><b>单独点开一个地方，后面接着放。</b>先放它里面的，再放旁边的。用户不用先懂“都会区、城市、小区”这几层，滑着滑着就从大看到小。</li>
+	<li><b>第一张卡上出一句话，说后面是什么。</b>比如 “Swipe for its cities”。每一层滑过一次，以后就不再出现。</li>
+	<li><b>名字下面写它属于哪里。</b>小区下面写 Alpharetta, GA（现在就是），城市下面写 Greater Atlanta，换掉 Fulton County, GA。城市页上已经这样换过，这次是卡片跟上。</li>
+	<li><b>真滑到底时，给一条往前的路。</b>现在只有 Back，加一个 Keep exploring，回到 Feed 继续刷。</li>
+</ol>
+
+<h2>三层都自己滑滑看</h2>
+<p class="lead">手指在手机画面上往左滑，或者点下面的箭头。这里每层放了三张做样子。</p>
+<div class="row">
+	<div class="opt"><h3>都会区 → 它的城市</h3><p>从市中心往外排。</p><div class="ph"><div class="strip"><img src="/demos/swipe-goes-on-v1/area.jpg" alt="Greater Atlanta 的卡片，上面写着 Swipe for its cities"><img src="/demos/swipe-goes-on-v1/atlanta.jpg" alt="Atlanta 的卡片，名字下面写着 Greater Atlanta"><img src="/demos/swipe-goes-on-v1/decatur.jpg" alt="Decatur 的卡片"></div></div></div>
+	<div class="opt"><h3>城市 → 它的小区</h3><p>小区放完，接旁边的城市。89 个城市里有 27 个还没有小区的片子，直接接旁边的城市。</p><div class="ph"><div class="strip"><img src="/demos/swipe-goes-on-v1/alpharetta.jpg" alt="Alpharetta 的卡片，上面写着 Swipe for its communities"><img src="/demos/swipe-goes-on-v1/ashbury.jpg" alt="Ashbury 的卡片，名字下面写着 Alpharetta, GA"><img src="/demos/swipe-goes-on-v1/echelon.jpg" alt="Echelon 的卡片"></div></div></div>
+	<div class="opt"><h3>小区 → 附近的小区</h3><p>先是同一个城市的，再是附近的。房子不放进来，还是点 Homes 才看。</p><div class="ph"><div class="strip"><img src="/demos/swipe-goes-on-v1/windward.jpg" alt="Windward 的卡片，上面写着 Swipe for communities nearby"><img src="/demos/swipe-goes-on-v1/jamestown.jpg" alt="Jamestown 的卡片"><img src="/demos/swipe-goes-on-v1/whittington.jpg" alt="Whittington 的卡片"></div></div></div>
+</div>
+
+<h2>真滑到底的样子</h2>
+<div class="row">
+	<div class="opt"><h3>Greater Seattle 的最后一个城市之后</h3><p>滑过它的 13 个城市才会看到这一页。</p><div class="ph"><img src="/demos/swipe-goes-on-v1/end.jpg" alt="到底的一页，有 Keep exploring 和 Back 两个按钮"></div></div>
+</div>
+
+<h2>不变的</h2>
+<ul>
+	<li><b>Feed 本身。</b>在 Feed 里刷到 Greater Atlanta，后面一直有下一张，顺序也不动。</li>
+	<li><b>自己点开的一组。</b>搜索结果、Saved，还有按 Cities、Communities、Homes 进去的，还是看完就到底，因为那是用户自己要的那几个。</li>
+</ul>
+
+<p class="ask">同意就回「做」。如果想在城市卡片上保留县名，回「做，县名留着」。</p>
+</main>
+<script>
+for (const strip of document.querySelectorAll(".strip")) {
+	const n = strip.children.length, nav = document.createElement("div");
+	nav.className = "nav";
+	nav.innerHTML = '<button aria-label="上一张">‹</button><span></span><button aria-label="下一张">›</button>';
+	strip.parentElement.after(nav);
+	const [prev, at, next] = nav.children;
+	const now = () => Math.round(strip.scrollLeft / strip.clientWidth);
+	const show = () => { const i = now(); at.textContent = `${i + 1} / ${n}`; prev.disabled = i === 0; next.disabled = i === n - 1; };
+	const go = (d) => strip.scrollTo({ left: (now() + d) * strip.clientWidth, behavior: "smooth" });
+	prev.onclick = () => go(-1); next.onclick = () => go(1);
+	strip.addEventListener("scroll", show, { passive: true });
+	show();
+}
+</script>
+</body></html>
