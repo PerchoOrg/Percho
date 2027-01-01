@@ -44,6 +44,25 @@ rotation, not on the way in.
 **Known, left alone**: 88 condo-only communities are on neither side of the home-kind card. You's Safety and Potential do not move the feed. Few people reach the 11th card (5 of 14 phones).
 **Next steps**: JavaScript only, so an OTA carries it, on his word; he was told he would see before and after first.
 
+## 2027-01-01 00:30 UTC — phase1634: a shared film is sharp from its first frame; the subtitles on a Community Picks page are the app's size
+
+**Owner**, on a Community Picks page and a shared link: 「这个字幕感觉稍微有一点大」; 「视频上来就有一点模糊 然后 download 之后才清楚一点 … preload 或者是 cache … 一开始就能用高清的来播放」.
+**Cause**: `attachHls` gave the film to the browser's own HLS player wherever there is one: Safari, and Chrome since its version 142. That player starts on a low rung and climbs, and cannot be told otherwise. Our "start on the top rung" was written for hls.js, which no longer ran. At 30 Mbps the live pages showed 240x350 for 4-5 s and 1080 after 9-12 s; an iPhone started at 480. Until then the poster stood there, 438x640 drawn 1,170 px wide, soft as well.
+**Actions**:
+- `app/_components/attach-hls.ts`, `hd` only (the two pages; the site's small frames are as they were): hls.js first, top rung first. It runs on an iPhone from iOS 17.1, in a chat app's in-app browser too. An older iPhone keeps its own player.
+- `fetchAhead`: a cover that rests half in view for 0.3 s has its tour's first frame and first piece (4 s, about 1.5 MB) fetched. The cover is watched, not the card: a card is taller than the screen and is never half in view.
+- The poster is the film's own first frame at 1080x1576 (`openingFrame`), so nothing changes or sharpens when it starts.
+- A slow line: one second into the first piece, if the rest takes over 3 s more, the film is opened anew at a rung the line carries. hls.js breaks when its rung is changed by hand before anything has played (tried).
+- hls.js stops for good after about 30 s without a line, where the browser's player waits: it is started again every 3 s. Not when there was an answer, such as a 404.
+- Subtitles: 4% of the film's width, was 4.7. It is the app's share, 15 pt on a card of 371: about 15 px on a phone, 21 in a window on a computer (was 25).
+**Checked** on a production build, and frame by frame:
+- Chrome at 30 Mbps: picks 1080 at 30-46 ms after the tap; a shared link 1080 as its first frame, 1.4 s after the page is asked for.
+- 10 Mbps: picks 1080 at once, 480 for the second four seconds, then 1080. 3 Mbps: picks 1080 at once when fetched ahead, then lower; a shared link starts at 240.
+- iPhone simulator, in an in-app browser: a shared link plays by itself, muted, at 1080; picks plays with sound from the tap; full screen still has its subtitles. Not seen in WeChat itself.
+- 42 s offline in mid-film: goes on within 4 s of the line's return.
+**Costs**: on a line of about 3 Mbps or less a shared link starts about a second later than before. AirPlay is not offered on an iPhone in these two pages (hls.js turns it off). Each cover looked at costs the reader 1.5-2 MB.
+**Next steps**: none for the app, the two pages are the website's. Owner, after this and phase1627: 「可以 OTA 然后等下一次一起 build 新的 release version 等我其他的 change ready 了」. The removal of Download video is on main and holds on every installed version from the server, so it asks for no update either.
+
 ## 2027-01-01 00:15 UTC — phase1633: a place opened by itself goes on to the next one, drawn from a working prototype (`/demos/swipe-goes-on-v1`); nothing is merged into the app
 
 **Owner**, after a test with a user: from a city they tapped Greater Atlanta, swiped on, and were told there was nothing more; 「有没有别的更 user friendly 的方案？… 怎么把这个层级的概念能更丝滑的表现出来」. His rule: a metro area, a city and a community can be in the feed; homes are found only from a community.
