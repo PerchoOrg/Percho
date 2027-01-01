@@ -49,6 +49,7 @@ rotation, not on the way in.
 **Issues**: the first ten-minute run on 1.1.3 proved nothing: it opened a link, iOS asked "Open in Percho?", and the app was never in front. A test update dated before the shell was built is taken for older than the one inside it and is not fetched. 1.1.4's old code stood on the launch drawing at 9 s in two of three starts; the new code did not in any.
 **Known**: this one still comes the old way: a phone fetches it at the next start and runs it at the one after. From then on updates arrive by themselves.
 **Kit**: `~/.config/percho/session-notes/seamless-ota-2027-01-01/` (`go.sh` for 44 and 36, `old.sh` and `pub-old.sh` for the others, `rig/` for trying an update in a simulator).
+
 ## 2027-01-01 19:22 UTC — phase1652.9: demo of the kind's colour on the card's own outline
 
 **Objective**: the owner, on the card under the Search map: 「这底下的边框不明显，要不要把整个那个大框变成边框变变个颜色呀？你再看看，给我个 demo。」
