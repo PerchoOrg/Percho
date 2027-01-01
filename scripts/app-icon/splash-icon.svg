@@ -1,5 +1,5 @@
 <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <!-- Deliberately empty. The native launch screen is only the warm paper (#F7F5F0 in app.json):
+  <!-- Deliberately empty. The native launch screen is only the white ground (#FFFFFF in app.json):
        the mark is DRAWN on it by apps/mobile/components/LaunchAnimation.tsx, and a mark already
        sitting there would vanish and be drawn again. The plugin still wants an image. -->
 </svg>

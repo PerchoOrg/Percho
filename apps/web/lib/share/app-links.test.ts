@@ -29,6 +29,10 @@ describe('appleAppSiteAssociation', () => {
     expect(preview).toMatchObject({ '?': { preview: '1' }, exclude: true });
     expect(picks).not.toHaveProperty('exclude');
   });
+
+  it('lets the app offer a password made on the site', () => {
+    expect(appleAppSiteAssociation().webcredentials.apps).toEqual(['5C84L6M8HT.co.percho.app']);
+  });
 });
 
 describe('sharedPageMetadata', () => {

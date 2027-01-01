@@ -1,5 +1,5 @@
 /**
- * The launch layer: the mark draws itself on the warm paper, then fades into
+ * The launch layer: the mark draws itself on the white ground, then fades into
  * the app once the feed's first card is ready (owner pick "B" off
  * `/demos/launch-animation-v1`, 2026-11-25 — about two and a half seconds,
  * no name under it).

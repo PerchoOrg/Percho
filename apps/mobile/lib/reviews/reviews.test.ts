@@ -1,15 +1,30 @@
+import { txKnown } from "@percho/shared/lang-tx";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../supabase", () => ({ supabase: () => ({}) }));
 
 import {
 	REVIEW_BODY_MAX,
+	REVIEW_NOUN,
 	draftProblem,
 	parseDimensions,
 	placeColumn,
 	reviewKind,
 	reviewMonth,
 } from "./reviews";
+
+describe("REVIEW_NOUN", () => {
+	it("is the word the translated line has, for every kind of place", () => {
+		for (const noun of Object.values(REVIEW_NOUN))
+			for (const lang of ["zh", "ko", "es", "vi"] as const)
+				expect(
+					txKnown(
+						`You’ve reviewed this ${noun} before. Saving sends the new version back for approval.`,
+						lang,
+					),
+				).toBe(true);
+	});
+});
 
 describe("placeColumn", () => {
 	it("files a review under its kind's own column", () => {

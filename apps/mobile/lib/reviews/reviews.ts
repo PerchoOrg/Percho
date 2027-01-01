@@ -85,7 +85,7 @@ export function reviewKind(kind: unknown): ReviewPlace["kind"] {
 
 /** The place in a sentence: "You've reviewed this metro area before." */
 export const REVIEW_NOUN: Record<ReviewPlace["kind"], string> = {
-	community: "neighbourhood",
+	community: "community",
 	city: "city",
 	area: "metro area",
 };

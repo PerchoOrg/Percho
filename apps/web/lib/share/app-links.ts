@@ -124,6 +124,9 @@ export function appleAppSiteAssociation() {
         },
       ],
     },
+    // A password made on a Community Picks page is offered on the app's sign-in
+    // (phase1656), from the build whose `associatedDomains` name `webcredentials`.
+    webcredentials: { apps: [APP_ID] },
   };
 }
 
