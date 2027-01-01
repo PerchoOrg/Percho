@@ -1747,6 +1747,7 @@ export type Database = {
           price: Json | null
           sales: number
           schools: Json | null
+          search_amenities: string[]
           sqft: Json | null
           window_from: string
           window_to: string
@@ -1766,6 +1767,7 @@ export type Database = {
           price?: Json | null
           sales: number
           schools?: Json | null
+          search_amenities?: string[]
           sqft?: Json | null
           window_from: string
           window_to: string
@@ -1785,6 +1787,7 @@ export type Database = {
           price?: Json | null
           sales?: number
           schools?: Json | null
+          search_amenities?: string[]
           sqft?: Json | null
           window_from?: string
           window_to?: string

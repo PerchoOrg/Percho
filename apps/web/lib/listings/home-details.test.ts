@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { homeDetailsFromReso, homeHighlights, parseHomeDetails } from './home-details';
+import { homeDetailsFromReso, homeHighlights, homeTraits, parseHomeDetails } from './home-details';
 
 /** A made-up row in the feed's field names — not a listing. */
 const ROW = {
@@ -168,5 +168,37 @@ describe('homeHighlights', () => {
 
   it('is empty for a home with nothing to say', () => {
     expect(homeHighlights({})).toEqual([]);
+  });
+});
+
+describe('homeTraits', () => {
+  const traits = (over: Record<string, unknown>) =>
+    homeTraits(homeDetailsFromReso({ PropertySubType: 'Single Family Residence', ...over }));
+
+  it('reads what a listing says', () => {
+    expect(
+      traits({
+        MainLevelBedrooms: 1,
+        Levels: ['One'],
+        Basement: ['Daylight'],
+        GarageSpaces: 3,
+        PropertyCondition: ['Under Construction'],
+        CommunityFeatures: ['Gated', 'Pool'],
+      }),
+    ).toEqual(['mainBedroom', 'oneLevel', 'basement', 'garage3', 'new', 'gated']);
+  });
+
+  it('takes no basement from a slab or a crawl space, nor one level from a floor of two', () => {
+    expect(traits({ Basement: ['Crawl Space'], Levels: ['Two'] })).toEqual([]);
+  });
+
+  it('calls a pool the house’s own only where it is', () => {
+    const pool = { PoolFeatures: ['In Ground'] };
+    expect(traits(pool)).toEqual(['ownPool']);
+    expect(traits({ ...pool, CommunityFeatures: ['Pool'] })).toEqual([]);
+    expect(traits({ ...pool, CommunityFeatures: ['Pool'], PoolPrivateYN: true })).toEqual([
+      'ownPool',
+    ]);
+    expect(traits({ ...pool, PropertySubType: 'Condominium', PoolPrivateYN: true })).toEqual([]);
   });
 });

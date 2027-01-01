@@ -77,6 +77,8 @@ const NO_TRACK: Record<string, string> = {
     'finds the frame of an agent’s own video that reads the name: no part of a place’s content',
   '../../scripts/admin/basic-card-photos.ts':
     'the photographs that stand in on the card of a place with no film: each row keeps the wording that chose it (`ASKED`)',
+  'lib/fmls-stats/search-amenities.ts':
+    'what Search finds a community by: no page or film says it, and each row keeps the facts it read',
   'lib/bgm/lyria.ts': 'a music track’s title and tags: no part of a place’s content',
   '../../scripts/admin/bgm-styles.ts':
     'listens to a music track for a voice or a jolt: no part of a place’s content',

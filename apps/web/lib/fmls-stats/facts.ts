@@ -76,6 +76,7 @@ export const FACTS_SELECT = [
   'AssociationFee',
   'AssociationFeeFrequency',
   'CommunityFeatures',
+  'FMLS_SpecialCircumstances',
   'BedroomsTotal',
   'MainLevelBedrooms',
   'Basement',
@@ -104,6 +105,8 @@ export interface FactsRow {
   AssociationFee: number | null;
   AssociationFeeFrequency: string | null;
   CommunityFeatures: string[] | string | null;
+  /** "Active Adult Community" among the seller's circumstances; the rest is not read. */
+  FMLS_SpecialCircumstances?: string[] | string | null;
   /** Absent on a row read before phase1093's fields were asked for. */
   BedroomsTotal?: number | null;
   MainLevelBedrooms?: number | null;
@@ -134,6 +137,8 @@ export const AMENITIES = {
   fitness: /fitness|\bgym\b/i,
   trails: /trail|greenway/i,
   dogpark: /dog park/i,
+  /** For buyers 55 and over (phase1651). */
+  adult: /^active adult/i,
 } as const;
 export type Amenity = keyof typeof AMENITIES;
 
@@ -146,7 +151,7 @@ export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
 export type HomeFeature = (typeof HOME_FEATURES)[number];
 
 /** A basement the feed names: anything but "None", a slab or a crawl space. */
-const NO_BASEMENT = /^(none|slab|slab\/none|crawl ?space)$/i;
+export const NO_BASEMENT = /^(none|slab|slab\/none|crawl ?space)$/i;
 function basement(row: FactsRow): boolean {
   const b = row.Basement;
   const named = Array.isArray(b) ? b : b ? [b] : [];
@@ -279,8 +284,7 @@ export function monthlyDues(fee: number | null, frequency: string | null): numbe
 }
 
 function features(row: FactsRow): string[] {
-  const f = row.CommunityFeatures;
-  return Array.isArray(f) ? f : f ? [f] : [];
+  return [row.CommunityFeatures, row.FMLS_SpecialCircumstances].flatMap((f) => f ?? []);
 }
 
 /** As much of a row as says whose it is. */
