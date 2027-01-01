@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 02:59 UTC — phase1614.10: OTA of the app side of his answers to the QA list, to 1.3.0 and 1.2.0
+
+**Actions**: phases 1614.2, .3, .4, .6 and .8 (28 files, one patch for both), on the owner's 「ota」 to 「要不要我把 B 和 C 用 OTA 发到 1.3.0 和 1.2.0 的手机上？」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/9973054b-f65b-4889-afcd-4ae6fc00e857`, on `cccc37cf`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/bff355f6-ce01-4f82-8b17-d916cece4cff`, on `f2c30fad`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/qa-answers-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both; `files.txt` is the 28 files. Every earlier "not lost" check is kept but two that he has overturned: the sign-in gate before a tour request (now it must be gone) and the words "Continue with Google".
+**What phones have now**: a tour request with no account, to the buyer's own agent; a Spotlight anywhere in the country; the × on the agent's form; Apple or email alone; a page that breaks says so and the fault is filed; Search drops a drive to Atlanta with a place outside it; the Chinese home sizes stand apart.
+**"C" needed nothing**: phase1585's line over a basic card's button was taken out on the server the day it was decided (`/api/mobile/basic` sends no `subtitles`), so phones had lost it already. I had told him it was still to come.
+**Mended to the bases**: Android's parts left out (`useBackKey` in `TourRequestSheet.tsx` and `agent/join.tsx`, `MenuSheet` and the keyboard's blur in `app/_layout.tsx`). Google's native package and its plugin stay in these two runtimes, unused: without them the fingerprint is another and no phone would take the update.
+**Checks**: both rehearsals (fingerprint, `tsc`, 1,892 and 1,885 tests, production server only). The 1.3.0 update in a simulator of my own (muted, production data, since deleted): the sign-in page; "Request a tour" on 12004 Aukerman Way signed out (opened, not sent); 60 min to Buckhead, then Dallas–Fort Worth; Bridgemill's page in Chinese; as the demo agent, the form and its ×, and New Spotlight with three photos that have no place: "Phillips Creek Ranch", "Frisco, TX" put the pin there (not submitted, no draft). After it went out Expo's server answers both runtimes with these groups.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen; "Try again" in this bundle (seen in phase1614's).
+**On main and not on phones now**: Community Picks by person (phase1636.1 and .2, the other session's; its own OTA on his word). Otherwise only what an iPhone does not show: Android's work and pages split into parts.
+
 ## 2027-01-01 02:52 UTC — phase1636.2: one link is one shared list: everybody on it sees who liked what and who wrote what
 
 **Owner**, of phase1636.1 before it reached phones: 「如果是同一份链接有多个人点，不要 override，可以去累计。比如说，点赞就可以有一个、两个、三个，然后 notes 也可以去累计」; then 「如果不是刻意的去发给两个人，就还是用同一个 link，然后所有人都可以在同一个 link 上看到其他人的这个输入 … 就先按这样作为一个默认的形态 … 看到谁谁谁点赞，谁谁谁点赞，以及谁谁谁说了什么话」. To the session beside this one, which passed it on word for word: 「发送的时候只有一个链接 … 他们之间也能看到互相的操作，它是一个累积的过程，所以不用在这层分开 … 后期我们可以再加一个 Group Chat 的这种功能，但现在先不用加」.
