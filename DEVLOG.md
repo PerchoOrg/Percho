@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 02:38 UTC — phase1642.1: OTA of where a swipe goes on, homes for sale first and the north first, to 1.3.0 and 1.2.0
+
+**Actions**: phases 1639, 1641 and 1642 (31 files, one patch for both), on the owner's 「ota」 to my question naming these three.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/cccc37cf-382b-46dd-ac2f-c7c24667a3c4`, on `b5b9b949`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/f2c30fad-a79f-4ed9-83ee-a2dad1f97871`, on `59854201`.
+- **NEXT BASES: these two tags.** Script: `~/.config/percho/session-notes/swipe-north-ota-2026-12-31/run.sh`, takes `W=<worktree>`; `go.sh dry|live` runs both; `files.txt` is the 31 files. Every earlier "not lost" check is kept.
+**The script, mended in rehearsal**:
+- It installs each base's own packages first. main has no Google sign-in package since phase1614, so a worktree installed from main gives another fingerprint (`d34e66db…` for `41f0fa0a…`); the two bases' lockfiles differ as well.
+- The server is asked as the app asks (`stage=4&videosOnly=1&words=0&listings=0`): with no stage the answer holds cities and no communities. 889 communities, 773 with homes for sale, 884 with sales.
+- "The old end is still said" had caught a comment that quotes the owner; comments are passed over.
+**Checks**: both rehearsals (fingerprint, `tsc`, 1,888 and 1,881 tests, production server only). The 1.3.0 update in a simulator of my own (muted, production data, since deleted): the first nine cards as phase1642 says; Chamblee's four → "That's all 4 communities in Chamblee" → Brookhaven → Ashford Park; Kingswood's two homes → Tuxedo Park; Denver from Search → Greater Atlanta → Marietta. After it went out Expo's server answers both runtimes with these groups.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen.
+**Known**: a `percho://place?…` link opened while that page is already up changes the page under its old place, and it can say "That's all 12 communities" of a city nobody swiped through. Only a test does this: everything in the app pushes a new page, and shared links go elsewhere.
+**On main and not on 1.3.0 phones** (every line that differs traced to its commit, for his question 「给我看现在所有的在 mainline 没有在 1.3.0 上 available 的全部 OTA」):
+- phase1636.1, Community Picks by person: rehearsed, waits for his word. Its patch applies as it is on the two new tags; the bases named in its `go.sh` must move to them.
+- phase1614, in TestFlight's 1.4.0 (45): a tour request with no account and to the buyer's own agent, Spotlight anywhere, the × on the agent's form, no Google button, pages that fail say so, Search's drive and the Chinese home sizes. JavaScript but for the Google package's removal; not rehearsed as an OTA.
+- phase1585: a card with no film no longer writes the photograph's words.
+- Nothing an iPhone shows: Android's work, pages split into `CommunityBody` / `CityBody`, 1.4.0's number.
+**Next steps**: his word on each of those.
+
 ## 2027-01-01 01:38 UTC — phase1636.1: the app's half of Community Picks by person: several clients by commas, a grid of who picked what, the client's own screen, who joined, an agent's code
 
 **Objective**: the app's side of phase1636 (`/demos/picks-who-opened-v2`, 「按照你说的这个计划来做」), and 「发送的时候应该要提示，用逗号分开每个人，然后我们自动识别每个人的名字，然后自动创建多个 clients … 每个人可以自己打开之后，去 claim 自己的名字，然后开始对接上」.
