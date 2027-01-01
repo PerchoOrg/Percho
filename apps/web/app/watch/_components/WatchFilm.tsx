@@ -30,7 +30,7 @@
  * the app's home card, with the price and the button held at the foot of the
  * screen and the small print after the last photograph.
  */
-import { attachHls } from '@/app/_components/attach-hls';
+import { attachHls, openingFrame } from '@/app/_components/attach-hls';
 import { VISION } from '@/lib/copy/site';
 import type { WatchCta } from '@/lib/share/app-links';
 import { figureFrameCss } from '@percho/shared/figure-frame';
@@ -160,7 +160,8 @@ export function WatchFilm({
     el.muted = true;
     el.play().then(
       () => setBlocked(false),
-      () => setBlocked(true),
+      // An `AbortError` is ours: the film opened again for a slow line.
+      (e: unknown) => setBlocked(!(e instanceof DOMException && e.name === 'AbortError')),
     );
     return detach;
   }, [film]);
@@ -228,7 +229,7 @@ export function WatchFilm({
           autoPlay
           muted
           playsInline
-          poster={film.poster ?? undefined}
+          poster={film.url.endsWith('.m3u8') ? openingFrame(film.url) : (film.poster ?? undefined)}
           // Whatever started it, a film that is playing needs no play button.
           onPlaying={() => {
             setBlocked(false);

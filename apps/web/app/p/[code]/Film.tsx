@@ -18,7 +18,7 @@
  * track, which the player itself then shows. The track also tells the page which
  * line is spoken, to the instant.
  */
-import { attachHls } from '@/app/_components/attach-hls';
+import { attachHls, openingFrame } from '@/app/_components/attach-hls';
 import type { Lang } from '@percho/shared/lang';
 import { type SpokenLine, fillLines } from '@percho/shared/subtitle-lines';
 import { useEffect, useRef, useState } from 'react';
@@ -28,8 +28,12 @@ const SERIF = 'ui-serif, "New York", Georgia, serif';
 const SANS = 'system-ui, -apple-system, sans-serif';
 const faceOf = (lang: Lang) => (lang === 'zh' || lang === 'ko' ? SANS : SERIF);
 
-/** The type and the margin beside it, in hundredths of the film's width, so a line holds the same on any screen. */
-const SIZE = 4.7;
+/**
+ * The type and the margin beside it, in hundredths of the film's width, so a
+ * line holds the same on any screen. The type is the app's share of its card,
+ * 15 of 371 (phase1634; owner, 2026-12-31, of 4.7: 「字幕感觉稍微有一点大」).
+ */
+const SIZE = 4;
 const MARGIN = 3.6;
 
 /** The line's height over the film's foot, in pixels: just over the progress bar. */
@@ -49,14 +53,12 @@ function layLines(sentences: readonly SpokenLine[][], lang: Lang): SpokenLine[] 
 
 export function Film({
   url,
-  poster,
   subtitles,
   lang,
   onStart,
   onReach,
 }: {
   url: string;
-  poster: string;
   /** In the page's language, a list for each sentence; empty when the film has none. */
   subtitles: SpokenLine[][];
   lang: Lang;
@@ -130,7 +132,7 @@ export function Film({
       {/* biome-ignore lint/a11y/useMediaCaption: its captions are a track the effect above adds. */}
       <video
         ref={ref}
-        poster={poster}
+        poster={openingFrame(url)}
         controls
         playsInline
         onPlay={() => {
