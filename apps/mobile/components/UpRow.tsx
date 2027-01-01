@@ -9,11 +9,15 @@
  */
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { openPlace } from "../lib/place/open-card";
-import { colors, explore, radii } from "../theme/tokens";
+import { colors, explore, kindFill, radii } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { Text } from "./Text";
 
-const KIND = { community: "Community", city: "City", area: "Metro area" };
+const KIND = {
+	community: "Community",
+	city: "City",
+	area: "Metro area",
+} as const;
 
 export function UpRow({
 	kind,
@@ -46,7 +50,9 @@ export function UpRow({
 				!slug && <View style={styles.photo} />
 			)}
 			<View style={styles.words}>
-				<Text style={styles.kind}>{KIND[kind]}</Text>
+				<Text style={[styles.kind, { color: kindFill[KIND[kind]] }]}>
+					{KIND[kind]}
+				</Text>
 				<Text style={styles.name} numberOfLines={1}>
 					{name}
 				</Text>
@@ -79,7 +85,7 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	words: { flex: 1, minWidth: 0 },
-	kind: { ...textStyles.note, color: colors.ink2 },
+	kind: { ...textStyles.note, fontWeight: "600" },
 	name: { ...textStyles.headline, color: colors.ink },
 	go: {
 		width: 28,

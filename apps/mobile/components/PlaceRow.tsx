@@ -20,7 +20,7 @@ import {
 } from "react-native";
 import { coverWideUrl } from "../lib/api/base";
 import { type PlaceLines, figuresLine } from "../lib/place/lines";
-import { colors } from "../theme/tokens";
+import { type KindWord, colors, kindFill } from "../theme/tokens";
 import { textStyles } from "../theme/typography";
 import { Figures } from "./PlaceTile";
 import { Text } from "./Text";
@@ -93,7 +93,16 @@ export function PlaceRow({
 				</Text>
 				{(!!kindWord || !!lines.where) && (
 					<Text style={styles.line} numberOfLines={1}>
-						{!!kindWord && <Text style={styles.kind}>{kindWord}</Text>}
+						{!!kindWord && (
+							<Text
+								style={[
+									styles.kind,
+									isKind(kindWord) && { color: kindFill[kindWord] },
+								]}
+							>
+								{kindWord}
+							</Text>
+						)}
 						{kindWord && lines.where ? " · " : null}
 						{lines.where}
 					</Text>
@@ -109,6 +118,9 @@ export function PlaceRow({
 		</Pressable>
 	);
 }
+
+/** Not "1.2 mi away", which stands there too. */
+const isKind = (word: string): word is KindWord => word in kindFill;
 
 const styles = StyleSheet.create({
 	row: {

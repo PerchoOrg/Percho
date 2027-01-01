@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 16:56 UTC — phase1652.2–1652.3: a kind of place has a colour, on its tag, on the map and in the rows
+
+**Objective**: the owner on `/demos/kind-tags-v2`: 「感觉大小不用改变 还是用之前的小的 变颜色就行 宝石色吧」, then 「你再查查 其他地方有没有也需要变颜色的 比如地图」.
+**Actions**:
+- `kindFill` in `theme/tokens.ts`: Community `#0E4534` (Percho's green), City `#1D4FA0`, Metro area `#6B2F86`, Home `#A3283F`. Everything below reads it; `theme/kind-fill.test.ts` holds the four apart and white words on them above 7:1.
+- The card's tag (`PlaceBlock.tsx`) and the tag on the photo of a tile (`PlaceTile.tsx`: Saved, Search's list, Send picks; it was white glass). Sizes and places are as they were.
+- The map (`map-marks.tsx`): a city's ring is blue and a metro area's purple; the small dot of one with no film is the same colour, softer. A community's keeps the map's own green. A selected mark keeps its black ring, a picked one its green tick.
+- The word for the kind in a row (`PlaceRow.tsx`: the cards under the map, search results, Messages' saved list) and on the row that leads one level up (`UpRow.tsx`).
+**Left alone, and why**: count dots on the map count communities, so they are green; a home on the map is a price, which no other kind is, and a red price reads as a price cut; the band with the name on a place's page is the app's green at every level; the website has no such tags.
+**Checks**: `pnpm check`'s parts. Simulator, a build of this branch: the four tags on cards and in Saved; on the map Alpharetta, Dawsonville and Gainesville blue, Greater Atlanta purple, Echelon, Deerlake and Ashbury green, Murrayville and Taylorsville as blue dots; both rows one level up. A home's tag was seen in Saved, not in the deck of homes, which has none.
+**Seen on the way, not touched**: Cartersville's cover has a number card's words in it ("2 · Smithsonian Affiliates").
+**Next steps**: on phones with the next OTA, which waits for his word.
+
 ## 2027-01-01 16:34 UTC — phase1651.2: the first run of both jobs, and the demo made from what they keep
 
 **The homes** (16:08 UTC, by the scheduled refresh): 4,378 updated, 672 under contract brought in, 30 not (21 may not show their address, 9 have no photo), 0 failed. Before and after, home by home: 64 blank areas and 54 blank HOA fees filled, no other area or fee changed. The public key sees none of the 672. The five-minute passes since have brought in 2 more by themselves.
