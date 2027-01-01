@@ -104,6 +104,11 @@ export function RedlineIcon({
 					fontFamily: outline ? OUTLINE_FONT : ICON_FONT,
 					fontSize,
 					lineHeight: fontSize,
+					// The glyph's own em box, larger than `size` for a fill glyph. Left
+					// to measure itself it was held to the slot, and what hung over was
+					// cut off: the phone lost the bottom of its handset (phase1658).
+					width: fontSize,
+					height: fontSize,
 					color,
 					includeFontPadding: false,
 					textAlignVertical: "center",
