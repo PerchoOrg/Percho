@@ -9,15 +9,18 @@ import Constants from "expo-constants";
 import * as Updates from "expo-updates";
 import { AppState } from "react-native";
 import { useEventQueue } from "../../state/event-queue";
+import { restarted } from "../updates/restarted";
 import { trackUsage } from "./track";
 
-function opened(cold: boolean): void {
+function opened(started: boolean): void {
 	trackUsage({
 		type: "app_open",
-		cold,
+		// Started over for an update, nobody opened it (phase1654).
+		cold: started && !restarted,
 		version: Constants.expoConfig?.version ?? null,
 		runtime: Updates.runtimeVersion ?? null,
 		updateId: Updates.updateId ?? null,
+		...(started && restarted ? { updated: true } : {}),
 	});
 }
 

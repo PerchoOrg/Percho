@@ -83,6 +83,7 @@ vi.mock("expo-notifications", () => ({
 	getLastNotificationResponseAsync: async () => phone.last,
 }));
 vi.mock("../api/base", () => ({ apiBase: () => "https://www.percho.co" }));
+vi.mock("../updates/restarted", () => ({ restarted: false }));
 vi.mock("../supabase", () => ({
 	supabase: () => ({
 		auth: {

@@ -11,10 +11,15 @@
  * `/demos/agent-first-screen-v3`). Whether the phone is an agent's is read from
  * the card kept on it, a moment after launch and under the launch drawing; one
  * that cannot be read opens on the feed.
+ *
+ * Started over for an update (phase1654), the app opens on the tab it was on.
  */
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 import { useIsAgent } from "../hooks/use-is-agent";
+import { restarted } from "../lib/updates/restarted";
+import type { TabPath } from "../lib/updates/rules";
+import { tabBefore } from "../lib/updates/seamless";
 import { useAgentStore } from "../state/agent";
 
 /** A read of the phone's own storage that takes longer than this has failed. */
@@ -32,6 +37,13 @@ export default function Index() {
 			clearTimeout(t);
 		};
 	}, []);
-	if (!read) return null;
-	return <Redirect href={isAgent ? "/search" : "/feed"} />;
+	// Undefined until it is read.
+	const [before, setBefore] = useState<TabPath | null | undefined>(
+		restarted ? undefined : null,
+	);
+	useEffect(() => {
+		if (restarted) void tabBefore().then(setBefore);
+	}, []);
+	if (!read || before === undefined) return null;
+	return <Redirect href={before ?? (isAgent ? "/search" : "/feed")} />;
 }

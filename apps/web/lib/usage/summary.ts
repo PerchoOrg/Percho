@@ -147,7 +147,10 @@ export function dailyRows(
       day,
       active: activeByDay.get(day)?.size ?? 0,
       fresh: fresh.length,
-      opens: count('app_open'),
+      // Less those the app made itself, starting over for an update (phase1654).
+      opens:
+        count('app_open') -
+        list.filter((r) => r.type === 'app_open' && field(r.payload, 'updated') === true).length,
       minutes,
       films: count('film_watch'),
       saves: list.filter((r) => r.type === 'save' && field(r.payload, 'on') === true).length,
@@ -302,6 +305,7 @@ export function describeEvent(r: UsageRow): string {
   const seconds = (key: string) => `${Math.round(num(p, key) / 1000)} s`;
   switch (r.type) {
     case 'app_open':
+      if (field(p, 'updated') === true) return 'Took the new version by itself';
       return `Opened the app${field(p, 'cold') === true ? '' : ' again'}${
         str(p, 'updateId') ? '' : ' (store bundle)'
       }`;

@@ -63,6 +63,8 @@ describe('dailyRows', () => {
     ev('a', 'save', '2026-12-01T15:03:00Z', { on: true }),
     ev('a', 'save', '2026-12-01T15:03:30Z', { on: false }),
     ev('b', 'app_open', '2026-12-01T16:00:00Z'),
+    // Started over for an update by the app itself: no one opened it.
+    ev('b', 'app_open', '2026-12-01T16:30:00Z', { cold: false, updated: true }),
     ev('a', 'app_open', '2026-12-02T15:00:00Z'),
   ];
   const installs = [install('a', '2026-12-01T15:00:00Z'), install('b', '2026-12-01T16:00:00Z')];
