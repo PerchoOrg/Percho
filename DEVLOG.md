@@ -29,6 +29,58 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 06:40 UTC — phase1645.1: what the QA pass found, mended and on the server
+
+**Objective**: owner, on the findings below: 「全部修」. Everything in them, each looked at in the code first; then the log and the code to main. No build and no OTA: those wait for his word.
+**Actions, server and web** (live with `9304cb86f`)
+- **Clients are told apart by their list.** `clientKey` (`lib/messages/rules.ts`): a list a visitor made for themselves is `list:<id>`, every other one goes by the name its agent gave. Letters, threads, `messageWaiting` and the agent's client rows use it, so somebody who writes a client's name on a link is another client (`selfNamed`).
+- `lib/picks/people.ts`, `server.ts`: a second account on one browser gets its own row (was a 500); answers from a second device come along at sign-in (`strayOf`, `bringAlong`); a new name leaves no empty client; a blocked client's shortlist is 403 `blocked`; a resend within ten minutes is in the conversation at once and the notifier tells the agent once of what it came to (`justTold`).
+- Budget is not spoken of where none was given (`homesAny`, `asksNothing`: page, app, mails, pushes, the notifier). The web page has "Use another account", one email box after sending, and keeps its name sheet open when the answer behind it fails.
+- "Choose communities" opens with the best sellers that have homes. `/api/leads` says whose the request is. A city's basic card says its metro area.
+- Alpharetta 44 and 45: `fetchCityCommunities` left out the community whose film is an agent's own (Nottingham Gate), which the feed plays. It counts it now.
+- "Huntley Hills No,9" is "Huntley Hills No. 9" (migration `20270101061000`, applied). Other plat names with a comma in them stand.
+**Actions, app** (needs the build or an OTA): findings 1–4 and every small and read one of the entry below. `feed.tsx` (a place gone on to ends, Cities of a metro area, `unread`, the counter's total), `EndPage.tsx`, `auth.tsx`, `picks/[code].tsx`, `messages/with/[slug].tsx`, `agent/picks/new.tsx`, `agent/picks/[id].tsx`, `several.ts`, `clients.ts`, `pick-verdict.ts`, `AlsoLike.tsx`, `TourRequestSheet.tsx`.
+**Found while retesting**
+- A list shared alone and then joined by a second client kept its link (the fix), but that person was not among the names on the new link. They get a list under it too (`listsToLeave`).
+- **Production cannot send mail.** Vercel's `RESEND_FROM_EMAIL` is from June and on the old domain; Resend answers 403 "domain is not verified" to every one. Messages' mails (to an agent or a client with no phone to push to) and the shortlist's at-once mail have not gone out from there; the shortlist's comes up to half an hour later from the Mac's notifier, whose own address is right. Not touched: his word first.
+**Checks**: typecheck, lint, unreachable, web 3,920 and mobile 1,949 tests. On the branch's server, then on production: 11 server checks, all as they should be but for the resend on production, where the first mail had failed and the mark was rightly put back. In a simulator against the branch's server: each app finding above, but for the two below. The web page in Chrome.
+**Not seen**: an answer that fails after the name in the app (seen on the web); a real phone; a push; Android; the other four languages' new lines on a screen.
+**By design**: a signed-out person who taps a client's name still joins that client's list (the same person on another device); a typed name never reaches the app of somebody who named themselves, only a tap on their row does.
+**Test data**: removed, from both servers: lists, saved picks, four accounts, one lead, two letters, the simulator. Jamie Rivera's list and the demo accounts are as found.
+**Next steps**: his word on the mail address, and on the build. Build 45's runtime must never get an update holding `lib/auth.ts` (no Google package in it).
+
+## 2027-01-01 05:38 UTC — phase1645: a QA pass on main before 1.4.0's last build (nothing changed)
+
+**Objective**: owner: 「现在准备发布新的版本 打包之前你去好好测试 尤其是新家的features」. I read 「新家」 as 「新加」, the features added this week, and told him so. Findings only.
+**Tested**: main `501cf8502` (phase1643.2), its bundle in a simulator build of 1.4.0 (45), whose native settings were the same. Phase1644 (Google sign-in) landed during the pass and is **not** in it.
+**Actions**:
+- `pnpm check` green (mobile 1,942 tests, web 3,909); the render worker's 317 python tests; the public pages once each.
+- Two simulators of my own (muted, deleted since), one a buyer and one the demo agent, and a browser as a second client: first opening, the feed's order, homes, onward swipes, search, place pages, Chinese, Picks sent to two names on one link, answered in the app with no account and on the web, an account signed in over a phone-only list (it joined: Messages and Saved), a tour request with no account (reached the demo agent in a second), the agent's conversations and results, Search.
+- Two readers of the week's code, one for the app and one for the server. What they found is below only where I saw it happen, or is marked as read.
+- Test data removed: two accounts, two links with the four lists under them, two saved picks, one lead. Jamie Rivera's list and the demo accounts are as found. Mails of the test went to the demo agent's address.
+
+**Seen, in the app (each needs the build, or an update after it)**
+1. Community → Homes → the end page → swipe on into the next community → back: an empty screen with the tab bar. `EndPage.tsx` moves the page to `-width` and nothing moves it back.
+2. A city gone on to has no end: Milton → Alpharetta, and after its 45th community came Big Canoe, Twin Lakes, Lake Arrowhead. Once `wentOn` holds a city `pool` is the whole pool (`feed.tsx`), `appendPage` takes from it, and `placeDeck` for "city" does not ask for the city.
+3. "Cities" on Greater Seattle's card opens Greater Atlanta: the button only turns the page (`feed.tsx`).
+4. On Sign in iOS offers "Use Strong Password?": the field keeps its new-password type when the form switches.
+
+**Seen, on the live server (no build needed)**
+5. **The serious one.** An account whose name is the same as a client's ("Lily Qa") was told a message waits, opened the letter written to the real Lily, and the real Lily's list was filed under the stranger for the agent: `openWaitingFor`, `messageWaiting` and `clientGroups` go by name. `apps/mobile/lib/agent/clients.ts` `threadOf` does too, so a part of it is in the build. Leaving lists a visitor made for themselves (`self_made`) out of the match closes it.
+6. One phone, a second account, the same "anyone" link: 500 on the name and on every like. The unique index `community_picks_from_browser_idx` is on (link, browser).
+7. A blocked client's shortlist still lands in the agent's conversation, unread; their message gets 403.
+8. Send picks' "Choose communities" opens in id order (Butner Estates first): `previewPicks` keeps the catalogue's.
+
+**Seen, small**: "N homes for sale in your budget" with no budget given; a city card with no film says its county where the others say the metro area; the homes counter goes 1/12 → 10/16; Alpharetta "44 with a video tour" and "44 of 45"; the agent's list page does not refresh while open; "Huntley Hills No,9"; "Polo Golf & Country Club" shrinks to tiny type in You may also like; "An agent will reach out" where the agent is known; two email boxes one over the other after a shortlist on the web.
+
+**Read, not reproduced**
+- App: "That's all 0 homes" when homes fail to load (`feed.tsx` `endPage`); a heart taken off in Saved comes back when the list is opened again (`state/pick-verdict.ts`); no connection reads "This agent is not on Percho." (`messages/with/[slug].tsx`); an answer given before the name can be lost when its own call fails (`picks/[code].tsx` `said`); Send picks with its only client taken out becomes "anyone with the link" (`agent/picks/new.tsx`); a second client added can end a link already copied (`lib/agent/several.ts` `listsToDrop`).
+- Server and web: answers on a second device go after sign-in (`who.ts` `standingOf` takes the held list first); the web page shows the last person's email with no way to change account (`KeepList.tsx`); a new name given while signed in leaves an empty client (`people.ts`); a signed-out person can join a list an account holds (`claimName` → `join`); every resend of a shortlist mails and pushes the agent at once, limited by IP only (`answer/route.ts`).
+
+**Not seen**: phase1644; a real phone; Apple's and Google's sign-in to the end; a push; WeChat; Android; the camera and an upload; Compare and New Spotlight.
+**Put to him**: do not build yet; mend 1, 2, 3 and 5 first, 6–8 on the server with them.
+**Next steps**: his word.
+
 ## 2027-01-01 05:48 UTC — phase1644.2: OTA of Google sign-in's return, to 1.3.0 and 1.2.0
 
 **Actions**: phase1644's app half (9 files, one patch for both), on the owner's 「ota」 to my question naming this update and both versions.
