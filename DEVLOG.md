@@ -29,6 +29,16 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 05:48 UTC — phase1644.2: OTA of Google sign-in's return, to 1.3.0 and 1.2.0
+
+**Actions**: phase1644's app half (9 files, one patch for both), on the owner's 「ota」 to my question naming this update and both versions.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/976da77a-6dc0-4f09-859f-4f9ff0cabaaf`, on `f276ccf7`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/83eeb848-70f6-432f-b770-07ce8013942f`, on `e9c6d022`.
+- **NEXT BASES: these two tags.** Kit: `~/.config/percho/session-notes/google-back-ota-2026-12-31/` (`mkrun.py` makes the script from the newest one, `go.sh dry|live` runs both versions at once, each in a worktree of its own: `W44=`, `W36=`). Every earlier "not lost" check is kept but "no Google", which now asks for the button, the package and the url scheme, and that the sign-in server takes Google.
+**Checks**: fingerprints, `tsc`, 1,926 and 1,919 tests, production server only, at the rehearsal and again at publishing. Asked as a phone asks, Expo's server answers both runtimes with these updates, and the code it hands out has "Continue with Google" in it. The 1.3.0 code was walked in a simulator before it went out (phase1644).
+**Not seen**: a sign-in with Google carried through; a real phone; the 1.2.0 bundle on a screen.
+**Next steps**: he tries Google with his own account. 1.4.0 (45) in TestFlight stays without it until the last build.
+
 ## 2027-01-01 05:26 UTC — phase1644: Google sign-in is back in the app
 
 **Objective**: the owner: 「登录页的Google选项怎么没了？加回来」. It went in phase1614.6 on his 「我们现在只 target Apple，不需要支持 Google」 and left phones with phase1614.10's OTA. His newer word stands. The website's `/login` never lost its button.

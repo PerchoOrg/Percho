@@ -19,7 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
-- App: "Continue with Google" is back on the sign-in page, under Apple, and where the app asks you to sign in to send an agent a message. It had been taken out earlier today. With the next update
+- App: "Continue with Google" is back on the sign-in page, under Apple, and where the app asks you to sign in to send an agent a message. It had been taken out earlier today. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App, for agents: send Community Picks to several people at once. Type their names with commas between them and each becomes a client. They share one list: clients who use the app get it in the app, and there is one link for all the others, where each taps their own name. Everyone sees who picked what. To keep two people apart, send to each on their own. "Anyone with the link" is for a post. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App, for agents: one page shows what everyone said, place by place: who liked it, who is not sure, who passed, and each note under its writer's name. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App, for agents: a client's page says who joined from the link you sent, with "Not Lily?" for when it was somebody else. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
@@ -64,7 +64,6 @@ county by county, the weather month by month, useful links, and reviews.
 - App: asking for a tour of a home no longer needs an account, and the request goes to the agent you are already with: the one who sent you a list or who you are talking to. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App, for agents: a Spotlight can be about a neighborhood anywhere in the country, not only Georgia. If your photos do not say where they were taken, type the city and state. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App, for agents: the form after "I'm a real estate agent" now has an X, for someone who tapped it by mistake. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
-- App: sign in with Apple or with email. Google is no longer offered in the app; an account made with it gets in with "Forgot password?". On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: if a page cannot be shown, it now says so with a "Try again" button instead of closing the app, and we are told what went wrong. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App: in Search, choosing a place outside Greater Atlanta drops a drive to work in Atlanta. In Chinese, a neighborhood's home sizes and bedrooms no longer run into each other. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - A shared neighborhood link now says two things that place has, from its own Perks ("Paddle and fish without a lakefront home. Launch your own boat at a gated ramp."), and nothing about who lives there. There now without an update; links already sent keep the card they had
