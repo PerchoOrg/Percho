@@ -97,6 +97,8 @@ export const PICKS: Readonly<Record<string, Said>> = {
   '{n} homes for sale in your budget': ['{n} 套预算内的在售房', '예산에 맞는 매물 {n}개', '{n} casas en venta en tu presupuesto', '{n} nhà đang bán trong ngân sách'],
   '{n} home for sale in your budget': ['{n} 套预算内的在售房', '예산에 맞는 매물 {n}개', '{n} casa en venta en tu presupuesto', '{n} nhà đang bán trong ngân sách'],
   '{n1} for sale in your budget · {n2} new': ['{n1} 套预算内的在售房 · {n2} 套新上', '예산에 맞는 매물 {n1}개 · 신규 {n2}개', '{n1} en venta en tu presupuesto · {n2} nuevas', '{n1} nhà đang bán trong ngân sách · {n2} mới đăng'],
+  '{n1} for sale · {n2} new': ['{n1} 套在售 · {n2} 套新上', '매물 {n1}개 · 신규 {n2}개', '{n1} en venta · {n2} nuevas', '{n1} nhà đang bán · {n2} mới'],
+  'No homes for sale right now': ['目前没有在售房', '지금은 매물이 없어요', 'Por ahora no hay casas en venta', 'Hiện chưa có nhà đang bán'],
   'No homes for sale that fit right now': ['目前没有符合条件的在售房', '지금은 조건에 맞는 매물이 없어요', 'Por ahora no hay casas en venta que encajen', 'Hiện chưa có nhà đang bán phù hợp'],
   'No homes for sale in your budget right now': ['目前没有预算内的在售房', '지금은 예산에 맞는 매물이 없어요', 'Por ahora no hay casas en venta en tu presupuesto', 'Hiện chưa có nhà đang bán trong ngân sách của bạn'],
   '{n} more for sale here outside your search': ['这里还有 {n} 套在售，不在你的条件内', '조건 밖의 매물이 {n}개 더 있어요', '{n} más en venta aquí, fuera de tu búsqueda', 'Còn {n} nhà đang bán ở đây ngoài tiêu chí của bạn'],

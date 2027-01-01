@@ -178,7 +178,7 @@ export async function joinPhonePicks(userId: string): Promise<void> {
 		const { page, mine } = r.data;
 		if (!page.closed && !mine && page.who.is === "mine") {
 			for (const p of page.places)
-				await takeAnswer(userId, page.code, p, p.reaction.verdict);
+				await takeAnswer(userId, page.code, p, p.reaction.verdict, true);
 		}
 		await useBuyerPicksStore.getState().load(userId);
 		drop(code);

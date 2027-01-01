@@ -56,13 +56,18 @@ export default function ConnectScreen() {
 	);
 
 	// Whose it is, for who has yet to sign in.
+	const look = useCallback(async () => {
+		setStopped(undefined);
+		const a = await agentToConnect(slug);
+		if (a === "none")
+			setStopped({ line: "This agent is not on Percho.", again: false });
+		else if (a === "failed")
+			setStopped({ line: problem({ status: 0, error: "" }), again: true });
+		else setAgent(a);
+	}, [slug]);
 	useEffect(() => {
-		if (!known || userId) return;
-		void agentToConnect(slug).then((a) => {
-			if (a) setAgent(a);
-			else setStopped({ line: "This agent is not on Percho.", again: false });
-		});
-	}, [known, userId, slug]);
+		if (known && !userId) void look();
+	}, [known, userId, look]);
 
 	return (
 		<View style={styles.screen}>
@@ -72,7 +77,10 @@ export default function ConnectScreen() {
 					<>
 						<Text style={styles.line}>{stopped.line}</Text>
 						{stopped.again ? (
-							<Button label="Try again" onPress={() => void connect()} />
+							<Button
+								label="Try again"
+								onPress={() => void (userId ? connect() : look())}
+							/>
 						) : null}
 					</>
 				) : agent && !userId ? (

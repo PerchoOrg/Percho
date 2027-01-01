@@ -3,6 +3,7 @@ import {
 	LINK,
 	clientsToGoOnWith,
 	listsToDrop,
+	listsToLeave,
 	meantClients,
 	peopleWords,
 	typedClients,
@@ -75,39 +76,82 @@ describe("a first name typed for a known client", () => {
 describe("lists a draft is no longer for", () => {
 	const lists = { [LINK]: "l", Lily: "a", Daniel: "b" };
 	it("are those of a client taken out", () => {
-		expect(listsToDrop({ clients: ["Lily", "Mei"], lists, sent: [] })).toEqual([
-			"Daniel",
-		]);
 		expect(
-			listsToDrop({ clients: ["Lily", "Daniel"], lists, sent: [] }),
+			listsToDrop({ clients: ["Lily", "Mei"], lists, sent: [], unsure: [] }),
+		).toEqual(["Daniel"]);
+		expect(
+			listsToDrop({ clients: ["Lily", "Daniel"], lists, sent: [], unsure: [] }),
 		).toEqual([]);
 	});
 
 	it("are all of them when one became several, or several one", () => {
-		expect(listsToDrop({ clients: ["Lily"], lists, sent: [] })).toHaveLength(3);
+		expect(
+			listsToDrop({ clients: ["Lily"], lists, sent: [], unsure: [] }),
+		).toHaveLength(3);
 		expect(
 			listsToDrop({
 				clients: ["Lily", "Mei"],
 				lists: { Lily: "a" },
 				sent: [],
+				unsure: [],
 			}),
 		).toEqual(["Lily"]);
 		expect(
-			listsToDrop({ clients: ["Lily", "Mei"], lists: {}, sent: [] }),
+			listsToDrop({
+				clients: ["Lily", "Mei"],
+				lists: {},
+				sent: [],
+				unsure: [],
+			}),
 		).toEqual([]);
 	});
 
 	it("are never one that was sent", () => {
-		expect(listsToDrop({ clients: ["Lily"], lists, sent: ["Daniel"] })).toEqual(
-			[],
-		);
+		expect(
+			listsToDrop({ clients: ["Lily"], lists, sent: ["Daniel"], unsure: [] }),
+		).toEqual([]);
+	});
+
+	it("are never one whose link may be out", () => {
+		expect(
+			listsToDrop({
+				clients: ["Lily", "Mei"],
+				lists: { Lily: "a" },
+				sent: [],
+				unsure: ["Lily"],
+			}),
+		).toEqual([]);
+		// The one link of several, with one of them taken out since.
+		expect(
+			listsToDrop({ clients: ["Lily"], lists, sent: [], unsure: [LINK] }),
+		).toEqual(["Daniel"]);
 	});
 
 	it("leave the link when it is now for anyone", () => {
-		expect(listsToDrop({ clients: [], lists, sent: [] })).toEqual([
+		expect(listsToDrop({ clients: [], lists, sent: [], unsure: [] })).toEqual([
 			"Lily",
 			"Daniel",
 		]);
+	});
+});
+
+describe("a list made for one, of a draft now for several", () => {
+	const d = {
+		clients: ["Lily", "Mei"],
+		lists: { Lily: "a" } as Record<string, string>,
+		sent: [],
+		unsure: ["Lily"],
+	};
+
+	it("is left to its client, who gets another under the link", () => {
+		expect(listsToLeave(d)).toEqual(["Lily"]);
+	});
+
+	it("is none where the link is made, or for one client alone", () => {
+		expect(
+			listsToLeave({ ...d, lists: { Lily: "a", Mei: "b", [LINK]: "c" } }),
+		).toEqual([]);
+		expect(listsToLeave({ ...d, clients: ["Lily"] })).toEqual([]);
 	});
 });
 

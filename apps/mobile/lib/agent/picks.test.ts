@@ -352,9 +352,14 @@ describe("homesButtonLabel", () => {
 		expect(homesButtonLabel(1, 0)).toBe("1 home for sale in your budget");
 		expect(homesButtonLabel(3, 2)).toBe("3 for sale in your budget · 2 new");
 	});
+	it("speaks of no budget where the agent named none", () => {
+		expect(homesButtonLabel(1, 0, "any")).toBe("1 home for sale");
+		expect(homesButtonLabel(3, 0, "any")).toBe("3 homes for sale");
+		expect(homesButtonLabel(3, 2, "any")).toBe("3 for sale · 2 new");
+	});
 	it("says they fit on a buyer's own page", () => {
-		expect(homesButtonLabel(1, 0, true)).toBe("1 home for sale that fits");
-		expect(homesButtonLabel(5, 0, true)).toBe("5 homes for sale that fit");
-		expect(homesButtonLabel(5, 2, true)).toBe("5 for sale that fit · 2 new");
+		expect(homesButtonLabel(1, 0, "fit")).toBe("1 home for sale that fits");
+		expect(homesButtonLabel(5, 0, "fit")).toBe("5 homes for sale that fit");
+		expect(homesButtonLabel(5, 2, "fit")).toBe("5 for sale that fit · 2 new");
 	});
 });

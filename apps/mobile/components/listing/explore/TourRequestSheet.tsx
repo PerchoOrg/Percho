@@ -24,6 +24,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { leadsUrl } from "../../../lib/api/base";
+import { firstName } from "../../../lib/messages/thread";
 import { supabase } from "../../../lib/supabase";
 import { useAuthStore } from "../../../state/auth";
 import { useLastPick } from "../../../state/last-pick";
@@ -48,6 +49,8 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 	const [phone, setPhone] = useState("");
 	const [message, setMessage] = useState("");
 	const [phase, setPhase] = useState<Phase>("form");
+	/** Who has the request, by first name, where the server says. */
+	const [agent, setAgent] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
 	const submit = async () => {
@@ -83,6 +86,8 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 				}),
 			});
 			if (!res.ok) throw new Error(String(res.status));
+			const sent = (await res.json().catch(() => ({}))) as { agent?: string };
+			setAgent(sent.agent ? firstName(sent.agent) : null);
 			setPhase("sent");
 		} catch {
 			setPhase("form");
@@ -118,7 +123,9 @@ export function TourRequestSheet(props: TourRequestSheetProps) {
 						<>
 							<Text style={styles.title}>Request sent</Text>
 							<Text style={styles.sub}>
-								An agent will reach out about {address} shortly.
+								{agent
+									? `${agent} will reach out about ${address} shortly.`
+									: `An agent will reach out about ${address} shortly.`}
 							</Text>
 							<Pressable style={styles.cta} onPress={onClose}>
 								<Text style={styles.ctaTxt}>Done</Text>

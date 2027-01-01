@@ -8,7 +8,9 @@
  * An answer is taken ONCE. The list keeps it for good, and every opening of the
  * list used to make the app match it again: a heart taken away on the You tab
  * was back after a look at the list. So the phone remembers the answer it took
- * last, an account at a time, and takes only one that differs.
+ * last, an account at a time, and takes only one that differs. One list has
+ * two codes, the link's and the person's own, so a like found under one is not
+ * news where the other brought it (phase1645).
  */
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
@@ -70,12 +72,13 @@ function dropListId(id: string): void {
 	}
 }
 
-/** The answer on one place, given in the app or found on the list as it opens. */
+/** The answer on one place, given in the app or `found` on the list as it opens. */
 export async function takeAnswer(
 	userId: string,
 	code: string,
 	pick: BuyerPickPlace,
 	answer: BuyerVerdict | null,
+	found = false,
 ): Promise<void> {
 	await ready();
 	await savedSynced();
@@ -86,6 +89,10 @@ export async function takeAnswer(
 	const had = taken[key];
 	if (had === answer) return;
 	usePicksTaken.setState({ userId, taken: { ...taken, [key]: answer } });
+	const likedBefore = Object.entries(taken).some(
+		([k, v]) => v === "like" && k.endsWith(`:${pick.id}`),
+	);
+	if (found && had === undefined && answer === "like" && likedBefore) return;
 	const place = asPlace(pick);
 	if (answer === "like") {
 		if (!useSavedStore.getState().isSaved(place.id)) toggleLike(place);

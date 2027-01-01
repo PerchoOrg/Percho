@@ -167,16 +167,39 @@ function listLine(p: PickListItem): string {
 		.join(" · ");
 }
 
-/** The conversation of the client of this name, when they have one. */
+const called = (clients: readonly Client[], name: string) =>
+	clients.filter(
+		(c) => c.name.trim().toLowerCase() === name.trim().toLowerCase(),
+	);
+
+/** Two people of one name: the agent says which, from that client's page. */
+const onlyThread = (clients: readonly Client[]): string | null => {
+	const talking = clients.filter((c) => c.threadId !== null);
+	return talking.length === 1 ? (talking[0]?.threadId ?? null) : null;
+};
+
+/**
+ * The conversation of the client of this name, when they have one. Never that
+ * of somebody who gave themselves the name on a link (phase1645): anybody may
+ * write a client's name there, and what the agent sends their client is not
+ * for them.
+ */
 export const threadOf = (
 	clients: readonly Client[],
 	name: string,
+): string | null =>
+	onlyThread(called(clients, name).filter((c) => !c.selfNamed));
+
+/**
+ * The conversation of the client whose row the agent taps: somebody who named
+ * themselves too, where nobody the agent named is called the same.
+ */
+export const threadOfRow = (
+	clients: readonly Client[],
+	name: string,
 ): string | null => {
-	const same = clients.filter(
-		(c) =>
-			c.threadId !== null &&
-			c.name.trim().toLowerCase() === name.trim().toLowerCase(),
-	);
-	// Two people of one name: the agent says which, from that client's page.
-	return same.length === 1 ? (same[0]?.threadId ?? null) : null;
+	const same = called(clients, name);
+	return same.every((c) => c.selfNamed)
+		? onlyThread(same)
+		: threadOf(clients, name);
 };

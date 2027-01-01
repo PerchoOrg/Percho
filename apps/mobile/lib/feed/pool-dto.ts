@@ -343,6 +343,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const stills = videoUrl ? [] : strings(raw.stills);
 	const within = num(raw.basicCommunities);
 	const citySlug = str(raw.citySlug);
+	const areaName = str(raw.areaName);
 	const areaSlug = str(raw.areaSlug);
 	const citySlugs = areaSlug ? strings(raw.citySlugs) : [];
 	const also = areaSlug ? str(raw.also) : undefined;
@@ -367,6 +368,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(stills.length > 0 ? { stills } : {}),
 		...(within ? { basicCommunities: within } : {}),
 		...(citySlug ? { citySlug } : {}),
+		...(areaName ? { areaName } : {}),
 		...(areaSlug ? { areaSlug } : {}),
 		...(citySlugs.length > 0 ? { citySlugs } : {}),
 		...(also ? { also } : {}),

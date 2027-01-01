@@ -404,6 +404,9 @@ export default function AuthScreen() {
 						) : null}
 						{emailInput}
 						<TextInput
+							// A field of its own: iOS goes on offering a strong password in
+							// one that began as a new password (phase1645).
+							key={mode}
 							ref={passwordRef}
 							style={styles.input}
 							value={password}

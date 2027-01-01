@@ -236,6 +236,12 @@ export type Client = {
 	unread: boolean;
 	/** When they came by the agent's own code or link (phase1636); absent when they did not. */
 	joinedAt?: string;
+	/**
+	 * Their name is the one they gave (phase1645), by their account or on a list
+	 * they made from a link: no list the agent made has it. It tells the agent who
+	 * they say they are, and is never what a client typed by the agent is found by.
+	 */
+	selfNamed?: boolean;
 };
 
 /** An agent as their own code or link shows them (phase1636): no phone, no email. */
