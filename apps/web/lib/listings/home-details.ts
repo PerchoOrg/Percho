@@ -21,6 +21,8 @@
  * (`apps/mobile/lib/listing/detail-dto.ts` mirrors `HomeDetails` by hand).
  */
 import { z } from 'zod';
+// Relative, not `@/`: the admin scripts import this file outside Next's alias.
+import { KIND } from '../fmls-stats/facts';
 
 const count = z.number().int().nonnegative();
 const list = z.array(z.string().min(1)).min(1);
@@ -95,6 +97,10 @@ const FEATURE_FIELDS: Record<FeatureKey, string> = {
 export const homeDetailsSchema = z.object({
   /** `StandardStatus`, as FMLS says it ("Active", "Pending"…). */
   status: z.string().min(1).optional(),
+  /** `PropertySubType`. */
+  kind: z.enum(['house', 'townhome', 'condo']).optional(),
+  /** `FMLS_SpecialCircumstances` names an active adult (55+) community. */
+  activeAdult: z.literal(true).optional(),
   /** `ListingContractDate`, YYYY-MM-DD. */
   listedOn: z
     .string()
@@ -125,7 +131,13 @@ export const homeDetailsSchema = z.object({
        * for no association is shown it on the home.
        */
       none: z.literal(true).optional(),
-      /** `AssociationFee` brought to a year by `AssociationFeeFrequency`. */
+      /**
+       * `AssociationFee` brought to a year by `AssociationFeeFrequency`, or
+       * `AssociationFee2` by its own where the first is empty. The two are
+       * never added: of 153 homes with two that differ (2027-01-01), the
+       * homes of the same kind beside them paid the second alone more often
+       * than the sum, and where the two are equal it is one fee typed twice.
+       */
       annualUsd: z.number().positive().optional(),
       includes: list.optional(),
       initiationFeeUsd: z.number().positive().optional(),
@@ -255,13 +267,19 @@ export function homeDetailsFromReso(row: Row): HomeDetails {
     ),
   });
 
-  const fee = positive(row, 'AssociationFee');
-  const perYear = PER_YEAR[text(row, 'AssociationFeeFrequency')?.toLowerCase() ?? ''];
+  const aYear = (fee: string, frequency: string): number | undefined => {
+    const each = positive(row, fee);
+    const times = PER_YEAR[text(row, frequency)?.toLowerCase() ?? ''];
+    return each !== undefined && times !== undefined ? each * times : undefined;
+  };
   const hoa =
     row.AssociationYN === false
       ? { none: true as const }
       : orNone({
-          annualUsd: fee !== undefined && perYear !== undefined ? fee * perYear : undefined,
+          annualUsd:
+            positive(row, 'AssociationFee') === undefined
+              ? aYear('AssociationFee2', 'AssociationFee2Frequency')
+              : aYear('AssociationFee', 'AssociationFeeFrequency'),
           includes: items(row, 'AssociationFeeIncludes'),
           initiationFeeUsd: positive(row, 'FMLS_InitiationFee'),
           rentRestrictions:
@@ -280,6 +298,10 @@ export function homeDetailsFromReso(row: Row): HomeDetails {
 
   const details = prune({
     status: text(row, 'StandardStatus'),
+    kind: KIND[text(row, 'PropertySubType') ?? ''],
+    activeAdult: has(items(row, 'FMLS_SpecialCircumstances'), /^active adult/i)
+      ? (true as const)
+      : undefined,
     listedOn: day(row, 'ListingContractDate'),
     originalPrice: positive(row, 'OriginalListPrice'),
     previousPrice: positive(row, 'PreviousListPrice'),

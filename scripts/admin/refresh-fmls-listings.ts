@@ -18,7 +18,12 @@
  * home card's photo strip, over a track chosen here (`listings.bgm_path`).
  * No model sees a photo or a field (licence §3.7).
  *
- * For each `listings` row with `source = 'fmls_bridge'` and `status = 'active'`:
+ * Why it brings in homes under contract (phase1651): owner, 2027-01-01, search
+ * is to read the homes active or pending now. They are written with
+ * `status = 'pending'`, which nothing on a phone reads yet, and become
+ * 'active' when they are for sale again.
+ *
+ * For each `listings` row with `source = 'fmls_bridge'` that is not 'inactive':
  *   - still Active / Active Under Contract / Pending and displayable → price,
  *     beds, baths, area, remarks, listing agent and office, `home_details`
  *     rewritten from the feed, `fmls_synced_at` stamped. Rules in
@@ -27,10 +32,11 @@
  *   - anything else, or gone from the feed → `status = 'inactive'`. The row,
  *     its photos and its films stay; nothing is deleted.
  *
- * For each Active home of a filmed community that is not a live listing:
+ * For each Active, Active Under Contract or Pending home of a filmed community
+ * that is not a live listing:
  *   - displayable, with an address and at least one photo → a new listing on
  *     that community, or — a home withdrawn earlier that is for sale again —
- *     its old row made active.
+ *     its old row taken up again.
  *
  * What it does not do:
  *   - Touch the photos or films of a home imported by hand
@@ -43,7 +49,7 @@
  * 增量的话」). Until then every live home was read by itself, 4,800 requests
  * of the feed's 5,000 an hour, four times a day.
  *   - Everything: each live home, a hundred to a request, and every home for
- *     sale in Atlanta to find the new ones. About a hundred requests.
+ *     sale or under contract in Atlanta to find the new ones. About a hundred requests.
  *   - `--changes`: what the feed says changed since the last pass, and no
  *     other row. A few requests. It reads everything instead when the last
  *     such pass is six hours old (`apps/web/lib/mls/refresh-window.ts`).
@@ -103,7 +109,12 @@ import {
   homeBgmPath,
   placeFieldsFromBridge,
 } from '../../apps/web/lib/mls/community-homes.js';
-import { type BridgeListingRow, decideRefresh } from '../../apps/web/lib/mls/listing-refresh.js';
+import {
+  type BridgeListingRow,
+  FMLS_KEPT_STATUSES,
+  decideRefresh,
+  heldStatus,
+} from '../../apps/web/lib/mls/listing-refresh.js';
 import { FULL_EVERY_MS, changesFrom } from '../../apps/web/lib/mls/refresh-window.js';
 import { imageSizeOf } from '../../apps/web/lib/poi/image-size.js';
 import { readAllPages, readByIds } from '../../apps/web/lib/supabase/paginate.js';
@@ -221,7 +232,7 @@ function liveHeard(): Promise<Heard[]> {
       .from('listings')
       .select('price, city, bgm_path, community_id')
       .eq('source', 'fmls_bridge')
-      .eq('status', 'active')
+      .neq('status', 'inactive')
       .order('id')
       .range(from, to),
   );
@@ -276,17 +287,42 @@ async function filmedCommunities(): Promise<Community[]> {
   return communities.sort((a, b) => (a.slug < b.slug ? -1 : 1));
 }
 
-/** Every Active home in the feed, by its bulk door. */
-const activeHomes = (): Promise<FactsRow[]> =>
-  bridge.replicateProperties<FactsRow>(
-    { raw: "StandardStatus eq 'Active' and PropertyType eq 'Residential'" },
-    FACTS_SELECT,
+type FeedRow = FactsRow & { StandardStatus: string | null };
+
+/** Every home for sale or under contract in the feed, by its bulk door. */
+const homesInFeed = (): Promise<FeedRow[]> =>
+  bridge.replicateProperties<FeedRow>(
+    {
+      raw: `(${FMLS_KEPT_STATUSES.map((s) => `StandardStatus eq '${s}'`).join(' or ')}) and PropertyType eq 'Residential'`,
+    },
+    [...FACTS_SELECT, 'StandardStatus'],
     pace,
   );
 
-/** ListingKey → the filmed community the feed files that Active home under. */
+/**
+ * ListingKey → its filmed community, over the whole feed. The homes for sale
+ * are filed among themselves, as the figures on a community's page are; those
+ * under contract among all of them, since where a name's homes lie is the
+ * middle of its homes.
+ */
+function filedInFeed(
+  rows: FeedRow[],
+  communities: Community[],
+  say: (line: string) => void,
+): Map<string, Community> {
+  const active = rows.filter((r) => r.StandardStatus === 'Active');
+  const out = filed(active, communities, say);
+  const among = filed(rows, communities, () => {});
+  for (const r of rows) {
+    const community = r.StandardStatus === 'Active' ? undefined : among.get(r.ListingKey);
+    if (community) out.set(r.ListingKey, community);
+  }
+  return out;
+}
+
+/** ListingKey → the filmed community the feed files that home under, among `rows`. */
 function filed(
-  active: FactsRow[],
+  rows: FactsRow[],
   communities: Community[],
   say: (line: string) => void,
 ): Map<string, Community> {
@@ -303,16 +339,16 @@ function filed(
     );
   const aliases = byId(names.communities);
   const neighbours = byId(names.neighbours);
-  const byCommunity = rowsByCommunity({ rows: active, communities, aliases, neighbours });
+  const byCommunity = rowsByCommunity({ rows, communities, aliases, neighbours });
   const out = new Map<string, Community>();
   for (const community of communities) {
-    const rows = byCommunity.get(community.id) ?? [];
-    const under = [...new Set(rows.map((r) => r.SubdivisionName?.trim() ?? ''))].sort();
+    const own = byCommunity.get(community.id) ?? [];
+    const under = [...new Set(own.map((r) => r.SubdivisionName?.trim() ?? ''))].sort();
     say(
-      `  ${community.slug}: ${rows.length} for sale${rows.length > 0 ? ` — ${under.join(' | ')}` : ''}`,
+      `  ${community.slug}: ${own.length} for sale${own.length > 0 ? ` — ${under.join(' | ')}` : ''}`,
     );
     if (ONLY && community.slug !== ONLY) continue;
-    for (const row of rows) out.set(row.ListingKey, community);
+    for (const row of own) out.set(row.ListingKey, community);
   }
   return out;
 }
@@ -375,7 +411,7 @@ async function main() {
   const all = changed
     ? await fmlsListingsOf(changed.map((r) => r.ListingKey))
     : await fmlsListings();
-  const live = all.filter((l) => l.status === 'active');
+  const live = all.filter((l) => l.status !== 'inactive');
   const byKey = new Map(all.map((l) => [l.source_id, l]));
   console.log(
     `[${stamp}] ${changed ? `${changed.length} changed since ${from?.toISOString()}, ` : ''}${live.length} live FMLS listing(s)${APPLY ? '' : ' — DRY RUN'}`,
@@ -395,21 +431,21 @@ async function main() {
   if (changed) {
     const fresh = changed.filter(
       (r) =>
-        r.StandardStatus === 'Active' &&
+        FMLS_KEPT_STATUSES.includes(r.StandardStatus ?? '') &&
         r.PropertyType === 'Residential' &&
         !liveKeys.has(r.ListingKey),
     );
     // Whose a home is depends on the homes around it, so one that may be a
-    // filmed community's is filed among every home for sale, as it would be
-    // in a full pass.
+    // filmed community's is filed among every home in the feed, as it would
+    // be in a full pass.
     if (filed(fresh, communities, () => {}).size > 0) {
       const keys = new Set(fresh.map((r) => r.ListingKey));
-      const among = filed(await activeHomes(), communities, () => {});
+      const among = filedInFeed(await homesInFeed(), communities, () => {});
       forSale = new Map([...among].filter(([k]) => keys.has(k)));
     }
   } else {
     console.log(`  ${communities.length} filmed communities:`);
-    forSale = filed(await activeHomes(), communities, (line) => console.log(line));
+    forSale = filedInFeed(await homesInFeed(), communities, (line) => console.log(line));
   }
   const incoming = [...forSale.keys()].filter((k) => !liveKeys.has(k));
 
@@ -491,6 +527,7 @@ async function main() {
         ? { status: 'inactive' }
         : {
             ...decision.fields,
+            status: heldStatus(l.status, row?.StandardStatus ?? null),
             fmls_synced_at: stamp,
             // A gallery the feed hands back empty keeps the one stored.
             ...(gallery.length > 0
@@ -575,7 +612,8 @@ async function main() {
     const fields = {
       ...decision.fields,
       fmls_synced_at: stamp,
-      status: 'active',
+      // Brought in, or back: what it was before says nothing of now.
+      status: heldStatus(null, row.StandardStatus),
       bgm_path: bgm,
       ...(gallery ? { remote_photos: gallery, cover_url: gallery[0]?.url ?? null } : {}),
     };

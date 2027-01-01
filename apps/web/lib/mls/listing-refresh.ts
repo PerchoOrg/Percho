@@ -36,6 +36,8 @@ export interface BridgeListingRow {
   BathroomsFull: number | null;
   LivingArea: number | null;
   BuildingAreaTotal: number | null;
+  AboveGradeFinishedArea?: number | null;
+  BelowGradeFinishedArea?: number | null;
   YearBuilt: number | null;
   LotSizeAcres: number | null;
   PublicRemarks: string | null;
@@ -50,6 +52,19 @@ export interface BridgeListingRow {
 
 /** `StandardStatus` values a refreshed listing stays on display with. */
 export const FMLS_KEPT_STATUSES: readonly string[] = ['Active', 'Active Under Contract', 'Pending'];
+
+/**
+ * A listing's own `status` once the feed has been read. A home first held
+ * under contract is 'pending' until it is for sale; one already for sale here
+ * stays 'active' while it is under contract (the migration
+ * `listings_under_contract` says why).
+ */
+export function heldStatus(
+  was: string | null,
+  standardStatus: string | null,
+): 'active' | 'pending' {
+  return standardStatus === 'Active' || was === 'active' ? 'active' : 'pending';
+}
 
 /** Zero is how the feed says "unknown" for areas; the card must not print "0 sqft". */
 const positive = (n: number | null | undefined) => (n && n > 0 ? n : null);
@@ -83,7 +98,12 @@ export function feedFieldsFromBridge(
     price: positive(row.ListPrice),
     beds: row.BedroomsTotal,
     baths: row.BathroomsTotalInteger ?? row.BathroomsFull,
-    sqft: positive(row.LivingArea) ?? positive(row.BuildingAreaTotal),
+    // The total is the two finished areas together on most homes that give all
+    // three, so they stand in where the listing left it empty.
+    sqft:
+      positive(row.LivingArea) ??
+      positive(row.BuildingAreaTotal) ??
+      positive((row.AboveGradeFinishedArea ?? 0) + (row.BelowGradeFinishedArea ?? 0)),
     year_built: row.YearBuilt,
     lot_size: row.LotSizeAcres ? `${row.LotSizeAcres} acres` : null,
     description: [...(statusNote ? [statusNote] : []), ...(remarks ? [remarks] : [])],

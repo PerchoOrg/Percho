@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 15:57 UTC — phase1651: what the new search reads is filled in
+
+**Objective**: the owner on the review of every filter condition: 「数据源遗漏的，你肯定要改要做 … 开始补吧」. The data first; no screen of the app changes.
+**Actions**:
+- Homes under contract come in. `listings.status` takes a third value, 'pending' (migration `20270101160000`). Every read asks for 'active' and the public policies say the same, so no count on a phone moves. A home already for sale here stays 'active' when it goes under contract, as before; `home_details.status` says what a home is now.
+- `home_details.kind` (house, townhome, condo) from `PropertySubType`: the demo guessed it from the style of the house.
+- `home_details.activeAdult` from `FMLS_SpecialCircumstances` "Active Adult Community": 165 homes in 26 communities.
+- HOA: where the first fee is empty the second is taken. It fills 54 of the 106 homes that said nothing; of the 46 with neighbours to compare, 43 agree with them.
+- Square feet: where the total is empty, the finished areas above and below ground together (64 homes).
+**Decisions**:
+- The two HOA fees are never added. 357 homes give both. Where they are equal (95) the neighbours pay one of them, so it is one fee typed twice; where they differ (153) the neighbours of the same kind pay the second alone in 38 cases, the sum in 14. Adding would be wrong more often than right.
+- Homes for sale are filed among themselves and those under contract among all: filed together, 4 homes for sale lost their community, because where a name's homes lie is the middle of its homes.
+**Correction**: the review said 126 communities have no school rating. 116 of them have one, in the lower half, which the card says as "Top 64%"; the other 10 are almost all 55+ communities. There is nothing to fill.
+**Checks**: `pnpm check` (3,933 web and 1,951 mobile tests). Full pass, dry: 4,378 updated, 672 to bring in, 30 not (21 may not show their address, 9 have no photo), 0 failed.
+
 ## 2027-01-01 15:22 UTC — phase1649.1: the three buttons under the box are out of the demo
 
 **Objective**: the owner on phase1649's demo: 「有 filtering，还需要底下那三个单独的 filtering 吗？」
