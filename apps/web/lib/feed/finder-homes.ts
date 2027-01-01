@@ -10,9 +10,12 @@ import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { SEARCH_AMENITIES } from '@percho/shared/community-profile';
 import { type LiveHomesDTO, toRow } from '@percho/shared/finder-homes';
 
-export async function readLiveHomes(stage: number): Promise<LiveHomesDTO> {
+/** The widest: every filmed community, which is what Search and the agent's Picks find among. */
+const STAGE = 4;
+
+export async function readLiveHomes(): Promise<LiveHomesDTO> {
   const at = new Date().toISOString();
-  const { communities } = await loadCatalogue({ stage, homes: false });
+  const { communities } = await loadCatalogue({ stage: STAGE, homes: false });
   const ids = communities.map((c) => c.id);
   const county = new Map(communities.map((c) => [c.id, c.county]));
   const db = createUncachedServiceClient();

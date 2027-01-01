@@ -1,4 +1,12 @@
-import { groupsOn } from "@percho/shared/finder";
+import { NO_FILTERS, groupsOn } from "@percho/shared/finder";
+import {
+	type Found,
+	askingRange,
+	findByHomes,
+	homesThatFit,
+	homesWords,
+	withParts,
+} from "@percho/shared/finder-homes";
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { hasLink } from "@percho/shared/lookup";
 /**
@@ -18,19 +26,19 @@ import { hasLink } from "@percho/shared/lookup";
  * 版本四」 — the feed untouched, this tab the place to find — and 「可以」 to
  * "Search 一进来是格子、地图退到右上角", told it overturns three rules below.
  *
- *   · the list is `components/search/Finder.tsx`: Where · Budget ·
- *     Home · More, and the filmed communities that pass, two across. A tile
- *     opens the film in a deck of that result (`/place`, kind `list`).
+ *   · the list is `components/search/Finder.tsx`: the filmed communities the
+ *     conditions leave, two across. A tile opens the film in a deck of that
+ *     result (`/place`, kind `list`).
  *   · List ↔ Map is one button floating at the foot (phase745,
  *     `ViewSwitch`). Map is everything below this section, unchanged,
  *     drawing only what the conditions leave.
- *   · the conditions are set over the map as over the list, by the same row in
- *     the same place (`FinderSlots`, phase1600; owner, 2026-12-31: 「地图视角
- *     没有filtering」 — an agent's tab opens on the map, and had to go to the
- *     list to find them). With one set the map is of the communities that pass
- *     alone, its counts too: no city, metro area or place with no film, which
- *     the conditions are not known of. A part of town chosen, or nothing that
- *     passes in view, and the map moves to them.
+ *   · the conditions are set over the map as over the list, by the same bar in
+ *     the same place (`FilterBar`; owner, 2026-12-31: 「地图视角没有filtering」
+ *     — an agent's tab opens on the map, and had to go to the list to find
+ *     them). With one set the map is of the communities that pass alone, its
+ *     counts too: no city, metro area or place with no film, which the
+ *     conditions are not known of. A place just chosen, or nothing that passes
+ *     in view, and the map moves to them.
  *   · a link to a point (the feed's Map button) brings the map up.
  *   · (until phase1500, see the next section) a typed search answers in a
  *     plain page under the box (phase748; owner,
@@ -42,6 +50,22 @@ import { hasLink } from "@percho/shared/lookup";
  *     what the box can search is listed only until there is one.
  *   · the list is laid OVER the map, which stays mounted — the switch is
  *     instant and the map keeps where it was left.
+ *
+ * ── By the homes for sale, and the place in the box (phase1653) ─────────────
+ * Owner, 2027-01-01, on `/demos/search-live-v2`: 「每次做 filtering 的时候，就是对
+ * 房子在做 filtering，然后显示这些 community」, 「这版基本上可以了」, 「做」.
+ *
+ *   · every condition is asked of each home for sale or pending, which the
+ *     phone holds (`useLiveHomes`), by the rule the agent's Picks and the
+ *     server have too (`@percho/shared/finder-homes`). A tap is answered here,
+ *     at once. A card and a tile say the prices asked now and how many fit.
+ *   · the box is where a place is chosen: tapped, it opens the page of places
+ *     (`PlacePage`), and what is typed there names a city, a part of Atlanta,
+ *     a school, a district, a metro area or a community. Everything else is
+ *     behind Filters, and what is set is a green tag under the box.
+ *   · what is typed is searched for as below when it is sent off — the
+ *     keyboard's Search, `Search "…"` under the names, a community's row, a
+ *     past search — or when it names no place: an address, a ZIP, a link.
  *
  * Superseded, and kept below as the record of how the map got its shape:
  * "No filter UI anywhere" (the conditions are the finder's), "No lens chips"
@@ -241,11 +265,9 @@ import { hasLink } from "@percho/shared/lookup";
 import { router, useLocalSearchParams } from "expo-router";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
-	ActivityIndicator,
 	Keyboard,
 	Platform,
 	Pressable,
-	ScrollView,
 	StyleSheet,
 	View,
 	useWindowDimensions,
@@ -260,22 +282,21 @@ import MapView, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { PlaceRow } from "../../components/PlaceRow";
-import { Text, TextInput } from "../../components/Text";
-import { androidLift } from "../../components/android-edge";
+import { Text } from "../../components/Text";
 import { STATIC_MARK_TRACKS, androidMap } from "../../components/map/android";
+import { FilterBar, PlaceField } from "../../components/search/FilterBar";
 import {
 	Finder,
 	type FinderEntry,
 	type FoundEntry,
 } from "../../components/search/Finder";
-import { FinderSlots } from "../../components/search/FinderSlots";
 import { MapRail, type MapRailCard } from "../../components/search/MapRail";
+import { PlacePage } from "../../components/search/PlacePage";
 import {
 	NoTourCard,
 	type PileItem,
 	SearchPile,
 } from "../../components/search/SearchPile";
-import { TileSizeButton } from "../../components/search/TileSizeButton";
 import {
 	RequestPinPanel,
 	TourActions,
@@ -297,7 +318,7 @@ import {
 import { useAreas } from "../../hooks/use-areas";
 import { useBasicNames } from "../../hooks/use-basic-names";
 import { useFeedPool } from "../../hooks/use-feed-pool";
-import { useFinderAnswer } from "../../hooks/use-finder-answer";
+import { useLiveHomes } from "../../hooks/use-live-homes";
 import { useLookupPreview } from "../../hooks/use-lookup-preview";
 import { useMapContent } from "../../hooks/use-map-content";
 import { useMapPlaces } from "../../hooks/use-map-places";
@@ -305,7 +326,6 @@ import { useSchools } from "../../hooks/use-schools";
 import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
 import { mapBasicUrl } from "../../lib/api/base";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
-import { samplerEnabled } from "../../lib/feed/dev-sampler";
 import { firstThose, hasHomes } from "../../lib/feed/for-sale";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
 import {
@@ -319,6 +339,7 @@ import {
 	cityLines,
 	communityLines,
 	homeLines,
+	rangeShort,
 } from "../../lib/place/lines";
 import { placeOfPath } from "../../lib/place/list-cards";
 import { openCards, openPlace } from "../../lib/place/open-card";
@@ -349,7 +370,6 @@ import {
 	pointAt,
 	pointsWithRoom,
 } from "../../lib/search/basic-marks";
-import { foundAmong } from "../../lib/search/finder-answer";
 import {
 	LOOKS,
 	type Level,
@@ -372,28 +392,20 @@ import {
 } from "../../lib/search/map-places";
 import type { SearchCommunity } from "../../lib/search/search-dto";
 import { beginsWord, matchPlaces } from "../../lib/search/typed";
-import { areaOfUnit, wherePlaces } from "../../lib/search/where-places";
+import {
+	areaOfUnit,
+	whereNamed,
+	wherePlaces,
+} from "../../lib/search/where-places";
 import { trackUsage } from "../../lib/usage/track";
 import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
+import { loadLiveHomes } from "../../state/live-homes";
 import { usePriorityStore } from "../../state/priorities";
 import { useSearchHistory } from "../../state/search-history";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
-
-/**
- * Under the open box before any search is kept (phase1001; owner: 「点击搜索没出
- * 提示？」): one of each kind the box answers, each found on production
- * 2026-12-12. An address answers too, through the lookup (phase977), and
- * so does a home's link from a portal, pasted (phase1148).
- */
-const SEARCH_EXAMPLES = [
-	{ kind: "City", query: "Suwanee" },
-	{ kind: "Community", query: "Medlock Bridge" },
-	{ kind: "School", query: "Lambert High School" },
-	{ kind: "ZIP", query: "30024" },
-] as const;
 
 /** The homes' own band, inside the city's (`map-marks.tsx`). */
 const HOME_DELTA = 0.12;
@@ -516,8 +528,10 @@ const METRO_REGION = {
 const FOUND_MAP_SHARE = 0.5;
 const FOUND_EDGES = { right: 36, bottom: 58, left: 36 };
 const BOX_CLEAR = 76;
-/** The row of conditions under the box (`FinderSlots`). */
-const SLOTS_H = 52;
+/** From the top of the screen's safe area to the box, and under the box or its tags. */
+const TOP_GAP = 8;
+/** The box alone, before it is measured. */
+const TOP_H = 46;
 /** Filmed places listed where there is no point to measure miles from. */
 const NEAR_ROWS = 8;
 const LINE_NO_TOUR = "No video tour yet";
@@ -558,9 +572,8 @@ export default function SearchTab() {
 	const view = useFinderStore((s) => s.view);
 	const setView = useFinderStore((s) => s.setView);
 	const finderFilters = useFinderStore((s) => s.filters);
-	const finderKind = useFinderStore((s) => s.kind);
-	const tiles = useFinderStore((s) => s.tiles);
-	const setTiles = useFinderStore((s) => s.setTiles);
+	const setFilters = useFinderStore((s) => s.setFilters);
+	const { homes: liveHomes, failed: homesFailed } = useLiveHomes();
 	const priorities = usePriorityStore((s) => s.weights);
 	const finder = useMemo(() => {
 		const ctx = scoreContext(signals, pool, priorities);
@@ -570,6 +583,7 @@ export default function SearchTab() {
 			const inArea = areaOf(card.geoUnitId);
 			const entry: FinderEntry = {
 				id: card.id,
+				name: card.name,
 				city: card.city,
 				...(card.state ? { state: card.state } : {}),
 				...(inArea ? { area: inArea } : {}),
@@ -584,11 +598,14 @@ export default function SearchTab() {
 		// own order until then (a stable sort keeps it among equals).
 		const ordered = scored.some((x) => x.score !== 0);
 		return {
-			entries: firstThose(
-				(ordered ? [...scored].sort((a, b) => b.score - a.score) : scored).map(
-					(x) => x.entry,
+			entries: withParts(
+				firstThose(
+					(ordered
+						? [...scored].sort((a, b) => b.score - a.score)
+						: scored
+					).map((x) => x.entry),
+					(e) => hasHomes(e.card),
 				),
-				(e) => hasHomes(e.card),
 			),
 		};
 	}, [signals, pool, priorities]);
@@ -606,32 +623,69 @@ export default function SearchTab() {
 		],
 		[whereOffers, finder.entries],
 	);
-	// Asked of the server at the stage the pool was (`use-feed-pool.ts`), so
-	// both speak of the same communities.
-	const answered = useFinderAnswer(
-		finderFilters,
-		finderKind,
-		samplerEnabled() ? 4 : stage,
+	const among = useMemo(
+		() => ({ places: everyPlace, homes: liveHomes }),
+		[everyPlace, liveHomes],
 	);
-	/** What the conditions leave — what the map draws too; null when nothing is set. */
+	const narrowed = groupsOn(finderFilters).length > 0;
+	/** What the list holds: what the conditions leave, or with none set every
+	 *  community. Null while that is not known: the homes are not in yet. */
+	const listed = useMemo(
+		(): Found<FoundEntry>[] | null =>
+			liveHomes
+				? findByHomes(everyPlace, liveHomes, finderFilters)
+				: narrowed
+					? null
+					: findByHomes(everyPlace, new Map(), NO_FILTERS),
+		[everyPlace, liveHomes, finderFilters, narrowed],
+	);
+	/** What the map draws in place of all it has; null when nothing is set. */
 	const found = useMemo(
-		() =>
-			groupsOn(finderFilters).length > 0 || finderKind !== "all"
-				? foundAmong(everyPlace, finderFilters, finderKind, answered)
-				: null,
-		[everyPlace, finderFilters, finderKind, answered],
+		() => (narrowed ? (listed ?? []).map((f) => f.place) : null),
+		[narrowed, listed],
 	);
 	const foundIds = useMemo(
 		() => found && new Set(found.map((e) => e.id)),
 		[found],
+	);
+	const entryById = useMemo(
+		() => new Map(finder.entries.map((e) => [e.id, e])),
+		[finder.entries],
+	);
+	/** A community on a card: the prices asked there now, and how many of its
+	 *  homes fit. One with no film has the card it had. */
+	const cardLines = useMemo(
+		() => (c: Parameters<typeof communityLines>[0] & { id: string }) => {
+			const entry = entryById.get(c.id);
+			const lines = communityLines(entry?.card ?? c);
+			if (!entry || !liveHomes) return lines;
+			const live = liveHomes.get(c.id);
+			const homes = live?.homes ?? [];
+			const asking = askingRange(homes);
+			return {
+				name: lines.name,
+				where: lines.where,
+				...(asking ? { price: rangeShort(asking) } : {}),
+				figures: [
+					homesWords(
+						{ homes, fit: homesThatFit(entry, live, finderFilters) ?? homes },
+						finderFilters,
+					),
+				],
+			};
+		},
+		[entryById, liveHomes, finderFilters],
 	);
 	const noteOpen = (places: number, index: number) =>
 		trackUsage({
 			type: "finder_open",
 			places,
 			index,
-			conditions: groupsOn(finderFilters),
-			kind: finderKind,
+			conditions: groupsOn(finderFilters).flatMap((g) =>
+				g === "kinds" || g === "traits" || g === "amenities"
+					? finderFilters[g].map((v) => `${g}:${v}`)
+					: g,
+			),
 		});
 	/** A tile of the list: the deck of what the list holds, from it. */
 	const openFound = (list: readonly FoundEntry[], index: number) => {
@@ -654,8 +708,16 @@ export default function SearchTab() {
 	};
 
 	const [query, setQuery] = useState("");
-	/** The box has the keyboard: with nothing typed, the past searches show. */
+	/** The box is in use: the page of places is under it, or a search's answer. */
+	const [boxOpen, setBoxOpen] = useState(false);
+	/** The words as they stand were searched for, not only looked up among the places. */
+	const [sought, setSought] = useState(false);
+	/** The box has the keyboard. */
 	const [focused, setFocused] = useState(false);
+	const type = (typed: string) => {
+		setQuery(typed);
+		setSought(false);
+	};
 	// ── Past searches (phase744) ──────────────────────────────────────────────
 	// Remembered when a search led somewhere — a result opened, or Search
 	// pressed on the keyboard (`lib/search/history.ts`).
@@ -669,13 +731,30 @@ export default function SearchTab() {
 		if (!linked) rememberSearch(query);
 	};
 
-	const searching = query.trim().length >= MIN_QUERY_LEN;
+	/** What the words name among the places that can be chosen. */
+	const named = useMemo(
+		() => whereNamed(query, whereOffers, finder.entries, liveHomes),
+		[query, whereOffers, finder.entries, liveHomes],
+	);
+	// Words that name no place — an address, a ZIP, a link, a name we do not
+	// know — are searched for as they are typed.
+	const searching =
+		query.trim().length >= MIN_QUERY_LEN &&
+		(sought || linked || named.length === 0);
+	const searchFor = (words: string) => {
+		setQuery(words);
+		setSought(true);
+		rememberSearch(words);
+		Keyboard.dismiss();
+	};
 	const closeSearch = () => {
 		// Closed on what it found: that search was still made (phase1001 —
 		// only an opened result or the keyboard's Search kept one, so a buyer
 		// who read the list and left had no Recent).
 		if (searching && matched > 0) remember();
-		setQuery("");
+		type("");
+		setBoxOpen(false);
+		setFocused(false);
 		setPinning(false);
 		Keyboard.dismiss();
 	};
@@ -784,7 +863,7 @@ export default function SearchTab() {
 			at: pointOf(c),
 			card: {
 				kind: "community",
-				lines: communityLines(filmedById.get(c.id) ?? c),
+				lines: cardLines(c),
 				...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
 			},
 			community: c,
@@ -866,6 +945,7 @@ export default function SearchTab() {
 		unmet,
 		nearWhat,
 		filmedById,
+		cardLines,
 		pool.communities,
 		pool.geoUnits,
 		pool.areas,
@@ -1372,7 +1452,7 @@ export default function SearchTab() {
 		if (found) {
 			return found.flatMap((e): OpenPlace[] => {
 				if (!e.level || !e.point) return [];
-				const thumbUrl = e.filmed ? e.imageUrl : e.thumbUrl;
+				const thumbUrl = e.thumbUrl ?? e.imageUrl;
 				return [
 					{
 						path: e.path,
@@ -1496,10 +1576,10 @@ export default function SearchTab() {
 	/** Where, as it was when the map was last moved for the conditions. */
 	const heldWhere = useRef("");
 	/**
-	 * The map on what the conditions leave: called when a sheet over it is put
-	 * away, and as it comes up over the list. It moves for a part of town just
-	 * chosen, or when nothing that passes is in view; else it stays where the
-	 * buyer had it.
+	 * The map on what the conditions leave: called when Filters or the page of
+	 * places is put away, a tag or the place is taken off, and as the map comes
+	 * up over the list. It moves for a place just chosen, or when nothing that
+	 * passes is in view; else it stays where the buyer had it.
 	 */
 	const holdFound = () => {
 		const where = [...finderFilters.where].sort().join();
@@ -1514,7 +1594,7 @@ export default function SearchTab() {
 			pageSize,
 			{
 				...FOUND_EDGES,
-				top: insets.top + BOX_CLEAR + SLOTS_H,
+				top: insets.top + TOP_GAP + topH + 22,
 				bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
 			},
 			found?.some((e) => e.level === "area") ? HOLD_AREA : undefined,
@@ -1524,6 +1604,14 @@ export default function SearchTab() {
 		// As `flyTo`: the completion event is not guaranteed.
 		setRegion(target);
 	};
+
+	/** Asked for when the conditions changed: the map moves once they are drawn. */
+	const [held, setHeld] = useState(0);
+	const holdSoon = () => setHeld((n) => n + 1);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: on being asked, and again once the homes are in
+	useEffect(() => {
+		if (held > 0) holdFound();
+	}, [held, liveHomes === null]);
 
 	// `?focus=<unitId>` — the You tab's familiarity rows, the Saved tab's area
 	// rows and the §5.5 deep link all land here. Handled once per distinct
@@ -1561,7 +1649,10 @@ export default function SearchTab() {
 	// A link here is to a place ON THE MAP — the feed's Map button, a saved
 	// area's row — so it brings the map up over the list.
 	useEffect(() => {
-		if (focus || focusLat) setView("map");
+		if (!focus && !focusLat) return;
+		setView("map");
+		setBoxOpen(false);
+		setQuery("");
 	}, [focus, focusLat, setView]);
 
 	const handledFocus = useRef<string | null>(null);
@@ -1741,7 +1832,7 @@ export default function SearchTab() {
 						path: `/community/${c.slug}`,
 						kind: "community",
 						// A filmed one is in the pool with its range and figures.
-						lines: communityLines(filmedById.get(c.id) ?? c),
+						lines: cardLines(c),
 						...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
 					}),
 				),
@@ -1758,7 +1849,7 @@ export default function SearchTab() {
 					}),
 				),
 		];
-	}, [mapFeed, searching, cityBand, homesBand, region, filmedById, openPlaces]);
+	}, [mapFeed, searching, cityBand, homesBand, region, cardLines, openPlaces]);
 	/**
 	 * The films' cards, with that of a place with no film before them once its
 	 * point is tapped. Where the view has no film at all the row is of the
@@ -2004,9 +2095,11 @@ export default function SearchTab() {
 		setPinning(false);
 	};
 
-	/** The box in use with nothing to answer yet: past searches or, with none
-	 *  yet, what it can search (phase1001). */
-	const showResults = !searching && (query.length > 0 || focused);
+	/** The page of places is up. */
+	const placing = boxOpen && !searching;
+	/** How tall the box and the tags under it stand. */
+	const [topH, setTopH] = useState(TOP_H);
+	const underTop = insets.top + TOP_GAP + topH + TOP_GAP;
 
 	// ── A search's cards (phase1500) ──────────────────────────────────────────
 	/** What can be done about the words themselves: a name we could not place. */
@@ -2144,8 +2237,7 @@ export default function SearchTab() {
 						style={styles.row}
 						accessibilityRole="button"
 						onPress={() => {
-							remember();
-							setQuery("");
+							closeSearch();
 							setView("map");
 							flyToSchool(school);
 						}}
@@ -2564,10 +2656,12 @@ export default function SearchTab() {
 				    the map keeps where the buyer left it. */}
 				{!showMap && (
 					<Finder
-						entries={everyPlace}
-						where={whereOffers}
-						answered={answered}
-						topInset={insets.top + 62}
+						found={listed}
+						filters={finderFilters}
+						counts={liveHomes !== null}
+						failed={homesFailed}
+						onRetry={loadLiveHomes}
+						topInset={underTop - TOP_GAP}
 						// The last row clears the Map button floating over it.
 						bottomInset={SWITCH_FOOT + VIEW_SWITCH_HEIGHT}
 						onOpen={openFound}
@@ -2585,143 +2679,126 @@ export default function SearchTab() {
 					/>
 				)}
 
-				{/* Search pill (floats above map, §4.1 #1) */}
-				<View style={[styles.searchPill, { top: insets.top + 8 }]}>
-					<TextInput
-						value={query}
-						onChangeText={setQuery}
-						// What the box searches (phase999; owner on 2026-12-12 found
-						// "I want to know about…" 「太宽泛」; 2026-12-30: 「city第一个字母
-						// 大写 去掉address，去掉省略号」). An address searches too.
-						placeholder="City, community, home, school"
-						placeholderTextColor={colors.ink3}
-						style={styles.searchInput}
-						autoCorrect={false}
-						autoCapitalize="words"
-						returnKeyType="search"
-						onSubmitEditing={remember}
-						onFocus={() => setFocused(true)}
-						onBlur={() => setFocused(false)}
-					/>
-					{search.loading && (
-						<ActivityIndicator size="small" color={colors.ink2} />
-					)}
-					{/* Small tiles or large, over the list alone (phase1095). */}
-					{!showMap && !showResults && (
-						<TileSizeButton
-							tiles={tiles}
-							onPress={() => setTiles(tiles === "small" ? "big" : "small")}
+				{/* The page of places (phase1653), over the list or the map. */}
+				{placing && (
+					<View style={[styles.places, { paddingTop: underTop }]}>
+						<PlacePage
+							typed={query}
+							rows={named}
+							among={among}
+							filters={finderFilters}
+							onChange={(where) => {
+								setFilters({ where });
+								type("");
+							}}
+							onCommunity={(row) => searchFor(row.name)}
+							onDone={() => {
+								closeSearch();
+								holdSoon();
+							}}
+							bottom={12}
+							after={
+								words.length >= MIN_QUERY_LEN ? (
+									<Pressable
+										style={styles.recentRow}
+										onPress={() => searchFor(query)}
+										accessibilityRole="button"
+									>
+										<Text style={styles.searchFor} numberOfLines={1}>
+											{`Search “${words}”`}
+										</Text>
+									</Pressable>
+								) : null
+							}
+							under={
+								pastSearches.length > 0 ? (
+									<>
+										<View style={styles.recentHead}>
+											<Text style={styles.groupTitle}>Recent</Text>
+											<Pressable
+												onPress={clearPastSearches}
+												hitSlop={10}
+												accessibilityRole="button"
+												accessibilityLabel="Clear recent searches"
+											>
+												<Text style={styles.recentClear}>Clear</Text>
+											</Pressable>
+										</View>
+										{pastSearches.map((past) => (
+											<Pressable
+												key={past}
+												onPress={() => searchFor(past)}
+												style={styles.recentRow}
+												accessibilityRole="button"
+												accessibilityLabel={`Search ${past}`}
+											>
+												<Text style={styles.recentTxt} numberOfLines={1}>
+													{past}
+												</Text>
+											</Pressable>
+										))}
+									</>
+								) : null
+							}
 						/>
-					)}
-					{/* Also while the box is open and empty: otherwise the card
-					    under it had no way out (owner, 2026-12-03). */}
-					{(query.length > 0 || focused) && (
-						<Pressable
-							onPress={closeSearch}
-							hitSlop={12}
-							accessibilityRole="button"
-							accessibilityLabel="Clear search"
-						>
-							<Text style={styles.searchClear}>×</Text>
-						</Pressable>
-					)}
-				</View>
-
-				{/* The conditions, where the list has them. */}
-				{showMap && !showResults && !searching && (
-					<View style={[styles.mapSlots, { top: insets.top + 62 }]}>
-						<FinderSlots
-							places={everyPlace}
-							where={whereOffers}
-							onMap
-							onDone={holdFound}
-						/>
-						{found?.length === 0 && (
-							<View style={styles.foundNote}>
-								<Text style={styles.foundNoteTxt}>
-									Nothing matches all of it
-								</Text>
-							</View>
-						)}
 					</View>
 				)}
 
-				{/* The box open with nothing typed yet: the past searches
-				    (phase744 — they replaced "You can look up"). */}
-				{showResults && (
-					<ScrollView
-						style={[styles.results, { top: insets.top + 60 }]}
-						contentContainerStyle={{
-							paddingHorizontal: 8,
-							paddingBottom: insets.bottom + 24,
-						}}
-						keyboardShouldPersistTaps="handled"
-						keyboardDismissMode="on-drag"
-					>
-						{pastSearches.length === 0 ? (
-							<>
-								<Text style={styles.groupTitle}>You can search</Text>
-								{SEARCH_EXAMPLES.map((ex) => (
-									<Pressable
-										key={ex.kind}
-										onPress={() => setQuery(ex.query)}
-										style={styles.exampleRow}
-										accessibilityRole="button"
-										accessibilityLabel={`Search ${ex.query}`}
-									>
-										<Text style={styles.exampleKind}>{ex.kind}</Text>
-										<Text style={styles.recentTxt} numberOfLines={1}>
-											{ex.query}
-										</Text>
-									</Pressable>
-								))}
-								<View style={styles.exampleRow}>
-									<Text style={styles.exampleKind}>Address</Text>
-									<View style={styles.exampleText}>
-										<Text style={[styles.recentTxt, { color: colors.ink2 }]}>
-											A home’s street address
-										</Text>
-										<Text style={styles.exampleNote}>
-											Shows the community it’s in
-										</Text>
-									</View>
-								</View>
-							</>
-						) : (
-							<>
-								<View style={styles.recentHead}>
-									<Text style={styles.groupTitle}>Recent</Text>
-									<Pressable
-										onPress={clearPastSearches}
-										hitSlop={10}
-										accessibilityRole="button"
-										accessibilityLabel="Clear recent searches"
-									>
-										<Text style={styles.recentClear}>Clear</Text>
-									</Pressable>
-								</View>
-								{pastSearches.map((past) => (
-									<Pressable
-										key={past}
-										onPress={() => setQuery(past)}
-										style={styles.recentRow}
-										accessibilityRole="button"
-										accessibilityLabel={`Search ${past}`}
-									>
-										<Text style={styles.recentTxt} numberOfLines={1}>
-											{past}
-										</Text>
-									</Pressable>
-								))}
-							</>
-						)}
-					</ScrollView>
-				)}
+				{/* The top: the box, Filters, and a tag for each thing set; the
+				    box alone while it is in use (§4.1 #1). */}
+				<View
+					style={[styles.top, { top: insets.top + TOP_GAP }]}
+					onLayout={(e) => setTopH(e.nativeEvent.layout.height)}
+				>
+					{boxOpen ? (
+						<PlaceField
+							typed={query}
+							onType={type}
+							onBack={closeSearch}
+							onSubmit={() => {
+								if (words.length >= MIN_QUERY_LEN) searchFor(query);
+							}}
+							onFocus={() => setFocused(true)}
+							onBlur={() => setFocused(false)}
+							busy={searching && search.loading}
+							lifted={searching}
+						/>
+					) : (
+						<FilterBar
+							among={among}
+							filters={finderFilters}
+							onChange={setFilters}
+							onPlace={() => setBoxOpen(true)}
+							onDone={holdSoon}
+							lifted={showMap}
+						/>
+					)}
+					{showMap && !boxOpen && found?.length === 0 && (
+						<View style={styles.foundNote}>
+							<Text style={styles.foundNoteTxt}>
+								{liveHomes
+									? "No home for sale fits all of it"
+									: homesFailed
+										? "The homes for sale didn’t load"
+										: "Loading…"}
+							</Text>
+							{!liveHomes && homesFailed && (
+								<Pressable
+									onPress={loadLiveHomes}
+									hitSlop={12}
+									accessibilityRole="button"
+								>
+									<Text style={styles.foundNoteDo}>Try again</Text>
+								</Pressable>
+							)}
+						</View>
+					)}
+				</View>
 
 				{/* The marks in view, as cards: tap a mark and its card comes up,
 				    tap the card to open it — a filmed community on its film. See
 				    "The preview rail" in the header. */}
-				{showMap && !showResults && railCards.length > 0 && (
+				{showMap && !placing && railCards.length > 0 && (
 					<View style={styles.railFoot}>
 						<MapRail
 							cards={railCards}
@@ -2737,12 +2814,12 @@ export default function SearchTab() {
 				)}
 
 				{/* List ↔ Map (phase745, his pick "B"): one button at the foot,
-				    saying where a tap goes. Away while the box is in use — the
-				    keyboard, or a typed search's sheet, has the foot then. Over
+				    saying where a tap goes. Away while the box is in use. Over
 				    the map it stands clear of whatever is at the foot there. */}
-				{!showResults && !focused && !searching && (
+				{!boxOpen && (
 					<ViewSwitch
 						to={showMap ? "list" : "map"}
+						{...(found && found.length > 0 ? { count: found.length } : {})}
 						bottom={
 							!showMap
 								? SWITCH_FOOT
@@ -3027,35 +3104,24 @@ const styles = StyleSheet.create({
 	},
 	mapWrap: { flex: 1, backgroundColor: colors.surface2 },
 	mapFill: { flex: 1 },
-	searchPill: {
-		position: "absolute",
-		left: 16,
-		right: 16,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		backgroundColor: colors.glass,
-		borderRadius: radii.pill,
-		paddingHorizontal: 16,
-		paddingVertical: 10,
-		shadowColor: "#000",
-		shadowOpacity: 0.08,
-		shadowRadius: 8,
-		shadowOffset: { width: 0, height: 2 },
-		// Android: on the white list the box had no edge at all.
-		...androidLift(4),
-	},
-	searchInput: { flex: 1, ...textStyles.body, color: colors.ink },
-	mapSlots: { position: "absolute", left: 0, right: 0 },
+	top: { position: "absolute", left: 0, right: 0 },
 	foundNote: {
+		flexDirection: "row",
+		gap: 10,
 		alignSelf: "center",
+		marginTop: 8,
 		backgroundColor: colors.glass,
 		borderRadius: 14,
 		paddingHorizontal: 12,
 		paddingVertical: 6,
 	},
 	foundNoteTxt: { ...textStyles.footnote, fontSize: 14, color: colors.ink },
-	searchClear: { ...textStyles.title2, color: colors.ink2 },
+	foundNoteDo: {
+		...textStyles.footnote,
+		fontSize: 14,
+		fontWeight: "600",
+		color: colors.accent,
+	},
 	sheet: {
 		backgroundColor: colors.surface,
 		borderTopLeftRadius: radii.sheet,
@@ -3072,19 +3138,14 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	schoolThumbTxt: { ...textStyles.caption, color: colors.ink2 },
-	/** The box open with nothing typed (phase748): a white page from the box down. */
-	results: {
-		position: "absolute",
-		left: 0,
-		right: 0,
-		bottom: 0,
-		backgroundColor: colors.surface,
-	},
+	/** The page of places: white from the top of the screen down. */
+	places: { ...StyleSheet.absoluteFill, backgroundColor: colors.surface },
 	recentHead: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		paddingRight: 8,
+		paddingTop: 18,
+		paddingBottom: 2,
 	},
 	recentClear: {
 		...textStyles.footnote,
@@ -3094,29 +3155,15 @@ const styles = StyleSheet.create({
 	recentRow: {
 		minHeight: 48,
 		justifyContent: "center",
-		paddingHorizontal: 8,
 		borderBottomWidth: StyleSheet.hairlineWidth,
 		borderBottomColor: colors.border,
 	},
 	recentTxt: { ...textStyles.body, color: colors.ink },
-	exampleRow: {
-		minHeight: 48,
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 8,
-	},
-	exampleKind: { ...textStyles.footnote, color: colors.ink3, width: 96 },
-	exampleText: { flex: 1 },
-	exampleNote: { ...textStyles.footnote, color: colors.ink3 },
-	/** "Cities", "Communities" — sentence case since phase958, not tracked caps. */
+	searchFor: { ...textStyles.headline, fontSize: 16, color: colors.accent },
 	groupTitle: {
 		...textStyles.footnote,
-		fontSize: 13,
 		fontWeight: "600",
-		color: colors.ink3,
-		paddingHorizontal: 8,
-		paddingTop: 14,
-		paddingBottom: 2,
+		color: colors.ink,
 	},
 	stateBox: { alignItems: "center", gap: 8, paddingBottom: 12 },
 	empty: {

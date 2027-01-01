@@ -381,12 +381,13 @@ function rankCommunities(
 	const penalty = missPenalty(strength);
 	// And what was chosen and typed in Search (`search-signals.ts`).
 	const lift = searchedLift(communities, search?.queries);
+	const outsideOf = searchMisses(communities, search, areaOf);
 	const misses = new Map<string, number>();
 	const ranked: Ranked<CommunityCardV3>[] = stableRank(
 		communities.map((item) => {
 			const features = communityFeatures(item);
 			const missed = standingOf(features, conditions).misses;
-			const outside = searchMisses(item, search, areaOf(item.geoUnitId));
+			const outside = outsideOf(item);
 			misses.set(item.id, (strength === "soft" ? 0 : missed) + outside);
 			return {
 				item,

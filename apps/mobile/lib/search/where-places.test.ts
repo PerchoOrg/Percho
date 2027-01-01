@@ -4,25 +4,15 @@ import {
 	cityKey,
 	findPlaces,
 	finderQuery,
-	leftWith,
-	nearPlaces,
-	searchWhereWords,
-	serverReads,
+	highKey,
 } from "@percho/shared/finder";
-/** Where, open to the whole country (phase1602). */
+import type { LiveHome, LiveHomes } from "@percho/shared/finder-homes";
+/** The places the box names, open to the whole country (phase1602, phase1653). */
 import { describe, expect, it } from "vitest";
 import type { CommunityCardV3 } from "../feed/card-types";
 import type { GeoUnit } from "../feed/geo-unit";
 import { communityFeatures } from "../feed/place-score";
-import { foundAmong } from "./finder-answer";
-import {
-	areaShort,
-	areasByState,
-	chosenInside,
-	insideWords,
-	whereNamed,
-	wherePlaces,
-} from "./where-places";
+import { whereChips, whereNamed, wherePlaces } from "./where-places";
 
 const community = (
 	name: string,
@@ -130,6 +120,7 @@ const BASIC = {
 const WHERE = wherePlaces(POOL, BASIC);
 const COMMUNITIES = POOL.communities.map((c) => ({
 	id: c.id,
+	name: c.name,
 	city: c.city,
 	...(c.state ? { state: c.state } : {}),
 	features: communityFeatures(c),
@@ -144,15 +135,7 @@ const SEATTLE = areaKey("Greater Seattle", SEA);
 const DALLAS = areaKey("Dallas–Fort Worth", "dallas-fort-worth-tx");
 
 describe("wherePlaces", () => {
-	it("puts Atlanta first, then where we have cities, then the largest", () => {
-		expect(WHERE.open.map((o) => o.area.name)).toEqual([
-			"Greater Atlanta",
-			"Greater Seattle",
-		]);
-		expect(WHERE.open[1]?.cities.map((c) => c.name)).toEqual([
-			"Seattle",
-			"Bellevue",
-		]);
+	it("puts Atlanta first, then those with a film, then the largest", () => {
 		expect(WHERE.areas.map((a) => a.name)).toEqual([
 			"Greater Atlanta",
 			"Greater Seattle",
@@ -161,33 +144,14 @@ describe("wherePlaces", () => {
 			"Washington, D.C. Area",
 		]);
 	});
-	it("draws each as its card does, a small picture for a row", () => {
+	it("draws each as its card does", () => {
 		const [atlanta] = WHERE.areas;
 		expect(atlanta?.lines).toMatchObject({ price: "$403K", where: "GA" });
-		expect(atlanta?.thumbUrl).toMatch(/time=1s&width=160&height=160&fit=crop$/);
 		const ny = WHERE.areas[2];
 		expect(ny?.lines.price).toBe("$699K");
 		expect(ny?.imageUrl).toBe(
 			"https://www.percho.co/api/photo/full/basic-cards/ny.jpg",
 		);
-	});
-	it("says a metro area short on a cell", () => {
-		expect(WHERE.areas.map((a) => areaShort(a.name))).toEqual([
-			"Atlanta",
-			"Seattle",
-			"New York",
-			"Dallas–Fort Worth",
-			"Washington, D.C.",
-		]);
-	});
-	it("lists them by state, A to Z", () => {
-		expect(areasByState(WHERE.areas).map((s) => s.state)).toEqual([
-			"Georgia",
-			"New York",
-			"Texas",
-			"Washington",
-			"Washington, D.C.",
-		]);
 	});
 });
 
@@ -258,35 +222,10 @@ describe("what a place chosen finds", () => {
 		const cheap = { min: null, max: 800_000 };
 		expect(find({ where: [SEATTLE], budget: cheap })).toEqual([`area:${SEA}`]);
 		expect(find({ where: [DALLAS], amenities: ["pool"] })).toEqual([]);
-		expect(
-			leftWith(ALL, { ...NO_FILTERS, where: [DALLAS] }, "all", {
-				amenities: ["pool"],
-			}),
-		).toBe(0);
-	});
-	it("never offers Atlanta as close to Dallas", () => {
-		const near = nearPlaces(ALL, {
-			...NO_FILTERS,
-			where: [DALLAS],
-			budget: { min: null, max: 300_000 },
-		});
-		expect(near.map((p) => p.id)).toEqual(["area:dallas-fort-worth-tx"]);
-	});
-	it("is read here when the server answers of the communities", () => {
-		const filters = { ...NO_FILTERS, where: [cityKey("Suwanee", "GA")] };
-		expect(
-			foundAmong(ALL, filters, "all", new Set(["Laurel"])).map((p) => p.id),
-		).toEqual(["city:suwanee-ga", "Laurel"]);
 	});
 });
 
 describe("asking the server", () => {
-	it("asks of Atlanta, and of a city with its state; not of another metro area", () => {
-		expect(serverReads([ATLANTA, cityKey("Seattle", "WA"), "|north"])).toBe(
-			true,
-		);
-		expect(serverReads(["Suwanee", SEATTLE])).toBe(false);
-	});
 	it("sends no comma inside a name: commas part them", () => {
 		const dc = areaKey("Washington, D.C. Area", "washington-dc-area-dc");
 		expect(finderQuery({ ...NO_FILTERS, where: [dc] }, "all")).toBe(
@@ -295,46 +234,42 @@ describe("asking the server", () => {
 	});
 });
 
-describe("what Where says", () => {
-	it("names a place by what stands before the bar", () => {
-		expect(searchWhereWords({ ...NO_FILTERS, where: [DALLAS, SEATTLE] })).toBe(
-			"Dallas–Fort Worth +1",
-		);
-	});
-	it("says on a metro area's row what is chosen in it", () => {
-		const [atlanta, seattle] = WHERE.open;
-		if (!atlanta || !seattle) throw new Error("no open area");
-		const f = {
-			...NO_FILTERS,
-			where: [
-				"|north",
-				"Suwanee|northeast",
-				cityKey("Seattle", "WA"),
-				"Milton",
-			],
-		};
-		expect(chosenInside(atlanta, f.where)).toEqual([
-			"|north",
-			"Suwanee|northeast",
+describe("whereChips", () => {
+	it("offers the parts that hold a community and the cities with the most", () => {
+		const suwanee = COMMUNITIES.filter((c) => c.city === "Suwanee");
+		const { parts, cities } = whereChips([...COMMUNITIES, ...suwanee]);
+		expect(parts).toEqual([
+			{ key: "|northeast", label: "Northeast" },
+			{ key: "|south", label: "South" },
 		]);
-		expect(insideWords(atlanta, f)).toBe("North Atlanta, Suwanee");
-		expect(insideWords(seattle, f)).toBe("Seattle");
-		expect(insideWords(seattle, { ...NO_FILTERS, where: [SEATTLE] })).toBe(
-			"All of it",
-		);
-		expect(insideWords(seattle, NO_FILTERS)).toBeNull();
-		expect(
-			insideWords(atlanta, {
-				...NO_FILTERS,
-				commute: { to: "perimeter", max: 45 },
-			}),
-		).toBe("45 min to Perimeter");
+		expect(cities.map((c) => c.label)).toEqual([
+			"Suwanee",
+			"Fripp Island",
+			"Mcdonough",
+		]);
+		expect(cities[0]?.key).toBe("Suwanee|GA");
 	});
 });
 
+const LAMBERT = highKey("Lambert High School", "Forsyth");
+const HOME: LiveHome = {
+	price: 600_000,
+	beds: 4,
+	baths: 3,
+	sqft: 3000,
+	acres: 0.3,
+	built: 2001,
+	kind: "house",
+	hoa: 90,
+	traits: 0,
+	pending: false,
+	high: LAMBERT,
+};
+const LIVE: LiveHomes = new Map([["Laurel", { has: [], homes: [HOME] }]]);
+
 describe("whereNamed", () => {
 	const named = (q: string) =>
-		whereNamed(q, WHERE, COMMUNITIES).map((r) => `${r.name} — ${r.sub}`);
+		whereNamed(q, WHERE, COMMUNITIES, LIVE).map((r) => `${r.name} — ${r.sub}`);
 
 	it("finds a metro area by its name, a main city or a state it is in", () => {
 		expect(named("tacoma")).toEqual([
@@ -349,15 +284,31 @@ describe("whereNamed", () => {
 	});
 	it("finds a city, a part of Atlanta, a community's city with no card", () => {
 		expect(named("dallas")).toEqual([
-			"Dallas–Fort Worth — Metro area · Texas",
 			"Dallas — City · Georgia",
+			"Dallas–Fort Worth — Metro area · Texas",
 		]);
-		expect(named("south")).toEqual([
-			"South of Atlanta — Part of Greater Atlanta",
+		expect(named("south")).toEqual(["South of Atlanta — Part of Atlanta"]);
+		expect(named("fripp")).toEqual([
+			"Fripp Island — City · South Carolina",
+			"Fripp Island — Community · Fripp Island",
 		]);
-		expect(named("fripp")).toEqual(["Fripp Island — City · South Carolina"]);
 		// Once, though a community's record spells it otherwise.
 		expect(named("mcd")).toEqual(["McDonough — City · Georgia"]);
+	});
+	it("finds a high school its homes are in, and a community, which is not a place to choose", () => {
+		expect(whereNamed("lambert", WHERE, COMMUNITIES, LIVE)).toEqual([
+			{
+				id: LAMBERT,
+				key: LAMBERT,
+				name: "Lambert High School",
+				sub: "High school · Forsyth County",
+			},
+		]);
+		expect(whereNamed("laurel", WHERE, COMMUNITIES, LIVE)).toEqual([
+			{ id: "Laurel", name: "Laurel", sub: "Community · Suwanee" },
+		]);
+		// The schools wait for the homes; the rest does not.
+		expect(whereNamed("lambert", WHERE, COMMUNITIES, null)).toEqual([]);
 	});
 	it("finds nothing for a name we do not have", () => {
 		expect(named("paris")).toEqual([]);

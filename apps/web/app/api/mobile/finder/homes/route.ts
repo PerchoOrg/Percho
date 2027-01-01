@@ -9,7 +9,6 @@
  */
 import { readLiveHomes } from '@/lib/feed/finder-homes';
 import { timed } from '@/lib/site-health/timed';
-import { finderHomesQuerySchema } from '@/lib/zod/finder';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -17,12 +16,9 @@ export const maxDuration = 20;
 
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 
-export const GET = timed('/api/mobile/finder/homes', 'GET', async function GET(request: Request) {
-  const { stage } = finderHomesQuerySchema.parse(
-    Object.fromEntries(new URL(request.url).searchParams),
-  );
+export const GET = timed('/api/mobile/finder/homes', 'GET', async function GET() {
   try {
-    return NextResponse.json(await readLiveHomes(stage), {
+    return NextResponse.json(await readLiveHomes(), {
       headers: { ...CORS, 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=600' },
     });
   } catch (err) {

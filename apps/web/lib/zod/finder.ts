@@ -42,14 +42,9 @@ const whole = z.coerce.number().int();
 /** A number the query may leave out: null then. */
 const maybe = (n: z.ZodNumber) => n.nullable().default(null);
 
-const stage = whole.min(0).max(4).catch(0);
-
-/** `GET /api/mobile/finder/homes` (phase1653). */
-export const finderHomesQuerySchema = z.object({ stage });
-
 export const finderQuerySchema = z
   .object({
-    stage,
+    stage: whole.min(0).max(4).catch(0),
     kind: z.enum(kindKeys).default('all'),
     where: several(z.string().trim().min(1).max(60), 40),
     price: several(z.enum(bands), bands.length),

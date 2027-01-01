@@ -1,6 +1,8 @@
 /**
- * The places Search's Where names (phase1602): every metro area and every city
- * with a card, of its film or of its photographs, wherever in the country.
+ * The places Search's box names (phase1602): every metro area and every city
+ * with a card, of its film or of its photographs, wherever in the country; and
+ * since phase1653 a community, a school district and a high school beside them
+ * (`/demos/search-live-v2`: the place is chosen in the box, and nowhere else).
  *
  * Owner, 2026-12-31: 「在哪里filtering 全是亚特兰大 这不对 / 要侧重亚特兰大 但是整体
  * 要open to all」, then "A" off `/demos/where-v1`. Until then Where was made of
@@ -14,19 +16,17 @@
  * PURE: no react / expo imports.
  */
 import {
-	type FinderFilters,
 	type FinderPlace,
 	areaKey,
 	cityKey,
-	commuteWords,
 	partKey,
 	whereLabel,
 } from "@percho/shared/finder";
+import { type LiveHomes, schoolsOf } from "@percho/shared/finder-homes";
 import {
 	ATLANTA_AREA,
 	REGION_LABEL,
 	type Region,
-	isRegion,
 	regionOf,
 } from "@percho/shared/regions";
 import type { FeedPool } from "../feed/generate-feed";
@@ -49,26 +49,17 @@ export interface PlaceEntry extends FinderPlace {
 	filmed: boolean;
 	lines: PlaceLines;
 	point?: { lat: number; lng: number };
-	/** Small, for a row; and for a tile. */
-	thumbUrl?: string;
 	imageUrl?: string;
+	/** A smaller one for a card on the map, where there is one. */
+	thumbUrl?: string;
 	/** Other names it is found by: a metro area's main cities and its states. */
 	also: readonly string[];
 	/** The states it is in: a metro area may be in several. */
 	states: readonly string[];
 }
 
-/** A metro area with more to choose inside: Atlanta's parts, or its cities. */
-export interface OpenArea {
-	area: PlaceEntry;
-	/** Those with a page, nearest its centre first; Atlanta is chosen by part. */
-	cities: readonly PlaceEntry[];
-}
-
 export interface WherePlaces {
-	/** Atlanta first. */
-	open: readonly OpenArea[];
-	/** Every metro area: the open ones, then the largest first. */
+	/** Every metro area: Atlanta, then those with a film, then the largest first. */
 	areas: readonly PlaceEntry[];
 	/** Every city with a card: the filmed, then the most homes sold first. */
 	cities: readonly PlaceEntry[];
@@ -99,7 +90,7 @@ function entryOf(
 	},
 	rest: Pick<
 		PlaceEntry,
-		"features" | "filmed" | "point" | "thumbUrl" | "imageUrl"
+		"features" | "filmed" | "point" | "imageUrl" | "thumbUrl"
 	>,
 ): PlaceEntry {
 	const lines = cityLines(p);
@@ -124,12 +115,6 @@ function entryOf(
 	};
 }
 
-/** A film's frame cut for a row: a tenth of the whole one's weight. */
-const frameSmall = (url: string): string =>
-	/\/thumbnails\/thumbnail\.jpg\?/.test(url)
-		? `${url}&width=160&height=160&fit=crop`
-		: url;
-
 const ofUnit = (level: "city" | "area", slug: string, u: GeoUnit) =>
 	entryOf(
 		level,
@@ -138,9 +123,7 @@ const ofUnit = (level: "city" | "area", slug: string, u: GeoUnit) =>
 			features: areaFeatures(u),
 			filmed: true,
 			point: u.centroid,
-			...(u.heroUrl
-				? { thumbUrl: frameSmall(u.heroUrl), imageUrl: u.heroUrl }
-				: {}),
+			...(u.heroUrl ? { imageUrl: u.heroUrl } : {}),
 		},
 	);
 
@@ -204,99 +187,99 @@ export function wherePlaces(
 		const area = areaOf(c.id);
 		return area && !withCommunities.has(area) ? { ...c, area } : c;
 	});
-	const byPath = new Map<string, PlaceEntry>(cities.map((c) => [c.path, c]));
-	const open = (pool.areas ?? [])
-		.flatMap((u): OpenArea[] => {
-			if (!u.areaSlug) return [];
-			const inside = (u.citySlugs ?? []).flatMap(
-				(s) => byPath.get(`/city/${s}`) ?? [],
-			);
-			return [{ area: ofUnit("area", u.areaSlug, u), cities: inside }];
-		})
+	const filmed = (pool.areas ?? [])
+		.flatMap((u) => (u.areaSlug ? [ofUnit("area", u.areaSlug, u)] : []))
 		.sort(
 			(a, b) =>
-				Number(b.area.area === ATLANTA_AREA) -
-				Number(a.area.area === ATLANTA_AREA),
+				Number(b.area === ATLANTA_AREA) - Number(a.area === ATLANTA_AREA),
 		);
 	return {
-		open: open.filter((o) => o.area.area === ATLANTA_AREA || o.cities.length),
-		areas: once([
-			...open.map((o) => o.area),
-			...basic.areas.map((a) => ofBasic("area", a)),
-		]),
+		areas: once([...filmed, ...basic.areas.map((a) => ofBasic("area", a))]),
 		cities,
 	};
 }
 
-// ─── What Where says ─────────────────────────────────────────────────────────
+// ─── To tap ──────────────────────────────────────────────────────────────────
 
-/** A metro area as a cell says it: "Los Angeles", "Washington, D.C.". */
-export const areaShort = (name: string): string =>
-	name.replace(/^Greater /, "").replace(/, D\.C\. Area$/, ", D.C.");
+/** The parts of Atlanta as they are tapped, under "Parts of Atlanta". */
+const PARTS: readonly [Region, string][] = [
+	["north", "North"],
+	["northeast", "Northeast"],
+	["northwest", "Northwest"],
+	["intown", "Intown"],
+	["east", "East"],
+	["south", "South"],
+	["west", "West"],
+];
+/** The cities offered before a word is typed. */
+const CITIES = 12;
 
-/** Which of the chosen keys are inside a metro area, as its own page shows them. */
-export function chosenInside(
-	{ area, cities }: OpenArea,
-	where: readonly string[],
-): string[] {
-	const own = new Set([area.key, ...cities.map((c) => c.key)]);
-	return where.filter((key) =>
-		area.area === ATLANTA_AREA
-			? key === area.key || isRegion(key.slice(key.indexOf("|") + 1))
-			: own.has(key),
-	);
+export interface WhereChip {
+	key: string;
+	label: string;
 }
 
-/** What is chosen inside a metro area, as its row says it; null for nothing. */
-export function insideWords(
-	open: OpenArea,
-	filters: Pick<FinderFilters, "where" | "commute">,
-): string | null {
-	const chosen = chosenInside(open, filters.where);
-	const drive =
-		open.area.area === ATLANTA_AREA ? commuteWords(filters.commute) : null;
-	const words = chosen.includes(open.area.key)
-		? ["All of it"]
-		: [...new Set(chosen.map(whereLabel))];
-	return [...words, ...(drive ? [drive] : [])].join(", ") || null;
-}
-
-/** The metro areas by state, A to Z. */
-export function areasByState(
-	areas: readonly PlaceEntry[],
-): { state: string; areas: PlaceEntry[] }[] {
-	const by = new Map<string, PlaceEntry[]>();
-	for (const a of areas) by.set(a.state, [...(by.get(a.state) ?? []), a]);
-	return [...by]
-		.map(([code, list]) => ({ state: stateName(code), areas: list }))
-		.sort((a, b) => a.state.localeCompare(b.state));
+/** What can be tapped with nothing typed: the parts of Atlanta, and the cities with the most communities. */
+export function whereChips(communities: readonly FinderPlace[]): {
+	parts: WhereChip[];
+	cities: WhereChip[];
+} {
+	const parts = new Set(communities.map((c) => regionOf(c.features)));
+	const count = new Map<string, number>();
+	for (const c of communities) {
+		if (!c.state) continue;
+		const key = cityKey(c.city, c.state);
+		count.set(key, (count.get(key) ?? 0) + 1);
+	}
+	return {
+		parts: PARTS.filter(([part]) => parts.has(part)).map(([part, label]) => ({
+			key: partKey(part),
+			label,
+		})),
+		cities: [...count]
+			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+			.slice(0, CITIES)
+			.map(([key]) => ({ key, label: whereLabel(key) })),
+	};
 }
 
 // ─── Typed ───────────────────────────────────────────────────────────────────
 
-/** A place the typed words name. */
-export interface WhereRow {
-	key: string;
+/** A community with its name, which Where's keys do without. */
+export interface NamedPlace extends FinderPlace {
 	name: string;
-	/** "Metro area · Texas", "City · Georgia". */
+}
+
+/** What the typed words name. */
+export interface WhereRow {
+	/** A community's own id, else its key. */
+	id: string;
+	name: string;
+	/** "Metro area · Texas", "City · Georgia", "High school · Cobb County". */
 	sub: string;
-	thumbUrl?: string;
+	/** What it puts in Where. A community has none: it is opened, or picked. */
+	key?: string;
 }
 
 /** Most rows typed words bring back. */
-const ROWS = 30;
+const ROWS = 20;
 const NONE = 9;
 
+/** A metro area as its own city says it: "Los Angeles", "Washington, D.C.". */
+const areaShort = (name: string): string =>
+	name.replace(/^Greater /, "").replace(/, D\.C\. Area$/, ", D.C.");
+
 /**
- * What the typed words name: a metro area by its name, a main city of it or a
- * state it is in ("Miami", "Texas", "TX"), a part of Atlanta, a city. A name
- * that starts with the words comes before one that has them further on; of
- * equals the metro area comes first.
+ * What the typed words name: a part of Atlanta, a city, a high school, a school
+ * district, a metro area by its name, a main city of it or a state it is in
+ * ("Miami", "Texas", "TX"), a community. A name that starts with the words
+ * comes before one that has them further on; of equals, in that order.
  */
 export function whereNamed(
 	typed: string,
 	{ areas, cities }: WherePlaces,
-	communities: readonly FinderPlace[],
+	communities: readonly NamedPlace[],
+	live: LiveHomes | null,
 ): WhereRow[] {
 	const q = fold(typed);
 	if (!q) return [];
@@ -305,9 +288,40 @@ export function whereNamed(
 		return n.startsWith(q) ? 0 : ` ${n}`.includes(` ${q}`) ? 1 : NONE;
 	};
 	const rows: { rank: number; row: WhereRow }[] = [];
-	const add = (r: number, row: WhereRow) => {
-		if (r < NONE) rows.push({ rank: r, row });
+	const add = (r: number, after: number, row: WhereRow) => {
+		if (r < NONE) rows.push({ rank: r + after, row });
 	};
+	const placed = (key: string, name: string, sub: string) => ({
+		id: key,
+		key,
+		name,
+		sub,
+	});
+
+	const parts = new Set(communities.map((c) => regionOf(c.features)));
+	for (const [part] of PARTS) {
+		const name = REGION_LABEL[part];
+		if (parts.has(part))
+			add(rank(name), 0, placed(partKey(part), name, "Part of Atlanta"));
+	}
+	const seen = new Set<string>();
+	const city = (name: string, state: string) => {
+		const key = cityKey(name, state);
+		if (seen.has(key.toLowerCase())) return;
+		seen.add(key.toLowerCase());
+		add(rank(name), 0, placed(key, name, `City · ${stateName(state)}`));
+	};
+	for (const c of cities) city(c.name, c.state);
+	// A city with a community on film and no card of its own yet.
+	for (const c of communities) if (c.state) city(c.city, c.state);
+
+	const schools = schoolsOf(communities, live ?? new Map());
+	for (const { key, name, county } of schools.high)
+		add(rank(name), 0.1, placed(key, name, `High school · ${county} County`));
+	for (const key of schools.districts) {
+		const name = whereLabel(key);
+		add(rank(name), 0.2, placed(key, name, "School district"));
+	}
 	for (const a of areas) {
 		const state = Math.min(
 			...a.states.map((s) => (fold(s) === q ? 0 : rank(stateName(s)))),
@@ -317,39 +331,17 @@ export function whereNamed(
 				...[a.name, areaShort(a.name), ...a.also].map(rank),
 				state + 0.5,
 			),
-			{
-				key: a.key,
-				name: a.name,
-				sub: `Metro area · ${stateName(a.state)}`,
-				...(a.thumbUrl ? { thumbUrl: a.thumbUrl } : {}),
-			},
+			0.3,
+			placed(a.key, a.name, `Metro area · ${stateName(a.state)}`),
 		);
 	}
-	const parts = new Set(communities.map((c) => regionOf(c.features)));
-	for (const [part, label] of Object.entries(REGION_LABEL)) {
-		if (parts.has(part as Region)) {
-			add(rank(label), {
-				key: partKey(part as Region),
-				name: label,
-				sub: "Part of Greater Atlanta",
-			});
-		}
-	}
-	const seen = new Set<string>();
-	const city = (name: string, state: string, thumbUrl?: string) => {
-		const key = cityKey(name, state);
-		if (seen.has(key.toLowerCase())) return;
-		seen.add(key.toLowerCase());
-		add(rank(name), {
-			key,
-			name,
-			sub: `City · ${stateName(state)}`,
-			...(thumbUrl ? { thumbUrl } : {}),
+	for (const c of communities)
+		add(rank(c.name), 0.4, {
+			id: c.id,
+			name: c.name,
+			sub: `Community · ${c.city}`,
 		});
-	};
-	for (const c of cities) city(c.name, c.state, c.thumbUrl);
-	// A city with a community on film and no card of its own yet.
-	for (const c of communities) if (c.state) city(c.city, c.state);
+
 	return rows
 		.sort((a, b) => a.rank - b.rank)
 		.slice(0, ROWS)

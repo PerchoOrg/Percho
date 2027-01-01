@@ -216,10 +216,6 @@ export type SeveralGroup =
 
 /** A Where key for a whole part of the metro: "|north". */
 export const partKey = (part: Region): string => `|${part}`;
-/** A Where key for a city on one side of town: "Suwanee|northeast". */
-export const cityInPartKey = (city: string, part: Region): string =>
-	`${city}|${part}`;
-
 /** A Where key for a city, told from others of its name: "Seattle|WA". */
 export const cityKey = (city: string, state: string): string =>
 	`${city}|${state}`;
@@ -483,31 +479,6 @@ export function findPlaces<P extends FinderPlace>(
 	);
 }
 
-/** How many places a result may fall short by and still be offered as "close". */
-const NEAR_MAX = 6;
-
-/**
- * When nothing passes: the places that miss one thing — those Where names
- * alone when there are any, so that Dallas's result never offers Atlanta as
- * close. Never an empty page; nothing to offer when no condition is set.
- */
-export function nearPlaces<P extends FinderPlace>(
-	places: readonly P[],
-	filters: FinderFilters,
-	kind: FinderKind = "all",
-): P[] {
-	const { where } = filters;
-	const all = places.filter((p) => asked(p, where));
-	let near = all.filter((p) => KIND_TESTS[kind](p) && misses(p, filters) === 1);
-	// A kind with nothing close: the places that pass every condition and are
-	// not of the kind — the kind being the one thing they miss.
-	if (near.length === 0 && kind !== "all") {
-		near = all.filter((p) => !KIND_TESTS[kind](p) && misses(p, filters) === 0);
-	}
-	const there = near.filter((p) => where.some((key) => whereHas(p, key)));
-	return (there.length > 0 ? there : near).slice(0, NEAR_MAX);
-}
-
 // ─── Asking the server ───────────────────────────────────────────────────────
 
 const SEVERAL: readonly SeveralGroup[] = [
@@ -602,15 +573,6 @@ export function commuteWords(commute: FinderFilters["commute"]): string | null {
 		: `${commute.max} min to ${WORK_LABEL[commute.to]}`;
 }
 
-/** Search's Where slot: the places, then the drive. */
-export function searchWhereWords(filters: FinderFilters): string {
-	const drive = commuteWords(filters.commute);
-	return several(
-		[...new Set(filters.where.map(whereLabel)), ...(drive ? [drive] : [])],
-		"Where",
-	);
-}
-
 /**
  * The stops a price is dragged between: $25K apart to $1M, $50K to $2M,
  * $250K to $3M. The last stop is no top at all, the first no floor.
@@ -654,95 +616,12 @@ export const KIND_WORDS: Record<HomeKind, string> = {
 	condo: "Condos",
 };
 
-export function kindsWords(kinds: readonly HomeKind[], none = "Home"): string {
-	return several(
-		kinds.map((k) => KIND_WORDS[k]),
-		none,
-	);
-}
-
-/** The groups behind Search's More (phase1095). */
-export const SEARCH_MORE_GROUPS = [
-	"bedsMin",
-	"sqftMin",
-	"lotMin",
-	"builtSince",
-	"features",
-	"newHomes",
-	"amenities",
-	"duesMax",
-	"districts",
-	"grade",
-] as const satisfies readonly FilterGroup[];
-
 /**
  * A school district as a buyer names it: the state's list says "Forsyth
  * County", the district calls itself "Forsyth County Schools".
  */
 export function districtLabel(district: string): string {
 	return /\bschools?\b/i.test(district) ? district : `${district} Schools`;
-}
-
-/** "Any"; "Forsyth County Schools +1": the districts chosen, on the row that opens them (phase1600). */
-export function districtsWords(districts: readonly string[]): string {
-	return several(districts.map(districtLabel), "Any");
-}
-
-export function searchMoreCount(filters: FinderFilters): number {
-	return SEARCH_MORE_GROUPS.filter((g) => isSet(filters[g])).length;
-}
-
-/** How many things are asked for, as one Filters button counts them: Where, the price, the home type, each of More's. */
-export function filtersCount(filters: FinderFilters): number {
-	return (
-		(isSet(filters.where) || filters.commute !== null ? 1 : 0) +
-		(isSet(filters.budget) ? 1 : 0) +
-		(isSet(filters.kinds) ? 1 : 0) +
-		searchMoreCount(filters)
-	);
-}
-
-/** Them on one line under it: "North Atlanta · 45 min to Perimeter · $500K–$900K · 2 more". */
-export function filtersLine(filters: FinderFilters): string {
-	const more = searchMoreCount(filters);
-	return [
-		several([...new Set(filters.where.map(whereLabel))], ""),
-		commuteWords(filters.commute),
-		budgetWords(filters.budget, "", "–"),
-		kindsWords(filters.kinds, ""),
-		more > 0 ? `${more} more` : null,
-	]
-		.filter(Boolean)
-		.join(" · ");
-}
-
-/**
- * Whether the drive to work can be asked of what Where names. Its four places
- * of work are Atlanta's, so only communities there have the minutes: with
- * Dallas alone chosen, "To Buckhead" is a question of nothing. No place named
- * is no bar to it.
- */
-export function driveHolds(
-	places: readonly FinderPlace[],
-	where: readonly string[],
-): boolean {
-	return (
-		where.length === 0 ||
-		places.some(
-			(p) =>
-				p.features.rush !== undefined && where.some((key) => whereHas(p, key)),
-		)
-	);
-}
-
-/** How many places are left with `patch` laid over the conditions as they stand. */
-export function leftWith(
-	places: readonly FinderPlace[],
-	filters: FinderFilters,
-	kind: FinderKind,
-	patch: Partial<FinderFilters>,
-): number {
-	return findPlaces(places, { ...filters, ...patch }, kind).length;
 }
 
 /** What Filters offer, option by option (phase1095; as of a home for sale since phase1653). */
