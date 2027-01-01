@@ -118,6 +118,17 @@ describe("redline icon font", () => {
 		);
 	});
 
+	it("gives a glyph its own em box, so no icon is cut at the slot's edge", () => {
+		// A fill glyph is drawn 1.18× its slot. Left to measure itself the text
+		// was held to the slot and lost what hung over (the heart's right edge
+		// in phase400, the phone's handset in phase1658).
+		const src = readFileSync(
+			join(__dirname, "../components/cards/redline/RedlineChrome.tsx"),
+			"utf8",
+		);
+		expect(src).toMatch(/width: fontSize,\s+height: fontSize,/);
+	});
+
 	it("stays subset — the full Phosphor font must never be committed", () => {
 		// Phosphor-Fill.ttf is ~440 KB for 1512 glyphs. Ours is ~5 KB for 14.
 		expect(readFileSync(FONT).byteLength).toBeLessThan(40_000);
