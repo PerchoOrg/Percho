@@ -306,6 +306,7 @@ import { MIN_QUERY_LEN, useSearch } from "../../hooks/use-search";
 import { mapBasicUrl } from "../../lib/api/base";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
 import { samplerEnabled } from "../../lib/feed/dev-sampler";
+import { firstThose, hasHomes } from "../../lib/feed/for-sale";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
 import {
 	communityFeatures,
@@ -578,14 +579,17 @@ export default function SearchTab() {
 			};
 			return { entry, score: scorePlace(features, ctx).total };
 		});
-		// Best match first once the buyer has said or liked anything; the
-		// pool's own order until then (a stable sort keeps it among equals).
+		// Those with homes for sale first (`for-sale.ts`); in each part the best
+		// match first once the buyer has said or liked anything, and the pool's
+		// own order until then (a stable sort keeps it among equals).
 		const ordered = scored.some((x) => x.score !== 0);
 		return {
-			entries: (ordered
-				? [...scored].sort((a, b) => b.score - a.score)
-				: scored
-			).map((x) => x.entry),
+			entries: firstThose(
+				(ordered ? [...scored].sort((a, b) => b.score - a.score) : scored).map(
+					(x) => x.entry,
+				),
+				(e) => hasHomes(e.card),
+			),
 		};
 	}, [signals, pool, priorities]);
 	/** The cities and metro areas Where offers, wherever they are (phase1602). */

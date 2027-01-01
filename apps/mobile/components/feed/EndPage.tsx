@@ -1,9 +1,11 @@
 /**
- * The end of a place (prototype, phase1633): what was finished, by name, and
- * where to go from here — one place large, two more under it. Owner,
- * 2026-12-31: 「永远不要说 "That's all of them for now" … 没有给用户下一步的指示」.
+ * The end of a place (phase1639): what was finished, by name, and where to go
+ * from here — one place large, two more under it. Owner, 2026-12-31: 「永远不要说
+ * "That's all of them for now" … 没有给用户下一步的指示」, then 「按照你的这个方案和
+ * 建议来做」 off `/demos/swipe-goes-on-v2`.
  *
- * A swipe on goes to the large one; a swipe back, to the last card.
+ * It comes in from the right as the next card would. A swipe on goes to the
+ * large one; a swipe back, to the last card.
  */
 import { LinearGradient } from "expo-linear-gradient";
 import {
@@ -16,10 +18,12 @@ import {
 } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
-	FadeIn,
+	SlideInRight,
+	runOnJS,
 	useAnimatedStyle,
 	useSharedValue,
 	withSpring,
+	withTiming,
 } from "react-native-reanimated";
 import { cardPoster } from "../../lib/feed/first-poster";
 import type { NextPlace } from "../../lib/place/whats-next";
@@ -28,7 +32,10 @@ import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { BackDisc } from "../page-bar/PageBar";
 
+/** A drag this long, or a flick this fast, turns the page. */
 const TURN = 60;
+const FLICK = 500;
+const TURN_MS = 200;
 
 export function EndPage({
 	line,
@@ -46,32 +53,41 @@ export function EndPage({
 	onFeed: () => void;
 }) {
 	const [first, ...rest] = next;
-	const { height } = useWindowDimensions();
+	const { height, width } = useWindowDimensions();
 	const x = useSharedValue(0);
+	const goesOn = first !== undefined;
+	const turned = (step: 1 | -1) => {
+		if (step === -1) onPrev();
+		else if (first) onNext(first);
+	};
 	const pan = Gesture.Pan()
 		.activeOffsetX([-15, 15])
 		.failOffsetY([-12, 12])
 		.onUpdate((e) => {
 			x.value = e.translationX;
 		})
-		.onEnd(() => {
-			x.value = withSpring(0, { damping: 30, stiffness: 300 });
-		});
-	const js = Gesture.Pan()
-		.activeOffsetX([-15, 15])
-		.failOffsetY([-12, 12])
-		.runOnJS(true)
 		.onEnd((e) => {
-			if (e.translationX < -TURN && first) onNext(first);
-			else if (e.translationX > TURN) onPrev();
+			const on = e.translationX < -TURN || e.velocityX < -FLICK;
+			const back = e.translationX > TURN || e.velocityX > FLICK;
+			if (!back && !(on && goesOn)) {
+				x.value = withSpring(0, { damping: 30, stiffness: 300 });
+				return;
+			}
+			x.value = withTiming(
+				back ? width : -width,
+				{ duration: TURN_MS },
+				(done) => {
+					if (done) runOnJS(turned)(back ? -1 : 1);
+				},
+			);
 		});
 	const follow = useAnimatedStyle(() => ({
 		transform: [{ translateX: x.value }],
 	}));
 	return (
-		<GestureDetector gesture={Gesture.Simultaneous(pan, js)}>
+		<GestureDetector gesture={pan}>
 			<Animated.View
-				entering={FadeIn.duration(220)}
+				entering={SlideInRight.duration(260)}
 				style={[styles.page, follow]}
 			>
 				<ScrollView

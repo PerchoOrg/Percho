@@ -1,12 +1,17 @@
+import { miles as milesBetween } from "@percho/shared/recommend";
 /**
- * What a place opened by itself goes on to (prototype, phase1633): the deck is
- * the feed's, cut to one part of the map — cities and communities together,
- * because nobody using the app thinks in levels. Never a home: those are
- * behind a community's own button.
+ * What a place opened by itself goes on to (phase1639; owner, 2026-12-31, off
+ * `/demos/swipe-goes-on-v2`: 「按照你的这个方案和建议来做」): the deck is the
+ * feed's, cut to one part of the map — cities and communities together,
+ * because nobody using the app thinks in levels. It was a deck of one card,
+ * and its first swipe the end. Never a home: those are behind a community's
+ * own button.
  *
  *   · a metro area: its cities, each with two of its communities behind it
  *   · a city: its communities
  *   · a community: its city's others, nearest first
+ *
+ * Communities with homes for sale come before those without (`for-sale.ts`).
  *
  * A city of Greater Atlanta with next to nothing in it goes on to the cities
  * around it. Anywhere else with next to nothing in it — a metro area that is
@@ -18,19 +23,28 @@
  */
 import { ATLANTA_AREA } from "@percho/shared/regions";
 import type { CommunityCardV3, FeedCardV3 } from "../feed/card-types";
+import { firstThose, hasHomes, inTurn } from "../feed/for-sale";
 import type { FeedPool } from "../feed/generate-feed";
 import type { GeoUnit } from "../feed/geo-unit";
-import { milesBetween } from "../search/answer";
-import { type EndOf, cityCard, freshFirst, mixed } from "./whats-next";
+import { type EndOf, cityCard, mixed } from "./whats-next";
 
 /** With fewer than this inside, the cities around follow. */
 const ENOUGH = 3;
+
+export interface Onward {
+	cards: readonly FeedCardV3[];
+	/** What the place's own card says is next. */
+	line: string;
+	/** It leads somewhere else than the place opened: always said. */
+	away: boolean;
+	end: EndOf;
+}
 
 export function onward(
 	pool: FeedPool,
 	card: FeedCardV3,
 	seen: ReadonlySet<string>,
-): { cards: readonly FeedCardV3[]; line: string; end: EndOf } | null {
+): Onward | null {
 	const bySlug = new Map(pool.geoUnits.map((u) => [u.citySlug, u]));
 	const citiesOf = (area: GeoUnit) =>
 		(area.citySlugs ?? []).flatMap((s) => bySlug.get(s) ?? []);
@@ -45,6 +59,7 @@ export function onward(
 						...mixed(pool, citiesOf(home), seen),
 					],
 					line: `Swipe to explore ${home.name}`,
+					away: true,
 					end: { kind: "area" as const, id: ATLANTA_AREA },
 				}
 			: null;
@@ -53,6 +68,7 @@ export function onward(
 		return {
 			cards: mixed(pool, citiesOf(card.unit), seen),
 			line: `Swipe to explore ${card.unit.name}`,
+			away: false,
 			end: { kind: "area", id: ATLANTA_AREA },
 		};
 	}
@@ -81,8 +97,9 @@ export function onward(
 	const line = `Swipe to explore ${city.name}`;
 	if (inside.length >= ENOUGH) {
 		return {
-			cards: from ? inside : freshFirst(inside, seen),
+			cards: from ? firstThose(inside, hasHomes) : inTurn(inside, seen),
 			line,
+			away: false,
 			end: { kind: "city", id: city.id },
 		};
 	}
@@ -97,6 +114,7 @@ export function onward(
 	return {
 		cards: [...inside, ...mixed(pool, around, seen)],
 		line: `Swipe to explore around ${city.name}`,
+		away: false,
 		end: { kind: "area", id: ATLANTA_AREA },
 	};
 }

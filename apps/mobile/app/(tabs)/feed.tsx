@@ -423,9 +423,6 @@ const TAB_HREF = {
 } as const;
 
 /** Off a place's page — and any page under it — to a tab. */
-/** Stands for the communities a signed-in buyer liked, in a demo build. */
-const DEMO_LIKED = "percho-demo-liked";
-
 function leaveToTab(key: string): void {
 	const href = TAB_HREF[key as keyof typeof TAB_HREF];
 	if (href === undefined) return;
@@ -516,6 +513,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const finishTutorial = useTutorialStore((s) => s.finish);
 	const backDone = useTutorialStore((s) => s.backDone);
 	const finishBack = useTutorialStore((s) => s.finishBack);
+	const ownNextDone = useTutorialStore((s) => s.ownNextDone);
+	const finishOwnNext = useTutorialStore((s) => s.finishOwnNext);
 	const [hintUp, setHintUp] = useState<SwipeHintKind | null>(null);
 
 	// BOTH stores must be read back before a deck is built, or the first render
@@ -1222,6 +1221,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (step === 1 && card.kind !== "tradeoff" && !tutorialDone) {
 				finishTutorial();
 			}
+			// The same of a place opened by itself and what follows it.
+			if (
+				step === 1 &&
+				!ownNextDone &&
+				focus?.kind === "list" &&
+				activeIndex === 0 &&
+				placeList(focus.id).next !== undefined
+			) {
+				finishOwnNext();
+			}
 			// Swiped back, or on with the way back said: that is known too.
 			if (!backDone && (step === -1 || hintUp === "back")) finishBack();
 			if (step === 1) {
@@ -1251,6 +1260,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			inPlace,
 			tutorialDone,
 			finishTutorial,
+			ownNextDone,
+			finishOwnNext,
+			focus,
 			backDone,
 			finishBack,
 			hintUp,
@@ -1620,9 +1632,15 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * way. It comes up once the film has played a few seconds, and the film
 	 * plays on under it — the walk-through it replaces held the film.
 	 */
-	const nextLine =
+	// A place opened by itself says what follows it until that is known, and
+	// always when the next card is somewhere else (`lib/place/onward.ts`).
+	const ownNext =
 		focus?.kind === "list" && activeIndex === 0
-			? placeList(focus.id).next?.line
+			? placeList(focus.id).next
+			: undefined;
+	const nextLine =
+		ownNext && tutorialHydrated && (ownNext.away || !ownNextDone)
+			? ownNext.line
 			: undefined;
 	const hintOwed: SwipeHintKind | null = nextLine
 		? "on"
@@ -2237,7 +2255,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		// `/demos/deck-titles-v3`: 「顶部除了返回键就是 see next home之类的
 		// button」): the way back and the next card; the card says the rest.
 		// Between them, which home of how many (phase834, his pick B off
-		// `/demos/next-home-v1`); on the last home Next is there but greyed.
+		// `/demos/next-home-v1`); after the last home Next is the end page,
+		// which says where to go on to (phase1639; it was greyed until then).
 		const homes = homesDeck ? deck.filter((c) => c.kind === "listing") : [];
 		const at = card?.kind === "listing" ? homes.indexOf(card) + 1 : 0;
 		const deckHome =
@@ -2249,9 +2268,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						next: {
 							at,
 							of: homes.length,
-							...(deck.indexOf(card) < deck.length - 1
-								? { onPress: () => pager.current?.page(1) }
-								: {}),
+							onPress: () => pager.current?.page(1),
 						},
 					}
 				: undefined;
@@ -2345,10 +2362,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					: { kind: focus.kind === "area" ? "area" : "city", id: focus.id };
 		const next = whatsNext(whole, end, {
 			seen: new Set([...useFeedSession.getState().seenIds, ...ids]),
-			liked: new Set([
-				...useSavedStore.getState().items.map((x) => x.id),
-				...DEMO_LIKED.split(","),
-			]),
+			liked: new Set(useSavedStore.getState().items.map((x) => x.id)),
 			done: new Set([...wentOn, ...(end.kind === "city" ? [end.id] : [])]),
 		});
 		return (

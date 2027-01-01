@@ -129,6 +129,23 @@ up to 10 for being near — to the places with a heart, or to the phone while
 there are none — and up to 8 for the homes sold there (`heat`). They settle the
 order for a buyer who has shown nothing, where it was the alphabet.
 
+**Homes for sale come first** (phase1639; owner, 2026-12-31: 「先去把这些有
+active listing 的小区和城市 … 最起码比其他没有的的这个优先级要高」). Above the score,
+not a part of it. Communities and cities are dealt in this order
+(`rankCommunities`, `rankGeoUnits`, `lib/feed/for-sale.ts`):
+
+1. not yet seen, before seen;
+2. what was asked for: the conditions of §5 and of Search;
+3. a home for sale in it, before none — a place typed in Search stands with
+   the first;
+4. the score above, with its spread.
+
+So nothing is hidden, and no taste lifts a community without a home for sale
+over one that has one. On that day 773 of 889 filmed communities had one
+(4,833 homes) and 61 of 89 filmed cities. The same order holds on a city's own
+deck, in Search's finder, in "You may also like" (within its dozen) and in what
+follows a place. No filter was built: it would take away 116 of 889.
+
 **Answers add up** (phase1635; owner, 2026-12-31: 「答案可以累加，就是你喜欢的
 东西越多，那当然这个可以累加了」). Until then the part was 8 wide and one answer
 filled it: a place that met one of five answers stood level with one that met
@@ -171,6 +188,17 @@ Behavioural data (`mobile_events`) is Percho's own.
   does not switch the feed to that place. Its next level gains `level` and
   `place`, so the next batch carries four or five of its communities instead
   of one or two — under the diversity rule above.
+
+- **The first card is a community, and only Greater Atlanta comes unasked**
+  (phase1639; owner, 2026-12-31: 「没必要第一个强默认就强制让他看到一个大区域」,
+  「我们现在只 focus 在这个 Greater Atlanta」). `OPENING_SLOT` puts a community in
+  front; the metro area takes the fifth place, before its first city. Another
+  metro area and its cities are dealt only with a place chosen in Search
+  (`ownGround`).
+- **A deck's end leads on** (phase1639; `lib/place/whats-next.ts`): it says what
+  was finished and its count, then three places to go, and the swipe goes into
+  the first. A place outside Greater Atlanta opened by itself leads to Greater
+  Atlanta at the first swipe (`lib/place/onward.ts`). Never a home.
 
 **Cold start**: no onboarding form. The first hand is the 12 films furthest
 apart on (place, price, kind), so each reaction rules out the most. The 4th

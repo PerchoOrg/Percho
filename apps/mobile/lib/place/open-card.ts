@@ -71,6 +71,6 @@ export async function openPlace(
 		[card, ...(on?.cards ?? [])],
 		0,
 		tab,
-		on ? { line: on.line, end: on.end } : undefined,
+		on ? { line: on.line, away: on.away, end: on.end } : undefined,
 	);
 }

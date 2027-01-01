@@ -1,17 +1,20 @@
+import { miles as milesBetween } from "@percho/shared/recommend";
 /**
- * Where to go when a place has been seen to its end (prototype, phase1633):
- * the cities with communities the buyer has not seen, by how far they are from
- * the one just finished, how near in price to what the buyer has been looking
- * at, and whether they liked something there. And what the end is called: what
- * was finished, by its name and its count.
+ * Where to go when a place has been seen to its end (phase1639): the cities
+ * with communities the buyer has not seen, by how far they are from the one
+ * just finished, how near in price to what the buyer has been looking at, and
+ * whether they liked something there. And what the end is called: what was
+ * finished, by its name and its count. Owner, 2026-12-31: 「永远不要说 "That's
+ * all of them for now" … 看他看完什么，没看什么，根据这个来决定给他推荐下一个的
+ * 区域」.
  *
  * PURE: the phone's own pool and its own record of what was seen and liked.
  */
 import { ATLANTA_AREA } from "@percho/shared/regions";
 import type { CommunityCardV3, FeedCardV3 } from "../feed/card-types";
+import { inTurn } from "../feed/for-sale";
 import type { FeedPool } from "../feed/generate-feed";
 import type { GeoUnit } from "../feed/geo-unit";
-import { type Point, milesBetween } from "../search/answer";
 
 /** What a deck comes to the end of. */
 export type EndOf =
@@ -57,14 +60,8 @@ export const cityCard = (unit: GeoUnit): FeedCardV3 => ({
 
 /** Of each city, when several are dealt one after another. */
 const OF_EACH = 2;
-export const freshFirst = (
-	cs: readonly CommunityCardV3[],
-	seen: ReadonlySet<string>,
-) => [
-	...cs.filter((c) => !seen.has(c.id)),
-	...cs.filter((c) => seen.has(c.id)),
-];
 
+/** Cities in the order given, each with two of its communities behind it. */
 export function mixed(
 	pool: FeedPool,
 	units: readonly GeoUnit[],
@@ -72,10 +69,7 @@ export function mixed(
 ): FeedCardV3[] {
 	return units.flatMap((u) => [
 		cityCard(u),
-		...freshFirst(
-			pool.communities.filter((c) => c.geoUnitId === u.id),
-			seen,
-		).slice(0, OF_EACH),
+		...inTurn(within(pool, u.id), seen).slice(0, OF_EACH),
 	]);
 }
 
@@ -125,25 +119,30 @@ export function endLine(pool: FeedPool, end: EndOf): string {
 	switch (end.kind) {
 		case "city": {
 			const name = pool.geoUnits.find((u) => u.id === end.id)?.name ?? "here";
-			return `That’s all ${many(within(pool, end.id).length, "community", "communities")} in ${name}`;
+			const n = within(pool, end.id).length;
+			return n === 1
+				? `That’s our one community in ${name}`
+				: `That’s all ${n} communities in ${name}`;
 		}
 		case "area": {
 			const area = pool.areas?.find((u) => u.areaSlug === end.id);
 			const n = pool.geoUnits.filter((u) =>
 				area?.citySlugs?.includes(u.citySlug ?? ""),
 			).length;
-			return `That’s all ${many(n, "city", "cities")} in ${area?.name ?? "here"}`;
+			return `That’s all ${n} cities in ${area?.name ?? "here"}`;
 		}
 		case "community": {
 			const name = pool.communities.find((c) => c.slug === end.id)?.name;
-			return `That’s all ${many(end.homes, "home", "homes")} for sale in ${name ?? "here"}`;
+			return end.homes === 1
+				? `That’s the one home for sale in ${name ?? "here"}`
+				: `That’s all ${end.homes} homes for sale in ${name ?? "here"}`;
 		}
 		case "found":
-			return `That’s all ${many(end.count, "place", "places")} you found`;
+			return `That’s all ${end.count} places you found`;
 		case "saved":
-			return `That’s all ${many(end.count, "place", "places")} you saved`;
+			return `That’s all ${end.count} places you saved`;
 		case "list":
-			return `That’s all ${many(end.count, "place", "places")} here`;
+			return `That’s all ${end.count} places here`;
 	}
 }
 
@@ -160,7 +159,7 @@ export function whatsNext(
 		known.liked.has(c.id) ? (priceOf(c) ?? []) : [],
 	);
 	const aim = mid(likedPrices) ?? (here ? priceOf(here) : null);
-	const from: Point | undefined =
+	const from =
 		here?.centroid ??
 		(end.kind === "area"
 			? pool.areas?.find((u) => u.areaSlug === end.id)?.centroid
@@ -173,16 +172,15 @@ export function whatsNext(
 			: areaOf(here);
 	const near = pool.geoUnits
 		.flatMap((unit) => {
-			if (!unit.citySlug || known.done.has(unit.id)) return [];
+			if (!from || !unit.citySlug || known.done.has(unit.id)) return [];
 			const sameArea = area !== undefined && areaOf(unit) === area;
-			if (!sameArea && from && milesBetween(from, unit.centroid) > REACH_MILES)
-				return [];
+			const miles = milesBetween(from, unit.centroid);
+			if (!sameArea && miles > REACH_MILES) return [];
 			const all = within(pool, unit.id);
 			const left = all.filter((c) => !known.seen.has(c.id));
 			if (left.length < MIN_LEFT) return [];
 			const liked = all.filter((c) => known.liked.has(c.id));
 			const inList = all.filter((c) => ofList.includes(c.id)).length;
-			const miles = from ? milesBetween(from, unit.centroid) : 0;
 			const price = priceOf(unit);
 			const off = aim && price ? Math.abs(Math.log(price / aim)) : 0.5;
 			const why = [
@@ -214,7 +212,7 @@ export function whatsNext(
 						short: [
 							why.includes("You ") || inList > 0
 								? why.split(" · ")[0]
-								: from && here
+								: here
 									? `${Math.max(1, Math.round(miles))} mi away`
 									: null,
 							many(left.length, "community", "communities"),
@@ -225,11 +223,7 @@ export function whatsNext(
 							left.length === all.length
 								? `${all.length} communities you haven’t seen`
 								: `${left.length} of ${all.length} communities left to see`,
-						cards: [
-							cityCard(unit),
-							...left,
-							...all.filter((c) => known.seen.has(c.id)),
-						],
+						cards: [cityCard(unit), ...inTurn(all, known.seen)],
 					},
 				},
 			];
