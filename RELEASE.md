@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: "Continue with Google" is back on the sign-in page, under Apple, and where the app asks you to sign in to send an agent a message. It had been taken out earlier today. With the next update
 - App, for agents: send Community Picks to several people at once. Type their names with commas between them and each becomes a client. They share one list: clients who use the app get it in the app, and there is one link for all the others, where each taps their own name. Everyone sees who picked what. To keep two people apart, send to each on their own. "Anyone with the link" is for a post. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App, for agents: one page shows what everyone said, place by place: who liked it, who is not sure, who passed, and each note under its writer's name. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
 - App, for agents: a client's page says who joined from the link you sent, with "Not Lily?" for when it was somebody else. On phones now in versions 1.3.0 and 1.2.0: close the app and open it again
