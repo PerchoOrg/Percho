@@ -88,14 +88,6 @@ describe("sentTo", () => {
 		expect(router.push).toHaveBeenCalledOnce();
 	});
 
-	it("ends once a link for anyone is out", async () => {
-		usePicksDraft
-			.getState()
-			.reset("u1", { anyone: true, lists: { "": "link" } });
-		expect(await sentTo("u1", "")).toBe(true);
-		expect(router.push).toHaveBeenCalledOnce();
-	});
-
 	it("does not ask for notices when the agent turned new homes off", async () => {
 		usePicksDraft.getState().patch("u1", { watchNew: false });
 		await sentTo("u1", "Emily");

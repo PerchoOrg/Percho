@@ -126,13 +126,6 @@ describe("lists a draft is no longer for", () => {
 			listsToDrop({ clients: ["Lily"], lists, sent: [], unsure: [LINK] }),
 		).toEqual(["Daniel"]);
 	});
-
-	it("leave the link when it is now for anyone", () => {
-		expect(listsToDrop({ clients: [], lists, sent: [], unsure: [] })).toEqual([
-			"Lily",
-			"Daniel",
-		]);
-	});
 });
 
 describe("a list made for one, of a draft now for several", () => {

@@ -141,7 +141,11 @@ export const pickCreateSchema = z
     watchNew: z.boolean().default(true),
     /** Send picks makes the list before it is shared (phase921). */
     draft: z.boolean().optional(),
-    /** One link for all of them, or with no clients for anyone who opens it (phase1636). */
+    /**
+     * One link for all of them, or with no clients for anyone who opens it
+     * (phase1636). The app offers the second no more (phase1647); the ones on
+     * phones before that do, and links sent so stay as they are.
+     */
     link: z
       .object({
         /** A link made before, which these clients are added to. */

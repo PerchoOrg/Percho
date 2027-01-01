@@ -7,7 +7,7 @@
  * and a visit to saved picks all find the flow where it was.
  *
  *   1. Clients — one or more, from the agent's own or added by name; several
- *      are typed with commas between (phase1636), or one link for anyone.
+ *      are typed with commas between (phase1636).
  *   2. Communities — found by name or city and by Search's filters, behind
  *      one button (phase1127), as photographs or on a map (phase1132), or
  *      Saved picks, by the small button beside the title (phase1187); at most
@@ -41,7 +41,7 @@
  *      others, where each taps their own name; everybody sees what the rest
  *      said. A name opens that person's letter. Every list, and the link, is
  *      made in one go at the first thing sent or previewed. It ends on the page that
- *      shows who picked what, as a link for anyone does.
+ *      shows who picked what.
  *
  * Opened from a client's page (phase1172), it starts on step 2 with the client
  * set and goes on as any other: for a few hours step 2 could send from there
@@ -213,7 +213,7 @@ export default function SendPicksScreen() {
 	}, [clients, picks, d.clients, d.threads]);
 	const knownNames = known.map((k) => k.name);
 	const choose = (names: string[]) =>
-		set({ clients: names.slice(0, CLIENTS_MAX), anyone: false });
+		set({ clients: names.slice(0, CLIENTS_MAX) });
 	/**
 	 * A known client chosen by their row, in place of `instead`: theirs is the
 	 * conversation that row is of. The same name typed is never somebody's who
@@ -384,15 +384,13 @@ export default function SendPicksScreen() {
 	/** More places than a list takes now: a list or a draft from when it took ten. */
 	const over = chosenTiles.length > PICKS_MAX;
 	const go = (to: DraftStep) => {
-		const { clients: who, anyone } = now();
+		const who = now().clients;
 		// The only client was taken out and a later step tapped on the line: who
-		// it is for is asked first (phase1645; it became a link for anyone).
-		const step = who.length === 0 && !anyone ? 1 : over && to > 2 ? 2 : to;
+		// it is for is asked first (phase1645).
+		const step = who.length === 0 ? 1 : over && to > 2 ? 2 : to;
 		if (step === 4) {
 			const letters = { ...now().letters };
-			for (const c of now().anyone ? [LINK] : now().clients) {
-				letters[c] ??= draftFor(c);
-			}
+			for (const c of who) letters[c] ??= draftFor(c);
 			set({ letters, step });
 			setWriting(null);
 			return;
@@ -416,7 +414,7 @@ export default function SendPicksScreen() {
 	};
 
 	// ── sending ──
-	/** What a list says to its client as the draft stands: the link's to anyone. */
+	/** What a list says to its client as the draft stands; the link's greets nobody. */
 	const wordsFor = (client: string) => {
 		const letter = now().letters[client] ?? draftFor(client);
 		return {
@@ -615,9 +613,9 @@ export default function SendPicksScreen() {
 	};
 
 	/**
-	 * A client's link, or the one for several or anyone, through the share
-	 * sheet. Any close of the sheet counted as sent until phase1179. A client in
-	 * the app is told there instead (`sendInApp`).
+	 * A client's link, or the one for several, through the share sheet. Any
+	 * close of the sheet counted as sent until phase1179. A client in the app is
+	 * told there instead (`sendInApp`).
 	 */
 	const share = async (client: string) => {
 		const { chat } = now();
@@ -675,7 +673,7 @@ export default function SendPicksScreen() {
 
 	const several = d.clients.length > 1;
 	/** Whose letter step 4 shows; null on the list of several people. */
-	const person = d.anyone ? LINK : several ? writing : (d.clients[0] ?? "");
+	const person = several ? writing : (d.clients[0] ?? "");
 	/** Whether picks reach them in the app: as their list says once it is made. */
 	const isInApp = (client: string) => {
 		const made = picks.find((p) => p.id === d.lists[client]);
@@ -686,7 +684,7 @@ export default function SendPicksScreen() {
 		d.letters[client] ?? { title: "", note: "" };
 	const made = person !== null && Boolean(d.lists[person]);
 	const sent = person !== null && d.sent.includes(person);
-	const viaLink = person === LINK || (person !== null && !isInApp(person));
+	const viaLink = person !== null && !isInApp(person);
 	// The button says which of the two it does (phase1177).
 	const sendLabel = viaLink
 		? sent
@@ -774,11 +772,6 @@ export default function SendPicksScreen() {
 								setUnsureName(false);
 							}}
 							onSwap={(from, to) => pick(to, from)}
-							anyone={d.anyone}
-							onAnyone={() => {
-								set({ anyone: true, clients: [] });
-								go(2);
-							}}
 						/>
 					) : d.step === 2 ? (
 						<StepSaved
@@ -833,11 +826,7 @@ export default function SendPicksScreen() {
 					) : (
 						<StepMessage
 							agent={agent}
-							title={
-								person === LINK
-									? "Write a note to go with it"
-									: `Write to ${greetingName(person)}`
-							}
+							title={`Write to ${greetingName(person)}`}
 							letter={letterOf(person)}
 							onLetter={(patch) =>
 								set({
@@ -855,8 +844,8 @@ export default function SendPicksScreen() {
 							lang={langFor(person)}
 							onLang={(lang) => setLang(person, lang)}
 							watchNew={d.watchNew}
-							// Nobody in particular is watched for; for several it is asked once.
-							onWatchNew={several || person === LINK ? undefined : watchChanged}
+							// For several it is asked once.
+							onWatchNew={several ? undefined : watchChanged}
 						/>
 					)}
 				</ScrollView>
@@ -866,7 +855,7 @@ export default function SendPicksScreen() {
 				<Foot
 					label={count > 1 ? `Continue · ${count} people` : "Continue"}
 					onPress={clientsDone}
-					disabled={d.clients.length === 0 && !d.anyone && !typed.trim()}
+					disabled={d.clients.length === 0 && !typed.trim()}
 					bottom={insets.bottom}
 				/>
 			) : d.step === 2 ? (
@@ -926,7 +915,7 @@ export default function SendPicksScreen() {
 							accessibilityRole="button"
 						>
 							<Text style={ui.ghostTxt} numberOfLines={1}>
-								{person === LINK ? "Preview" : "Preview as client"}
+								Preview as client
 							</Text>
 						</Pressable>
 						<Pressable

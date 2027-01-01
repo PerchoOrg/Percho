@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 08:21 UTC — phase1647: "Anyone with the link" is out of Send picks
+
+**Objective**: owner, 2026-12-31: 「Anyone with the link 这个 option 是不是有一点儿 confuse？…我们有没有必要去有这么一个 option？」; on my answer (take it out), 「拿掉」.
+**Actions, app** (needs the build or an OTA): the row over the clients in step 1 and what hung on it in the draft (`anyone`), `new.tsx`, `DraftRow.tsx`, `several.ts` (`hasLink`: more than one person), `sent-to.ts`. A draft a phone kept of such a link keeps its communities and asks who it is for (`forNobody`, `state/picks-draft.ts`).
+**Decisions**: nothing on the server. Links sent so, and the apps that still offer it, work as before (`unnamed`, `ANYONE`, the name asked with the shortlist): that is what a later "link with no names" would use again. None of the 17 lists in production was one.
+**Checks**: `pnpm check` (web 3,926, mobile 1,951). In a simulator on a new test agent: step 1; one client to "Share the link"; a second added and the one link for both shared; both taken out again and a later step tapped, which stays on step 1. Every list made has its names. Test data and simulator removed.
+**Not seen**: a real phone; the kept draft on a screen (a test holds it).
+**Next steps**: his word on an OTA of phase1646's and phase1647's app half, on phase1645.5's two tags.
+
 ## 2027-01-01 08:08 UTC — phase1645.5: OTA of the QA pass's fixes, to 1.3.0 and 1.2.0
 
 **Actions**: phase1645's app half (29 files, one patch for both), on the owner's 「ota」.
