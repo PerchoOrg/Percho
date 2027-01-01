@@ -22,7 +22,7 @@ import {
 	pastPad,
 } from "../../lib/search/map-looks";
 import type { PlaceCluster } from "../../lib/search/map-places";
-import { colors } from "../../theme/tokens";
+import { colors, kindFill } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { TimedImage } from "../TimedImage";
@@ -97,11 +97,24 @@ const OVER: Record<PlaceLook, number> = {
 };
 
 /**
- * A place with a film is its own FACE — the cover photo in a green ring (owner,
+ * What a place is, in the ring or the dot too (phase1652): its tag's colour
+ * everywhere else (`kindFill`). A community's stays the map's own green.
+ */
+const TONE: Record<PlaceLook, string> = {
+	area: kindFill["Metro area"],
+	city: kindFill.City,
+	community: colors.pos,
+	basicArea: kindFill["Metro area"],
+	basicCity: kindFill.City,
+	basicCommunity: colors.pos,
+};
+
+/**
+ * A place with a film is its own FACE — the cover photo in a ring (owner,
  * 2026-09-13: "Use hero pic for communities, same circle size or little bit
  * bigger"), and a city's and a metro area's larger (phase1577). The initial is
  * the fallback for a row with no cover, not a common face. One with no film is
- * a small green dot (phase1566; owner, 2026-12-30: A of `/demos/map-basic-v1`).
+ * a small dot (phase1566; owner, 2026-12-30: A of `/demos/map-basic-v1`).
  * A tap on either brings its card up.
  */
 export function PlaceMark({
@@ -176,6 +189,7 @@ export function PlaceMark({
 							style={[
 								markStyles.basicDot,
 								round(LOOKS[look].r + (active ? 2 : 0)),
+								{ backgroundColor: withAlpha(TONE[look], 0.55) },
 								active && markStyles.basicDotOn,
 							]}
 						/>
@@ -213,7 +227,7 @@ function Face({
 	active,
 	picked,
 }: {
-	look: LookName;
+	look: PlaceLook;
 	name: string;
 	heroUrl?: string;
 	active: boolean;
@@ -225,6 +239,7 @@ function Face({
 			style={[
 				markStyles.face,
 				round(r),
+				{ borderColor: TONE[look] },
 				picked && markStyles.facePicked,
 				active && markStyles.faceOn,
 			]}
@@ -234,7 +249,12 @@ function Face({
 			) : heroUrl ? (
 				<MarkImage key={heroUrl} heroUrl={heroUrl} />
 			) : (
-				<Text style={[markStyles.initial, { fontSize: size - 1 }]}>
+				<Text
+					style={[
+						markStyles.initial,
+						{ fontSize: size - 1, color: TONE[look] },
+					]}
+				>
 					{name.trim().charAt(0).toUpperCase()}
 				</Text>
 			)}
@@ -378,12 +398,11 @@ export const markStyles = StyleSheet.create({
 	nameBox: { position: "absolute" },
 	nameFromLeft: { textAlign: "left" },
 	nameFromRight: { textAlign: "right" },
-	// The cover photo in a green ring. The ring is what still says "a film" at a
-	// glance when the photos differ.
+	// The cover photo in a ring, in its kind's colour (`TONE`). The ring is what
+	// still says "a film" at a glance when the photos differ.
 	face: {
 		backgroundColor: colors.surface2,
 		borderWidth: 2,
-		borderColor: colors.pos,
 		overflow: "hidden",
 		alignItems: "center",
 		justifyContent: "center",
@@ -403,7 +422,6 @@ export const markStyles = StyleSheet.create({
 	initial: {
 		...textStyles.caption,
 		fontWeight: "700",
-		color: colors.pos,
 	},
 	tick: {
 		...textStyles.caption,
@@ -427,7 +445,6 @@ export const markStyles = StyleSheet.create({
 	basicDot: {
 		borderWidth: 1.5,
 		borderColor: colors.surface,
-		backgroundColor: withAlpha(colors.pos, 0.55),
 	},
 	basicDotOn: { borderWidth: 3, borderColor: colors.ink },
 	// No box — the cartographer's answer: ink type carrying a white halo, so the
