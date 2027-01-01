@@ -56,12 +56,9 @@ export function savedPlacesUrl(
 	return `${apiBase()}/api/mobile/${path}?ids=${ids.join(",")}`;
 }
 
-/**
- * `/api/mobile/finder?<conditions>` — which communities pass the Search
- * finder's conditions (phase780). `query` is `finderQuery`'s, with the stage.
- */
-export function finderUrl(query: string): string {
-	return `${apiBase()}/api/mobile/finder?${query}`;
+/** `/api/mobile/finder/homes` — every home for sale or under contract, as Filters read them (phase1653). */
+export function liveHomesUrl(): string {
+	return `${apiBase()}/api/mobile/finder/homes`;
 }
 
 /**

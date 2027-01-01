@@ -157,6 +157,7 @@ import { refreshDeckMedia } from "../../lib/feed/refresh-media";
 import { preferScope } from "../../lib/feed/scope";
 import {
 	type SearchSignals,
+	searchNarrows,
 	settledBySearch,
 } from "../../lib/feed/search-signals";
 import {
@@ -223,6 +224,7 @@ import { useEventQueue } from "../../state/event-queue";
 import { useFeedSession } from "../../state/feed-session";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
+import { loadLiveHomes, useLiveHomesStore } from "../../state/live-homes";
 import { usePriorityStore } from "../../state/priorities";
 import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
@@ -412,6 +414,7 @@ function searchNow(): SearchSignals {
 		filters: finder.filters,
 		kind: finder.kind,
 		queries: useSearchHistory.getState().queries,
+		live: useLiveHomesStore.getState().homes,
 	};
 }
 
@@ -1109,13 +1112,26 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	redealRef.current = redealTail;
 	useEffect(() => {
 		const again = () => redealRef.current(useFeedSession.getState().signals);
+		// Only a deck the filters order needs the homes; the first deal does not
+		// wait for them.
+		const needHomes = () => {
+			if (searchNarrows(searchNow())) void loadLiveHomes();
+		};
+		needHomes();
+		const offHomes = useLiveHomesStore.subscribe((now, was) => {
+			if (now.homes && !was.homes) again();
+		});
 		const offFinder = useFinderStore.subscribe((now, was) => {
-			if (now.filters !== was.filters || now.kind !== was.kind) again();
+			if (now.filters !== was.filters || now.kind !== was.kind) {
+				needHomes();
+				again();
+			}
 		});
 		const offHistory = useSearchHistory.subscribe((now, was) => {
 			if (now.queries !== was.queries) again();
 		});
 		return () => {
+			offHomes();
 			offFinder();
 			offHistory();
 		};

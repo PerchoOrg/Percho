@@ -24,11 +24,14 @@ const STROKE = 1.5;
 
 export function ViewSwitch({
 	to,
+	count,
 	bottom,
 	onPress,
 }: {
 	/** Where a tap goes. */
 	to: "list" | "map";
+	/** How many the list holds, said over the map, which shows no number (phase1653). */
+	count?: number;
 	/** How far up from the foot of the screen it floats. */
 	bottom: number;
 	onPress: () => void;
@@ -53,7 +56,13 @@ export function ViewSwitch({
 						<View style={styles.line} />
 					</View>
 				)}
-				<Text style={styles.word}>{to === "map" ? "Map" : "List"}</Text>
+				<Text style={styles.word}>
+					{to === "map"
+						? "Map"
+						: count
+							? `List · ${count.toLocaleString("en-US")}`
+							: "List"}
+				</Text>
 			</Pressable>
 		</View>
 	);

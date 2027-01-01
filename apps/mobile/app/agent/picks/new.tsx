@@ -8,10 +8,9 @@
  *
  *   1. Clients — one or more, from the agent's own or added by name; several
  *      are typed with commas between (phase1636).
- *   2. Communities — found by name or city and by Search's filters, behind
- *      one button (phase1127), as photographs or on a map (phase1132), or
- *      Saved picks, by the small button beside the title (phase1187); at most
- *      ten, in a tray at the foot.
+ *   2. Communities — found by Search's own box and Filters (phase1653), as
+ *      photographs or on a map (phase1132), or Saved picks, by the small button
+ *      beside the title (phase1187); in a tray at the foot.
  *   3. Name — drawn from the clients and places until the agent types one —
  *      and a line per community, behind "Add a line".
  *   4. Message — a letter per client, drafted in the agent's voice and in the
@@ -57,11 +56,7 @@
  * first one also saves the picks. Preview and Send bring it up to date with
  * the letter first, so a change after Create is in what the client opens.
  */
-import {
-	type FinderFilters,
-	NO_FILTERS,
-	nearPlaces,
-} from "@percho/shared/finder";
+import type { FinderFilters } from "@percho/shared/finder";
 import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, greetingName, picksName } from "@percho/shared/picks";
 import { Stack, router } from "expo-router";
@@ -92,17 +87,14 @@ import {
 	StepSaved,
 	Tray,
 } from "../../../components/agent/picks/steps";
-import { SearchSheet } from "../../../components/search/SearchSheet";
 import { useKeyboardPage } from "../../../hooks/use-above-keyboard";
-import { useFeedPool } from "../../../hooks/use-feed-pool";
+import { usePickPlaces } from "../../../hooks/use-pick-places";
 import {
 	type PickDetail,
-	type PickTile,
 	type SavedPicks,
 	deletePick,
 	listSavedPicks,
 	placeCounts,
-	previewPicks,
 	sendPicks,
 	splitPlaces,
 	updatePick,
@@ -125,11 +117,9 @@ import {
 	typedClients,
 } from "../../../lib/agent/several";
 import { shareOut } from "../../../lib/agent/share-out";
-import { communityFeatures } from "../../../lib/feed/place-score";
 import { askForPush } from "../../../lib/push/device";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
-import { useFunnelStore } from "../../../state/funnel";
 import {
 	type DraftStep,
 	type PicksDraft,
@@ -170,29 +160,19 @@ export default function SendPicksScreen() {
 	const [writing, setWriting] = useState<string | null>(null);
 	/** What is being made or sent: a client, `LINK`, `TO_APP`. */
 	const [busy, setBusy] = useState<string | null>(null);
-	const [filtersOpen, setFiltersOpen] = useState(false);
 	/** Step 2 as photographs or on a map, kept while the flow is open. */
 	const [face, setFace] = useState<"list" | "map">("list");
 	const keptMap = useRef<KeptMap | null>(null);
-	const [found, setFound] = useState<PickTile[] | null>(null);
-	const [finding, setFinding] = useState(false);
 	const [saved, setSaved] = useState<SavedPicks[] | null>(null);
-	/** Every filmed community, for saved picks' covers and what comes close to the filters. */
-	const [catalogue, setCatalogue] = useState<PickTile[] | null>(null);
 	/**
-	 * The filmed cities the filters name, each a pick of its own film
-	 * (phase916; owner: 「city 选1」, 「有可能只推动了几个城市」); and every one, for
-	 * a city typed by name and saved picks' covers and tiles.
+	 * Every community and city with a film, to choose from and for saved picks'
+	 * covers (a city's own film is a pick, phase916; owner: 「city 选1」, 「有可能
+	 * 只推动了几个城市」).
 	 */
-	const [foundCities, setFoundCities] = useState<PickTile[]>([]);
-	const [allCities, setAllCities] = useState<PickTile[]>([]);
+	const from = usePickPlaces({ cities: true });
 
 	useEffect(() => {
 		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
-		void previewPicks(NO_FILTERS, "all").then((r) => {
-			setCatalogue(r.ok ? r.data.places : []);
-			setAllCities(r.ok ? (r.data.cities ?? []) : []);
-		});
 	}, []);
 
 	// ── 1 ──
@@ -256,67 +236,9 @@ export default function SendPicksScreen() {
 	};
 
 	// ── 2 ──
-	// The options greyed in the filter sheet, and how many places it says are
-	// left, are read off the phone's own pool, as on Search; the results are
-	// the server's.
-	const stage = useFunnelStore((s) => s.stage);
-	const { pool } = useFeedPool({
-		stage,
-		cities: [],
-		likedCommunityIds: [],
-		enabled: true,
-	});
-	const places = useMemo(
-		() =>
-			pool.communities.map((card) => ({
-				id: card.id,
-				city: card.city,
-				features: communityFeatures(card),
-				...(card.priceRange ? { priceRange: card.priceRange } : {}),
-			})),
-		[pool.communities],
-	);
 	/** A saved list is chosen from only where there is one (phase1127). */
 	const mode = saved?.length === 0 ? "find" : d.mode;
-	/** Nothing passes: what misses one thing, as Search offers it. */
-	const near = useMemo(
-		() =>
-			found?.length === 0
-				? nearPlaces(places, d.filters).flatMap(
-						(p) => catalogue?.find((t) => t.id === p.id) ?? [],
-					)
-				: [],
-		[found, places, d.filters, catalogue],
-	);
-	/** The rush-hour drive a tile says once a place of work is chosen. */
-	const work = d.filters.commute?.to;
-	const rushOf = (id: string) =>
-		work && places.find((p) => p.id === id)?.features.rush?.[work];
-
-	// Ask the server whenever the conditions change; the last answer wins.
-	const asked = useRef(0);
-	useEffect(() => {
-		if (d.step !== 2 || mode !== "find") return;
-		const n = ++asked.current;
-		setFinding(true);
-		const timer = setTimeout(() => {
-			void previewPicks(d.filters, d.kind).then((r) => {
-				if (n !== asked.current) return;
-				setFinding(false);
-				if (!r.ok) return;
-				setFound(r.data.places);
-				setFoundCities(r.data.cities ?? []);
-				patchDraft(userId, { titleHint: r.data.title });
-			});
-		}, 250);
-		return () => clearTimeout(timer);
-	}, [d.filters, d.kind, d.step, mode, patchDraft, userId]);
-
-	const tileOf = (id: string) =>
-		d.tiles[id] ??
-		found?.find((t) => t.id === id) ??
-		catalogue?.find((t) => t.id === id) ??
-		allCities.find((t) => t.id === id);
+	const tileOf = (id: string) => d.tiles[id] ?? from.tiles?.get(id);
 	/** The ticked places as the server keeps them, and how many of each for the title. */
 	const placesNow = () => {
 		const cur = now();
@@ -485,7 +407,8 @@ export default function SendPicksScreen() {
 								cur.filters,
 								placeCounts(cur.ticked, (id) => cur.tiles[id] ?? tileOf(id)),
 							)) || "Community picks",
-				filters: cur.filters,
+				// Chosen by the homes for sale: the list's page is held to the same rule.
+				filters: { ...cur.filters, by: "homes" },
 				kind: cur.kind,
 				...placesNow(),
 				reasons: cur.reasons,
@@ -717,15 +640,9 @@ export default function SendPicksScreen() {
 			/>
 			{d.step === 2 && mode === "find" ? (
 				<StepCommunities
+					from={from}
 					filters={d.filters}
-					onFilters={() => setFiltersOpen(true)}
-					onClear={() => set({ filters: NO_FILTERS })}
-					found={found}
-					near={near}
-					cities={d.filters.where.length > 0 ? foundCities : []}
-					allCities={allCities}
-					finding={finding}
-					rushOf={rushOf}
+					onFilters={setFilters}
 					ticked={d.ticked}
 					chosen={chosenTiles}
 					face={face}
@@ -967,14 +884,6 @@ export default function SendPicksScreen() {
 					</Pressable>
 				</View>
 			)}
-
-			<SearchSheet
-				sheet={filtersOpen ? "all" : null}
-				places={places}
-				filters={d.filters}
-				onChange={setFilters}
-				onClose={() => setFiltersOpen(false)}
-			/>
 		</KeyboardAvoidingView>
 	);
 }

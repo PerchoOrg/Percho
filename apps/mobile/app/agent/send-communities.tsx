@@ -9,99 +9,38 @@
  * Send picks' second step as it is (`StepCommunities`): the same box, filters,
  * photographs and map, ten at most.
  */
-import {
-	type FinderFilters,
-	NO_FILTERS,
-	nearPlaces,
-} from "@percho/shared/finder";
+import { type FinderFilters, NO_FILTERS } from "@percho/shared/finder";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { KeptMap } from "../../components/agent/picks/PicksMap";
 import { Foot } from "../../components/agent/picks/flow-ui";
 import { StepCommunities, Tray } from "../../components/agent/picks/steps";
 import { PageBar } from "../../components/page-bar/PageBar";
-import { SearchSheet } from "../../components/search/SearchSheet";
-import { useFeedPool } from "../../hooks/use-feed-pool";
-import { type PickTile, previewPicks } from "../../lib/agent/api";
-import { communityFeatures } from "../../lib/feed/place-score";
+import { usePickPlaces } from "../../hooks/use-pick-places";
+import type { PickTile } from "../../lib/agent/api";
 import { sendMessage } from "../../lib/messages/api";
 import { makeUuid } from "../../lib/uuid";
-import { useFunnelStore } from "../../state/funnel";
 import { colors } from "../../theme/tokens";
 
 export default function SendCommunitiesScreen() {
 	const { agentId } = useLocalSearchParams<{ agentId: string }>();
 	const insets = useSafeAreaInsets();
 	const [filters, setFilters] = useState<FinderFilters>(NO_FILTERS);
-	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [face, setFace] = useState<"list" | "map">("list");
 	const keptMap = useRef<KeptMap | null>(null);
-	const [found, setFound] = useState<PickTile[] | null>(null);
-	const [finding, setFinding] = useState(false);
-	/** Every filmed community, for what comes close to the filters. */
-	const [catalogue, setCatalogue] = useState<PickTile[]>([]);
+	// A city's film is not a card a message carries.
+	const from = usePickPlaces({ cities: false });
 	const [ticked, setTicked] = useState<PickTile[]>([]);
 	const [busy, setBusy] = useState(false);
 	/** A community's message keeps its id: sent again after a failure, it is the same one. */
 	const messageIds = useRef(new Map<string, string>());
 
-	// The options the sheet greys, read off the phone's own pool as in Send picks.
-	const stage = useFunnelStore((s) => s.stage);
-	const { pool } = useFeedPool({
-		stage,
-		cities: [],
-		likedCommunityIds: [],
-		enabled: true,
-	});
-	const places = useMemo(
-		() =>
-			pool.communities.map((card) => ({
-				id: card.id,
-				city: card.city,
-				features: communityFeatures(card),
-				...(card.priceRange ? { priceRange: card.priceRange } : {}),
-			})),
-		[pool.communities],
-	);
-
-	useEffect(() => {
-		void previewPicks(NO_FILTERS, "all").then((r) =>
-			setCatalogue(r.ok ? r.data.places : []),
-		);
-	}, []);
-	// Ask the server whenever the conditions change; the last answer wins.
-	const asked = useRef(0);
-	useEffect(() => {
-		const n = ++asked.current;
-		setFinding(true);
-		const timer = setTimeout(() => {
-			void previewPicks(filters, "all").then((r) => {
-				if (n !== asked.current) return;
-				setFinding(false);
-				if (r.ok) setFound(r.data.places);
-			});
-		}, 250);
-		return () => clearTimeout(timer);
-	}, [filters]);
-
-	const near = useMemo(
-		() =>
-			found?.length === 0
-				? nearPlaces(places, filters).flatMap(
-						(p) => catalogue.find((t) => t.id === p.id) ?? [],
-					)
-				: [],
-		[found, places, filters, catalogue],
-	);
-	const work = filters.commute?.to;
-
 	const toggle = (id: string) =>
 		setTicked((now) => {
 			if (now.some((t) => t.id === id)) return now.filter((t) => t.id !== id);
-			const tile =
-				found?.find((t) => t.id === id) ?? catalogue.find((t) => t.id === id);
+			const tile = from.tiles?.get(id);
 			return tile ? [...now, tile] : now;
 		});
 
@@ -134,20 +73,9 @@ export default function SendCommunitiesScreen() {
 				collapsed
 			/>
 			<StepCommunities
+				from={from}
 				filters={filters}
-				onFilters={() => setFiltersOpen(true)}
-				onClear={() => setFilters(NO_FILTERS)}
-				found={found}
-				near={near}
-				// A city's film is not a card a message carries.
-				cities={[]}
-				allCities={[]}
-				finding={finding}
-				rushOf={(id) =>
-					work
-						? places.find((p) => p.id === id)?.features.rush?.[work]
-						: undefined
-				}
+				onFilters={(patch) => setFilters((now) => ({ ...now, ...patch }))}
 				ticked={ticked.map((t) => t.id)}
 				chosen={ticked}
 				face={face}
@@ -167,13 +95,6 @@ export default function SendCommunitiesScreen() {
 				busy={busy}
 				bottom={insets.bottom}
 				{...(n > 0 ? { tray: <Tray chosen={ticked} /> } : {})}
-			/>
-			<SearchSheet
-				sheet={filtersOpen ? "all" : null}
-				places={places}
-				filters={filters}
-				onChange={(patch) => setFilters((now) => ({ ...now, ...patch }))}
-				onClose={() => setFiltersOpen(false)}
 			/>
 		</View>
 	);

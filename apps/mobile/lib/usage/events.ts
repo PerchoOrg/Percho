@@ -173,10 +173,8 @@ export interface FinderOpenEvent extends UsageBase {
 	places: number;
 	/** The tile tapped, from 0. */
 	index: number;
-	/** The groups a condition was set in: "where", "price", "kinds"… */
+	/** What was asked, by name: "where", "budget", "kinds:townhome", "traits:ownPool"… */
 	conditions: string[];
-	/** The kind picked from the row of words; "all" for none. */
-	kind: string;
 }
 
 /**
