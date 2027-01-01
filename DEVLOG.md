@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 16:34 UTC — phase1651.2: the first run of both jobs, and the demo made from what they keep
+
+**The homes** (16:08 UTC, by the scheduled refresh): 4,378 updated, 672 under contract brought in, 30 not (21 may not show their address, 9 have no photo), 0 failed. Before and after, home by home: 64 blank areas and 54 blank HOA fees filled, no other area or fee changed. The public key sees none of the 672. The five-minute passes since have brought in 2 more by themselves.
+**The communities** (16:33 UTC, the weekly job by hand, without `--profiles`): 312 asked, 0 failed, 19,617 rows. Of the 889 with a film: pool 631, playground 470, tennis 413, pickleball 238, fitness 193, gated 171, dog park 157, lake 132, golf 68, 55+ 34. With the new wording 20 lakes come from facts, not 35. The first asking took ten minutes (Codex lets through some 25 runs a minute); later weeks ask only of newer facts.
+**The demo**: `/demos/search-live-v2`, data from both, 5,051 homes. 36 communities have only homes under contract, 97 have none. 300 mixes of conditions counted a second way, 0 differ.
+**Next steps**: his word on the demo, then the app: Search and Picks filter at the server by `listings` ('active' and 'pending'), `homeTraits` and `search_amenities`; counts say "N for sale · M pending"; baths join the two query schemas.
+
 ## 2027-01-01 16:16 UTC — phase1651.1: the looser amenities are the weekly job's work, not one count
 
 **Objective**: the owner: 「要确保这不是一次性的，计算，在每天更新房子的管线里也要确保我们现在做的所有工作都可以持续的被维护」. What is a home's (kind, HOA, area, 55+, under contract) is written by the five-minute refresh. What is a community's had been counted once, for the demo, with 24 corrections made by hand.
@@ -37,7 +44,7 @@ rotation, not on the way in.
 - `build-community-facts.ts`, weekly, writes it to `community_home_facts.search_amenities` (migration `20270101170000`). It reads a filmed community's facts with Codex, on the plan, only where they speak of something the listings do not name and are newer than the last ask; what was asked and answered is kept (`community_page_data` kind 'shares'). A failed ask keeps what was known.
 - 'adult' (55+) is counted beside the amenities, from the seller's circumstances field. No page prints it.
 - `homeTraits` in `home-details.ts`: one level, a pool of its own, new, a garage for three, gated by its own listing. The demo's data is built with it, and the app is to use the same.
-**Tried first, nothing written**: 322 of 889 communities had something to ask, 131 said yes to something. Against the corrections made by hand: gated, all 6 asked agree and 4 more are right (Twin Lakes, Windward, The Georgian, Fripp Island); pool, 4 of 5, and the other 12 are named by a quarter of their listings already. One fault: ponds that only take stormwater were read as lakes; the wording now says they are not.
+**Tried first, nothing written**: 322 of 889 communities had something to ask; 131 of the 474 things asked about are theirs. Against the corrections made by hand: gated, all 6 asked agree and 4 more are right (Twin Lakes, Windward, The Georgian, Fripp Island); pool, 4 of 5, and the other 12 are named by a quarter of their listings already. One fault: ponds that only take stormwater were read as lakes; the wording now says they are not.
 **Decisions**: the profile and the page are untouched: a page still names what half its listings name. The weekly rhythm is the figures' own, two years of sales move little in a week.
 **Demo**: `/demos/search-live-v2`, same address: a high school can be searched by name (a home's own, so a community two schools serve shows by the right homes); One level, Private pool and 55+ are new; New construction is under "The home has"; Near trails and Clubhouse are gone. "Bedroom on main" and the HOA row stay as they were, his word.
 

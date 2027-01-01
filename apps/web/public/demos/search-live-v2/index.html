@@ -19,8 +19,6 @@ h2{font-size:18px;margin:0 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:14px}
 .side{flex:1;min-width:280px;max-width:480px}
 .side ol{margin:0 0 24px;padding-left:20px}.side li{margin:0 0 10px;color:#3F4A45}.side b{color:#111}
-.side table{border-collapse:collapse;width:100%;margin:0 0 24px;font-size:15px;line-height:1.5}
-.side th,.side td{text-align:left;vertical-align:top;padding:9px 0;border-top:1px solid #D9DFDC;color:#3F4A45;font-weight:400}.side th{width:104px;color:#111;font-weight:600}
 .note{font-size:14px;color:#5E6863;margin:0}
 
 .phone{position:relative;width:390px;max-width:calc(100vw - 32px);height:min(800px,calc(100vh - 40px));min-height:620px;border-radius:34px;overflow:hidden;border:1px solid #D5DBD8;background:#fff;line-height:1.25;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -112,35 +110,30 @@ h2{font-size:18px;margin:0 0 8px}
 <div class="row">
 <div class="phone mapv search" id="ph"></div>
 <div class="side">
-<h2>改了什么</h2>
+<h2>这一版改了什么</h2>
 <ol>
-<li><b>没有 Where 按钮了。</b>点搜索框就选地点，选好的地点写在框里，点 × 去掉。</li>
-<li><b>下面那一排按钮也没有了。</b>价格、房间、房型就在 Filters 打开的第一屏，点一下就到。没选条件时，屏幕上只有搜索框和 Filters。</li>
-<li><b>选了什么，一直看得见。</b>选了条件，下面才出现绿色的标签，比如 “$800K–$1.2M ×”。点 × 去掉，点文字就打开 Filters 里的那一项。</li>
-<li><b>选地点只有一屏。</b>7 个大区，12 个城市，点了就选中。其他城市、社区、学区、别的都会区，打字就有。上班通勤移到了 Filters 里。</li>
-<li><b>价格可以直接打数字。</b>打 $815,000 就按 $815,000 算，也可以拖。</li>
+<li><b>可以按高中找。</b>在搜索框里打高中的名字，比如 Walton，就只看划到这所高中的房子。</li>
+<li><b>房子多了三项：</b>One level（一层的房子）、Private pool（自家的泳池）、New construction（新房，从“社区有什么”移过来）。</li>
+<li><b>社区多了一项：</b>55+ community。</li>
+<li><b>去掉两项：</b>Near trails、Clubhouse。</li>
+<li><b>Pending 的房子都进来了。</b>有的社区现在只有 pending 的房子，原来显示没有房。</li>
+<li><b>House、Townhome、Condo 用 FMLS 写的，</b>不再推算。</li>
 </ol>
-<h2>别人怎么做</h2>
-<table>
-<tr><th>Zillow</th><td>地点都在搜索框里加，一次最多 5 个。</td></tr>
-<tr><th>Redfin</th><td>筛选是一张长页，从上到下：价格、房间、卫浴、房型。</td></tr>
-<tr><th>Realtor.com</th><td>搜索框里是城市。下面一排：Filters、Price、Bed/Bath、Property type，没有箭头。</td></tr>
-<tr><th>Trulia、Compass</th><td>搜索框加一个 Filters 按钮，上面写着用了几个条件。</td></tr>
-<tr><th>Homes.com</th><td>搜索框里是城市，旁边一个筛选图标。</td></tr>
-</table>
+<h2>数据怎么保持最新</h2>
+<ol>
+<li><b>房子，每 5 分钟。</b>价格、在卖还是 pending、房型、面积、HOA、高中、新房、自家泳池，都跟着 FMLS 一起更新。</li>
+<li><b>社区有什么，每周。</b>先看两年的挂牌：四分之一写了就算，原来要一半。挂牌没写的，再看我们查到的资料，是不是小区自己的。资料有更新，就再看一次。</li>
+</ol>
 <h2>怎么算符合</h2>
-<ol>
-<li><b>有数字的，一分不差。</b>价格、房间、卫浴、面积、地块、年份、HOA，都看每一套现在在卖或 pending 的房子。有一套全部符合，小区就出现。</li>
-<li><b>小区的特征，放松。</b>Gated、Pool、Golf 这些，四分之一的挂牌写了，或者我们查到的资料里有，就算有。原来要一半。</li>
-</ol>
-<p class="note">房源是 2026 年 12 月 31 日晚上 7:17（太平洋时间）读到的，这一页不会自己更新。房型在这一页是按房屋风格推算的。</p>
+<p class="note" style="font-size:16px;color:#3F4A45;margin:0 0 24px">有数字的条件，一分不差：有一套现在在卖或 pending 的房子全部符合，小区就出现。</p>
+<p class="note">这一页的房源是 2027 年 1 月 1 日早上 8:34（太平洋时间）读到的，这一页自己不会更新。</p>
 </div>
 </div>
 </main>
 <script src="/demos/agent-first-screen-v2/leaflet.js"></script>
 <script src="/demos/search-live-v2/data.js"></script>
 <script>
-const {C,H,A}=window.D,HOST=/percho\.co$/.test(location.hostname)?"":"https://www.percho.co";
+const {C,H,A,S:SCH}=window.D,HOST=/percho\.co$/.test(location.hostname)?"":"https://www.percho.co";
 const cover=(i)=>/^https?:/.test(i)?i:HOST+"/api/photo/cover/"+i;
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const svg=(d,s=18,c="currentColor",w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -149,33 +142,36 @@ const PART={north:"North Atlanta",northeast:"Northeast Atlanta",northwest:"North
 const SHORT={north:"North",northeast:"Northeast",northwest:"Northwest",intown:"Intown",east:"East",south:"South",west:"West"};
 const WORK={downtown:"Downtown Atlanta",buckhead:"Buckhead",perimeter:"Perimeter",airport:"Airport"};
 const KIND=["House","Townhome","Condo"],KINDS=["Houses","Townhomes","Condos"];
-const FEAT=[["Bedroom on main",1],["Basement",2],["3-car garage",4]];
-const AM={gated:"Gated",pool:"Pool",clubhouse:"Clubhouse",tennis:"Tennis",pickleball:"Pickleball",playground:"Playground",fitness:"Fitness center",dogpark:"Dog park",golf:"Golf",lake:"Lake",trails:"Near trails"};
+const FEAT=[["Bedroom on main",1],["One level",2],["Basement",4],["3-car garage",8],["Private pool",16],["New construction",32]],GATE=64,PEND=128;
+const AM={gated:"Gated",pool:"Pool",tennis:"Tennis",pickleball:"Pickleball",playground:"Playground",golf:"Golf",lake:"Lake",fitness:"Fitness center",dogpark:"Dog park",adult:"55+"};
 const GR=[[2,"Great"],[1,"Excellent"],[0,"Top-rated"]];
 const LOT={0.25:"1/4 acre",0.5:"1/2 acre",1:"1 acre"};
 const STATE={};"AL Alabama,AK Alaska,AZ Arizona,AR Arkansas,CA California,CO Colorado,CT Connecticut,DE Delaware,DC Washington D.C.,FL Florida,GA Georgia,HI Hawaii,ID Idaho,IL Illinois,IN Indiana,IA Iowa,KS Kansas,KY Kentucky,LA Louisiana,ME Maine,MD Maryland,MA Massachusetts,MI Michigan,MN Minnesota,MS Mississippi,MO Missouri,MT Montana,NE Nebraska,NV Nevada,NH New Hampshire,NJ New Jersey,NM New Mexico,NY New York,NC North Carolina,ND North Dakota,OH Ohio,OK Oklahoma,OR Oregon,PA Pennsylvania,RI Rhode Island,SC South Carolina,SD South Dakota,TN Tennessee,TX Texas,UT Utah,VT Vermont,VA Virginia,WA Washington,WV West Virginia,WI Wisconsin,WY Wyoming".split(",").forEach((x)=>STATE[x.slice(0,2)]=x.slice(3));
 const STEPS=[];for(let v=100;v<=1000;v+=25)STEPS.push(v);for(let v=1050;v<=2000;v+=50)STEPS.push(v);for(let v=2250;v<=3000;v+=250)STEPS.push(v);
-const LAST=STEPS.length-1,MAX=5,NEWYEAR=2026;
+const LAST=STEPS.length-1,MAX=5;
 const usd=(k,d=3)=>k<999.5?`$${+k.toFixed(d>1?1:0)}K`:`$${+(k/1000).toFixed(d)}M`;
 const HC=C.map(()=>[]);for(const h of H)HC[h[0]].push(h);
+C.forEach((c,i)=>{c.h=new Set(HC[i].map((h)=>h[10]))});
 const count=(f)=>{const m=new Map();for(const c of C){const k=f(c);if(k)m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))};
 const CITIES=count((c)=>c.c+"|"+c.s),DIST=count((c)=>c.d).map((x)=>x[0]),PARTS=Object.keys(PART);
 // A city is in a part as a whole: in every part that holds a third of its communities. The
 // City of Atlanta is on all sides of itself and stays by the point; a community is always in its own.
 const partsOf={};{const by={};for(const c of C)((by["c:"+c.c+"|"+c.s]??=[])).push(c);
  for(const k in by){const l=by[k],ps=k==="c:Atlanta|GA"?[]:PARTS.filter((p)=>l.filter((c)=>c.r===p).length*3>=l.length);for(const c of l)c.rs=[...new Set([c.r,...ps])];partsOf[k]=new Set(ps)}}
-const EMPTY=()=>({where:[],lo:null,hi:null,beds:null,baths:null,kinds:[],sqft:null,lot:null,year:null,hoa:null,feat:[],am:[],nw:false,grade:null,work:null,max:null});
+const EMPTY=()=>({where:[],lo:null,hi:null,beds:null,baths:null,kinds:[],sqft:null,lot:null,year:null,hoa:null,feat:[],am:[],grade:null,work:null,max:null});
 const S={mode:"search",view:"map",F:EMPTY(),sheet:null,typed:"",picked:[],at:null,shown:40};
 
 // ── the rule. Numbers: one home for sale meets every one of them. The place: its community.
-const asksHome=(F)=>F.lo!==null||F.hi!==null||F.kinds.length||F.beds||F.baths||F.sqft||F.lot||F.year||F.hoa||F.feat.length||F.nw;
-const inIt=(c,k)=>k[0]==="p"?c.rs.includes(k.slice(2)):k[0]==="c"?k==="c:"+c.c+"|"+c.s:k[0]==="d"?k.slice(2)===c.d:false;
+const asksHome=(F)=>F.lo!==null||F.hi!==null||F.kinds.length||F.beds||F.baths||F.sqft||F.lot||F.year||F.hoa||F.feat.length;
+const inIt=(c,k)=>k[0]==="p"?c.rs.includes(k.slice(2)):k[0]==="c"?k==="c:"+c.c+"|"+c.s:k[0]==="d"?k.slice(2)===c.d:k[0]==="h"?c.h.has(+k.slice(2)):false;
+// A high school is a home's: a community two of them serve shows by the homes of the one asked for.
+const zoned=(c,F)=>{const k=F.where.filter((x)=>inIt(c,x));return k.length&&k.every((x)=>x[0]==="h")?k.map((x)=>+x.slice(2)):null};
 const placeOk=(c,F)=>(!F.where.length||F.where.some((k)=>inIt(c,k)))&&(F.max===null||!F.work||(c.w[F.work]!==undefined&&c.w[F.work]<=F.max))&&F.am.every((a)=>a==="gated"||c.a.includes(a))&&(F.grade===null||c.g<=F.grade);
-const homeOk=(h,c,F,gate)=>(F.lo===null||h[1]>=F.lo)&&(F.hi===null||h[1]<=F.hi)&&(!F.kinds.length||F.kinds.includes(h[6]))&&(!F.beds||h[2]>=F.beds)&&(!F.baths||h[9]>=F.baths)&&(!F.sqft||h[3]>=F.sqft)&&(!F.lot||h[4]>=F.lot)&&(!F.year||h[5]>=F.year)&&(!F.hoa||(h[7]>=0?h[7]<=F.hoa:(c.o.h??1e9)<=F.hoa))&&F.feat.every((f)=>h[8]&f)&&(!F.nw||h[5]>=NEWYEAR)&&(!gate||c.a.includes("gated")||h[8]&8);
+const homeOk=(h,c,F,gate,z)=>(!z||z.includes(h[10]))&&(F.lo===null||h[1]>=F.lo)&&(F.hi===null||h[1]<=F.hi)&&(!F.kinds.length||F.kinds.includes(h[6]))&&(!F.beds||h[2]>=F.beds)&&(!F.baths||h[9]>=F.baths)&&(!F.sqft||h[3]>=F.sqft)&&(!F.lot||h[4]>=F.lot)&&(!F.year||h[5]>=F.year)&&(!F.hoa||(h[7]>=0?h[7]<=F.hoa:(c.o.h??1e9)<=F.hoa))&&F.feat.every((f)=>h[8]&f)&&(!gate||c.a.includes("gated")||h[8]&GATE);
 function find(F){
  const gate=F.am.includes("gated"),asks=asksHome(F),out=[];
- C.forEach((c,i)=>{if(!placeOk(c,F))return;const fit=HC[i].filter((h)=>homeOk(h,c,F,gate)).length;
-  if(asks?fit:(!gate||c.a.includes("gated")||fit))out.push({i,c,fit})});
+ C.forEach((c,i)=>{if(!placeOk(c,F))return;const z=zoned(c,F),fit=HC[i].filter((h)=>homeOk(h,c,F,gate,z)).length;
+  if(asks||z?fit:(!gate||c.a.includes("gated")||fit))out.push({i,c,fit})});
  return out.sort((a,b)=>b.fit-a.fit||(a.c.n<b.c.n?-1:1));
 }
 const left=(patch)=>find({...S.F,...patch}).length;
@@ -183,7 +179,7 @@ const left=(patch)=>find({...S.F,...patch}).length;
 // ── words
 const dl=(d)=>/\bschools?\b/i.test(d)?d:d+" Schools";
 const areaOf=(k)=>A.find((a)=>a.k===k.slice(2));
-const label=(k)=>k[0]==="p"?PART[k.slice(2)]:k[0]==="c"?k.slice(2).split("|")[0]:k[0]==="d"?dl(k.slice(2)):areaOf(k).n;
+const label=(k)=>k[0]==="p"?PART[k.slice(2)]:k[0]==="c"?k.slice(2).split("|")[0]:k[0]==="d"?dl(k.slice(2)):k[0]==="h"?SCH[+k.slice(2)][0]:areaOf(k).n;
 const money=(F)=>F.lo!==null&&F.hi!==null?`${usd(F.lo)}–${usd(F.hi)}`:F.lo!==null?`${usd(F.lo)} and up`:F.hi!==null?`Up to ${usd(F.hi)}`:"";
 // The row: what is set, each with its way off. Nothing set, no row.
 function pills(){
@@ -197,7 +193,6 @@ function pills(){
  if(F.hoa)add(`HOA up to $${F.hoa}`,"HOA fee a month, at most",{hoa:null});
  F.feat.forEach((f)=>add(FEAT.find((x)=>x[1]===f)[0],"The home has",{feat:F.feat.filter((x)=>x!==f)}));
  F.am.forEach((a)=>add(AM[a],"The community has",{am:F.am.filter((x)=>x!==a)}));
- if(F.nw)add("New construction","The community has",{nw:false});
  if(F.grade!==null)add(`${GR.find((g)=>g[0]===F.grade)[1]} schools`,"School rating",{grade:null});
  if(F.work)add(`${F.max} min to ${WORK[F.work]}`,"Rush-hour drive to work",{work:null,max:null});
  return o;
@@ -205,9 +200,9 @@ function pills(){
 const range=(hs)=>{if(!hs.length)return"";const p=hs.map((h)=>h[1]),a=usd(Math.min(...p),1),b=usd(Math.max(...p),1);return a===b?a:`${a}–${b}`};
 function homesLine(r){
  const all=HC[r.i],F=S.F;
- if(asksHome(F)||(F.am.includes("gated")&&r.fit&&r.fit<all.length))return`${r.fit} of ${all.length} ${all.length===1?"home fits":"homes fit"}`;
+ if(asksHome(F)||((zoned(r.c,F)||F.am.includes("gated"))&&r.fit&&r.fit<all.length))return`${r.fit} of ${all.length} ${all.length===1?"home fits":"homes fit"}`;
  if(!all.length)return"None for sale now";
- const p=all.filter((h)=>h[8]&16).length,n=all.length-p;
+ const p=all.filter((h)=>h[8]&PEND).length,n=all.length-p;
  return(n?`${n} for sale`:"")+(p?(n?" · ":"")+`${p} pending`:"");
 }
 const placeLine=(c)=>S.F.work&&c.w[S.F.work]!==undefined?`${c.w[S.F.work]} min`:c.c;
@@ -275,7 +270,7 @@ const sec=(t,b)=>`<div class="sec" data-sec="${esc(t)}">${t?`<h3>${t}</h3>`:""}$
 const All=()=>sec("Price",Price())+sec("Beds & baths",Rooms())+sec("Home type",Kinds())
  +sec("Size and age",`<h4>Square feet</h4>${seg("sqft",[2000,2500,3000,4000],(v)=>v.toLocaleString("en-US")+"+")}<h4>Lot size</h4>${seg("lot",[0.25,0.5,1],(v)=>LOT[v]+"+")}<h4>Built since</h4>${seg("year",[2000,2010,2020],(v)=>v)}`)
  +sec("The home has",`<div class="wrap">${FEAT.map((f)=>many("feat",f[1],f[0])).join("")}</div>`)
- +sec("The community has",`<div class="wrap">${Object.keys(AM).map((a)=>many("am",a,AM[a])).join("")}${opt("New construction",{nw:1},S.F.nw,left({nw:true}))}</div>`)
+ +sec("The community has",`<div class="wrap">${Object.keys(AM).map((a)=>many("am",a,AM[a])).join("")}</div>`)
  +sec("HOA fee a month, at most",seg("hoa",[100,200,300],(v)=>"$"+v))
  +sec("School rating",seg("grade",GR.map((g)=>g[0]),(v)=>GR.find((g)=>g[0]===v)[1]))
  +sec("Rush-hour drive to work",`<div class="wrap">${Object.keys(WORK).map((w)=>opt(WORK[w],{work:w},S.F.work===w)).join("")}</div>${S.F.work?`<h4>At most</h4><div class="seg">${[30,45,60,75].map((m)=>`<button class="${S.F.max===m?"on":""}" data-set='${act({max:m})}'${S.F.max!==m&&left({max:m})===0?" disabled":""}>${m} min</button>`).join("")}</div>`:""}`);
@@ -290,6 +285,7 @@ function hits(q){
  for(const p of PARTS)rows.push([rk(PART[p]),"p:"+p,PART[p],"Part of Atlanta"]);
  for(const[k]of CITIES){const[n,s]=k.split("|");rows.push([rk(n),"c:"+k,n,`City · ${STATE[s]||s}`])}
  for(const d of DIST)rows.push([rk(dl(d))+.2,"d:"+d,dl(d),"School district"]);
+ SCH.forEach(([n,co],i)=>rows.push([rk(n)+.1,"h:"+i,n,`High school · ${co} County`]));
  for(const a of A)rows.push([Math.min(rk(a.n.replace(/^Greater /,"")),rk(a.n),rk(STATE[a.s]||"")+.5)+.3,"a:"+a.k,a.n,`Metro area · ${STATE[a.s]||a.s}`]);
  C.forEach((c,i)=>rows.push([rk(c.n)+.4,"",c.n,`Community · ${c.c}`,i]));
  const f=rows.filter((r)=>r[0]<9).sort((a,b)=>a[0]-b[0]).slice(0,20);
@@ -331,7 +327,6 @@ function set(o){
  if(o.max)F.max=o.max;
  if(o.one)F[o.one[0]]=o.one[1];
  if(o.many){const[g,v]=o.many;F[g]=F[g].includes(v)?F[g].filter((x)=>x!==v):[...F[g],v]}
- if(o.nw)F.nw=!F.nw;
 }
 ph.addEventListener("click",(e)=>{
  const b=e.target.closest("[data-act],[data-open],[data-off],[data-tile],[data-set],[data-goto]");if(!b)return;const d=b.dataset;
