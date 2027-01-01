@@ -1,28 +1,31 @@
 /**
- * The pure signal reducer. `applySwipe(signals, card, verdict)` is the ONLY way
- * signal state changes, so every downstream question (has this city focused?
+ * The pure signal reducers: the ONLY way signal state changes, so every downstream question (has this city focused?
  * which communities are liked?) is answered by reading one immutable structure
  * rather than by re-deriving from an event log.
  *
  * 2026-08-15: the funnel's preference machinery (intent, budget band, dims,
  * trade-off records, insight agree/reject) went out with the ask / challenge /
- * insight / milestone cards. What remains is what a swipe on the 4 surviving
- * kinds records: geo focus and community/listing likes.
+ * insight / milestone cards. What remains is geo focus, likes, and the
+ * questions' answers.
+ *
+ * A place can be LIKED and not turned down (phase1586; owner, 2026-12-30:
+ * 「对于所有的卡片，不存在强制不喜欢的这个选项，也就不存在把它们从任何地方抹去」).
+ * Every swipe to the left counted against a place until phase414, and a
+ * thumbs-down after it; `voidDowns` takes what they left behind out of a phone
+ * and an account.
  *
  * Pure: no store reads, no Date.now(), no Math.random(). `dtMs` and other
  * clock-dependent telemetry are the caller's to supply (see `events.ts`).
  */
-import type { FeedCardV3, FunnelLayer, SwipeVerdict } from "./card-types";
+import type { FeedCardV3, SwipeVerdict, TradeoffCardV3 } from "./card-types";
 import type { GeoLevel } from "./geo-unit";
-
-/** §1.7 layer fatigue: 15 swipes with zero positive signal stops the layer. */
-export const FATIGUE_WINDOW = 15;
 
 export interface GeoSignal {
 	unitId: string;
 	level: GeoLevel;
-	/** Sum of weights; a swipe contributes 1. */
+	/** Sum of weights; a like contributes 1. */
 	right: number;
+	/** Cards left almost at once (`applySkip`), the one thing said against a city. */
 	left: number;
 }
 
@@ -64,6 +67,13 @@ export interface TradeoffAnswer {
 	 */
 	pick?: string;
 	pass?: string;
+	/**
+	 * A list question's answer (phase759): the option's id, and its words as
+	 * the card showed them — a city's name is filled in when the card is dealt,
+	 * so the bank cannot say it later. `chose` is then "left" and means nothing.
+	 */
+	option?: string;
+	said?: string;
 	/** When it was answered, epoch ms (phase427). Absent on older answers. */
 	at?: number;
 }
@@ -73,12 +83,7 @@ export interface SignalState {
 	/** Preference dimension scores, fed by trade-off swipes (§1.6). */
 	dims: Readonly<Record<string, number>>;
 	likedCommunityIds: readonly string[];
-	passedCommunityIds: readonly string[];
 	likedListingIds: readonly string[];
-	/** Per-layer count of consecutive swipes with no positive signal. */
-	dryStreak: Readonly<Record<string, number>>;
-	/** Layers the user explicitly skipped via "Skip this topic". */
-	skippedLayers: readonly FunnelLayer[];
 	/** Total swipes in the current session — telemetry for `stage_advance`. */
 	swipesInStage: number;
 	/**
@@ -137,10 +142,7 @@ export const EMPTY_SIGNALS: SignalState = {
 	geo: [],
 	dims: {},
 	likedCommunityIds: [],
-	passedCommunityIds: [],
 	likedListingIds: [],
-	dryStreak: {},
-	skippedLayers: [],
 	swipesInStage: 0,
 };
 
@@ -156,14 +158,12 @@ function addGeo(
 	geo: readonly GeoSignal[],
 	unitId: string,
 	level: GeoLevel,
-	verdict: SwipeVerdict,
+	way: "right" | "left",
 	weight: number,
 ): GeoSignal[] {
 	const idx = geo.findIndex((g) => g.unitId === unitId);
 	const delta =
-		verdict === "right"
-			? { right: weight, left: 0 }
-			: { right: 0, left: weight };
+		way === "right" ? { right: weight, left: 0 } : { right: 0, left: weight };
 	if (idx === -1) {
 		return [...geo, { unitId, level, right: delta.right, left: delta.left }];
 	}
@@ -180,30 +180,6 @@ function addGeo(
 
 function withoutId(ids: readonly string[], id: string): string[] {
 	return ids.filter((x) => x !== id);
-}
-
-/** Which funnel layer a card's swipe counts against, for fatigue purposes. */
-function layerOf(card: FeedCardV3): FunnelLayer | null {
-	switch (card.kind) {
-		case "area":
-			return card.unit.level;
-		case "community":
-			return "community";
-		default:
-			// tradeoff / listing are not layer probes; fatigue compensates via
-			// trade-off, so a trade-off swipe must not advance a layer's streak.
-			return null;
-	}
-}
-
-/**
- * Did this swipe carry a positive signal? A left swipe never does. A right swipe
- * on an area/community/listing does. An either-or card (trade-off) always
- * produces a signal regardless of direction — there is no "no" side.
- */
-function isPositive(card: FeedCardV3, verdict: SwipeVerdict): boolean {
-	if (card.kind === "tradeoff") return true;
-	return verdict === "right";
 }
 
 /**
@@ -229,9 +205,6 @@ const WEIGHT_MAX = 2;
  * minute of engagement), 1 when the caller has no dwell to offer — so every
  * existing call site and every persisted tally keeps its old meaning.
  *
- * Symmetric on purpose: attention scales the SIGNAL, not the verdict. A
- * considered pass says more about the city than a reflex pass, exactly as a
- * considered like does — the direction is the verdict's job.
  */
 export function swipeWeight(dwellMs?: number): number {
 	if (dwellMs === undefined || dwellMs < 0) return 1;
@@ -239,148 +212,61 @@ export function swipeWeight(dwellMs?: number): number {
 	return WEIGHT_MIN + (WEIGHT_MAX - WEIGHT_MIN) * t;
 }
 
+/** A question answered by one of its two doors (§1.6). */
 export function applySwipe(
 	signals: SignalState,
-	card: FeedCardV3,
+	card: TradeoffCardV3,
 	verdict: SwipeVerdict,
-	engagement?: SwipeEngagement,
-	/** When, epoch ms — kept with a question's answer. */
+	/** When, epoch ms — kept with the answer. */
 	at?: number,
 ): SignalState {
-	/*
-	 * The weight touches only the GEO tallies. The liked/passed lists are sets
-	 * (membership has no strength), and the `dims` bumps come from trade-off
-	 * ANSWERS, where dwell is reading time, not preference strength.
-	 */
-	const weight = swipeWeight(engagement?.dwellMs);
+	// A trade-off is a preference statement: the chosen side boosts its
+	// dim, the discarded side is softly downweighted (§1.6).
+	const chosen = verdict === "right" ? card.right : card.left;
+	const discarded = verdict === "right" ? card.left : card.right;
 	let next: SignalState = {
 		...signals,
 		swipesInStage: signals.swipesInStage + 1,
+		tradeoffCount: (signals.tradeoffCount ?? 0) + 1,
+		answers: [
+			...(signals.answers ?? []),
+			{
+				axis: card.axis,
+				cardId: card.id,
+				chose: verdict === "right" ? "right" : "left",
+				...(chosen.place?.field === "priceNear" &&
+				chosen.place.value !== undefined
+					? { value: chosen.place.value }
+					: {}),
+				...(discarded.place?.field === "priceNear" &&
+				discarded.place.value !== undefined
+					? { otherValue: discarded.place.value }
+					: {}),
+				...(chosen.place?.field === "corridor" &&
+				chosen.place.value !== undefined
+					? { pick: chosen.place.value }
+					: {}),
+				...(discarded.place?.field === "corridor" &&
+				discarded.place.value !== undefined
+					? { pass: discarded.place.value }
+					: {}),
+				...(at !== undefined ? { at } : {}),
+			},
+		],
 	};
-
-	switch (card.kind) {
-		case "area": {
-			// Soft ordering: a left swipe downweights the unit, it never removes
-			// it from the pool. Hard filtering under a swipe rhythm produces an
-			// empty feed.
-			const liked = withoutId(next.likedAreaIds ?? [], card.unit.id);
-			next = {
-				...next,
-				geo: addGeo(next.geo, card.unit.id, card.unit.level, verdict, weight),
-				likedAreaIds: verdict === "right" ? [...liked, card.unit.id] : liked,
-			};
-			break;
-		}
-
-		case "community": {
-			const liked = withoutId(next.likedCommunityIds, card.id);
-			const passed = withoutId(next.passedCommunityIds, card.id);
-			next =
-				verdict === "right"
-					? {
-							...next,
-							likedCommunityIds: [...liked, card.id],
-							passedCommunityIds: passed,
-						}
-					: {
-							...next,
-							likedCommunityIds: liked,
-							passedCommunityIds: [...passed, card.id],
-						};
-			if (card.geoUnitId) {
-				next = {
-					...next,
-					geo: addGeo(next.geo, card.geoUnitId, "city", verdict, weight),
-				};
-			}
-			break;
-		}
-
-		case "listing": {
-			next =
-				verdict === "right"
-					? {
-							...next,
-							likedListingIds: [
-								...withoutId(next.likedListingIds, card.id),
-								card.id,
-							],
-						}
-					: {
-							...next,
-							likedListingIds: withoutId(next.likedListingIds, card.id),
-						};
-			if (card.geoUnitId) {
-				next = {
-					...next,
-					geo: addGeo(next.geo, card.geoUnitId, "city", verdict, weight),
-				};
-			}
-			break;
-		}
-
-		case "tradeoff": {
-			// A trade-off is a preference statement: the chosen side boosts its
-			// dim, the discarded side is softly downweighted (§1.6).
-			const chosen = verdict === "right" ? card.right : card.left;
-			const discarded = verdict === "right" ? card.left : card.right;
-			next = {
-				...next,
-				tradeoffCount: (next.tradeoffCount ?? 0) + 1,
-				answers: [
-					...(next.answers ?? []),
-					{
-						axis: card.axis,
-						cardId: card.id,
-						chose: verdict === "right" ? "right" : "left",
-						...(chosen.place?.field === "priceNear" &&
-						chosen.place.value !== undefined
-							? { value: chosen.place.value }
-							: {}),
-						...(discarded.place?.field === "priceNear" &&
-						discarded.place.value !== undefined
-							? { otherValue: discarded.place.value }
-							: {}),
-						...(chosen.place?.field === "corridor" &&
-						chosen.place.value !== undefined
-							? { pick: chosen.place.value }
-							: {}),
-						...(discarded.place?.field === "corridor" &&
-						discarded.place.value !== undefined
-							? { pass: discarded.place.value }
-							: {}),
-						...(at !== undefined ? { at } : {}),
-					},
-				],
-			};
-			/*
-			 * Most of the v2 bank (2026-08-29) carries no `dim`: "One level /
-			 * Two stories" is a measurable property of the house, not one of the
-			 * eleven lifestyle dims. The vote is still COUNTED — it is what the
-			 * axis-repeat rule and the fatigue model read — but nothing is
-			 * bumped, because inventing a dim for it would record a preference
-			 * the buyer never expressed.
-			 */
-			if (chosen.dim !== undefined) {
-				next = { ...next, dims: bump(next.dims, chosen.dim, 1) };
-			}
-			if (discarded.dim !== undefined && discarded.dim !== chosen.dim) {
-				next = { ...next, dims: bump(next.dims, discarded.dim, -0.5) };
-			}
-			break;
-		}
+	/*
+	 * Most of the v2 bank (2026-08-29) carries no `dim`: "One level /
+	 * Two stories" is a measurable property of the house, not one of the
+	 * eleven lifestyle dims. The vote is still COUNTED — it is what the
+	 * axis-repeat rule reads — but nothing is bumped, because inventing a dim for it would record a preference
+	 * the buyer never expressed.
+	 */
+	if (chosen.dim !== undefined) {
+		next = { ...next, dims: bump(next.dims, chosen.dim, 1) };
 	}
-
-	const layer = layerOf(card);
-	if (layer) {
-		next = {
-			...next,
-			dryStreak: isPositive(card, verdict)
-				? { ...next.dryStreak, [layer]: 0 }
-				: bump(next.dryStreak, layer, 1),
-		};
+	if (discarded.dim !== undefined && discarded.dim !== chosen.dim) {
+		next = { ...next, dims: bump(next.dims, discarded.dim, -0.5) };
 	}
-
 	return next;
 }
 
@@ -433,13 +319,12 @@ function addInterest(
  * Interest short of a like (phase414): the buyer watched a film to its end,
  * opened the card's Explore page, or went into the place's own deck.
  *
- * Since phase414 a swipe only turns the page, so the heart and the thumbs-down are
- * the only verdicts — and a buyer taps those far less often than they used to
- * swipe. Without this the ranking would hear almost nothing. It credits the
+ * Since phase414 a swipe only turns the page, so the heart is the only verdict —
+ * and a buyer taps it far less often than they used to swipe. Without this the ranking would hear almost nothing. It credits the
  * card's PLACE, and since phase425 the card itself (`interest`), so that the
  * place's price and character count as well as its city. The liked lists stay
  * what the buyer said with the heart, and nothing here counts as a swipe
- * (`swipesInStage`, the fatigue streaks).
+ * (`swipesInStage`).
  */
 export function applyInterest(
 	signals: SignalState,
@@ -491,6 +376,36 @@ export function applyQuestionSkip(
 }
 
 /**
+ * A list question answered (phase759): one of its options tapped. Counted as
+ * a question answered, as a door is; it bumps no lifestyle dim.
+ */
+export function applyOption(
+	signals: SignalState,
+	card: TradeoffCardV3,
+	optionId: string,
+	at?: number,
+): SignalState {
+	const option = card.options?.find((o) => o.id === optionId);
+	if (option === undefined) return signals;
+	return {
+		...signals,
+		swipesInStage: signals.swipesInStage + 1,
+		tradeoffCount: (signals.tradeoffCount ?? 0) + 1,
+		answers: [
+			...(signals.answers ?? []).filter((a) => a.cardId !== card.id),
+			{
+				axis: card.axis,
+				cardId: card.id,
+				chose: "left",
+				option: option.id,
+				said: option.label,
+				...(at !== undefined ? { at } : {}),
+			},
+		],
+	};
+}
+
+/**
  * An answer taken back on the You tab (phase741): the question is open again
  * and may be asked. Its skips are forgotten with it — the buyer has just said
  * the question matters to them.
@@ -520,6 +435,8 @@ export function flipAnswer(
 		answers: (signals.answers ?? []).map((a) => {
 			if (a.cardId !== cardId) return a;
 			if (a.value !== undefined && a.otherValue === undefined) return a;
+			// A list question has no other door.
+			if (a.option !== undefined) return a;
 			const { value, otherValue, pick, pass, at: _was, ...rest } = a;
 			return {
 				...rest,
@@ -570,132 +487,85 @@ export function applyScope(
 	return { ...signals, scope: pick };
 }
 
-/**
- * Undo exactly what `applySwipe` recorded for ONE card — the You tab's "Bring
- * back" (phase140, the owner's replacement for the §1.8 Undo toast).
- *
- * Only `listing`, `community` and `area` are revertible, and that is not a
- * limitation to work around: a trade-off answer is a preference STATEMENT that
- * `answers` records by axis, and §1.8 already rules those out of undo ("信号已
- * 入 scope"). The You tab lists only the two inventory kinds, so the trade-off
- * branch is unreachable from the UI and returns the signals unchanged rather
- * than guessing at an inverse.
- *
- * `swipesInStage` is deliberately NOT decremented: it counts swipes made, which
- * is a fact about the session that bringing a card back does not unmake.
- */
-export function revertSwipe(
-	signals: SignalState,
-	card: RevertibleSwipe,
-): SignalState {
-	let next: SignalState = signals;
-
-	if (card.kind === "community") {
-		next = {
-			...next,
-			likedCommunityIds: withoutId(next.likedCommunityIds, card.id),
-			passedCommunityIds: withoutId(next.passedCommunityIds, card.id),
-		};
-	} else if (card.kind === "listing") {
-		next = {
-			...next,
-			likedListingIds: withoutId(next.likedListingIds, card.id),
-		};
-	} else if (card.geoUnitId !== undefined && next.likedAreaIds) {
-		next = {
-			...next,
-			likedAreaIds: withoutId(next.likedAreaIds, card.geoUnitId),
-		};
-	}
-
-	if (card.geoUnitId !== undefined) {
-		next = {
-			...next,
-			geo: subtractGeo(
-				next.geo,
-				card.geoUnitId,
-				card.verdict,
-				card.weight ?? 1,
-			),
-		};
-	}
-	return next;
-}
-
-/**
- * `revertSwipe`'s inverse: a verdict given AWAY from the deck (phase416) — the
- * thumbs-down on an Explore page, a heart in the You tab's RECENT — on a place
- * known only by its snapshot, not by a card.
- *
- * It writes what `applySwipe` writes for the same card and verdict — the liked
- * and passed lists, the place's tally — and none of the deck's bookkeeping
- * (`swipesInStage`, the fatigue streaks): nothing was dealt, so nothing was
- * swiped.
- */
-export function applyRecorded(
-	signals: SignalState,
-	swipe: RevertibleSwipe,
-): SignalState {
-	let next: SignalState = signals;
-
-	if (swipe.kind === "community") {
-		const liked = withoutId(next.likedCommunityIds, swipe.id);
-		const passed = withoutId(next.passedCommunityIds, swipe.id);
-		next =
-			swipe.verdict === "right"
-				? {
-						...next,
-						likedCommunityIds: [...liked, swipe.id],
-						passedCommunityIds: passed,
-					}
-				: {
-						...next,
-						likedCommunityIds: liked,
-						passedCommunityIds: [...passed, swipe.id],
-					};
-	} else if (swipe.kind === "listing") {
-		const liked = withoutId(next.likedListingIds, swipe.id);
-		next = {
-			...next,
-			likedListingIds: swipe.verdict === "right" ? [...liked, swipe.id] : liked,
-		};
-	} else if (swipe.geoUnitId !== undefined) {
-		const liked = withoutId(next.likedAreaIds ?? [], swipe.geoUnitId);
-		next = {
-			...next,
-			likedAreaIds:
-				swipe.verdict === "right" ? [...liked, swipe.geoUnitId] : liked,
-		};
-	}
-
-	if (swipe.geoUnitId !== undefined) {
-		next = {
-			...next,
-			geo: addGeo(
-				next.geo,
-				swipe.geoUnitId,
-				"city",
-				swipe.verdict,
-				swipe.weight ?? 1,
-			),
-		};
-	}
-	return next;
-}
-
-/** What `revertSwipe` needs to invert one swipe. */
-export interface RevertibleSwipe {
+/** A place given a heart, as the tallies need it: a card's, or a RECENT row's. */
+export interface LikedPlace {
 	id: string;
 	kind: "listing" | "community" | "area";
-	verdict: SwipeVerdict;
-	/** The unit the swipe credited, when it credited one. */
+	/** The unit the like credits: a place's city, or a city's own. */
 	geoUnitId?: string;
+	level?: GeoLevel;
 	/**
-	 * The attention weight the swipe carried (`swipeWeight`), so the revert
-	 * subtracts what was actually added. Absent for entries recorded before
-	 * weighting existed — those added exactly 1.
+	 * The attention the like carried (`swipeWeight`), so that taking it back
+	 * subtracts what was added. Absent for entries recorded before weighting
+	 * existed — those added exactly 1.
 	 */
 	weight?: number;
+}
+
+/** The heart: the place among the liked, and its city's tally. */
+export function applyLike(
+	signals: SignalState,
+	place: LikedPlace,
+): SignalState {
+	const cleared = withoutLike(signals, place);
+	return {
+		...cleared,
+		...(place.kind === "community"
+			? { likedCommunityIds: [...cleared.likedCommunityIds, place.id] }
+			: place.kind === "listing"
+				? { likedListingIds: [...cleared.likedListingIds, place.id] }
+				: place.geoUnitId !== undefined
+					? {
+							likedAreaIds: [...(cleared.likedAreaIds ?? []), place.geoUnitId],
+						}
+					: {}),
+		...(place.geoUnitId !== undefined
+			? {
+					geo: addGeo(
+						signals.geo,
+						place.geoUnitId,
+						place.level ?? "city",
+						"right",
+						place.weight ?? 1,
+					),
+				}
+			: {}),
+	};
+}
+
+/** The heart taken back: exactly what `applyLike` recorded for this place. */
+export function revertLike(
+	signals: SignalState,
+	place: LikedPlace,
+): SignalState {
+	return {
+		...withoutLike(signals, place),
+		...(place.geoUnitId !== undefined
+			? { geo: subtractGeo(signals.geo, place.geoUnitId, place.weight ?? 1) }
+			: {}),
+	};
+}
+
+/** The place out of the liked list of its kind. */
+function withoutLike(signals: SignalState, place: LikedPlace): SignalState {
+	if (place.kind === "community") {
+		return {
+			...signals,
+			likedCommunityIds: withoutId(signals.likedCommunityIds, place.id),
+		};
+	}
+	if (place.kind === "listing") {
+		return {
+			...signals,
+			likedListingIds: withoutId(signals.likedListingIds, place.id),
+		};
+	}
+	return place.geoUnitId !== undefined && signals.likedAreaIds
+		? {
+				...signals,
+				likedAreaIds: withoutId(signals.likedAreaIds, place.geoUnitId),
+			}
+		: signals;
 }
 
 /**
@@ -706,49 +576,20 @@ export interface RevertibleSwipe {
 function subtractGeo(
 	geo: readonly GeoSignal[],
 	unitId: string,
-	verdict: SwipeVerdict,
 	weight: number,
 ): GeoSignal[] {
 	const idx = geo.findIndex((g) => g.unitId === unitId);
 	if (idx === -1) return [...geo];
 	const cur = geo[idx];
 	if (!cur) return [...geo];
-	const right =
-		verdict === "right" ? Math.max(0, cur.right - weight) : cur.right;
-	const left = verdict === "left" ? Math.max(0, cur.left - weight) : cur.left;
+	const right = Math.max(0, cur.right - weight);
 	const next = [...geo];
-	if (right === 0 && left === 0) {
+	if (right === 0 && cur.left === 0) {
 		next.splice(idx, 1);
 		return next;
 	}
-	next[idx] = { ...cur, right, left };
+	next[idx] = { ...cur, right };
 	return next;
-}
-
-export function applySkipLayer(
-	signals: SignalState,
-	layer: FunnelLayer,
-): SignalState {
-	if (signals.skippedLayers.includes(layer)) return signals;
-	return { ...signals, skippedLayers: [...signals.skippedLayers, layer] };
-}
-
-/** §1.7: 15 swipes on a layer with zero positive signal stops its cards. */
-export function isLayerFatigued(
-	signals: SignalState,
-	layer: FunnelLayer,
-): boolean {
-	return (signals.dryStreak[layer] ?? 0) >= FATIGUE_WINDOW;
-}
-
-/** A layer is suppressed if the user skipped it OR it fatigued out. */
-export function isLayerSuppressed(
-	signals: SignalState,
-	layer: FunnelLayer,
-): boolean {
-	return (
-		signals.skippedLayers.includes(layer) || isLayerFatigued(signals, layer)
-	);
 }
 
 export function geoSignalFor(

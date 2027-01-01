@@ -28,12 +28,13 @@ import {
 /**
  * Every surface that draws the save control outside a feed card. The
  * community and city hero is not one of them since phase401: it draws the
- * feed card's own `CardCorner` row, asserted below.
+ * feed card's own `CardCorner` row, asserted below. The home page's action
+ * dock was the one listed here until phase1083 took its save off (the dock is
+ * "Request a tour" alone); the page's save is the title bar's.
  */
 const SURFACES = [
-	"components/listing/explore/MediaCarousel.tsx",
-	"components/listing/explore/CollapsedAppBar.tsx",
-	"components/listing/explore/ActionDock.tsx",
+	"components/listing/home/HomeTitleBar.tsx",
+	"components/PlaceTile.tsx",
 ];
 
 /**

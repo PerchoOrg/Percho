@@ -67,9 +67,11 @@ describe("the block's rows", () => {
 	it("sets the text larger than phase379 did", () => {
 		// And larger again in phase492 (owner approved the scale off
 		// `/demos/visual-refresh-v1`): 17, 30, 14. The figures came down to
-		// 19 / 12.5 in phase831, one row on every card (`/demos/card-figures-v1`).
+		// 19 / 12.5 in phase831, one row on every card (`/demos/card-figures-v1`),
+		// and the figure to 17 in phase1103, when a community's row became four
+		// (`/demos/card-hoa-figure-v1`).
 		expect(n("PLACE_SIZE")).toBe(17);
-		expect(n("FIGURE_SIZE")).toBe(19);
+		expect(n("FIGURE_SIZE")).toBe(17);
 		expect(n("LABEL_SIZE")).toBe(12.5);
 	});
 
@@ -121,7 +123,8 @@ describe("the block's rows", () => {
 	it("never wraps; only the figures shrink to fit", () => {
 		const texts = CODE.match(/<Text\b[\s\S]*?>/g) ?? [];
 		const lines = CODE.match(/numberOfLines=\{1\}/g) ?? [];
-		expect(lines).toHaveLength(texts.length);
+		// Less one: a trade-off's "You tab", nested in the line it is part of.
+		expect(lines).toHaveLength(texts.length - 1);
 		// The figure and its label — each alone in its column — and a place
 		// page's title, alone on its line. Since phase795 a community's name,
 		// which gives up size so its city stays beside it. One figures row
@@ -278,9 +281,14 @@ describe("what the block must not become", () => {
 		expect(CODE).not.toContain("elevation");
 		const wrap = CODE.slice(CODE.indexOf("wrap: {"));
 		expect(wrap.slice(0, wrap.indexOf("},"))).not.toMatch(/border/);
+		// The block's own white. The kind's tag before the name (phase990, the
+		// owner's 「b」 off `/demos/film-subtitles-v8`) is in its kind's colour,
+		// the body and the point alike (phase1652).
 		expect(CODE.match(/backgroundColor: colors\.\w+/g)).toEqual([
 			"backgroundColor: colors.bg",
 		]);
+		expect(CODE).toContain("backgroundColor: kindFill[kind]");
+		expect(CODE).toContain("borderLeftColor: kindFill[kind]");
 	});
 
 	/**
@@ -290,8 +298,11 @@ describe("what the block must not become", () => {
 	 * block.
 	 */
 	it("wraps no shared button around the block", () => {
-		// Back, more, Next home, Map, a figure.
+		// More, Next home, Map (on a place's page and, since phase1009, after
+		// a named card's grey words), a figure — and Back, the page bar's
+		// shared disc since phase915.
 		expect(CODE.match(/<Pressable/g) ?? []).toHaveLength(5);
+		expect(CODE.match(/<BackDisc/g) ?? []).toHaveLength(1);
 		const wrap = CODE.slice(CODE.indexOf("<View style={[styles.wrap"));
 		expect(wrap.slice(0, 80)).not.toContain("Pressable");
 	});
@@ -323,15 +334,38 @@ describe("a community's card: its name first (phase795)", () => {
 		);
 	});
 
-	/** Map is on the Explore page; and a place's own page keeps its header. */
-	it("draws no Map, and only where no header is drawn", () => {
-		const branch = CODE.slice(
-			CODE.indexOf("if (named !== null)"),
-			CODE.indexOf("style={styles.placeRow}"),
-		);
-		expect(branch).not.toContain("onOpenMap");
+	/**
+	 * Map back over the card (phase1009, P2 off `/demos/card-name-row-v6`),
+	 * after the grey words, only when the feed hands it one — none in a
+	 * place's own deck; and a place's own page keeps its header.
+	 */
+	it("draws Map only when given one, and only where no header is drawn", () => {
+		const line = CODE.slice(CODE.indexOf("function NamedLine"));
+		expect(line).toContain("{onOpenMap !== undefined && (");
 		expect(CODE).toContain(
 			"const named = header === undefined ? model.named : null;",
+		);
+	});
+
+	/**
+	 * Owner, 2026-12-12: 「把第一行的位置固定」. The tag and name are placed,
+	 * not pushed: no measuring, no line that comes and goes.
+	 */
+	it("puts the name's line in one place on every card", () => {
+		const line = CODE.slice(
+			CODE.indexOf("function NamedLine"),
+			CODE.indexOf("function sheet"),
+		);
+		expect(line).not.toContain("onLayout");
+		expect(line).not.toContain("marginTop");
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		expect(sheetCode).toMatch(
+			/namedTop: \{\s*position: "absolute",[^}]*top: \(NAME_LINE_CENTRE - NAME_LINE \/ 2\) \* k,/,
+		);
+		// Both lines are placed, not laid out, so the figures do not move; the
+		// second ends above the figures' hairline.
+		expect(n("SECOND_TOP") + n("SECOND_LINE")).toBeLessThan(
+			PLACE_ROW + ROW_GAP,
 		);
 	});
 });
@@ -340,9 +374,52 @@ describe("one figures row on every card (phase831)", () => {
 	/** Owner: 「做a 所有卡片都用这个format」 — one row, drawn one way. */
 	it("draws a community's, a city's and a home's figures with one row", () => {
 		expect(CODE.match(/<FiguresRow\b/g) ?? []).toHaveLength(2);
-		expect(CODE).toContain("figureColumnWeights(cells.length)");
 		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
 		expect(sheetCode).toMatch(/figure: \{[^}]*textAlign: "center"/);
 		expect(sheetCode).toMatch(/label: \{[^}]*textAlign: "center"/);
+	});
+
+	/**
+	 * Owner, 2026-12-21: 「community tag和名字的左右两端能和下面这一行的最左右保持
+	 * 一致吗」, then 「词1 c」 — the figures spread to both edges, the name at
+	 * the right end of its line.
+	 */
+	it("spreads the figures edge to edge and ends the name on the right (phase1110)", () => {
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		expect(sheetCode).toMatch(
+			/figuresRow: \{[^}]*justifyContent: "space-between"/,
+		);
+		expect(sheetCode).toMatch(/cellStart: \{ alignItems: "flex-start" \}/);
+		expect(sheetCode).toMatch(/cellEnd: \{ alignItems: "flex-end" \}/);
+		expect(sheetCode).toMatch(
+			/name: \{[^}]*marginLeft: "auto",\s*textAlign: "right"/,
+		);
+	});
+
+	/**
+	 * Owner, 2026-12-21: 「为啥感觉这四个部分不均匀呢？」, then 「b」 off
+	 * `/demos/card-figure-gaps-v1` — no figure has a width but its text's, so
+	 * `space-between` leaves the same room either side of every line.
+	 */
+	it("shares the space between the figures out evenly (phase1114)", () => {
+		const row = CODE.slice(
+			CODE.indexOf("function FiguresRow"),
+			CODE.indexOf("function Figure({"),
+		);
+		expect(row).not.toMatch(/width|flexGrow|flexBasis/);
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		const cell = sheetCode.match(/\bcell: \{([^}]*)\}/)?.[1] ?? "";
+		expect(cell).toContain("flexShrink: 1");
+		expect(cell).not.toMatch(/\bwidth|flexGrow|flexBasis/);
+	});
+
+	/** 「我只看到第一第二格之间有一条线」: a fill of its own width, not a border. */
+	it("draws every line between figures as a fill a point wide (phase1114)", () => {
+		expect(n("RULE_WIDTH")).toBeGreaterThanOrEqual(1);
+		const sheetCode = CODE.slice(CODE.indexOf("function sheet"));
+		const rule = sheetCode.match(/\brule: \{([^}]*)\}/)?.[1] ?? "";
+		expect(rule).toContain("width: RULE_WIDTH");
+		expect(rule).toContain("backgroundColor: feedHeader.figureRule");
+		expect(rule).not.toContain("border");
 	});
 });

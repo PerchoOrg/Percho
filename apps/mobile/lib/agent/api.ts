@@ -4,7 +4,17 @@
  * carries the session token; the server acts only for the user it names.
  * Shapes mirror `apps/web/lib/agent-films/server.ts`.
  */
+import type { FinderFilters, FinderKind } from "@percho/shared/finder";
+import type { Lang } from "@percho/shared/lang";
+import type {
+	Client,
+	ClientHome,
+	ClientPage,
+	MessageHome,
+} from "@percho/shared/messages";
 import { apiBase } from "../api/base";
+import type { SentMedia } from "../messages/media";
+import { readsAreOld } from "../one-ask";
 import { supabase } from "../supabase";
 
 export type AgentCard = {
@@ -31,11 +41,6 @@ export type AgentCard = {
 	 * film ends on Percho alone. Absent like `canShareVideo`.
 	 */
 	shareCard?: boolean;
-	/**
-	 * The owner: the photo viewer shows each photo's framing proposal with
-	 * Approve / Redraw / Delete, and a film's page offers its re-cut (phase611).
-	 */
-	canReviewPhotos?: boolean;
 };
 
 export type Place = {
@@ -156,9 +161,16 @@ export type Result<T> =
 	| { ok: true; data: T }
 	| { ok: false; status: number; error: string };
 
-async function call<T>(
+type Init = { method?: string; body?: unknown };
+
+/** One of the agent's own routes. */
+const call = <T>(path: string, init?: Init) =>
+	apiCall<T>(`/agent${path}`, init);
+
+/** `/api/mobile{path}` as whoever is signed in. */
+export async function apiCall<T>(
 	path: string,
-	init?: { method?: string; body?: unknown },
+	init?: Init,
 ): Promise<Result<T>> {
 	const { data } = await supabase()
 		.auth.getSession()
@@ -166,7 +178,7 @@ async function call<T>(
 	const token = data.session?.access_token;
 	if (!token) return { ok: false, status: 401, error: "sign_in_required" };
 	try {
-		const res = await fetch(`${apiBase()}/api/mobile/agent${path}`, {
+		const res = await fetch(`${apiBase()}/api/mobile${path}`, {
 			method: init?.method ?? "GET",
 			headers: {
 				Authorization: `Bearer ${token}`,
@@ -192,6 +204,10 @@ async function call<T>(
 		return { ok: true, data: json as T };
 	} catch {
 		return { ok: false, status: 0, error: "offline" };
+	} finally {
+		// A write may have changed the lists the tabs keep, answered or not:
+		// they are read again when next asked for (`oneAsk`, phase1601).
+		if (init?.method && init.method !== "GET") readsAreOld();
 	}
 }
 
@@ -208,110 +224,6 @@ export const prepareShareVideo = (target: {
 	call<{ url: string | null; percent: number }>("/share-video", {
 		method: "POST",
 		body: target,
-	});
-
-/** The part of a photo its clip must keep on screen: [x, y, w, h], normalized. */
-type SubjectBox = [number, number, number, number];
-
-/** A photo's box, and whether this agent may redraw it (phase600). */
-export const getSubjectBox = (photoId: string) =>
-	call<{
-		canEdit: boolean;
-		box: SubjectBox | null;
-		source: string | null;
-		/** The film still shows the clip rendered before this box. */
-		awaitsRecut?: boolean;
-		/** How a clip treats the box (phase606): shown whole, panned if lettering, or aimed at. */
-		keep?: "always" | "text" | "place";
-		width?: number | null;
-		height?: number | null;
-		/** The photo has been taken out; it leaves the film at the next re-cut. */
-		deleted?: boolean;
-		/** The newest ruling a person made on this box; null when nobody has looked. */
-		ruling?: {
-			verdict: "approved" | "redrawn" | "none";
-			reason: string | null;
-			at: string;
-		} | null;
-	}>(`/subject-box?photo=${encodeURIComponent(photoId)}`);
-
-/**
- * Save a redrawn box — `null` says the photo has no single subject. Only the
- * box is stored; the film changes when `recutForSubjectBox` is asked for.
- */
-export const saveSubjectBox = (
-	photoId: string,
-	box: SubjectBox | null,
-	reason?: string,
-) =>
-	call<{ box: SubjectBox | null; awaitsRecut?: boolean }>("/subject-box", {
-		method: "POST",
-		body: { photoId, box, ...(reason ? { reason } : {}) },
-	});
-
-/**
- * Take a photo out (phase611): a duplicate, an unclear one, one that says
- * nothing. It leaves the film at the next re-cut.
- */
-export const deletePhoto = (photoId: string, reason?: string) =>
-	call<{ ok: boolean }>("/subject-box", {
-		method: "POST",
-		body: { photoId, delete: true, ...(reason ? { reason } : {}) },
-	});
-
-/** What a re-cut of a community's film would change, and whether one is on its way. */
-export type FilmChanges = {
-	deleted: number;
-	reframed: number;
-	/** Model proposals not ruled on; a re-cut leaves them alone (phase612). */
-	proposals?: number;
-	busy: boolean;
-	/** Where the re-cut stands (phase623); absent from an older server. */
-	stage?: RecutStage;
-};
-
-/** The server's stages of a re-cut. */
-export type RecutStage =
-	| "idle"
-	| "rendering"
-	| "queued"
-	| "assembling"
-	| "failed";
-
-/** Whose film: a community's or a city's (phase612). */
-export type FilmKind = "community" | "city";
-
-export const getFilmChanges = (kind: FilmKind, slug: string) =>
-	call<FilmChanges>(
-		`/film-recut?kind=${kind}&slug=${encodeURIComponent(slug)}`,
-	);
-
-/**
- * Re-cut a film with every ruling made on its photos — deleted shots
- * removed, approved framings applied. The film changes a few minutes later.
- */
-export const recutFilm = (kind: FilmKind, slug: string) =>
-	call<{ removed: number; rendering: number; rewritten: number }>(
-		"/film-recut",
-		{ method: "POST", body: { kind, slug } },
-	);
-
-/** "The proposed box is right" — kept with the reason, if one was given (phase606). */
-export const approveSubjectBox = (photoId: string, reason?: string) =>
-	call<{ ok: boolean }>("/subject-box", {
-		method: "POST",
-		body: { photoId, approve: true, ...(reason ? { reason } : {}) },
-	});
-
-/**
- * Put the photo's box in the film (phase601): its clips are rendered again
- * and the films that show them cut again, a few minutes. `requeued` is how
- * many clips; 0 means there was nothing of this photo's to re-make.
- */
-export const recutForSubjectBox = (photoId: string) =>
-	call<{ requeued: number }>("/subject-box", {
-		method: "POST",
-		body: { photoId, recut: true },
 	});
 
 export const joinAsAgent = (card: {
@@ -332,10 +244,23 @@ export const placeFromPoints = (points: { lat: number; lng: number }[]) =>
 export const AREA_RADIUS_M = { small: 250, medium: 500, large: 1000 } as const;
 export type AreaSize = keyof typeof AREA_RADIUS_M;
 
-/** Where Google puts a typed name (phase448). */
-export const locatePlace = (q: string) =>
-	call<{ at: { lat: number; lng: number; label: string } | null }>(
-		`/places/locate?q=${encodeURIComponent(q)}`,
+/**
+ * Where Google puts a typed name (phase448): in the city typed beside it, or
+ * near where the photos were taken (phase1614). `city`: the answer is the
+ * city's own point.
+ */
+export const locatePlace = (
+	q: string,
+	where: { city: string } | { near: { lat: number; lng: number } },
+) =>
+	call<{
+		at: { lat: number; lng: number; label: string; city?: boolean } | null;
+	}>(
+		`/places/locate?q=${encodeURIComponent(q)}&${
+			"near" in where
+				? `near=${where.near.lat},${where.near.lng}`
+				: `city=${encodeURIComponent(where.city)}`
+		}`,
 	);
 
 /** The community a name, a pin and a size describe, or null for a new place (phase448). */
@@ -457,3 +382,363 @@ export const createVoice = (samplePath: string, consentPath: string) =>
 
 export const deleteVoice = () =>
 	call<{ agent: AgentCard }>("/voice", { method: "DELETE" });
+
+// ─── Community Picks (phase888) ──────────────────────────────────────────────
+// An agent's list of filmed communities for one client, shared as one link.
+// Shapes mirror `apps/web/lib/picks/server.ts`.
+
+export type PickTile = {
+	/** A city's own film is a pick too (phase916); absent from an older server — a community. */
+	kind?: "community" | "city";
+	id: string;
+	slug: string;
+	name: string;
+	/** "Suwanee, GA" */
+	place: string;
+	cover: string;
+	price: string | null;
+	/** "1996 year built", "Top-rated schools" */
+	facts: string[];
+	/** What homes there sold between, as Search's tiles print it (phase1127); absent from an older server or a kept draft. */
+	priceRange?: { lo: number; hi: number } | null;
+	/** Active homes there that answer the list's conditions. */
+	homes: number;
+	homesAll: number;
+	/** Where a community is, for the map it is picked on (phase1132); null for a city. */
+	at?: { lat: number; lng: number } | null;
+	/** Its tour (phase908), played on a look-up's result; absent from an older server. */
+	film?: { url: string; poster: string } | null;
+};
+
+export type PickHome = {
+	id: string;
+	communityId: string;
+	price: number | null;
+	beds: number | null;
+	baths: number | null;
+	sqft: number | null;
+	address: string | null;
+	photo: string | null;
+	mls: string | null;
+	office: string | null;
+	/** Its page on the site, `/v/fmls/<id>`; null for a home not from the feed, absent from an older server. */
+	path?: string | null;
+	listedAt: string;
+};
+
+export type PickListItem = {
+	id: string;
+	code: string;
+	/** `https://www.percho.co/p/<code>` */
+	url: string;
+	clientName: string;
+	title: string;
+	/** What the client reads it in (phase1135); absent from an older server. */
+	lang?: Lang;
+	/** The saved picks it was sent from (phase900); absent from older lists. */
+	savedName?: string | null;
+	savedId?: string | null;
+	communities: number;
+	/** Cities picked (phase916); absent from an older server. */
+	cities?: number;
+	liked: number;
+	/** Maybes, on a buyer's own page (phase1063); absent from an older server. */
+	maybe?: number;
+	passed: number;
+	notes: number;
+	watched: number;
+	openedAt: string | null;
+	/** Homes in budget the client has not been sent. */
+	newHomes: number;
+	/** Their ids: the Agent tab's count is of the ones not looked at (phase1168). */
+	freshIds: string[];
+	closed: boolean;
+	/** Made but not yet shared (phase921); absent from an older server. */
+	draft?: boolean;
+	/** The conversation of the client it is for, once there is one (phase1137). */
+	threadId?: string | null;
+	createdAt: string;
+	/** Each community in order: its cover, the client's answer, whether they looked. */
+	marks?: PickMark[];
+	// Lists by person (phase1636); all absent from an older server.
+	/** A link for several people: each who opens it has a list of their own, which says so by `fromId`. */
+	shared?: boolean;
+	/** The link this list belongs to, or the client's list it was opened from by somebody else. */
+	fromId?: string | null;
+	/** Its people, on a link for several. */
+	people?: { all: number; opened: number; sent: number };
+	/** When its client sent their shortlist. */
+	answeredAt?: string | null;
+};
+
+export type PickMark = {
+	id: string;
+	/** The place's name (phase1124); absent from an older server. */
+	name?: string | null;
+	cover: string | null;
+	verdict: "like" | "pass" | null;
+	/** The answer in full, a maybe too (phase1063); absent from an older server. */
+	answer?: "like" | "maybe" | "pass" | null;
+	seen: boolean;
+};
+
+export type PickReaction = {
+	verdict: "like" | "pass" | null;
+	/** The answer in full, a maybe too (phase1063); absent from an older server. */
+	answer?: "like" | "maybe" | "pass" | null;
+	/** Why a place was passed, in the page's words: "Too far". */
+	passReason?: string | null;
+	note: string | null;
+	watchedAt: string | null;
+	openedHomes: { id: string; address: string | null }[];
+};
+
+export type PickDetail = PickListItem & {
+	note: string | null;
+	/** The conditions the list was found by. */
+	filters: FinderFilters;
+	kind: FinderKind;
+	/** "Why I picked it", per community id. */
+	reasons?: Record<string, string>;
+	watchNew: boolean;
+	sentAt: string;
+	places: (PickTile & { reaction: PickReaction | null })[];
+	fresh: PickHome[];
+	followers: number;
+	/**
+	 * Everybody with a list from this one (phase1636): a link's people, or those
+	 * who opened a client's own link beside them. Absent from an older server.
+	 */
+	persons?: PickPerson[];
+};
+
+/** One person of a list for several, with what they answered. */
+export type PickPerson = {
+	/** Their own list. */
+	id: string;
+	/** Null until they say it. */
+	name: string | null;
+	url: string;
+	/** They have the app and are connected. */
+	inApp: boolean;
+	/** They opened the link themselves: the agent did not name them. */
+	selfMade: boolean;
+	draft: boolean;
+	openedAt: string | null;
+	answeredAt: string | null;
+	answers: {
+		placeId: string;
+		answer: "like" | "maybe" | "pass" | null;
+		passReason: string | null;
+		note: string | null;
+	}[];
+};
+
+/** Picks the agent named and keeps, to send to other clients (phase893). */
+export type SavedPicks = {
+	id: string;
+	name: string;
+	filters: FinderFilters;
+	kind: FinderKind;
+	communityIds: string[];
+	/** Cities (phase916); absent from an older server. */
+	cityIds?: string[];
+	reasons: Record<string, string>;
+	/** Clients it has gone to. */
+	sentTo: number;
+	updatedAt: string;
+};
+
+export type PicksToSend = {
+	saved: {
+		id?: string;
+		name: string;
+		/** `by`: they were asked of the homes for sale (phase1653). */
+		filters: FinderFilters & { by?: "homes" };
+		kind: FinderKind;
+		communityIds: string[];
+		cityIds: string[];
+		reasons: Record<string, string>;
+	};
+	clients: {
+		name: string;
+		title?: string;
+		note?: string;
+		lang?: Lang;
+		/** Their conversation, once there is one (phase1137). */
+		threadId?: string;
+	}[];
+	watchNew: boolean;
+	/** Made at Create picks, a draft until shared (phase921). */
+	draft?: boolean;
+	/**
+	 * One link for all of them, each opening it to their own list (phase1636).
+	 * `id`: one made before, which these clients are added to.
+	 */
+	link?: { id?: string; title?: string; note?: string; lang: Lang };
+};
+
+/** The agent's clients, who waits first, and every list of theirs (phase1137). */
+export const listClients = () =>
+	call<{ clients: Client[]; picks: PickListItem[] }>("/clients");
+
+/** One client: their messages, lists and answers in time, with the lists in full. */
+export type ClientDetail = ClientPage & { picks: PickListItem[] };
+
+/** `key` is a `Client.key` or any list of theirs. Reading marks their messages read. */
+export const getClient = (key: string) => call<ClientDetail>(`/clients/${key}`);
+
+/**
+ * Words, a community or a home (phase1172). A client with no account can be
+ * written to: it waits for them.
+ */
+export const sendToClient = (
+	key: string,
+	message: {
+		id: string;
+		body: string;
+		communityId?: string;
+		listingId?: string;
+		media?: SentMedia[];
+		/** The agent is telling the client themselves, by a link: no notice of ours (phase1179). */
+		quiet?: boolean;
+	},
+) => call<ClientDetail>(`/clients/${key}`, { method: "POST", body: message });
+
+/**
+ * The homes offered first for a client: for sale where they put a heart, or,
+ * with no heart yet (`liked` false), in every community of their lists.
+ */
+export const getClientHomes = (key: string) =>
+	call<{ homes: MessageHome[]; liked: boolean }>(`/clients/${key}/homes`);
+
+/**
+ * Every home there is to send, each marked where this client's lists and
+ * hearts are (phase1177): Homes filters and maps them on the phone.
+ */
+export const getHomesToSearch = (key: string) =>
+	call<{ homes: ClientHome[] }>(`/clients/${key}/homes?all=1`);
+
+/** The same for a conversation that is not with a client: no list and no heart to mark them by (phase1179). */
+export const getAllHomes = () => call<{ homes: ClientHome[] }>("/homes");
+
+export const actOnClient = (
+	key: string,
+	act:
+		| { action: "block" | "unblock" }
+		| { action: "report"; installId: string }
+		/** The lists of the client `key` names are this person's too. */
+		| { action: "join"; key: string }
+		/** It was somebody else who joined from this client's link (phase1636). */
+		| { action: "part" },
+) => call<ClientDetail>(`/clients/${key}`, { method: "PATCH", body: act });
+
+export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
+	call<{ places: PickTile[]; cities?: PickTile[]; title: string }>(
+		"/picks/preview",
+		{
+			method: "POST",
+			body: { filters, kind },
+		},
+	);
+
+/** One list per client from the same picks, which are saved (phase893). */
+export const sendPicks = (input: PicksToSend) =>
+	call<{ saved: SavedPicks; picks: PickDetail[]; link?: PickDetail }>(
+		"/picks",
+		{
+			method: "POST",
+			body: input,
+		},
+	);
+
+/** One saved picks with its communities and the lists sent from it (phase902). */
+export type SavedDetail = SavedPicks & {
+	places: PickTile[];
+	lists: PickListItem[];
+};
+
+export const getSavedPicks = (id: string) =>
+	call<{ saved: SavedDetail }>(`/picks/saved/${id}`);
+
+export const updateSavedPicks = (
+	id: string,
+	patch: Partial<{
+		name: string;
+		communityIds: string[];
+		cityIds: string[];
+		reasons: Record<string, string>;
+	}>,
+) =>
+	call<{ saved: SavedDetail }>(`/picks/saved/${id}`, {
+		method: "PATCH",
+		body: patch,
+	});
+
+export const listSavedPicks = () =>
+	call<{ saved: SavedPicks[] }>("/picks/saved");
+
+export const deleteSavedPicks = (id: string) =>
+	call<{ deleted: true }>(`/picks/saved/${id}`, { method: "DELETE" });
+
+export const getPick = (id: string) =>
+	call<{ pick: PickDetail }>(`/picks/${id}`);
+
+export const updatePick = (
+	id: string,
+	patch: Partial<{
+		clientName: string;
+		title: string;
+		note: string | null;
+		communityIds: string[];
+		cityIds: string[];
+		watchNew: boolean;
+		closed: boolean;
+		/** It went out through the share sheet (phase921). */
+		shared: true;
+		/** Tell the client's phone, or their email (phase1137): it was sent in the app. */
+		notify: true;
+		reasons: Record<string, string>;
+		lang: Lang;
+	}>,
+) =>
+	call<{ pick: PickDetail }>(`/picks/${id}`, { method: "PATCH", body: patch });
+
+export const deletePick = (id: string) =>
+	call<{ deleted: true }>(`/picks/${id}`, { method: "DELETE" });
+
+/**
+ * The agent sent `sent` of the new homes and passed over `skipped`. `notify`
+ * tells the client (phase1137): the homes were sent in the app.
+ */
+export const sendPickHomes = (
+	id: string,
+	sent: string[],
+	skipped: string[],
+	notify = false,
+) =>
+	call<{ pick: PickDetail }>(`/picks/${id}/send`, {
+		method: "POST",
+		body: { sent, skipped, ...(notify ? { notify } : {}) },
+	});
+
+/** Places' ids split as the server keeps them: cities apart from communities (phase916). */
+export function splitPlaces(
+	ids: readonly string[],
+	tileOf: (id: string) => Pick<PickTile, "kind"> | undefined,
+): { communityIds: string[]; cityIds: string[] } {
+	const cityIds = ids.filter((id) => tileOf(id)?.kind === "city");
+	return {
+		communityIds: ids.filter((id) => !cityIds.includes(id)),
+		cityIds,
+	};
+}
+
+/** How many communities and cities those places are, for the picks' name (phase919). */
+export function placeCounts(
+	ids: readonly string[],
+	tileOf: (id: string) => Pick<PickTile, "kind"> | undefined,
+): { communities: number; cities: number } {
+	const { communityIds, cityIds } = splitPlaces(ids, tileOf);
+	return { communities: communityIds.length, cities: cityIds.length };
+}

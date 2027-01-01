@@ -13,15 +13,11 @@ import {
 const blank: TasteState = {
 	v: TASTE_VERSION,
 	signals: EMPTY_SIGNALS,
-	hiddenIds: [],
 	recent: [],
 	priorities: defaultWeights(),
+	downsVoid: true,
 };
-const entry = (
-	id: string,
-	verdict: "left" | "right",
-	at: number,
-): RecentEntry => ({
+const entry = (id: string, verdict: "right", at: number): RecentEntry => ({
 	id,
 	kind: "community",
 	verdict,
@@ -38,10 +34,20 @@ describe("readTaste", () => {
 				...EMPTY_SIGNALS,
 				likedCommunityIds: ["c1"],
 				geo: [{ unitId: "city:x", level: "city", right: 2, left: 0 }],
-				answers: [{ axis: "club", cardId: "to-club", chose: "left", at: 5 }],
+				answers: [
+					{ axis: "club", cardId: "to-club", chose: "left", at: 5 },
+					// A list question's answer keeps its option and its words.
+					{
+						axis: "near",
+						cardId: "q-area",
+						chose: "left",
+						option: "city:suwanee-ga",
+						said: "Suwanee",
+						at: 6,
+					},
+				],
 				interest: { c2: 0.5 },
 			},
-			hiddenIds: ["c9"],
 			recent: [entry("c1", "right", 1)],
 		};
 		// Read back with the optional lists it lacked filled in empty.
@@ -73,21 +79,26 @@ describe("readTaste", () => {
 		expect(t?.recent).toHaveLength(1);
 	});
 
-	it("keeps a row with no verdict — a film only shown (phase822)", () => {
+	it("keeps a row with no verdict — a film only shown (phase822), a place turned down once", () => {
 		const { verdict: _v, ...shown } = entry("c2", "right", 2);
 		const t = readTaste({
 			v: 1,
 			signals: {},
-			recent: [shown, { ...entry("c3", "right", 3), verdict: "up" }],
+			recent: [shown, { ...entry("c3", "right", 3), verdict: "left" }],
 		});
-		expect(t?.recent).toEqual([shown]);
+		expect(t?.recent).toEqual([
+			shown,
+			{ ...shown, id: "c3", title: "c3", at: 3 },
+		]);
 	});
 });
 
 describe("isBlankTaste", () => {
 	it("is true for a new install, false once anything is known", () => {
 		expect(isBlankTaste(blank)).toBe(true);
-		expect(isBlankTaste({ ...blank, hiddenIds: ["x"] })).toBe(false);
+		expect(isBlankTaste({ ...blank, recent: [entry("x", "right", 1)] })).toBe(
+			false,
+		);
 		expect(
 			isBlankTaste({
 				...blank,
@@ -107,39 +118,11 @@ describe("mergeTaste", () => {
 		const server: TasteState = {
 			...blank,
 			signals: { ...EMPTY_SIGNALS, likedCommunityIds: ["b"] },
-			hiddenIds: ["h"],
 			recent: [entry("b", "right", 5)],
 		};
 		const m = mergeTaste(local, server);
 		expect([...m.signals.likedCommunityIds].sort()).toEqual(["a", "b"]);
-		expect(m.hiddenIds).toEqual(["h"]);
 		expect(m.recent.map((e) => e.id)).toEqual(["a", "b"]);
-	});
-
-	it("lets the newer verdict on a place win", () => {
-		// A heart on the account an hour ago, a thumbs-down on this phone now.
-		const server: TasteState = {
-			...blank,
-			signals: { ...EMPTY_SIGNALS, likedCommunityIds: ["w"] },
-			recent: [entry("w", "right", 100)],
-		};
-		const local: TasteState = {
-			...blank,
-			signals: { ...EMPTY_SIGNALS, passedCommunityIds: ["w"] },
-			hiddenIds: ["w"],
-			recent: [entry("w", "left", 200)],
-		};
-		const m = mergeTaste(local, server);
-		expect(m.signals.likedCommunityIds).toEqual([]);
-		expect(m.signals.passedCommunityIds).toEqual(["w"]);
-		expect(m.hiddenIds).toEqual(["w"]);
-		// And the other way round: the heart is newer.
-		const back = mergeTaste(
-			{ ...server, recent: [entry("w", "right", 300)] },
-			local,
-		);
-		expect(back.signals.likedCommunityIds).toEqual(["w"]);
-		expect(back.hiddenIds).toEqual([]);
 	});
 
 	it("keeps the larger city tally, the stronger look, the newer answer", () => {

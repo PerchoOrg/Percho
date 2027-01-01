@@ -122,6 +122,43 @@ describe("buildSwipeEvent", () => {
 		expect("geoLevel" in e).toBe(false);
 	});
 
+	// phase1038: the Dashboard reads what people chose from the event alone.
+	it("carries a question's answer in words, and the list row tapped", () => {
+		const side = (label: string) => ({ label, support: "" });
+		const question = {
+			kind: "tradeoff",
+			id: "to-drive",
+			theme: "commute",
+			axis: "drive",
+			prompt: "A shorter drive or more space?",
+			left: side("Shorter drive"),
+			right: side("More space"),
+		} as unknown as FeedCardV3;
+		expect(buildSwipeEvent({ ...base, card: question }).answer).toBe(
+			"More space",
+		);
+		const list = {
+			...question,
+			left: side(""),
+			right: side(""),
+			options: [
+				{ id: "a", label: "Just looking" },
+				{ id: "b", label: "Moving this year" },
+			],
+		} as unknown as FeedCardV3;
+		const e = buildSwipeEvent({
+			...base,
+			verdict: "left",
+			card: list,
+			option: 1,
+		});
+		expect(e.option).toBe(1);
+		expect(e.answer).toBe("Moving this year");
+		// Not a question: neither field.
+		const place = buildSwipeEvent({ ...base, card: community });
+		expect("answer" in place || "option" in place).toBe(false);
+	});
+
 	// Clock skew or a restart can hand back a negative delta; a negative
 	// duration is never a real measurement.
 	it("clamps a negative delta to zero", () => {

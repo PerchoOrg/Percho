@@ -1,0 +1,82 @@
+/**
+ * The "…" of a conversation (phase1137), the buyer's and the agent's: the
+ * other ways to reach the person, Report, and Block. `say` puts a line in the
+ * reader's language — an agent's screens leave it as it is.
+ */
+import { ActionSheetIOS, Alert } from "react-native";
+import type { Result } from "../agent/api";
+import type { ThreadAction } from "./api";
+import { messageProblem } from "./api";
+
+type Say = (line: string) => string;
+
+export type MenuItem = {
+	label: string;
+	go: () => void;
+	destructive?: boolean;
+};
+
+export function openMenu(items: readonly MenuItem[], say: Say): void {
+	ActionSheetIOS.showActionSheetWithOptions(
+		{
+			options: [...items.map((i) => say(i.label)), say("Cancel")],
+			cancelButtonIndex: items.length,
+			destructiveButtonIndex: items.flatMap((x, i) =>
+				x.destructive ? [i] : [],
+			),
+		},
+		(i) => items[i]?.go(),
+	);
+}
+
+/** Report and Block, each asked about once before it is done. */
+export function safetyItems(p: {
+	/** "Vivian" */
+	name: string;
+	blockedByMe: boolean;
+	act: (action: ThreadAction) => Promise<Result<unknown>>;
+	say: Say;
+}): MenuItem[] {
+	const { name, act, say } = p;
+	const run = async (action: ThreadAction) => {
+		const r = await act(action);
+		if (!r.ok) Alert.alert(say(messageProblem(r)));
+		else if (action === "report")
+			Alert.alert(say("Sent. Percho will look at it."));
+	};
+	const ask = (
+		title: string,
+		what: string,
+		label: string,
+		action: ThreadAction,
+	) =>
+		Alert.alert(say(title), say(what), [
+			{ text: say("Cancel"), style: "cancel" },
+			{ text: say(label), style: "destructive", onPress: () => run(action) },
+		]);
+	return [
+		{
+			label: "Report",
+			go: () =>
+				ask(
+					`Report ${name}?`,
+					"Percho will read the last messages here.",
+					"Report",
+					"report",
+				),
+		},
+		p.blockedByMe
+			? { label: `Unblock ${name}`, go: () => void run("unblock") }
+			: {
+					label: `Block ${name}`,
+					destructive: true,
+					go: () =>
+						ask(
+							`Block ${name}?`,
+							"Neither of you can send messages here until you unblock.",
+							"Block",
+							"block",
+						),
+				},
+	];
+}

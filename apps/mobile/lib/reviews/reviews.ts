@@ -57,16 +57,38 @@ export function draftProblem(d: ReviewDraft): string | null {
  * `community_id` / `user_id`, so an upsert is refused outright.
  */
 /**
- * What a review is about. Both kinds are rows of `community_reviews`: a city's
- * carries `city_id` where a community's carries `community_id` (phase372).
+ * What a review is about. Every kind is a row of `community_reviews`: a city's
+ * carries `city_id` where a community's carries `community_id` (phase372), a
+ * metro area's `metro_area_id` — `AreaDetailDTO.id` (phase1470).
  */
 export interface ReviewPlace {
-	kind: "community" | "city";
+	kind: "community" | "city" | "area";
 	id: string;
 }
 
-const placeColumn = (place: ReviewPlace) =>
-	place.kind === "city" ? "city_id" : "community_id";
+const PLACE_COLUMN = {
+	community: "community_id",
+	city: "city_id",
+	area: "metro_area_id",
+} as const;
+
+/** The one column of a review's row that says which place it is about. */
+export const placeColumn = (place: ReviewPlace) => PLACE_COLUMN[place.kind];
+
+/**
+ * The review screen's `kind` param as a place's kind: a community's when it
+ * is absent or anything else, as before a city had reviews.
+ */
+export function reviewKind(kind: unknown): ReviewPlace["kind"] {
+	return kind === "city" || kind === "area" ? kind : "community";
+}
+
+/** The place in a sentence: "You've reviewed this metro area before." */
+export const REVIEW_NOUN: Record<ReviewPlace["kind"], string> = {
+	community: "neighbourhood",
+	city: "city",
+	area: "metro area",
+};
 
 export async function submitReview(
 	uid: string,

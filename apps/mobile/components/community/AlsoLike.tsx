@@ -2,7 +2,8 @@
  * "You may also like" — the three filmed neighbourhoods most like this one,
  * side by side at the foot of its Explore page (phase469; the owner's pick
  * "A" on `/demos/also-like-v2`, with 「不用给原因」: a photo, the name and the
- * city, no reason). Each opens its own Explore page.
+ * city, no reason). Each opens its card, in a deck of the dozen (phase1469;
+ * owner, 2026-12-29: 「进feed」); it was its own Explore page.
  *
  * The same white card as the page's others, without a › — there is nothing
  * behind it to open. "Show others" in its corner swaps in the next three of
@@ -11,21 +12,17 @@
  * others to show. Nothing at all while the pool is loading or when no other
  * place qualifies.
  */
-import { router } from "expo-router";
 import { useState } from "react";
-import {
-	Image,
-	Pressable,
-	StyleSheet,
-	Text,
-	View,
-	useWindowDimensions,
-} from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { coverThirdUrl } from "../../lib/api/base";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
+import { openPlace } from "../../lib/place/open-card";
 import { useFeedSession } from "../../state/feed-session";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+import { Text } from "../Text";
+import { TimedImage } from "../TimedImage";
 import { GAP, PAGE_PAD, parts } from "./ExploreParts";
 
 const NONE: readonly string[] = [];
@@ -48,9 +45,8 @@ export function AlsoLike({
 		enabled: true,
 	});
 	const signals = useFeedSession((s) => s.signals);
-	const hiddenIds = useFeedSession((s) => s.hiddenIds);
 	const [batch, setBatch] = useState(0);
-	const ranked = alsoLike({ hereId, herePoint, pool, signals, hiddenIds });
+	const ranked = alsoLike({ hereId, herePoint, pool, signals });
 	if (ranked.length === 0) return null;
 	const places = batchOf(ranked, batch);
 
@@ -81,22 +77,29 @@ export function AlsoLike({
 							{ width: photoW },
 							pressed && styles.pressed,
 						]}
-						onPress={() => router.push(`/community/${c.slug}`)}
+						onPress={() =>
+							openPlace(
+								ranked.map((r) => `/community/${r.slug}`),
+								`/community/${c.slug}`,
+								"feed",
+							)
+						}
 						accessibilityRole="button"
 						accessibilityLabel={`${c.name}, ${c.city}`}
 					>
-						<Image
-							source={{ uri: c.heroUrl }}
+						<TimedImage
+							source={{ uri: coverThirdUrl(c.heroUrl) }}
 							style={[
 								styles.photo,
 								{ width: photoW, height: Math.round(photoW * 1.15) },
 							]}
 							resizeMode="cover"
 						/>
-						{/* One line: a long name gives size, not letters. */}
+						{/* A long name takes a second line: on one, "Polo Golf &
+						    Country Club" was too small to read (phase1645). */}
 						<Text
 							style={styles.name}
-							numberOfLines={1}
+							numberOfLines={2}
 							adjustsFontSizeToFit
 							minimumFontScale={0.75}
 						>

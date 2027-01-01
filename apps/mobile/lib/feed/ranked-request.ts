@@ -14,7 +14,6 @@ import { profileOf } from "./place-score";
 import type { SignalState } from "./signals";
 
 const SEEN_MAX = 5000;
-const HIDDEN_MAX = 2000;
 const WEIGHTS_MAX = 2000;
 const LIST_MAX = 2000;
 const UNITS_MAX = 500;
@@ -26,7 +25,6 @@ export interface RankedBody {
 	limit: number;
 	kinds: ("community" | "area" | "home")[];
 	seen: string[];
-	hidden: string[];
 	profile: Profile;
 	fixture?: "synthetic";
 }
@@ -41,7 +39,6 @@ export function rankedBody(input: {
 	priorities?: PriorityWeights;
 	/** Everything shown before, and the cards the deck holds now. */
 	seen: readonly string[];
-	hidden: readonly string[];
 	limit: number;
 	/** The made-up homes, in a development bundle. */
 	synthetic?: boolean;
@@ -61,7 +58,6 @@ export function rankedBody(input: {
 		),
 		likedUnits: newest(full.likedUnits, UNITS_MAX),
 		likedPlaces: newest(full.likedPlaces, LIST_MAX),
-		downPlaces: newest(full.downPlaces, LIST_MAX),
 		answers: newest(full.answers, ANSWERS_MAX),
 	};
 	return {
@@ -70,7 +66,6 @@ export function rankedBody(input: {
 		limit: input.limit,
 		kinds: ["home"],
 		seen: newest([...new Set(input.seen)], SEEN_MAX),
-		hidden: newest([...new Set(input.hidden)], HIDDEN_MAX),
 		profile,
 		...(input.synthetic ? { fixture: "synthetic" as const } : {}),
 	};

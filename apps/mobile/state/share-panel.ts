@@ -6,7 +6,8 @@
 import { create } from "zustand";
 import type { ShareTarget } from "../lib/share/share-link";
 
-export type PanelTarget = Exclude<ShareTarget, { kind: "home" }>;
+/** What has a film the server can hand over as a file: not a home, not a metro area. */
+export type PanelTarget = Exclude<ShareTarget, { kind: "home" | "area" }>;
 
 interface SharePanelState {
 	target: PanelTarget | null;

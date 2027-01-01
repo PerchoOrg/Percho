@@ -12,13 +12,10 @@
  */
 import { router } from "expo-router";
 import { type ComponentType, useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import {
-	createVoice,
-	problem,
-	voiceSlots,
-} from "../../lib/agent/api";
+import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
+import { createVoice, problem, voiceSlots } from "../../lib/agent/api";
 import { voiceLog } from "../../lib/agent/voice-log";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
@@ -37,9 +34,7 @@ type RecorderProps = {
  * in JavaScript (phase458: on 1.1.2 (23) the app restarted at that step and
  * the request never left). True when both arrived.
  */
-async function upload(
-	takes: { url: string; uri: string }[],
-): Promise<boolean> {
+async function upload(takes: { url: string; uri: string }[]): Promise<boolean> {
 	const fs = await import("expo-file-system/legacy");
 	for (const t of takes) {
 		const r = await fs
@@ -118,23 +113,10 @@ export default function VoiceScreen() {
 	};
 
 	return (
-		<View
-			style={[
-				styles.screen,
-				{ paddingTop: insets.top + 6, paddingBottom: insets.bottom + 10 },
-			]}
-		>
-			<View style={styles.bar}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={8}
-					accessibilityRole="button"
-				>
-					<Text style={styles.cancel}>Cancel</Text>
-				</Pressable>
-				<Text style={styles.title}>Personal Voice</Text>
-				<View style={styles.barSpacer} />
-			</View>
+		<View style={[styles.screen, { paddingBottom: insets.bottom + 10 }]}>
+			{/* A dark screen: the page bar's glass disc, white (phase915). */}
+			<PageBar onClose={() => router.back()} tone="onPhoto" />
+			<PageTitle tone="onPhoto">Personal Voice</PageTitle>
 			<View style={styles.body}>
 				{unavailable ? (
 					<Text style={styles.msg}>
@@ -155,20 +137,6 @@ export default function VoiceScreen() {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.ink },
-	bar: {
-		height: 40,
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 20,
-	},
-	cancel: { ...textStyles.headline, color: colors.onCard, minWidth: 64 },
-	title: {
-		...textStyles.headline,
-		color: colors.onCard,
-		flex: 1,
-		textAlign: "center",
-	},
-	barSpacer: { minWidth: 64 },
 	body: { flex: 1, paddingHorizontal: 24 },
 	msg: { ...textStyles.body, color: colors.onCardDim, marginTop: 40 },
 });

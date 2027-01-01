@@ -245,7 +245,7 @@ export function buildCompareTable(
 		{
 			label: "Monthly",
 			priority: "cost",
-			note: `${(annualRate * 100).toFixed(2)}% rate, ${Math.round(DEFAULT_DOWN_FRACTION * 100)}% down, tax + insurance + upkeep + HOA`,
+			note: `${(annualRate * 100).toFixed(2)}% rate, ${Math.round(DEFAULT_DOWN_FRACTION * 100)}% down, tax + insurance + HOA`,
 			cells: cost.map((c) => (c ? `${formatUsd(c.totalUsd)}/mo` : undefined)),
 		},
 		{
@@ -296,7 +296,7 @@ export function buildCompareTable(
 			),
 		},
 		{
-			label: "Neighbourhood",
+			label: "Neighborhood",
 			priority: "community",
 			cells: homes.map((h) => h.neighborhood),
 		},

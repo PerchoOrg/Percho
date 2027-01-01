@@ -20,8 +20,9 @@
  *
  * ── Structure, top to bottom (owner's redesign notes, 2026-09-04/05) ────────
  *
- *   TourHero      the film + one chip per CATEGORY it visits (listing pattern)
- *   Headline      name left, city/state right, on one baseline
+ *   TourHero      the photos and the film, one plain frame (phase1087)
+ *   NameBand      the name alone on its line; city/state under it, with
+ *                 the homes' button (phase1111; one baseline until then)
  *   StatBand      residents / owner-occupied / median age, as numerals
  *   NearbyChart   counts of real places by kind, bars, biggest first
  *   WHY PEOPLE…   the card's three reasons, WITH their evidence lines
@@ -43,27 +44,29 @@
  *
  * `communities.profile` is a researched document, and a community that has one
  * gets `ExploreBody` in place of everything between the headline and the
- * reviews: six verdict lines and a screen of tiles, each opening its chart.
+ * reviews: its Facts and its sections (`ExploreSections.tsx`, phase1540).
  * The sections above are what every other community still draws.
  */
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
-	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Text } from "../../components/Text";
+import { UpRow } from "../../components/UpRow";
+import { TourButtons } from "../../components/cards/TourButtons";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
+import { AgeMark } from "../../components/community/AgeMark";
 import { AlsoLike } from "../../components/community/AlsoLike";
 import { CommunityFilms } from "../../components/community/CommunityFilms";
 import { CreditsFoot } from "../../components/community/CreditsFoot";
 import { ExploreBody } from "../../components/community/ExploreBody";
-import { FilmRecutBar } from "../../components/community/FilmRecutBar";
+import { NameBand } from "../../components/community/NameBand";
 import { NearbyChart } from "../../components/community/NearbyChart";
 import { PhotoViewer } from "../../components/community/PhotoViewer";
 import { PlaceDeckLink } from "../../components/community/PlaceDeckLink";
@@ -71,8 +74,9 @@ import { ReviewsSection } from "../../components/community/ReviewsSection";
 import { StatBand } from "../../components/community/StatBand";
 import { TourHero } from "../../components/community/TourHero";
 import { WrongOnPage } from "../../components/community/WrongOnPage";
+import { PageBar } from "../../components/page-bar/PageBar";
 import { useHomesOn } from "../../hooks/use-test-homes";
-import { contactAgent } from "../../lib/agent/contact";
+import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { communityDetailUrl } from "../../lib/api/base";
 import type {
 	CommunityDetailDTO,
@@ -81,15 +85,17 @@ import type {
 import { listedFilms, playingFilm } from "../../lib/community/films";
 import { wallPhotos } from "../../lib/community/photos";
 import type { RecentPlace } from "../../lib/feed/recent";
+import { parseSubtitles } from "../../lib/feed/subtitles";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { loadJson, peekJson } from "../../lib/net/json-cache";
+import { communityTour } from "../../lib/place/tour-ask";
 import { type ReviewStatus, fetchMyReview } from "../../lib/reviews/reviews";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { useAuthStore } from "../../state/auth";
-import { useFeedSession } from "../../state/feed-session";
+import { useLangStore } from "../../state/lang";
 import { useSavedStore } from "../../state/saved";
-import { toggleDislike, toggleLike } from "../../state/verdict";
+import { toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
@@ -119,13 +125,10 @@ function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
 }
 
 export default function CommunityWhyScreen() {
-	// `open` is set when the page is reached from a figure under the feed
-	// card: the tile whose sheet to open (phase378).
-	const { slug, open } = useLocalSearchParams<{
-		slug: string;
-		open?: string;
-	}>();
+	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const insets = useSafeAreaInsets();
+	// The page's lines come in it: a buyer who changes it is sent them again.
+	const lang = useLangStore((s) => s.lang);
 	const homesOn = useHomesOn();
 	const { width, height: screenH } = useWindowDimensions();
 	// Drawn from the deck's read ahead when it is there (phase778).
@@ -140,8 +143,6 @@ export default function CommunityWhyScreen() {
 	const [pickedFilm, setPickedFilm] = useState<string | null>(null);
 	// The still open full screen, by its place in the page's photos (phase574).
 	const [viewing, setViewing] = useState<number | null>(null);
-	// Counts the photo viewer's closings, so the re-cut bar asks again.
-	const [reviewed, setReviewed] = useState(0);
 	// The film at the whole screen, in place (phase680).
 	const [filmFull, setFilmFull] = useState(false);
 	const scroller = useRef<ScrollView>(null);
@@ -159,9 +160,6 @@ export default function CommunityWhyScreen() {
 	// card's top-right corner belongs to the tour video's place/distance label
 	// (owner 2026-08-20: "remove the save button on the top right for cards").
 	const saved = useSavedStore((s) => (data ? s.isSaved(data.id) : false));
-	const hidden = useFeedSession((s) =>
-		data ? s.hiddenIds.includes(data.id) : false,
-	);
 
 	// The signed-in user's own review, in any status — so the CTA can read
 	// "Edit your review" and a pending one can say so. Anon sees only approved
@@ -195,7 +193,7 @@ export default function CommunityWhyScreen() {
 		return () => {
 			alive = false;
 		};
-	}, [slug]);
+	}, [slug, lang]);
 
 	/**
 	 * The interest chips, de-duplicated.
@@ -224,19 +222,22 @@ export default function CommunityWhyScreen() {
 
 	if (error) {
 		return (
-			<View style={[styles.center, { paddingTop: insets.top }]}>
-				<Text style={styles.err}>Couldn't load this neighbourhood.</Text>
-				<Pressable onPress={backOrFeed} style={styles.backBtn}>
-					<Text style={styles.backTxt}>Back</Text>
-				</Pressable>
+			<View style={styles.root}>
+				<PageBar onBack={backOrFeed} />
+				<View style={styles.center}>
+					<Text style={styles.err}>Couldn't load this neighborhood.</Text>
+				</View>
 			</View>
 		);
 	}
 
 	if (!data) {
 		return (
-			<View style={[styles.center, { paddingTop: insets.top }]}>
-				<ActivityIndicator color={colors.accent} />
+			<View style={styles.root}>
+				<PageBar onBack={backOrFeed} />
+				<View style={styles.center}>
+					<ActivityIndicator color={colors.accent} />
+				</View>
 			</View>
 		);
 	}
@@ -266,6 +267,10 @@ export default function CommunityWhyScreen() {
 		: film
 			? (film.tourSegments ?? [])
 			: (data.tourSegments ?? []);
+	// Percho's own film's words (phase990); a Spotlight picked here has none.
+	const subtitles = ownFilm ? parseSubtitles(data.subtitles) : [];
+	const said = ownFilm ? parseSubtitles(data.inLang?.subtitles) : [];
+	const frameCredits = ownFilm ? parseSubtitles(data.frameCredits) : [];
 	// With one film the page's own fields say whose it is (phase858).
 	const filmBy = film ? film.by : data.videoBy;
 	const filmPortrait = film
@@ -305,6 +310,10 @@ export default function CommunityWhyScreen() {
 				scrollEnabled={!filmFull}
 				contentContainerStyle={{ paddingBottom: insets.bottom + 28 }}
 				showsVerticalScrollIndicator={false}
+				// The payment calculator's figures are typed (phase1540).
+				automaticallyAdjustKeyboardInsets
+				keyboardDismissMode="on-drag"
+				keyboardShouldPersistTaps="handled"
 			>
 				{/*
 				 * The film with its places as a strip — the listing hero's pattern.
@@ -313,8 +322,10 @@ export default function CommunityWhyScreen() {
 				 * structure is known.
 				 */}
 				<TourHero
-					// A picked film starts from its own first place.
-					key={videoUrl ?? "none"}
+					// A picked film starts from its own first place — the one the
+					// page opened on too, picked while its photos show (phase1191:
+					// same url, same key, and the hero stayed on the photos).
+					key={`${videoUrl ?? "none"}${pickedFilm === null ? "" : ":picked"}`}
 					watchId={`community/${slug}`}
 					width={width}
 					height={heroH}
@@ -322,32 +333,47 @@ export default function CommunityWhyScreen() {
 					{...(data.heroUrl ? { heroUrl: data.heroUrl } : {})}
 					initial={data.name.trim().charAt(0).toUpperCase()}
 					segments={segments}
+					subtitles={subtitles}
+					said={said}
+					frameCredits={frameCredits}
 					showPlace
-					chipClasses
 					photos={photos}
+					// The photos first; a film picked from the row below plays.
+					photosFirst={pickedFilm === null}
 					onOpenPhoto={setViewing}
 					expanded={filmFull}
 					onToggleExpand={toggleFilmFull}
 					title={{ name: data.name, ...(place ? { where: place } : {}) }}
-					{...(ownFilm ? { aroundOf: { slug: data.slug, body: bodyCut } } : {})}
 					{...(filmBy
 						? {
 								agent: {
 									name: filmBy.name,
 									photoUrl: filmBy.photoUrl,
-									onPress: () => contactAgent(filmBy),
+									onPress: () => contactAgent(filmBy, askPlace(data)),
 								},
 							}
 						: {})}
 					portrait={filmPortrait}
 					saved={saved}
-					hidden={hidden}
 					onBack={backOrFeed}
-					// The card's two verdicts, with the card's rules: the heart is
-					// a like and a save, the thumbs-down hides the place from the
-					// feed and takes a heart with it.
+					// The heart is a like and a save, the card's rule.
 					onToggleSave={() => toggleLike(verdictPlace)}
-					onToggleHide={() => toggleDislike(verdictPlace)}
+					{...(center
+						? {
+								map: {
+									onPress: () =>
+										router.navigate({
+											pathname: "/(tabs)/search",
+											params: {
+												focusLat: String(center.lat),
+												focusLng: String(center.lng),
+												focusKind: "community",
+											},
+										}),
+									label: `Show ${data.name} on the map`,
+								},
+							}
+						: {})}
 					// Share (phase D) — the public web page for this community,
 					// which opens here when the buyer has the app (phase335).
 					onShare={() =>
@@ -361,76 +387,60 @@ export default function CommunityWhyScreen() {
 					}
 				/>
 
-				{/* The owner's one Re-cut for this film (phase611); nobody else's
-				    page has it. Asked again each time the photo viewer closes. */}
-				<FilmRecutBar
-					slug={data.slug}
-					refreshKey={reviewed}
-					onReview={photos.length > 0 ? () => setViewing(0) : undefined}
-				/>
-
 				<View style={styles.body}>
-					{/*
-					 * Headline under the media, where the listing page puts its own.
-					 * City and state sit to the RIGHT of the name on the same
-					 * baseline (owner 2026-09-05), like the listing's price / specs row.
-					 */}
-					<View style={styles.headline}>
-						<Text style={styles.name} numberOfLines={2}>
-							{data.name}
-						</Text>
-						<View style={styles.where}>
-							{!!place && <Text style={styles.place}>{place}</Text>}
-							{/* The way to the map, which stood over the place's card on
-							    the feed until the block there opened on the name
-							    (phase795; owner, 2026-12-08: Map here, not on the film). */}
-							{center && (
-								<Pressable
-									onPress={() =>
-										router.navigate({
-											pathname: "/(tabs)/search",
-											params: {
-												focusLat: String(center.lat),
-												focusLng: String(center.lng),
-												focusKind: "community",
-											},
-										})
-									}
-									hitSlop={10}
-									accessibilityRole="button"
-									accessibilityLabel={`Show ${data.name} on the map`}
-									style={({ pressed }) => [
-										styles.mapPill,
-										pressed && styles.mapPressed,
-									]}
-								>
-									<Text style={styles.mapLabel}>Map</Text>
-								</Pressable>
-							)}
-						</View>
-					</View>
+					{/* Headline under the media, where the listing page puts its own:
+					    the name, then the city with the way into the neighbourhood's
+					    own deck (phase404.4) — its homes. A build without homes does
+					    not ask whether there are any. */}
+					<NameBand
+						name={data.name}
+						{...(place ? { place } : {})}
+						{...(profile?.age ? { mark: <AgeMark age={profile.age} /> } : {})}
+						{...(data.visit ? { go: { name: data.name, ...data.visit } } : {})}
+						{...(LISTINGS_IN_APP || homesOn
+							? {
+									deck: (
+										<PlaceDeckLink
+											focus={{
+												kind: "community",
+												id: data.slug,
+												name: data.name,
+											}}
+										/>
+									),
+								}
+							: {})}
+					/>
 
-					{/* Into the neighbourhood's own deck (phase404.4) — its homes. A
-					    build without homes does not ask whether there are any. */}
+					{data.cityPage && (
+						<View style={styles.tour}>
+							<UpRow kind="city" name={data.city} {...data.cityPage} />
+						</View>
+					)}
+
+					{!videoUrl && (
+						<View style={styles.tour}>
+							<TourButtons place={communityTour(data)} />
+						</View>
+					)}
+
 					{film && (
 						<CommunityFilms
 							films={films}
 							playing={film}
+							place={askPlace(data)}
 							onPick={(f) => setPickedFilm(f.videoUrl)}
-						/>
-					)}
-
-					{(LISTINGS_IN_APP || homesOn) && (
-						<PlaceDeckLink
-							focus={{ kind: "community", id: data.slug, name: data.name }}
 						/>
 					)}
 
 					{profile && (
 						<ExploreBody
 							profile={profile}
+							place={{ name: data.name, slug: data.slug, city: data.city }}
+							photos={data.photos}
 							segments={data.tourSegments}
-							open={open}
+							crime={data.policeCrime ?? data.cityCrime}
+							priceTrend={data.priceTrend}
 							// Above Resources (owner, 2026-11-29: 「放在resources上面」).
 							beforeResources={
 								<AlsoLike hereId={data.id} herePoint={data.center} />
@@ -449,7 +459,7 @@ export default function CommunityWhyScreen() {
 					    numbers, and the evidence under half the reasons below. */}
 					{!profile && (data.nearby?.length ?? 0) > 0 && (
 						<>
-							<Text style={styles.sectionHead}>WHAT'S NEARBY</Text>
+							<Text style={styles.sectionHead}>What's nearby</Text>
 							<NearbyChart nearby={data.nearby ?? []} />
 						</>
 					)}
@@ -463,7 +473,7 @@ export default function CommunityWhyScreen() {
 					 */}
 					{!profile && data.topReasons.length > 0 && (
 						<>
-							<Text style={styles.sectionHead}>WHY PEOPLE LOVE IT</Text>
+							<Text style={styles.sectionHead}>Why people love it</Text>
 							<View style={styles.card}>
 								{data.topReasons.map((r) => (
 									<ReasonRow key={r.label} reason={r} />
@@ -481,7 +491,7 @@ export default function CommunityWhyScreen() {
 					 */}
 					{!profile && data.moreReasons.length > 0 && (
 						<>
-							<Text style={styles.sectionHead}>ALSO SAID BY RESIDENTS</Text>
+							<Text style={styles.sectionHead}>Also said by residents</Text>
 							<View style={styles.chips}>
 								{data.moreReasons.map((r) => (
 									<View key={r.label} style={styles.chip}>
@@ -495,7 +505,7 @@ export default function CommunityWhyScreen() {
 
 					{!profile && interests.length > 0 && (
 						<>
-							<Text style={styles.sectionHead}>WHAT RESIDENTS ARE INTO</Text>
+							<Text style={styles.sectionHead}>What residents are into</Text>
 							{/*
 							 * Nextdoor's own per-neighbourhood order, so the ranking is
 							 * still readable off the row. The ordinal badges are gone
@@ -530,21 +540,20 @@ export default function CommunityWhyScreen() {
 						sources={
 							profile
 								? profile.sources.map((src) => src.name).join(" · ")
-								: "Resident-stated attributes and interests from Nextdoor neighbourhood profiles."
+								: "Resident-stated attributes and interests from Nextdoor neighborhood profiles."
 						}
 						google={data.photoCredits ?? []}
+						beside={
+							<WrongOnPage place={{ communityId: data.id, name: data.name }} />
+						}
 					/>
-					<WrongOnPage place={{ communityId: data.id, name: data.name }} />
 				</View>
 			</ScrollView>
 			{viewing !== null && (
 				<PhotoViewer
 					photos={photos}
 					initialIndex={viewing}
-					onClose={() => {
-						setViewing(null);
-						setReviewed((n) => n + 1);
-					}}
+					onClose={() => setViewing(null)}
 				/>
 			)}
 		</View>
@@ -566,56 +575,13 @@ const styles = StyleSheet.create({
 		textAlign: "center",
 		paddingHorizontal: 32,
 	},
-	backBtn: {
-		paddingHorizontal: 18,
-		paddingVertical: 10,
-		borderRadius: radii.btn,
-		backgroundColor: colors.cta,
-	},
-	backTxt: { ...textStyles.footnote, color: colors.surface },
 
+	/** The name band (`NameBand`) bleeds out of this padding. */
 	body: { paddingHorizontal: 18, paddingTop: 20 },
-	/**
-	 * The page's name, on the band (phase492): the film, then a block of the
-	 * green with the name in white, then the page. Bled to the screen's edges
-	 * out of `body`'s padding.
-	 */
-	headline: {
-		flexDirection: "row",
-		alignItems: "baseline",
-		justifyContent: "space-between",
-		gap: 10,
-		marginHorizontal: -18,
-		marginTop: -20,
-		paddingHorizontal: 18,
-		paddingTop: 16,
-		paddingBottom: 15,
-		backgroundColor: colors.band,
-	},
-	name: {
-		...textStyles.title1,
-		fontWeight: "800",
-		color: colors.onBand,
-		flexShrink: 1,
-	},
-	place: { ...textStyles.footnote, fontSize: 16, color: colors.onBandDim },
-	/** The city and, after it, Map. */
-	where: { flexDirection: "row", alignItems: "center", gap: 10 },
-	mapPill: {
-		height: 28,
-		borderRadius: 14,
-		paddingHorizontal: 12,
-		justifyContent: "center",
-		borderWidth: 1.5,
-		borderColor: colors.onBand,
-	},
-	mapPressed: { opacity: 0.6 },
-	mapLabel: { ...textStyles.footnote, fontWeight: "600", color: colors.onBand },
 	bandWrap: { marginTop: 16 },
 	sectionHead: {
-		...textStyles.caption,
-		fontSize: 14,
-		color: colors.ink2,
+		...textStyles.sectionHead,
+		color: colors.ink,
 		marginTop: 26,
 		marginBottom: 10,
 	},
@@ -664,4 +630,6 @@ const styles = StyleSheet.create({
 		borderColor: colors.border,
 	},
 	chipTxt: { ...textStyles.footnote, fontSize: 16, color: colors.ink },
+	/** The two buttons of a place with no film, under its name. */
+	tour: { marginTop: 14 },
 });

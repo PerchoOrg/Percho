@@ -49,13 +49,37 @@
  *     move when the first one lands.
  *   · **A rank above the stage's paper band** — see `wrap`.
  *
+ * ── A question card's row (phase753) ───────────────────────────────────────
+ *
+ * Over a question the figures row is one line on what an answer does; over a
+ * trade-off, that line and the way to the You tab. `place-block.ts` says
+ * which; drawn at the figures row's height so the card does not move.
+ *
  * ── One figures row, on every card (phase831) ─────────────────────────────
  *
  * Owner off `/demos/card-figures-v1`: 「做a 所有卡片都用这个format 具体的字
  * 不一样 但是格式要一致」. A community's, a city's and a home's figures are
- * drawn the same way: under a hairline, in columns that stay put
- * (`figureColumnWeights`), each figure centred over its words, a hairline
- * between columns. The figure 19 bold, the words 12.5 grey.
+ * drawn the same way: under a hairline, each figure over its words, a line
+ * between each two. The figure 19 bold, the words 12.5 grey — the figure 17 since
+ * phase1103, on every card (owner, 2026-12-21, off
+ * `/demos/card-hoa-figure-v1`: 「17」), when a community's row became four
+ * with its HOA fee: at 19 the four did not fit whole.
+ *
+ * Since phase1110 (owner, 2026-12-21: 「上面4个空格能不能平均分空间？community
+ * tag和名字的左右两端能和下面这一行的最左右保持一致吗」, then 「词1 c」 off
+ * `/demos/card-figures-even-v2`) the first figure and its words stand
+ * against the left edge, the last against the right, the rest centred — and
+ * the name stands at the right end of its line, after the tag — so the tag,
+ * the name, Map and the figures all end on the same two edges. They had been
+ * columns by share, each figure centred.
+ *
+ * Since phase1114 (owner, 2026-12-21: 「为啥感觉这四个部分不均匀呢？」, 「我只看
+ * 到第一第二格之间有一条线 后面的没有」, then 「b」 off
+ * `/demos/card-figure-gaps-v1`) each figure is as wide as its own text and
+ * the space left over is shared out evenly, a line in the middle of each
+ * share. phase1110's slots were each as wide as the widest text any card
+ * puts there, so "Good" in the slot kept for "Top-rated" left a hole. The
+ * lines now move a little from card to card; the space does not.
  *
  * ── Figures are ways in, when there is somewhere to go ──────────────────────
  *
@@ -63,25 +87,29 @@
  * page (`onOpenCell` absent) it is text and nothing dims under a finger.
  */
 import type { GlanceCell } from "@percho/shared/glance";
-import { useMemo, useState } from "react";
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	View,
-	useWindowDimensions,
-} from "react-native";
+import { Fragment, useMemo, useState } from "react";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import type { PlaceBlockModel } from "../../lib/feed/place-block";
 import {
 	cellAccessibilityLabel,
 	deckProgress,
-	figureColumnWeights,
+	figureAlign,
 	mapAccessibilityLabel,
 	placeAccessibilityLabel,
 } from "../../lib/feed/place-block";
+import { PAGE_DISC } from "../../lib/page-bar";
 import { FACTS_ROW, GUTTER, PLACE_ROW, ROW_GAP } from "../../theme/feed-page";
 import { headerScale } from "../../theme/header-scale";
-import { colors, feedHeader, fonts } from "../../theme/tokens";
+import {
+	type KindWord,
+	colors,
+	feedHeader,
+	fonts,
+	kindFill,
+} from "../../theme/tokens";
+import { Text } from "../Text";
+import { BackDisc } from "../page-bar/PageBar";
+import { QuestionHeader } from "./QuestionHeader";
 
 /**
  * "Header left = existing card left + 8", the handoff's rule for anything
@@ -96,12 +124,24 @@ const PLACE_SIZE = 17;
 const MEASURE_WIDTH = 1000;
 
 // ─── The figures row (phase831) ──────────────────────────────────────
-const FIGURE_SIZE = 19;
+const FIGURE_SIZE = 17;
 const FIGURE_MIN_SCALE = 0.75;
 const LABEL_SIZE = 12.5;
 const LABEL_MIN_SCALE = 0.8;
-/** Inside a column, either side of its figure, off the hairlines. */
-const CELL_PAD = 4;
+/**
+ * The line between two figures, in the middle of the gap. A point wide and a
+ * fill: as a box with no width but its own hairline border, some of the three
+ * were not drawn on his phone (phase1114).
+ */
+const RULE_WIDTH = 1;
+const RULE_HEIGHT = 36;
+/** Either side of a line, so no figure touches it. */
+const RULE_PAD = 4;
+/**
+ * Given to the finger either side of a figure, which is only as wide as its
+ * text: under half the narrowest gap on any card (23.7), so no two overlap.
+ */
+const FIGURE_SLOP = 11;
 
 // ─── A community's card: its name first (phase795) ───────────────────
 //
@@ -115,6 +155,56 @@ const NAME_SIZE = 26;
 const NAME_MIN_SCALE = 0.55;
 const NAME_CITY_SIZE = 13;
 const NAME_CITY_GAP = 12;
+
+// ─── The kind, before the name (phase990) ────────────────────────────
+//
+// Owner, 2026-12-12, after word tags, drawn marks and a tag with a hole
+// (`/demos/film-subtitles-v3` … `-v8`): 「还是要写字进去 不要图」, then 「b」 —
+// the word in a deep-green tag with a pointed right end. The film no longer
+// says its name and kind; they are said here. The grey words went under the
+// name only when they did not fit beside it — which moved the tag; since
+// phase1009 they are always there (below). Since phase1652 each kind has its
+// own colour (`kindFill`); a community's is still the green.
+const KIND_HEIGHT = 24;
+const KIND_SIZE = 12.3;
+const KIND_PAD_LEFT = 11;
+const KIND_PAD_RIGHT = 7;
+/** How far the point reaches past the body. */
+const KIND_POINT = 9;
+const KIND_GAP = 9;
+
+// ─── Two lines, always (phase1009) ───────────────────────────────────
+//
+// Owner, 2026-12-12: 「每张卡片上面的city community tag因长度位置在上小变化
+// 有没有可能把第一行的位置固定」 — the tag and name sat one grey line higher
+// on every card whose grey words wrapped, 36 of 74 on show. Off
+// `/demos/card-name-row-v1` … `-v6`: the grey words always on a second line at
+// the right (A, 「第二行靠右」), Map after them — the block's old pill at 0.8
+// then, 「不要边框」, no outline and a solid pin (P2). The name's line sits
+// where a wrapped one did, so the figures and the card do not move.
+/** The name's line: its height, and its centre above the place row's top. */
+const NAME_LINE = 31;
+const NAME_LINE_CENTRE = 5;
+/**
+ * The second line: its height and top — halfway between a full-size name's
+ * baseline (14.3) and the figures' hairline (52), ~6 either side (「map
+ * button上下距离要一致」).
+ */
+const SECOND_LINE = 26;
+const SECOND_TOP = 20;
+/** The grey words → Map. */
+const WHERE_MAP_GAP = 10;
+const MAP_WORD_SIZE = 13.5;
+/** Pin → "Map". */
+const MAP_WORD_GAP = 4;
+/** The solid pin: whole height, and the white dot in its head. */
+const SOLID_PIN = 15;
+const SOLID_PIN_DOT = 3.4;
+/** What the 26-high line leaves of a 44 target, above and below Map. */
+const NAMED_MAP_SLOP = (PLACE_ROW - SECOND_LINE) / 2;
+
+// ─── A question card's row (phase753) ────────────────────────────────
+const NOTE_SIZE = 15;
 
 // ─── Map control B (handoff §4) ──────────────────────────────────────
 const MAP_WIDTH = 68;
@@ -165,6 +255,8 @@ const PIN_TIP_RATIO = 1.207;
 const PIN_HEAD = PIN_SIZE / PIN_TIP_RATIO;
 const PIN_STROKE = 1.4;
 const PIN_DOT = 3;
+/** The solid pin's head (phase1009), drawn the same way. */
+const SOLID_HEAD = SOLID_PIN / PIN_TIP_RATIO;
 
 /** Below 390 the 44pt place row scales under the touch floor; this gives it back. */
 const TOUCH_SLOP = 4;
@@ -202,12 +294,10 @@ interface PlaceBlockProps {
 				 * button」): the next card, where Map sits, and no title — the
 				 * home's card says all of it. Since phase834 (his pick B off
 				 * `/demos/next-home-v1`: 「那一行可以显示当前进度」) the row
-				 * between Back and Next shows which home of how many this is,
-				 * and Next is a disc that greys on the last home.
+				 * between Back and Next shows which home of how many this is.
+				 * After the last home Next is the deck's end page (phase1639).
 				 */
-				next?:
-					| { at: number; of: number; onPress?: (() => void) | undefined }
-					| undefined;
+				next?: { at: number; of: number; onPress: () => void } | undefined;
 		  }
 		| undefined;
 	/**
@@ -217,6 +307,10 @@ interface PlaceBlockProps {
 	onBack?: () => void;
 	/** Open the Explore page on a figure's part. Absent → figures are text. */
 	onOpenCell?: (cell: GlanceCell) => void;
+	/** A trade-off's "You tab": where the answers are kept and changed. */
+	onOpenYou?: () => void;
+	/** A question card's "My picks" (phase979): every answer, to change. */
+	onOpenPicks?: () => void;
 }
 
 export function PlaceBlock({
@@ -224,6 +318,8 @@ export function PlaceBlock({
 	facts,
 	onOpenMap,
 	onOpenCell,
+	onOpenYou,
+	onOpenPicks,
 	onBack,
 	header,
 }: PlaceBlockProps) {
@@ -239,44 +335,55 @@ export function PlaceBlock({
 			? 0
 			: (mapWidth || MAP_WIDTH * k) + PLACE_MAP_GAP * k;
 
-	// A community's card on the feed: its name, its city, its three figures.
-	// Map is on the place's Explore page, not here.
+	// A question card (phase979): the owner's header over the question
+	// (`QuestionHeader`). Where the screen has room for one row only, the
+	// question goes into the card (`QuestionFace`'s `titled`).
+	if (header === undefined && model.tune !== null) {
+		return (
+			<View style={styles.wrap}>
+				<QuestionHeader
+					title={model.tune.title}
+					withTitle={facts}
+					k={k}
+					edge={EDGE * k}
+					{...(onOpenPicks ? { onOpenPicks } : {})}
+				/>
+			</View>
+		);
+	}
+
+	// A community's or a city's card on the feed: its name, where it is and
+	// Map, its three figures. In a place's own deck, no Map (phase829).
 	const named = header === undefined ? model.named : null;
 	if (named !== null) {
 		return (
 			<View style={styles.wrap}>
 				<View style={styles.nameRow}>
 					{onBack !== undefined && (
-						<BackDisc
-							onPress={onBack}
-							k={k}
-							styles={styles}
-							extra={styles.nameBack}
-						/>
+						<PlaceBack onPress={onBack} k={k} extra={styles.nameBack} />
 					)}
-					<View
-						style={styles.nameLine}
-						accessible
-						accessibilityRole="header"
-						accessibilityLabel={`${named.name}, ${model.lead}`}
-					>
-						<Text
-							style={styles.name}
-							numberOfLines={1}
-							adjustsFontSizeToFit
-							minimumFontScale={NAME_MIN_SCALE}
-						>
-							{named.name}
-						</Text>
-						<Text style={styles.nameCity} numberOfLines={1}>
-							{model.lead}
-						</Text>
-					</View>
+					<NamedLine
+						name={named.name}
+						where={named.where}
+						kind={
+							model.metro
+								? "Metro area"
+								: model.kind === "city-tour"
+									? "City"
+									: "Community"
+						}
+						styles={styles}
+						k={k}
+						{...(onOpenMap
+							? { onOpenMap, mapLabel: mapAccessibilityLabel(model) }
+							: {})}
+					/>
 				</View>
 				{facts && (
 					<FiguresRow
 						cells={named.cells}
 						styles={styles}
+						k={k}
 						{...(onOpenCell ? { onOpenCell } : {})}
 					/>
 				)}
@@ -293,7 +400,7 @@ export function PlaceBlock({
 				{header !== undefined ? (
 					<>
 						{header.onBack !== undefined && (
-							<BackDisc onPress={header.onBack} k={k} styles={styles} />
+							<PlaceBack onPress={header.onBack} k={k} />
 						)}
 						{header.title !== "" && (
 							<View
@@ -366,12 +473,8 @@ export function PlaceBlock({
 				{header?.next !== undefined && (
 					<Pressable
 						onPress={header.next.onPress}
-						disabled={header.next.onPress === undefined}
 						accessibilityRole="button"
 						accessibilityLabel="Next home"
-						accessibilityState={{
-							disabled: header.next.onPress === undefined,
-						}}
 						hitSlop={{
 							top: MAP_SLOP + TOUCH_SLOP,
 							bottom: MAP_SLOP + TOUCH_SLOP,
@@ -380,19 +483,10 @@ export function PlaceBlock({
 						}}
 						style={({ pressed }) => [
 							styles.backDisc,
-							header.next?.onPress === undefined
-								? null
-								: pressed
-									? styles.nextPressed
-									: styles.nextDisc,
+							pressed ? styles.nextPressed : styles.nextDisc,
 						]}
 					>
-						<View
-							style={[
-								styles.nextArm,
-								header.next.onPress === undefined && styles.nextArmOff,
-							]}
-						/>
+						<View style={styles.nextArm} />
 					</Pressable>
 				)}
 
@@ -421,10 +515,32 @@ export function PlaceBlock({
 				)}
 			</View>
 
-			{facts && (
+			{facts && model.question !== null && (
+				<View style={styles.questionRow}>
+					<Text style={styles.note} numberOfLines={1}>
+						{model.question.note}
+					</Text>
+					{model.question.toYou && onOpenYou !== undefined && (
+						<Text style={styles.note} numberOfLines={1}>
+							Your answers are on the{" "}
+							<Text
+								style={styles.noteLink}
+								onPress={onOpenYou}
+								accessibilityRole="link"
+							>
+								You tab
+							</Text>
+							.
+						</Text>
+					)}
+				</View>
+			)}
+
+			{facts && model.question === null && (
 				<FiguresRow
 					cells={model.cells}
 					styles={styles}
+					k={k}
 					{...(onOpenCell ? { onOpenCell } : {})}
 				/>
 			)}
@@ -480,93 +596,108 @@ function DeckTrack({
 	);
 }
 
-/** The way back: a round disc with a chevron, at the row's left edge. */
-function BackDisc({
+/**
+ * The way back: the shared page bar's disc (phase915), at this block's scale
+ * and at the row's left edge.
+ */
+function PlaceBack({
 	onPress,
 	k,
-	styles,
 	extra,
 }: {
 	onPress: () => void;
 	k: number;
-	styles: BlockStyles;
 	extra?: BlockStyles["nameBack"];
 }) {
 	return (
-		<Pressable
+		<BackDisc
 			onPress={onPress}
-			accessibilityRole="button"
-			accessibilityLabel="Back"
+			scale={k}
 			hitSlop={{
 				top: MAP_SLOP + TOUCH_SLOP,
 				bottom: MAP_SLOP + TOUCH_SLOP,
 				left: EDGE * k,
 				right: MAP_SLOP,
 			}}
-			style={({ pressed }) => [
-				styles.backDisc,
-				extra,
-				pressed && styles.backPressed,
-			]}
-		>
-			<View style={styles.backArm} />
-		</Pressable>
+			style={extra}
+		/>
 	);
 }
 
 /**
- * The figures in their columns: each a way into its part of the place's
- * page when there is one (`onOpenCell`), text when there is not.
+ * The figures, the space between them shared out evenly: each a way into its
+ * part of the place's page when there is one (`onOpenCell`), text when there
+ * is not. A line in the middle of each gap.
  */
 function FiguresRow({
 	cells,
 	styles,
+	k,
 	onOpenCell,
 }: {
 	cells: readonly GlanceCell[];
 	styles: BlockStyles;
+	k: number;
 	onOpenCell?: (cell: GlanceCell) => void;
 }) {
-	const weights = figureColumnWeights(cells.length);
 	return (
 		<View style={styles.figuresRow}>
 			{cells.map((cell, i) => {
-				const column = [
+				const align = figureAlign(i, cells.length);
+				const cellStyle = [
 					styles.cell,
-					{ flexGrow: weights[i] ?? 1 },
-					i > 0 && styles.cellAfter,
+					align === "start" && styles.cellStart,
+					align === "end" && styles.cellEnd,
 				];
-				return onOpenCell !== undefined ? (
-					<Pressable
-						key={cell.label}
-						onPress={() => onOpenCell(cell)}
-						accessibilityRole="button"
-						accessibilityLabel={cellAccessibilityLabel(cell)}
-						style={({ pressed }) => [...column, pressed && styles.dim]}
-					>
-						<Figure cell={cell} styles={styles} />
-					</Pressable>
-				) : (
-					<View
-						key={cell.label}
-						style={column}
-						accessible
-						accessibilityLabel={cellAccessibilityLabel(cell)}
-					>
-						<Figure cell={cell} styles={styles} />
-					</View>
+				return (
+					<Fragment key={cell.label}>
+						{i > 0 && <View style={styles.rule} />}
+						{onOpenCell !== undefined ? (
+							<Pressable
+								onPress={() => onOpenCell(cell)}
+								accessibilityRole="button"
+								accessibilityLabel={cellAccessibilityLabel(cell)}
+								hitSlop={{ left: FIGURE_SLOP * k, right: FIGURE_SLOP * k }}
+								style={({ pressed }) => [...cellStyle, pressed && styles.dim]}
+							>
+								<Figure cell={cell} align={align} styles={styles} />
+							</Pressable>
+						) : (
+							<View
+								style={cellStyle}
+								accessible
+								accessibilityLabel={cellAccessibilityLabel(cell)}
+							>
+								<Figure cell={cell} align={align} styles={styles} />
+							</View>
+						)}
+					</Fragment>
 				);
 			})}
 		</View>
 	);
 }
 
-/** A figure over what it is a figure of, centred in its column. */
-function Figure({ cell, styles }: { cell: GlanceCell; styles: BlockStyles }) {
+/** A figure over what it is a figure of, both on the side `align` says. */
+function Figure({
+	cell,
+	align,
+	styles,
+}: {
+	cell: GlanceCell;
+	align: "start" | "center" | "end";
+	styles: BlockStyles;
+}) {
+	const side =
+		align === "start"
+			? styles.textStart
+			: align === "end"
+				? styles.textEnd
+				: null;
 	return (
 		<>
 			<Text
-				style={styles.figure}
+				style={[styles.figure, side]}
 				numberOfLines={1}
 				adjustsFontSizeToFit
 				minimumFontScale={FIGURE_MIN_SCALE}
@@ -574,7 +705,7 @@ function Figure({ cell, styles }: { cell: GlanceCell; styles: BlockStyles }) {
 				{cell.value}
 			</Text>
 			<Text
-				style={styles.label}
+				style={[styles.label, side]}
 				numberOfLines={1}
 				adjustsFontSizeToFit
 				minimumFontScale={LABEL_MIN_SCALE}
@@ -640,6 +771,94 @@ function PlaceLine({
 	);
 }
 
+/**
+ * The kind's tag and the name on the first line, the grey words and Map at
+ * the right of the second — on every card, whatever the name's length
+ * (phase1009). A name too long for its line gives up size, never its end.
+ * The tag at the left end, the name at the right (phase1110).
+ */
+function NamedLine({
+	name,
+	where,
+	kind,
+	styles,
+	k,
+	onOpenMap,
+	mapLabel,
+}: {
+	name: string;
+	where: string;
+	kind: KindWord;
+	styles: BlockStyles;
+	k: number;
+	/** Absent in a place's own deck: no Map there. */
+	onOpenMap?: () => void;
+	mapLabel?: string;
+}) {
+	return (
+		<View style={styles.namedBox}>
+			<View
+				style={styles.namedTop}
+				accessible
+				accessibilityRole="header"
+				accessibilityLabel={`${kind}: ${where ? `${name}, ${where}` : name}`}
+			>
+				<View style={styles.kind}>
+					<View style={[styles.kindBody, { backgroundColor: kindFill[kind] }]}>
+						<Text style={styles.kindWord} numberOfLines={1}>
+							{kind}
+						</Text>
+					</View>
+					<View
+						style={[styles.kindPoint, { borderLeftColor: kindFill[kind] }]}
+					/>
+				</View>
+				<Text
+					style={styles.name}
+					numberOfLines={1}
+					adjustsFontSizeToFit
+					minimumFontScale={NAME_MIN_SCALE}
+				>
+					{name}
+				</Text>
+			</View>
+			<View style={styles.namedSecond}>
+				<Text
+					style={styles.nameCity}
+					numberOfLines={1}
+					// Said with the name, in the header's label.
+					accessibilityElementsHidden
+					importantForAccessibility="no-hide-descendants"
+				>
+					{where}
+				</Text>
+				{onOpenMap !== undefined && (
+					<Pressable
+						onPress={onOpenMap}
+						accessibilityRole="button"
+						accessibilityLabel={mapLabel}
+						hitSlop={{
+							top: NAMED_MAP_SLOP * k,
+							bottom: NAMED_MAP_SLOP * k,
+							left: NAMED_MAP_SLOP * k,
+							right: EDGE * k,
+						}}
+						style={({ pressed }) => [styles.namedMap, pressed && styles.dim]}
+					>
+						<View style={styles.solidPin}>
+							<View style={styles.solidPinDrop} />
+							<View style={styles.solidPinDot} />
+						</View>
+						<Text style={styles.namedMapWord} numberOfLines={1}>
+							Map
+						</Text>
+					</Pressable>
+				)}
+			</View>
+		</View>
+	);
+}
+
 /** The block's sheet at one scale. Memoised by the component. */
 function sheet(k: number) {
 	return StyleSheet.create({
@@ -679,8 +898,8 @@ function sheet(k: number) {
 		},
 		/** A place's page: what keeps Map at the far edge of its header. */
 		fill: { flex: 1 },
-		/** A place's page: the way back, at the Map pill's height — a quiet
-		 * neutral disc beside Map's outline. */
+		/** A place's page: More and Next, at the Map pill's height — the twins
+		 * of the way back (the shared `BackDisc` since phase915). */
 		backDisc: {
 			width: MAP_HEIGHT * k,
 			minHeight: MAP_HEIGHT * k,
@@ -698,16 +917,6 @@ function sheet(k: number) {
 			height: MORE_DOT * k,
 			borderRadius: (MORE_DOT / 2) * k,
 			backgroundColor: feedHeader.backArm,
-		},
-		/** A chevron from two borders, pointing left; nudged to sit centred. */
-		backArm: {
-			width: BACK_ARM * k,
-			height: BACK_ARM * k,
-			marginLeft: (BACK_ARM / 3) * k,
-			borderLeftWidth: BACK_STROKE * k,
-			borderBottomWidth: BACK_STROKE * k,
-			borderColor: feedHeader.backArm,
-			transform: [{ rotate: "45deg" }],
 		},
 		/**
 		 * Centred on the SCREEN, not between the two controls — the disc is
@@ -797,7 +1006,6 @@ function sheet(k: number) {
 			borderColor: feedHeader.mapFill,
 			transform: [{ rotate: "45deg" }],
 		},
-		nextArmOff: { borderColor: feedHeader.trackOff },
 		/** Between Back and Next: the segments, then "3/12". */
 		track: {
 			flex: 1,
@@ -872,20 +1080,26 @@ function sheet(k: number) {
 			marginTop: ROW_GAP * k,
 			flexDirection: "row",
 			alignItems: "center",
+			justifyContent: "space-between",
 			borderTopWidth: StyleSheet.hairlineWidth,
 			borderTopColor: colors.border,
 		},
-		/** A column's share is `figureColumnWeights`'s, set per row. */
+		/** As wide as its text; it gives way before it overflows the row. */
 		cell: {
 			flexShrink: 1,
-			flexBasis: 0,
 			minWidth: 0,
 			alignItems: "center",
-			paddingHorizontal: CELL_PAD * k,
 		},
-		cellAfter: {
-			borderLeftWidth: StyleSheet.hairlineWidth,
-			borderLeftColor: colors.border,
+		cellStart: { alignItems: "flex-start" },
+		cellEnd: { alignItems: "flex-end" },
+		textStart: { textAlign: "left" },
+		textEnd: { textAlign: "right" },
+		/** In the middle of the gap between two figures. */
+		rule: {
+			width: RULE_WIDTH,
+			height: RULE_HEIGHT * k,
+			marginHorizontal: RULE_PAD * k,
+			backgroundColor: feedHeader.figureRule,
 		},
 		/**
 		 * No `lineHeight` on either line: iOS clips auto-shrunk text against an
@@ -913,21 +1127,76 @@ function sheet(k: number) {
 		nameRow: {
 			minHeight: PLACE_ROW * k,
 			flexDirection: "row",
+			alignItems: "stretch",
+		},
+		/** In a place's deck: the back disc, then the name — on its line. */
+		nameBack: {
+			alignSelf: "flex-start",
+			marginTop: (NAME_LINE_CENTRE - PAGE_DISC / 2) * k,
+			marginRight: NAME_CITY_GAP * k,
+		},
+		/** The row's whole height; its two lines are placed in it. */
+		namedBox: { flex: 1, minWidth: 0 },
+		/** The tag and the name: one place on every card, up into the room above. */
+		namedTop: {
+			position: "absolute",
+			left: 0,
+			right: 0,
+			top: (NAME_LINE_CENTRE - NAME_LINE / 2) * k,
+			height: NAME_LINE * k,
+			flexDirection: "row",
 			alignItems: "center",
 		},
-		/** In a place's deck: the back disc, then the name. */
-		nameBack: { marginRight: NAME_CITY_GAP * k },
-		nameLine: {
-			flex: 1,
-			minWidth: 0,
+		/** The grey words and Map, at the right of the second line. */
+		namedSecond: {
+			position: "absolute",
+			left: 0,
+			right: 0,
+			top: SECOND_TOP * k,
+			height: SECOND_LINE * k,
 			flexDirection: "row",
-			alignItems: "baseline",
-			justifyContent: "space-between",
+			alignItems: "center",
+			justifyContent: "flex-end",
 		},
-		/** Shrinks to the room the city leaves; the city never gives way. */
+		kind: {
+			flexDirection: "row",
+			flexShrink: 0,
+			marginRight: KIND_GAP * k,
+		},
+		kindBody: {
+			height: KIND_HEIGHT * k,
+			justifyContent: "center",
+			paddingLeft: KIND_PAD_LEFT * k,
+			paddingRight: KIND_PAD_RIGHT * k,
+			borderTopLeftRadius: 4 * k,
+			borderBottomLeftRadius: 4 * k,
+		},
+		kindWord: {
+			fontFamily: fonts.ui,
+			fontSize: KIND_SIZE * k,
+			fontWeight: "600",
+			color: "#FFFFFF",
+		},
+		/** The point: a triangle drawn with borders, in the body's colour. */
+		kindPoint: {
+			width: 0,
+			height: 0,
+			borderTopWidth: (KIND_HEIGHT / 2) * k,
+			borderBottomWidth: (KIND_HEIGHT / 2) * k,
+			borderLeftWidth: KIND_POINT * k,
+			borderTopColor: "transparent",
+			borderBottomColor: "transparent",
+		},
+		/**
+		 * Shrinks to the room its line has; the city is never cut. At the
+		 * line's right end (phase1110): the room after the tag goes before it,
+		 * so the name ends where Map and the figures end.
+		 */
 		name: {
 			flexShrink: 1,
 			minWidth: 0,
+			marginLeft: "auto",
+			textAlign: "right",
 			fontFamily: fonts.ui,
 			fontSize: NAME_SIZE * k,
 			fontWeight: "700",
@@ -936,10 +1205,60 @@ function sheet(k: number) {
 		},
 		nameCity: {
 			flexShrink: 0,
-			marginLeft: NAME_CITY_GAP * k,
 			fontFamily: fonts.ui,
 			fontSize: NAME_CITY_SIZE * k,
 			color: feedHeader.context,
 		},
+		/** Map without an outline (P2): a solid pin and the word, in green. */
+		namedMap: {
+			height: SECOND_LINE * k,
+			flexShrink: 0,
+			marginLeft: WHERE_MAP_GAP * k,
+			flexDirection: "row",
+			alignItems: "center",
+			gap: MAP_WORD_GAP * k,
+		},
+		namedMapWord: {
+			fontFamily: fonts.ui,
+			fontSize: MAP_WORD_SIZE * k,
+			fontWeight: "700",
+			color: feedHeader.accent,
+		},
+		solidPin: { width: SOLID_HEAD * k, height: SOLID_PIN * k },
+		/** The drop, filled: the outlined pin's box with no hole but the dot. */
+		solidPinDrop: {
+			position: "absolute",
+			left: 0,
+			top: 0,
+			width: SOLID_HEAD * k,
+			height: SOLID_HEAD * k,
+			borderTopLeftRadius: (SOLID_HEAD / 2) * k,
+			borderTopRightRadius: (SOLID_HEAD / 2) * k,
+			borderBottomLeftRadius: (SOLID_HEAD / 2) * k,
+			borderBottomRightRadius: 0,
+			backgroundColor: feedHeader.accent,
+			transform: [{ rotate: "45deg" }],
+		},
+		solidPinDot: {
+			position: "absolute",
+			left: ((SOLID_HEAD - SOLID_PIN_DOT) / 2) * k,
+			top: ((SOLID_HEAD - SOLID_PIN_DOT) / 2) * k,
+			width: SOLID_PIN_DOT * k,
+			height: SOLID_PIN_DOT * k,
+			borderRadius: (SOLID_PIN_DOT / 2) * k,
+			backgroundColor: "#FFFFFF",
+		},
+		/** The figures row's height and place, holding a line or two. */
+		questionRow: {
+			minHeight: FACTS_ROW * k,
+			marginTop: ROW_GAP * k,
+			gap: 2 * k,
+		},
+		note: {
+			fontFamily: fonts.ui,
+			fontSize: NOTE_SIZE * k,
+			color: feedHeader.context,
+		},
+		noteLink: { color: feedHeader.accent, fontWeight: "600" },
 	});
 }

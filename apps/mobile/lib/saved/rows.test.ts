@@ -50,6 +50,20 @@ describe("glanceFact", () => {
 		).toBe("$685K · A+ school grade · 6 min to I-85");
 	});
 
+	it("prints the price alone and the HOA fee with its words", () => {
+		expect(
+			glanceFact({
+				place,
+				cells: [
+					{ value: "$623K", label: "median home price", topic: "potential" },
+					{ value: "Good", label: "schools", topic: "schools" },
+					{ value: "2025", label: "year built" },
+					{ value: "$135/mo", label: "HOA fee" },
+				],
+			}),
+		).toBe("$623K · Good schools · 2025 year built · $135/mo HOA fee");
+	});
+
 	it("keeps the label of a schools figure past the letters", () => {
 		expect(
 			glanceFact({

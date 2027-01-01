@@ -33,6 +33,7 @@ import {
 } from "react-native";
 import MapView, { Circle, Marker } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { PageBar, PageTitle } from "../../components/page-bar/PageBar";
 import {
 	AREA_RADIUS_M,
 	type AreaSize,
@@ -53,8 +54,8 @@ import {
 	takeMaterial,
 } from "../../lib/agent/device";
 import { pointsOf } from "../../lib/agent/material";
-import { haptics } from "../../lib/haptics";
 import { CONSENT, SPOTLIGHT } from "../../lib/agent/words";
+import { haptics } from "../../lib/haptics";
 import { useAgentStore } from "../../state/agent";
 import { useAuthStore } from "../../state/auth";
 import { useUploadsStore } from "../../state/uploads";
@@ -70,7 +71,7 @@ type NewPlace = { name: string; lat: number; lng: number; size: AreaSize };
 
 export default function NewSpotlight() {
 	const insets = useSafeAreaInsets();
-	const reload = useAgentStore((s) => s.load);
+	const reload = useAgentStore((s) => s.reload);
 	const startUpload = useUploadsStore((s) => s.start);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
 
@@ -132,9 +133,7 @@ export default function NewSpotlight() {
 	};
 
 	const startFilm = async (
-		body:
-			| { communityId: string }
-			| { newPlace: NewPlace },
+		body: { communityId: string } | { newPlace: NewPlace },
 	) => {
 		setBusy(true);
 		const r = await createFilm(body);
@@ -147,20 +146,14 @@ export default function NewSpotlight() {
 	};
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.bar}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={8}
-					accessibilityRole="button"
-				>
-					<Text style={styles.barBtn}>
-						{step === "where" ? "‹ Back" : "Cancel"}
-					</Text>
-				</Pressable>
-				<Text style={styles.barTitle}>{SPOTLIGHT.create}</Text>
-				<View style={styles.barSpacer} />
-			</View>
+		<View style={styles.screen}>
+			{step === "where" ? (
+				<PageBar onBack={() => router.back()} />
+			) : (
+				<PageBar onClose={() => router.back()} />
+			)}
+			{/* The page's name over the camera; "Where is this?" is step 2's. */}
+			{step === "pick" && <PageTitle>{SPOTLIGHT.create}</PageTitle>}
 
 			{step === "pick" &&
 				(material.length === 0 ? (
@@ -236,7 +229,9 @@ function Start(props: {
 						<View style={[styles.corner, styles.cornerBR]} />
 						<View style={styles.shootWrap}>
 							<View style={styles.shutter}>
-								<View style={[styles.shutterDisc, pressed && styles.shutterDown]} />
+								<View
+									style={[styles.shutterDisc, pressed && styles.shutterDown]}
+								/>
 							</View>
 							<Text style={styles.shootTxt}>Take photos or video</Text>
 						</View>
@@ -250,8 +245,12 @@ function Start(props: {
 				style={({ pressed }) => [styles.libRow, pressed && styles.down]}
 			>
 				<View style={styles.stack}>
-					<View style={[styles.stackPic, styles.stackBack, styles.stackBlank]} />
-					<View style={[styles.stackPic, styles.stackFront, styles.stackBlankFront]} />
+					<View
+						style={[styles.stackPic, styles.stackBack, styles.stackBlank]}
+					/>
+					<View
+						style={[styles.stackPic, styles.stackFront, styles.stackBlankFront]}
+					/>
 				</View>
 				<Text style={styles.libTxt}>Choose from your photos</Text>
 				<Text style={styles.chev}>›</Text>
@@ -284,7 +283,11 @@ function Taken(props: {
 					onPressIn={() => haptics.press()}
 					accessibilityRole="button"
 					accessibilityLabel="Take another"
-					style={({ pressed }) => [styles.thumb, styles.more, pressed && styles.down]}
+					style={({ pressed }) => [
+						styles.thumb,
+						styles.more,
+						pressed && styles.down,
+					]}
 				>
 					<Text style={styles.morePlus}>＋</Text>
 				</Pressable>
@@ -304,7 +307,11 @@ function Taken(props: {
 				onPress={props.onPick}
 				onPressIn={() => haptics.press()}
 				accessibilityRole="button"
-				style={({ pressed }) => [styles.ghost, styles.ghostBelow, pressed && styles.down]}
+				style={({ pressed }) => [
+					styles.ghost,
+					styles.ghostBelow,
+					pressed && styles.down,
+				]}
 			>
 				<Text style={styles.ghostTxt}>Choose from your photos</Text>
 			</Pressable>
@@ -428,8 +435,8 @@ function PlaceCard(props: {
 			<Text style={styles.foundSmall}>
 				{[place.city, place.state].filter(Boolean).join(", ")}
 				{place.hasFilm
-					? " · it has a Percho film — yours will be your own version"
-					: " · no film yet — yours will be the one buyers see"}
+					? " · it has a Percho tour — yours will be your own version"
+					: " · no tour yet — yours will be the one buyers see"}
 			</Text>
 			<View style={styles.two}>
 				<Pressable
@@ -475,6 +482,7 @@ function MarkPlace(props: {
 }) {
 	const map = useRef<MapView>(null);
 	const [q, setQ] = useState("");
+	const [town, setTown] = useState("");
 	const [pin, setPin] = useState(props.centre);
 	// Once the agent has put the pin somewhere, a name no longer moves it.
 	const [placed, setPlaced] = useState(false);
@@ -484,25 +492,40 @@ function MarkPlace(props: {
 		null,
 	);
 	const name = q.trim();
+	const city = town.trim();
+	const { located, centre } = props;
 
-	const moveTo = (at: { lat: number; lng: number }) => {
+	const moveTo = (at: { lat: number; lng: number; city?: boolean }) => {
+		const span = at.city ? 0.15 : 0.025;
 		setPin(at);
 		map.current?.animateToRegion(
-			{ latitude: at.lat, longitude: at.lng, latitudeDelta: 0.025, longitudeDelta: 0.025 },
+			{
+				latitude: at.lat,
+				longitude: at.lng,
+				latitudeDelta: span,
+				longitudeDelta: span,
+			},
 			400,
 		);
 	};
 
 	useEffect(() => {
 		setMatch(null);
-		if (name.length < 3 || placed) return;
+		if (placed || (located ? name.length < 3 : name.length + city.length < 3))
+			return;
+		let alive = true;
 		const t = setTimeout(() => {
-			void locatePlace(name).then((r) => {
-				if (r.ok && r.data.at) moveTo(r.data.at);
-			});
+			void locatePlace(name, located ? { near: centre } : { city }).then(
+				(r) => {
+					if (alive && r.ok && r.data.at) moveTo(r.data.at);
+				},
+			);
 		}, 700);
-		return () => clearTimeout(t);
-	}, [name, placed]);
+		return () => {
+			alive = false;
+			clearTimeout(t);
+		};
+	}, [name, city, placed, located, centre]);
 
 	const area = { name, lat: pin.lat, lng: pin.lng, size };
 	const next = async () => {
@@ -531,7 +554,7 @@ function MarkPlace(props: {
 			<Text style={styles.sub}>
 				{props.located
 					? "What do you call it? Then put the pin on it."
-					: "Your photos don’t say where they were taken. What do you call this neighborhood? Then put the pin on it."}
+					: "Your photos don’t say where they were taken. What do you call this neighborhood, and what city is it in? Then put the pin on it."}
 			</Text>
 			<TextInput
 				style={styles.input}
@@ -542,6 +565,16 @@ function MarkPlace(props: {
 				autoCorrect={false}
 				autoFocus
 			/>
+			{!located && (
+				<TextInput
+					style={styles.input}
+					value={town}
+					onChangeText={setTown}
+					placeholder="City and state"
+					placeholderTextColor={colors.ink3}
+					autoCorrect={false}
+				/>
+			)}
 			<MapView
 				ref={map}
 				style={styles.map}
@@ -615,20 +648,6 @@ function MarkPlace(props: {
 
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
-	bar: {
-		height: 44,
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 20,
-	},
-	barBtn: { ...textStyles.headline, color: colors.accent, minWidth: 64 },
-	barTitle: {
-		...textStyles.headline,
-		color: colors.ink,
-		flex: 1,
-		textAlign: "center",
-	},
-	barSpacer: { minWidth: 64 },
 	body: { paddingHorizontal: 24, paddingTop: 8 },
 	title: { ...textStyles.title1, color: colors.ink, marginTop: 6 },
 	sub: {
@@ -709,11 +728,42 @@ const styles = StyleSheet.create({
 		height: 26,
 		borderColor: "rgba(255,255,255,0.85)",
 	},
-	cornerTL: { top: 18, left: 18, borderTopWidth: 2.5, borderLeftWidth: 2.5, borderTopLeftRadius: 7 },
-	cornerTR: { top: 18, right: 18, borderTopWidth: 2.5, borderRightWidth: 2.5, borderTopRightRadius: 7 },
-	cornerBL: { bottom: 18, left: 18, borderBottomWidth: 2.5, borderLeftWidth: 2.5, borderBottomLeftRadius: 7 },
-	cornerBR: { bottom: 18, right: 18, borderBottomWidth: 2.5, borderRightWidth: 2.5, borderBottomRightRadius: 7 },
-	shootWrap: { position: "absolute", left: 0, right: 0, bottom: 44, alignItems: "center", gap: 12 },
+	cornerTL: {
+		top: 18,
+		left: 18,
+		borderTopWidth: 2.5,
+		borderLeftWidth: 2.5,
+		borderTopLeftRadius: 7,
+	},
+	cornerTR: {
+		top: 18,
+		right: 18,
+		borderTopWidth: 2.5,
+		borderRightWidth: 2.5,
+		borderTopRightRadius: 7,
+	},
+	cornerBL: {
+		bottom: 18,
+		left: 18,
+		borderBottomWidth: 2.5,
+		borderLeftWidth: 2.5,
+		borderBottomLeftRadius: 7,
+	},
+	cornerBR: {
+		bottom: 18,
+		right: 18,
+		borderBottomWidth: 2.5,
+		borderRightWidth: 2.5,
+		borderBottomRightRadius: 7,
+	},
+	shootWrap: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: 44,
+		alignItems: "center",
+		gap: 12,
+	},
 	shutter: {
 		width: 84,
 		height: 84,
@@ -723,7 +773,12 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	shutterDisc: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.onCard },
+	shutterDisc: {
+		width: 64,
+		height: 64,
+		borderRadius: 32,
+		backgroundColor: colors.onCard,
+	},
 	shutterDown: { transform: [{ scale: 0.86 }], opacity: 0.85 },
 	shootTxt: { ...textStyles.headline, color: colors.onCard },
 	libRow: {
@@ -753,7 +808,12 @@ const styles = StyleSheet.create({
 	libTxt: { ...textStyles.headline, color: colors.ink, flex: 1 },
 	chev: { fontSize: 28, color: colors.ink3 },
 	down: { opacity: 0.82, transform: [{ scale: 0.98 }] },
-	takenTitle: { ...textStyles.title1, color: colors.ink, marginTop: 8, marginBottom: 16 },
+	takenTitle: {
+		...textStyles.title1,
+		color: colors.ink,
+		marginTop: 8,
+		marginBottom: 16,
+	},
 	more: {
 		alignItems: "center",
 		justifyContent: "center",

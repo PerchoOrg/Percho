@@ -1,4 +1,5 @@
 import {
+	areaDetailUrl,
 	cityAroundUrl,
 	cityDetailUrl,
 	communityAroundUrl,
@@ -21,12 +22,16 @@ export function readAheadUrls(
 		if (c?.kind === "community") return [communityDetailUrl(c.slug)];
 		if (c?.kind === "area" && c.unit.citySlug)
 			return [cityDetailUrl(c.unit.citySlug)];
+		// A metro area's page (phase1461); its film has no page after it.
+		if (c?.kind === "area" && c.unit.areaSlug)
+			return [areaDetailUrl(c.unit.areaSlug)];
 		return [];
 	};
 	const after = (c: FeedCardV3 | undefined): string[] => {
 		if (c?.kind === "community" && c.videoUrl && !c.spotlightBy)
 			return [communityAroundUrl(c.id)];
-		if (c?.kind === "area" && c.unit.citySlug)
+		// A card of photographs has no page after it (phase1554).
+		if (c?.kind === "area" && c.unit.citySlug && !c.unit.stills)
 			return [cityAroundUrl(c.unit.citySlug)];
 		return [];
 	};

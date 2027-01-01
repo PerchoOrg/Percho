@@ -1,5 +1,9 @@
+import type { CitySource } from "@percho/shared/city";
 import type { CommunityProfile } from "@percho/shared/community-profile";
+import type { InLang } from "@percho/shared/lang-served";
+import type { PriceTrend } from "@percho/shared/price-trend";
 import type { ReviewDimension } from "@percho/shared/review-dimensions";
+import type { FilmSubtitle } from "@percho/shared/subtitles";
 import type { TourSegment } from "@percho/shared/tour-buckets";
 /**
  * The community detail DTO client-side.
@@ -61,6 +65,8 @@ export interface CommunityPhotoDTO {
 	credit?: string;
 	width?: number;
 	height?: number;
+	/** What it shows, most of all first: `CommunityPhotoKind` (phase1553). Absent on an older API. */
+	shows?: string[];
 }
 
 /** One of a community's films, as its page lists it (phase515). */
@@ -84,15 +90,31 @@ export interface CommunityDetailDTO {
 	name: string;
 	city: string;
 	state: string;
+	/** Its city's page (phase1612); absent where it has none, and on an older API. */
+	cityPage?: { slug: string; photo?: string };
 	/** Absent when the row has no cover photo — the map's dots reach every
 	 *  active community, photo or not, and the hero shows the initial. */
 	heroUrl?: string;
 	/** Where it is, for the Saved tab's map view. Absent on an older API. */
 	center?: { lat: number; lng: number };
+	/**
+	 * Where Directions takes a buyer (phase1605): a street its homes stand on,
+	 * which `center` need not be. Absent where the server knows of none.
+	 */
+	visit?: { lat: number; lng: number };
 	/** The community's film — the SAME one the feed card plays. */
 	videoUrl?: string;
 	/** Present only when `videoUrl` is the assembled tour. */
 	tourSegments?: TourSegment[];
+	/**
+	 * The film's subtitles (phase990) — the film `videoUrl` / `bodyVideoUrl`
+	 * is, not the Spotlights in `films`. Absent when it has none.
+	 */
+	subtitles?: FilmSubtitle[];
+	/** Who took each Google photo, credited on the frame (phase1067). */
+	frameCredits?: FilmSubtitle[];
+	/** The page's lines and its film's subtitles in the buyer's language (phase1593). */
+	inLang?: InLang;
 	/**
 	 * The film without its end card, and its segments — what the feed card
 	 * plays where it draws its own last page. The page plays it too, so both
@@ -145,4 +167,37 @@ export interface CommunityDetailDTO {
 	 * always drew.
 	 */
 	profile?: CommunityProfile;
+	/**
+	 * The violent crime its city's police reported, for the page's Crime
+	 * section (phase1540). The city's figure, never the community's: absent
+	 * where the city has no department of its own, and on an older API.
+	 */
+	cityCrime?: {
+		rate: number;
+		stateRate: number;
+		usRate?: number;
+		/** "Georgia" */
+		against: string;
+		year: number;
+		/** "Alpharetta Police Department" */
+		agency: string;
+		source: CitySource;
+	};
+	/**
+	 * The figure of the force that serves this community, and whose it is: its
+	 * city's inside the limits, the county's outside them (phase1563). What the
+	 * page draws; `cityCrime` is for an app from before it. Absent where that
+	 * force has no figure, and on an older API.
+	 */
+	policeCrime?: PoliceCrime;
+	/** What homes have cost month by month (phase1596). Absent on an older API. */
+	priceTrend?: PriceTrend;
 }
+
+export type PoliceCrime = NonNullable<
+	CommunityDetailDTO["cityCrime"]
+> & {
+	level: "city" | "county";
+	/** "Suwanee", "Forsyth County" */
+	place: string;
+};

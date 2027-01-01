@@ -11,12 +11,15 @@ export const SPOTLIGHT = {
 	full: "Neighborhood Spotlight",
 	/** The Spotlight page's own title (owner 2026-11-29: 「title就写community spotlight」). */
 	page: "Community Spotlight",
-	section: "MY SPOTLIGHTS",
+	/** The agent's own, as the Agent tab and their page name them. */
+	mine: "My Spotlights",
 	create: "New spotlight",
+	/** In the Agent tab's ＋ (phase1148), beside "New Community Picks". */
+	add: "New Spotlight",
 	// "spotlight", never "film", on screen (owner 2026-11-29: 「用spotlight 不用film」).
 	ask: "Make spotlight",
 	making: "We're making your spotlight",
-	options: "IN YOUR SPOTLIGHT",
+	options: "In your Spotlight",
 	// Under the photos on a live Spotlight (phase446; owner 2026-11-29:
 	// 「下面再加一个button 说create a new spotlight啥的 如果没有新的照片 就说已经都加进去了」).
 	remake: "Make a new version",
@@ -44,4 +47,32 @@ export const STATE_LABEL = {
 	live: "Live",
 	not_published: "Needs changes",
 	off: "Off",
+} as const;
+
+/**
+ * An agent's lists of communities for a client (phase888). Owner 2026-12-10,
+ * picking the name off `/demos/client-picks-v2`: 「a」 — "Community Picks",
+ * the words the agent card on the first open already uses.
+ */
+export const PICKS = {
+	// Owner off `/demos/client-picks-v3`: 「a」.
+	create: "Send picks to a client",
+	/** In the Agent tab's ＋ (phase1148; owner: 「new community picks or new community tour」). */
+	add: "New Community Picks",
+	one: "Community Picks",
+	// Wording of phase900 (owner: 「a 可以」 off the v4 design).
+	watch: "Tell me about new homes",
+	watchLine: "When one lists in their budget here",
+} as const;
+
+/** The people an agent works with, a row each (phase1137). */
+export const CLIENTS = "Clients";
+
+/**
+ * A home looked up (phase977) — a client's Zillow link or an address, to the
+ * community it is in: what an agent's answer page says.
+ */
+export const LOOKUP = {
+	send: "Send to a client",
+	nearby: "Filmed nearby:",
 } as const;

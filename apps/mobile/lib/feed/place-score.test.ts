@@ -11,6 +11,7 @@ import {
 	type Ranked,
 	SCORE_WEIGHTS,
 	explainScore,
+	filmTags,
 	interleave,
 	placeMatches,
 	scoreItem,
@@ -26,6 +27,7 @@ import {
 	recomposeTail,
 } from "./generate-feed";
 import type { GeoUnit } from "./geo-unit";
+import { OPENERS } from "./opening";
 import {
 	areaFeatures,
 	communityFeatures,
@@ -40,6 +42,8 @@ import {
 	INTEREST_WEIGHTS,
 	type SignalState,
 	applyInterest,
+	applyLike,
+	applyOption,
 	applyQuestionSkip,
 	applySkip,
 	applySwipe,
@@ -172,14 +176,40 @@ const PLACES = [
 ];
 const POOL = { communities: PLACES, geoUnits: UNITS, listings: [] };
 
-const like = (s: SignalState, card: CommunityCardV3) =>
-	applySwipe(s, card, "right");
+const like = (s: SignalState, card: CommunityCardV3) => applyLike(s, card);
 const total = (
 	card: CommunityCardV3,
 	signals: SignalState,
 	priorities = defaultWeights(),
 ) =>
 	scorePlace(communityFeatures(card), scoreContext(signals, POOL, priorities));
+
+/**
+ * A buyer past the opening questions (phase759) — each swiped past twice, so
+ * none is asked — for the tests of the deck's films and of the trade-offs.
+ * The opening itself is `opening.test.ts`.
+ */
+const pastOpening = (s: SignalState): SignalState => ({
+	...s,
+	questionSkips: {
+		...Object.fromEntries(OPENERS.map((q) => [q.id, 2])),
+		...(s.questionSkips ?? {}),
+	},
+});
+
+/**
+ * A buyer who swiped past every question twice: no position asks, and the
+ * deck is its films.
+ */
+const pastQuestions = (s: SignalState): SignalState => ({
+	...s,
+	questionSkips: {
+		...Object.fromEntries(
+			TRADEOFFS.filter((q) => q.places).map((q) => [q.id, 2]),
+		),
+		...(s.questionSkips ?? {}),
+	},
+});
 
 /** The place questions, marked seen, for tests of the deck's order. */
 const NO_QUESTIONS = TRADEOFFS.filter((q) => q.places).map((q) => q.id);
@@ -229,18 +259,6 @@ describe("tasteOf — what the liked places have in common", () => {
 		expect(t.tags).toEqual({ quiet: 2, walkable: 2 });
 	});
 
-	it("lets a turned-down place count against its character, never its price", () => {
-		const t = tasteOf(applySwipe(EMPTY_SIGNALS, ashley, "left"), PLACES);
-		expect(t.price).toBeUndefined();
-		expect(t.tags).toEqual({
-			hip: -0.5,
-			outdoors: -0.5,
-			walkable: -0.5,
-			trails: -0.5,
-			dining: -0.5,
-		});
-	});
-
 	it("counts a place looked into for what the look was worth", () => {
 		const t = tasteOf(
 			applyInterest(EMPTY_SIGNALS, windward, INTEREST_WEIGHTS.explore),
@@ -279,14 +297,6 @@ describe("scorePlace", () => {
 		expect(total(hedgerows, s).parts.place).toBe(0);
 	});
 
-	it("counts a thumbs-down half: two of them undo one like in a city", () => {
-		let s = like(EMPTY_SIGNALS, windward);
-		s = applySwipe(s, whiteColumns, "left");
-		expect(total(ashley, s).parts.place).toBeGreaterThan(0);
-		s = applySwipe(s, ashley, "left");
-		expect(total(windward, s).parts.place).toBe(0);
-	});
-
 	it("does not sink a city for one quick skip", () => {
 		const s = applySkip(like(EMPTY_SIGNALS, windward), whiteColumns);
 		expect(total(ashley, s).parts.place).toBeGreaterThan(0);
@@ -316,10 +326,11 @@ describe("scorePlace", () => {
 		expect(total(sawnee, EMPTY_SIGNALS, schools).parts.stated).toBe(0);
 	});
 
-	it("weighs price, place and schools above a place's character", () => {
+	it("weighs price, place and schools above a place's character, and above every answer together", () => {
 		const { price, place, schools, tags, answers } = SCORE_WEIGHTS;
 		expect(price + place + schools).toBeGreaterThanOrEqual(65);
-		expect(tags + answers).toBeLessThan(Math.min(price, place));
+		expect(tags).toBeLessThan(schools);
+		expect(answers).toBeLessThan(Math.min(price, place));
 	});
 
 	it("puts the cheapest first for Cost and the closest first for Convenience", () => {
@@ -337,11 +348,12 @@ describe("scorePlace", () => {
 	});
 
 	it("lifts the neighbourhoods of a city hearted on its own card", () => {
-		const s = applySwipe(
-			EMPTY_SIGNALS,
-			{ kind: "area", id: "area-city:cumming", unit: CUMMING },
-			"right",
-		);
+		const s = applyLike(EMPTY_SIGNALS, {
+			kind: "area",
+			id: "area-city:cumming",
+			geoUnitId: CUMMING.id,
+			level: CUMMING.level,
+		});
 		expect(total(sawnee, s).parts.level).toBe(SCORE_WEIGHTS.level);
 		expect(total(windward, s).parts.level).toBe(0);
 		// A liked neighbourhood alone is not a liked city.
@@ -455,21 +467,22 @@ describe("the deck follows a like (generateFeed, recomposeTail)", () => {
 	});
 
 	it("reads the city films from the top of the ranking once there is one", () => {
-		const s = like(EMPTY_SIGNALS, windermere);
-		expect(deal(s, [windermere.id]).cards[0]?.id).toBe("area-city:cumming");
+		const s = pastQuestions(like(EMPTY_SIGNALS, windermere));
+		const { cards } = deal(s, [windermere.id]);
+		expect(cards.find((c) => c.kind === "area")?.id).toBe("area-city:cumming");
 	});
 
 	it("re-deals the tail from the whole pool, and leaves the head as it was", () => {
 		const cold = generateFeed({
 			stage: 4,
-			signals: EMPTY_SIGNALS,
+			signals: pastOpening(EMPTY_SIGNALS),
 			pool: POOL,
 			seenIds: [],
 			count: 8,
 			listings: false,
 		});
 		const deck = cold.cards;
-		const liked = like(EMPTY_SIGNALS, hedgerows);
+		const liked = pastOpening(like(EMPTY_SIGNALS, hedgerows));
 		const next = recomposeTail(deck, 4, {
 			stage: 4,
 			signals: liked,
@@ -548,7 +561,7 @@ describe("place questions (phase427)", () => {
 		id: string,
 		side: "left" | "right",
 		at?: number,
-	) => applySwipe(s, question(id), side, undefined, at);
+	) => applySwipe(s, question(id), side, at);
 	const ctx = (s: SignalState) => scoreContext(s, POOL, defaultWeights());
 
 	it("still deals the side not chosen within a hand", () => {
@@ -586,20 +599,31 @@ describe("place questions (phase427)", () => {
 		expect(order.indexOf("trees")).toBeLessThan(12);
 	});
 
-	it("are the seven the owner was shown, and the three of phase741", () => {
+	it("are the seven the owner was shown, the three of phase741, the opening's seven and phase968's three", () => {
 		expect(
 			TRADEOFFS.filter((t) => t.places)
 				.map((t) => t.id)
 				.sort(),
 		).toEqual([
+			"q-agent-area",
+			"q-area",
+			"q-budget",
+			"q-live",
+			"q-near",
+			"q-schools",
+			"q-stage",
+			"q-why",
 			"to-budget",
 			"to-closer-vs-more",
 			"to-club",
+			"to-drive",
 			"to-gate",
 			"to-highway",
 			"to-home-kind",
 			"to-outside-the-gate",
 			"to-quiet-vs-walkable",
+			"to-saturday",
+			"to-schools",
 			"to-side",
 			"to-trees-vs-new-streets",
 		]);
@@ -625,6 +649,18 @@ describe("place questions (phase427)", () => {
 				signals: [{ label: "39 restaurants nearby" }],
 			}).tags,
 		).toContain("dining");
+	});
+
+	it("reads the same off what the server says its film shows (phase1593)", () => {
+		const golf = { ...windermere, filmTags: ["club"] };
+		expect(communityFeatures(golf).tags).toContain("club");
+		expect(communityFeatures(golf).tags).not.toContain("trails");
+		expect(
+			filmTags("Windermere", ["Windermere Golf Course", "Lake Lanier"]),
+		).toEqual(["club"]);
+		expect(filmTags("Windermere", ["Windermere Lake Trail"])).toEqual([
+			"trails",
+		]);
 	});
 
 	it("matches each kind of side against a place's own figures", () => {
@@ -754,15 +790,54 @@ describe("place questions (phase427)", () => {
 		]);
 	});
 
+	it("counts an answer of a list or picture card as a door, an open one not at all (phase979)", () => {
+		const said = (id: string, option: string) =>
+			profileOf(applyOption(EMPTY_SIGNALS, question(id), option)).answers;
+		// For the places it asks for, half against what it turned from.
+		expect(said("to-drive", "highway")).toEqual([
+			{
+				chosen: { place: { field: "minutes", op: "lte", value: 8 } },
+				other: { place: { field: "minutes", op: "gte", value: 13 } },
+			},
+		]);
+		// A bigger home is by the homes sold there, not by the drive (phase1635).
+		expect(said("to-drive", "space")).toEqual([
+			{
+				chosen: { place: { field: "homeSqft", op: "gte", value: 3000 } },
+				other: { place: { field: "minutes", op: "lte", value: 8 } },
+			},
+		]);
+		// A picture answer asks for its places and turns from none.
+		expect(said("to-saturday", "trails")).toEqual([
+			{ chosen: { place: { field: "tag", tag: "trails" } } },
+		]);
+		// Schools in three steps: the middle one a lift, never a push down.
+		expect(said("to-schools", "some")).toEqual([
+			{ chosen: { place: { field: "grade", op: "lte", value: 2 } } },
+		]);
+		// "I work from home" and "Not a factor" narrow nothing.
+		expect(said("to-drive", "remote")).toEqual([]);
+		expect(said("to-schools", "none")).toEqual([]);
+	});
+
 	it("lifts the side chosen and lowers the other by half", () => {
 		const s = answer(EMPTY_SIGNALS, "to-highway", "right");
-		expect(total(whiteColumns, s).parts.answers).toBeCloseTo(
-			SCORE_WEIGHTS.answers,
-		);
-		expect(total(windward, s).parts.answers).toBeCloseTo(
-			-SCORE_WEIGHTS.answers / 2,
-		);
+		// One of six answers.
+		const one = SCORE_WEIGHTS.answers / 6;
+		expect(total(whiteColumns, s).parts.answers).toBeCloseTo(one);
+		expect(total(windward, s).parts.answers).toBeCloseTo(-one / 2);
 		expect(total(wards, s).parts.answers).toBe(0);
+	});
+
+	/** Owner, 2026-12-31: 「你喜欢的东西越多，那当然这个可以累加了」 (phase1635). */
+	it("adds the answers up: a place that meets two stands over one that meets one", () => {
+		const near = { ...whiteColumns, id: "near", dims: [] } as CommunityCardV3;
+		const both = { ...near, id: "both", dims: ["quiet"] } as CommunityCardV3;
+		const first = answer(EMPTY_SIGNALS, "to-highway", "right");
+		const s = applyOption(first, question("to-saturday"), "yard");
+		const part = (c: CommunityCardV3) => total(c, s).parts.answers;
+		expect(part(near)).toBeGreaterThan(0);
+		expect(part(both)).toBeCloseTo(2 * part(near));
 	});
 
 	it("keeps the budget chosen, and counts it in the liked price", () => {
@@ -773,7 +848,7 @@ describe("place questions (phase427)", () => {
 				place: { field: "priceNear" as const, value: 675_000 },
 			},
 		};
-		const s = applySwipe(EMPTY_SIGNALS, dealt, "left", undefined, 1000);
+		const s = applySwipe(EMPTY_SIGNALS, dealt, "left", 1000);
 		expect(s.answers?.[0]).toMatchObject({ value: 675_000, at: 1000 });
 		expect(Math.exp(tasteOf(s, PLACES).price?.centre ?? 0)).toBeCloseTo(
 			675_000,
@@ -796,23 +871,26 @@ describe("asking a place question (generateFeed)", () => {
 			listings: false,
 		}).cards;
 
-	it("may ask at the 2nd card, the 4th and every 4th after", () => {
-		expect([0, 1, 2, 3, 4, 6, 7, 11, 12].map(isQuestionPosition)).toEqual([
+	it("asks the trade-offs between the films: the 11th card, then every 4th (phase1514)", () => {
+		expect(
+			[0, 1, 2, 3, 5, 6, 7, 8, 10, 14, 16, 18].map(isQuestionPosition),
+		).toEqual([
 			false,
+			false,
+			false,
+			true,
+			true,
+			false,
+			false,
+			false,
+			true,
 			true,
 			false,
 			true,
-			false,
-			false,
-			true,
-			true,
-			false,
 		]);
-		const cards = deal(EMPTY_SIGNALS, 13);
-		// The second card is the budget: of the questions that may open a deck,
-		// the first in turn.
-		expect(cards[1]?.id).toBe("to-budget");
-		expect(cards[3]?.kind).toBe("tradeoff");
+		const cards = deal(pastOpening(EMPTY_SIGNALS), 13);
+		expect(cards[0]?.kind).not.toBe("tradeoff");
+		expect(cards[10]?.kind).toBe("tradeoff");
 		cards.forEach((c, i) => {
 			if (c.kind === "tradeoff") expect(isQuestionPosition(i)).toBe(true);
 		});
@@ -834,13 +912,18 @@ describe("asking a place question (generateFeed)", () => {
 		expect(cards.some((c) => c.kind === "tradeoff")).toBe(true);
 	});
 
-	it("deals the budget with two figures from what is left, both doors pictured", () => {
-		const q = deal(EMPTY_SIGNALS)[3];
+	it("deals a trade-off pictured — both doors, or every answer of a picture card", () => {
+		const q = deal(pastOpening(EMPTY_SIGNALS), 11)[10];
 		expect(q?.kind).toBe("tradeoff");
 		if (q?.kind !== "tradeoff") return;
-		if (q.id === "to-budget") {
-			expect(q.left.label).toMatch(/^Around \$\d/);
-			expect(q.left.place).toMatchObject({ field: "priceNear" });
+		if (q.options !== undefined) {
+			// phase968: four pictures, or a list under its own picture.
+			if (q.look === "grid") {
+				for (const o of q.options) expect(o.frame, o.id).toBeDefined();
+			} else {
+				expect(q.scene, q.id).toBeDefined();
+			}
+			return;
 		}
 		const l = q.left.photos?.length ?? 0;
 		expect(l).toBeGreaterThanOrEqual(2);
@@ -848,38 +931,36 @@ describe("asking a place question (generateFeed)", () => {
 	});
 
 	it("never asks one answered, or one swiped past twice", () => {
-		const first = deal(EMPTY_SIGNALS)[3];
+		const base = pastOpening(EMPTY_SIGNALS);
+		const at = (s: SignalState) => deal(s, 11)[10];
+		const first = at(base);
 		if (first?.kind !== "tradeoff") throw new Error("no question");
-		const answered = applySwipe(EMPTY_SIGNALS, first, "left");
-		expect(deal(answered)[3]?.id).not.toBe(first.id);
+		const answered = applySwipe(base, first, "left");
+		expect(at(answered)?.id).not.toBe(first.id);
 		const skipped = applyQuestionSkip(
-			applyQuestionSkip(EMPTY_SIGNALS, first.id),
+			applyQuestionSkip(base, first.id),
 			first.id,
 		);
-		expect(deal(skipped)[3]?.id).not.toBe(first.id);
+		expect(at(skipped)?.id).not.toBe(first.id);
 		// Once is not enough to drop it.
-		expect(deal(applyQuestionSkip(EMPTY_SIGNALS, first.id))[3]?.id).toBe(
-			first.id,
-		);
+		expect(at(applyQuestionSkip(base, first.id))?.id).toBe(first.id);
 	});
 
 	it("asks again straight after an answer while a question is open — no clock", () => {
 		let s = EMPTY_SIGNALS;
 		const asked = new Set<string>();
-		// The deck's first question: its second card while one of the opening
-		// three is open, its fourth after.
 		const next = (signals: SignalState) =>
 			deal(signals).find((c) => c.kind === "tradeoff");
-		// This pool of nine has two questions with two places on each side
-		// (phase741 asks for that; it could be asked four before): the second
-		// comes the moment the first is answered, and neither twice.
+		// The opening's two (phase786): the second comes the moment the
+		// first is answered, and neither twice.
 		for (let i = 0; i < 2; i++) {
 			const q = next(s);
-			if (q?.kind !== "tradeoff")
+			if (q?.kind !== "tradeoff" || q.options === undefined)
 				throw new Error(`no question (${[...asked]})`);
 			expect(asked.has(q.id)).toBe(false);
 			asked.add(q.id);
-			s = applySwipe(s, q, "left", undefined, i * 60_000);
+			s = applyOption(s, q, q.options[0]?.id ?? "", i * 60_000);
 		}
+		expect([...asked]).toEqual(["q-why", "q-budget"]);
 	});
 });

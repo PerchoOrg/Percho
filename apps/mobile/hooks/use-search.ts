@@ -35,6 +35,8 @@ async function fetchWithin(url: string): Promise<Response> {
 interface UseSearchResult {
 	/** null until a query is long enough and has resolved at least once. */
 	result: SearchResult | null;
+	/** The words `result` answers: the ones before, until these are answered. */
+	answers: string | null;
 	loading: boolean;
 	error: boolean;
 	retry: () => void;
@@ -45,6 +47,7 @@ export function useSearch(query: string): UseSearchResult {
 	const active = q.length >= MIN_QUERY_LEN;
 
 	const [result, setResult] = useState<SearchResult | null>(null);
+	const [answers, setAnswers] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState(false);
 	const [attempt, setAttempt] = useState(0);
@@ -55,6 +58,7 @@ export function useSearch(query: string): UseSearchResult {
 		if (!active) {
 			seq.current += 1;
 			setResult(null);
+			setAnswers(null);
 			setLoading(false);
 			setError(false);
 			return;
@@ -76,6 +80,7 @@ export function useSearch(query: string): UseSearchResult {
 				}
 				if (mine !== seq.current) return;
 				setResult(parsed);
+				setAnswers(q);
 				trackUsage({
 					type: "search",
 					q,
@@ -96,5 +101,5 @@ export function useSearch(query: string): UseSearchResult {
 
 	const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-	return { result, loading, error, retry };
+	return { result, answers, loading, error, retry };
 }

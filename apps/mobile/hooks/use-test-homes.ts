@@ -40,6 +40,7 @@ async function fetchTestHomes(): Promise<readonly ListingCardV3[]> {
 			limit: 12,
 			videosOnly: true,
 			listings: true,
+			places: false,
 		}),
 	);
 	if (!res.ok) throw new Error(`test homes: HTTP ${res.status}`);

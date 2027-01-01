@@ -15,12 +15,14 @@
  * are erased at compile time and cost nothing at runtime.
  */
 import type {
+	CommunityCommute,
 	CommunityHomeFacts,
 	CommunityProfile,
 } from "@percho/shared/community-profile";
 import type { PlaceGlance } from "@percho/shared/glance";
 import type { CardIconName } from "@percho/shared/icons";
 import type { PlaceMatch as SharedPlaceMatch } from "@percho/shared/recommend";
+import type { FilmSubtitle } from "@percho/shared/subtitles";
 import type { DimKey } from "@percho/shared/types";
 import type { GeoUnit } from "./geo-unit";
 
@@ -238,6 +240,17 @@ export interface CommunityCardV3 {
 	county?: string;
 	heroUrl: string;
 	videoUrl?: string;
+	/**
+	 * A place with no film (phase1554): its card's one photograph, `heroUrl`
+	 * too. The segment, the line and the credit are then that photograph's.
+	 */
+	stills?: readonly string[];
+	/**
+	 * The film's opening frame, sent with `videoUrl`: what the card shows while
+	 * the film loads. `heroUrl` is the community's cover, kept for thumbnails —
+	 * it is not a frame of the film (owner, 2026-12-16, Chestnut Hill).
+	 */
+	posterUrl?: string;
 	geoUnitId?: string;
 	/**
 	 * The community's own centroid — the point the map endpoint draws its dot
@@ -281,14 +294,14 @@ export interface CommunityCardV3 {
 	 * amenities), absent when unknown. Since phase174 these entries also drive
 	 * the card's place LABEL, not just the bar — the render worker used to burn
 	 * that label into the film and no longer does.
+	 *
+	 * Since phase1593 a film's are not here: they come with its subtitles as
+	 * its card is mounted (`useFilmWords`). A card of photographs has its one.
 	 */
 	tourSegments?: readonly {
 		name: string;
 		endFraction: number;
 		distance?: string;
-		/** Where the place is, when known: the label opens the map on it (phase596). */
-		lat?: number;
-		lng?: number;
 	}[];
 	/**
 	 * A city film's chapters, in film order — `name` is the chapter's label
@@ -297,6 +310,10 @@ export interface CommunityCardV3 {
 	 * follows `tourSegments`. Never set for a community.
 	 */
 	tourChapters?: readonly { name: string; endFraction: number }[];
+	/** What its film shows of its own, a golf course or a lake: the score's (`filmTags`, phase1593). */
+	filmTags?: readonly string[];
+	/** Whose the photograph is, on the frame's lower right (phase1067). A film's come with its subtitles. */
+	frameCredits?: readonly FilmSubtitle[];
 	/**
 	 * The place line and figures printed above the card (phase378) — worded
 	 * by the server, drawn as sent. Absent from an older server; the block
@@ -310,6 +327,21 @@ export interface CommunityCardV3 {
 	 * with fewer than five sales in the window, and from an older server.
 	 */
 	homeFacts?: CommunityHomeFacts;
+	/**
+	 * The drive from here to each place of work, off-peak and at rush hour
+	 * (phase1095) — Search's "Close to work" reads it, and a tile says the
+	 * minutes once a place of work is chosen. Absent from an older server and
+	 * for a community not yet measured.
+	 */
+	commute?: CommunityCommute;
+	/** The school district its own schools belong to (phase1096). Search's School area finds it. */
+	schoolDistrict?: string;
+	/**
+	 * The drive to the nearest highway, "6 min" / "to I-85" (phase1096). The
+	 * score and the parts of the metro read the highway here: the card's third
+	 * figure is the year built once the server sends this.
+	 */
+	highway?: { display: string; label: string };
 	/**
 	 * What homes here cost (phase776): the 10th to the 90th FMLS sale, or of
 	 * today's list prices where too few sold. The Search tile prints it and
@@ -337,6 +369,8 @@ export interface CommunityCardV3 {
 
 /** An agent a card credits, and how a buyer reaches them (phase442). */
 export interface SpotlightBy {
+	/** The agent's id: with it a buyer can message them here (phase1137). */
+	agentId?: string;
 	name: string;
 	brokerage: string | null;
 	phone: string | null;
@@ -415,8 +449,8 @@ export type SideMatch =
  *   `tag` / `notTag` — a character tag (`placeTags` in `place-score.ts`).
  *   `corridor`  — the highway its drive is to, by its trunk ("GA-400"); the
  *                 side-of-town question's two are chosen when it is dealt.
- *   `built` / `dues` / `homeKind` / `amenity` — what the homes sold there
- *                 are (`homeFacts`, from FMLS closed sales).
+ *   `built` / `dues` / `homeSqft` / `homeKind` / `amenity` — what the homes
+ *                 sold there are (`homeFacts`, from FMLS closed sales).
  *
  * One definition, the score's: `@percho/shared/recommend`.
  */
@@ -459,10 +493,16 @@ export interface TradeoffSideV3 {
 	/** How to test a place against this side — the place questions only. */
 	place?: PlaceMatch;
 	/**
+	 * A door that narrows nothing (phase759): "Not for us" under "Do schools
+	 * decide it?". Its `place` is only what pictures it; choosing it states no
+	 * condition and counts for and against no place.
+	 */
+	open?: true;
+	/**
 	 * A figure the door's second line says of the places on this side, worked
 	 * out when the card is dealt (phase741): the middle lot ("Lots around 0.4
 	 * acre"), the middle home ("Homes around 2,400 sq ft"), the middle dues
-	 * ("Dues around $240 a month"). What the choice costs or buys, in the
+	 * ("Around $240/mo"). What the choice costs or buys, in the
 	 * catalogue's own numbers. With too few places to say, `support` stands.
 	 */
 	figure?: "lotAcres" | "homeSqft" | "dues";
@@ -500,6 +540,63 @@ export interface TradeoffSideV3 {
 	homes?: number;
 }
 
+/**
+ * What an option of a list question asks of a place (phase759) — the
+ * conditions only an opening question states, read on the phone
+ * (`lib/feed/opening.ts`): a price band, a place to be near, a part of the
+ * metro (`regions.ts`).
+ */
+export type OptionMatch =
+	| { field: "priceBand"; from: number; to: number }
+	| { field: "near"; lat: number; lng: number; miles: number }
+	| { field: "region"; value: string };
+
+/** One row of a list question. */
+export interface QuestionOptionV3 {
+	id: string;
+	label: string;
+	/** A second, smaller line: "New to the area". */
+	support?: string;
+	/** Absent: the option narrows nothing ("Nowhere in particular"). */
+	where?: OptionMatch;
+	/**
+	 * A place question's answer (phase968): what choosing it asks of a place,
+	 * read by the score as a door's `place` is. `against` is what it counts
+	 * half against, as the door not chosen does — absent, it counts against
+	 * nothing.
+	 */
+	place?: PlaceMatch;
+	against?: PlaceMatch;
+	/** Narrows nothing: "I work from home". Counted for and against no place. */
+	open?: true;
+	/** The photograph a picture question's answer shows (a film frame). */
+	frame?: string;
+	/** Where in the frame to hold, as a share of its height (0 top, 1 foot). */
+	focusY?: number;
+	/** The glyph a list answer wears (`QuestionGlyph`). */
+	glyph?: QuestionGlyphName;
+	/** A third line under `support`: "Around 2,400 sq ft". */
+	detail?: string;
+	/**
+	 * A figure the third line says of the places this answer brings, worked
+	 * out when the card is dealt, as a door's `figure` is: the middle home, or
+	 * the middle drive to the highway.
+	 */
+	figure?: "homeSqft" | "minutes";
+}
+
+/** The glyphs a list question's answers wear (`components/cards/QuestionGlyph`). */
+export type QuestionGlyphName =
+	| "highway"
+	| "house"
+	| "laptop"
+	| "school"
+	| "book"
+	| "leaf"
+	| "key"
+	| "compass"
+	| "briefcase";
+
 export interface TradeoffCardV3 {
 	kind: "tradeoff";
 	id: string;
@@ -526,13 +623,42 @@ export interface TradeoffCardV3 {
 	 */
 	places?: boolean;
 	/**
-	 * Its turn among the questions that speak to the heaviest parts of the
-	 * score (phase741): 1 the budget (price), 2 the side of town (place), 3
-	 * the kind of home. They are asked first and in that order, and are the
-	 * only ones the deck's second card may be; the rest go by how evenly they
-	 * split the places.
+	 * Its turn among the opening questions (phase741; eight of them since
+	 * phase759, `part`). They are asked first and in that order; the rest of
+	 * the bank are trade-offs, asked by how evenly they split the places.
 	 */
-	first?: 1 | 2 | 3;
+	first?: number;
+	/**
+	 * Its turn among the trade-offs (phase1635; owner, 2026-12-31: 「可以先问
+	 * 房型」): those with one are asked first, in that order. Without one a
+	 * trade-off is asked by how evenly it splits the places.
+	 */
+	turn?: number;
+	/**
+	 * A buyer's answer to it is a condition on every place, as the budget is
+	 * (`conditionsOf`): the places that meet it come first, all of them.
+	 */
+	condition?: true;
+	/**
+	 * The opening questions' two parts (phase759; owner, 2026-12-07, on
+	 * `/demos/feed-questions-v2`: 「可以」): `move` is why, asked after the
+	 * third film (phase1514; before the first until then); `live` comes after
+	 * it — a buyer's budget (phase786).
+	 */
+	part?: "move" | "live";
+	/**
+	 * A list question (phase759): three to six rows, one to tap, in place of
+	 * the two doors — why are you here, how far along, a price band. `left`
+	 * and `right` are then empty and nothing draws them.
+	 */
+	options?: readonly QuestionOptionV3[];
+	/**
+	 * Kept for the answers it already has and never asked again: the
+	 * two-figure budget, which the price bands replaced (phase759); whether
+	 * they live in Atlanta, near where, which part and how far along, which
+	 * what someone does in Search and on the deck replaced (phase786).
+	 */
+	retired?: true;
 	/**
 	 * What it asks, when the bank asks one thing more than one way (phase741).
 	 * In this catalogue price, home size, lot, age and the drive move together
@@ -541,6 +667,32 @@ export interface TradeoffCardV3 {
 	 * one question, and one of them is asked.
 	 */
 	asks?: string;
+	/**
+	 * How the card is drawn (phase968, the owner's `Percho-V4.html`): four
+	 * pictures in a square (`grid`), a picture over a list of answers with
+	 * glyphs (`list`), or two pictures side by side (`duo`). Absent: the
+	 * older faces — `TradeoffFace`'s doors, `OptionsFace`'s buttons.
+	 */
+	look?: "grid" | "list" | "duo";
+	/** The question as the card sets it, its line break included. */
+	title?: string;
+	/** The line under it. */
+	hint?: string;
+	/** Its name on "My picks": "Weekends". */
+	topic?: string;
+	/** The picture over a `list` card's answers. */
+	scene?: "commute" | "school";
+	/**
+	 * A last row of a `list` card that is not an answer (phase1514): it goes
+	 * somewhere. The first question's "I'm a real estate agent" starts the
+	 * agent's sign-up (`state/role-ask.ts`).
+	 */
+	link?: {
+		to: "agent";
+		label: string;
+		support: string;
+		glyph: QuestionGlyphName;
+	};
 }
 
 export type FeedCardV3 =

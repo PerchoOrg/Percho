@@ -3,13 +3,11 @@
  * copies of it — this phone's and the account's — become one.
  *
  * The taste is what the feed has learned and been told: the signals
- * (`SignalState`), the places hidden for good, RECENT, and What matters to
- * you. Not what was seen: that is this phone's leafing, not the buyer.
+ * (`SignalState`), RECENT, and What matters to you. Not what was seen: that is
+ * this phone's leafing, not the buyer.
  *
  * The merge keeps everything either side knows, and where they disagree about
- * one place, the newer verdict wins — RECENT carries the time of each. A
- * heart on the old phone and a thumbs-down on the new one an hour later is a
- * thumbs-down.
+ * one place, the newer row of RECENT wins.
  *
  * Pure, and defensive about what comes back from the server: the row is the
  * buyer's own, written by this app, but a row from an older build or a broken
@@ -27,15 +25,17 @@ import {
 	type SignalState,
 	type TradeoffAnswer,
 } from "./signals";
+import { voidDowns } from "./void-downs";
 
 export const TASTE_VERSION = 1;
 
 export interface TasteState {
 	v: typeof TASTE_VERSION;
 	signals: SignalState;
-	hiddenIds: readonly string[];
 	recent: readonly RecentEntry[];
 	priorities: PriorityWeights;
+	/** What older builds held against a place is gone from it (`voidDowns`). */
+	downsVoid: true;
 }
 
 // ─── Reading what came back ─────────────────────────────────────────────────
@@ -86,6 +86,8 @@ function answers(v: unknown): TradeoffAnswer[] {
 					: {}),
 				...(typeof a.pick === "string" ? { pick: a.pick } : {}),
 				...(typeof a.pass === "string" ? { pass: a.pass } : {}),
+				...(typeof a.option === "string" ? { option: a.option } : {}),
+				...(typeof a.said === "string" ? { said: a.said } : {}),
 				...(typeof a.at === "number" ? { at: a.at } : {}),
 			},
 		];
@@ -101,11 +103,8 @@ function recentList(v: unknown): RecentEntry[] {
 		if (e.kind !== "listing" && e.kind !== "community" && e.kind !== "area") {
 			return [];
 		}
-		// No verdict is a film only shown (phase822); anything else is not ours.
-		const verdict = e.verdict;
-		if (verdict !== undefined && verdict !== "left" && verdict !== "right") {
-			return [];
-		}
+		// No verdict is a film only shown (phase822).
+		const verdict = e.verdict === "right" ? ("right" as const) : undefined;
 		return [
 			{
 				id: e.id,
@@ -133,7 +132,6 @@ export function readTaste(raw: unknown): TasteState | null {
 		geo: geo(s.geo),
 		dims: numberMap(s.dims),
 		likedCommunityIds: strings(s.likedCommunityIds),
-		passedCommunityIds: strings(s.passedCommunityIds),
 		likedListingIds: strings(s.likedListingIds),
 		swipesInStage: typeof s.swipesInStage === "number" ? s.swipesInStage : 0,
 		...(typeof s.tradeoffCount === "number"
@@ -151,9 +149,11 @@ export function readTaste(raw: unknown): TasteState | null {
 	};
 	return {
 		v: TASTE_VERSION,
-		signals,
-		hiddenIds: strings(raw.hiddenIds),
-		recent: recentList(raw.recent),
+		...voidDowns({
+			signals,
+			recent: recentList(raw.recent),
+			downsVoid: raw.downsVoid,
+		}),
 		priorities: normalizeWeights(raw.priorities),
 	};
 }
@@ -164,12 +164,10 @@ export function isBlankTaste(t: TasteState): boolean {
 	return (
 		s.geo.length === 0 &&
 		s.likedCommunityIds.length === 0 &&
-		s.passedCommunityIds.length === 0 &&
 		s.likedListingIds.length === 0 &&
 		(s.likedAreaIds ?? []).length === 0 &&
 		(s.answers ?? []).length === 0 &&
 		Object.keys(s.interest ?? {}).length === 0 &&
-		t.hiddenIds.length === 0 &&
 		t.recent.length === 0 &&
 		!hasStated(t.priorities)
 	);
@@ -208,9 +206,6 @@ export function mergeTaste(local: TasteState, server: TasteState): TasteState {
 	const recent = [...newest.values()]
 		.sort((x, y) => y.at - x.at)
 		.slice(0, RECENT_CAP);
-	const verdictOf = (id: string) => newest.get(id)?.verdict;
-	const keepLiked = (id: string) => verdictOf(id) !== "left";
-	const keepPassed = (id: string) => verdictOf(id) !== "right";
 
 	const a = local.signals;
 	const b = server.signals;
@@ -241,23 +236,12 @@ export function mergeTaste(local: TasteState, server: TasteState): TasteState {
 		...a,
 		geo: [...geoBy.values()],
 		dims: byMax(a.dims, b.dims),
-		likedCommunityIds: union(a.likedCommunityIds, b.likedCommunityIds).filter(
-			keepLiked,
-		),
-		passedCommunityIds: union(
-			a.passedCommunityIds,
-			b.passedCommunityIds,
-		).filter(keepPassed),
-		likedListingIds: union(a.likedListingIds, b.likedListingIds).filter(
-			keepLiked,
-		),
-		likedAreaIds: union(a.likedAreaIds ?? [], b.likedAreaIds ?? []).filter(
-			(unit) => keepLiked(`area-${unit}`),
-		),
+		likedCommunityIds: union(a.likedCommunityIds, b.likedCommunityIds),
+		likedListingIds: union(a.likedListingIds, b.likedListingIds),
+		likedAreaIds: union(a.likedAreaIds ?? [], b.likedAreaIds ?? []),
 		answers: [...answered.values()].sort((x, y) => (x.at ?? 0) - (y.at ?? 0)),
 		interest: byMax(a.interest, b.interest, stronger),
 		questionSkips: byMax(a.questionSkips, b.questionSkips),
-		skippedLayers: [...new Set([...a.skippedLayers, ...b.skippedLayers])],
 		swipesInStage: Math.max(a.swipesInStage, b.swipesInStage),
 		tradeoffCount: Math.max(a.tradeoffCount ?? 0, b.tradeoffCount ?? 0),
 		...((a.scope ?? b.scope) ? { scope: a.scope ?? b.scope } : {}),
@@ -266,13 +250,11 @@ export function mergeTaste(local: TasteState, server: TasteState): TasteState {
 	return {
 		v: TASTE_VERSION,
 		signals,
-		hiddenIds: union(local.hiddenIds, server.hiddenIds).filter(
-			(id) => verdictOf(id) !== "right",
-		),
 		recent,
 		// What the buyer SAID on this phone stands; else what they said before.
 		priorities: hasStated(local.priorities)
 			? local.priorities
 			: server.priorities,
+		downsVoid: true,
 	};
 }

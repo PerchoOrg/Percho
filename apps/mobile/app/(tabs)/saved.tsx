@@ -1,7 +1,3 @@
-import {
-	COMMUNITY_COMPARE_MAX,
-	COMMUNITY_COMPARE_MIN,
-} from "@percho/shared/community-compare";
 /**
  * Saved tab (spec-v3 05 §5.2) — the shortlist, grouped by place.
  *
@@ -12,21 +8,41 @@ import {
  * area becomes a header, is argued once in `lib/saved/shelves.ts` — read it
  * there rather than here.
  *
- * Two controls in the top right, both his ask:
- *   · FILTER — Everything / Homes / Communities / Cities. Deliberately an
- *     icon and a popover, not the segment chips deleted in phase187: those
+ * Three controls, all his ask:
+ *   · FILTER — Everything / Homes / Communities / Cities. Deliberately a
+ *     popover, not the segment chips deleted in phase187: those
  *     were a permanent bar that ate a row and forced you into one segment,
- *     this costs nothing until opened and defaults to Everything.
+ *     this costs nothing until opened and defaults to Everything. It sits
+ *     beside Compare, right of the title, the same button (phase1091; owner,
+ *     2026-12-21: 「saved页面 compare和filter能放在一排一致吗」, and of the two
+ *     ways drawn on `/demos/search-saved-v1`, 「saved听你的」 — both in the
+ *     title's row). From phase927 it had a row of its own under the title
+ *     (「右上角只留一个compare 另外一个filtering感觉可以移到下面」), a taller
+ *     button than Compare; he was told this takes that back. The kind alone
+ *     since phase1600 (owner, 2026-12-31: 「收藏里的filtering去掉在哪里的选项
+ *     太多了」): the cities were a second list under it, one row each.
+ *   · SORT (phase1600; 「同时能不能增加一个排序的功能」) — as saved, by price
+ *     either way, or by city, which puts a city's saves together
+ *     (`lib/saved/sort.ts`). The same button and the same popover.
+ *   · SIZE (phase1624; owner, 2026-12-31: 「要用那种横屏那种 一行只有一个卡片
+ *     的那种形式」) — Search's own button and Search's own choice, kept once
+ *     for both (`state/finder.ts`): two across, or one wide photograph a row.
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
  *     要说compare" — it names what the mode is for) — turns cards (and area headers) into checkboxes, up to
  *     COMPARE_MAX. The FIRST pick sets the kind and the rest dim: homes,
- *     neighbourhoods and areas have three different compare tables and there
- *     is no such thing as comparing a house against a county.
+ *     communities, cities and metro areas (phase1553) are each compared among
+ *     themselves (`lib/saved/pick.ts`). A saved city with no page of its own
+ *     is dimmed from the start: cities are compared by their pages, and the
+ *     county table that took the rest went with the county page in phase1083.
  *
- * Removal lives in Select mode too. It used to be a "Remove" link repeated on
- * every row — the most destructive action given the most permanent real
- * estate. A shortlist has exactly two verbs, compare and prune, and Select is
- * where both now happen.
+ * Removal is the heart on each tile (phase1083; owner, 2026-12-20: 「全部按照
+ * 推荐的做」, on `/demos/app-subtraction-v1`). From phase272 it lived in the
+ * Compare mode — pick, then a red "Remove" in the bar — which hid the one
+ * thing a shortlist is pruned with two taps down, and the You tab's "places
+ * you liked" list was the other place to do it. The heart is the card's own
+ * (`state/verdict.ts`): off, the place leaves Saved and its like is undone.
+ * The tile stays where it is, faded, until the tab is left, so a mistaken
+ * tap is put back with a second one (`lib/saved/lifted.ts`).
  *
  * ── What §5.2 wants and still CAN'T ship ────────────────────────────────────
  *   · Must-haves — Explore-side feature saving does not exist anywhere (no
@@ -36,22 +52,25 @@ import {
  *     "gone" signal and renders as such, at the foot.
  *
  * ── Views, as of phase386 ───────────────────────────────────────────────────
- * Owner: "saved 重新设计一下 支持多种视图". The shelves above are one of three
- * ways to lay the same shortlist out, switched under the title and remembered
- * (`state/saved-view.ts`): Towns (the shelves), Grid (photographs) and List
- * (compact rows). The two new ones are flat — a saved area is a tile of its
- * own there — and each tile carries a line of what its page found. Filter and
- * Select work the same in all three. A fourth, Map, was taken out in phase502:
+ * Owner: "saved 重新设计一下 支持多种视图". The shelves above were one of three
+ * ways to lay the same shortlist out, switched under the title and
+ * remembered: Towns (the shelves), Grid (photographs) and List
+ * (rows). Towns became the Filter's "Where" in phase961 (owner: 「city可以放
+ * 到filter里」), and Sort's "City" in phase1600.
+ * Grid and List are flat — a saved area is a tile of its own — and write a
+ * save in the same words (phase961, 「saved list 和grid保持文字一致格式」). A fourth, Map, was taken out in phase502:
  * its map-over-a-rail-of-cards is the Search map's own preview now
- * (`components/search/MapRail.tsx`, phase503).
+ * (`components/search/MapRail.tsx`, phase503). List was taken out in
+ * phase1083 (owner, 2026-12-20: 「好」 — it said the grid's words again beside
+ * a smaller photograph): the shortlist is the grid. The row under the
+ * title, which held the Filter alone after that, went in phase1091.
  *
  * Rows come from `state/saved-rows.ts` (phase465): what each save resolved to
  * is kept on the device and fetched as soon as the saved list is known, so the
  * tab opens drawn; a kept row is fetched again each launch.
  */
-import { fmlsNumberLabel } from "@percho/shared/fmls";
 import type { Area } from "@percho/shared/lenses";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
@@ -59,59 +78,60 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
+	useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
-import {
-	KindTag,
-	SavedGrid,
-	SavedList,
-} from "../../components/saved/SavedViews";
+import { Text } from "../../components/Text";
+import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
+import { PhoneSaves } from "../../components/saved/PhoneSaves";
+import { SavedGrid } from "../../components/saved/SavedViews";
+import { TileSizeButton } from "../../components/search/TileSizeButton";
 import { useAreas } from "../../hooks/use-areas";
-import { useFeedPool } from "../../hooks/use-feed-pool";
+import { askPlaceCard, useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
+import { coverCardUrl } from "../../lib/api/base";
 import { areasByKey } from "../../lib/areas/areas-dto";
-import {
-	AREA_COMPARE_MAX,
-	AREA_COMPARE_MIN,
-} from "../../lib/areas/compare-areas";
 import { countyKeyForPoint } from "../../lib/areas/locate";
-import {
-	CITY_COMPARE_MAX,
-	CITY_COMPARE_MIN,
-	citySlugsOf,
-} from "../../lib/city/compare-visuals";
+import type { GeoUnit } from "../../lib/feed/geo-unit";
+import { isMetroArea, unitHref, unitInPool } from "../../lib/feed/metro-area";
 import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
-import { areaUnitId, glanceFact } from "../../lib/saved/rows";
+import { cityLines } from "../../lib/place/lines";
+import { openPlace } from "../../lib/place/open-card";
+import { type Lifted, lift, withLifted } from "../../lib/saved/lifted";
+import {
+	BOUNDS,
+	PICK_KINDS,
+	compareRoute,
+	pickKindOf,
+} from "../../lib/saved/pick";
+import { areaUnitId } from "../../lib/saved/rows";
 import {
 	type SavedTile,
-	type Shelf,
 	type ShelfEntry,
 	buildShelves,
 	buildTiles,
-	shelfCountLine,
-	shelfListingIds,
 } from "../../lib/saved/shelves";
+import { SORTS, type SavedSort, sortSaves } from "../../lib/saved/sort";
 import { useAuthStore } from "../../state/auth";
+import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
+import { usePhonePicks } from "../../state/phone-picks";
 import { useSavedStore } from "../../state/saved";
 import {
 	type SavedRow,
 	keepArea,
-	loadSavedRow,
 	refreshSavedRows,
 	useSavedRowsStore,
 } from "../../state/saved-rows";
-import {
-	SAVED_VIEWS,
-	SAVED_VIEW_LABEL,
-	useSavedViewStore,
-} from "../../state/saved-view";
+import { clearLike, toggleLike } from "../../state/verdict";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
+
+/** The saved places already asked the server for. */
+const askedFor = new Set<string>();
 
 /** Which kinds the filter can narrow to. `all` is the default and the norm. */
 type Filter = "all" | "listing" | "community" | "area";
@@ -132,19 +152,25 @@ const FILTERS_WITH_HOMES: readonly Filter[] = [
 ];
 const FILTERS_NO_HOMES: readonly Filter[] = ["all", "community", "area"];
 
-/** Per-kind compare bounds, so the action bar can speak in the right units. */
-const BOUNDS = {
-	listing: { min: COMPARE_MIN, max: COMPARE_MAX, noun: "homes" },
-	community: {
-		min: COMMUNITY_COMPARE_MIN,
-		max: COMMUNITY_COMPARE_MAX,
-		noun: "communities",
+/** The empty state's three covers: left and right behind, the third in front. */
+const FAN = [
+	{ left: 8, top: 26, transform: [{ rotate: "-8deg" }] },
+	{ left: 150, top: 24, transform: [{ rotate: "7deg" }] },
+	{
+		left: 77,
+		top: 8,
+		width: 136,
+		height: 182,
+		transform: [{ rotate: "-1deg" }],
 	},
-	area: { min: AREA_COMPARE_MIN, max: AREA_COMPARE_MAX, noun: "cities" },
-} as const;
+] as const;
+
+/** What the title's row keeps from its buttons: its edges, the gap, a title still read. */
+const BESIDE_BTNS = 20 + 64 + 8 + 20;
 
 export default function SavedTab() {
 	const insets = useSafeAreaInsets();
+	const { width } = useWindowDimensions();
 	const allItems = useSavedStore((s) => s.items);
 	// The communities-only build (`lib/listings-in-app.ts`) shows no homes. A
 	// home saved by an earlier build stays on the account; it is only not
@@ -153,8 +179,6 @@ export default function SavedTab() {
 	// owner: 「saved home 在saved里没显示」).
 	const showHomes = useHomesOn() === true || LISTINGS_IN_APP;
 	const FILTERS = showHomes ? FILTERS_WITH_HOMES : FILTERS_NO_HOMES;
-	/** What the empty state promises to keep. */
-	const SAVED_NOUN = showHomes ? "Homes" : "Communities";
 	const items = useMemo(
 		() => (showHomes ? allItems : allItems.filter((i) => i.kind !== "listing")),
 		[allItems, showHomes],
@@ -163,26 +187,87 @@ export default function SavedTab() {
 	const toggle = useSavedStore((s) => s.toggle);
 	const signedIn = useAuthStore((s) => s.session !== null);
 	const authHydrated = useAuthStore((s) => s.hydrated);
+	/**
+	 * The saves whose heart came off on this visit, as they were drawn
+	 * (`lib/saved/lifted.ts`): their tiles stay until the tab is left.
+	 */
+	const [lifted, setLifted] = useState<readonly Lifted<ShelfEntry>[]>([]);
+	useFocusEffect(useCallback(() => () => setLifted([]), []));
+	// The last heart taken off leaves its tile on the page, not the empty state.
+	const emptyShown =
+		hydrated &&
+		((items.length === 0 && lifted.length === 0) ||
+			(authHydrated && !signedIn));
+
+	// Liked on an agent's list with no account (phase1643): on this phone until
+	// there is one, and until that one has them. `heartsOff`: taken off on this
+	// visit, their tiles there until the tab is left.
+	const phoneLists = usePhonePicks((s) => s.lists);
+	const [heartsOff, setHeartsOff] = useState<ReadonlySet<string>>(new Set());
+	useFocusEffect(useCallback(() => () => setHeartsOff(new Set()), []));
+	const phoneSaves = phoneLists.filter((l) =>
+		l.places.some((p) => p.liked || heartsOff.has(p.id)),
+	);
 
 	// Area rows resolve from the pool (a bookmarked CITY card's unit is pool
-	// data, not a detail endpoint) — same source the Search tab reads.
+	// data, not a detail endpoint) — same source the Search tab reads. The
+	// empty state reads it too, for the covers it fans above its words.
 	const stage = useFunnelStore((s) => s.stage);
 	const { pool } = useFeedPool({
 		stage,
 		cities: [],
 		likedCommunityIds: [],
-		enabled: items.some((i) => i.kind === "area"),
+		enabled: emptyShown || items.some((i) => i.kind === "area"),
 	});
+	const covers = pool.communities
+		.map((c) => c.heroUrl)
+		.filter(Boolean)
+		.slice(0, 3)
+		.map(coverCardUrl);
 
 	// What each save resolved to, kept across launches (`state/saved-rows.ts`).
 	const rows = useSavedRowsStore((s) => s.rows);
 	const keptAreas = useSavedRowsStore((s) => s.areas);
 	const [filter, setFilter] = useState<Filter>("all");
-	const view = useSavedViewStore((s) => s.view);
-	const setView = useSavedViewStore((s) => s.setView);
-	const [popOpen, setPopOpen] = useState(false);
+	const [sort, setSort] = useState<SavedSort>("saved");
+	const tileSize = useFinderStore((s) => s.tiles);
+	const setTileSize = useFinderStore((s) => s.setTiles);
+	/** Which button's popover is open. */
+	const [pop, setPop] = useState<"filter" | "sort" | null>(null);
+	/** Where the title's row ends on screen — a popover opens under it. */
+	const [popTop, setPopTop] = useState(0);
 	const [selecting, setSelecting] = useState(false);
 	const [picked, setPicked] = useState<string[]>([]);
+
+	/**
+	 * The saved cities and metro areas with no film (phase1554): the pool does
+	 * not hold them, so each is asked for once, and kept after that as any
+	 * other is.
+	 */
+	const [asked, setAsked] = useState<Readonly<Record<string, GeoUnit>>>({});
+	const unitOf = useCallback(
+		(unitId: string) => unitInPool(pool, unitId) ?? asked[unitId],
+		[pool, asked],
+	);
+	useEffect(() => {
+		if (pool.geoUnits.length === 0) return;
+		for (const item of items) {
+			if (item.kind !== "area" || keptAreas[item.id]) continue;
+			const id = areaUnitId(item.id);
+			const [kind, slug] = id.split(":");
+			if (!slug || (kind !== "city" && kind !== "area")) continue;
+			if (unitInPool(pool, id) || askedFor.has(id)) continue;
+			askedFor.add(id);
+			void askPlaceCard({ kind, slug }).then((card) => {
+				if (card?.kind !== "area") {
+					// Not said: asked again when the tab next has reason to.
+					askedFor.delete(id);
+					return;
+				}
+				setAsked((had) => ({ ...had, [id]: card.unit }));
+			});
+		}
+	}, [items, keptAreas, pool]);
 
 	// Lens metrics for the saved AREAS. A saved area is a city; the numbers are
 	// per county, so each city is placed by its centroid — see `locate.ts` for
@@ -214,7 +299,9 @@ export default function SavedTab() {
 	 */
 	const placeLineFor = useCallback(
 		(unitId: string): string | undefined => {
-			const geo = pool.geoUnits.find((u) => u.id === unitId);
+			const geo = unitOf(unitId);
+			// A metro area is in no one county: its name and its state.
+			if (geo && isMetroArea(geo)) return `${geo.name}, ${geo.state}`;
 			const place = geo?.glance?.place;
 			if (place) return [place.lead, place.rest].filter(Boolean).join(" · ");
 			const county = countyOf(unitId)?.name;
@@ -222,7 +309,7 @@ export default function SavedTab() {
 			const line = [city, county && `${county} County`].filter(Boolean);
 			return line.length > 0 ? line.join(" · ") : undefined;
 		},
-		[pool.geoUnits, countyOf],
+		[unitOf, countyOf],
 	);
 
 	// The rows are fetched as soon as the saved list is known; opening the tab
@@ -230,27 +317,55 @@ export default function SavedTab() {
 	useEffect(refreshSavedRows, []);
 
 	/** Every save, flattened to what the shelf builder needs. */
-	const entries = useMemo((): ShelfEntry[] => {
+	const savedEntries = useMemo((): ShelfEntry[] => {
 		return items.map((item): ShelfEntry => {
 			if (item.kind === "area") {
 				const unit = areaUnitId(item.id);
-				const geo = pool.geoUnits.find((u) => u.id === unit);
-				const key = countyOf(unit)?.key;
+				// A city's unit, or a metro area's (phase1461).
+				const geo = unitOf(unit);
 				const placeLine = placeLineFor(unit);
 				// The pool has not answered yet: what this area was last time.
 				const kept = keptAreas[item.id];
 				if (!geo && kept) return kept;
-				const fact = glanceFact(geo?.glance);
+				const href = unitHref(geo);
+				if (geo && isMetroArea(geo)) {
+					// Its tile is a city's, over its state alone.
+					return {
+						id: item.id,
+						kind: "area",
+						place: geo.name,
+						center: geo.centroid,
+						lines: {
+							...cityLines({
+								name: geo.name,
+								...(geo.glance ? { glance: geo.glance } : {}),
+							}),
+							where: geo.state,
+						},
+						...(placeLine ? { placeLine } : {}),
+						...(geo.heroUrl ? { thumbUrl: geo.heroUrl } : {}),
+						...(href ? { href } : {}),
+					};
+				}
+				const county = geo?.glance?.place.rest ?? countyOf(unit)?.name;
 				return {
 					id: item.id,
 					kind: "area",
 					...(geo ? { place: geo.name, center: geo.centroid } : {}),
+					...(geo
+						? {
+								lines: cityLines({
+									name: geo.name,
+									state: geo.state,
+									...(county ? { county } : {}),
+									...(geo.glance ? { glance: geo.glance } : {}),
+								}),
+							}
+						: {}),
 					...(placeLine ? { placeLine } : {}),
-					...(key ? { areaKey: key } : {}),
-					...(fact ? { fact } : {}),
 					// The flat views draw an area as a tile: its photo, its page.
 					...(geo?.heroUrl ? { thumbUrl: geo.heroUrl } : {}),
-					...(geo?.citySlug ? { href: `/city/${geo.citySlug}` } : {}),
+					...(href ? { href } : {}),
 				};
 			}
 			const r = rows[item.id];
@@ -264,23 +379,38 @@ export default function SavedTab() {
 				...(r.thumbUrl ? { thumbUrl: r.thumbUrl } : {}),
 				href: r.href,
 				...(r.mlsNumber ? { mlsNumber: r.mlsNumber } : {}),
-				...(r.fact ? { fact: r.fact } : {}),
-				...(r.priceRange ? { priceRange: r.priceRange } : {}),
+				...(r.lines ? { lines: r.lines } : {}),
 				...(r.center ? { center: r.center } : {}),
 			};
 		});
-	}, [items, rows, keptAreas, pool.geoUnits, countyOf, placeLineFor]);
+	}, [items, rows, keptAreas, unitOf, countyOf, placeLineFor]);
 
 	useEffect(() => {
-		for (const e of entries) {
+		for (const e of savedEntries) {
 			if (e.kind === "area" && e.place) keepArea(e);
 		}
-	}, [entries]);
+	}, [savedEntries]);
+
+	/** What the tab draws: the saves, and those just lifted where they stood. */
+	const entries = useMemo(
+		() => withLifted(savedEntries, lifted),
+		[savedEntries, lifted],
+	);
+	/** The lifted saves whose heart is still off. */
+	const unsaved = useMemo(() => {
+		const saved = new Set(allItems.map((i) => i.id));
+		return new Set(
+			lifted.map((l) => l.entry.id).filter((id) => !saved.has(id)),
+		);
+	}, [lifted, allItems]);
 
 	const shownEntries = useMemo(
 		() =>
-			filter === "all" ? entries : entries.filter((e) => e.kind === filter),
-		[entries, filter],
+			sortSaves(
+				entries.filter((e) => filter === "all" || e.kind === filter),
+				sort,
+			),
+		[entries, filter, sort],
 	);
 	const { shelves, unplaced } = useMemo(
 		() => buildShelves(shownEntries),
@@ -289,65 +419,46 @@ export default function SavedTab() {
 	/** The same saves, flat — what the grid and the list draw. */
 	const tiles = useMemo(() => buildTiles(shownEntries), [shownEntries]);
 
+	/** The saves picked, in the order they were picked. */
+	const picks = useMemo(
+		() => picked.flatMap((id) => entries.find((e) => e.id === id) ?? []),
+		[picked, entries],
+	);
 	/** The kind the first pick locked us into, if anything is picked. */
-	const lockedKind = useMemo((): keyof typeof BOUNDS | null => {
-		const first = picked[0];
-		if (!first) return null;
-		const e = entries.find((x) => x.id === first);
-		return e ? e.kind : null;
-	}, [picked, entries]);
+	const lockedKind = picks[0] ? pickKindOf(picks[0]) : null;
+	/**
+	 * The saves a tap cannot pick: a city with no page of its own, and, once
+	 * one is picked, every save of another kind.
+	 */
+	const unpickable = useMemo(
+		() =>
+			new Set(
+				entries
+					.filter((e) => {
+						const kind = pickKindOf(e);
+						return !kind || (lockedKind !== null && kind !== lockedKind);
+					})
+					.map((e) => e.id),
+			),
+		[entries, lockedKind],
+	);
 
 	const closeSelect = () => {
 		setSelecting(false);
 		setPicked([]);
 	};
 
-	const togglePick = (id: string, kind: ShelfEntry["kind"]) => {
-		if (lockedKind && lockedKind !== kind) return;
+	const togglePick = (tile: SavedTile) => {
+		const kind = pickKindOf(tile);
+		if (!kind || unpickable.has(tile.id)) return;
 		setPicked((p) => {
-			if (p.includes(id)) return p.filter((x) => x !== id);
-			return p.length < BOUNDS[kind].max ? [...p, id] : p;
+			if (p.includes(tile.id)) return p.filter((x) => x !== tile.id);
+			return p.length < BOUNDS[kind].max ? [...p, tile.id] : p;
 		});
 	};
 
-	/**
-	 * The distinct county keys behind the picked areas.
-	 *
-	 * Two saved cities can sit in ONE county — Marietta and Smyrna are both
-	 * Cobb — and a table comparing a county against itself is not a
-	 * comparison. So the area route de-duplicates, and the bar refuses to
-	 * open on fewer than two distinct keys rather than drawing twin columns.
-	 */
-	const pickedAreaKeys = useMemo(() => {
-		if (lockedKind !== "area") return [];
-		const keys = picked
-			.map((id) => entries.find((e) => e.id === id)?.areaKey)
-			.filter((k): k is string => k !== undefined);
-		return [...new Set(keys)];
-	}, [picked, entries, lockedKind]);
-
-	/**
-	 * The picked areas as city pages, when every one has a page (phase402):
-	 * those open the city comparison, which compares the cities themselves —
-	 * so two in one county are fine. `null` sends the pick to the county table.
-	 */
-	const pickedCitySlugs = useMemo(
-		() =>
-			lockedKind === "area"
-				? citySlugsOf(
-						picked.map((id) => entries.find((e) => e.id === id)?.href),
-					)
-				: null,
-		[picked, entries, lockedKind],
-	);
-
 	const canCompare =
-		lockedKind !== null &&
-		(lockedKind === "area"
-			? pickedCitySlugs
-				? pickedCitySlugs.length >= CITY_COMPARE_MIN
-				: pickedAreaKeys.length >= AREA_COMPARE_MIN
-			: picked.length >= BOUNDS[lockedKind].min);
+		lockedKind !== null && picks.length >= BOUNDS[lockedKind].min;
 
 	/**
 	 * How many towns the current picks span.
@@ -358,39 +469,33 @@ export default function SavedTab() {
 	 * it just was not said. So the bar says it, before you pick and after.
 	 */
 	const pickedTowns = useMemo(() => {
-		const towns = picked
-			.map((id) => entries.find((e) => e.id === id)?.place)
+		const towns = picks
+			.map((e) => e.place)
 			.filter((p): p is string => p !== undefined);
 		return new Set(towns).size;
-	}, [picked, entries]);
+	}, [picks]);
 
 	const openCompare = () => {
 		if (!lockedKind || !canCompare) return;
-		if (lockedKind === "listing") {
-			router.push({ pathname: "/compare", params: { ids: picked.join(",") } });
-		} else if (lockedKind === "community") {
-			router.push({
-				pathname: "/compare-communities",
-				params: { ids: picked.join(",") },
-			});
-		} else if (pickedCitySlugs) {
-			router.push({
-				pathname: "/compare-cities",
-				params: { slugs: pickedCitySlugs.slice(0, CITY_COMPARE_MAX).join(",") },
-			});
-		} else {
-			router.push({
-				pathname: "/compare-areas",
-				params: { keys: pickedAreaKeys.slice(0, AREA_COMPARE_MAX).join(",") },
-			});
-		}
+		router.push(compareRoute(lockedKind, picks) as never);
 		closeSelect();
 	};
 
-	/** A tile in a flat view: a pick while selecting, otherwise its page. */
+	/**
+	 * A tile: a pick while selecting; otherwise a home's page, or a place's
+	 * card in a deck of the places on the tab (phase1469).
+	 */
 	const pressTile = (t: SavedTile) => {
-		if (selecting) return togglePick(t.id, t.kind);
-		if (t.href) return router.push(t.href as never);
+		if (selecting) return togglePick(t);
+		if (t.href && t.kind === "listing") return router.push(t.href as never);
+		if (t.href) {
+			void openPlace(
+				tiles.flatMap((x) => x.href ?? []),
+				t.href,
+				"saved",
+			);
+			return;
+		}
 		// An area with no page of its own opens on the Search map, as its shelf
 		// header does.
 		if (t.kind === "area") {
@@ -400,47 +505,125 @@ export default function SavedTab() {
 			});
 		}
 	};
-	const flat = { tiles, selecting, picked, lockedKind, onPress: pressTile };
+	/**
+	 * A tile's heart — the card's own (`state/verdict.ts`). Off: the place
+	 * leaves Saved, its like is undone, and the tile is held where it stands.
+	 * On again, for a tile held with its heart off: saved and liked as before.
+	 */
+	const pressHeart = (t: SavedTile) => {
+		if (unsaved.has(t.id)) {
+			toggleLike({
+				id: t.id,
+				kind: t.kind,
+				title: t.lines.name,
+				subtitle: t.lines.where,
+				...(t.thumbUrl ? { thumbUrl: t.thumbUrl } : {}),
+				...(t.kind === "area" ? { geoUnitId: areaUnitId(t.id) } : {}),
+			});
+			return;
+		}
+		setLifted((held) => lift(held, entries, t.id));
+		clearLike(t.id, t.kind);
+	};
+	const flat = {
+		size: tileSize,
+		tiles,
+		selecting,
+		picked,
+		unsaved,
+		unpickable,
+		onPress: pressTile,
+		onHeart: pressHeart,
+	};
 	const fmlsShown = tiles.some((t) => t.mlsNumber);
 
-	const removePicked = () => {
-		for (const id of picked) {
-			const e = entries.find((x) => x.id === id);
-			if (e) toggle(id, e.kind);
-		}
-		closeSelect();
-	};
+	if (emptyShown && phoneSaves.length > 0) {
+		return (
+			<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
+				<View style={styles.hdr}>
+					<Text style={styles.title}>Saved</Text>
+				</View>
+				<PhoneSaves
+					lists={phoneSaves}
+					off={heartsOff}
+					onOff={(id) => setHeartsOff((had) => new Set(had).add(id))}
+					signedIn={signedIn}
+				/>
+			</View>
+		);
+	}
 
-	if (hydrated && (items.length === 0 || (authHydrated && !signedIn))) {
+	if (emptyShown) {
 		// §5.5's Saved empty state — always a way back to the main loop. Signed
 		// out it doubles as the sign-in prompt: saves live on the account now,
 		// and signed out this tab shows nothing else — not even area entries
 		// an older build kept on the device, so compare needs an account too.
+		// Laid out as `/demos/saved-signin-v1` B (phase996; owner: 「有点丑」,
+		// then 「b」): the page keeps its title; three community covers from the
+		// feed, fanned, show what this tab will hold; one line, one full-width
+		// button. Until the feed has three covers, a heart on a disc stands in.
+		// No "Back to feed" — the Feed tab is right below.
 		return (
-			<View style={[styles.screen, styles.center]}>
-				<Text style={styles.emptyTitle}>
-					{signedIn
-						? `${SAVED_NOUN} you like will live here`
-						: `Sign in to keep the ${SAVED_NOUN.toLowerCase()} you like`}
-				</Text>
-				{!signedIn && (
+			<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
+				<View style={styles.hdr}>
+					<Text style={styles.title}>Saved</Text>
+				</View>
+				<View style={styles.empty}>
+					{covers.length === 3 ? (
+						<View style={styles.fan}>
+							{covers.map((uri, i) => (
+								<Image
+									key={uri}
+									source={{ uri }}
+									style={[styles.fanCard, FAN[i]]}
+									resizeMode="cover"
+								/>
+							))}
+							<View style={styles.fanHeart}>
+								<RedlineIcon
+									name="heart"
+									size={24}
+									color={colors.accent}
+									weight="fill"
+									// The fill font's heart overflows its box and is
+									// clipped; drawn at the outline's size it is whole.
+									matchOutline
+								/>
+							</View>
+						</View>
+					) : (
+						<View style={styles.emptyDisc}>
+							<RedlineIcon
+								name="heart"
+								size={34}
+								color={colors.accent}
+								weight="fill"
+								matchOutline
+							/>
+						</View>
+					)}
+					<Text style={styles.emptyTitle}>
+						{signedIn ? "Nothing saved yet" : "Keep what you like"}
+					</Text>
+					<Text style={styles.emptySub}>
+						{signedIn
+							? "Tap the heart on a film and it lands here."
+							: "Sign in, and every place you heart is saved here."}
+					</Text>
 					<Pressable
-						style={styles.backBtn}
-						onPress={() => router.push("/auth")}
+						style={[styles.emptyBtn, signedIn && styles.emptyBtnGhost]}
+						onPress={() =>
+							signedIn ? router.navigate("/(tabs)/feed") : router.push("/auth")
+						}
 						accessibilityRole="button"
 					>
-						<Text style={styles.backTxt}>Sign in</Text>
+						<Text
+							style={[styles.emptyBtnTxt, signedIn && styles.emptyBtnTxtGhost]}
+						>
+							{signedIn ? "Browse the feed" : "Sign in"}
+						</Text>
 					</Pressable>
-				)}
-				<Pressable
-					style={signedIn ? styles.backBtn : styles.backLink}
-					onPress={() => router.navigate("/(tabs)/feed")}
-					accessibilityRole="button"
-				>
-					<Text style={signedIn ? styles.backTxt : styles.backLinkTxt}>
-						Back to feed
-					</Text>
-				</Pressable>
+				</View>
 			</View>
 		);
 	}
@@ -448,17 +631,90 @@ export default function SavedTab() {
 	// Selecting is only offered once some ONE kind has a pair. Gating on the
 	// total instead would offer the mode to a buyer holding one home and one
 	// neighbourhood, where the kind-lock makes every second tap illegal — a
-	// mode you can enter but cannot finish.
-	const canSelect = (["listing", "community", "area"] as const).some(
-		(k) => items.filter((i) => i.kind === k).length >= COMPARE_MIN,
+	// mode you can enter but cannot finish. A city with no page is no half of
+	// a pair, for the same reason.
+	const canSelect = PICK_KINDS.some(
+		(k) =>
+			savedEntries.filter((e) => pickKindOf(e) === k).length >= BOUNDS[k].min,
+	);
+	const headButton = (
+		opens: "filter" | "sort",
+		word: string,
+		on: boolean,
+		label: string,
+	) => (
+		<Pressable
+			style={[
+				styles.iconBtn,
+				opens === "filter" && styles.filterBtn,
+				on && styles.iconBtnOn,
+			]}
+			onPress={() => setPop(pop === opens ? null : opens)}
+			accessibilityRole="button"
+			accessibilityLabel={label}
+			accessibilityState={{ expanded: pop === opens }}
+		>
+			<Text style={[styles.iconTxt, on && styles.iconTxtOn]} numberOfLines={1}>
+				{word}
+			</Text>
+		</Pressable>
+	);
+	const popRow = (
+		key: string,
+		label: string,
+		on: boolean,
+		choose: () => void,
+		count?: number,
+	) => (
+		<Pressable
+			key={key}
+			style={styles.popRow}
+			onPress={() => {
+				choose();
+				setPop(null);
+			}}
+			accessibilityRole="button"
+			accessibilityState={{ selected: on }}
+		>
+			<Text style={[styles.popTxt, on && styles.popTxtOn]}>{label}</Text>
+			<Text style={on ? styles.popTxtOn : styles.popCount}>
+				{on ? "✓" : count}
+			</Text>
+		</Pressable>
 	);
 	const bounds = lockedKind ? BOUNDS[lockedKind] : null;
+	// Cities are not "across cities", nor are metro areas.
+	const inTowns = lockedKind === "listing" || lockedKind === "community";
 
 	return (
 		<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
-			<View style={styles.hdr}>
-				<Text style={styles.title}>Saved</Text>
-				<View style={styles.hdrBtns}>
+			<View
+				style={[styles.hdr, styles.hdrOverGrid]}
+				onLayout={(e) =>
+					setPopTop(e.nativeEvent.layout.y + e.nativeEvent.layout.height)
+				}
+			>
+				{/* Smaller where the word is long and the buttons beside it too
+				    ("Guardado · Filtro · Comparar"). */}
+				<Text
+					style={[styles.title, styles.titleByBtns]}
+					numberOfLines={1}
+					adjustsFontSizeToFit
+				>
+					Saved
+				</Text>
+				<View style={[styles.hdrBtns, { maxWidth: width - BESIDE_BTNS }]}>
+					{/* What the shortlist shows, and in what order. Words, not glyphs:
+					    a word is its own label. Filter says what it is narrowed to; the
+					    order can be read off the tiles, and three buttons beside the
+					    title have no room for its words. */}
+					{headButton(
+						"filter",
+						filter === "all" ? "Filter" : FILTER_LABEL[filter],
+						filter !== "all",
+						"Filter saved items",
+					)}
+					{headButton("sort", "Sort", sort !== "saved", "Sort saved items")}
 					{canSelect && (
 						<Pressable
 							style={[styles.iconBtn, selecting && styles.iconBtnOn]}
@@ -470,38 +726,12 @@ export default function SavedTab() {
 							</Text>
 						</Pressable>
 					)}
-					<Pressable
-						style={[styles.iconBtn, filter !== "all" && styles.iconBtnOn]}
-						onPress={() => setPopOpen((o) => !o)}
-						accessibilityRole="button"
-						accessibilityLabel="Filter saved items"
-						accessibilityState={{ expanded: popOpen }}
-					>
-						<Text
-							style={[styles.iconTxt, filter !== "all" && styles.iconTxtOn]}
-						>
-							{filter === "all" ? "Filter" : FILTER_LABEL[filter]}
-						</Text>
-					</Pressable>
+					<TileSizeButton
+						tiles={tileSize}
+						style={styles.sizeBtn}
+						onPress={() => setTileSize(tileSize === "small" ? "big" : "small")}
+					/>
 				</View>
-			</View>
-
-			{/* How the shortlist is laid out. Words, not glyphs: four small icons
-			    would have to be learned, and a word is its own label. */}
-			<View style={styles.views} accessibilityRole="tablist">
-				{SAVED_VIEWS.map((v) => (
-					<Pressable
-						key={v}
-						style={[styles.viewBtn, view === v && styles.viewBtnOn]}
-						onPress={() => setView(v)}
-						accessibilityRole="tab"
-						accessibilityState={{ selected: view === v }}
-					>
-						<Text style={[styles.viewTxt, view === v && styles.viewTxtOn]}>
-							{SAVED_VIEW_LABEL[v]}
-						</Text>
-					</Pressable>
-				))}
 			</View>
 
 			<ScrollView
@@ -510,26 +740,14 @@ export default function SavedTab() {
 					paddingBottom: insets.bottom + (selecting ? 108 : 24),
 				}}
 			>
-				{view === "towns" &&
-					shelves.map((shelf) => (
-						<ShelfBlock
-							key={shelf.place}
-							shelf={shelf}
-							selecting={selecting}
-							picked={picked}
-							lockedKind={lockedKind}
-							onPick={togglePick}
-						/>
-					))}
-				{view === "grid" && <SavedGrid {...flat} />}
-				{view === "list" && tiles.length > 0 && <SavedList {...flat} />}
+				<SavedGrid {...flat} />
 
 				{/* Only once nothing is still in flight — on a cold open every row
 				    is loading and every shelf is empty, and saying "nothing saved"
 				    over a column of spinners would be a lie that corrects itself. */}
 				{shelves.length === 0 && unplaced.length === 0 && (
 					<Text style={styles.note}>
-						Nothing saved under {FILTER_LABEL[filter].toLowerCase()} yet.
+						{`Nothing saved under ${FILTER_LABEL[filter].toLowerCase()} yet.`}
 					</Text>
 				)}
 
@@ -543,10 +761,7 @@ export default function SavedTab() {
 							<LooseRow
 								key={e.id}
 								row={rows[e.id] ?? { status: "loading" }}
-								onRetry={() => {
-									const item = items.find((i) => i.id === e.id);
-									if (item) void loadSavedRow(item);
-								}}
+								onRetry={refreshSavedRows}
 								onRemove={() => toggle(e.id, e.kind)}
 							/>
 						))}
@@ -557,44 +772,32 @@ export default function SavedTab() {
 				{fmlsShown && <FmlsDisclosure variant="results" style={styles.fmls} />}
 			</ScrollView>
 
-			{popOpen && (
+			{pop && (
 				<>
 					<Pressable
 						style={styles.backdrop}
-						onPress={() => setPopOpen(false)}
+						onPress={() => setPop(null)}
 						accessibilityRole="button"
-						accessibilityLabel="Close filter"
+						accessibilityLabel="Close"
 					/>
-					<View style={[styles.pop, { top: insets.top + 58 }]}>
-						{FILTERS.map((f) => {
-							const n =
-								f === "all"
-									? items.length
-									: items.filter((i) => i.kind === f).length;
-							return (
-								<Pressable
-									key={f}
-									style={styles.popRow}
-									onPress={() => {
-										setFilter(f);
-										setPopOpen(false);
-									}}
-									accessibilityRole="button"
-									accessibilityState={{ selected: filter === f }}
-								>
-									<Text
-										style={[styles.popTxt, filter === f && styles.popTxtOn]}
-									>
-										{FILTER_LABEL[f]}
-									</Text>
-									<Text
-										style={filter === f ? styles.popTxtOn : styles.popCount}
-									>
-										{filter === f ? "✓" : n}
-									</Text>
-								</Pressable>
-							);
-						})}
+					<View style={[styles.pop, { top: popTop + 6 }]}>
+						{pop === "filter"
+							? FILTERS.map((f) =>
+									popRow(
+										f,
+										FILTER_LABEL[f],
+										filter === f,
+										() => setFilter(f),
+										f === "all"
+											? items.length
+											: items.filter((i) => i.kind === f).length,
+									),
+								)
+							: SORTS.map((o) =>
+									popRow(o.value, o.label, sort === o.value, () =>
+										setSort(o.value),
+									),
+								)}
 					</View>
 				</>
 			)}
@@ -608,25 +811,11 @@ export default function SavedTab() {
 								: `${picked.length} of ${bounds?.max ?? COMPARE_MAX} selected`}
 						</Text>
 						<Text style={styles.barSub} numberOfLines={2}>
-							{lockedKind === "area" &&
-							!pickedCitySlugs &&
-							picked.length >= 2 &&
-							pickedAreaKeys.length < 2
-								? "Those are in the same county — pick one in another."
-								: bounds
-									? `Comparing ${bounds.noun}${pickedTowns > 1 ? ` across ${pickedTowns} cities` : ""}`
-									: "Tap what you’re torn between — different cities are fine"}
+							{bounds
+								? `Comparing ${bounds.noun}${inTowns && pickedTowns > 1 ? ` across ${pickedTowns} cities` : ""}`
+								: "Tap what you’re torn between — different cities are fine"}
 						</Text>
 					</View>
-					{picked.length > 0 && (
-						<Pressable
-							onPress={removePicked}
-							hitSlop={8}
-							accessibilityRole="button"
-						>
-							<Text style={styles.barRemove}>Remove</Text>
-						</Pressable>
-					)}
 					<Pressable
 						style={[styles.barBtn, !canCompare && styles.barBtnOff]}
 						disabled={!canCompare}
@@ -636,154 +825,6 @@ export default function SavedTab() {
 						<Text style={styles.barBtnTxt}>Get the take</Text>
 					</Pressable>
 				</View>
-			)}
-		</View>
-	);
-}
-
-/** One town: a header (the saved area, when there is one) and its rail. */
-function ShelfBlock({
-	shelf,
-	selecting,
-	picked,
-	lockedKind,
-	onPick,
-}: {
-	shelf: Shelf;
-	selecting: boolean;
-	picked: string[];
-	lockedKind: ShelfEntry["kind"] | null;
-	onPick: (id: string, kind: ShelfEntry["kind"]) => void;
-}) {
-	const counts = shelfCountLine(shelf);
-	const homes = shelfListingIds(shelf);
-	const area = shelf.area;
-	// The header is only a control when this town is itself a saved area:
-	// otherwise it is a label for a group, with nothing behind it to open.
-	const headerPicked = area ? picked.includes(area.id) : false;
-	const headerDim =
-		selecting && area ? lockedKind !== null && lockedKind !== "area" : false;
-
-	return (
-		<View style={styles.shelf}>
-			{/* The name block and the Compare shortcut are SIBLINGS, never nested.
-			    Two overlapping press targets is how phase268 lost every tap inside
-			    a community outline to the county underneath it, and a disabled
-			    outer Pressable does not reliably stop an inner one from firing. */}
-			<View style={styles.sHead}>
-				<Pressable
-					style={[styles.sHeadL, headerDim && styles.dim]}
-					disabled={!area || headerDim}
-					onPress={() => {
-						if (!area) return;
-						if (selecting) return onPick(area.id, "area");
-						router.navigate({
-							pathname: "/(tabs)/search",
-							params: { focus: areaUnitId(area.id) },
-						});
-					}}
-					accessibilityRole={
-						selecting && area ? "checkbox" : area ? "button" : "header"
-					}
-					accessibilityState={
-						selecting && area ? { checked: headerPicked } : undefined
-					}
-					accessibilityLabel={shelf.place}
-				>
-					<View style={styles.sNameRow}>
-						{selecting && area && (
-							<View style={[styles.tickSm, headerPicked && styles.tickOn]}>
-								{headerPicked && <Text style={styles.tickMark}>✓</Text>}
-							</View>
-						)}
-						<Text style={styles.sName} numberOfLines={1}>
-							{shelf.place}
-						</Text>
-						{!!area && <Text style={styles.sSaved}>◆ saved</Text>}
-					</View>
-					{!!counts && (
-						<Text style={styles.sMeta} numberOfLines={2}>
-							{counts}
-						</Text>
-					)}
-				</Pressable>
-				{/* A shelf's own shortcut: the homes in THIS town, which is the
-				    comparison a buyer standing in one place actually wants. */}
-				{!selecting && homes.length >= COMPARE_MIN && (
-					<Pressable
-						onPress={() =>
-							router.push({
-								pathname: "/compare",
-								params: { ids: homes.slice(0, COMPARE_MAX).join(",") },
-							})
-						}
-						hitSlop={8}
-						accessibilityRole="button"
-					>
-						{/* "these" is doing real work: it scopes the shortcut to this
-						    town, so its existence stops implying that comparing is a
-						    within-town act. Across towns is Select, which says so. */}
-						<Text style={styles.sCompare}>
-							Compare these {Math.min(homes.length, COMPARE_MAX)} ›
-						</Text>
-					</Pressable>
-				)}
-			</View>
-
-			{shelf.cards.length > 0 && (
-				<ScrollView
-					horizontal
-					showsHorizontalScrollIndicator={false}
-					contentContainerStyle={styles.rail}
-				>
-					{shelf.cards.map((c) => {
-						const on = picked.includes(c.id);
-						const dim =
-							selecting && lockedKind !== null && lockedKind !== c.kind;
-						return (
-							<Pressable
-								key={c.id}
-								style={[styles.card, on && styles.cardOn, dim && styles.dim]}
-								disabled={dim}
-								onPress={() =>
-									selecting
-										? onPick(c.id, c.kind)
-										: router.push(c.href as never)
-								}
-								accessibilityRole={selecting ? "checkbox" : "button"}
-								accessibilityState={selecting ? { checked: on } : undefined}
-								accessibilityLabel={`${c.title}, ${c.sub}`}
-							>
-								<View>
-									{c.thumbUrl ? (
-										<Image source={{ uri: c.thumbUrl }} style={styles.ph} />
-									) : (
-										<View style={styles.ph} />
-									)}
-									<KindTag kind={c.kind} onPhoto style={styles.phTag} />
-									{selecting && (
-										<View style={[styles.tick, on && styles.tickOn]}>
-											{on && <Text style={styles.tickMark}>✓</Text>}
-										</View>
-									)}
-								</View>
-								<View style={styles.cardBd}>
-									<Text style={styles.cardT} numberOfLines={1}>
-										{c.title}
-									</Text>
-									<Text style={styles.cardS} numberOfLines={2}>
-										{c.sub}
-									</Text>
-									{!!fmlsNumberLabel(c.mlsNumber) && (
-										<Text style={styles.cardS} numberOfLines={1}>
-											{fmlsNumberLabel(c.mlsNumber)}
-										</Text>
-									)}
-								</View>
-							</Pressable>
-						);
-					})}
-				</ScrollView>
 			)}
 		</View>
 	);
@@ -831,12 +872,6 @@ function LooseRow({
 const styles = StyleSheet.create({
 	screen: { flex: 1, backgroundColor: colors.bg },
 	fmls: { paddingHorizontal: 20, paddingTop: 16 },
-	center: {
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 16,
-		paddingHorizontal: 20,
-	},
 	hdr: {
 		flexDirection: "row",
 		alignItems: "flex-end",
@@ -845,97 +880,38 @@ const styles = StyleSheet.create({
 		marginBottom: 10,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
-	hdrBtns: { flexDirection: "row", gap: 6, paddingBottom: 3 },
+	/** The title gives way first, then Filter: a button's word is read whole. */
+	titleByBtns: { flexShrink: 1 },
+	/** The gap the Filter's own row left over the grid. */
+	hdrOverGrid: { marginBottom: 14 },
+	hdrBtns: {
+		flexDirection: "row",
+		gap: 6,
+		paddingBottom: 3,
+		marginLeft: 8,
+	},
 	iconBtn: {
 		minHeight: 34,
 		justifyContent: "center",
-		paddingHorizontal: 12,
+		paddingHorizontal: 9,
 		borderRadius: 11,
 		borderWidth: 1,
 		borderColor: colors.border,
 		backgroundColor: colors.surface,
 	},
+	/** Search's disc, drawn as the buttons beside it. */
+	sizeBtn: {
+		marginRight: 0,
+		borderRadius: 11,
+		borderWidth: 1,
+		borderColor: colors.border,
+	},
+	/** "Communities" is long: it gives way, not Sort and Compare. */
+	filterBtn: { flexShrink: 1 },
 	iconBtnOn: { backgroundColor: colors.cta, borderColor: colors.cta },
 	iconTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink },
 	iconTxtOn: { color: colors.surface },
 	list: { flex: 1 },
-	views: {
-		flexDirection: "row",
-		marginHorizontal: 20,
-		marginBottom: 14,
-		padding: 3,
-		borderRadius: 12,
-		backgroundColor: colors.surface2,
-	},
-	viewBtn: {
-		flex: 1,
-		minHeight: 32,
-		alignItems: "center",
-		justifyContent: "center",
-		borderRadius: 9,
-	},
-	viewBtnOn: { backgroundColor: colors.surface },
-	viewTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.ink2 },
-	viewTxtOn: { color: colors.ink },
-
-	shelf: { marginBottom: 20 },
-	sHead: {
-		flexDirection: "row",
-		alignItems: "flex-end",
-		justifyContent: "space-between",
-		gap: 10,
-		paddingHorizontal: 20,
-		paddingBottom: 9,
-	},
-	sHeadL: { flex: 1 },
-	sNameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-	sName: { ...textStyles.title2, color: colors.ink, flexShrink: 1 },
-	sSaved: { ...textStyles.caption, color: colors.accent },
-	sMeta: { ...textStyles.footnote, color: colors.ink2, marginTop: 1 },
-	sCompare: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
-
-	rail: { gap: 10, paddingHorizontal: 20, paddingBottom: 4 },
-	card: {
-		width: 150,
-		backgroundColor: colors.surface,
-		borderRadius: radii.tile,
-		borderWidth: 1,
-		borderColor: colors.border,
-		overflow: "hidden",
-	},
-	cardOn: { borderColor: colors.accent, borderWidth: 2 },
-	ph: { width: "100%", height: 104, backgroundColor: colors.surface2 },
-	phTag: { position: "absolute", left: 7, top: 7 },
-	cardBd: { paddingHorizontal: 9, paddingTop: 7, paddingBottom: 10 },
-	cardT: { ...textStyles.headline, color: colors.ink },
-	cardS: { ...textStyles.footnote, fontSize: 13, color: colors.ink2 },
-	dim: { opacity: 0.34 },
-
-	tick: {
-		position: "absolute",
-		right: 7,
-		top: 7,
-		width: 24,
-		height: 24,
-		borderRadius: 12,
-		borderWidth: 2,
-		borderColor: colors.surface,
-		backgroundColor: "rgba(43,33,22,0.34)",
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	tickSm: {
-		width: 20,
-		height: 20,
-		borderRadius: 10,
-		borderWidth: 1.5,
-		borderColor: colors.border,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	tickOn: { backgroundColor: colors.accent, borderColor: colors.accent },
-	tickMark: { ...textStyles.caption, color: colors.surface },
-
 	loose: { paddingHorizontal: 20, gap: 8, marginTop: 4 },
 	looseRow: {
 		flexDirection: "row",
@@ -963,8 +939,8 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: colors.border,
 		borderRadius: 16,
-		padding: 6,
 		width: 216,
+		padding: 6,
 		shadowColor: "#000",
 		shadowOpacity: 0.16,
 		shadowRadius: 20,
@@ -1000,7 +976,6 @@ const styles = StyleSheet.create({
 	barTxt: { flex: 1 },
 	barCount: { ...textStyles.headline, color: colors.ink },
 	barSub: { ...textStyles.footnote, color: colors.ink2 },
-	barRemove: { ...textStyles.footnote, fontWeight: "600", color: colors.neg },
 	barBtn: {
 		backgroundColor: colors.cta,
 		borderRadius: radii.btn,
@@ -1010,14 +985,68 @@ const styles = StyleSheet.create({
 	barBtnOff: { opacity: 0.35 },
 	barBtnTxt: { ...textStyles.headline, color: colors.surface },
 
+	empty: {
+		flex: 1,
+		alignItems: "center",
+		justifyContent: "center",
+		paddingHorizontal: 32,
+		paddingBottom: 48,
+	},
+	emptyDisc: {
+		width: 80,
+		height: 80,
+		borderRadius: 40,
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+		marginBottom: 22,
+	},
+	fan: { width: 290, height: 230, marginBottom: 18 },
+	fanCard: {
+		position: "absolute",
+		width: 132,
+		height: 176,
+		borderRadius: 14,
+		borderWidth: 3,
+		borderColor: colors.surface,
+		backgroundColor: colors.surface2,
+	},
+	fanHeart: {
+		position: "absolute",
+		left: 172,
+		top: 160,
+		width: 46,
+		height: 46,
+		borderRadius: 23,
+		backgroundColor: colors.surface,
+		alignItems: "center",
+		justifyContent: "center",
+		shadowColor: "#000",
+		shadowOpacity: 0.18,
+		shadowRadius: 10,
+		shadowOffset: { width: 0, height: 4 },
+		elevation: 4,
+	},
 	emptyTitle: { ...textStyles.title2, color: colors.ink, textAlign: "center" },
-	backBtn: {
+	emptySub: {
+		...textStyles.body,
+		color: colors.ink2,
+		textAlign: "center",
+		marginTop: 8,
+		marginBottom: 28,
+		maxWidth: 280,
+	},
+	emptyBtn: {
+		alignSelf: "stretch",
+		minHeight: 52,
+		alignItems: "center",
+		justifyContent: "center",
 		backgroundColor: colors.cta,
 		borderRadius: radii.btn,
-		paddingHorizontal: 20,
-		paddingVertical: 12,
+		borderWidth: 1.5,
+		borderColor: colors.cta,
 	},
-	backTxt: { ...textStyles.headline, color: colors.surface },
-	backLink: { minHeight: 44, justifyContent: "center", marginTop: 4 },
-	backLinkTxt: { ...textStyles.footnote, color: colors.accent },
+	emptyBtnGhost: { backgroundColor: colors.surface },
+	emptyBtnTxt: { ...textStyles.headline, color: colors.surface },
+	emptyBtnTxtGhost: { color: colors.accent },
 });

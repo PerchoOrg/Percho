@@ -65,8 +65,60 @@ export const HOME_AMENITIES = [
   'gated',
   'golf',
   'lake',
+  // Since phase1093. A build from before it leaves a word it does not know out.
+  'fitness',
+  'trails',
+  'dogpark',
 ] as const;
 export type HomeAmenity = (typeof HOME_AMENITIES)[number];
+/**
+ * What most homes in a community have (phase1093): a bedroom on the main
+ * level, a basement, a garage for three cars.
+ */
+export const HOME_FEATURES = ['mainBedroom', 'basement', 'garage3'] as const;
+export type HomeFeature = (typeof HOME_FEATURES)[number];
+/**
+ * What one home for sale is asked for in Filters, beside its numbers and its
+ * kind (phase1651), as `homeTraits` in the web app's `listings/home-details.ts`
+ * reads it off the listing. In this order: a home's are kept as bits.
+ */
+export const HOME_TRAITS = [
+  'mainBedroom',
+  'oneLevel',
+  'basement',
+  'garage3',
+  'ownPool',
+  'new',
+  'gated',
+] as const;
+export type HomeTrait = (typeof HOME_TRAITS)[number];
+/**
+ * What Filters find a community by (phase1651), in the order they list them:
+ * looser than what its page prints (`fmls-stats/search-amenities.ts`). A
+ * clubhouse goes with a pool and half of all places are near a trail: neither
+ * tells places apart.
+ */
+export const SEARCH_AMENITIES = [
+  'gated',
+  'pool',
+  'tennis',
+  'pickleball',
+  'playground',
+  'golf',
+  'lake',
+  'fitness',
+  'dogpark',
+  'adult',
+] as const;
+export type SearchAmenity = (typeof SEARCH_AMENITIES)[number];
+/**
+ * The places of work Search's "Close to work" offers (phase1095) — the four
+ * every city's page is measured to (`ANCHORS` in the web app's
+ * `tour-steps/city-profile.ts`). Owner, 2026-12-21, on the drive to a
+ * highway: 「我在意的是堵不堵车 上班时长」.
+ */
+export const WORK_PLACES = ['downtown', 'buckhead', 'perimeter', 'airport'] as const;
+export type WorkPlace = (typeof WORK_PLACES)[number];
 /** The tenth, middle and ninetieth of something: what most homes are, not all. */
 export interface HomeSpan {
   lo: number;
@@ -74,8 +126,67 @@ export interface HomeSpan {
   hi: number;
 }
 
+/**
+ * One researched line about the place itself (phase1210): what it says, the
+ * sentence a buyer reads on opening it, and where it comes from — a page, or
+ * "material" for what Percho's own research already held.
+ */
+export interface CommunityFact {
+  /** 34 characters at most: "Pool is a private club". */
+  line: string;
+  why: string;
+  source: string;
+  /** Which of the three heads it is drawn under (phase1564); none until it is sorted. */
+  tier?: FactTier;
+  /** Its place under that head, 0 the one that matters most to a reader. */
+  rank?: number;
+}
+/** `CommunityProfile.facts`, for the pages that carry it alone. */
+export type CommunityFacts = NonNullable<CommunityProfile['facts']>;
+
+/**
+ * The three heads a place's facts are drawn under, at every level (phase1564).
+ * Owner 2026-12-30, of the two there were: 「good to know and tradeoff 听着有点
+ * 吓人 比如什么路要在2027年关闭 这是一个信息 但是不会过于影响生活」 — "perk" is
+ * Perks, "know" is Good to know, "heads_up" is Heads up.
+ */
+export const FACT_TIERS = ['perk', 'know', 'heads_up'] as const;
+export type FactTier = (typeof FACT_TIERS)[number];
+
+/**
+ * A place's facts by head, each head's most telling first. They still come as
+ * the two lists they were found in, which the films and the apps before
+ * phase1564 read; a fact not sorted yet is a perk from "good" and plain from
+ * "watch", never a heads up nobody judged it to be. PURE.
+ */
+export function factTiers<F extends CommunityFact>(facts: {
+  good: readonly F[];
+  watch: readonly F[];
+}): Record<FactTier, F[]> {
+  const all = [
+    ...facts.good.map((f) => ({ f, tier: f.tier ?? 'perk' })),
+    ...facts.watch.map((f) => ({ f, tier: f.tier ?? 'know' })),
+  ];
+  const of = (tier: FactTier) =>
+    all
+      .filter((x) => x.tier === tier)
+      .sort((a, b) => (a.f.rank ?? all.length) - (b.f.rank ?? all.length))
+      .map((x) => x.f);
+  return { perk: of('perk'), know: of('know'), heads_up: of('heads_up') };
+}
+/** The host a fact's page is on: "windwardhomesga.com"; null for Percho's own research. */
+export function factHost(source: string): string | null {
+  if (!/^https?:\/\//.test(source)) return null;
+  return source.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] ?? source;
+}
+/** The everyday kinds a community's nearest place is named for. */
+export const NEAREST_KINDS = ['groceries', 'park'] as const;
+export type NearestKind = (typeof NEAREST_KINDS)[number];
+
 /** `CommunityProfile.homeFacts`, for the cards and lists that carry it alone. */
 export type CommunityHomeFacts = NonNullable<CommunityProfile['homeFacts']>;
+/** `CommunityProfile.commute`, for the cards and rows that carry it alone. */
+export type CommunityCommute = NonNullable<CommunityProfile['commute']>;
 
 export interface CommunityProfile {
   /** The day the figures were gathered, YYYY-MM-DD. */
@@ -130,6 +241,27 @@ export interface CommunityProfile {
    * over the community's feed card, where the straight-line distance to
    * Atlanta used to be: that was the same on every community of a city.
    */
+  /**
+   * The school district its own schools belong to (phase1096): "Forsyth
+   * County", "Atlanta Public Schools" — the district as the state's school
+   * list names it. Search's "School area" finds communities by it.
+   */
+  schoolDistrict?: string;
+  /**
+   * Its city's middle sale (phase1101), where the community has too few sales
+   * of its own: what its card prints as its "median price".
+   */
+  cityPrice?: { city: string; mid: number; sales: number };
+  /**
+   * The drive from the community to each place of work (phase1095), in
+   * whole minutes, leaving a Tuesday at 10:00 and at 08:00 —
+   * `scripts/admin/import-community-commute.ts` says how they are worked out.
+   */
+  commute?: {
+    /** The day they were worked out, YYYY-MM-DD. */
+    asOf: string;
+    to: Partial<Record<WorkPlace, { offPeak: number; rush: number }>>;
+  };
   highway?: {
     /** "6 min" */
     display: string;
@@ -151,6 +283,18 @@ export interface CommunityProfile {
     label: string;
     /** Where the figure comes from. */
     basis: string;
+  };
+  /**
+   * An age-restricted community (phase1245): a fact of the place, with the
+   * page that says it. On its card "55+" stands where the schools would.
+   */
+  age?: {
+    /** 55: the youngest a resident the rule asks for may be. */
+    min: number;
+    /** The sentence of the community's own page that says so. */
+    rule: string;
+    /** That page. */
+    source: string;
   };
   dues?: {
     /** "$824" */
@@ -194,6 +338,12 @@ export interface CommunityProfile {
    * tiles print `lo`–`hi`. Owner, 2026-12-07: 「有成交价用成交价 没有就用挂牌」.
    */
   priceRange?: HomeSpan & { basis: 'sold' | 'asking'; count: number };
+  /**
+   * The larger place `priceRange` and `homeFacts` are of, where none sold
+   * under the community's own name (phase1578): "Windward". Absent where they
+   * are its own. Owner, 2026-12-30, 「好」 to 「没有就标明是大社区的数据」.
+   */
+  salesOf?: string;
   /** Facts about the place, never about crime (see the header). */
   /**
    * What the homes sold here say about the place (phase740): which kinds it
@@ -218,7 +368,26 @@ export interface CommunityProfile {
     duesMonthly?: number;
     /** What the association shares, named on half or more of the listings. */
     amenities: HomeAmenity[];
+    /** Bedrooms — the 10th, middle and 90th sale (phase1093). */
+    beds?: HomeSpan;
+    /** What half or more of the homes sold have (phase1093); absent on a profile stored before it. */
+    features?: HomeFeature[];
   };
+  /**
+   * What research found about the place itself (phase1210): what it has that
+   * its neighbours do not, and what an owner lives with — the place page's
+   * and the comparison's "Facts". From the community's research since
+   * phase1199, and from one pass over the communities filmed before it
+   * (`scripts/admin/data/community-own-lines.json`); every line held to
+   * `cleanOwnLines`. Never who lives there, never crime.
+   */
+  facts?: { good: CommunityFact[]; watch: CommunityFact[] };
+  /**
+   * The nearest place of an everyday kind among the places researched around
+   * the community (phase1210), by straight line. The comparison's
+   * Convenience rows; the hospital is in `safety`.
+   */
+  nearest?: Array<{ kind: NearestKind; name: string; miles: number }>;
   safety?: {
     rows: Array<{
       /** "Hospital", "Fire station", "Flood zone" */
@@ -236,4 +405,28 @@ export interface CommunityProfile {
    */
   links?: Array<{ label: string; url: string; group?: string }>;
   sources: CommunityProfileSource[];
+}
+
+/**
+ * What every card's and page's price is called (phase1101). "median home
+ * price" until phase1110 — too long for a quarter of the card's row (owner,
+ * 2026-12-21: 「median home price太长了」, then 「词1」).
+ */
+export const PRICE_LABEL = 'median price';
+
+/**
+ * A community's price as its card and its page print it (phase1101): the
+ * middle of its own FMLS sales, else its city's — both "median price" since
+ * phase1110.5 (owner, 2026-12-21: 「全部都用median price」; the city's was
+ * "city median price").
+ * Null where FMLS has neither — the caller falls back to the estimate.
+ * One function, so the card (server) and the page (phone) cannot disagree.
+ */
+export function communityPrice(
+  profile: Pick<CommunityProfile, 'priceRange' | 'cityPrice'>,
+): { mid: number; label: string } | null {
+  if (profile.priceRange?.basis === 'sold')
+    return { mid: profile.priceRange.mid, label: PRICE_LABEL };
+  if (profile.cityPrice) return { mid: profile.cityPrice.mid, label: PRICE_LABEL };
+  return null;
 }

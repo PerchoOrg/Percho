@@ -4,16 +4,16 @@ import { FMLS_DMCA_URL } from "@percho/shared/fmls";
  * surface, and deliberately THIN.
  *
  * Every decision this screen appears to make is made somewhere pure and tested:
- * what to show is `generateFeed`, what a verdict means is `applySwipe`, whether the
+ * what to show is `generateFeed`, what a heart means is `applyLike`, whether the
  * funnel advances is `evaluateStageAdvance`, what a gesture may do is
  * `cardBehavior(card).capability`, what a card says is `content.ts`. What is left
  * here is wiring: fetch → compose → render → dispatch. Nothing below picks a
  * threshold, authors a string a card shows, or computes a statistic.
  *
  * A swipe turns the page and decides nothing (phase414; owner, 2026-11-27:
- * 「滑走不一定不喜欢」). The verdicts are two controls in the card's corner: the
- * heart — a like, and the save it always was — and the thumbs-down, which
- * hides the card. Both land in `recordVerdict`.
+ * 「滑走不一定不喜欢」). The verdict is one control in the card's corner: the
+ * heart — a like, and the save it always was (`recordLiked`). Nothing
+ * turns a place down, and nothing takes one out of the feed (phase1586).
  *
  * The §1.1 red line is satisfied structurally, not by null checks: the gesture
  * layer never sees a card kind at all (capability is data resolved before the
@@ -36,48 +36,75 @@ import {
 	useSyncExternalStore,
 } from "react";
 import {
-	Alert,
 	Image,
 	Pressable,
 	StyleSheet,
-	Text,
 	View,
 	useWindowDimensions,
 } from "react-native";
+import { Text } from "../../components/Text";
+import { Alert } from "../../lib/lang/alert";
 
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useSharedValue } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BottomSheet } from "../../components/BottomSheet";
+import { HINT_HEIGHT } from "../../components/Hint";
 import {
 	type CardRenderArgs,
 	type DeckFollow,
 	type PagerHandle,
 	SwipeStack,
 } from "../../components/SwipeStack";
-import { APP_TABS, TabBar } from "../../components/TabBar";
+import { TabBar } from "../../components/TabBar";
 import { AreaFace } from "../../components/cards/AreaFace";
 import {
 	CHAPTER_TAP_TARGET,
 	CommunityFace,
 } from "../../components/cards/CommunityFace";
 import { HomePhotoFace } from "../../components/cards/HomePhotoFace";
+import { OptionsFace } from "../../components/cards/OptionsFace";
 import {
+	QuestionFace,
+	type QuestionTap,
+} from "../../components/cards/QuestionFace";
+import {
+	DOOR_OPEN_MS,
+	type DoorOpening,
+	TradeoffFace,
+} from "../../components/cards/TradeoffFace";
+import {
+	ASK_TOUR_TAP_TARGET,
 	EXPLORE_TAP_TARGET,
 	FMLS_DMCA_TAP_TARGET,
+	MAKE_TOUR_TAP_TARGET,
 	SAVE_TAP_TARGET,
-} from "../../components/cards/ListingFace";
-import { TradeoffFace } from "../../components/cards/TradeoffFace";
+	SUBTITLES_TAP_TARGET,
+} from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
-import { DislikeStamp } from "../../components/feed/DislikeStamp";
+import { EndPage } from "../../components/feed/EndPage";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
-import { FeedTutorial } from "../../components/feed/FeedTutorial";
 import { FollowingBlock } from "../../components/feed/FollowingBlock";
 import { OfflineBar } from "../../components/feed/OfflineBar";
 import { PlaceBlock } from "../../components/feed/PlaceBlock";
+import {
+	type PickTopic,
+	PicksSheet,
+} from "../../components/feed/QuestionSheets";
+import { SwipeHint } from "../../components/feed/SwipeHint";
+import { useBarTabs } from "../../hooks/use-bar-tabs";
+import { useBuried } from "../../hooks/use-buried";
 import { useCfScores } from "../../hooks/use-cf-scores";
-import { primePlacePool, useFeedPool } from "../../hooks/use-feed-pool";
+import {
+	askPlaceCard,
+	primePlacePool,
+	useFeedPool,
+	wholePool,
+} from "../../hooks/use-feed-pool";
+import { useIsAgent } from "../../hooks/use-is-agent";
 import { useTestHomes } from "../../hooks/use-test-homes";
-import { contactAgent } from "../../lib/agent/contact";
+import { askPlace, contactAgent } from "../../lib/agent/contact";
+import { coverThirdUrl } from "../../lib/api/base";
 import { BATCH, alsoLike, batchOf } from "../../lib/community/also-like";
 import { cardBehavior } from "../../lib/feed/behavior";
 import type {
@@ -86,6 +113,7 @@ import type {
 	TradeoffCardV3,
 } from "../../lib/feed/card-types";
 import { aroundRouteParams, cityFilmCard } from "../../lib/feed/city-film-card";
+import { TRADEOFFS } from "../../lib/feed/content";
 import { deckKeys } from "../../lib/feed/deck-key";
 import { buildSamplerDeck, samplerEnabled } from "../../lib/feed/dev-sampler";
 import { buildGestureEvent, buildSwipeEvent } from "../../lib/feed/events";
@@ -96,23 +124,28 @@ import {
 	generateFeed,
 	recomposeTail,
 } from "../../lib/feed/generate-feed";
-import { withoutHidden } from "../../lib/feed/hidden";
 import { homeFilmCard } from "../../lib/feed/home-film-card";
+import { isMetroArea } from "../../lib/feed/metro-area";
+import { isAskedOf } from "../../lib/feed/opening";
 import {
+	blockNamesCard,
 	deckNamed,
 	homeSpecCells,
 	placeBlockModel,
 } from "../../lib/feed/place-block";
 import {
+	type AreaFocus,
 	type DeckFocus,
 	type PlaceFocus,
 	type SwipeHistory,
-	listStart,
+	focusDeck,
 	narrowPool,
-	placeButtonLabel,
-	placeDeck,
+	narrowedPlace,
 	placeHeader,
 	placeLinkAccessibilityLabel,
+	placeLinkLabel,
+	placeList,
+	placeParams,
 	placeWithin,
 	withoutSwipedAway,
 } from "../../lib/feed/place-deck";
@@ -123,10 +156,22 @@ import { readAheadUrls } from "../../lib/feed/read-ahead";
 import { refreshDeckMedia } from "../../lib/feed/refresh-media";
 import { preferScope } from "../../lib/feed/scope";
 import {
+	type SearchSignals,
+	searchNarrows,
+	settledBySearch,
+} from "../../lib/feed/search-signals";
+import {
 	INTEREST_WEIGHTS,
 	type InterestKind,
 	type SignalState,
+	type TradeoffAnswer,
 } from "../../lib/feed/signals";
+import {
+	BACK_HINT_MS,
+	SWIPE_HINTS,
+	type SwipeHintKind,
+	swipeHintOwed,
+} from "../../lib/feed/swipe-hint";
 import { placePool, poolAround } from "../../lib/feed/test-homes";
 import type { PageStep } from "../../lib/gesture/page-layer";
 import {
@@ -138,17 +183,17 @@ import {
 	AROUND_PHOTOS_TAP_TARGET,
 	AROUND_REGION_TAP_TARGET,
 	AROUND_REPLAY_TAP_TARGET,
-	AROUND_RESOURCES_TAP_TARGET,
 	CARD_TAP_TARGET,
 	DECK_TAP_TARGET,
 	DOOR_LEFT_TAP_TARGET,
 	DOOR_RIGHT_TAP_TARGET,
-	HIDE_TAP_TARGET,
+	QUESTION_LINK_TAP_TARGET,
+	QUESTION_SKIP_TAP_TARGET,
+	QUESTION_UNDO_TAP_TARGET,
 	SHARE_TAP_TARGET,
 	SOUND_TAP_TARGET,
-	aroundLinkUrl,
 	aroundPlaceId,
-	placeTapIndex,
+	optionTapIndex,
 } from "../../lib/gesture/tap-slot";
 import { haptics } from "../../lib/haptics";
 import { launchDone } from "../../lib/launch-ready";
@@ -159,25 +204,34 @@ import {
 } from "../../lib/listings-in-app";
 import { prefetchJson } from "../../lib/net/json-cache";
 import { openLink } from "../../lib/open-link";
+import { basicCityOf, openBasicCommunities } from "../../lib/place/basic-deck";
+import { openPlace as openPlaceCard } from "../../lib/place/open-card";
+import { askForTour, cardTour, makeTour } from "../../lib/place/tour-ask";
+import { type EndOf, endLine, whatsNext } from "../../lib/place/whats-next";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
-	parseSharedParam,
 	putOnTop,
 	shareTargetForCard,
 	sharedCardInPool,
+	unconsumedShare,
 } from "../../lib/share/share-link";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { releaseSplash } from "../../lib/splash-gate";
+import { markFeedReady } from "../../lib/usage/timing";
 import { useAroundStore } from "../../state/around";
 import { useEventQueue } from "../../state/event-queue";
 import { useFeedSession } from "../../state/feed-session";
+import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
+import { loadLiveHomes, useLiveHomesStore } from "../../state/live-homes";
 import { usePriorityStore } from "../../state/priorities";
+import { startAgent } from "../../state/role-ask";
 import { useSavedStore } from "../../state/saved";
+import { useSearchHistory } from "../../state/search-history";
 import { useSoundStore } from "../../state/sound";
+import { useSubtitlesStore } from "../../state/subtitles";
 import { useTutorialStore } from "../../state/tutorial";
-import { clearLike } from "../../state/verdict";
 import {
 	BAND_FOOT,
 	BLOCK_GAP,
@@ -271,15 +325,18 @@ import { textStyles } from "../../theme/typography";
  * cross-faded the frame height on every commit and the page visibly jumped.
  */
 
-/** What lands on a card as it is disliked. One element: it never changes. */
-const DISLIKE_STAMP = <DislikeStamp />;
-
 /** How many of a deck's first stills are fetched before it is opened. */
 const DECK_STILLS_AHEAD = 2;
 
 /**
  * Whether the deck deals homes: the build with listings, or a development
  * bundle trying the ranked path against synthetic homes (`RANKED_HOMES`).
+ *
+ * Nor is the films deck handed the filmed homes (`homes`, phase759: a home
+ * one card in six to someone who said "Buying a home"). Owner, 2026-12-13:
+ * 「主feed里暂时不放房源」 — phase1028 took `LISTINGS_IN_APP = false` to mean
+ * that, but this path never read it, and a buyer kept being dealt homes
+ * (phase1072). A place's own page still deals its homes.
  */
 const DEAL_HOMES = LISTINGS_IN_APP || RANKED_HOMES;
 
@@ -292,11 +349,82 @@ const QUICK_SKIP_MS = 2000;
 /** How long an answered question stays up, its door open, before the page turns. */
 const ANSWERED_HOLD_MS = 850;
 
+/**
+ * How many cards past the one in front an opening question's answer leaves as
+ * they are: one — the first film, which has been loading behind the question
+ * since the deck opened (phase847; owner, 2026-12-09, 「e」). From phase759 it
+ * was none, so that film too would fit the answer; but it was swapped for one
+ * that then started cold, and a first-time buyer's first film was the slowest
+ * of all. What comes after it still follows the answer — "just looking" takes
+ * the budget at the next question slot away, "buying" puts the places that
+ * fit first.
+ */
+const OPENING_HOLD = 1;
+
+/**
+ * The same for a question card in the owner's look (phase979): none, so the
+ * card after it is the first to follow the answer — the budget after why,
+ * or a film (phase1083: two questions before the first film, the trade-offs
+ * between the films).
+ */
+const QUESTION_HOLD = 0;
+
+/**
+ * How long an answered question shows its tick before the page turns by itself
+ * (phase989; owner, 2026-12-12: 「选择之后自动滑下一个」), counted from the tap.
+ */
+const QUESTION_ADVANCE_MS = 650;
+
+/** How long an answer shows as tapped before it is recorded (phase752's reason). */
+const QUESTION_MARK_MS = 180;
+
+/**
+ * Where the foot of the swipe's line stands on the film, as a share of the
+ * card's height: just over the figures a city's and a metro area's film prints,
+ * which begin at about 54% (`FIGURE_BOTTOM` in `render-worker/callouts.py`).
+ */
+const SWIPE_HINT_FOOT_AT = 0.53;
+
+/** The answer given to a question card, by index (a door question: 0 left, 1 right). */
+function answerIndex(
+	card: TradeoffCardV3,
+	answers: readonly TradeoffAnswer[] | undefined,
+): number | null {
+	const a = answers?.find((x) => x.cardId === card.id);
+	if (a === undefined) return null;
+	if (card.options !== undefined) {
+		const i = card.options.findIndex((o) => o.id === a.option);
+		return i < 0 ? null : i;
+	}
+	return a.chose === "right" ? 1 : 0;
+}
+
+/**
+ * The question cards in the owner's look, for My picks: the opening's first.
+ * Each person sees only their own (`isAskedOf`, phase1081): a renter no budget.
+ */
+const PICK_CARDS = TRADEOFFS.filter(
+	(t) => t.look !== undefined && !t.retired,
+).sort((a, b) => (a.first ?? 99) - (b.first ?? 99));
+
+/** What the Search tab holds now, for the deal (`search-signals.ts`). */
+function searchNow(): SearchSignals {
+	const finder = useFinderStore.getState();
+	return {
+		filters: finder.filters,
+		kind: finder.kind,
+		queries: useSearchHistory.getState().queries,
+		live: useLiveHomesStore.getState().homes,
+	};
+}
+
 /** Where each tab of a place's own bar goes. */
 const TAB_HREF = {
 	feed: "/(tabs)/feed",
 	search: "/(tabs)/search",
 	saved: "/(tabs)/saved",
+	messages: "/(tabs)/messages",
+	agent: "/(tabs)/agent",
 	you: "/(tabs)/you",
 } as const;
 
@@ -312,12 +440,10 @@ function leaveToTab(key: string): void {
  * Onto a place's own deck (`app/place.tsx`), handing it the place's part of
  * `pool` so it opens on its first card rather than on a skeleton.
  */
-function openPlace(place: PlaceFocus, pool: FeedPool): void {
-	primePlacePool(place, narrowPool(pool, place));
-	router.push({
-		pathname: "/place",
-		params: { kind: place.kind, id: place.id, name: place.name },
-	});
+function openPlace(place: PlaceFocus | AreaFocus, pool: FeedPool): void {
+	// A metro area's cities are cut from the whole pool, which its page reads.
+	if (place.kind !== "area") primePlacePool(place, narrowPool(pool, place));
+	router.push({ pathname: "/place", params: placeParams(place) });
 }
 
 /** What a place's deck needs to know of the buyer's swipes, read now. */
@@ -325,7 +451,6 @@ function swipeHistory(): SwipeHistory {
 	const s = useFeedSession.getState();
 	return {
 		seenIds: new Set(s.seenIds),
-		passedIds: new Set(s.signals.passedCommunityIds),
 	};
 }
 
@@ -337,11 +462,20 @@ function swipeHistory(): SwipeHistory {
 export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	/**
 	 * The one place the page is of — none on the main feed, and none for a
-	 * `list` (phase742), a search's result cut from the whole pool by id.
+	 * `list` (phase742), a search's result cut from the whole pool by id, or
+	 * for a metro area's cities (phase1470), cut from it by their slugs.
 	 */
-	const place = focus?.kind === "list" ? undefined : focus;
+	const place = narrowedPlace(focus);
 	const { width } = useWindowDimensions();
 	const inPlace = focus !== undefined;
+	const buried = useBuried(inPlace);
+	/** The bar a place's page draws under itself: a buyer's, or an agent's. */
+	const barTabs = useBarTabs();
+	/** The tab a list is on; an agent's bar has people on its Agent tab. */
+	const listTab = (id: string) => {
+		const { tab } = placeList(id);
+		return barTabs.tabs.some((t) => t.key === tab) ? tab : "agent";
+	};
 
 	const stage = useFunnelStore((s) => s.stage);
 	const stageHydrated = useFunnelStore((s) => s.hydrated);
@@ -350,9 +484,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const sessionN = useFeedSession((s) => s.sessionN);
 	const sessionHydrated = useFeedSession((s) => s.hydrated);
 	const recordSwipe = useFeedSession((s) => s.recordSwipe);
+	const recordLike = useFeedSession((s) => s.recordLike);
+	const recordOption = useFeedSession((s) => s.recordOption);
+	const removeAnswer = useFeedSession((s) => s.removeAnswer);
 	const recordView = useFeedSession((s) => s.recordView);
 	const recordShown = useFeedSession((s) => s.recordShown);
-	const hideForGood = useFeedSession((s) => s.hide);
 	const recordInterest = useFeedSession((s) => s.recordInterest);
 	const recordSkip = useFeedSession((s) => s.recordSkip);
 	const recordQuestionSkip = useFeedSession((s) => s.recordQuestionSkip);
@@ -367,6 +503,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const scope = useFeedSession((s) => s.signals.scope);
 
 	const toggleSound = useSoundStore((s) => s.toggle);
+	const toggleSubtitles = useSubtitlesStore((s) => s.toggle);
 
 	const enqueue = useEventQueue((s) => s.enqueue);
 	const takeSeq = useEventQueue((s) => s.takeSeq);
@@ -375,10 +512,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// Saved state — the card heart toggles it; nothing else reads it yet
 	// (the Saved tab is still the task-5 placeholder).
 	const toggleSaved = useSavedStore((s) => s.toggle);
-	// The first-visit tutorial (`FeedTutorial`): owed once, then never again.
+	// What a new phone is told (`SwipeHint`): owed until the first swipe on, and
+	// then the way back until that is told or done.
 	const tutorialHydrated = useTutorialStore((s) => s.hydrated);
-	const tutorialDone = useTutorialStore((s) => s.done);
+	const tutorialDone = useTutorialStore((s) => s.stepsDone);
 	const finishTutorial = useTutorialStore((s) => s.finish);
+	const backDone = useTutorialStore((s) => s.backDone);
+	const finishBack = useTutorialStore((s) => s.finishBack);
+	const ownNextDone = useTutorialStore((s) => s.ownNextDone);
+	const finishOwnNext = useTutorialStore((s) => s.finishOwnNext);
+	const [hintUp, setHintUp] = useState<SwipeHintKind | null>(null);
 
 	// BOTH stores must be read back before a deck is built, or the first render
 	// composes a stage-0 deck for a returning stage-3 buyer (§1.7).
@@ -386,6 +529,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [deck, setDeck] = useState<readonly FeedCardV3[]>([]);
+	// The cities gone on to from an end page, in order: the last is what the
+	// deck ends next.
+	const [wentOn, setWentOn] = useState<readonly string[]>([]);
 
 	/**
 	 * Whether this screen is the one in front. Explore pages are PUSHED over
@@ -418,18 +564,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				);
 				const at = activeIndexRef.current;
 				setDeck((d) => withoutSwipedAway(d, at, away));
-			}
-			// Back from anywhere a place can be hidden — its Explore page, the
-			// You tab: a card hidden there leaves this deck, the one in front
-			// included, and the cursor comes back by those that sat before it.
-			const hidden = new Set(useFeedSession.getState().hiddenIds);
-			if (deckRef.current.some((c) => hidden.has(c.id))) {
-				const at = activeIndexRef.current;
-				const before = deckRef.current
-					.slice(0, at)
-					.filter((c) => hidden.has(c.id)).length;
-				setDeck((d) => d.filter((c) => !hidden.has(c.id)));
-				setActiveIndex(at - before);
 			}
 			return () => {
 				swipedWhenCovered.current =
@@ -478,6 +612,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const [composedPoolReady, setComposedPoolReady] = useState(false);
 	const rotate = useRef(0);
+	/**
+	 * Whether this run's first deck is dealt. That one opens on the card the
+	 * app was left on; one dealt later is for a place just asked for.
+	 */
+	const opened = useRef(false);
 
 	/**
 	 * The funnel's city scope, derived from real geo signal — the server's stage-3
@@ -506,21 +645,29 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			signals: s.signals,
 			priorities: usePriorityStore.getState().weights,
 			seen: [...s.seenIds, ...deckIds.current],
-			hidden: s.hiddenIds,
 			limit: FIRST_PAGE_SIZE,
 			synthetic: RANKED_HOMES_FIXTURE,
 		});
 	}, [stage]);
 
-	const { pool, loading, offline, exhausted, fetchMore, refreshRanked } =
-		useFeedPool({
-			stage,
-			cities,
-			likedCommunityIds: signals.likedCommunityIds,
-			enabled: hydrated,
-			focus: place,
-			...(RANKED_HOMES ? { ranked: rankedRequest } : {}),
-		});
+	const {
+		pool: ownPool,
+		loading,
+		offline,
+		exhausted,
+		fetchMore,
+		refreshRanked,
+	} = useFeedPool({
+		stage,
+		cities,
+		likedCommunityIds: signals.likedCommunityIds,
+		enabled: hydrated,
+		focus: place,
+		...(RANKED_HOMES ? { ranked: rankedRequest } : {}),
+	});
+	// Gone on from the place the page was opened on: no longer its pool alone.
+	const goneOn = wentOn.length > 0;
+	const pool = (goneOn ? wholePool() : null) ?? ownPool;
 
 	// A place's page is the same visit to the app, not another one.
 	useEffect(() => {
@@ -593,16 +740,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const poolRef = useRef(scopedPool);
 	poolRef.current = scopedPool;
 	/**
-	 * The pool a deck is DEALT from: without the cards the buyer hid
-	 * (`lib/feed/hidden.ts`). Read at composition time, like the signals — a
-	 * card hidden mid-session must not rebuild the deck it was hidden from.
-	 */
-	const dealPool = useCallback(
-		() => withoutHidden(poolRef.current, useFeedSession.getState().hiddenIds),
-		[],
-	);
-
-	/**
 	 * A development bundle's stand-in homes (`lib/feed/test-homes.ts`); none in
 	 * any other, and then every use of it below hands the pool straight
 	 * back.
@@ -610,6 +747,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const testHomes = useTestHomes();
 	const testHomesRef = useRef(testHomes);
 	testHomesRef.current = testHomes;
+	const isAgent = useIsAgent();
+	const isAgentRef = useRef(isAgent);
+	isAgentRef.current = isAgent;
+	/** The tab a deck opened from this one stays on. */
+	const deckTab = focus?.kind === "list" ? placeList(focus.id).tab : "feed";
 
 	/**
 	 * DEV-ONLY recompose trigger, and 0 whenever the sampler is off.
@@ -641,34 +783,39 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 *
 	 * A neighbourhood's own deck is its homes and nothing else (phase783), and
 	 * it opens on a pool that holds the neighbourhood before its homes are
-	 * read — so there, ready means the homes are in.
+	 * read — so there, ready means the homes are in. A list brings its own
+	 * cards.
 	 */
 	const poolReady =
-		place?.kind === "community"
+		focus?.kind === "list" ||
+		(place?.kind === "community"
 			? pool.listings.length > 0
 			: pool.listings.length + pool.communities.length + pool.geoUnits.length >
-				0;
+				0);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `samplerPoolSize` (DEV-only), `poolReady` and `scope?.unitId` are recompose TRIGGERS, not values this effect reads directly (it reads `poolRef`). Biome sees no read and calls them unnecessary; without `poolReady` the production deck composes once from the still-empty pool and stays blank forever.
 	useEffect(() => {
 		if (!hydrated) return;
 		const s = useFeedSession.getState();
 		// A place's own deck is its cards in order — nothing for the composer
-		// to ration, and nothing to loop.
+		// to ration, and nothing to loop. A list's likewise, seen or not: the
+		// buyer chose where in it to start, and pages both ways from there.
 		if (focus) {
 			setDeck(
-				placeDeck(
-					place
-						? placePool(dealPool(), place, testHomesRef.current)
-						: dealPool(),
-					focus.kind,
-					swipeHistory(),
-				),
+				focus.kind === "list"
+					? placeList(focus.id).cards
+					: focusDeck(
+							place
+								? placePool(poolRef.current, place, testHomesRef.current)
+								: poolRef.current,
+							focus,
+							swipeHistory(),
+						),
 			);
 			setComposedPoolReady(poolReady);
 			setEngineExhausted(true);
-			// A search's result opens on the tile that was tapped.
-			setActiveIndex(focus.kind === "list" ? listStart() : 0);
+			// A list opens on the one that was tapped.
+			setActiveIndex(focus.kind === "list" ? placeList(focus.id).start : 0);
 			return;
 		}
 		/**
@@ -681,7 +828,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		 * server did not already gate as visible.
 		 */
 		if (samplerEnabled()) {
-			const sampled = buildSamplerDeck({ pool: dealPool(), stage });
+			const sampled = buildSamplerDeck({ pool: poolRef.current, stage });
 			if (sampled.length > 0) {
 				rotate.current = 0;
 				setDeck(sampled);
@@ -696,14 +843,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const result = generateFeed({
 			stage,
 			signals: s.signals,
-			pool: dealPool(),
+			pool: poolRef.current,
 			seenIds: s.seenIds,
 			count: FIRST_PAGE_SIZE,
 			rotate: 0,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
+			search: searchNow(),
+			...(opened.current || !s.frontId ? {} : { openOn: s.frontId }),
 		});
 		rotate.current = result.nextRotate;
+		if (result.cards.length > 0) opened.current = true;
 		setDeck(result.cards);
 		setComposedPoolReady(poolReady);
 
@@ -758,18 +908,23 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const inFront = deck[activeIndex];
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new card in front is the trigger; the same card in a re-dealt deck is not shown again
 	useEffect(() => {
-		if (inFront && sessionHydrated) recordShown(inFront, Date.now());
+		if (inFront && sessionHydrated) recordShown(inFront, Date.now(), !inPlace);
 	}, [inFront?.id, sessionHydrated, recordShown]);
 
 	const appendPage = useCallback(() => {
 		const s = useFeedSession.getState();
 		const current = deckRef.current;
 		if (focus) {
+			// A list is dealt whole, and so is a place gone on to: past it is the
+			// end page, not what else the phone's whole pool holds (phase1645).
+			if (focus.kind === "list" || goneOn) return;
 			// A later page of the place's pool: whatever is not in the deck yet.
 			const have = new Set(current.map((c) => c.id));
-			const more = placeDeck(
-				place ? placePool(dealPool(), place, testHomesRef.current) : dealPool(),
-				focus.kind,
+			const more = focusDeck(
+				place
+					? placePool(poolRef.current, place, testHomesRef.current)
+					: poolRef.current,
+				focus,
 				swipeHistory(),
 			).filter((c) => !have.has(c.id));
 			if (more.length > 0) setDeck((d) => [...d, ...more]);
@@ -778,19 +933,20 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const result = generateFeed({
 			stage,
 			signals: s.signals,
-			pool: dealPool(),
+			pool: poolRef.current,
 			seenIds: [...s.seenIds, ...current.map((c) => c.id)],
 			count: FIRST_PAGE_SIZE,
 			rotate: rotate.current,
 			listings: DEAL_HOMES,
 			priorities: usePriorityStore.getState().weights,
+			search: searchNow(),
 		});
 		rotate.current = result.nextRotate;
 		if (result.cards.length === 0) return;
 		setDeck((d) => [...d, ...result.cards]);
 
 		setEngineExhausted(result.exhausted);
-	}, [stage, focus, place, dealPool]);
+	}, [stage, focus, goneOn]);
 
 	/**
 	 * A shared link opened the app here (phase337, owner: "跳转到app的explore页面
@@ -801,15 +957,25 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * The param is consumed and cleared, so coming back to the tab does not
 	 * put the card on top again. The card comes from the pool — the same card
 	 * a swipe would reach — so while the pool has not loaded it, more pages
-	 * are fetched; if the whole pool is in and it is not there (a community
-	 * with no film, say), its page opens instead, so the link never lands on
-	 * nothing.
+	 * are fetched; if the whole pool is in and it is not there, the server is
+	 * asked for it by name (`askPlaceCard`: a film put on show since the app
+	 * opened). With no card there either (a community with no film, say), its
+	 * page opens instead, so the link never lands on nothing.
 	 */
 	const { shared } = useLocalSearchParams<{ shared?: string }>();
 	const [pendingShare, setPendingShare] = useState<SharedRef | null>(null);
+	const consumedShare = useRef<string | null>(null);
 	useEffect(() => {
-		const ref = parseSharedParam(shared);
-		if (!ref) return;
+		// Cleared, the link is done with: the same link opened again later in
+		// this launch is a new open, and its card goes on top (phase1191). A
+		// param left in place after `setParams` stays consumed.
+		if (shared === undefined) {
+			consumedShare.current = null;
+			return;
+		}
+		const ref = unconsumedShare(shared, consumedShare.current);
+		if (!ref || typeof shared !== "string") return;
+		consumedShare.current = shared;
 		setPendingShare(ref);
 		router.setParams({ shared: undefined });
 	}, [shared]);
@@ -817,7 +983,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// owner 2026-12-07, opening a link: 「突然闪出问题卡片然后再显示community
 	// card」). The deck's own first card — a question since phase769 — was drawn
 	// for the moment between the pool's arrival and `putOnTop`.
-	const sharing = pendingShare !== null || parseSharedParam(shared) !== null;
+	const sharing =
+		pendingShare !== null ||
+		unconsumedShare(shared, consumedShare.current) !== null;
+	// The first card of this launch is on screen (phase1054).
+	const dealt = deck.length > 0 && !sharing;
+	useEffect(() => {
+		if (dealt) markFeedReady();
+	}, [dealt]);
 	useEffect(() => {
 		if (!pendingShare || deck.length === 0) return;
 		const card = sharedCardInPool(pool, pendingShare);
@@ -830,12 +1003,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			fetchMore();
 			return;
 		}
-		setPendingShare(null);
-		router.push(
-			pendingShare.kind === "community"
-				? `/community/${pendingShare.slug}`
-				: `/city/${pendingShare.slug}`,
-		);
+		let live = true;
+		void askPlaceCard(pendingShare).then((asked) => {
+			if (!live) return;
+			setPendingShare(null);
+			if (asked) setDeck((d) => putOnTop(d, activeIndex, asked));
+			else router.push(`/${pendingShare.kind}/${pendingShare.slug}`);
+		});
+		return () => {
+			live = false;
+		};
 	}, [pendingShare, deck.length, pool, exhausted, fetchMore, activeIndex]);
 
 	// The front card's and the next card's Explore pages, and the page after
@@ -867,14 +1044,29 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * under the outgoing card's place.
 	 */
 	const topCard = deck[activeIndex];
+	// The questions Search has answered: not asked, nor counted (phase786).
+	const finderFilters = useFinderStore((s) => s.filters);
+	const finderKind = useFinderStore((s) => s.kind);
+	const searchSettled = useMemo(
+		() =>
+			settledBySearch({
+				filters: finderFilters,
+				kind: finderKind,
+				queries: [],
+			}),
+		[finderFilters, finderKind],
+	);
 	const block = useMemo(
 		() =>
 			placeBlockModel({
 				card: topCard,
 				geoUnits: pool.geoUnits,
+				areas: pool.areas,
 				communities: pool.communities,
+				answers: signals.answers,
+				settled: searchSettled,
 			}),
-		[topCard, pool.geoUnits, pool.communities],
+		[topCard, pool.geoUnits, pool.communities, signals.answers, searchSettled],
 	);
 
 	/**
@@ -890,25 +1082,60 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * page away.
 	 */
 	const redealTail = useCallback(
-		(fresh: SignalState) => {
+		(fresh: SignalState, hold = RERANK_HOLD) => {
 			// Not on a place's own page: its order is the place's. Nor the dev
 			// sampler's deck, which the composer did not deal.
 			if (inPlace || samplerEnabled()) return;
-			const from = activeIndexRef.current + 1 + RERANK_HOLD;
+			const from = activeIndexRef.current + 1 + hold;
 			setDeck((d) =>
 				recomposeTail(d, from, {
 					stage,
 					signals: fresh,
-					pool: dealPool(),
+					pool: poolRef.current,
 					seenIds: useFeedSession.getState().seenIds,
 					listings: DEAL_HOMES,
 					priorities: usePriorityStore.getState().weights,
+					search: searchNow(),
 					rotateEnd: rotate.current,
 				}),
 			);
 		},
-		[inPlace, stage, dealPool],
+		[inPlace, stage],
 	);
+
+	/*
+	 * Something chosen or typed in Search orders the cards still to come
+	 * (phase786; `search-signals.ts`): the tail is dealt again as it changes,
+	 * so the deck the buyer comes back to already follows it.
+	 */
+	const redealRef = useRef(redealTail);
+	redealRef.current = redealTail;
+	useEffect(() => {
+		const again = () => redealRef.current(useFeedSession.getState().signals);
+		// Only a deck the filters order needs the homes; the first deal does not
+		// wait for them.
+		const needHomes = () => {
+			if (searchNarrows(searchNow())) void loadLiveHomes();
+		};
+		needHomes();
+		const offHomes = useLiveHomesStore.subscribe((now, was) => {
+			if (now.homes && !was.homes) again();
+		});
+		const offFinder = useFinderStore.subscribe((now, was) => {
+			if (now.filters !== was.filters || now.kind !== was.kind) {
+				needHomes();
+				again();
+			}
+		});
+		const offHistory = useSearchHistory.subscribe((now, was) => {
+			if (now.queries !== was.queries) again();
+		});
+		return () => {
+			offHomes();
+			offFinder();
+			offHistory();
+		};
+	}, []);
 
 	/*
 	 * Ranked homes (phase461): a signal also asks the server for the best homes
@@ -918,14 +1145,15 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const afterSignal = useCallback(
-		(fresh: SignalState) => {
-			redealTail(fresh);
+		(fresh: SignalState, hold?: number) => {
+			redealTail(fresh, hold);
 			if (!RANKED_HOMES || inPlace) return;
 			if (refreshTimer.current) clearTimeout(refreshTimer.current);
 			refreshTimer.current = setTimeout(refreshRanked, RANKED_REFRESH_MS);
 		},
 		[redealTail, refreshRanked, inPlace],
 	);
+
 	// The homes that answer arrives with are dealt into the tail as they land.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the count of homes is the trigger; the re-deal reads the pool itself
 	useEffect(() => {
@@ -943,13 +1171,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	}, [stated, redealTail]);
 
 	/**
-	 * A VERDICT on a card: the heart ("right") or the thumbs-down ("left").
-	 *
-	 * Until phase414 this ran on every swipe. What it does is unchanged — the
-	 * telemetry event, the signals, the re-ranked tail — only what calls it.
+	 * The heart on a card: the telemetry event, the signals, the re-ranked tail.
 	 */
-	const recordVerdict = useCallback(
-		(card: FeedCardV3, verdict: "left" | "right") => {
+	const recordLiked = useCallback(
+		(card: FeedCardV3) => {
 			const at = Date.now();
 			const index = activeIndexRef.current;
 			const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
@@ -959,7 +1184,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					seq: takeSeq(),
 					at,
 					card,
-					verdict,
+					verdict: "right",
 					funnelStage: stage,
 					sessionN,
 					activeIndex: index,
@@ -967,17 +1192,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}),
 			);
 
-			// Time on the card scales the verdict's geo-tally weight — see
+			// Time on the card scales the like's geo-tally weight — see
 			// `swipeWeight`. Measured from when the card came to the front.
-			const engagement = { dwellMs: at - shownAt.current };
-			const fresh =
-				verdict === "right"
-					? recordSwipe(card, "right", at, engagement)
-					: hideForGood(card, at, engagement);
-
-			afterSignal(fresh);
+			afterSignal(recordLike(card, at, { dwellMs: at - shownAt.current }));
 		},
-		[enqueue, takeSeq, stage, sessionN, recordSwipe, hideForGood, afterSignal],
+		[enqueue, takeSeq, stage, sessionN, recordLike, afterSignal],
 	);
 
 	/**
@@ -1019,6 +1238,22 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				);
 				if (!answered) recordQuestionSkip(card.id);
 			}
+			// A film swiped on from: how to is known (`SwipeHint`).
+			if (step === 1 && card.kind !== "tradeoff" && !tutorialDone) {
+				finishTutorial();
+			}
+			// The same of a place opened by itself and what follows it.
+			if (
+				step === 1 &&
+				!ownNextDone &&
+				focus?.kind === "list" &&
+				activeIndex === 0 &&
+				placeList(focus.id).next !== undefined
+			) {
+				finishOwnNext();
+			}
+			// Swiped back, or on with the way back said: that is known too.
+			if (!backDone && (step === -1 || hintUp === "back")) finishBack();
 			if (step === 1) {
 				// Unless the card was left almost at once, the first time it came
 				// up, with nothing done to it: that is a small "not this"
@@ -1038,7 +1273,21 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			}
 			setActiveIndex(activeIndex + step);
 		},
-		[activeIndex, recordView, recordSkip, recordQuestionSkip, inPlace],
+		[
+			activeIndex,
+			recordView,
+			recordSkip,
+			recordQuestionSkip,
+			inPlace,
+			tutorialDone,
+			finishTutorial,
+			ownNextDone,
+			finishOwnNext,
+			focus,
+			backDone,
+			finishBack,
+			hintUp,
+		],
 	);
 
 	/** Turns the page, or takes the card in front out, for a control (`SwipeStack`). */
@@ -1051,46 +1300,22 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	}, []);
 
 	/**
-	 * The card's thumbs-down. The card is hidden for good and leaves the deck —
-	 * a thumbs-down lands on it, it greys and falls off the bottom, so it
-	 * neither looks like a page turn (owner, 2026-11-28: 「点击x的动画效果和滑动
-	 * 应该区分开」) nor passes unnoticed (「效果不够明显」, his pick "A").
-	 *
-	 * Nothing follows it on this screen. phase414–418 put a bar under the
-	 * card — "Hidden. You'll see less like this. Undo" — and after the mark
-	 * had already said NOT FOR ME it was a second announcement of the same
-	 * thing, in another voice (owner, 2026-11-28: 「感觉很跳脱」). The way back
-	 * is where phase140 put it when he turned down an Undo toast the first
-	 * time: You → Recent, where the place sits with its thumbs-down lit.
-	 *
-	 * phase414 left the hidden card in its slot and stopped a swipe back at
-	 * the card after it. Owner, same day: 「点击x之后就不能向回看了」. It is taken
-	 * out of the deck now (`onDismissed`), so a swipe back goes to the card
-	 * before it.
-	 */
-	const hideCard = useCallback(
-		(card: FeedCardV3) => {
-			// The thumbs-down wins over a heart the card already has (owner,
-			// 2026-11-28): the heart, the save and the like all go.
-			if (card.kind !== "tradeoff") clearLike(card.id, card.kind);
-			recordVerdict(card, "left");
-			pager.current?.dismiss();
-		},
-		[recordVerdict],
-	);
-
-	/**
 	 * A question answered by a tap on one of its doors (phase427). The answer
 	 * is recorded at once and the tail dealt again with it; the door stays
 	 * open a moment so the choice is seen, then the page turns — unless the
 	 * buyer has already turned it.
 	 */
+	const opening = useSharedValue<DoorOpening | null>(null);
 	const answerQuestion = useCallback(
 		(card: TradeoffCardV3, side: "left" | "right") => {
 			const already = (useFeedSession.getState().signals.answers ?? []).some(
 				(a) => a.cardId === card.id,
 			);
-			if (already) return;
+			if (already || opening.value?.cardId === card.id) return;
+			// The door opens now, on the UI thread; the answer is recorded once it
+			// has (phase752). Recording re-deals the tail and re-renders the feed
+			// and every mounted card, and the door used to wait for all of it.
+			opening.value = { cardId: card.id, side };
 			const at = Date.now();
 			const index = activeIndexRef.current;
 			const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
@@ -1107,13 +1332,191 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}),
 			);
 			haptics.cardSettle();
-			afterSignal(recordSwipe(card, side, at));
+			setTimeout(() => {
+				// An opening question's answer is a condition on every place: the
+				// very next card follows it (`OPENING_HOLD`).
+				afterSignal(
+					recordSwipe(card, side, at),
+					card.first !== undefined ? OPENING_HOLD : undefined,
+				);
+				// `chosen` holds the door from here; a question asked again after
+				// "Reset preferences" can be answered again.
+				opening.value = null;
+			}, DOOR_OPEN_MS);
 			setTimeout(() => {
 				if (activeIndexRef.current === index) pager.current?.page(1);
 			}, ANSWERED_HOLD_MS);
 		},
-		[enqueue, takeSeq, stage, sessionN, recordSwipe, afterSignal],
+		[enqueue, takeSeq, stage, sessionN, recordSwipe, afterSignal, opening],
 	);
+
+	/**
+	 * A list question answered by a tap on one of its rows (phase759): as a
+	 * door, with the row tapped in place of a side.
+	 */
+	const answerOption = useCallback(
+		(card: TradeoffCardV3, optionIndex: number) => {
+			const option = card.options?.[optionIndex];
+			if (option === undefined) return;
+			const already = (useFeedSession.getState().signals.answers ?? []).some(
+				(a) => a.cardId === card.id,
+			);
+			if (already || opening.value?.cardId === card.id) return;
+			opening.value = { cardId: card.id, side: "left", option: optionIndex };
+			const at = Date.now();
+			const index = activeIndexRef.current;
+			const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
+			enqueue(
+				buildSwipeEvent({
+					seq: takeSeq(),
+					at,
+					card,
+					verdict: "left",
+					option: optionIndex,
+					funnelStage: stage,
+					sessionN,
+					activeIndex: index,
+					...(prevSwipeAt !== undefined ? { prevSwipeAt } : {}),
+				}),
+			);
+			haptics.cardSettle();
+			setTimeout(() => {
+				afterSignal(recordOption(card, option.id, at), OPENING_HOLD);
+				opening.value = null;
+			}, DOOR_OPEN_MS);
+			setTimeout(() => {
+				if (activeIndexRef.current === index) pager.current?.page(1);
+			}, ANSWERED_HOLD_MS);
+		},
+		[enqueue, takeSeq, stage, sessionN, recordOption, afterSignal, opening],
+	);
+
+	/**
+	 * A question card in the owner's look (phase979): an answer is given,
+	 * changed, or — a tap on the one given — taken back. Since phase989 the
+	 * page turns by itself a moment later (`QUESTION_ADVANCE_MS`); a buyer who
+	 * swipes back finds it answered. The tail is dealt again at once
+	 * (`QUESTION_HOLD`).
+	 */
+	const questionTap = useSharedValue<QuestionTap | null>(null);
+	/** Cards whose "Skip for now" was pressed this visit: their foot says so. */
+	const [skippedHere, setSkippedHere] = useState<ReadonlySet<string>>(
+		() => new Set(),
+	);
+	const markSkipped = useCallback((cardId: string, skipped: boolean) => {
+		setSkippedHere((was) => {
+			if (was.has(cardId) === skipped) return was;
+			const next = new Set(was);
+			if (skipped) next.add(cardId);
+			else next.delete(cardId);
+			return next;
+		});
+	}, []);
+	/** Record `index` as the card's answer, or none — replacing any it had. */
+	const setAnswer = useCallback(
+		(card: TradeoffCardV3, index: number | null) => {
+			const at = Date.now();
+			if (
+				answerIndex(card, useFeedSession.getState().signals.answers) !== null
+			) {
+				removeAnswer(card.id);
+			}
+			let fresh = useFeedSession.getState().signals;
+			if (index !== null) {
+				const duo = card.look === "duo";
+				const option = duo ? undefined : card.options?.[index];
+				if (!duo && option === undefined) return;
+				const prevSwipeAt = useFeedSession.getState().lastSwipeAt;
+				enqueue(
+					buildSwipeEvent({
+						seq: takeSeq(),
+						at,
+						card,
+						verdict: duo && index === 1 ? "right" : "left",
+						funnelStage: stage,
+						sessionN,
+						activeIndex: activeIndexRef.current,
+						...(prevSwipeAt !== undefined ? { prevSwipeAt } : {}),
+						...(option !== undefined ? { option: index } : {}),
+					}),
+				);
+				fresh =
+					option !== undefined
+						? recordOption(card, option.id, at)
+						: recordSwipe(card, index === 1 ? "right" : "left", at);
+			}
+			afterSignal(fresh, QUESTION_HOLD);
+		},
+		[
+			removeAnswer,
+			enqueue,
+			takeSeq,
+			stage,
+			sessionN,
+			recordOption,
+			recordSwipe,
+			afterSignal,
+		],
+	);
+	/** A tap on an answer: marked at once, recorded a moment later. */
+	const chooseAnswer = useCallback(
+		(card: TradeoffCardV3, index: number) => {
+			if (questionTap.value?.cardId === card.id) return;
+			const before = answerIndex(
+				card,
+				useFeedSession.getState().signals.answers,
+			);
+			const next = before === index ? null : index;
+			questionTap.value = { cardId: card.id, index: next ?? -1 };
+			markSkipped(card.id, false);
+			haptics.cardSettle();
+			const at = activeIndexRef.current;
+			setTimeout(() => {
+				setAnswer(card, next);
+				questionTap.value = null;
+			}, QUESTION_MARK_MS);
+			// An answer given turns the page; one taken back does not.
+			if (next !== null) {
+				setTimeout(() => {
+					if (activeIndexRef.current === at) pager.current?.page(1);
+				}, QUESTION_ADVANCE_MS);
+			}
+		},
+		[questionTap, markSkipped, setAnswer],
+	);
+	/** The arrow on a skipped card's foot: the skip taken back. */
+	const undoQuestion = useCallback(
+		(card: TradeoffCardV3) => {
+			markSkipped(card.id, false);
+			if (
+				answerIndex(card, useFeedSession.getState().signals.answers) !== null
+			) {
+				setAnswer(card, null);
+			}
+		},
+		[markSkipped, setAnswer],
+	);
+
+	/** My picks: every question in the owner's look, with what was said. */
+	const [picksOpen, setPicksOpen] = useState(false);
+	const pickTopics: PickTopic[] = PICK_CARDS.filter((card) =>
+		isAskedOf(card, signals.answers),
+	).map((card) => ({
+		cardId: card.id,
+		topic: card.topic ?? card.prompt,
+		answers:
+			card.look === "duo"
+				? [card.left.label, card.right.label]
+				: (card.options ?? []).map((o) => o.label),
+		chosen: answerIndex(card, signals.answers),
+		skipped:
+			(signals.questionSkips?.[card.id] ?? 0) > 0 || skippedHere.has(card.id),
+	}));
+	/** A question as the deck dealt it when it holds one, else the bank's. */
+	const pickCard = (cardId: string): TradeoffCardV3 | undefined =>
+		deckRef.current.find(
+			(c): c is TradeoffCardV3 => c.kind === "tradeoff" && c.id === cardId,
+		) ?? PICK_CARDS.find((c) => c.id === cardId);
 
 	/**
 	 * The stack has finished taking `card` out: take it out of the deck, every
@@ -1140,9 +1543,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	);
 
 	/**
-	 * The pill at a card's bottom right: the way into its own deck — a city's
-	 * neighbourhoods, a neighbourhood's homes — on every card that has one
-	 * (owner, 2026-11-26: 「这个链接是重要入口 在feed里也应该显示 不应等用户喜欢了
+	 * The pill at a card's bottom right: the way into its own deck — a metro
+	 * area's cities, a city's neighbourhoods, a neighbourhood's homes — on
+	 * every card that has one (owner, 2026-11-26: 「这个链接是重要入口 在feed里也应该显示 不应等用户喜欢了
 	 * 再显示」, then 「把新的communities或者homes 放到右下方」). The same words
 	 * as the Explore page's button; absent for a card with nothing inside.
 	 */
@@ -1156,9 +1559,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const around = poolAround(poolRef.current, topCard, testHomes);
 		const place = placeWithin(topCard, around);
 		if (place === null) return;
-		const first = placeDeck(
-			narrowPool(around, place),
-			place.kind,
+		const first = focusDeck(
+			place.kind === "area" ? around : narrowPool(around, place),
+			place,
 			swipeHistory(),
 		).slice(0, DECK_STILLS_AHEAD);
 		for (const card of first) {
@@ -1181,24 +1584,33 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				hereId: topCard.id,
 				pool: poolRef.current,
 				signals: s.signals,
-				hiddenIds: s.hiddenIds,
 				limit: BATCH,
 			}),
 			0,
 		);
 		for (const c of first) {
-			if (c.heroUrl) Image.prefetch(c.heroUrl).catch(() => {});
+			if (c.heroUrl) Image.prefetch(coverThirdUrl(c.heroUrl)).catch(() => {});
 		}
 	}, [topCard]);
 
 	const deckOf = useCallback(
 		(card: FeedCardV3) => {
+			const basicCity = basicCityOf(card);
+			if (basicCity) {
+				return {
+					deck: {
+						label: "Communities",
+						accessibilityLabel: "Communities",
+						onPress: () => void openBasicCommunities(basicCity, pool, deckTab),
+					},
+				};
+			}
 			const around = poolAround(pool, card, testHomes);
 			const place = placeWithin(card, around);
 			if (place === null) return {};
 			return {
 				deck: {
-					label: placeButtonLabel(place),
+					label: placeLinkLabel(place),
 					accessibilityLabel: placeLinkAccessibilityLabel(place),
 					onPress: () => openPlace(place, around),
 				},
@@ -1206,9 +1618,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		},
 		[pool, testHomes],
 	);
-
-	/** The pill on the card in front, for the tutorial's last step. */
-	const tutorialDeck = topCard ? deckOf(topCard).deck?.label : undefined;
 
 	const capability = useCallback(
 		(card: FeedCardV3) => cardBehavior(card).capability,
@@ -1238,21 +1647,55 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const [stageY, setStageY] = useState<number | null>(null);
 	/**
-	 * The tutorial is up: a first visit to the feed tab, once there is a card
-	 * to show it on and the launch animation is out of the way.
+	 * The swipe's line is owed (phase1514): a phone that has not yet swiped
+	 * on from a film, with one in front and the launch animation out of the
+	 * way. It comes up once the film has played a few seconds, and the film
+	 * plays on under it — the walk-through it replaces held the film.
 	 */
-	const showTutorial =
-		!inPlace &&
-		launched &&
-		tutorialHydrated &&
-		!tutorialDone &&
-		stageY !== null &&
-		deck[activeIndex] !== undefined &&
-		// It points at a film's controls: the opening questions come first, and
-		// it waits for the first card that has them (phase759).
-		deck[activeIndex]?.kind !== "tradeoff";
-	/** The film in front waits: something covers it, the buyer paused it, or the tutorial is talking. */
-	const held = !focused || paused || showTutorial;
+	// A place opened by itself says what follows it until that is known, and
+	// always when the next card is somewhere else (`lib/place/onward.ts`).
+	const ownNext =
+		focus?.kind === "list" && activeIndex === 0
+			? placeList(focus.id).next
+			: undefined;
+	const nextLine =
+		ownNext && tutorialHydrated && (ownNext.away || !ownNextDone)
+			? ownNext.line
+			: undefined;
+	const hintOwed: SwipeHintKind | null = nextLine
+		? "on"
+		: swipeHintOwed({
+				onFilm:
+					!inPlace &&
+					launched &&
+					tutorialHydrated &&
+					stageY !== null &&
+					topCard !== undefined &&
+					topCard.kind !== "tradeoff",
+				onDone: tutorialDone,
+				backDone,
+				// Not over a home: its photos have a line of their own.
+				canGoBack: canGoBack && topCard?.kind !== "listing",
+			});
+	/** The film in front waits: something covers it, or the buyer paused it. */
+	const held = !focused || paused;
+	const hintShown = hintOwed !== null && hintUp === hintOwed;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `activeIndex` is a trigger — the wait is each film's own
+	useEffect(() => {
+		if (hintOwed === null || held || hintShown) return;
+		const timer = setTimeout(() => {
+			setHintUp(hintOwed);
+			// The card shows what the line means: it gives way, and the edge of
+			// the one it is about comes in.
+			pager.current?.nudge(SWIPE_HINTS[hintOwed].step);
+		}, SWIPE_HINTS[hintOwed].afterMs);
+		return () => clearTimeout(timer);
+	}, [hintOwed, held, hintShown, activeIndex]);
+	useEffect(() => {
+		if (!hintShown || hintOwed !== "back" || held) return;
+		const timer = setTimeout(finishBack, BACK_HINT_MS);
+		return () => clearTimeout(timer);
+	}, [hintShown, hintOwed, held, finishBack]);
 
 	/** The questions answered — a question card draws its chosen door open. */
 	const answers = signals.answers;
@@ -1273,18 +1716,30 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					// A city with a film wears the community card's face — its place
 					// label, its progress bar, its bottom row (phase329: "要保持一致").
 					const film = cityFilmCard(card);
-					const toCity = card.unit.citySlug
+					// A metro area's card is a city's (phase1461), and Explore
+					// opens its own page.
+					const metro = isMetroArea(card.unit);
+					const toCity = card.unit.areaSlug
 						? () => {
 								emitGesture("explore_tap", card);
-								router.push(`/city/${card.unit.citySlug}`);
+								router.push(`/area/${card.unit.areaSlug}`);
 							}
-						: undefined;
+						: card.unit.citySlug
+							? () => {
+									emitGesture("explore_tap", card);
+									router.push(`/city/${card.unit.citySlug}`);
+								}
+							: undefined;
 					if (film) {
 						return (
 							<CommunityFace
 								card={film}
-								tag="CITY"
+								tag={metro ? "METRO AREA" : "CITY"}
 								saveKind="area"
+								noAround={metro}
+								nameAbove={
+									page.rows !== "none" && blockNamesCard(card, inPlace)
+								}
 								isTop={isTop}
 								suspended={held}
 								tapSlot={args.tapSlot}
@@ -1292,7 +1747,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								{...(toCity ? { onExplore: toCity } : {})}
 								{...deckOf(card)}
 								{...share}
-								onHide={() => hideCard(card)}
+								tour={cardTour(card)}
 								onWatched={() => noteInterest(card, "watched")}
 							/>
 						);
@@ -1324,7 +1779,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								// that title is not drawn: a place's own page, and a
 								// screen with no room for the block.
 								{...(titled ? {} : share)}
-								onHide={() => hideCard(card)}
 								// Its facts on the card, over its photos (phase826).
 								overlay={homesDeck}
 							/>
@@ -1348,7 +1802,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								router.push(`/listing/${card.id}`);
 							}}
 							{...share}
-							onHide={() => hideCard(card)}
 							onWatched={() => noteInterest(card, "watched")}
 						/>
 					);
@@ -1357,6 +1810,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					return (
 						<CommunityFace
 							card={card}
+							// Its name is over the card; the film says its words there (phase990).
+							nameAbove={page.rows !== "none" && blockNamesCard(card, inPlace)}
 							isTop={isTop}
 							suspended={held}
 							tapSlot={args.tapSlot}
@@ -1365,7 +1820,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							deckGesture={args.deckGesture}
 							{...deckOf(card)}
 							{...share}
-							onHide={() => hideCard(card)}
+							tour={cardTour(card)}
 							onWatched={() => noteInterest(card, "watched")}
 							/*
 							 * "Why people love it →" now has a destination (owner,
@@ -1391,6 +1846,30 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						/>
 					);
 				case "tradeoff":
+					// The owner's question cards (phase979).
+					if (card.look !== undefined) {
+						return (
+							<QuestionFace
+								card={card}
+								chosen={answerIndex(card, answers)}
+								skipped={skippedHere.has(card.id)}
+								titled={page.rows !== "both"}
+								tapSlot={args.tapSlot}
+								tapped={questionTap}
+							/>
+						);
+					}
+					// A list question: rows in place of the two doors (phase759).
+					if (card.options !== undefined) {
+						return (
+							<OptionsFace
+								card={card}
+								tapSlot={args.tapSlot}
+								chosen={answers?.find((a) => a.cardId === card.id)?.option}
+								opening={opening}
+							/>
+						);
+					}
 					return (
 						<TradeoffFace
 							card={card}
@@ -1398,6 +1877,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							cardWidth={args.cardWidth}
 							tapSlot={args.tapSlot}
 							chosen={answers?.find((a) => a.cardId === card.id)?.chose}
+							opening={opening}
 						/>
 					);
 			}
@@ -1411,12 +1891,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			takeSeq,
 			held,
 			deckOf,
-			hideCard,
 			noteInterest,
 			shareCard,
 			answers,
 			titled,
+			opening,
 			homesDeck,
+			skippedHere,
+			page.rows,
+			inPlace,
+			questionTap,
 		],
 	);
 
@@ -1443,13 +1927,20 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				setPaused(false);
 				return;
 			}
+			if (target === ASK_TOUR_TAP_TARGET || target === MAKE_TOUR_TAP_TARGET) {
+				const tour = cardTour(deckRef.current[activeIndex]);
+				if (tour) {
+					if (target === ASK_TOUR_TAP_TARGET) void askForTour(tour);
+					else makeTour(tour, isAgentRef.current);
+				}
+				return;
+			}
 			// The page after a community film (phase663): its controls change
 			// the card's own state, and a touch anywhere else on it is nothing.
 			if (target === AROUND_PAGE_TAP_TARGET) return;
 			if (
 				target === AROUND_PHOTOS_TAP_TARGET ||
-				target === AROUND_MAP_TAP_TARGET ||
-				target === AROUND_RESOURCES_TAP_TARGET
+				target === AROUND_MAP_TAP_TARGET
 			) {
 				const top = deckRef.current[activeIndex];
 				if (top)
@@ -1457,18 +1948,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						.getState()
 						.setMode(
 							top.id,
-							target === AROUND_MAP_TAP_TARGET
-								? "map"
-								: target === AROUND_RESOURCES_TAP_TARGET
-									? "resources"
-									: "photos",
+							target === AROUND_MAP_TAP_TARGET ? "map" : "photos",
 						);
-				return;
-			}
-			// A link on that page's Resources side (phase686).
-			const aroundLink = aroundLinkUrl(target);
-			if (aroundLink !== null) {
-				void openLink(aroundLink);
 				return;
 			}
 			// A city's map on that page: the city, or the metro round it (phase717).
@@ -1496,9 +1977,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						params: params.scope
 							? {
 									...params,
+									card: top.id,
 									level: useAroundStore.getState().level[top.id] ?? "city",
 								}
-							: params,
+							: { ...params, card: top.id },
 					});
 				return;
 			}
@@ -1506,11 +1988,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			// (owner 2026-12-04: 「点击地点跳转到地图不是列表」).
 			const aroundPlace = aroundPlaceId(target);
 			if (aroundPlace !== null) {
-				const params = aroundRouteParams(deckRef.current[activeIndex]);
-				if (params)
+				const top = deckRef.current[activeIndex];
+				const params = aroundRouteParams(top);
+				if (top && params)
 					router.push({
 						pathname: "/around/[slug]",
-						params: { ...params, place: aroundPlace },
+						params: { ...params, place: aroundPlace, card: top.id },
 					});
 				return;
 			}
@@ -1531,6 +2014,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				toggleSound();
 				return;
 			}
+			if (target === SUBTITLES_TAP_TARGET) {
+				toggleSubtitles();
+				return;
+			}
 			if (target === SAVE_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				// Every face except the trade-off draws the bookmark, and under
@@ -1547,14 +2034,24 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				//
 				// The heart is the LIKE as well as the save since phase414, when a
 				// swipe stopped being one. A buyer who is not signed in is sent to
-				// sign in and nothing is saved (`toggle` hands back the old state),
-				// so nothing is liked either: a lit heart is always in Saved.
+				// sign in and nothing is saved yet (`toggle` hands back the old
+				// state); the save and this like are made once they are in
+				// (phase1191). A lit heart is always in Saved.
 				if (top && top.kind !== "tradeoff") {
 					const was = useSavedStore.getState().isSaved(top.id);
-					const now = toggleSaved(top.id, top.kind);
+					const now = toggleSaved(
+						top.id,
+						top.kind,
+						() => recordLiked(top),
+						top.kind === "community"
+							? top.name
+							: top.kind === "area"
+								? top.unit.name
+								: undefined,
+					);
 					if (now && !was) {
 						haptics.cardSettle();
-						recordVerdict(top, "right");
+						recordLiked(top);
 					} else if (was && !now) {
 						// Taking the heart back takes the like back.
 						bringBack(top.id);
@@ -1565,62 +2062,50 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === DOOR_LEFT_TAP_TARGET || target === DOOR_RIGHT_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top?.kind === "tradeoff") {
-					answerQuestion(
-						top,
-						target === DOOR_LEFT_TAP_TARGET ? "left" : "right",
-					);
+					if (top.look !== undefined) {
+						chooseAnswer(top, target === DOOR_LEFT_TAP_TARGET ? 0 : 1);
+					} else {
+						answerQuestion(
+							top,
+							target === DOOR_LEFT_TAP_TARGET ? "left" : "right",
+						);
+					}
 				}
 				return;
 			}
-			if (target === HIDE_TAP_TARGET) {
+			if (target === QUESTION_SKIP_TAP_TARGET) {
+				// "Skip" on a question card: the page turns, and `onPage` counts
+				// the question as swiped past. "Skip for now" on the owner's
+				// cards is marked on the card too, for a buyer who comes back
+				// to it (phase989: it turns the page, as an answer does).
 				const top = deckRef.current[activeIndex];
-				if (top && top.kind !== "tradeoff") hideCard(top);
+				if (top?.kind === "tradeoff") {
+					if (top.look !== undefined) markSkipped(top.id, true);
+					pager.current?.page(1);
+				}
 				return;
 			}
-			// The place label: the map, on the place the film is showing
-			// (phase596). A place with no point on file — a community's own
-			// pool or gate, often — opens the card's own place instead.
-			const placeIndex = placeTapIndex(target);
-			if (placeIndex !== null) {
+			if (target === QUESTION_LINK_TAP_TARGET) {
+				// "I'm a real estate agent" on the first question: the agent's
+				// sign-up comes over the feed (`RoleGate`).
 				const top = deckRef.current[activeIndex];
-				if (!top) return;
-				const segments =
-					top.kind === "community"
-						? top.tourSegments
-						: top.kind === "area"
-							? top.unit.tourSegments
-							: undefined;
-				const seg = segments?.[placeIndex];
-				const { mapPoint, mapUnitId } = placeBlockModel({
-					card: top,
-					geoUnits: poolRef.current.geoUnits,
-					communities: poolRef.current.communities,
-				});
-				noteInterest(top, "map");
-				if (seg?.lat !== undefined && seg.lng !== undefined) {
-					router.navigate({
-						pathname: "/(tabs)/search",
-						params: {
-							focusLat: String(seg.lat),
-							focusLng: String(seg.lng),
-							focusKind: "place",
-							focusName: seg.name,
-						},
-					});
-				} else if (mapPoint !== null) {
-					router.navigate({
-						pathname: "/(tabs)/search",
-						params: {
-							focusLat: String(mapPoint.lat),
-							focusLng: String(mapPoint.lng),
-							focusKind: mapPoint.kind,
-						},
-					});
-				} else if (mapUnitId !== null) {
-					router.navigate({
-						pathname: "/(tabs)/search",
-						params: { focus: mapUnitId },
-					});
+				if (top?.kind === "tradeoff" && top.link?.to === "agent") {
+					haptics.press();
+					startAgent("question");
+				}
+				return;
+			}
+			if (target === QUESTION_UNDO_TAP_TARGET) {
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "tradeoff") undoQuestion(top);
+				return;
+			}
+			const optionIndex = optionTapIndex(target);
+			if (optionIndex !== null) {
+				const top = deckRef.current[activeIndex];
+				if (top?.kind === "tradeoff") {
+					if (top.look !== undefined) chooseAnswer(top, optionIndex);
+					else answerOption(top, optionIndex);
 				}
 				return;
 			}
@@ -1632,14 +2117,32 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === AGENT_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (top?.kind === "community" && top.spotlightBy)
-					contactAgent(top.spotlightBy);
+					contactAgent(top.spotlightBy, askPlace(top));
 				return;
 			}
 			if (target === DECK_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				if (!top) return;
+				const basicCity = basicCityOf(top);
+				if (basicCity) {
+					noteInterest(top, "deck");
+					void openBasicCommunities(basicCity, poolRef.current, deckTab);
+					return;
+				}
 				const around = poolAround(poolRef.current, top, testHomesRef.current);
 				const place = placeWithin(top, around);
+				// Its cities or its communities are the next card already — not where
+				// the next card is of somewhere else (Greater Seattle's, phase1645).
+				if (
+					place &&
+					place.kind !== "community" &&
+					focus?.kind === "list" &&
+					placeList(focus.id).next?.away === false &&
+					activeIndex === 0
+				) {
+					pager.current?.page(1);
+					return;
+				}
 				if (place) {
 					noteInterest(top, "deck");
 					openPlace(place, around);
@@ -1668,8 +2171,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					emitGesture("explore_tap", top);
 					router.push(`/community/${top.slug}`);
 				}
-				// The city card's link, to the city's page (phase327).
-				if (top && top.kind === "area" && top.unit.citySlug) {
+				// A metro area's card, to its own page (phase1461); the city
+				// card's link, to the city's page (phase327).
+				if (top && top.kind === "area" && top.unit.areaSlug) {
+					emitGesture("explore_tap", top);
+					router.push(`/area/${top.unit.areaSlug}`);
+				} else if (top && top.kind === "area" && top.unit.citySlug) {
 					emitGesture("explore_tap", top);
 					router.push(`/city/${top.unit.citySlug}`);
 				}
@@ -1679,13 +2186,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			activeIndex,
 			toggleSaved,
 			toggleSound,
+			toggleSubtitles,
 			emitGesture,
-			recordVerdict,
+			recordLiked,
 			bringBack,
-			hideCard,
 			noteInterest,
 			shareCard,
 			answerQuestion,
+			answerOption,
+			chooseAnswer,
+			markSkipped,
+			undoQuestion,
 		],
 	);
 
@@ -1703,7 +2214,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				: placeBlockModel({
 						card,
 						geoUnits: pool.geoUnits,
+						areas: pool.areas,
 						communities: pool.communities,
+						answers: signals.answers,
+						settled: searchSettled,
 					});
 		const { explore, mapUnitId, mapPoint } = model;
 		// A home shown as its photos carries its own price, and its
@@ -1773,9 +2287,13 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		// `/demos/deck-titles-v3`: 「顶部除了返回键就是 see next home之类的
 		// button」): the way back and the next card; the card says the rest.
 		// Between them, which home of how many (phase834, his pick B off
-		// `/demos/next-home-v1`); on the last home Next is there but greyed.
+		// `/demos/next-home-v1`); after the last home Next is the end page,
+		// which says where to go on to (phase1639; it was greyed until then).
 		const homes = homesDeck ? deck.filter((c) => c.kind === "listing") : [];
 		const at = card?.kind === "listing" ? homes.indexOf(card) + 1 : 0;
+		// Of all there are for sale, not of those read so far (phase1645).
+		const homesKnown =
+			pool.communities.find((c) => c.slug === focus?.id)?.homesForSale ?? 0;
 		const deckHome =
 			homesDeck && card?.kind === "listing"
 				? {
@@ -1784,10 +2302,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 						onBack: backOrFeed,
 						next: {
 							at,
-							of: homes.length,
-							...(deck.indexOf(card) < deck.length - 1
-								? { onPress: () => pager.current?.page(1) }
-								: {}),
+							of: exhausted ? homes.length : Math.max(homes.length, homesKnown),
+							onPress: () => pager.current?.page(1),
 						},
 					}
 				: undefined;
@@ -1805,11 +2321,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								? { ...placeHeader(focus, pool), onBack: backOrFeed }
 								: homeTitle
 				}
-				// A home's map is behind its title's "more" on the feed; on its
-				// neighbourhood's page the corner is Map again, on the home's own
-				// address ("More homes ›" stood there for a day — owner,
-				// 2026-12-02: 「more homes 有点不协调 还是显示map」).
-				onOpenMap={deckName || deckHome || homeTitle ? undefined : openMap}
+				// No Map in the block (phase1083; owner, 2026-12-20, 「好」): the
+				// place label on the film opens the same map, and the Explore
+				// page has one. Over a home there has been none since phase801;
+				// its map is behind its title's "more".
+				onOpenYou={() => router.navigate("/(tabs)/you")}
+				onOpenPicks={() => setPicksOpen(true)}
 				onOpenCell={
 					explore !== null
 						? (cell) => {
@@ -1838,8 +2355,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// The pool is in but the deck has not been composed from it yet — still
 	// loading as far as the buyer is concerned (see `composedPoolReady`).
 	const composing = composedPoolReady !== poolReady;
+	// A place whose cards are not read yet has not ended: with nothing in its
+	// deck the server has to say so itself (phase1645; no connection read
+	// "That’s all 0 homes for sale in here").
+	const unread = focus !== undefined && deck.length === 0 && !exhausted;
 	const showExhausted =
-		atEnd && (engineExhausted || exhausted) && !loading && !composing;
+		atEnd &&
+		(engineExhausted || exhausted) &&
+		!loading &&
+		!composing &&
+		!unread;
 
 	/**
 	 * Tell the launch animation the feed is ready (`lib/splash-gate.ts`). It
@@ -1856,6 +2381,55 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		else Image.prefetch(firstPoster).then(releaseSplash, releaseSplash);
 	}, [deck.length, firstPoster, nothingToWaitFor]);
 
+	const endPage = () => {
+		if (!focus) return null;
+		const whole = wholePool() ?? pool;
+		const ids = deck.map((c) => c.id);
+		const listed = focus.kind === "list" ? placeList(focus.id) : null;
+		const last = wentOn[wentOn.length - 1];
+		const end: EndOf = last
+			? { kind: last.startsWith("city:") ? "city" : "area", id: last }
+			: listed
+				? (listed.next?.end ?? {
+						kind:
+							listed.tab === "search"
+								? "found"
+								: listed.tab === "saved"
+									? "saved"
+									: "list",
+						count: ids.length,
+						ids,
+					})
+				: focus.kind === "community"
+					? { kind: "community", id: focus.id, homes: ids.length }
+					: { kind: focus.kind === "area" ? "area" : "city", id: focus.id };
+		const next = whatsNext(whole, end, {
+			seen: new Set([...useFeedSession.getState().seenIds, ...ids]),
+			liked: new Set(useSavedStore.getState().items.map((x) => x.id)),
+			done: new Set([...wentOn, ...(end.kind === "city" ? [end.id] : [])]),
+		});
+		return (
+			<EndPage
+				line={endLine(whole, end)}
+				next={next}
+				onNext={(place) => {
+					if (place.card.kind === "community") {
+						void openPlaceCard([], `/community/${place.card.slug}`, "feed");
+						return;
+					}
+					if (place.card.kind !== "area") return;
+					const city = place.card.unit.areaSlug ?? place.card.unit.id;
+					// A place may stand in the deck twice: its key tells them apart.
+					setDeck((d) => [...d, ...place.cards]);
+					setWentOn((w) => [...w, city]);
+				}}
+				onPrev={() => setActiveIndex(deck.length - 1)}
+				onBack={backOrFeed}
+				onFeed={() => leaveToTab("feed")}
+			/>
+		);
+	};
+
 	return (
 		<SafeAreaView style={styles.screen} edges={["top"]}>
 			{offline && <OfflineBar />}
@@ -1863,170 +2437,163 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				style={styles.page}
 				onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
 			>
-				{/*
-				 * Three quarters of the room the screen has left over, above the
-				 * block — the card and the block sit low on the page (owner,
-				 * 2026-11-24: "card下方空隙多了 整体向下", then "整体向上再一点点").
-				 */}
-				{__DEV__ ? (
-					// A development bundle only: hold the empty room above the card
-					// to read the ranking — each card from here on, its score and
-					// the parts it is made of (`place-score.ts`).
-					<Pressable
-						style={styles.room}
-						delayLongPress={600}
-						onLongPress={() =>
-							Alert.alert(
-								"Scores from this card on",
-								scoreSheet(
-									deck,
-									activeIndex,
-									scoreContext(
-										signals,
-										dealPool(),
-										usePriorityStore.getState().weights,
-									),
-								),
-							)
-						}
-					/>
+				{showExhausted && focus ? (
+					endPage()
 				) : (
-					<View style={styles.room} />
-				)}
-				{/*
-				 * The place block (phase378; above the card since phase379; set down
-				 * on it in phase380): where the place is, Map, and three figures the
-				 * film cannot show. It replaced the header that repeated the card's
-				 * name.
-				 *
-				 * Each affordance appears only when its target is real: no map
-				 * target, no Map button; no page, and a figure is text. The place
-				 * line opens a community only for a HOME — on a community's own
-				 * card Explore already goes there.
-				 *
-				 * On a place's own page the row is the page's header instead
-				 * (phase404.9): back, the place and what the page holds, Map.
-				 */}
-				{page.rows !== "none" && (
-					/*
-					 * The block follows the cards (phase476; owner, 2026-11-29:
-					 * 「feed切换的时候上方的内容有延迟更新 如何实时跟着卡片走」). It
-					 * used to change when a turn had settled — a beat after the
-					 * card. Now the block of the card in front and of each
-					 * neighbour are stacked, and each shows as much as its card
-					 * is in front: a drag halfway to the next card is the two
-					 * blocks half and half, and the block lands with its card.
-					 */
-					<View style={styles.band}>
-						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
-							const card = sharing ? undefined : deck[k];
-							if (card === undefined && k !== activeIndex) return null;
-							if (deckFollow === null && k !== activeIndex) return null;
-							const cardKey = card ? (keys[k] ?? `#${k}`) : "none";
-							return (
-								<FollowingBlock
-									key={cardKey}
-									cardKey={cardKey}
-									follow={deckFollow}
-									inFront={k === activeIndex}
-								>
-									{placeBlockFor(card)}
-								</FollowingBlock>
-							);
-						})}
-					</View>
-				)}
-				<View
-					style={[
-						styles.stackWrap,
-						{
-							height: page.cardHeight,
-							marginTop: page.rows === "none" ? 0 : BLOCK_GAP,
-						},
-					]}
-					onLayout={(e) => setStageY(e.nativeEvent.layout.y)}
-				>
-					{/*
-					 * The skeleton for as long as there is nothing to deal and the
-					 * end has not been reached — between a failed request's retries
-					 * too, where it used to leave the card's place blank (phase844).
-					 */}
-					{(deck.length === 0 && !showExhausted) || sharing ? (
-						<View style={styles.cardContainer}>
-							<CardSkeleton />
-						</View>
-					) : showExhausted && focus ? (
-						<View style={styles.cardContainer}>
-							<ExhaustedCard
-								headline={
-									focus.kind === "list"
-										? "That’s the end of what you found"
-										: `That’s all of ${focus.name || "this place"} for now`
+					<>
+						{/*
+						 * Three quarters of the room the screen has left over, above the
+						 * block — the card and the block sit low on the page (owner,
+						 * 2026-11-24: "card下方空隙多了 整体向下", then "整体向上再一点点").
+						 */}
+						{__DEV__ ? (
+							// A development bundle only: hold the empty room above the card
+							// to read the ranking — each card from here on, its score and
+							// the parts it is made of (`place-score.ts`).
+							<Pressable
+								style={styles.room}
+								delayLongPress={600}
+								onLongPress={() =>
+									Alert.alert(
+										"Scores from this card on",
+										scoreSheet(
+											deck,
+											activeIndex,
+											scoreContext(
+												signals,
+												poolRef.current,
+												usePriorityStore.getState().weights,
+											),
+										),
+									)
 								}
-								onBack={backOrFeed}
 							/>
-						</View>
-					) : showExhausted ? (
-						<View style={styles.cardContainer}>
-							<ExhaustedCard
-								/*
-								 * One exit now, not two. "Adjust my scope" opened the
-								 * scope sheet, and the sheet left the feed on
-								 * 2026-09-09 — so widening happens where it now lives,
-								 * which is the tab this button already went to.
-								 */
-								onBrowseMap={() => router.navigate("/(tabs)/search")}
-							/>
-						</View>
-					) : (
-						<SwipeStack
-							items={deck}
-							activeIndex={activeIndex}
-							onPage={onPage}
-							canGoBack={canGoBack}
-							onDismissed={onDismissed}
-							leavingMark={DISLIKE_STAMP}
-							onTapTarget={onTapTarget}
-							onPagerReady={onPagerReady}
-							renderCard={renderCard}
-							keyExtractor={keyOf}
-							cardWidth={cardWidth}
-							// The stage's own height, so a homes deck's taller card is
-							// drawn taller rather than as the film with slack around it.
-							cardHeight={page.cardHeight}
-							cardGap={CARD_GAP}
-							capability={capability}
-						/>
-					)}
-					{/*
-					 * Paused glyph, centred on the card. Drawn here rather than in the
-					 * faces: `suspended` also covers "an explore page is over us",
-					 * where nobody can see the card, and a glyph that appears for the
-					 * pop-back animation's duration would flash. Only a TAP pause
-					 * shows it. `pointerEvents="none"` so the next tap reaches the deck.
-					 */}
-					{paused && (
-						<View style={styles.pausedWrap} pointerEvents="none">
-							<View style={styles.pausedDisc}>
-								<View style={styles.pausedTriangle} />
+						) : (
+							<View style={styles.room} />
+						)}
+						{/*
+						 * The place block (phase378; above the card since phase379; set down
+						 * on it in phase380): where the place is, Map, and three figures the
+						 * film cannot show. It replaced the header that repeated the card's
+						 * name.
+						 *
+						 * Each affordance appears only when its target is real: no map
+						 * target, no Map button; no page, and a figure is text. The place
+						 * line opens a community only for a HOME — on a community's own
+						 * card Explore already goes there.
+						 *
+						 * On a place's own page the row is the page's header instead
+						 * (phase404.9): back, the place and what the page holds, Map.
+						 */}
+						{page.rows !== "none" && (
+							/*
+							 * The block follows the cards (phase476; owner, 2026-11-29:
+							 * 「feed切换的时候上方的内容有延迟更新 如何实时跟着卡片走」). It
+							 * used to change when a turn had settled — a beat after the
+							 * card. Now the block of the card in front and of each
+							 * neighbour are stacked, and each shows as much as its card
+							 * is in front: a drag halfway to the next card is the two
+							 * blocks half and half, and the block lands with its card.
+							 */
+							<View style={styles.band}>
+								{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
+									const card = sharing ? undefined : deck[k];
+									if (card === undefined && k !== activeIndex) return null;
+									if (deckFollow === null && k !== activeIndex) return null;
+									const cardKey = card ? (keys[k] ?? `#${k}`) : "none";
+									return (
+										<FollowingBlock
+											key={cardKey}
+											cardKey={cardKey}
+											follow={deckFollow}
+											inFront={k === activeIndex}
+										>
+											{placeBlockFor(card)}
+										</FollowingBlock>
+									);
+								})}
 							</View>
+						)}
+						<View
+							style={[
+								styles.stackWrap,
+								{
+									height: page.cardHeight,
+									marginTop: page.rows === "none" ? 0 : BLOCK_GAP,
+								},
+							]}
+							onLayout={(e) => setStageY(e.nativeEvent.layout.y)}
+						>
+							{/*
+							 * The skeleton for as long as there is nothing to deal and the
+							 * end has not been reached — between a failed request's retries
+							 * too, where it used to leave the card's place blank (phase844).
+							 */}
+							{(deck.length === 0 && !showExhausted) || sharing || buried ? (
+								<View style={styles.cardContainer}>
+									<CardSkeleton />
+								</View>
+							) : showExhausted ? (
+								<View style={styles.cardContainer}>
+									<ExhaustedCard
+										/*
+										 * One exit now, not two. "Adjust my scope" opened the
+										 * scope sheet, and the sheet left the feed on
+										 * 2026-09-09 — so widening happens where it now lives,
+										 * which is the tab this button already went to.
+										 */
+										onBrowseMap={() => router.navigate("/(tabs)/search")}
+									/>
+								</View>
+							) : (
+								<SwipeStack
+									items={deck}
+									activeIndex={activeIndex}
+									onPage={onPage}
+									canGoBack={canGoBack}
+									onDismissed={onDismissed}
+									onTapTarget={onTapTarget}
+									onPagerReady={onPagerReady}
+									renderCard={renderCard}
+									keyExtractor={keyOf}
+									cardWidth={cardWidth}
+									// The stage's own height, so a homes deck's taller card is
+									// drawn taller rather than as the film with slack around it.
+									cardHeight={page.cardHeight}
+									cardGap={CARD_GAP}
+									capability={capability}
+								/>
+							)}
+							{/*
+							 * Paused glyph, centred on the card. Drawn here rather than in the
+							 * faces: `suspended` also covers "an explore page is over us",
+							 * where nobody can see the card, and a glyph that appears for the
+							 * pop-back animation's duration would flash. Only a TAP pause
+							 * shows it. `pointerEvents="none"` so the next tap reaches the deck.
+							 */}
+							{paused && (
+								<View style={styles.pausedWrap} pointerEvents="none">
+									<View style={styles.pausedDisc}>
+										<View style={styles.pausedTriangle} />
+									</View>
+								</View>
+							)}
 						</View>
-					)}
-				</View>
-				{/* The other quarter, under the card. */}
-				<View style={styles.foot} />
-				{showTutorial && stageY !== null && (
-					<FeedTutorial
-						card={{
-							x: GUTTER,
-							y: stageY,
-							width: cardWidth,
-							height: page.cardHeight,
-						}}
-						shared={!!topCard && !!shareTargetForCard(topCard)}
-						{...(tutorialDeck ? { deckLabel: tutorialDeck } : {})}
-						onDone={finishTutorial}
-					/>
+						{/* The other quarter, under the card. */}
+						<View style={styles.foot} />
+						{hintShown && stageY !== null && (
+							<SwipeHint
+								key={hintOwed}
+								kind={hintOwed}
+								top={
+									stageY + page.cardHeight * SWIPE_HINT_FOOT_AT - HINT_HEIGHT
+								}
+								line={nextLine}
+								cardKey={keys[activeIndex] ?? ""}
+								follow={deckFollow}
+							/>
+						)}
+					</>
 				)}
 			</View>
 			{/*
@@ -2037,9 +2604,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			 */}
 			{inPlace && (
 				<TabBar
-					tabs={APP_TABS}
-					// A search's result is still Search.
-					activeKey={focus?.kind === "list" ? "search" : "feed"}
+					tabs={barTabs.tabs}
+					badges={barTabs.badges}
+					// A list's deck is still the tab the list is on.
+					activeKey={focus?.kind === "list" ? listTab(focus.id) : "feed"}
 					onSelect={leaveToTab}
 				/>
 			)}
@@ -2071,7 +2639,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								onPress={() => {
 									setMore(null);
 									emitGesture("explore_tap", more.card);
-									router.push(`/community/${more.card.communityId}`);
+									void openPlaceCard(
+										[],
+										`/community/${more.card.communityId}`,
+										"feed",
+									);
 								}}
 							/>
 						)}
@@ -2089,6 +2661,19 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 					</View>
 				</BottomSheet>
 			)}
+			<PicksSheet
+				visible={picksOpen}
+				topics={pickTopics}
+				onPick={(cardId, index) => {
+					const card = pickCard(cardId);
+					if (card) setAnswer(card, index);
+				}}
+				onClear={(cardId) => {
+					const card = pickCard(cardId);
+					if (card) setAnswer(card, null);
+				}}
+				onClose={() => setPicksOpen(false)}
+			/>
 		</SafeAreaView>
 	);
 }

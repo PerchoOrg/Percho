@@ -1,346 +1,164 @@
+/**
+ * `/compare-communities?ids=a,b[,c]` — 2–5 saved communities side by side.
+ *
+ * Pushed from the Saved tab. Tap a photograph → that community's card
+ * (phase1469). The tabs, and why they are these, are in
+ * `lib/community/compare-rows.ts`; the drawing is `/demos/compare-v9`.
+ *
+ *   Facts      a card a place: its perks, what is good to know, a heads up
+ *   Numbers    every measure once, a bar a place
+ *   Community  what the association shares, by its photographs
+ *   Homes      what the homes are, and the month of owning one
+ *
+ * What a buyer told Search is used and never asked again: a budget is read
+ * against what sold in each place, and their place of work is the one the
+ * drive is to.
+ */
 import {
 	COMMUNITY_COMPARE_MAX,
 	COMMUNITY_COMPARE_MIN,
-	buildCommunityCompareTable,
 } from "@percho/shared/community-compare";
-import { buildCommunityTake } from "@percho/shared/community-take";
-import { splitRows } from "@percho/shared/compare-take";
-/**
- * `/compare-communities?ids=a,b[,c]` — 2–3 saved communities side by side.
- *
- * Pushed from the Saved tab. Each community re-fetches its detail (the store
- * keeps ids only), and the table is `lib/community/compare-communities.ts`.
- * Tap a column header → that community's page.
- *
- * Built on `/compare`'s layout deliberately — same label column, same row
- * hairlines, same "—" for a figure we do not have. A buyer who has compared
- * homes should not have to learn a second table to compare neighbourhoods.
- *
- * The saved communities ARE the shortlist — the same argument the area
- * compare makes — so Saved passes them straight through, no picking.
- *
- * Since phase270 the screen LEADS with the take (`lib/community/take.ts`,
- * owner: results "should look like a real suggestion from a friend or
- * agent") and the table follows as the evidence. The table still ranks
- * nothing — the opinion lives in the card that is labelled as one.
- *
- * Since phase281 the evidence is the same four aspect sections the homes
- * compare uses — Schools, Convenience, Safety, Potential (owner: "similar
- * strategy needs to be applied for community comparison") — drawn by the
- * shared `CompareBlock`, with "the basics" underneath and only those
- * collapsing behind the toggle.
- *
- * Since phase386 (owner: "比较页面要生动一些") the screen opens on the places'
- * photographs and draws what their Explore pages hold — Safety, Schools,
- * Convenience, Potential, Cost — as bars, mile lines and a value chart, one
- * colour a place (`components/compare/CompareVisuals.tsx`). The phase281
- * table is still here, whole, behind "Show the full table"; it opens by
- * itself when none of the places has a profile to draw.
- *
- * phase388: with profiles to draw, the take gives way to "In short" — a few
- * plain lines from the same figures the cards show (`buildInShort`). The
- * phase270 take is still what a set of unresearched places opens on.
- */
-import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import type { WorkPlace } from "@percho/shared/community-profile";
+import { useLocalSearchParams } from "expo-router";
+import { useMemo, useState } from "react";
 import {
-	ActivityIndicator,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+	CompareScreen,
+	FactsTab,
+	useCompared,
+} from "../components/compare/CompareScreen";
 import {
-	ColumnHeaderSpacer,
-	CompareBlock,
-} from "../components/compare/CompareSection";
+	Foot,
+	RowsCard,
+	SectionsCard,
+	type TabPlace,
+} from "../components/compare/CompareTabs";
+import { PayCard } from "../components/compare/PayCard";
+import { communityDetailUrl, coverCardUrl } from "../lib/api/base";
 import {
-	CompareCards,
-	CompareHero,
-	CompareKey,
-	type ComparePlace,
-	InShort,
-	placeColor,
-} from "../components/compare/CompareVisuals";
-import { TakeCard } from "../components/compare/TakeCard";
-import { communityDetailUrl } from "../lib/api/base";
-import {
-	buildCompareVisuals,
-	buildInShort,
-	hasVisuals,
-} from "../lib/community/compare-visuals";
+	communitySection,
+	factsOf,
+	homesSection,
+	numberSections,
+	payPlaces,
+	workFor,
+} from "../lib/community/compare-rows";
 import type { CommunityDetailDTO } from "../lib/community/detail-dto";
-import { usePriorityStore } from "../state/priorities";
-import { colors, radii } from "../theme/tokens";
-import { textStyles } from "../theme/typography";
+import { openPlace } from "../lib/place/open-card";
+import { useFinderStore } from "../state/finder";
 
-type State =
-	| { status: "loading" }
-	| { status: "ready"; communities: CommunityDetailDTO[] }
-	| { status: "error" };
+type TabKey = "facts" | "numbers" | "community" | "homes";
 
 export default function CompareCommunitiesScreen() {
-	const insets = useSafeAreaInsets();
 	const { ids } = useLocalSearchParams<{ ids?: string }>();
-	const list = (ids ?? "")
-		.split(",")
-		.map((s) => s.trim())
-		.filter(Boolean)
-		.slice(0, COMMUNITY_COMPARE_MAX);
-	const key = list.join(",");
-	// What the buyer said matters, from the You tab. Orders the take's case and
-	// the table's rows; never changes a figure.
-	const weights = usePriorityStore((s) => s.weights);
-	const [state, setState] = useState<State>({ status: "loading" });
-	const [nonce, setNonce] = useState(0);
-	const [showAll, setShowAll] = useState(false);
-	const [showTable, setShowTable] = useState(false);
+	const { state, retry } = useCompared<CommunityDetailDTO>(ids, {
+		kind: "community",
+		min: COMMUNITY_COMPARE_MIN,
+		max: COMMUNITY_COMPARE_MAX,
+		url: communityDetailUrl,
+	});
+	// What the buyer set in Search. Never asked here.
+	const budget = useFinderStore((s) => s.filters.budget);
+	const theirWork = useFinderStore((s) => s.filters.commute?.to ?? null);
+	const [tab, setTab] = useState<TabKey>("facts");
+	/** The drive's place of work, once the buyer has tapped another. */
+	const [pickedWork, setPickedWork] = useState<WorkPlace | null>(null);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `nonce` is the retry trigger; `key` stands in for `list`
-	useEffect(() => {
-		let live = true;
-		setState({ status: "loading" });
-		(async () => {
-			try {
-				const rows = await Promise.all(
-					key.split(",").map(async (id) => {
-						const res = await fetch(communityDetailUrl(id));
-						if (!res.ok) return null;
-						return (await res.json()) as CommunityDetailDTO;
-					}),
-				);
-				if (!live) return;
-				const ok = rows.filter((c): c is CommunityDetailDTO => c !== null);
-				// One column is not a comparison. A community that 404s (delisted,
-				// or a stale saved id) drops out, and if that leaves fewer than two
-				// the screen says so rather than drawing a single lonely column.
-				setState(
-					ok.length >= COMMUNITY_COMPARE_MIN
-						? { status: "ready", communities: ok }
-						: { status: "error" },
-				);
-			} catch {
-				if (live) setState({ status: "error" });
-			}
-		})();
-		return () => {
-			live = false;
+	const communities = state.status === "ready" ? state.places : null;
+	const view = useMemo(() => {
+		if (!communities) return null;
+		const work = pickedWork ?? workFor(communities, { work: theirWork });
+		return {
+			numbers: numberSections(communities, work, {
+				budget,
+				// "Your drive" only while the row is to their own place of work.
+				work: theirWork === work ? theirWork : null,
+			}),
+			shares: communitySection(communities),
+			homes: homesSection(communities),
+			pay: payPlaces(communities),
+			facts: communities.map((c) => factsOf(c.profile)),
 		};
-	}, [key, nonce]);
-
-	const table =
-		state.status === "ready"
-			? buildCommunityCompareTable(state.communities, weights)
-			: null;
-	const take =
-		state.status === "ready"
-			? buildCommunityTake(state.communities, weights)
-			: null;
-	// Owner: "reduce the numbers part it is not very useful." Only the basics
-	// collapse — the four aspect sections are the point of the screen and are
-	// always whole. The ordering above decides which basics survive the cut.
-	const { shown, collapsible } = splitRows(table?.basics ?? [], showAll);
-	const visuals = useMemo(
-		() =>
-			state.status === "ready" ? buildCompareVisuals(state.communities) : null,
-		[state],
-	);
-	const places: ComparePlace[] = (table?.headers ?? []).map((h, i) => ({
-		id: h.id,
-		name: h.name,
-		place: h.place,
-		...(h.thumbUrl ? { thumbUrl: h.thumbUrl } : {}),
-		color: placeColor(i),
+	}, [communities, pickedWork, budget, theirWork]);
+	const places: TabPlace[] = (communities ?? []).map((c) => ({
+		id: c.id,
+		slug: c.slug,
+		name: c.name,
+		under: c.city,
+		...(c.heroUrl ? { thumbUrl: coverCardUrl(c.heroUrl) } : {}),
 	}));
-	const drawn = visuals !== null && hasVisuals(visuals);
-	const short = useMemo(
-		() => (visuals ? buildInShort(visuals) : []),
-		[visuals],
-	);
-	// With nothing to draw the table is the screen, as it was before phase386.
-	const tableOpen = showTable || !drawn;
+	const count = places.length;
 
 	return (
-		<View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-			<View style={styles.header}>
-				<Pressable
-					onPress={() => router.back()}
-					hitSlop={12}
-					accessibilityRole="button"
-					accessibilityLabel="Back"
-				>
-					{/* A bare chevron: "‹ Saved" beside the title read as one phrase,
-					    "Saved Compare" (owner, phase388). */}
-					<Text style={styles.back}>‹</Text>
-				</Pressable>
-				<Text style={styles.title}>Compare</Text>
-			</View>
-
-			{state.status === "loading" && (
-				<View style={styles.center}>
-					<ActivityIndicator color={colors.ink2} />
-				</View>
+		<CompareScreen
+			status={state.status}
+			failed="Couldn’t load these neighborhoods."
+			onRetry={retry}
+			places={places}
+			onOpen={(id) => {
+				const c = places.find((p) => p.id === id);
+				if (c)
+					void openPlace(
+						places.map((p) => `/community/${p.slug}`),
+						`/community/${c.slug}`,
+						"saved",
+					);
+			}}
+			tabs={[
+				{ key: "facts", label: "Facts" },
+				{ key: "numbers", label: "Numbers" },
+				{ key: "community", label: "Community" },
+				{ key: "homes", label: "Homes" },
+			]}
+			tab={tab}
+			onTab={setTab}
+		>
+			{view && tab === "facts" && (
+				<FactsTab places={places} facts={view.facts} />
 			)}
-			{state.status === "error" && (
-				<View style={styles.center}>
-					<Text style={styles.body}>Couldn’t load these neighbourhoods.</Text>
-					<Pressable
-						style={styles.btn}
-						onPress={() => setNonce((n) => n + 1)}
-						accessibilityRole="button"
-					>
-						<Text style={styles.btnTxt}>Try again</Text>
-					</Pressable>
-				</View>
-			)}
-
-			{table && (
-				<ScrollView
-					contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
-					// The colour key (the second child) stays under the header.
-					stickyHeaderIndices={[1]}
-					showsVerticalScrollIndicator={false}
-				>
-					<CompareHero
-						places={places}
-						onOpen={(id) => {
-							const h = table.headers.find((x) => x.id === id);
-							if (h) router.push(`/community/${h.slug}`);
-						}}
+			{view && tab === "numbers" && (
+				<>
+					<SectionsCard
+						sections={view.numbers}
+						count={count}
+						onDrive={setPickedWork}
 					/>
-					<CompareKey places={places} />
-					{/* The phase270 take is written from the table; with profiles to
-					    draw, the page opens on what the cards say instead. */}
-					{!drawn && take && (
-						<View style={styles.take}>
-							<TakeCard take={take} />
-						</View>
-					)}
-					{short.length > 0 && <InShort lines={short} places={places} />}
-					{visuals && <CompareCards visuals={visuals} places={places} />}
-
-					{drawn && (
-						<Pressable
-							style={styles.tableToggle}
-							onPress={() => setShowTable((v) => !v)}
-							accessibilityRole="button"
-							accessibilityState={{ expanded: tableOpen }}
-						>
-							<Text style={styles.moreTxt}>
-								{showTable ? "Hide the full table" : "Show the full table"}
-							</Text>
-						</Pressable>
-					)}
-
-					{tableOpen && (
-						<>
-							<Text style={styles.factsHead}>The numbers behind it</Text>
-							<View style={styles.headerRow}>
-								<ColumnHeaderSpacer count={table.headers.length} />
-								{table.headers.map((h, i) => (
-									<View key={h.id} style={styles.cell}>
-										<View
-											style={[
-												styles.headKey,
-												{ backgroundColor: placeColor(i) },
-											]}
-										/>
-										<Text style={styles.headName} numberOfLines={2}>
-											{h.name}
-										</Text>
-									</View>
-								))}
-							</View>
-
-							{table.aspects.map((a) => (
-								<CompareBlock
-									key={a.key}
-									title={a.title}
-									{...(a.note ? { note: a.note } : {})}
-									rows={a.rows}
-									ids={table.headers.map((h) => h.id)}
-								/>
-							))}
-
-							<CompareBlock
-								title="The basics"
-								rows={shown}
-								ids={table.headers.map((h) => h.id)}
-							>
-								{collapsible && (
-									<Pressable
-										style={styles.more}
-										onPress={() => setShowAll((v) => !v)}
-										accessibilityRole="button"
-									>
-										<Text style={styles.moreTxt}>
-											{showAll
-												? "Show fewer"
-												: `Show all ${table.basics.length} figures`}
-										</Text>
-									</Pressable>
-								)}
-							</CompareBlock>
-						</>
-					)}
-
-					{/* The same promise the home table's foot makes, and it has to be
-					    made here too: the table ranks nothing, the take is built from
-					    these rows alone, and the counts are of the places we know
-					    about rather than of every place that exists. */}
-					<Text style={styles.foot}>
-						Built from these figures alone. Ratings come from residents whose
-						review we approved, and a count is of the places we know about
-						nearby, not a census.
-					</Text>
-				</ScrollView>
+					<Foot>
+						A longer bar is a larger figure; green is the one worth having.
+						Schools are the ones nearby, not an assignment. Crime is the whole
+						city’s, reported to the FBI, never one community’s.
+					</Foot>
+				</>
 			)}
-		</View>
+			{view && tab === "community" && (
+				<>
+					{view.shares && (
+						<RowsCard
+							title="Shared by the association"
+							shared={view.shares.shared}
+							rows={view.shares.rows}
+							count={count}
+						/>
+					)}
+					<Foot>
+						From the homes sold here, the photographs and each association’s own
+						pages. Extra fee: a club’s, not in the HOA fee.
+					</Foot>
+				</>
+			)}
+			{view && tab === "homes" && (
+				<>
+					{view.homes.length > 0 && (
+						<RowsCard title="The homes" rows={view.homes} count={count} />
+					)}
+					{view.pay.some(Boolean) && (
+						<PayCard places={view.pay} basis="on the median price" />
+					)}
+					<Foot>
+						30-year loan. Tax, insurance and HOA are filled in for each
+						community.
+					</Foot>
+				</>
+			)}
+		</CompareScreen>
 	);
 }
-
-const styles = StyleSheet.create({
-	screen: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 16 },
-	header: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		marginBottom: 12,
-	},
-	back: { ...textStyles.title1, fontWeight: "400", color: colors.accent },
-	title: { ...textStyles.title2, color: colors.ink },
-	center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12 },
-	body: { ...textStyles.body, color: colors.ink2 },
-	btn: {
-		backgroundColor: colors.cta,
-		borderRadius: radii.btn,
-		paddingHorizontal: 20,
-		paddingVertical: 12,
-	},
-	btnTxt: { ...textStyles.headline, color: colors.surface },
-	take: { marginTop: 12, marginBottom: -20 },
-	tableToggle: { minHeight: 44, justifyContent: "center", marginTop: 8 },
-	factsHead: {
-		...textStyles.caption,
-		color: colors.ink2,
-		marginTop: 8,
-		marginBottom: 10,
-	},
-	headerRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-	// Row/section geometry lives in `components/compare/CompareSection.tsx`
-	// since phase281 — one renderer for homes and communities.
-	cell: { flex: 1 },
-	more: { minHeight: 44, justifyContent: "center", marginTop: 12 },
-	moreTxt: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
-	headKey: {
-		alignSelf: "center",
-		width: 22,
-		height: 4,
-		borderRadius: 2,
-		marginBottom: 5,
-	},
-	headName: { ...textStyles.footnote, color: colors.ink, textAlign: "center" },
-	foot: { ...textStyles.note, color: colors.ink3, marginTop: 18 },
-});

@@ -2,21 +2,21 @@
  * CostBlock (phase119 spec §3.7) — "What you'd actually pay".
  *
  * The big number is the estimated MONTHLY all-in cost; the bars break it into
- * P&I / tax / insurance / upkeep / HOA at widths proportional to their share. All the
+ * P&I / tax / insurance / HOA at widths proportional to their share. All the
  * math and the assumptions line live in `lib/listing/cost.ts`; this file only
  * draws. The Adjust affordance is P1 — no dead link is rendered for it.
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { CostBreakdown } from "../../../lib/listing/cost";
 import { formatUsd } from "../../../lib/listing/monthly";
 import { explore, fonts } from "../../../theme/tokens";
+import { Text } from "../../Text";
 
 /** Bar tints, darkest = largest component (from the reference). */
 const TINTS = [
 	explore.brand,
 	explore.costBar2,
 	explore.costBar3,
-	explore.costBar4,
 	explore.costBar4,
 ] as const;
 /** Widest bar's track length in pt. */
@@ -32,7 +32,6 @@ export function CostBlock({ cost, assumptionLine }: CostBlockProps) {
 		{ label: "Principal & interest", value: cost.principalInterestUsd },
 		{ label: "Property tax", value: cost.taxUsd },
 		{ label: "Insurance", value: cost.insuranceUsd },
-		{ label: "Upkeep reserve", value: cost.maintenanceUsd },
 		...(cost.hoaUsd !== undefined
 			? [{ label: "HOA", value: cost.hoaUsd }]
 			: []),

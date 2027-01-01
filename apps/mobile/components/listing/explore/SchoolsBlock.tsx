@@ -7,9 +7,10 @@
  * labelled as such until attendance zones are seeded (then `assigned`
  * flips and the caveat goes away per row).
  */
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { SchoolDTO } from "../../../lib/listing/detail-dto";
 import { explore, fonts } from "../../../theme/tokens";
+import { Text } from "../../Text";
 
 const LEVEL_LABEL: Record<SchoolDTO["level"], string> = {
 	elementary: "Elementary",

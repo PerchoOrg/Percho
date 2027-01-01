@@ -14,6 +14,7 @@ import { uploadImage } from "../agent/device";
 import { apiBase } from "../api/base";
 import { installId } from "../install-id";
 import { supabase } from "../supabase";
+import type { FeedbackPlace } from "./place";
 
 export type FeedbackKind = "idea" | "problem" | "question";
 
@@ -47,9 +48,8 @@ export async function sendFeedback(f: {
 	body: string;
 	/** Typed by someone signed out; omitted when blank. */
 	email?: string;
-	screen: "you" | "community" | "city";
-	communityId?: string;
-	cityId?: string;
+	/** The page it is about: `screen`, and the one id that goes with it. */
+	place: FeedbackPlace;
 	screenshots: Screenshot[];
 }): Promise<Result<{ lostShots: number }>> {
 	const { data } = await supabase()
@@ -68,9 +68,7 @@ export async function sendFeedback(f: {
 				kind: f.kind,
 				body: f.body,
 				...(f.email ? { email: f.email } : {}),
-				screen: f.screen,
-				...(f.communityId ? { communityId: f.communityId } : {}),
-				...(f.cityId ? { cityId: f.cityId } : {}),
+				...f.place,
 				...phone(),
 				screenshots: f.screenshots.map((s) => ({ mime: s.mime })),
 			}),
