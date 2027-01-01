@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- Messages and Community Picks: someone whose phone gets no notifications is told by email again, right when a message or a list arrives. Those emails had not been going out; a shortlist's came up to half an hour late. There now without an update
 - Community Picks: two people with the same name are two clients now. Someone who wrote a client's name on your link could be taken for that client and see what you had written to them. There now without an update
 - Community Picks page: several things are mended. A second person can sign in on the same phone; likes given on another device come along when you sign in; "in your budget" is gone where no budget was given; "Use another account" is there when the page shows somebody else's email. There now without an update
 - Community Picks, for agents: a client you have blocked can no longer send you a shortlist, and a shortlist sent again within minutes is one notice, not several. There now without an update

@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 07:25 UTC — phase1645.4: production sends mail again
+
+**Objective**: owner: 「好 修」, to my question on Vercel's sending address and the notifier's restart.
+**Actions**: Vercel's `RESEND_FROM_EMAIL` (Production and Preview, one entry) is `notifications@percho.co`, as on the Mac; it was an address on the retired domain since June. The live deployment was redeployed for it (`percho-ehhpkqgon`, the same code, main `204d08afa`).
+**Checks**: one shortlist sent on production: no 403 in the log, Resend has the mail from the new address, and `answer_told_at` stays. Sent again with a change a few seconds later it is not told twice, which could not be seen there before. The demo agent's address has no mailbox, so Resend lists that mail as suppressed; of the last 100 mails from this sender 82 went to real addresses and all were delivered. Test list removed.
+**Issues**: I had told him the notifier ran old code. It did not, and was not restarted.
+**Learnings**: `vercel env run` from a folder with a `.env.local` shows that file's values, not Vercel's, and values of this project come back empty from a clean one: what an address is set to is read from the error Resend gives. What passes on a local server with the Mac's settings can fail on production: replay on both.
+**Next steps**: his word on the build.
+
 ## 2027-01-01 06:40 UTC — phase1645.1: what the QA pass found, mended and on the server
 
 **Objective**: owner, on the findings below: 「全部修」. Everything in them, each looked at in the code first; then the log and the code to main. No build and no OTA: those wait for his word.
@@ -43,12 +52,12 @@ rotation, not on the way in.
 **Found while retesting**
 - A list shared alone and then joined by a second client kept its link (the fix), but that person was not among the names on the new link. They get a list under it too (`listsToLeave`).
 - **Production cannot send mail.** Vercel's `RESEND_FROM_EMAIL` is from June and on the old domain; Resend answers 403 "domain is not verified" to every one. Messages' mails (to an agent or a client with no phone to push to) and the shortlist's at-once mail have not gone out from there; the shortlist's comes up to half an hour later from the Mac's notifier, whose own address is right. Not touched: his word first.
-- The Mac's half-hourly notifier (`com.percho.picks-notify`) is one process that has run since 2026-12-29 19:24 PST, so its mails and pushes still say "in their budget" where none was given, until it is started again; nothing else in them has changed since. Not restarted: asked with the other.
+- (Corrected in phase1645.4: the Mac's notifier needs no restart. Its process only waits; each look is a new `picks:notify --once`, which reads the code as it is.)
 **Checks**: typecheck, lint, unreachable, web 3,920 and mobile 1,949 tests. On the branch's server, then on production: 11 server checks, all as they should be but for the resend on production, where the first mail had failed and the mark was rightly put back. In a simulator against the branch's server: each app finding above, but for the two below. The web page in Chrome.
 **Not seen**: an answer that fails after the name in the app (seen on the web); a real phone; a push; Android; the other four languages' new lines on a screen.
 **By design**: a signed-out person who taps a client's name still joins that client's list (the same person on another device); a typed name never reaches the app of somebody who named themselves, only a tap on their row does.
 **Test data**: removed, from both servers: lists, saved picks, four accounts, one lead, two letters, the simulator. Jamie Rivera's list and the demo accounts are as found.
-**Next steps**: his word on the mail address, on the notifier's restart, and on the build. Build 45's runtime must never get an update holding `lib/auth.ts` (no Google package in it).
+**Next steps**: his word on the mail address (done, phase1645.4) and on the build. Build 45's runtime must never get an update holding `lib/auth.ts` (no Google package in it).
 
 ## 2027-01-01 05:38 UTC — phase1645: a QA pass on main before 1.4.0's last build (nothing changed)
 
