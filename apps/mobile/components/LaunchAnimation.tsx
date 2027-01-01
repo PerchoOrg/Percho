@@ -13,6 +13,10 @@
  * when the drawing is done AND the app is ready, or at `LAUNCH_MAX_MS`,
  * whichever is first — see the gate for why nothing here may hang.
  *
+ * A new version that is on the phone by then is run before the layer leaves
+ * (`lib/updates`, phase1655): the app starts over under the finished mark, and
+ * the next launch layer has it on screen from the first frame, not drawn again.
+ *
  * `react-native-svg` is here for this file alone: tracing a path needs
  * `strokeDashoffset`, which Views cannot do.
  */
@@ -38,6 +42,8 @@ import {
 	LAUNCH_TIMELINE as T,
 } from "../lib/launch-timeline";
 import { hideNativeSplash } from "../lib/splash-gate";
+import { restarted } from "../lib/updates/restarted";
+import { takeAtStart } from "../lib/updates/seamless";
 import { colors } from "../theme/tokens";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -64,22 +70,25 @@ const EYE_INK = "#083F33";
 
 const DRAW = Easing.bezier(0.45, 0, 0.35, 1);
 
-export function LaunchAnimation() {
+/** `path` reads the path on screen: the same function for the app's life. */
+export function LaunchAnimation({ path }: { path: () => string }) {
 	const [gone, setGone] = useState(false);
 	const [drawn, setDrawn] = useState(false);
 	const ready = useSyncExternalStore(launchReady.subscribe, launchReady.get);
-	const still = useReducedMotion();
+	const reduced = useReducedMotion();
+	const still = reduced || restarted;
 
 	/** 0 → 1 over each part of the drawing. */
-	const roof = useSharedValue(0);
-	const outline = useSharedValue(0);
-	const fill = useSharedValue(0);
-	const eye = useSharedValue(0);
+	const from = restarted ? 1 : 0;
+	const roof = useSharedValue(from);
+	const outline = useSharedValue(from);
+	const fill = useSharedValue(from);
+	const eye = useSharedValue(from);
 	const layer = useSharedValue(1);
 
 	useEffect(() => {
 		if (still) {
-			// Reduce Motion: the finished mark, briefly, and no drawing.
+			// Reduce Motion, or the app started over: the finished mark, briefly.
 			roof.value = 1;
 			fill.value = 1;
 			eye.value = 1;
@@ -104,7 +113,16 @@ export function LaunchAnimation() {
 		return () => clearTimeout(t);
 	}, []);
 
-	const leaving = drawn && ready;
+	const due = drawn && ready;
+	const [leaving, setLeaving] = useState(false);
+	useEffect(() => {
+		if (!due) return;
+		takeAtStart(path).then(
+			(taking) => setLeaving(!taking),
+			() => setLeaving(true),
+		);
+	}, [due, path]);
+
 	useEffect(() => {
 		if (!leaving) return;
 		// The feed starts its first film now, as it comes into view.
