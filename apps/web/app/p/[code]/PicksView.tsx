@@ -3,6 +3,7 @@
 import { FilmMark } from '@/app/_components/FilmMark';
 import { FmlsDisclosure } from '@/app/_components/FmlsDisclosure';
 import { FmlsLogo } from '@/app/_components/FmlsListingTag';
+import { fetchAhead } from '@/app/_components/attach-hls';
 /**
  * The page of an agent's Community Picks (phase888) — see `page.tsx`.
  *
@@ -43,6 +44,8 @@ const GREEN = '#0E4534';
 
 /** How long a card stays on the screen before it counts as looked at. */
 const VIEW_REST_MS = 1000;
+/** A cover half in view for this long has its film fetched ahead: a flick past it costs nothing. */
+const AHEAD_REST_MS = 300;
 
 const BROWSER_KEY = 'percho-picks-browser';
 
@@ -451,6 +454,32 @@ function PlaceCard({
     };
   }, [code, place.id, previewing]);
 
+  // The opening of its tour is here before the tap (phase1634). The cover is
+  // watched, not the card: a card can be taller than two screens.
+  const cover = useRef<HTMLButtonElement | null>(null);
+  const film = place.film?.url;
+  useEffect(() => {
+    const el = cover.current;
+    if (!film || !el || typeof IntersectionObserver === 'undefined') return;
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(rest);
+        if (!entry?.isIntersecting) return;
+        rest = setTimeout(() => {
+          watcher.disconnect();
+          fetchAhead(film);
+        }, AHEAD_REST_MS);
+      },
+      { threshold: 0.5 },
+    );
+    watcher.observe(el);
+    return () => {
+      clearTimeout(rest);
+      watcher.disconnect();
+    };
+  }, [film]);
+
   // What the server has, for an answer that does not get there (phase1586):
   // it is tried again, and then the card goes back to this and says so.
   const kept = useRef({ verdict, passReason, note: saved });
@@ -522,7 +551,6 @@ function PlaceCard({
         <div className="relative">
           <Film
             url={place.film.url}
-            poster={place.film.poster}
             subtitles={place.subtitles}
             lang={lang}
             onStart={() => void send('seen', { communityId: place.id, watched: true })}
@@ -532,6 +560,7 @@ function PlaceCard({
         </div>
       ) : (
         <button
+          ref={cover}
           type="button"
           onClick={() => place.film && setPlaying(true)}
           className="relative block aspect-[4/3] w-full bg-[#ddd] bg-cover bg-center text-left"
