@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 00:00 UTC — phase1631: a Community Picks list by who receives it, second drawing (`/demos/picks-who-opened-v2`); nothing is built
+
+**Owner**, on phase1629's drawing: (1) someone already in the app should be sent the list from Messages and their phone should ring; someone with the app who is not connected yet gets the web page, which should stop them with "open the app" and connect them there; someone without the app is asked to get it, can skip, and finds it again later, at the upper right for one. (2) "Is that you?" is 「有一点 tricky … 可以暂时 work」: look at how other systems know a person and connect two people. (3) "Anyone with the link" is right; a list sent to several people keeps each one's answers apart, 「不能混在一起，不能 override」.
+
+**How others connect** (read today): WhatsApp by phone number; OneHome by email, which must be the one the agent typed; a Telegram or Slack link by being opened. Zillow's My Agent is the nearest to us: the agent's invitation link, and the tie is kept on the buyer's account. Its two help pages refused to be read, so what is said of Zillow is from search results' summaries only.
+**Decision proposed**: the link is the invitation. Opened in the app, signed in, it connects that account with the agent; no names compared, no question. What the agent calls a client stays the agent's own label, with the account's name under it. Replaces phase1629's part 1. Number and email cannot be the key here: no account has a number, 11 of 17 have no name, 2 of the 3 Apple accounts hide their address.
+**The cost of it**: a link passed on before the client opens it connects the wrong person. So what the agent wrote earlier waits behind "A message for Lily · Open", the agent sees who joined with "Not Lily?" to part them, and each later account is a new client with answers of its own.
+**One prompt for two cases**: a web page cannot tell whether the app is on the phone. Both get the same three ways (open, get, continue on the web); WeChat puts Open first, Safari puts Get first.
+**Found**: sending into the app exists already (a client's conversation, ＋, Communities) once the two are connected; what is missing is the connecting, and a list of who can be reached. Only 5 of 17 accounts have a phone registered for notifications; the others get an email. Whether they said no or were never asked is not known. Nothing in the app says notifications are off, so the drawing adds that line to the conversation.
+**Also drawn**: an agent's own code to scan at a first meeting; one list sent to several people, a column each.
+**Checks**: the page at 1240 and 390 wide, no failed request, nothing wider than the screen.
+**Not known**: whether WeChat lets `x-safari-https:` through; the page points at ··· → Open in Safari where it does not.
+**Next steps**: his word. Needs a table for answers by person (nothing dropped) and an app update; the web prompt can go first.
+
 ## 2026-12-31 23:55 UTC — phase1630: the subtitles on a Community Picks page stay where they are; the marked download files are deleted
 
 **Owner**: 「我在看视频的时候滑动网页 它这个字幕上下一直在跳动 … 这个字幕要往下移 但是不要移了以后不要再往上跳了」; and of the finished files with Percho's mark, 「先删掉这些带水印的不用的下载文件」.
