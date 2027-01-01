@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 08:08 UTC — phase1645.5: OTA of the QA pass's fixes, to 1.3.0 and 1.2.0
+
+**Actions**: phase1645's app half (29 files, one patch for both), on the owner's 「ota」.
+- 1.3.0 build 44 (`41f0fa0a`): `ota/a69cbfe9-af3f-474e-9426-e42a4609507f`, on `976da77a`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/1a1960b5-69cf-4c45-aafc-b7e1813661ea`, on `83eeb848`.
+- **NEXT BASES: these two tags.** Kit: `~/.config/percho/session-notes/qa-fixes-ota-2026-12-31/` (`mkrun.py`, `go.sh dry|live` with `W44=`, `W36=`). Every earlier "not lost" check is kept. Two files were laid on by hand, since main has Android work these versions do not: `picks/[code].tsx` and `TourRequestSheet.tsx`.
+- phase1646 is **not** in it: it waits for his word in its own session. The script refuses its files.
+**Checks**: fingerprints, `tsc`, 1,933 and 1,926 tests, production server only, at the rehearsal and again at publishing. Asked as a phone asks, Expo's server answers both runtimes with these updates, and the code it hands out has the new lines. The 1.3.0 code was walked in a simulator before it went out: the feed, a list and its shortlist card, connecting, sign-in, the end of a community's homes and of a city, and on from there.
+**Found, not changed**: a city opened by a link with the app closed has no next places at its end, only "Keep exploring the feed": the phone has not read its whole pool yet (`wholePool()` is null). It was so before this update.
+**Not seen**: a real phone; the 1.2.0 bundle on a screen.
+**Next steps**: 1.4.0 (45) in TestFlight stays without these until the last build, which waits for his word.
+
 ## 2027-01-01 07:50 UTC — phase1646: Community Picks leads back to Messages
 
 **Objective**: owner, 2026-12-31: test Community Picks with new agent and buyer accounts, sent to two or more people, until it links back to Messages in the app; then, to my question on the six findings: 「开始修」.
