@@ -13,6 +13,7 @@
  *
  * Pure: no react, no store, no clock — same contract as the rest of `lib/feed`.
  */
+import type { EndOf } from "../place/whats-next";
 import type { AreaCardV3, FeedCardV3 } from "./card-types";
 import type { FeedPool } from "./generate-feed";
 
@@ -161,10 +162,12 @@ export type ListTab = "feed" | "search" | "saved" | "messages" | "you";
  * nothing to show and says so. Each under an id of its own: a page of "You may
  * also like" can stand over another list's.
  */
-interface PlaceList {
+export interface PlaceList {
 	cards: readonly FeedCardV3[];
 	start: number;
 	tab: ListTab;
+	/** A place opened by itself: what its first card says, and what it ends. */
+	next?: { line: string; end: EndOf };
 }
 const NO_LIST: PlaceList = { cards: [], start: 0, tab: "search" };
 const lists = new Map<string, PlaceList>();
@@ -174,12 +177,14 @@ export function primeList(
 	cards: readonly FeedCardV3[],
 	start: number,
 	tab: ListTab,
+	next?: PlaceList["next"],
 ): string {
 	const id = `list-${lists.size + 1}`;
 	lists.set(id, {
 		cards,
 		start: Math.max(0, Math.min(cards.length - 1, start)),
 		tab,
+		...(next ? { next } : {}),
 	});
 	return id;
 }

@@ -79,6 +79,7 @@ import {
 	SUBTITLES_TAP_TARGET,
 } from "../../components/cards/tap-targets";
 import { CardSkeleton } from "../../components/feed/CardSkeleton";
+import { EndPage } from "../../components/feed/EndPage";
 import { ExhaustedCard } from "../../components/feed/ExhaustedCard";
 import { FollowingBlock } from "../../components/feed/FollowingBlock";
 import { OfflineBar } from "../../components/feed/OfflineBar";
@@ -95,6 +96,7 @@ import {
 	askPlaceCard,
 	primePlacePool,
 	useFeedPool,
+	wholePool,
 } from "../../hooks/use-feed-pool";
 import { useIsAgent } from "../../hooks/use-is-agent";
 import { useTestHomes } from "../../hooks/use-test-homes";
@@ -201,6 +203,7 @@ import { openLink } from "../../lib/open-link";
 import { basicCityOf, openBasicCommunities } from "../../lib/place/basic-deck";
 import { openPlace as openPlaceCard } from "../../lib/place/open-card";
 import { askForTour, cardTour, makeTour } from "../../lib/place/tour-ask";
+import { type EndOf, endLine, whatsNext } from "../../lib/place/whats-next";
 import { backOrFeed } from "../../lib/share/back-or-feed";
 import {
 	type SharedRef,
@@ -420,6 +423,9 @@ const TAB_HREF = {
 } as const;
 
 /** Off a place's page — and any page under it — to a tab. */
+/** Stands for the communities a signed-in buyer liked, in a demo build. */
+const DEMO_LIKED = "percho-demo-liked";
+
 function leaveToTab(key: string): void {
 	const href = TAB_HREF[key as keyof typeof TAB_HREF];
 	if (href === undefined) return;
@@ -518,6 +524,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	const [activeIndex, setActiveIndex] = useState(0);
 	const [deck, setDeck] = useState<readonly FeedCardV3[]>([]);
+	// The cities gone on to from an end page, in order: the last is what the
+	// deck ends next.
+	const [wentOn, setWentOn] = useState<readonly string[]>([]);
 
 	/**
 	 * Whether this screen is the one in front. Explore pages are PUSHED over
@@ -636,15 +645,23 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		});
 	}, [stage]);
 
-	const { pool, loading, offline, exhausted, fetchMore, refreshRanked } =
-		useFeedPool({
-			stage,
-			cities,
-			likedCommunityIds: signals.likedCommunityIds,
-			enabled: hydrated,
-			focus: place,
-			...(RANKED_HOMES ? { ranked: rankedRequest } : {}),
-		});
+	const {
+		pool: ownPool,
+		loading,
+		offline,
+		exhausted,
+		fetchMore,
+		refreshRanked,
+	} = useFeedPool({
+		stage,
+		cities,
+		likedCommunityIds: signals.likedCommunityIds,
+		enabled: hydrated,
+		focus: place,
+		...(RANKED_HOMES ? { ranked: rankedRequest } : {}),
+	});
+	// Gone on from the place the page was opened on: no longer its pool alone.
+	const pool = (wentOn.length > 0 ? wholePool() : null) ?? ownPool;
 
 	// A place's page is the same visit to the app, not another one.
 	useEffect(() => {
@@ -1037,6 +1054,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			placeBlockModel({
 				card: topCard,
 				geoUnits: pool.geoUnits,
+				areas: pool.areas,
 				communities: pool.communities,
 				answers: signals.answers,
 				settled: searchSettled,
@@ -1602,19 +1620,25 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * way. It comes up once the film has played a few seconds, and the film
 	 * plays on under it — the walk-through it replaces held the film.
 	 */
-	const hintOwed = swipeHintOwed({
-		onFilm:
-			!inPlace &&
-			launched &&
-			tutorialHydrated &&
-			stageY !== null &&
-			topCard !== undefined &&
-			topCard.kind !== "tradeoff",
-		onDone: tutorialDone,
-		backDone,
-		// Not over a home: its photos have a line of their own.
-		canGoBack: canGoBack && topCard?.kind !== "listing",
-	});
+	const nextLine =
+		focus?.kind === "list" && activeIndex === 0
+			? placeList(focus.id).next?.line
+			: undefined;
+	const hintOwed: SwipeHintKind | null = nextLine
+		? "on"
+		: swipeHintOwed({
+				onFilm:
+					!inPlace &&
+					launched &&
+					tutorialHydrated &&
+					stageY !== null &&
+					topCard !== undefined &&
+					topCard.kind !== "tradeoff",
+				onDone: tutorialDone,
+				backDone,
+				// Not over a home: its photos have a line of their own.
+				canGoBack: canGoBack && topCard?.kind !== "listing",
+			});
 	/** The film in front waits: something covers it, or the buyer paused it. */
 	const held = !focused || paused;
 	const hintShown = hintOwed !== null && hintUp === hintOwed;
@@ -2063,6 +2087,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				}
 				const around = poolAround(poolRef.current, top, testHomesRef.current);
 				const place = placeWithin(top, around);
+				// Its cities or its communities are the next card already.
+				if (
+					place &&
+					place.kind !== "community" &&
+					focus?.kind === "list" &&
+					placeList(focus.id).next !== undefined &&
+					activeIndex === 0
+				) {
+					pager.current?.page(1);
+					return;
+				}
 				if (place) {
 					noteInterest(top, "deck");
 					openPlace(place, around);
@@ -2129,6 +2164,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				: placeBlockModel({
 						card,
 						geoUnits: pool.geoUnits,
+						areas: pool.areas,
 						communities: pool.communities,
 						answers: signals.answers,
 						settled: searchSettled,
@@ -2285,6 +2321,58 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		else Image.prefetch(firstPoster).then(releaseSplash, releaseSplash);
 	}, [deck.length, firstPoster, nothingToWaitFor]);
 
+	const endPage = () => {
+		if (!focus) return null;
+		const whole = wholePool() ?? pool;
+		const ids = deck.map((c) => c.id);
+		const listed = focus.kind === "list" ? placeList(focus.id) : null;
+		const last = wentOn[wentOn.length - 1];
+		const end: EndOf = last
+			? { kind: last.startsWith("city:") ? "city" : "area", id: last }
+			: listed
+				? (listed.next?.end ?? {
+						kind:
+							listed.tab === "search"
+								? "found"
+								: listed.tab === "saved"
+									? "saved"
+									: "list",
+						count: ids.length,
+						ids,
+					})
+				: focus.kind === "community"
+					? { kind: "community", id: focus.id, homes: ids.length }
+					: { kind: focus.kind === "area" ? "area" : "city", id: focus.id };
+		const next = whatsNext(whole, end, {
+			seen: new Set([...useFeedSession.getState().seenIds, ...ids]),
+			liked: new Set([
+				...useSavedStore.getState().items.map((x) => x.id),
+				...DEMO_LIKED.split(","),
+			]),
+			done: new Set([...wentOn, ...(end.kind === "city" ? [end.id] : [])]),
+		});
+		return (
+			<EndPage
+				line={endLine(whole, end)}
+				next={next}
+				onNext={(place) => {
+					if (place.card.kind === "community") {
+						void openPlaceCard([], `/community/${place.card.slug}`, "feed");
+						return;
+					}
+					if (place.card.kind !== "area") return;
+					const city = place.card.unit.areaSlug ?? place.card.unit.id;
+					// A place may stand in the deck twice: its key tells them apart.
+					setDeck((d) => [...d, ...place.cards]);
+					setWentOn((w) => [...w, city]);
+				}}
+				onPrev={() => setActiveIndex(deck.length - 1)}
+				onBack={backOrFeed}
+				onFeed={() => leaveToTab("feed")}
+			/>
+		);
+	};
+
 	return (
 		<SafeAreaView style={styles.screen} edges={["top"]}>
 			{offline && <OfflineBar />}
@@ -2292,167 +2380,163 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				style={styles.page}
 				onLayout={(e) => setContentHeight(e.nativeEvent.layout.height)}
 			>
-				{/*
-				 * Three quarters of the room the screen has left over, above the
-				 * block — the card and the block sit low on the page (owner,
-				 * 2026-11-24: "card下方空隙多了 整体向下", then "整体向上再一点点").
-				 */}
-				{__DEV__ ? (
-					// A development bundle only: hold the empty room above the card
-					// to read the ranking — each card from here on, its score and
-					// the parts it is made of (`place-score.ts`).
-					<Pressable
-						style={styles.room}
-						delayLongPress={600}
-						onLongPress={() =>
-							Alert.alert(
-								"Scores from this card on",
-								scoreSheet(
-									deck,
-									activeIndex,
-									scoreContext(
-										signals,
-										poolRef.current,
-										usePriorityStore.getState().weights,
-									),
-								),
-							)
-						}
-					/>
+				{showExhausted && focus ? (
+					endPage()
 				) : (
-					<View style={styles.room} />
-				)}
-				{/*
-				 * The place block (phase378; above the card since phase379; set down
-				 * on it in phase380): where the place is, Map, and three figures the
-				 * film cannot show. It replaced the header that repeated the card's
-				 * name.
-				 *
-				 * Each affordance appears only when its target is real: no map
-				 * target, no Map button; no page, and a figure is text. The place
-				 * line opens a community only for a HOME — on a community's own
-				 * card Explore already goes there.
-				 *
-				 * On a place's own page the row is the page's header instead
-				 * (phase404.9): back, the place and what the page holds, Map.
-				 */}
-				{page.rows !== "none" && (
-					/*
-					 * The block follows the cards (phase476; owner, 2026-11-29:
-					 * 「feed切换的时候上方的内容有延迟更新 如何实时跟着卡片走」). It
-					 * used to change when a turn had settled — a beat after the
-					 * card. Now the block of the card in front and of each
-					 * neighbour are stacked, and each shows as much as its card
-					 * is in front: a drag halfway to the next card is the two
-					 * blocks half and half, and the block lands with its card.
-					 */
-					<View style={styles.band}>
-						{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
-							const card = sharing ? undefined : deck[k];
-							if (card === undefined && k !== activeIndex) return null;
-							if (deckFollow === null && k !== activeIndex) return null;
-							const cardKey = card ? (keys[k] ?? `#${k}`) : "none";
-							return (
-								<FollowingBlock
-									key={cardKey}
-									cardKey={cardKey}
-									follow={deckFollow}
-									inFront={k === activeIndex}
-								>
-									{placeBlockFor(card)}
-								</FollowingBlock>
-							);
-						})}
-					</View>
-				)}
-				<View
-					style={[
-						styles.stackWrap,
-						{
-							height: page.cardHeight,
-							marginTop: page.rows === "none" ? 0 : BLOCK_GAP,
-						},
-					]}
-					onLayout={(e) => setStageY(e.nativeEvent.layout.y)}
-				>
-					{/*
-					 * The skeleton for as long as there is nothing to deal and the
-					 * end has not been reached — between a failed request's retries
-					 * too, where it used to leave the card's place blank (phase844).
-					 */}
-					{(deck.length === 0 && !showExhausted) || sharing || buried ? (
-						<View style={styles.cardContainer}>
-							<CardSkeleton />
-						</View>
-					) : showExhausted && focus ? (
-						<View style={styles.cardContainer}>
-							<ExhaustedCard
-								headline={
-									focus.kind === "list"
-										? placeList(focus.id).tab === "search"
-											? "That’s the end of what you found"
-											: "That’s all of them for now"
-										: `That’s all of ${focus.name || "this place"} for now`
+					<>
+						{/*
+						 * Three quarters of the room the screen has left over, above the
+						 * block — the card and the block sit low on the page (owner,
+						 * 2026-11-24: "card下方空隙多了 整体向下", then "整体向上再一点点").
+						 */}
+						{__DEV__ ? (
+							// A development bundle only: hold the empty room above the card
+							// to read the ranking — each card from here on, its score and
+							// the parts it is made of (`place-score.ts`).
+							<Pressable
+								style={styles.room}
+								delayLongPress={600}
+								onLongPress={() =>
+									Alert.alert(
+										"Scores from this card on",
+										scoreSheet(
+											deck,
+											activeIndex,
+											scoreContext(
+												signals,
+												poolRef.current,
+												usePriorityStore.getState().weights,
+											),
+										),
+									)
 								}
-								onBack={backOrFeed}
 							/>
-						</View>
-					) : showExhausted ? (
-						<View style={styles.cardContainer}>
-							<ExhaustedCard
-								/*
-								 * One exit now, not two. "Adjust my scope" opened the
-								 * scope sheet, and the sheet left the feed on
-								 * 2026-09-09 — so widening happens where it now lives,
-								 * which is the tab this button already went to.
-								 */
-								onBrowseMap={() => router.navigate("/(tabs)/search")}
-							/>
-						</View>
-					) : (
-						<SwipeStack
-							items={deck}
-							activeIndex={activeIndex}
-							onPage={onPage}
-							canGoBack={canGoBack}
-							onDismissed={onDismissed}
-							onTapTarget={onTapTarget}
-							onPagerReady={onPagerReady}
-							renderCard={renderCard}
-							keyExtractor={keyOf}
-							cardWidth={cardWidth}
-							// The stage's own height, so a homes deck's taller card is
-							// drawn taller rather than as the film with slack around it.
-							cardHeight={page.cardHeight}
-							cardGap={CARD_GAP}
-							capability={capability}
-						/>
-					)}
-					{/*
-					 * Paused glyph, centred on the card. Drawn here rather than in the
-					 * faces: `suspended` also covers "an explore page is over us",
-					 * where nobody can see the card, and a glyph that appears for the
-					 * pop-back animation's duration would flash. Only a TAP pause
-					 * shows it. `pointerEvents="none"` so the next tap reaches the deck.
-					 */}
-					{paused && (
-						<View style={styles.pausedWrap} pointerEvents="none">
-							<View style={styles.pausedDisc}>
-								<View style={styles.pausedTriangle} />
+						) : (
+							<View style={styles.room} />
+						)}
+						{/*
+						 * The place block (phase378; above the card since phase379; set down
+						 * on it in phase380): where the place is, Map, and three figures the
+						 * film cannot show. It replaced the header that repeated the card's
+						 * name.
+						 *
+						 * Each affordance appears only when its target is real: no map
+						 * target, no Map button; no page, and a figure is text. The place
+						 * line opens a community only for a HOME — on a community's own
+						 * card Explore already goes there.
+						 *
+						 * On a place's own page the row is the page's header instead
+						 * (phase404.9): back, the place and what the page holds, Map.
+						 */}
+						{page.rows !== "none" && (
+							/*
+							 * The block follows the cards (phase476; owner, 2026-11-29:
+							 * 「feed切换的时候上方的内容有延迟更新 如何实时跟着卡片走」). It
+							 * used to change when a turn had settled — a beat after the
+							 * card. Now the block of the card in front and of each
+							 * neighbour are stacked, and each shows as much as its card
+							 * is in front: a drag halfway to the next card is the two
+							 * blocks half and half, and the block lands with its card.
+							 */
+							<View style={styles.band}>
+								{[activeIndex - 1, activeIndex, activeIndex + 1].map((k) => {
+									const card = sharing ? undefined : deck[k];
+									if (card === undefined && k !== activeIndex) return null;
+									if (deckFollow === null && k !== activeIndex) return null;
+									const cardKey = card ? (keys[k] ?? `#${k}`) : "none";
+									return (
+										<FollowingBlock
+											key={cardKey}
+											cardKey={cardKey}
+											follow={deckFollow}
+											inFront={k === activeIndex}
+										>
+											{placeBlockFor(card)}
+										</FollowingBlock>
+									);
+								})}
 							</View>
+						)}
+						<View
+							style={[
+								styles.stackWrap,
+								{
+									height: page.cardHeight,
+									marginTop: page.rows === "none" ? 0 : BLOCK_GAP,
+								},
+							]}
+							onLayout={(e) => setStageY(e.nativeEvent.layout.y)}
+						>
+							{/*
+							 * The skeleton for as long as there is nothing to deal and the
+							 * end has not been reached — between a failed request's retries
+							 * too, where it used to leave the card's place blank (phase844).
+							 */}
+							{(deck.length === 0 && !showExhausted) || sharing || buried ? (
+								<View style={styles.cardContainer}>
+									<CardSkeleton />
+								</View>
+							) : showExhausted ? (
+								<View style={styles.cardContainer}>
+									<ExhaustedCard
+										/*
+										 * One exit now, not two. "Adjust my scope" opened the
+										 * scope sheet, and the sheet left the feed on
+										 * 2026-09-09 — so widening happens where it now lives,
+										 * which is the tab this button already went to.
+										 */
+										onBrowseMap={() => router.navigate("/(tabs)/search")}
+									/>
+								</View>
+							) : (
+								<SwipeStack
+									items={deck}
+									activeIndex={activeIndex}
+									onPage={onPage}
+									canGoBack={canGoBack}
+									onDismissed={onDismissed}
+									onTapTarget={onTapTarget}
+									onPagerReady={onPagerReady}
+									renderCard={renderCard}
+									keyExtractor={keyOf}
+									cardWidth={cardWidth}
+									// The stage's own height, so a homes deck's taller card is
+									// drawn taller rather than as the film with slack around it.
+									cardHeight={page.cardHeight}
+									cardGap={CARD_GAP}
+									capability={capability}
+								/>
+							)}
+							{/*
+							 * Paused glyph, centred on the card. Drawn here rather than in the
+							 * faces: `suspended` also covers "an explore page is over us",
+							 * where nobody can see the card, and a glyph that appears for the
+							 * pop-back animation's duration would flash. Only a TAP pause
+							 * shows it. `pointerEvents="none"` so the next tap reaches the deck.
+							 */}
+							{paused && (
+								<View style={styles.pausedWrap} pointerEvents="none">
+									<View style={styles.pausedDisc}>
+										<View style={styles.pausedTriangle} />
+									</View>
+								</View>
+							)}
 						</View>
-					)}
-				</View>
-				{/* The other quarter, under the card. */}
-				<View style={styles.foot} />
-				{hintShown && stageY !== null && (
-					<SwipeHint
-						key={hintOwed}
-						kind={hintOwed}
-						top={stageY + page.cardHeight * SWIPE_HINT_FOOT_AT - HINT_HEIGHT}
-						cardKey={keys[activeIndex] ?? ""}
-						follow={deckFollow}
-					/>
+						{/* The other quarter, under the card. */}
+						<View style={styles.foot} />
+						{hintShown && stageY !== null && (
+							<SwipeHint
+								key={hintOwed}
+								kind={hintOwed}
+								top={
+									stageY + page.cardHeight * SWIPE_HINT_FOOT_AT - HINT_HEIGHT
+								}
+								line={nextLine}
+								cardKey={keys[activeIndex] ?? ""}
+								follow={deckFollow}
+							/>
+						)}
+					</>
 				)}
 			</View>
 			{/*

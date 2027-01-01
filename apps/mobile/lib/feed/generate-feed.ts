@@ -26,7 +26,7 @@ import {
 	placeMatches,
 	spread,
 } from "@percho/shared/recommend";
-import { isRegion } from "@percho/shared/regions";
+import { ATLANTA_AREA, isRegion } from "@percho/shared/regions";
 import type { DimKey } from "@percho/shared/types";
 import { areaOfUnit } from "../search/where-places";
 import type {
@@ -1769,8 +1769,27 @@ function kindAllowedForFill(
 /** Where a metro area may first stand in a deck that has no geo slot: the fourth card. */
 const METRO_AREA_FROM = 3;
 
+/**
+ * What the feed deals by itself: no metro area but Greater Atlanta, and no
+ * city of another (owner, 2026-12-31: 「要是用户搜的话可以搜，但是没有必要觉得它
+ * 已经是一个成熟的地方了」). A buyer who chose a place in Search gets it all.
+ */
+function ownGround(pool: FeedPool, search?: SearchSignals): FeedPool {
+	if (search?.filters.where.length) return pool;
+	const elsewhere = (pool.areas ?? []).filter(
+		(a) => a.areaSlug !== ATLANTA_AREA,
+	);
+	const theirs = new Set(elsewhere.flatMap((a) => a.citySlugs ?? []));
+	return {
+		...pool,
+		areas: pool.areas?.filter((a) => !elsewhere.includes(a)),
+		geoUnits: pool.geoUnits.filter((u) => !theirs.has(u.citySlug ?? "")),
+	};
+}
+
 export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
-	const { stage, signals, pool, count } = input;
+	const { stage, signals, count } = input;
+	const pool = ownGround(input.pool, input.search);
 	const rotate0 = input.rotate ?? 0;
 	const seen = new Set(input.seenIds);
 	// The communities-only build is a deck of FILMS, so the only cities in it

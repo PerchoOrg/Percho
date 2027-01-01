@@ -632,7 +632,7 @@ export default function SearchTab() {
 	/** A tile of the list: the deck of what the list holds, from it. */
 	const openFound = (list: readonly FoundEntry[], index: number) => {
 		const cards = list.flatMap((e) => (e.level ? [] : [e.card]));
-		if (cards.length < list.length) {
+		if (cards.length < list.length || list.length === 1) {
 			const paths = list.map((e) =>
 				e.level ? e.path : `/community/${e.card.slug}`,
 			);
