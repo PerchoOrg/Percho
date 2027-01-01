@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2026-12-31
+- App: the feed picks up where you left it. Close the app on a tour and it opens on that tour again, with new places after it. With the next update of the app
+- App: someone new to the feed sees cities near them first, and the ones where the most homes are sold; until now cities came in alphabetical order, and someone in Atlanta was shown Seattle on the fifth card. Once you like a place, "near" means near that place. The app does not ask for your location. With the next update of the app
 - App: the feed's "Tune your feed" cards count together now. The more you answer, the closer the next neighborhoods are to all of it; before, a place that met one answer stood level with a place that met them all. Someone buying is asked house or townhome first, and then sees that kind of neighborhood first. A few lines on the cards say more exactly what they do. With the next update of the app
 - Website: the full page of a neighborhood or a city is open to Percho's own people only, for now. Anyone else who has its address gets that place's tour. Links shared from the app and Community Picks are as they were. On an Android phone, a shared tour no longer has the button to the full page
 - Website: a neighborhood's own page now says what the app says: Perks, Good to know and Heads up, then price, homes, community, schools, what is close by and the drives with their rush hour. It used to show an older, shorter list. City pages have the facts too. A link shared from the app is another page, the tour alone, and has not changed. There now without an update

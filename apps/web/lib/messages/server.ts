@@ -48,7 +48,7 @@ type ThreadRow = Database['public']['Tables']['agent_threads']['Row'];
 const SHOWN = 500;
 
 const THREAD_COLUMNS =
-  'id, agent_id, buyer_id, buyer_name, client_key, buyer_read_at, agent_read_at, buyer_mailed_at, agent_mailed_at, buyer_blocked_at, agent_blocked_at, created_at';
+  'id, agent_id, buyer_id, buyer_name, client_key, buyer_read_at, agent_read_at, buyer_mailed_at, agent_mailed_at, buyer_blocked_at, agent_blocked_at, joined_at, created_at';
 const AGENT_COLUMNS = 'id, name, brokerage, headshot_url, phone, email';
 const LAST =
   'agent_messages(sender, body, question, listing_id, media, created_at, communities(name))';

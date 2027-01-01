@@ -347,6 +347,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 	const also = areaSlug ? str(raw.also) : undefined;
 	const segments = tourSegments(raw.tourSegments);
 	const placeGlance = glance(raw.glance);
+	const heat = num(raw.heat);
 	const frameCredits = parseSubtitles(raw.frameCredits);
 	return {
 		id,
@@ -366,6 +367,7 @@ export function parseGeoUnit(v: unknown): GeoUnit | null {
 		...(segments.length > 0 ? { tourSegments: segments } : {}),
 		...(frameCredits.length > 0 ? { frameCredits } : {}),
 		...(placeGlance ? { glance: placeGlance } : {}),
+		...(heat !== undefined ? { heat } : {}),
 		communityCount: num(raw.communityCount) ?? 0,
 		sampleCommunityNames: strings(raw.sampleCommunityNames).slice(0, 3),
 		stats: stats(raw.stats),
@@ -696,6 +698,14 @@ function roomPhotos(v: unknown): Record<string, DoorPhoto[]> {
 	return out;
 }
 
+/** "33.8,-84.4", as `NEAR_HEADER` says where the phone is. */
+function nearPoint(v: unknown): FeedPool["near"] {
+	const [lat, lng] = (str(v) ?? "").split(",").map(Number.parseFloat);
+	return Number.isFinite(lat) && Number.isFinite(lng)
+		? { lat: lat as number, lng: lng as number }
+		: undefined;
+}
+
 export function parsePoolResponse(body: unknown): ParsedPoolPage {
 	const raw = rec(body);
 	const pool = rec(raw?.pool);
@@ -730,6 +740,8 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 				!!(u.videoUrl || u.stills),
 		);
 
+	const near = nearPoint(raw?.near);
+
 	const parsedListings = listings
 		.map(parseListing)
 		.filter((l): l is ListingCardV3 => l !== null);
@@ -746,6 +758,7 @@ export function parsePoolResponse(body: unknown): ParsedPoolPage {
 			dimPhotos: dimPhotos(pool.dimPhotos),
 			roomPhotos: roomPhotos(pool.roomPhotos),
 			...(areas.length > 0 ? { areas } : {}),
+			...(near ? { near } : {}),
 		},
 		done: raw?.done === true,
 	};

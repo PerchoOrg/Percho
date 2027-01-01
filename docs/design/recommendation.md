@@ -124,6 +124,11 @@ it there: the grade follows the buyer's own likes, never who lives anywhere.
 | film | 5 | new, or finished by most who start it |
 | co-like (later) | up to 15 | "liked by people who liked yours" — §8 phase C |
 
+City films alone bring two more (phase1637, `standing` in `generate-feed.ts`):
+up to 10 for being near — to the places with a heart, or to the phone while
+there are none — and up to 8 for the homes sold there (`heat`). They settle the
+order for a buyer who has shown nothing, where it was the alphabet.
+
 **Answers add up** (phase1635; owner, 2026-12-31: 「答案可以累加，就是你喜欢的
 东西越多，那当然这个可以累加了」). Until then the part was 8 wide and one answer
 filled it: a place that met one of five answers stood level with one that met
