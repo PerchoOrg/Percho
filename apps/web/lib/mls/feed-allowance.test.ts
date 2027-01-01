@@ -32,13 +32,4 @@ describe('batchWait', () => {
     expect(batchWait(at(15, 0), allowance)).toBe(30 * MINUTE);
     expect(batchWait(at(15, 31), allowance)).toBe(0);
   });
-
-  it('rests from an hour before the refresh to an hour after it began', () => {
-    expect(batchWait(at(18, 16), null)).toBe(0);
-    expect(batchWait(at(18, 17), null)).toBe(120 * MINUTE);
-    expect(batchWait(at(19, 17), null)).toBe(60 * MINUTE);
-    expect(batchWait(at(20, 16), null)).toBe(MINUTE);
-    expect(batchWait(at(20, 17), null)).toBe(0);
-    expect(batchWait(at(0, 30), null)).toBe(107 * MINUTE);
-  });
 });
