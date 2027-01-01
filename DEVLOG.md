@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 21:00 UTC — phase1652.12: OTA of the outline in the kind's colour and the search box, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, asked whether to send phase1652.10 and 1652.11 to phones.
+**Published**, each on the newest update of its runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/22834686-ced9-425a-93df-bcf3255084f7`, on `f555bbd1`.
+- 1.2.0 (36, `18e8bc6a`): `ota/d9c18c62-7056-4d19-b86c-51ac3c448ea7`, on `1fdd757b`.
+- 1.1.4 (33, `8aeb975e`): `ota/3d74cbcf-dedd-4a53-8ebb-0c8122e524f4`, on `ce0d4c5f`.
+- 1.1.3 (27, `d4a72525`): `ota/4920ffa7-37b8-49fe-8c03-7d26cc9c7993`, on `9139c045`.
+- 1.1.2 (25, `e762540b`): `ota/e002ad79-c0c9-49ee-9265-1713ad276254`, on `658ae49b`.
+
+**What is in it**: the eleven files of the two changes under `apps/mobile`, as on main but for Android's `MarkPhoto` in `map-marks.tsx`, which the bases do not have. The patch is the same on all five.
+**Checks**: all five rehearsed: nothing but the patch differs from the live update, fingerprints right, `tsc`, 1,964 / 1,957 / 1,957 / 1,956 / 1,956 tests (the last two with the same `question-frames` failure as in phase1654.3), production server only. The trees of 1.3.0 and 1.2.0 run in a muted simulator, on a 1.3.0 native shell: both start on the feed; a community, a metro area and a city up on the map, results for "Atlanta", an address typed through. Afterwards the update server, asked as a phone of each version, named the new update, and the file it hands out has the change.
+**Not checked**: a real phone; the 1.1.x native shells with this update (the change is drawing alone).
+**Kit**: `~/.config/percho/session-notes/kind-outline-ota-2027-01-01/`: phase1655's `pub.sh`, which now also holds each checkout to the patch's own lines, and `ask.py`, which reads the file a phone is handed.
+
 ## 2027-01-01 20:44 UTC — phase1655: a new version is taken as the app starts, and after two minutes away
 
 **Objective**: the owner: 「为啥要等10分钟 能不能再快点」, then 「好做吧」 to the two below.
