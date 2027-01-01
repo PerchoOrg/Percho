@@ -29,6 +29,34 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 20:44 UTC — phase1655: a new version is taken as the app starts, and after two minutes away
+
+**Objective**: the owner: 「为啥要等10分钟 能不能再快点」, then 「好做吧」 to the two below.
+**Found**, over the same two weeks: of 620 returns to the app 112 were after ten minutes, 220 after two, 276 after one, and more than half within a minute. 15 of 33 phones never once came back after more than half a minute: they start the app each time, so no shorter wait reaches them. From an update being on the phone to its running: 17 minutes at the median with ten, 9 with two. The download is 2.5 MB, 0.3–0.4 s from this Mac; the launch drawing takes 2.6 s.
+**Actions**:
+- As the app starts: when the mark is drawn and the app under it is ready, an update that has come by then is run before the launch layer leaves (`takeAtStart`). Nobody has seen the old version yet. Not when a link opened the app, not on a page over the tabs (a tapped notification's). One that is still on its way waits for the next time.
+- While the app starts over, the screen holds the finished mark (`assets/launch-mark.png`, drawn from `scripts/app-icon/launch-mark.svg`), and the new launch layer has it from its first frame instead of drawing it again. So it is one drawing that stays about a second and a half longer, and a return shows the mark for that long instead of the whole drawing.
+- `AWAY_MS` is two minutes, `LOOK_EVERY_MS` the same: every return long enough to take one looks for the next.
+**Decisions**: not under two minutes, because a start over puts the film back to its beginning and drops the words in Search's box and where its map was; a text answered should not do that. Every form is on a page over the tabs, where nothing is taken. Not at once when the download ends: the drawing would stop halfway and begin again.
+**Checks**: `pnpm check`. In simulators of my own, nothing sent to production, on the 1.3.0, 1.1.4 and 1.1.3 native shells:
+- started with an update out: the new version runs behind the mark, on all three; filmed on 1.3.0, two frames of 1/60 s without the mark at the start, none on a return;
+- a download of six seconds: the app opens as usual, and the next return takes it;
+- opened from closed by a link: the community's page stays; no update server: opens as usual;
+- an update that cannot start: the app closes once, opens on the version before, never tries that one again, and takes the next good one;
+- the true two minutes on 1.1.4 and 1.1.3: back after 90 s, nothing; after 130 s the new version running a second later.
+**Published**, the six files of the change alone, each on the newest update of its runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/f555bbd1-f5b3-4c46-a125-f0a942fc337c`, on `103a334b`.
+- 1.2.0 (36, `18e8bc6a`): `ota/1fdd757b-dc92-449f-8da6-91187c0f2fd6`, on `5872a32c`.
+- 1.1.4 (33, `8aeb975e`): `ota/ce0d4c5f-77d3-4cdf-a8a5-1f72d50b4021`, on `78195731`.
+- 1.1.3 (27, `d4a72525`): `ota/9139c045-513f-4341-9bf0-9fa3aeeaf465`, on `12c81233`.
+- 1.1.2 (25, `e762540b`): `ota/658ae49b-4e55-4f8c-a1e7-7e80feed2af1`, on `bbc794d9`.
+
+Phase1652.10 and 1652.11, on main since, are in none of them. Each checkout was the live update's tag and the patch, nothing else differing; fingerprints right, `tsc`, 1,962 / 1,955 / 1,955 / 1,954 / 1,954 tests (the last two with the same `question-frames` failure as in phase1654.3). Afterwards the update server, asked as a phone of each version, named the new update, and its files carry the change.
+**Kit**: `~/.config/percho/session-notes/sooner-ota-2027-01-01/`: `pub.sh <version>` with `patch.diff`, one script for all five; the simplest to copy for a small change.
+**Issues**: the native launch screen's paper is still the old warm shade and lay bare for 1/20 s between the two marks; the picture now fades over it.
+**Known**: a version that crashes as it starts is now met by everyone at their next start, where before it took two. The checks before an OTA matter more than they did.
+**Not checked**: a real phone, and how often a phone's network brings 2.5 MB within the drawing.
+
 ## 2027-01-01 20:38 UTC — phase1652.11: the search box keeps the keyboard while an address is typed
 
 **Objective**: a fault found on the way, looking at a home's card: "5300 Johns View" typed in Search stopped at "53" and the keyboard went away. On phones since the OTA of phase1653.5.
