@@ -16,13 +16,14 @@ import {
 	NAME_LINES,
 	type NameSide,
 	type PlaceLook,
+	UP,
 	anchorOf,
 	isFilm,
 	nameAt,
 	pastPad,
 } from "../../lib/search/map-looks";
 import type { PlaceCluster } from "../../lib/search/map-places";
-import { colors, kindFill } from "../../theme/tokens";
+import { colors, kindLine } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { TimedImage } from "../TimedImage";
@@ -98,15 +99,15 @@ const OVER: Record<PlaceLook, number> = {
 
 /**
  * What a place is, in the ring or the dot too (phase1652): its tag's colour
- * everywhere else (`kindFill`). A community's stays the map's own green.
+ * everywhere else, as a line (`kindLine`).
  */
 const TONE: Record<PlaceLook, string> = {
-	area: kindFill["Metro area"],
-	city: kindFill.City,
-	community: colors.pos,
-	basicArea: kindFill["Metro area"],
-	basicCity: kindFill.City,
-	basicCommunity: colors.pos,
+	area: kindLine["Metro area"],
+	city: kindLine.City,
+	community: kindLine.Community,
+	basicArea: kindLine["Metro area"],
+	basicCity: kindLine.City,
+	basicCommunity: kindLine.Community,
 };
 
 /**
@@ -176,6 +177,11 @@ export function PlaceMark({
 			>
 				{/* The pad is the real tap target — transparent, finger-sized. */}
 				<View style={[markStyles.pad, padOf(look)]}>
+					{active ? (
+						<View
+							style={[markStyles.rim, round(LOOKS[look].r + UP.more + UP.rim)]}
+						/>
+					) : null}
 					{film ? (
 						<Face
 							look={look}
@@ -188,9 +194,9 @@ export function PlaceMark({
 						<View
 							style={[
 								markStyles.basicDot,
-								round(LOOKS[look].r + (active ? 2 : 0)),
+								round(LOOKS[look].r + (active ? UP.more : 0)),
 								{ backgroundColor: withAlpha(TONE[look], 0.55) },
-								active && markStyles.basicDotOn,
+								active && { borderWidth: UP.ring, borderColor: TONE[look] },
 							]}
 						/>
 					)}
@@ -238,10 +244,10 @@ function Face({
 		<View
 			style={[
 				markStyles.face,
-				round(r),
+				round(r + (active ? UP.more : 0)),
 				{ borderColor: TONE[look] },
 				picked && markStyles.facePicked,
-				active && markStyles.faceOn,
+				active && { borderWidth: UP.ring, borderColor: TONE[look] },
 			]}
 		>
 			{picked ? (
@@ -411,9 +417,8 @@ export const markStyles = StyleSheet.create({
 		shadowRadius: 2,
 		shadowOffset: { width: 0, height: 1 },
 	},
-	// Same size as the rest — the anchor above is computed from it — in the ink
-	// the rail's active card is outlined in.
-	faceOn: { borderWidth: 3, borderColor: colors.ink },
+	// Under the mark whose card is up, and clear of its neighbours.
+	rim: { position: "absolute", backgroundColor: colors.surface },
 	facePicked: {
 		backgroundColor: colors.accent,
 		borderColor: colors.surface,
@@ -446,7 +451,6 @@ export const markStyles = StyleSheet.create({
 		borderWidth: 1.5,
 		borderColor: colors.surface,
 	},
-	basicDotOn: { borderWidth: 3, borderColor: colors.ink },
 	// No box — the cartographer's answer: ink type carrying a white halo, so the
 	// basemap runs under the letters instead of behind a row of white tiles
 	// (owner, 2026-09-14: "have white background doesn't look good"). Small
