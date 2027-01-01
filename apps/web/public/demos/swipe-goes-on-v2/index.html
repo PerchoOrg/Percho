@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>看完一个地方，接着去下一个</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px;color:#0E4534}
+h2{font-size:21px;line-height:1.35;margin:44px 0 4px;color:#0E4534}
+h3{font-size:17px;line-height:1.4;margin:0}
+p{margin:0}
+.lead{color:#4F5B55;max-width:760px}
+ol,ul{padding-left:22px;margin:10px 0 0;max-width:760px;color:#4F5B55}li{margin:8px 0}li b{color:#111}
+.row{display:flex;flex-wrap:wrap;gap:34px 28px;margin-top:18px;align-items:flex-start}
+.opt{width:340px;max-width:100%}
+.opt>p{margin:3px 0 12px;color:#4F5B55;font-size:14.5px;line-height:1.55}
+@media(min-width:760px){.opt>p{min-height:46px}}
+.ph{position:relative;width:100%;aspect-ratio:402/874;border-radius:40px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #CDD4D0,0 8px 26px rgba(0,0,0,.10)}
+.ph video,.ph>img{display:block;width:100%;height:100%;object-fit:cover}
+.strip{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.strip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;color:#4F5B55;font-size:14px}
+.nav button{border:1px solid #B9C6BF;background:#fff;color:#0E4534;font:inherit;font-weight:600;border-radius:999px;min-width:44px;height:44px;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.ask{margin-top:44px;padding:18px 20px;border-radius:18px;background:#0E4534;color:#fff;max-width:760px}
+.says{width:100%;max-width:760px;border-collapse:collapse;margin-top:14px;font-size:15px}
+.says th,.says td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid #D9E0DC}.says th{color:#4F5B55;font-weight:500;font-size:13.5px}
+.says td:first-child{color:#4F5B55;width:38%}.says td b{font-weight:600}
+.pick{margin-top:18px;padding:16px 18px;border-radius:18px;background:#fff;box-shadow:0 0 0 1px #CDD4D0;max-width:760px;color:#4F5B55}.pick b{color:#111}
+</style>
+</head>
+<body><main>
+<h1>看完一个地方，接着去下一个</h1>
+<p class="lead">第二版，照你的三条意见改的。画面都是在模拟器里真的跑出来的，手机上的 app 还没有动。</p>
+
+<h2>1. 滑到底，说清楚看完了什么，再给下一站</h2>
+<p class="lead">标题写明看完的是哪里、一共几个。下面 Keep exploring 给三个地方，最合适的那个放大图。继续往左滑就直接进去，不用去找按钮。</p>
+<div class="row">
+	<div class="opt"><h3>看完 Milton 的小区</h3><p>下一站 Alpharetta：离得最近，还有 45 个小区没看过。</p><div class="ph"><video src="/demos/swipe-goes-on-v2/end.mp4" poster="/demos/swipe-goes-on-v2/end-poster.jpg" autoplay muted loop playsinline></video></div></div>
+	<div class="opt"><h3>同一页，换一个人</h3><p>他之前喜欢过 Johns Creek 的一个小区，Johns Creek 就排到第一，并写明原因。</p><div class="ph"><img src="/demos/swipe-goes-on-v2/end-liked.jpg" alt="到底的一页：That’s all 11 communities in Milton，下面推荐 Johns Creek"></div></div>
+</div>
+<table class="says">
+<tr><th>看完的是</th><th>标题</th></tr>
+<tr><td>一个城市的小区</td><td><b>That’s all 11 communities in Milton</b></td></tr>
+<tr><td>一个小区的房子</td><td><b>That’s all 16 homes for sale in Windward</b><br>下一站是附近也有房子在卖的小区</td></tr>
+<tr><td>搜出来的结果</td><td><b>That’s all 12 places you found</b></td></tr>
+<tr><td>Saved</td><td><b>That’s all 5 places you saved</b></td></tr>
+</table>
+
+<h3 style="margin-top:28px">下一站怎么选</h3>
+<ul>
+	<li><b>没看过的才推。</b>一个城市至少还剩 3 个没看过的小区，才会出现在这里。</li>
+	<li><b>近的、价格差不多的排前面。</b>价格看他喜欢过的小区，没有就看刚看完的城市。</li>
+	<li><b>他喜欢过哪里，哪里往前排。</b></li>
+	<li><b>附近都看完了，就去 Greater Atlanta。</b></li>
+</ul>
+
+<h2>2. 亚特兰大以外，滑一下就到 Greater Atlanta</h2>
+<div class="row">
+	<div class="opt"><h3>搜 Denver，点开，往左滑</h3><p>第一下就是 Greater Atlanta，再往后是 Atlanta 和它的小区。</p><div class="ph"><video src="/demos/swipe-goes-on-v2/denver.mp4" poster="/demos/swipe-goes-on-v2/denver-poster.jpg" autoplay muted loop playsinline></video></div></div>
+</div>
+<ul>
+	<li><b>所有别的都会区都一样，Seattle 也一样。</b>Bellevue、Macon 这种没有小区可看的城市，也是滑一下就到 Greater Atlanta。</li>
+	<li><b>Denver 的卡上先说一声。</b>停几秒会出现 “Swipe to explore Greater Atlanta”，用户知道自己要去哪里。</li>
+	<li><b>Feed 不再主动放 Seattle。</b>手机上现在这一版，新用户的第 5 张就是 Greater Seattle。下一版按远近排城市（已经写好，还没上手机），住在 Seattle 附近的人第一张就会是它，后面一串都是那边的城市。改后只有搜的时候才看得到。</li>
+</ul>
+
+<h2>3. 城市和小区混着放</h2>
+<p class="lead">从 Greater Atlanta 往后滑，是一个城市、它的两个小区、再下一个城市。用户不用懂层级。房子不进来，还是在小区里点 Homes 才看。</p>
+<div class="row">
+	<div class="opt"><h3>自己滑滑看</h3><p>手指往左滑，或者点下面的箭头。</p><div class="ph"><div class="strip"><img src="/demos/swipe-goes-on-v2/mix-area.jpg" alt="Greater Atlanta 的卡片"><img src="/demos/swipe-goes-on-v2/mix-atlanta.jpg" alt="Atlanta 的卡片"><img src="/demos/swipe-goes-on-v2/mix-artfoundry.jpg" alt="小区 Art Foundry 的卡片"><img src="/demos/swipe-goes-on-v2/mix-inman.jpg" alt="小区 Inman Park 的卡片"><img src="/demos/swipe-goes-on-v2/mix-decatur.jpg" alt="Decatur 的卡片"></div></div></div>
+</div>
+
+<h2>4. 要你定一件事：Feed 的第一张</h2>
+<div class="row">
+	<div class="opt"><h3>现在，新装 app 的第一张</h3><p>就是 Greater Atlanta。看过一次以后，它才不排第一。</p><div class="ph"><img src="/demos/swipe-goes-on-v2/feed1.jpg" alt="新装 app 的第一张卡：Greater Atlanta"></div></div>
+</div>
+<p class="pick">你说第一张不要强制放一个大区域，可现在的顺序正好就是这样。<b>我建议从小区开始，Greater Atlanta 挪到第 5 张，其余顺序不变。</b>这样一打开看到的就是我们的特色。</p>
+
+<p class="ask">都同意，回「做」。第一张想保持现在这样，回「做，第一张不动」。</p>
+</main>
+<script>
+for (const strip of document.querySelectorAll(".strip")) {
+	const n = strip.children.length, nav = document.createElement("div");
+	nav.className = "nav";
+	nav.innerHTML = '<button aria-label="上一张">‹</button><span></span><button aria-label="下一张">›</button>';
+	strip.parentElement.after(nav);
+	const [prev, at, next] = nav.children;
+	const now = () => Math.round(strip.scrollLeft / strip.clientWidth);
+	const show = () => { const i = now(); at.textContent = `${i + 1} / ${n}`; prev.disabled = i === 0; next.disabled = i === n - 1; };
+	const go = (d) => strip.scrollTo({ left: (now() + d) * strip.clientWidth, behavior: "smooth" });
+	prev.onclick = () => go(-1); next.onclick = () => go(1);
+	strip.addEventListener("scroll", show, { passive: true });
+	show();
+}
+</script>
+</body></html>

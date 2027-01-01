@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 00:46 UTC — phase1638: the end of a place says what was finished and where to go next; outside Greater Atlanta the first swipe leads to it (`/demos/swipe-goes-on-v2`); nothing is merged into the app
+
+**Owner**, on the first drawing (phase1633): 「永远不要说 "That's all of them for now" … 你应该说清楚 … 然后你给他一个 option，keep exploring … 看他看完什么，没看什么，根据这个来决定给他推荐下一个的区域」; 「他们对这层级的概念是没有的 … 基本上就是 city 和 community」; on Greater Denver: 「他要滑的话，就让他尽快导到亚特兰大这个区域 … 西雅图 … 没有必要去把它特殊对待 … 用户搜的话可以搜，但是没有必要觉得它已经是一个成熟的地方了」.
+**The design**, from a prototype walked in a simulator of my own (muted, production data; branch `phase1632/swipe-goes-on-app`, on this Mac only):
+- **The end** names what was finished and its count ("That's all 11 communities in Milton", "16 homes for sale in Windward", "12 places you found"), then three places to go: a large picture, which the next swipe enters, and two rows. A city is offered while it has three communities not yet seen; nearest first, weighed by price (what was liked, else the city just finished) and by a like there, with the reason in words. After homes: communities near by with homes for sale. Nothing left near by: Greater Atlanta.
+- **Mixed**: Greater Atlanta goes on as a city, two of its communities, the next city. Never a home.
+- **Outside Greater Atlanta** a metro area, and a city with next to nothing in it, goes on to Greater Atlanta's card at the first swipe, and its hint says so. A search that finds one place counts as a place opened by itself: that is how Denver is reached.
+- **The feed** deals no other metro area and no city of one, unless a place is chosen in Search. On phones today a new buyer's 5th card is Greater Seattle and the 9th Bothell. Under phase1637's order (on main, not yet on phones) a new phone near Seattle opens on Greater Seattle, then Bellevue, Kirkland, Mercer Island: measured here on the live pool without `heat`. This rule would take that back.
+**Checked** on the 980 live places and Denver's card: at least 3 cards after each, no home, no Seattle; none of Seattle in the feed's first 200.
+**The first card**: he first asked for Greater Atlanta to open the feed, then took it back (「还是按照原来的顺序吧 … 没必要第一个强默认就强制让他看到一个大区域」). The order as it is does open on it for a new phone (`CITY_FILM_MIX` starts with the geo slot, and a metro area takes that before its first city), before phase1637 and after it, except near Seattle. Put to him with a recommendation: open on a community, Greater Atlanta fifth. Not built.
+**Left for the build**: the prototype moved onto phase1637, the end page as a card of the stack, the hint once only, the five languages, the last home's Next arrow, the feed's own end, four tests in `generate-feed.test.ts` that expect two metro areas to be dealt.
+**Next steps**: his word on the page.
+
 ## 2027-01-01 00:42 UTC — phase1637: the feed opens on the card it was left on, and its cities come near and much sold first
 
 **Owner**, asking what order the feed deals in and where it starts after the app was closed; told that cities came by the alphabet for someone new, and that a closed app starts a new deck: 「按照你建议的」 to both changes, and 「要考虑一定的热度」.
