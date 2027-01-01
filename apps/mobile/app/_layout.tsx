@@ -17,14 +17,15 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AgentSharePanel } from "../components/AgentSharePanel";
 import { LaunchAnimation } from "../components/LaunchAnimation";
+import { GuardedScreen } from "../components/PageGuard";
 import { RoleGate } from "../components/RoleGate";
-import { ScreenLanguage } from "../components/ScreenLanguage";
 import { ShareVideoNotice } from "../components/ShareVideoNotice";
 import { TAB_BAR_FONT, TAB_BAR_FONT_FILL } from "../components/TabBarIconFont";
 import { ICON_FONT, OUTLINE_FONT } from "../components/cards/redline/icon-font";
 import { createEventsTransport } from "../lib/events-transport";
 import { registerPushIfAllowed, routeNotifications } from "../lib/push/device";
 import { holdSplash, releaseSplash } from "../lib/splash-gate";
+import { installErrorReports } from "../lib/usage/errors";
 import { startUsageLifecycle } from "../lib/usage/lifecycle";
 import { installRequestTiming, noteScreen } from "../lib/usage/timing";
 import { trackUsage } from "../lib/usage/track";
@@ -47,6 +48,9 @@ const DRAIN_THRESHOLD = 20;
 
 // The native launch screen stays until the launch animation has taken over — see `lib/splash-gate.ts`.
 holdSplash();
+
+// Before the first screen: what breaks on a phone is filed (phase1614).
+installErrorReports();
 
 export default function RootLayout() {
 	/**
@@ -154,7 +158,7 @@ export default function RootLayout() {
 					<StatusBar style="dark" />
 					<Stack
 						screenOptions={{ headerShown: false }}
-						screenLayout={ScreenLanguage}
+						screenLayout={GuardedScreen}
 					>
 						{/* The message sheet, over the page it was opened from (phase1137). */}
 						<Stack.Screen

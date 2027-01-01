@@ -7,11 +7,6 @@
  *   - Sign in with Apple: native sheet → identity token →
  *     `signInWithIdToken`. Requires the Apple provider enabled in Supabase
  *     Auth with client id `co.percho.app`.
- *   - Sign in with Google (phase314): Google's native sheet
- *     (`@react-native-google-signin/google-signin`) → ID token →
- *     `signInWithIdToken`. Supabase's Google provider lists both client ids
- *     below and skips the nonce check, which the native SDK cannot pass. A
- *     native module: it runs in the dev client and store builds, not Expo Go.
  *   - Email + password, to sign in or to sign up. Web has always been email +
  *     password and both surfaces are the same `auth.users`, so a percho.co
  *     password works here (owner, 2026-09-08: 「我已经注册过的要允许密码登陆」).
@@ -24,17 +19,14 @@
  *     browser and a `percho://` redirect for a worse phone UX than "type the
  *     code"; see `lib/auth-form.ts` for why there is no `resetPasswordForEmail`.
  *
+ * Google's sheet was a way in from phase314 to phase1614 (owner, 2026-12-31:
+ * 「我们现在只 target Apple，不需要支持 Google」). An account made with it still
+ * gets in: its address takes a code by "Forgot password?", then a password.
+ *
  * Account deletion is the one server-mediated call (`DELETE
  * /api/mobile/account`): removing an auth user takes the service role, which
  * never ships in this bundle.
  */
-import {
-	GoogleSignin,
-	isCancelledResponse,
-	isErrorWithCode,
-	isSuccessResponse,
-	statusCodes,
-} from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { accountName } from "./account-name";
 import { accountUrl } from "./api/base";
@@ -46,12 +38,23 @@ export interface AuthResult {
 	ok: boolean;
 	/** User-facing message. Unset when `ok` or when the user just canceled. */
 	error?: string;
+	/** Why not, for the `auth` event: `canceled`, or what failed. */
+	why?: string;
 }
 
-const CANCELED: AuthResult = { ok: false };
+/** A result as the `auth` event says it. */
+export const outcome = (r: AuthResult): { ok: boolean; why?: string } =>
+	r.ok || !r.why ? { ok: r.ok } : { ok: false, why: r.why };
 
-function fail(message: string): AuthResult {
-	return { ok: false, error: message };
+const CANCELED: AuthResult = { ok: false, why: "canceled" };
+
+function fail(message: string, why?: string): AuthResult {
+	return { ok: false, error: message, ...(why ? { why } : {}) };
+}
+
+/** The sign-in server's answer by its code: "invalid_credentials", or no answer at all. */
+function serverSaid(error: { code?: string; status?: number }): string {
+	return `server ${error.code ?? error.status ?? "unreachable"}`;
 }
 
 /** Native Apple sheet. Resolves ok:false with no error if the user bails. */
@@ -72,15 +75,20 @@ export async function signInWithApple(): Promise<AuthResult> {
 	} catch (err) {
 		const code = (err as { code?: string })?.code;
 		if (code === "ERR_REQUEST_CANCELED") return CANCELED;
-		return fail("Apple sign-in didn't complete. Please try again.");
+		return fail(
+			"Apple sign-in didn't complete. Please try again.",
+			`apple ${code ?? "unknown"}`,
+		);
 	}
-	if (!identityToken) return fail("Apple didn't return a sign-in token.");
+	if (!identityToken) {
+		return fail("Apple didn't return a sign-in token.", "apple no token");
+	}
 
 	const { data, error } = await supabase().auth.signInWithIdToken({
 		provider: "apple",
 		token: identityToken,
 	});
-	if (error) return fail(error.message);
+	if (error) return fail(error.message, serverSaid(error));
 	// Apple tells the app the name, not Supabase, and only the first time this
 	// account signs in: kept now or never known (phase1137).
 	if (name && !accountName(data.user?.user_metadata)) {
@@ -93,49 +101,6 @@ export async function signInWithApple(): Promise<AuthResult> {
 export async function setAccountName(name: string): Promise<AuthResult> {
 	const { error } = await supabase().auth.updateUser({
 		data: { full_name: name },
-	});
-	return error ? fail(error.message) : { ok: true };
-}
-
-/**
- * Google OAuth client ids (Google Cloud project "Percho"). Public by design —
- * they identify the app, they do not authorise anything. The iOS one is also
- * in `app.json` as the reversed `iosUrlScheme` the Google sheet returns to.
- * Asking with `webClientId` makes the ID token's audience the web client, the
- * first id Supabase's Google provider lists.
- */
-const GOOGLE_IOS_CLIENT_ID =
-	"188846054900-8t6qou2bp07imjkv0o06fjm4lr3i9sbo.apps.googleusercontent.com";
-const GOOGLE_WEB_CLIENT_ID =
-	"188846054900-8a8r51ab9qcuml3ibla0rtjanskemnt6.apps.googleusercontent.com";
-
-let googleConfigured = false;
-
-/** Google's native sheet. Resolves ok:false with no error if the user bails. */
-export async function signInWithGoogle(): Promise<AuthResult> {
-	if (!googleConfigured) {
-		GoogleSignin.configure({
-			iosClientId: GOOGLE_IOS_CLIENT_ID,
-			webClientId: GOOGLE_WEB_CLIENT_ID,
-		});
-		googleConfigured = true;
-	}
-	let idToken: string | null;
-	try {
-		const res = await GoogleSignin.signIn();
-		if (isCancelledResponse(res)) return CANCELED;
-		idToken = isSuccessResponse(res) ? res.data.idToken : null;
-	} catch (err) {
-		if (isErrorWithCode(err) && err.code === statusCodes.IN_PROGRESS) {
-			return CANCELED;
-		}
-		return fail("Google sign-in didn't complete. Please try again.");
-	}
-	if (!idToken) return fail("Google didn't return a sign-in token.");
-
-	const { error } = await supabase().auth.signInWithIdToken({
-		provider: "google",
-		token: idToken,
 	});
 	return error ? fail(error.message) : { ok: true };
 }
@@ -162,7 +127,7 @@ export async function signInWithPassword(
 		email,
 		password,
 	});
-	return error ? fail(passwordFailureHint()) : { ok: true };
+	return error ? fail(passwordFailureHint(), serverSaid(error)) : { ok: true };
 }
 
 /**
@@ -195,10 +160,14 @@ export async function signUpWithPassword(
 			/already registered/i.test(error.message)
 				? "That email already has an account — sign in instead."
 				: error.message,
+			serverSaid(error),
 		);
 	}
 	if (!data.session) {
-		return fail("Check your inbox to confirm your email, then sign in.");
+		return fail(
+			"Check your inbox to confirm your email, then sign in.",
+			"unconfirmed",
+		);
 	}
 	return { ok: true };
 }
@@ -237,9 +206,6 @@ export async function signOut(): Promise<void> {
 	// Local scope is enough — and it cannot strand the user in a half-state
 	// the way a failed network round-trip on global sign-out can.
 	await supabase().auth.signOut({ scope: "local" });
-	// Forget the Google account too, so the next Google sign-in offers the
-	// account picker instead of silently reusing the last one.
-	await GoogleSignin.signOut().catch(() => {});
 }
 
 /**

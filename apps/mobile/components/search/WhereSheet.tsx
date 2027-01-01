@@ -29,6 +29,7 @@ import {
 	RUSH_MAX_OPTIONS,
 	WORK_LABEL,
 	cityInPartKey,
+	driveHolds,
 	leftWith,
 	partKey,
 	searchWhereWords,
@@ -84,12 +85,20 @@ function keyOption(
 	label: string,
 	among: readonly FinderPlace[] = places,
 ): Option {
+	/** Where as it would be. A drive to work in Atlanta goes when nothing left in it is there. */
+	const patch = (
+		where: string[],
+		of: readonly FinderPlace[],
+	): Partial<FinderFilters> =>
+		filters.commute === null || driveHolds(of, where)
+			? { where }
+			: { where, commute: null };
 	return {
 		key,
 		label,
 		on: filters.where.includes(key),
-		left: leftWith(among, filters, "all", { where: [key] }),
-		onPress: () => onChange({ where: toggled(filters.where, key) }),
+		left: leftWith(among, filters, "all", patch([key], among)),
+		onPress: () => onChange(patch(toggled(filters.where, key), places)),
 	};
 }
 
@@ -184,7 +193,7 @@ export function WhereInside({ open, ...props }: Props & { open: OpenArea }) {
 			<>
 				<View style={styles.whole}>{all}</View>
 				<Parts {...props} />
-				<Work {...props} />
+				{driveHolds(props.places, props.filters.where) && <Work {...props} />}
 			</>
 		);
 	}
