@@ -1,5 +1,5 @@
 import { publicCoverImageUrl } from '@/lib/communities/cover';
-import { streamPosterSmallUrl } from '@/lib/feed/vertical-videos';
+import { playingCuts, streamPosterSmallUrl } from '@/lib/feed/vertical-videos';
 import type { createUncachedServiceClient } from '@/lib/supabase/server';
 /**
  * Two things a city's page shows that are about other places (phase1551):
@@ -154,25 +154,32 @@ export function communitiesOf(
   };
 }
 
+/** The filmed communities of a city, as the feed has them: by Percho's film, or by an agent's that is on. */
 export async function fetchCityCommunities(
   service: Service,
   city: { name: string; state: string },
 ): Promise<CityDetailDTO['communities'] | undefined> {
-  const { data, error } = await service
-    .from('communities')
-    .select(
-      'slug, name, cover_storage_path, priceRange:profile->priceRange, cityPrice:profile->cityPrice, tour_assemblies!inner(id)',
-    )
-    .eq('city', city.name)
-    .eq('state', city.state)
-    .eq('status', 'active')
-    .not('cover_storage_path', 'is', null)
-    .eq('tour_assemblies.status', 'ready')
-    .not('tour_assemblies.cf_stream_uid', 'is', null)
-    .is('tour_assemblies.agent_film_id', null);
+  const [{ data, error }, spotlights] = await Promise.all([
+    service
+      .from('communities')
+      .select(
+        'slug, name, cover_storage_path, priceRange:profile->priceRange, cityPrice:profile->cityPrice, tour_assemblies!inner(id, agent_film_id)',
+      )
+      .eq('city', city.name)
+      .eq('state', city.state)
+      .eq('status', 'active')
+      .not('cover_storage_path', 'is', null)
+      .eq('tour_assemblies.status', 'ready')
+      .not('tour_assemblies.cf_stream_uid', 'is', null),
+    service.from('agent_films').select('id, active, status, assembly_id'),
+  ]);
   if (error) {
     console.warn('[city] communities unavailable', error);
     return undefined;
   }
-  return communitiesOf((data ?? []) as unknown as FilmedRow[]);
+  const playing = playingCuts(spotlights.data ?? []);
+  const filmed = (data ?? []).filter((c) =>
+    c.tour_assemblies.some((t) => !t.agent_film_id || playing.get(t.agent_film_id) === t.id),
+  );
+  return communitiesOf(filmed as unknown as FilmedRow[]);
 }

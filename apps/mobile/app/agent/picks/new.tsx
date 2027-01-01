@@ -105,7 +105,7 @@ import {
 	splitPlaces,
 	updatePick,
 } from "../../../lib/agent/api";
-import { clientAt, threadOf } from "../../../lib/agent/clients";
+import { clientAt, threadOf, threadOfRow } from "../../../lib/agent/clients";
 import {
 	draftLetter,
 	langOfClient,
@@ -118,6 +118,7 @@ import {
 	clientsToGoOnWith,
 	hasLink,
 	listsToDrop,
+	listsToLeave,
 	peopleWords,
 	typedClients,
 } from "../../../lib/agent/several";
@@ -168,8 +169,6 @@ export default function SendPicksScreen() {
 	const [writing, setWriting] = useState<string | null>(null);
 	/** What is being made or sent: a client, `LINK`, `TO_APP`. */
 	const [busy, setBusy] = useState<string | null>(null);
-	/** Clients whose share sheet closed without saying the link went (phase1179). */
-	const [unsure, setUnsure] = useState<Record<string, boolean>>({});
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	/** Step 2 as photographs or on a map, kept while the flow is open. */
 	const [face, setFace] = useState<"list" | "map">("list");
@@ -205,12 +204,35 @@ export default function SendPicksScreen() {
 			.filter(Boolean);
 		return [...new Set(names)].map((name) => ({
 			name,
-			inApp: threadOf(clients, name) !== null,
+			// One already chosen stands where their list will go.
+			inApp: d.clients.includes(name)
+				? (d.threads[name] ?? threadOf(clients, name)) !== null
+				: threadOfRow(clients, name) !== null,
 		}));
-	}, [clients, picks]);
+	}, [clients, picks, d.clients, d.threads]);
 	const knownNames = known.map((k) => k.name);
 	const choose = (names: string[]) =>
 		set({ clients: names.slice(0, CLIENTS_MAX), anyone: false });
+	/**
+	 * A known client chosen by their row, in place of `instead`: theirs is the
+	 * conversation that row is of. The same name typed is never somebody's who
+	 * gave it to themselves (`threadOf`).
+	 */
+	const pick = (name: string, instead?: string) => {
+		const chosen = now().clients;
+		const thread = threadOfRow(clients, name);
+		choose(
+			instead === undefined
+				? [...chosen, name]
+				: chosen.map((c) => (c === instead ? name : c)),
+		);
+		if (thread) set({ threads: { ...now().threads, [name]: thread } });
+	};
+	const unpick = (name: string) => {
+		const { [name]: _, ...threads } = now().threads;
+		choose(now().clients.filter((c) => c !== name));
+		set({ threads });
+	};
 	const type = (text: string) => {
 		const cur = now().clients;
 		const { clients: names, rest } = typedClients(text, cur, knownNames);
@@ -361,7 +383,10 @@ export default function SendPicksScreen() {
 	/** More places than a list takes now: a list or a draft from when it took ten. */
 	const over = chosenTiles.length > PICKS_MAX;
 	const go = (to: DraftStep) => {
-		const step = over && to > 2 ? 2 : to;
+		const { clients: who, anyone } = now();
+		// The only client was taken out and a later step tapped on the line: who
+		// it is for is asked first (phase1645; it became a link for anyone).
+		const step = who.length === 0 && !anyone ? 1 : over && to > 2 ? 2 : to;
 		if (step === 4) {
 			const letters = { ...now().letters };
 			for (const c of now().anyone ? [LINK] : now().clients) {
@@ -429,6 +454,16 @@ export default function SendPicksScreen() {
 				lists: Object.fromEntries(
 					Object.entries(lists).filter(([n]) => !dropped.includes(n)),
 				),
+			});
+		}
+		const left = listsToLeave(now());
+		if (left.length > 0) {
+			const { lists, unsure } = now();
+			set({
+				lists: Object.fromEntries(
+					Object.entries(lists).filter(([n]) => !left.includes(n)),
+				),
+				unsure: unsure.filter((n) => !left.includes(n)),
 			});
 		}
 		const cur = now();
@@ -592,7 +627,7 @@ export default function SendPicksScreen() {
 		// Sent only when it was (phase1179): a sheet closed leaves the list a
 		// draft, and the foot offers to say it went after all.
 		if (!(await shareOut(sendText(pick.title, pick.url)))) {
-			setUnsure((before) => ({ ...before, [client]: true }));
+			set({ unsure: [...new Set([...now().unsure, client])] });
 			return;
 		}
 		await sentOut(client, pick.id, chat ?? pick.threadId ?? null);
@@ -727,16 +762,12 @@ export default function SendPicksScreen() {
 							unsure={unsureName}
 							onAdd={addTyped}
 							onToggle={(c) => {
-								const list = now().clients;
-								choose(
-									list.includes(c) ? list.filter((x) => x !== c) : [...list, c],
-								);
+								if (now().clients.includes(c)) unpick(c);
+								else pick(c);
 								setTyped("");
 								setUnsureName(false);
 							}}
-							onSwap={(from, to) =>
-								choose(now().clients.map((c) => (c === from ? to : c)))
-							}
+							onSwap={(from, to) => pick(to, from)}
 							anyone={d.anyone}
 							onAnyone={() => {
 								set({ anyone: true, clients: [] });
@@ -780,7 +811,7 @@ export default function SendPicksScreen() {
 							titleOf={(c) => letterOf(c).title}
 							greeting={greetingName}
 							sent={d.sent}
-							unsure={unsure}
+							unsure={d.unsure}
 							busy={busy}
 							onOpen={setWriting}
 							onSendInApp={(names) => void sendAllInApp(names)}
@@ -908,7 +939,7 @@ export default function SendPicksScreen() {
 					</View>
 					{/* The share sheet closed without saying the link went: iOS says
 					  so of some real shares, so the agent may say it did. */}
-					{viaLink && !sent && unsure[person] ? (
+					{viaLink && !sent && d.unsure.includes(person) ? (
 						<Pressable
 							style={styles.markSent}
 							onPress={() => {

@@ -38,14 +38,20 @@ export function homeLine(h: MailHome): string {
 
 const homesWord = (n: number) => (n === 1 ? 'a new home' : `${n} new homes`);
 
-export function agentMail(p: { clientName: string; title: string; homes: readonly MailHome[] }): {
+export function agentMail(p: {
+  clientName: string;
+  title: string;
+  homes: readonly MailHome[];
+  /** The list names no budget (`asksNothing`). */
+  any?: boolean;
+}): {
   subject: string;
   text: string;
 } {
   return {
     subject: `${capital(homesWord(p.homes.length))} for ${p.clientName}`,
     text: [
-      `${capital(homesWord(p.homes.length))} listed in budget in "${p.title}", the picks you made for ${p.clientName}:`,
+      `${capital(homesWord(p.homes.length))} listed${p.any ? '' : ' in budget'} in "${p.title}", the picks you made for ${p.clientName}:`,
       '',
       ...p.homes.map((h) => `· ${homeLine(h)}`),
       '',
@@ -178,6 +184,8 @@ export function clientMail(p: {
   agentBrokerage?: string | null;
   title: string;
   homes: readonly ClientHome[];
+  /** The list names no budget (`asksNothing`). */
+  any?: boolean;
   /** The list's communities as its page shows them; empty, the homes go by name alone. */
   places?: readonly MailPlace[];
   /** `https://www.percho.co`, for a home's own page. */
@@ -191,7 +199,8 @@ export function clientMail(p: {
   const groups = homesByPlace(p.homes, p.places ?? []);
   const head = `${capital(homesWord(p.homes.length))} ${wherePhrase(groups.map((g) => g.name))}`;
   const first = p.agentName.split(' ')[0] || p.agentName;
-  const lead = `Just listed in your budget, in "${p.title}", the communities ${p.agentName} picked for you.`;
+  const inBudget = p.any ? '' : ' in your budget';
+  const lead = `Just listed${inBudget}, in "${p.title}", the communities ${p.agentName} picked for you.`;
   const appUrl = `${p.site}/app?s=${p.source}`;
   // Every link but the app button and Stop passes `/go` first: the app is
   // offered, the page is one tap on (phase954).
@@ -245,7 +254,7 @@ export function clientMail(p: {
     const pl = g.place;
     // Worded as the buyer's button in the app (phase952).
     const count = pl
-      ? `${Math.max(pl.inBudget, g.homes.length)} for sale in your budget · ${g.homes.length} new`
+      ? `${Math.max(pl.inBudget, g.homes.length)} for sale${inBudget} · ${g.homes.length} new`
       : `${g.homes.length} new`;
     return `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border:1px solid #E2E2E2;border-radius:16px;border-collapse:separate;overflow:hidden">

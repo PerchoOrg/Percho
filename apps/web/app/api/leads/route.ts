@@ -53,6 +53,8 @@ export async function POST(req: Request) {
   let listingId: string | null = null;
   let communityId: string | null = null;
   let agentId: string;
+  /** It is somebody's own request: the home's agent, or the one the buyer is with. */
+  let known = false;
 
   if (parsed.data.listing_id) {
     // Listing-targeted lead: agent_id from listing.agent_id, gate by
@@ -75,6 +77,7 @@ export async function POST(req: Request) {
 
     if (listing.agent_id) {
       agentId = listing.agent_id;
+      known = true;
     } else {
       // External listing (`listings_owner_chk`: source set, agent_id null) —
       // no Percho agent owns it: it is the agent's the buyer is with.
@@ -87,6 +90,7 @@ export async function POST(req: Request) {
       }
       if (theirs) {
         agentId = theirs;
+        known = true;
       } else {
         // Nobody yet, and `leads.agent_id` is NOT NULL: the platform has it,
         // the oldest is_admin agent (the owner's account).
@@ -147,5 +151,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'insert_failed' }, { status: 500 });
   }
 
-  return NextResponse.json({ id: inserted.id }, { status: 201 });
+  // Who will answer, for the app to say (phase1645); nobody where it is Percho's to place.
+  const { data: agent } = known
+    ? await supabase.from('agents').select('name').eq('id', agentId).maybeSingle()
+    : { data: null };
+  return NextResponse.json(
+    { id: inserted.id, ...(agent?.name ? { agent: agent.name } : {}) },
+    { status: 201 },
+  );
 }

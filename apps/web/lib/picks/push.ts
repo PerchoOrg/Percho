@@ -71,14 +71,17 @@ export function buyerPush(p: {
   code: string;
   agentName: string;
   homes: readonly PushHome[];
+  /** The list names no budget (`asksNothing`). */
+  any?: boolean;
 }): PushMessage {
   const [only] = p.homes;
+  const inBudget = p.any ? '' : ' in your budget';
   const from = `In the picks from ${p.agentName}.`;
   return {
     title:
       p.homes.length === 1 && only
-        ? `New home in your budget in ${only.community}${only.price ? `, ${usdPrice(only.price)}` : ''}`
-        : `${p.homes.length} new homes in your budget`,
+        ? `New home${inBudget} in ${only.community}${only.price ? `, ${usdPrice(only.price)}` : ''}`
+        : `${p.homes.length} new homes${inBudget}`,
     body: p.homes.length === 1 ? from : `${homesWords(p.homes)}. ${from}`,
     path: `/picks/${p.code}`,
     thread: p.pickId,

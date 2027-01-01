@@ -83,6 +83,11 @@ export interface GeoUnitDTO {
   citySlugs?: string[];
   /** With `areaSlug` (phase1602): its Census Bureau name — "Tacoma" is Greater Seattle. */
   also?: string;
+  /**
+   * With a city's basic card (phase1645): the metro area it is in, which its
+   * line says as a filmed city's does — those are in their area's `citySlugs`.
+   */
+  areaName?: string;
   /** The place line and figures the phone prints under a filmed city's card (phase378). */
   glance?: PlaceGlance;
   /** With a city's film (phase1637): how much of a market it is, 0–1 (`city-heat.ts`). */

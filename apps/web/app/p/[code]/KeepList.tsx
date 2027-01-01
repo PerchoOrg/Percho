@@ -46,6 +46,7 @@ export function KeepList({
   name,
   kept,
   onKept,
+  onOffer,
   browser,
   children,
 }: {
@@ -57,6 +58,8 @@ export function KeepList({
   /** An account has this list already. */
   kept: boolean;
   onKept: () => void;
+  /** Whether the offer is on the page: nothing else under it asks for an email meanwhile. */
+  onOffer: (on: boolean) => void;
   /** This browser's id, which is whose the list is until an account is. */
   browser: () => string;
   /** The app's own offer: shown once this one is settled. */
@@ -68,6 +71,8 @@ export function KeepList({
   const [password, setPassword] = useState('');
   /** The account this browser is signed in to, from a list before. */
   const [signedIn, setSignedIn] = useState<string | null>(null);
+  /** The list went into an account on this visit: then it is the one this browser is signed in to. */
+  const [keptHere, setKeptHere] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
 
@@ -78,6 +83,12 @@ export function KeepList({
       .then(({ data }) => setSignedIn(data.session?.user.email ?? null))
       .catch(() => undefined);
   }, [code]);
+
+  const offered = !kept && !later;
+  useEffect(() => {
+    onOffer(offered);
+    return () => onOffer(false);
+  }, [offered, onOffer]);
 
   /** The list, and what was liked on it, is the account's from now on. */
   const keep = async (token: string | undefined): Promise<Problem | null> => {
@@ -96,7 +107,18 @@ export function KeepList({
     const wrong = await how().catch((): Problem => 'failed');
     setBusy(false);
     setProblem(wrong);
-    if (!wrong) onKept();
+    if (wrong) return;
+    setKeptHere(true);
+    onKept();
+  };
+  /** The account is somebody else's who used this browser, or another of theirs. */
+  const signOut = async () => {
+    setProblem(null);
+    await auth()
+      .then((a) => a.signOut({ scope: 'local' }))
+      .catch(() => undefined);
+    setSignedIn(null);
+    setMode('known');
   };
   const submit = () =>
     run(async () => {
@@ -124,7 +146,7 @@ export function KeepList({
     return (
       <>
         <p className="mt-4 text-[15px] font-semibold leading-[1.45]">{w.kept}</p>
-        {signedIn ? (
+        {signedIn && keptHere ? (
           <p className="mt-1 break-words text-[14px] leading-[1.45] text-[#5E5E5E]">
             {w.keptAs(signedIn)}
           </p>
@@ -191,19 +213,18 @@ export function KeepList({
         </p>
       ) : null}
       <div className="mt-1 flex flex-wrap justify-between gap-x-4">
-        {signedIn ? null : (
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === 'new' ? 'known' : 'new');
-              setProblem(null);
-            }}
-            className={LINK}
-            style={{ color: GREEN }}
-          >
-            {mode === 'new' ? w.haveAccount : w.noAccount}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            if (signedIn) return void signOut();
+            setMode(mode === 'new' ? 'known' : 'new');
+            setProblem(null);
+          }}
+          className={LINK}
+          style={{ color: GREEN }}
+        >
+          {signedIn ? w.otherAccount : mode === 'new' ? w.haveAccount : w.noAccount}
+        </button>
         <button
           type="button"
           onClick={() => {

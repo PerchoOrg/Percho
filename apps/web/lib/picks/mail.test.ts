@@ -29,6 +29,12 @@ describe('agentMail', () => {
     expect(m.text).toContain('open Percho, then Agent → Lily & Tom Chen.');
     expect(m.text).toContain('They are not sent until you do.');
   });
+
+  it('speaks of no budget where the list names none', () => {
+    const p = { clientName: 'Lily', title: 'Suwanee', homes: [home] };
+    expect(agentMail(p).text).toContain('listed in budget');
+    expect(agentMail({ ...p, any: true }).text).not.toContain('budget');
+  });
 });
 
 describe('answersMail', () => {
@@ -122,6 +128,13 @@ describe('clientMail', () => {
     expect(m.text).toContain('Reply to this email to reach Dana Cole.');
     expect(m.text).toContain('unfollow?token=t');
     expect(m.html).toContain('unfollow?token=t');
+  });
+
+  it('speaks of no budget where the list names none', () => {
+    const p = { ...base, title: 'Suwanee', homes: [home] };
+    expect(clientMail(p).text).toContain('in your budget');
+    const any = clientMail({ ...p, any: true });
+    expect(`${any.text}${any.html}`).not.toContain('budget');
   });
 
   it('draws each community with its cover, figures and a link to its card', () => {

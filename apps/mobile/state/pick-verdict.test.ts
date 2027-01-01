@@ -83,6 +83,17 @@ describe("takeAnswer", () => {
 		expect([...saved.ids]).toEqual(["c1"]);
 	});
 
+	it("is not news under the list's other code, once its heart was taken away", async () => {
+		await takeAnswer("u1", "link", pick(), "like", true);
+		clearLike("c1", "community");
+		await takeAnswer("u1", "own", pick(), "like", true);
+		expect(saved.ids.size).toBe(0);
+		// Given there, it is.
+		await takeAnswer("u1", "own", pick(), null);
+		await takeAnswer("u1", "own", pick(), "like");
+		expect([...saved.ids]).toEqual(["c1"]);
+	});
+
 	it("is taken once: a heart taken away since stays away", async () => {
 		await answer("like");
 		clearLike("c1", "community");

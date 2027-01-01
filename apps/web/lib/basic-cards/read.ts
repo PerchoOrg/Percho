@@ -15,6 +15,7 @@
 import { areaUnitId } from '@/lib/cities/area-detail';
 import { areaFigureCells, readAreaCard } from '@/lib/cities/area-figures';
 import { cityPriceById } from '@/lib/cities/detail';
+import { areaOfCity } from '@/lib/cities/peers';
 import { cityPeople } from '@/lib/cities/population';
 import { type PoolCommunityDTO, fetchHomesForSale } from '@/lib/feed/community-pool';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
@@ -112,16 +113,24 @@ async function communitiesOf(
 }
 
 async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> {
-  const [row, stills, prices] = await Promise.all([
-    sb.from('cities').select('slug, name, state, county, lat, lng').eq('id', id).single(),
+  const [row, stills, prices, areas] = await Promise.all([
+    sb.from('cities').select('id, slug, name, state, county, lat, lng').eq('id', id).single(),
     readStills(sb, 'city', [id]),
     cityPriceById(sb, id),
+    sb.from('metro_areas').select('name, states, page_data').eq('status', 'active'),
   ]);
   if (row.error) throw new Error(`basic city: ${row.error.message}`);
   const c = row.data;
   const cover = stills.get(id)?.[0];
   if (!cover || c.lat === null || c.lng === null) return null;
   const within = await communitiesOf(sb, c);
+  const area = areaOfCity(
+    c,
+    (areas.data ?? []).map((a) => ({
+      ...a,
+      counties: readAreaCard(a.page_data)?.counties ?? [],
+    })),
+  );
   const glance = cityGlance({
     ...c,
     profile: NO_FUNDAMENTALS,
@@ -136,6 +145,7 @@ async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
     centroid: { lat: c.lat, lng: c.lng },
     heroUrl: cover.url,
     citySlug: c.slug,
+    ...(area ? { areaName: area.name } : {}),
     ...(glance ? { glance } : {}),
     communityCount: within.length,
     sampleCommunityNames: [],

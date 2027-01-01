@@ -121,6 +121,7 @@ describe("the account that comes after", () => {
 			"abc234defg",
 			expect.objectContaining({ id: "ashbury" }),
 			"like",
+			true,
 		);
 		expect(api.load).toHaveBeenCalledWith("u1");
 	});

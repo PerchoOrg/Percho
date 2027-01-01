@@ -63,6 +63,14 @@ export function homeFitsFilters(home: ListHome, filters: HomeConditions): boolea
 export const asksMoreThanPrice = (filters: HomeConditions): boolean =>
   filters.bedsMin != null || filters.sqftMin != null;
 
+/** A list asks nothing of a home, its price neither: there is no budget to be in (phase1645). */
+export const asksNothing = ({ price, budget, bedsMin, sqftMin }: HomeConditions): boolean =>
+  !price?.length &&
+  budget?.min == null &&
+  budget?.max == null &&
+  bedsMin == null &&
+  sqftMin == null;
+
 /**
  * The homes a list shows and follows: those that fit its buyer's brief when it
  * holds one (phase1063), else those that answer its conditions.

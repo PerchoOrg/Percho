@@ -29,12 +29,26 @@ export type ListName = {
   threadId: string | null;
   /** Its person has an account and has not said their name (phase1636). */
   unnamed?: boolean;
+  /** Its person made it from a link, and the name on it is the one they gave. */
+  selfMade?: boolean;
 };
-/** What an agent wrote to a client with no account (phase1172): `key` is `nameKey` of the name. */
+
+/**
+ * Who a list is for, as what an agent wrote to them is kept. A client is the
+ * name their agent typed. Somebody who made their own list from a link is that
+ * list and nobody else (phase1645): they may have given any name, a client's
+ * too, and the client's letter is not theirs for it.
+ */
+export const clientKey = (l: Pick<ListName, 'id' | 'clientName' | 'selfMade'>): string =>
+  l.selfMade ? `list:${l.id}` : nameKey(l.clientName);
+
+/** What an agent wrote to a client with no account (phase1172): `key` is their `clientKey`. */
 export type WaitingName = { id: string; key: string; name: string };
-export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds'> & {
+export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds' | 'selfNamed'> & {
   /** The thread that holds what was written to them while they have no account. */
   waitingId: string | null;
+  /** What that thread goes by, and would if there were one. */
+  waitingKey: string;
 };
 
 /**
@@ -44,7 +58,8 @@ export type ClientGroup = Pick<Client, 'key' | 'name' | 'threadId' | 'pickIds'> 
  * that name. `lists` newest first: the newest says what the client is called.
  * What was written to a name with no account stands in that name's row, which
  * it keeps when the last list of theirs is gone — and beside their own thread
- * once they have one, until they open it (phase1636).
+ * once they have one, until they open it (phase1636). A name somebody gave
+ * themselves brings nothing of another's to them (`clientKey`).
  */
 export function clientGroups(
   threads: readonly ThreadName[],
@@ -55,17 +70,17 @@ export function clientGroups(
   const threadsByName = new Map<string, Set<string>>();
   for (const l of lists) {
     if (!l.threadId || !known.has(l.threadId) || l.unnamed) continue;
-    const key = nameKey(l.clientName);
+    const key = clientKey(l);
     threadsByName.set(key, (threadsByName.get(key) ?? new Set()).add(l.threadId));
   }
   const byThread = new Map<string, ListName[]>();
   const byName = new Map<string, ListName[]>();
   for (const l of lists) {
     if (l.unnamed && !l.threadId) continue;
-    const named = l.unnamed ? [] : [...(threadsByName.get(nameKey(l.clientName)) ?? [])];
+    const named = l.unnamed ? [] : [...(threadsByName.get(clientKey(l)) ?? [])];
     const thread =
       l.threadId && known.has(l.threadId) ? l.threadId : named.length === 1 ? named[0] : undefined;
-    const [into, key] = thread ? [byThread, thread] : [byName, nameKey(l.clientName)];
+    const [into, key] = thread ? [byThread, thread] : [byName, clientKey(l)];
     into.set(key, [...(into.get(key) ?? []), l]);
   }
   const waitingOf = new Map(waiting.map((w) => [w.key, w]));
@@ -79,12 +94,17 @@ export function clientGroups(
   return [
     ...threads.map((t): ClientGroup => {
       const own = byThread.get(t.id) ?? [];
+      // The agent's own word for them before one they gave themselves.
+      const called = own.find((l) => !l.unnamed && !l.selfMade);
+      const waits = waitingIn.get(t.id);
       return {
         key: t.id,
         threadId: t.id,
-        waitingId: waitingIn.get(t.id)?.id ?? null,
-        name: own.find((l) => !l.unnamed)?.clientName ?? t.buyerName ?? 'A buyer',
+        waitingId: waits?.id ?? null,
+        waitingKey: waits?.key ?? '',
+        name: (called ?? own.find((l) => !l.unnamed))?.clientName ?? t.buyerName ?? 'A buyer',
         pickIds: own.map((l) => l.id),
+        ...(called ? {} : { selfNamed: true }),
       };
     }),
     ...[...byName].flatMap(([key, own]): ClientGroup[] =>
@@ -94,8 +114,10 @@ export function clientGroups(
               key: own[0].id,
               threadId: null,
               waitingId: waitingOf.get(key)?.id ?? null,
+              waitingKey: key,
               name: own[0].clientName,
               pickIds: own.map((l) => l.id),
+              ...(own[0].selfMade ? { selfNamed: true } : {}),
             },
           ]
         : [],
@@ -107,6 +129,7 @@ export function clientGroups(
           key: w.id,
           threadId: null,
           waitingId: w.id,
+          waitingKey: w.key,
           name: w.name,
           pickIds: [],
         }),

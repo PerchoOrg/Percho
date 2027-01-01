@@ -412,7 +412,9 @@ export function placeBlockModel({
 					// The county is the line's second half; the state follows it.
 					where:
 						areas?.find((a) => a.citySlugs?.includes(card.unit.citySlug ?? ""))
-							?.name ?? present(place?.rest, card.unit.state).join(", "),
+							?.name ??
+						card.unit.areaName ??
+						present(place?.rest, card.unit.state).join(", "),
 					cells: card.unit.glance?.cells ?? [],
 				},
 				explore: card.unit.citySlug

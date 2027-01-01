@@ -9,6 +9,7 @@ import {
 	linkToShare,
 	listsWithHomes,
 	threadOf,
+	threadOfRow,
 } from "./clients";
 
 const now = new Date(2026, 11, 21, 12, 0);
@@ -202,6 +203,24 @@ describe("threadOf", () => {
 		expect(
 			threadOf([client(), client({ key: "t2", threadId: "t2" })], "Grace Park"),
 		).toBeNull();
+	});
+});
+
+describe("a name somebody gave themselves (phase1645)", () => {
+	const stranger = client({ key: "t9", threadId: "t9", selfNamed: true });
+	const ours = client({ key: "p9", threadId: null });
+
+	it("is never who a typed name is sent to", () => {
+		expect(threadOf([stranger], "Grace Park")).toBeNull();
+		expect(threadOf([stranger, ours], "Grace Park")).toBeNull();
+		expect(threadOf([stranger, client()], "Grace Park")).toBe("t1");
+	});
+
+	it("is who it is when their own row is tapped, and nobody else has the name", () => {
+		expect(threadOfRow([stranger], "Grace Park")).toBe("t9");
+		expect(threadOfRow([stranger, ours], "Grace Park")).toBeNull();
+		expect(threadOfRow([stranger, client()], "Grace Park")).toBe("t1");
+		expect(threadOfRow([ours], "Grace Park")).toBeNull();
 	});
 });
 

@@ -77,6 +77,8 @@ import { useMenu } from "../../../state/menu";
 import { colors, explore, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
+const READ_AGAIN_MS = 20_000;
+
 export default function PickScreen() {
 	const insets = useSafeAreaInsets();
 	const { collapsed, onScroll, onTitleLayout } = usePageCollapse();
@@ -85,13 +87,18 @@ export default function PickScreen() {
 	const [pick, setPick] = useState<PickDetail | null>(null);
 	const [failed, setFailed] = useState(false);
 
+	// What the client does while the agent looks on comes in (phase1645).
 	useFocusEffect(
 		useCallback(() => {
 			if (!id) return;
-			void getPick(id).then((r) => {
-				if (r.ok) setPick(r.data.pick);
-				else setFailed(true);
-			});
+			const read = () =>
+				void getPick(id).then((r) => {
+					if (r.ok) setPick(r.data.pick);
+					else setFailed(true);
+				});
+			read();
+			const timer = setInterval(read, READ_AGAIN_MS);
+			return () => clearInterval(timer);
 		}, [id]),
 	);
 

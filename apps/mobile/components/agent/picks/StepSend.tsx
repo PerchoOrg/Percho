@@ -44,7 +44,7 @@ export function StepSend({
 	greeting: (client: string) => string;
 	sent: readonly string[];
 	/** Whose share sheet closed without saying the link went. */
-	unsure: Readonly<Record<string, boolean>>;
+	unsure: readonly string[];
 	/** What is on its way: a client, `LINK`, `TO_APP`. */
 	busy: string | null;
 	onOpen: (client: string) => void;
@@ -59,7 +59,7 @@ export function StepSend({
 	const owed = byLink.filter((c) => !sent.includes(c));
 	const oneLink = byLink.length > 1;
 	const maybe = (oneLink ? [LINK] : owed).filter(
-		(c) => unsure[c] && !sent.includes(c),
+		(c) => unsure.includes(c) && !sent.includes(c),
 	);
 	const person = (c: string, i: number, right: React.ReactNode) => (
 		<View key={c} style={[s.row, i === 0 && ui.rowFirst]}>

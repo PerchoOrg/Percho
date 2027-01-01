@@ -160,6 +160,9 @@ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 /** What a browser calls each language, so it picks the right face and reads it aloud right. */
 const HTML_LANG: Record<Lang, string> = { en: 'en', zh: 'zh-Hans', ko: 'ko', es: 'es', vi: 'vi' };
 
+/** What the homes of a list are: that fit, in the budget, or for sale where it asks nothing of them. */
+type HomesSaid = 'fit' | 'budget' | 'any';
+
 /** Where "Continue on the web" is remembered, a list at a time. */
 const onWebKey = (code: string) => `percho-picks-web:${code}`;
 
@@ -225,8 +228,11 @@ export function PicksView({
     [asks],
   );
   /** Said who they are: what they had just answered goes on their list, and the page is theirs. */
+  const heard = useRef<string | null>(null);
   const sayWho = async (say: { id: string } | { name: string }) => {
-    const status = await postFor(page.code, 'who', say);
+    const called = JSON.stringify(say);
+    // Tried again for the answer alone: a name said twice is a second person's.
+    const status = heard.current === called ? 200 : await postFor(page.code, 'who', say);
     if (status !== 200) return status === 409 ? ('taken' as const) : ('failed' as const);
     if (name === null && !asks && 'name' in say) {
       // The list was theirs already, and has a name now.
@@ -234,7 +240,12 @@ export function PicksView({
       setSheet(null);
       return 'ok' as const;
     }
-    if (asking) await post(page.code, asking.path, asking.body);
+    const went = asking ? await postFor(page.code, asking.path, asking.body) : 200;
+    // 403: messages are off between the two, which the page says at the next try.
+    if (went !== 200 && went !== 403) {
+      heard.current = called;
+      return 'failed' as const;
+    }
     window.location.replace(asMine());
     return 'ok' as const;
   };
@@ -283,6 +294,8 @@ export function PicksView({
   const [mapOpen, setMapOpen] = useState(false);
   /** An account has this list: it had before, or one was made here (phase1643). */
   const [kept, setKept] = useState(page.kept);
+  /** An account is being offered, which asks for an email: Follow, which asks for one too, waits. */
+  const [offering, setOffering] = useState(false);
   const cities = page.places.length - communities;
   const w = WORDS[lang];
   const send = (path: string, body: Record<string, unknown>) =>
@@ -307,11 +320,13 @@ export function PicksView({
         name={name}
         kept={kept}
         onKept={() => setKept(true)}
+        onOffer={setOffering}
         browser={() => browserId()}
       >
         {app}
       </KeepList>
     );
+  const homesSaid: HomesSaid = page.homesFit ? 'fit' : page.homesAny ? 'any' : 'budget';
   // The map and the reasons for a pass are a buyer's own page's.
   const hasMap = page.homesAre === 'brief' && MAPKIT_TOKEN !== '' && points.length > 1;
   return (
@@ -464,7 +479,7 @@ export function PicksView({
                       agent={agent}
                       mark={page.mark}
                       homesAre={page.homesAre}
-                      homesFit={page.homesFit}
+                      homesSaid={homesSaid}
                       onVerdict={(v) => setVerdicts((all) => ({ ...all, [place.id]: v }))}
                       onAnswer={() => {
                         setUnsent(true);
@@ -487,7 +502,10 @@ export function PicksView({
                   onNotMe={preview || who.is === 'ask' ? null : () => setSheet('who')}
                   onSend={async (said) => {
                     if (askWho({ path: 'answer', body: {} })) return null;
-                    const ok = await send('answer', said ? { name: said } : {});
+                    if (preview) return true;
+                    const status = await postFor(page.code, 'answer', said ? { name: said } : {});
+                    if (status === 403) return 'off';
+                    const ok = status === 200;
                     if (ok) setUnsent(false);
                     if (ok && said) setName(said);
                     return ok;
@@ -516,12 +534,12 @@ export function PicksView({
                 />
 
                 {/* New homes are a community's; a list of cities alone has none to follow (phase916). */}
-                {communities > 0 ? (
+                {communities > 0 && !offering ? (
                   <Follow
                     code={page.code}
                     count={communities}
                     agentFirst={agentFirst}
-                    fit={page.homesFit}
+                    said={homesSaid}
                   />
                 ) : null}
 
@@ -640,7 +658,7 @@ function PlaceCard({
   agent,
   mark,
   homesAre,
-  homesFit,
+  homesSaid,
   onVerdict,
   onAnswer,
   onKept,
@@ -653,7 +671,7 @@ function PlaceCard({
   agent: SaidPage['agent'];
   mark: boolean;
   homesAre: SaidPage['homesAre'];
-  homesFit: boolean;
+  homesSaid: HomesSaid;
   onVerdict: (v: Verdict) => void;
   /** An answer of any kind was given: what was sent to the agent is no longer all of it. */
   onAnswer: () => void;
@@ -888,14 +906,20 @@ function PlaceCard({
             style={{ color: GREEN, borderColor: GREEN }}
           >
             {/* How many, and how many of them are new (phase951). */}
-            {homesFit
+            {homesSaid === 'fit'
               ? w.homesFit(homes.length, freshCount)
-              : w.homesInBudget(homes.length, freshCount)}{' '}
+              : homesSaid === 'any'
+                ? w.homesForSale(homes.length, freshCount)
+                : w.homesInBudget(homes.length, freshCount)}{' '}
             {homesOpen ? '▾' : '›'}
           </button>
         ) : (
           <p className="mt-3 text-[14px] text-[#5E5E5E]">
-            {homesFit ? w.noHomesFit : w.noHomesInBudget}
+            {homesSaid === 'fit'
+              ? w.noHomesFit
+              : homesSaid === 'any'
+                ? w.noHomesForSale
+                : w.noHomesInBudget}
           </p>
         )}
         {homesOpen ? (
@@ -908,9 +932,9 @@ function PlaceCard({
                 onOpen={() => void send('seen', { communityId: place.id, homeId: h.id })}
               />
             ))}
-            {outside > 0 ? (
+            {outside > 0 && homesSaid !== 'any' ? (
               <p className="pt-2 text-[13px] text-[#5E5E5E]">
-                {homesFit ? w.moreOutside(outside) : w.moreOutsideBudget(outside)}
+                {homesSaid === 'fit' ? w.moreOutside(outside) : w.moreOutsideBudget(outside)}
               </p>
             ) : null}
           </div>
@@ -1287,13 +1311,13 @@ function SendAnswers({
   asksName: boolean;
   /** Somebody else is holding the phone; null where the page asks that itself. */
   onNotMe: (() => void) | null;
-  /** Null when it has to be asked first who they are. */
-  onSend: (name: string | null) => Promise<boolean | null>;
+  /** Null when it has to be asked first who they are; 'off' where messages are, between the two. */
+  onSend: (name: string | null) => Promise<boolean | 'off' | null>;
   /** Under "Sent": an account for the list, and where the agent's answer will be. */
   after: ReactNode;
 }) {
   const w = useContext(PageWords);
-  const [state, setState] = useState<'idle' | 'sending' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'sending' | 'failed' | 'off'>('idle');
   const [sentHere, setSentHere] = useState(false);
   const [typed, setTyped] = useState('');
   const needsName = asksName && !sentHere;
@@ -1303,8 +1327,8 @@ function SendAnswers({
   const submit = async () => {
     setState('sending');
     const ok = await onSend(needsName ? typed.trim() : null);
-    if (ok) setSentHere(true);
-    setState(ok === false ? 'failed' : 'idle');
+    if (ok === true) setSentHere(true);
+    setState(ok === false ? 'failed' : ok === 'off' ? 'off' : 'idle');
   };
   const from = name ?? (sentHere && typed.trim() ? typed.trim() : null);
   return (
@@ -1357,8 +1381,10 @@ function SendAnswers({
           {stale ? w.sendChanges(agentFirst) : w.send(agentFirst)}
         </button>
       )}
-      {state === 'failed' ? (
-        <p className="mt-2 text-[13px] text-[#B3261E]">{w.sendFailed}</p>
+      {state === 'failed' || state === 'off' ? (
+        <p className="mt-2 text-[13px] text-[#B3261E]">
+          {state === 'off' ? w.messagesOff : w.sendFailed}
+        </p>
       ) : null}
       {!unsent ? after : null}
     </section>
@@ -1369,13 +1395,13 @@ function Follow({
   code,
   count,
   agentFirst,
-  fit,
+  said,
 }: {
   code: string;
   count: number;
   agentFirst: string;
-  /** The homes told of are those that fit more than a budget (phase1063, phase1127). */
-  fit: boolean;
+  /** The homes told of: those that fit more than a budget (phase1063, phase1127), in it, or all. */
+  said: HomesSaid;
 }) {
   const w = useContext(PageWords);
   const [email, setEmail] = useState('');
@@ -1393,13 +1419,17 @@ function Follow({
       {state === 'done' ? (
         <>
           <p className="mt-1 text-[14px] text-[#5E5E5E]">
-            {fit ? w.followDone : w.followDoneBudget}
+            {said === 'fit' ? w.followDone : said === 'any' ? w.followDoneAny : w.followDoneBudget}
           </p>
         </>
       ) : (
         <form onSubmit={submit}>
           <p className="mt-1 text-[14px] text-[#5E5E5E]">
-            {fit ? w.followLine(agentFirst) : w.followLineBudget(agentFirst)}
+            {said === 'fit'
+              ? w.followLine(agentFirst)
+              : said === 'any'
+                ? w.followLineAny(agentFirst)
+                : w.followLineBudget(agentFirst)}
           </p>
           <input
             type="email"

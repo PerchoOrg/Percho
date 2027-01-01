@@ -498,7 +498,10 @@ async function ownThreads(agentId: string): Promise<OwnThread[]> {
   }));
 }
 
-function toClient({ waitingId, ...group }: ClientGroup, threads: readonly OwnThread[]): Client {
+function toClient(
+  { waitingId, waitingKey: _, ...group }: ClientGroup,
+  threads: readonly OwnThread[],
+): Client {
   const t = threads.find((x) => x.id === (group.threadId ?? waitingId));
   // Written before they had an account, and not opened yet: it may be the newest still.
   const waiting = group.threadId ? threads.find((x) => x.id === waitingId)?.last : null;
@@ -565,6 +568,7 @@ async function findClient(agentId: string, key: string) {
     thread: threads.find((t) => t.id === group.threadId) ?? null,
     /** What was written to them while they have no account. */
     waiting: threads.find((t) => t.id === group.waitingId) ?? null,
+    waitingKey: group.waitingKey,
   };
 }
 
@@ -642,13 +646,13 @@ export async function sendAsAgent(
 ): Promise<Sent> {
   const found = await findClient(agent.id, key);
   if (!found) return 'not_found';
-  const { thread, client } = found;
+  const { thread, client, waitingKey } = found;
   if (thread && blockedOf('agent', thread)) return 'blocked';
   if (!(await carries(userId, input))) return 'not_found';
   // A client with no account: it waits for them, and nobody is told (phase1172).
   const saved = await save({
     id: input.id,
-    thread_id: thread?.id ?? (await openWaiting(agent.id, client.name)),
+    thread_id: thread?.id ?? (await openWaiting(agent.id, waitingKey, client.name)),
     sender: 'agent',
     body: input.body,
     community_id: input.communityId ?? null,

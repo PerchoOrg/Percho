@@ -61,7 +61,7 @@ import {
   buyerPush,
   buyerPushes,
 } from '../../apps/web/lib/picks/push.js';
-import { fitsList, newHomes } from '../../apps/web/lib/picks/rules.js';
+import { asksNothing, fitsList, newHomes } from '../../apps/web/lib/picks/rules.js';
 import type { PushMessage } from '../../apps/web/lib/push/payload.js';
 import {
   type StoredDevice,
@@ -235,6 +235,10 @@ async function homesIn(communityIds: string[], names: Map<string, string>): Prom
   return out.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
 }
 
+/** Nothing was asked of a home: what is told of it names no budget. */
+const namesNoBudget = (pick: Pick) =>
+  pickBriefOf(pick.brief) === null && asksNothing(storedFilters(pick.filters));
+
 const inBudgetOf = (pick: Pick, homes: readonly Home[]) =>
   homes.filter(
     (h) =>
@@ -403,7 +407,12 @@ async function once(dry: boolean): Promise<void> {
       try {
         await send(
           agent.email,
-          agentMail({ clientName: pick.client_name, title: pick.title, homes: told }),
+          agentMail({
+            clientName: pick.client_name,
+            title: pick.title,
+            homes: told,
+            any: namesNoBudget(pick),
+          }),
           {
             name: 'Percho',
           },
@@ -632,7 +641,13 @@ async function once(dry: boolean): Promise<void> {
       if (plan.homes.length === 0) continue;
       const pushed = await pushTo(
         plan.userId,
-        buyerPush({ pickId: pick.id, code: pick.code, agentName: agent.name, homes: plan.homes }),
+        buyerPush({
+          pickId: pick.id,
+          code: pick.code,
+          agentName: agent.name,
+          homes: plan.homes,
+          any: namesNoBudget(pick),
+        }),
       );
       if (pushed) {
         console.log(`pushed buyer ${plan.userId}: ${plan.homes.length} for list ${pick.id}`);
@@ -682,6 +697,7 @@ async function once(dry: boolean): Promise<void> {
           agentBrokerage: agent.brokerage,
           title: pick.title,
           homes: fresh,
+          any: namesNoBudget(pick),
           places: await placesOf(pick.code),
           site: HOST,
           listPath: `/p/${pick.code}`,

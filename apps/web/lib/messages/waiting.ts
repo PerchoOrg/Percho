@@ -3,35 +3,35 @@
  * 2026-12-22: 「没装app的也可以写 但是提示收不到 网页不负责对话 要对话需要下载」.
  *
  * It is kept in a thread with no buyer, of the name the agent knows the client
- * by — one per agent and name. Nobody is told of it and no page shows it. When
+ * by — one per agent and name (`clientKey`: of their own list, for somebody who
+ * made one from a link). Nobody is told of it and no page shows it. When
  * the client signs in and opens a list of theirs the list joins their own
  * thread with the agent (`claimPick`), and what waited goes with it.
  */
 import { createUncachedServiceClient } from '@/lib/supabase/server';
-import { nameKey } from './rules';
 
 const db = createUncachedServiceClient;
 
-/** The thread that waits for this name, if the agent has written to it. */
-export async function waitingFor(agentId: string, name: string): Promise<string | null> {
+/** The thread that waits for this client (`clientKey`), if the agent has written to them. */
+export async function waitingFor(agentId: string, key: string): Promise<string | null> {
   const { data, error } = await db()
     .from('agent_threads')
     .select('id')
     .eq('agent_id', agentId)
-    .eq('client_key', nameKey(name))
+    .eq('client_key', key)
     .is('buyer_id', null)
     .maybeSingle();
   if (error) throw new Error(`agent_threads waiting: ${error.message}`);
   return data?.id ?? null;
 }
 
-/** Whether the agent has written to this name and it waits unread: the page of their list says so. */
-export async function hasWaiting(agentId: string, name: string): Promise<boolean> {
+/** Whether the agent has written to this client and it waits unread: the page of their list says so. */
+export async function hasWaiting(agentId: string, key: string): Promise<boolean> {
   const { data, error } = await db()
     .from('agent_threads')
     .select('id, agent_messages(id)')
     .eq('agent_id', agentId)
-    .eq('client_key', nameKey(name))
+    .eq('client_key', key)
     .is('buyer_id', null)
     .limit(1, { referencedTable: 'agent_messages' })
     .maybeSingle();
@@ -40,17 +40,17 @@ export async function hasWaiting(agentId: string, name: string): Promise<boolean
 }
 
 /** That thread, made at the first message; two phones at once get the same one. */
-export async function openWaiting(agentId: string, name: string): Promise<string> {
-  const known = await waitingFor(agentId, name);
+export async function openWaiting(agentId: string, key: string, name: string): Promise<string> {
+  const known = await waitingFor(agentId, key);
   if (known) return known;
   const { data, error } = await db()
     .from('agent_threads')
-    .insert({ agent_id: agentId, client_key: nameKey(name), buyer_name: name.trim().slice(0, 80) })
+    .insert({ agent_id: agentId, client_key: key, buyer_name: name.trim().slice(0, 80) })
     .select('id')
     .single();
   if (!error) return data.id;
   if (error.code !== '23505') throw new Error(`agent_threads waiting: ${error.message}`);
-  const again = await waitingFor(agentId, name);
+  const again = await waitingFor(agentId, key);
   if (!again) throw new Error('agent_threads waiting: taken, and not found');
   return again;
 }

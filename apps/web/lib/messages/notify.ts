@@ -194,6 +194,8 @@ export function tellOfAnswers(p: {
   url: string;
   /** What `answer_told_at` was before this send. */
   toldBefore: string | null;
+  /** The agent has just been told of one: no push and no mail now, the notifier's are to come. */
+  later: boolean;
   answers: readonly MailAnswer[];
 }): void {
   afterwards('shortlist', async () => {
@@ -216,6 +218,7 @@ export function tellOfAnswers(p: {
         });
       if (saveError) console.error('[messages] shortlist', saveError.message);
     }
+    if (p.later) return;
     const count = (v: MailAnswer['verdict']) => p.answers.filter((a) => a.verdict === v).length;
     const [pushed, mailed] = await Promise.all([
       agent.user_id

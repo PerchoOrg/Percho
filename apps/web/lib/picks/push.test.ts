@@ -43,6 +43,12 @@ describe('words', () => {
     expect(many.body).toBe('White Columns $649K and Sugarloaf $712K. In the picks from Jane Doe.');
   });
 
+  it('tells the buyer of no budget where the list names none', () => {
+    const p = { pickId: 'p1', code: 'abc', agentName: 'Jane Doe', any: true };
+    expect(buyerPush({ ...p, homes: [wc] }).title).toBe('New home in White Columns, $649K');
+    expect(buyerPush({ ...p, homes: [wc, sl] }).title).toBe('2 new homes');
+  });
+
   it('carries no emoji', () => {
     const all = [
       agentPush({ pickId: 'p', clientName: 'A', homes: [wc, sl, sw] }),

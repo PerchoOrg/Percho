@@ -9,6 +9,7 @@
  * sees what the others said, each under their name (`everyoneOn`; 「所有人都可以
  * 在同一个 link 上看到其他人的这个输入」). Lists made apart share no link.
  */
+import { nameKey } from '@/lib/messages/rules';
 import type { Database } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
 import { type PersonSaid, letterTitle } from '@percho/shared/picks';
@@ -124,10 +125,10 @@ async function under(link: PickRow, v: Visitor): Promise<HeldRow[]> {
 export async function standingAt(
   link: HeldRow,
   v: Visitor,
-): Promise<{ at: Standing<HeldRow>; names: NameToClaim[] }> {
+): Promise<{ at: Standing<HeldRow>; names: NameToClaim[]; lists: HeldRow[] }> {
   const lists = await under(link, v);
   const at = standingOf(link, lists, whoIs(v));
-  return { at, names: namesOf(link, lists) };
+  return { at, names: namesOf(link, lists), lists };
 }
 
 /** Somebody on a link, by their own list, and what they said of its places. */
@@ -187,8 +188,25 @@ export async function insertPick(
   throw new Error('community_picks: no free code');
 }
 
+/**
+ * Whether this browser has a list under the link already. For somebody signed
+ * in that is another account's — a phone two people share — and theirs is
+ * known by their account alone (phase1645).
+ */
+async function browserHasList(link: PickRow, browser: string): Promise<boolean> {
+  const { data, error } = await db()
+    .from('community_picks')
+    .select('id')
+    .eq('from_id', rootOf(link))
+    .eq('browser', browser)
+    .limit(1);
+  if (error) throw new Error(`community_picks browser: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
 /** A list of their own for somebody who opened the link, as the link has it now. */
 async function makeList(link: HeldRow, v: Visitor, name: string | null): Promise<HeldRow> {
+  const shared = v.user && v.browser ? await browserHasList(link, v.browser) : false;
   const id = await insertPick(
     {
       agent_id: link.agent_id,
@@ -196,7 +214,7 @@ async function makeList(link: HeldRow, v: Visitor, name: string | null): Promise
       unnamed: name === null,
       self_made: true,
       from_id: rootOf(link),
-      browser: v.browser ?? null,
+      browser: shared ? null : (v.browser ?? null),
       ...(v.user ? { buyer_id: v.user.id, claimed_at: new Date().toISOString() } : {}),
       title:
         name && link.shared
@@ -251,12 +269,19 @@ export async function connect(list: HeldRow, v: Visitor): Promise<HeldRow | null
     ...(list.holder === null ? { claimed_at: new Date().toISOString() } : {}),
     ...(list.browser === null && v.browser ? { browser: v.browser } : {}),
   };
-  const { data, error } = await db()
-    .from('community_picks')
-    .update(update)
-    .eq('id', list.id)
-    .or(`buyer_id.is.null,buyer_id.eq.${user.id}`)
-    .select('id');
+  const write = () =>
+    db()
+      .from('community_picks')
+      .update(update)
+      .eq('id', list.id)
+      .or(`buyer_id.is.null,buyer_id.eq.${user.id}`)
+      .select('id');
+  let { data, error } = await write();
+  if (error?.code === '23505' && update.browser) {
+    // This browser has another person's list here: the account is enough to know them by.
+    update.browser = undefined;
+    ({ data, error } = await write());
+  }
   // They have a list under this link already.
   if (error?.code === '23505') return null;
   if (error) throw new Error(`community_picks connect: ${error.message}`);
@@ -269,7 +294,12 @@ export async function connect(list: HeldRow, v: Visitor): Promise<HeldRow | null
     );
   if (keepError) throw new Error(`community_pick_buyers: ${keepError.message}`);
   if (list.buyer_id !== user.id) await saveLikes(list.id, user.id);
-  return { ...list, ...update, holder: user.id } as HeldRow;
+  return {
+    ...list,
+    ...update,
+    browser: update.browser ?? list.browser,
+    holder: user.id,
+  } as HeldRow;
 }
 
 /**
@@ -392,6 +422,90 @@ async function moveAnswers(from: HeldRow, to: HeldRow): Promise<void> {
   for (const m of moved) if (m.error) throw new Error(`picks move: ${m.error.message}`);
 }
 
+/**
+ * The list this browser made before its person signed in to an account that
+ * has one under the link already, from another device. One under a name that is
+ * not the account's is somebody else's, and stays (「不要 override」).
+ */
+export function strayOf<
+  L extends Pick<HeldRow, 'id' | 'self_made' | 'holder' | 'unnamed' | 'client_name' | 'browser'>,
+>(lists: readonly L[], own: L, v: Visitor): L | undefined {
+  return lists.find(
+    (l) =>
+      l.id !== own.id &&
+      l.self_made &&
+      l.holder === null &&
+      l.browser !== null &&
+      whoIs(v).browsers.includes(l.browser) &&
+      (l.unnamed || nameKey(l.client_name) === nameKey(own.client_name)),
+  );
+}
+
+/** The places of a list that have an answer or a note, and what the answer is. */
+async function saidOn(pickId: string) {
+  const [places, cities] = await Promise.all([
+    db()
+      .from('community_pick_reactions')
+      .select('community_id, verdict')
+      .eq('pick_id', pickId)
+      .or('verdict.not.is.null,note.not.is.null'),
+    db()
+      .from('community_pick_city_reactions')
+      .select('city_id')
+      .eq('pick_id', pickId)
+      .or('verdict.not.is.null,note.not.is.null'),
+  ]);
+  const error = places.error ?? cities.error;
+  if (error) throw new Error(`picks said: ${error.message}`);
+  return { places: places.data ?? [], cities: (cities.data ?? []).map((c) => c.city_id) };
+}
+
+/** Its answers are on the account's list, where that has none of the same place; then it is gone. */
+async function bringAlong(from: HeldRow, to: HeldRow, userId: string): Promise<void> {
+  const [theirs, has] = await Promise.all([saidOn(from.id), saidOn(to.id)]);
+  const places = theirs.places.filter(
+    (p) => !has.places.some((h) => h.community_id === p.community_id),
+  );
+  const placeIds = places.map((p) => p.community_id);
+  const cityIds = theirs.cities.filter((id) => !has.cities.includes(id));
+  // A place the account only watched gives way: one row a place.
+  const cleared = await Promise.all([
+    db()
+      .from('community_pick_reactions')
+      .delete()
+      .eq('pick_id', to.id)
+      .in('community_id', placeIds),
+    db().from('community_pick_city_reactions').delete().eq('pick_id', to.id).in('city_id', cityIds),
+  ]);
+  const moved = await Promise.all([
+    db()
+      .from('community_pick_reactions')
+      .update({ pick_id: to.id })
+      .eq('pick_id', from.id)
+      .in('community_id', placeIds),
+    db()
+      .from('community_pick_city_reactions')
+      .update({ pick_id: to.id })
+      .eq('pick_id', from.id)
+      .in('city_id', cityIds),
+    db().from('community_pick_events').update({ pick_id: to.id }).eq('pick_id', from.id),
+    ...(to.answered_at === null && from.answered_at !== null
+      ? [
+          db()
+            .from('community_picks')
+            .update({ answered_at: from.answered_at, answer_told_at: from.answer_told_at })
+            .eq('id', to.id),
+        ]
+      : []),
+  ]);
+  for (const m of [...cleared, ...moved])
+    if (m.error) throw new Error(`picks along: ${m.error.message}`);
+  for (const p of places) {
+    if (p.verdict === 'like') await keepHeart(userId, p.community_id, true);
+  }
+  await drop(from.id, to.id);
+}
+
 /** Nobody has this list any more: it is as it was before its link was opened. */
 async function release(listId: string): Promise<void> {
   const { error } = await db()
@@ -444,8 +558,15 @@ async function leave(list: HeldRow, v: Visitor): Promise<boolean> {
   return rest.length === 0 && list.holder === null;
 }
 
-/** A list the link made for somebody who then tapped a name: its answers went with them. */
-async function drop(listId: string): Promise<void> {
+/** A list the link made for somebody who has another now: its answers went there, and who follows it by email. */
+async function drop(listId: string, into: string): Promise<void> {
+  const { error: followError } = await db()
+    .from('community_pick_follows')
+    .update({ pick_id: into })
+    .eq('pick_id', listId);
+  // The same email follows the other one already.
+  if (followError && followError.code !== '23505')
+    throw new Error(`community_pick_follows drop: ${followError.message}`);
   const { error } = await db()
     .from('community_picks')
     .delete()
@@ -490,7 +611,10 @@ export async function claimName(
   if (list && mine?.id === list.id) return mine;
   if (list?.holder && v.user && list.holder !== v.user.id) return 'taken';
   const typed = 'name' in say ? say.name : null;
-  if (!list && typed !== null && mine?.self_made && mine.unnamed) {
+  // A list they made from the link is called as they say, and again if they
+  // say it again signed in: the account is the same person.
+  const theirs = mine?.holder != null && mine.holder === v.user?.id;
+  if (!list && typed !== null && mine?.self_made && (mine.unnamed || theirs)) {
     const named = { client_name: typed, unnamed: false };
     const { error } = await db().from('community_picks').update(named).eq('id', mine.id);
     if (error) throw new Error(`community_picks name: ${error.message}`);
@@ -509,7 +633,7 @@ export async function claimName(
   if (!own) return 'taken';
   if (mine && alone && !said && !(await hasAnswers(own.id))) {
     await moveAnswers(mine, own);
-    if (mine.self_made) await drop(mine.id);
+    if (mine.self_made) await drop(mine.id, own.id);
     else await release(mine.id);
   }
   return own;
@@ -528,14 +652,19 @@ export async function handOn(link: HeldRow, v: Visitor): Promise<void> {
  * A signed-in buyer opened the link in the app (phase931, phase1636): the list
  * that is theirs, or nobody's yet, is their account's from now on. Where the
  * link is another's, or offers names, they say who they are first. The list it
- * is, or null while they have none.
+ * is, or null while they have none. What they answered on this device before
+ * signing in comes along (`bringAlong`).
  */
 export async function claim(link: HeldRow, v: Visitor): Promise<HeldRow | null> {
   const { user } = v;
   if (!user) return null;
-  const { at } = await standingAt(link, v);
+  const { at, lists } = await standingAt(link, v);
   if (at.kind === 'mine') {
-    return at.list.buyer_id === user.id && at.list.thread_id ? at.list : connect(at.list, v);
+    const own =
+      at.list.buyer_id === user.id && at.list.thread_id ? at.list : await connect(at.list, v);
+    const before = strayOf(lists, at.list, v);
+    if (own && before) await bringAlong(before, own, user.id);
+    return own;
   }
   if (at.kind === 'free') return take(at.list, v);
   if (at.kind === 'new')

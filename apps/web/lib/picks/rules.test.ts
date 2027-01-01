@@ -2,6 +2,7 @@ import { pickBriefSchema } from '@/lib/zod/buyer-brief';
 import { describe, expect, it } from 'vitest';
 import {
   asksMoreThanPrice,
+  asksNothing,
   budgetWords,
   buyerPicks,
   criteriaWords,
@@ -54,6 +55,14 @@ describe('fitsList', () => {
     expect(asksMoreThanPrice({ price: ['to750'] })).toBe(false);
     expect(asksMoreThanPrice({ budget: { min: null, max: 900_000 }, bedsMin: null })).toBe(false);
     expect(asksMoreThanPrice({ bedsMin: 4 })).toBe(true);
+  });
+
+  it('says when nothing is asked of a home, its price neither', () => {
+    expect(asksNothing({})).toBe(true);
+    expect(asksNothing({ price: [], budget: { min: null, max: null }, bedsMin: null })).toBe(true);
+    expect(asksNothing({ price: ['to750'] })).toBe(false);
+    expect(asksNothing({ budget: { min: null, max: 900_000 } })).toBe(false);
+    expect(asksNothing({ sqftMin: 2_000 })).toBe(false);
   });
 
   it('goes by the brief alone on a buyer’s own page', () => {

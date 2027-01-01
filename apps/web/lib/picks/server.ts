@@ -23,7 +23,7 @@ import { loadCatalogue } from '@/lib/feed/ranked/catalogue';
 import { streamManifestUrl, streamPosterUrl } from '@/lib/feed/vertical-videos';
 import { remotePhotosOf } from '@/lib/listings/remote-photos';
 import { tellOfAnswers, tellOfPicks } from '@/lib/messages/notify';
-import type { ListName, ThreadList } from '@/lib/messages/rules';
+import { type ListName, type ThreadList, clientKey } from '@/lib/messages/rules';
 import { adoptWaiting, hasWaiting, waitingFor } from '@/lib/messages/waiting';
 import { siteOrigin } from '@/lib/share/app-links';
 import { fetchSiteData, tourFigures } from '@/lib/site/data';
@@ -65,6 +65,7 @@ import {
 import {
   type BuyerPick,
   asksMoreThanPrice,
+  asksNothing,
   buyerPicks,
   criteriaWords,
   fitsList,
@@ -258,13 +259,18 @@ async function filmsBySlug(): Promise<Map<string, PickFilm>> {
 const rangeOf = (c: { priceRange?: { lo: number; hi: number } | undefined }) =>
   c.priceRange ? { lo: c.priceRange.lo, hi: c.priceRange.hi } : null;
 
-/** The communities that pass the conditions, as tiles, with the homes that answer them counted. */
+/**
+ * The communities that pass the conditions, as tiles, with the homes that answer
+ * them counted: those with one for sale first, and in each the most sold, as in
+ * the app's feed and Search (phase1641, phase1645). They came by their row ids.
+ */
 export async function previewPicks(filters: PickFilters, kind: FinderKind): Promise<PickTile[]> {
   const { communities } = await loadCatalogue({ stage: AGENT_STAGE, homes: false });
-  const ids = findCommunities(communities, filters, kind);
   const byId = new Map(communities.map((c) => [c.id, c]));
+  const sold = (id: string) => byId.get(id)?.homeFacts?.sales ?? 0;
+  const ids = findCommunities(communities, filters, kind).sort((a, b) => sold(b) - sold(a));
   const [homes, films] = await Promise.all([activeHomes(ids), filmsBySlug()]);
-  return ids.flatMap((id) => {
+  const tiles = ids.flatMap((id) => {
     const c = byId.get(id);
     if (!c) return [];
     const here = homes.filter((h) => h.communityId === id);
@@ -286,6 +292,7 @@ export async function previewPicks(filters: PickFilters, kind: FinderKind): Prom
       },
     ];
   });
+  return [...tiles.filter((t) => t.homes > 0), ...tiles.filter((t) => t.homes === 0)];
 }
 
 /** Tiles for the communities a list holds, in its order; one no longer filmed drops out. */
@@ -777,11 +784,15 @@ export async function listPicks(agentId: string, ids?: readonly string[]): Promi
 const hasNews = (r: Pick<PickRow, 'closed_at' | 'shared' | 'self_made'>) =>
   !r.closed_at && !r.shared && !r.self_made;
 
+/** What an agent's letter to this list's person is kept under. */
+const keyOf = (r: Pick<PickRow, 'id' | 'client_name' | 'self_made'>) =>
+  clientKey({ id: r.id, clientName: r.client_name, selfMade: r.self_made });
+
 /** Whose each of an agent's lists is, newest first: what `clientGroups` goes by (phase1137). */
 export async function listNames(agentId: string): Promise<ListName[]> {
   const { data, error } = await createUncachedServiceClient()
     .from('community_picks')
-    .select('id, client_name, thread_id, unnamed')
+    .select('id, client_name, thread_id, unnamed, self_made')
     .eq('agent_id', agentId)
     .eq('shared', false)
     .or(KNOWN)
@@ -793,6 +804,7 @@ export async function listNames(agentId: string): Promise<ListName[]> {
     clientName: r.client_name,
     threadId: r.thread_id,
     ...(r.unnamed ? { unnamed: true } : {}),
+    ...(r.self_made ? { selfMade: true } : {}),
   }));
 }
 
@@ -1448,6 +1460,8 @@ export type PickPage =
       homesAre: 'budget' | 'brief';
       /** The homes answer more than a price (phase1127): "that fit", not "in your budget". */
       homesFit: boolean;
+      /** Nothing was asked of a home: "for sale", with no budget named (phase1645). */
+      homesAny: boolean;
       /**
        * The client's answers as they stand have been sent to the agent: false
        * before the first send, and again once an answer changes after it.
@@ -1585,6 +1599,7 @@ export async function pickPage(code: string, visitor: Visitor = {}): Promise<Pic
     criteria: brief ? briefWords(brief) : criteriaWords(list.filters),
     homesAre: brief ? 'brief' : 'budget',
     homesFit: brief !== null || asksMoreThanPrice(list.filters),
+    homesAny: brief === null && asksNothing(list.filters),
     blocks: brief?.blocks ?? [],
     cityLimits,
     anchor: brief?.anchor
@@ -1599,8 +1614,7 @@ export async function pickPage(code: string, visitor: Visitor = {}): Promise<Pic
           (r.verdict || r.note) && Date.parse(r.updated_at) > Date.parse(row.answered_at ?? ''),
       ),
     agent: { ...agentCard(agentRow as AgentRow), messages: agentRow.user_id !== null },
-    messageWaiting:
-      own !== null && !own.unnamed && (await hasWaiting(own.agent_id, own.client_name)),
+    messageWaiting: own !== null && !own.unnamed && (await hasWaiting(own.agent_id, keyOf(own))),
     places,
     others: othersOf(everyone, at),
     kept: own !== null && own.holder !== null,
@@ -1855,18 +1869,26 @@ export async function noted(code: string, event: PickEvent, visitor: Visitor): P
   return true;
 }
 
+/** The agent was told of this client's shortlist minutes ago: a heart moved since is no second mail. */
+const TELL_AGAIN_MS = 10 * 60_000;
+export const justTold = (toldAt: string | null, now: number): boolean =>
+  toldAt !== null && now - Date.parse(toldAt) < TELL_AGAIN_MS;
+
 /**
  * The client sends their answers to the agent (phase1063), on every list since
  * phase1636: the answers are already saved as given, so this marks the moment,
  * and the agent is told at once — `answer_told_at` keeps the half-hourly
  * notifier (`scripts/admin/notify-community-picks.ts`) from telling them again.
  * 'name' when they have not said who they are; `said` is the name they give.
+ * 'blocked' where messages are off between the two (phase1645): a shortlist is
+ * one. Sent again within minutes it is in their conversation at once, and the
+ * notifier tells the agent, once, of what it came to.
  */
 export async function answered(
   code: string,
   visitor: Visitor,
   said?: string | undefined,
-): Promise<Did | 'name'> {
+): Promise<Did | 'name' | 'blocked'> {
   const link = await openByCode(code);
   if (!link) return 'not_found';
   let row = await ownList(link, visitor);
@@ -1877,17 +1899,21 @@ export async function answered(
     if (named === 'taken' || named === 'not_found') return 'who';
     row = named;
   }
+  if (row.thread_id && !(await ownThreads(row.agent_id, [row.thread_id])).has(row.thread_id)) {
+    return 'blocked';
+  }
   const given = (await reactionsOf([row.id])).filter((r) => r.verdict || r.note);
   if (given.length === 0) return 'not_found';
   const before = row.answered_at;
   // Pressed twice with nothing changed in between: the agent has it.
   if (before && given.every((r) => Date.parse(r.updated_at) <= Date.parse(before))) return 'ok';
   const now = new Date().toISOString();
+  const later = justTold(row.answer_told_at, Date.now());
   const { error } = await createUncachedServiceClient()
     .from('community_picks')
     // A list its client has answered has reached them: no longer the agent's
     // draft, whichever way the link went out.
-    .update({ answered_at: now, answer_told_at: now, draft: false })
+    .update({ answered_at: now, draft: false, ...(later ? {} : { answer_told_at: now }) })
     .eq('id', row.id);
   if (error) throw new Error(`community_picks answered: ${error.message}`);
   await logEvent(row.id, 'send', null, visitor.browser);
@@ -1901,6 +1927,7 @@ export async function answered(
     title: row.title,
     url: pickUrl(siteOrigin(), row.code),
     toldBefore: row.answer_told_at,
+    later,
     answers: placeIds(row).flatMap((id): MailAnswer[] => {
       const r = answerOf.get(id);
       // One with no picture is not on the page yet: not a place they left unanswered.
@@ -2076,7 +2103,7 @@ export async function openWaitingFor(
   if (!link) return null;
   const { at } = await standingAt(link, { user });
   if (at.kind !== 'mine' || at.list.unnamed || !at.list.thread_id) return null;
-  const waiting = await waitingFor(at.list.agent_id, at.list.client_name);
+  const waiting = await waitingFor(at.list.agent_id, keyOf(at.list));
   if (waiting) await adoptWaiting(waiting, at.list.thread_id);
   return at.list.thread_id;
 }

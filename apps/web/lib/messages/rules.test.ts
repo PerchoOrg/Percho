@@ -29,8 +29,22 @@ describe('clientGroups', () => {
       [list('p3', 'Emily'), list('p2', 'Sarah'), list('p1', ' emily ')],
     );
     expect(groups).toEqual([
-      { key: 'p3', threadId: null, waitingId: null, name: 'Emily', pickIds: ['p3', 'p1'] },
-      { key: 'p2', threadId: null, waitingId: null, name: 'Sarah', pickIds: ['p2'] },
+      {
+        key: 'p3',
+        threadId: null,
+        waitingId: null,
+        waitingKey: 'emily',
+        name: 'Emily',
+        pickIds: ['p3', 'p1'],
+      },
+      {
+        key: 'p2',
+        threadId: null,
+        waitingId: null,
+        waitingKey: 'sarah',
+        name: 'Sarah',
+        pickIds: ['p2'],
+      },
     ]);
   });
 
@@ -49,7 +63,14 @@ describe('clientGroups', () => {
   it('keeps that row when the last list of theirs is gone', () => {
     const groups = clientGroups([], [], [{ id: 'w1', key: 'emily', name: 'Emily' }]);
     expect(groups).toEqual([
-      { key: 'w1', threadId: null, waitingId: 'w1', name: 'Emily', pickIds: [] },
+      {
+        key: 'w1',
+        threadId: null,
+        waitingId: 'w1',
+        waitingKey: 'emily',
+        name: 'Emily',
+        pickIds: [],
+      },
     ]);
     expect(clientOf(groups, 'w1')?.name).toBe('Emily');
   });
@@ -60,7 +81,14 @@ describe('clientGroups', () => {
       [list('p2', 'Emily'), list('p1', 'Emily', 't1')],
     );
     expect(groups).toEqual([
-      { key: 't1', threadId: 't1', waitingId: null, name: 'Emily', pickIds: ['p2', 'p1'] },
+      {
+        key: 't1',
+        threadId: 't1',
+        waitingId: null,
+        waitingKey: '',
+        name: 'Emily',
+        pickIds: ['p2', 'p1'],
+      },
     ]);
   });
 
@@ -142,6 +170,55 @@ describe('a list a person (phase1636)', () => {
       { key: 'b', pickIds: [] },
     ];
     expect(clientOf(clients, 'b')?.key).toBe('b');
+  });
+});
+
+describe('a name somebody gave themselves (phase1645)', () => {
+  const made = (id: string, name: string, threadId: string | null = null): ListName => ({
+    ...list(id, name, threadId),
+    selfMade: true,
+  });
+  const letter = { id: 'w1', key: 'emily', name: 'Emily' };
+
+  it('brings them nothing that was written to the agent’s client of that name', () => {
+    const groups = clientGroups([], [made('p2', 'Emily'), list('p1', 'Emily')], [letter]);
+    expect(groups.map((g) => [g.key, g.waitingId, g.waitingKey, g.selfNamed ?? false])).toEqual([
+      ['p2', null, 'list:p2', true],
+      ['p1', 'w1', 'emily', false],
+    ]);
+  });
+
+  it('is two people when two give the same one, and keeps each their own letter', () => {
+    const groups = clientGroups(
+      [],
+      [made('p2', 'Tom'), made('p1', 'Tom')],
+      [{ id: 'w1', key: 'list:p1', name: 'Tom' }],
+    );
+    expect(groups.map((g) => [g.key, g.waitingId])).toEqual([
+      ['p2', null],
+      ['p1', 'w1'],
+    ]);
+  });
+
+  it('does not take the agent’s list into their conversation', () => {
+    const groups = clientGroups(
+      [{ id: 't1', buyerName: 'Somebody' }],
+      [list('p2', 'Emily'), made('p1', 'Emily', 't1')],
+    );
+    expect(groups.find((g) => g.threadId === 't1')).toMatchObject({
+      pickIds: ['p1'],
+      selfNamed: true,
+    });
+    expect(groups.find((g) => g.key === 'p2')?.threadId).toBeNull();
+  });
+
+  it('gives way to the agent’s own word for them', () => {
+    const [emily] = clientGroups(
+      [{ id: 't1', buyerName: null }],
+      [made('p2', 'Em', 't1'), list('p1', 'Emily', 't1')],
+    );
+    expect(emily?.name).toBe('Emily');
+    expect(emily?.selfNamed).toBeUndefined();
   });
 });
 

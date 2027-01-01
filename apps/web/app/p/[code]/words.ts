@@ -43,6 +43,10 @@ const EN = {
       : `${n} ${n === 1 ? 'home' : 'homes'} for sale in your budget`,
   noHomesInBudget: 'No homes for sale in your budget right now',
   moreOutsideBudget: (n: number) => `${n} more for sale here outside your budget`,
+  /** The list names no budget (phase1645). */
+  homesForSale: (n: number, fresh: number) =>
+    `${n} ${fresh > 0 ? '' : n === 1 ? 'home ' : 'homes '}for sale${fresh > 0 ? ` · ${fresh} new` : ''}`,
+  noHomesForSale: 'No homes for sale right now',
   priceOnRequest: 'Price on request',
   beds: (n: number) => `${n} bd`,
   baths: (n: number) => `${n} ba`,
@@ -89,6 +93,8 @@ const EN = {
   send: (agent: string) => `Send my shortlist to ${agent}`,
   sendChanges: (agent: string) => `Send my changes to ${agent}`,
   sendFailed: 'That didn’t go through. Please try again.',
+  /** One of the two has blocked the other (phase1645). */
+  messagesOff: 'Messages are off in this conversation.',
   follow: (n: number) => `Follow ${n === 1 ? 'this community' : `these ${n} communities`}`,
   followLine: (agent: string) =>
     `Get an email when a home that fits lists here. ${agent} still sends you picks too.`,
@@ -96,6 +102,9 @@ const EN = {
   followLineBudget: (agent: string) =>
     `Get an email when a home lists in your budget. ${agent} still sends you picks too.`,
   followDoneBudget: 'Done. We’ll email you when a home lists in your budget here.',
+  followLineAny: (agent: string) =>
+    `Get an email when a home lists here. ${agent} still sends you picks too.`,
+  followDoneAny: 'Done. We’ll email you when a home lists here.',
   yourEmail: 'Your email',
   followButton: 'Follow',
   // The ways into the app (phase1636)
@@ -136,6 +145,7 @@ const EN = {
   noMatch:
     'That email and password don’t match. If you forgot your password, you can set a new one in the Percho app.',
   signedInAs: (email: string) => `You’re signed in as ${email}.`,
+  otherAccount: 'Use another account',
   keepIt: 'Keep it in my account',
   kept: 'This list is in your account.',
   keptAs: (email: string) => `In the Percho app, sign in with ${email}.`,
@@ -169,6 +179,8 @@ const ZH: Words = {
   homesInBudget: (n, fresh) => `${n} 套预算内的在售房${fresh > 0 ? ` · ${fresh} 套新上` : ''}`,
   noHomesInBudget: '目前没有预算内的在售房',
   moreOutsideBudget: (n) => `这里还有 ${n} 套在售，不在你的预算内`,
+  homesForSale: (n, fresh) => `${n} 套在售房${fresh > 0 ? ` · ${fresh} 套新上` : ''}`,
+  noHomesForSale: '目前没有在售房',
   priceOnRequest: '价格面议',
   beds: (n) => `${n} 卧`,
   baths: (n) => `${n} 卫`,
@@ -213,11 +225,14 @@ const ZH: Words = {
   send: (agent) => `把我的选择发给 ${agent}`,
   sendChanges: (agent) => `把改动发给 ${agent}`,
   sendFailed: '没有发出去，请再试一次。',
+  messagesOff: '这个对话不能再发消息了。',
   follow: (n) => (n === 1 ? '关注这个小区' : `关注这 ${n} 个小区`),
   followLine: (agent) => `这里有符合条件的房子上市时，发邮件告诉你。${agent} 也会继续给你推荐。`,
   followDone: '好了。这里有符合条件的房子上市时，我们会发邮件给你。',
   followLineBudget: (agent) => `有预算内的房子上市时，发邮件告诉你。${agent} 也会继续给你推荐。`,
   followDoneBudget: '好了。这里有预算内的房子上市时，我们会发邮件给你。',
+  followLineAny: (agent) => `这里有房子上市时，发邮件告诉你。${agent} 也会继续给你推荐。`,
+  followDoneAny: '好了。这里有房子上市时，我们会发邮件给你。',
   yourEmail: '你的邮箱',
   followButton: '关注',
   sentYou: (agent, communities, cities) =>
@@ -257,6 +272,7 @@ const ZH: Words = {
   emailTaken: '这个邮箱已经注册过，请直接登录。',
   noMatch: '邮箱和密码对不上。忘了密码，可以在 Percho app 里重新设置。',
   signedInAs: (email) => `你已经登录：${email}`,
+  otherAccount: '换一个账号',
   keepIt: '保存到我的账号',
   kept: '这份列表已经在你的账号里。',
   keptAs: (email) => `打开 Percho app，用 ${email} 登录就能看到。`,
@@ -287,6 +303,8 @@ const KO: Words = {
   homesInBudget: (n, fresh) => `예산에 맞는 매물 ${n}개${fresh > 0 ? ` · 신규 ${fresh}개` : ''}`,
   noHomesInBudget: '지금은 예산에 맞는 매물이 없어요',
   moreOutsideBudget: (n) => `예산 밖의 매물이 ${n}개 더 있어요`,
+  homesForSale: (n, fresh) => `매물 ${n}개${fresh > 0 ? ` · 신규 ${fresh}개` : ''}`,
+  noHomesForSale: '지금은 매물이 없어요',
   priceOnRequest: '가격 문의',
   beds: (n) => `침실 ${n}`,
   baths: (n) => `욕실 ${n}`,
@@ -332,6 +350,7 @@ const KO: Words = {
   send: (agent) => `${agent}님에게 내가 고른 곳 보내기`,
   sendChanges: (agent) => `${agent}님에게 바뀐 내용 보내기`,
   sendFailed: '보내지 못했어요. 다시 시도해 주세요.',
+  messagesOff: '이 대화에서는 메시지를 보낼 수 없어요.',
   follow: (n) => (n === 1 ? '이 커뮤니티 팔로우' : `이 커뮤니티 ${n}곳 팔로우`),
   followLine: (agent) =>
     `조건에 맞는 매물이 나오면 이메일로 알려드려요. ${agent}님도 계속 추천을 보내드려요.`,
@@ -339,6 +358,9 @@ const KO: Words = {
   followLineBudget: (agent) =>
     `예산에 맞는 매물이 나오면 이메일로 알려드려요. ${agent}님도 계속 추천을 보내드려요.`,
   followDoneBudget: '완료됐어요. 예산에 맞는 매물이 나오면 이메일로 알려드릴게요.',
+  followLineAny: (agent) =>
+    `새 매물이 나오면 이메일로 알려드려요. ${agent}님도 계속 추천을 보내드려요.`,
+  followDoneAny: '완료됐어요. 새 매물이 나오면 이메일로 알려드릴게요.',
   yourEmail: '이메일 주소',
   followButton: '팔로우',
   sentYou: (agent, communities, cities) =>
@@ -381,6 +403,7 @@ const KO: Words = {
   noMatch:
     '이메일과 비밀번호가 맞지 않아요. 비밀번호를 잊으셨다면 Percho 앱에서 새로 설정할 수 있어요.',
   signedInAs: (email) => `${email}(으)로 로그인되어 있어요.`,
+  otherAccount: '다른 계정 사용',
   keepIt: '내 계정에 저장',
   kept: '이 목록이 내 계정에 저장되었어요.',
   keptAs: (email) => `Percho 앱에서 ${email}(으)로 로그인하세요.`,
@@ -417,6 +440,11 @@ const ES: Words = {
       : `${n} ${n === 1 ? 'casa' : 'casas'} en venta en tu presupuesto`,
   noHomesInBudget: 'Por ahora no hay casas en venta en tu presupuesto',
   moreOutsideBudget: (n) => `${n} más en venta aquí, fuera de tu presupuesto`,
+  homesForSale: (n, fresh) =>
+    fresh > 0
+      ? `${n} en venta · ${fresh} ${fresh === 1 ? 'nueva' : 'nuevas'}`
+      : `${n} ${n === 1 ? 'casa' : 'casas'} en venta`,
+  noHomesForSale: 'Por ahora no hay casas en venta',
   priceOnRequest: 'Precio a consultar',
   beds: (n) => `${n} hab.`,
   baths: (n) => `${n} ${n === 1 ? 'baño' : 'baños'}`,
@@ -462,6 +490,7 @@ const ES: Words = {
   send: (agent) => `Enviar mi selección a ${agent}`,
   sendChanges: (agent) => `Enviar mis cambios a ${agent}`,
   sendFailed: 'No se pudo enviar. Inténtalo de nuevo.',
+  messagesOff: 'Los mensajes están desactivados en esta conversación.',
   follow: (n) => (n === 1 ? 'Seguir esta comunidad' : `Seguir estas ${n} comunidades`),
   followLine: (agent) =>
     `Recibe un correo cuando salga a la venta una casa que encaje. ${agent} también te seguirá enviando opciones.`,
@@ -470,6 +499,9 @@ const ES: Words = {
     `Recibe un correo cuando salga a la venta una casa en tu presupuesto. ${agent} también te seguirá enviando opciones.`,
   followDoneBudget:
     'Listo. Te escribiremos cuando salga a la venta aquí una casa en tu presupuesto.',
+  followLineAny: (agent) =>
+    `Recibe un correo cuando salga a la venta una casa aquí. ${agent} también te seguirá enviando opciones.`,
+  followDoneAny: 'Listo. Te escribiremos cuando salga a la venta una casa aquí.',
   yourEmail: 'Tu correo',
   followButton: 'Seguir',
   sentYou: (agent, communities, cities) => {
@@ -519,6 +551,7 @@ const ES: Words = {
   noMatch:
     'El correo y la contraseña no coinciden. Si olvidaste la contraseña, puedes crear una nueva en la app de Percho.',
   signedInAs: (email) => `Iniciaste sesión como ${email}.`,
+  otherAccount: 'Usar otra cuenta',
   keepIt: 'Guardarla en mi cuenta',
   kept: 'Esta lista está en tu cuenta.',
   keptAs: (email) => `En la app de Percho, inicia sesión con ${email}.`,
@@ -550,6 +583,8 @@ const VI: Words = {
     `${n} nhà đang bán trong ngân sách${fresh > 0 ? ` · ${fresh} mới đăng` : ''}`,
   noHomesInBudget: 'Hiện chưa có nhà đang bán trong ngân sách của bạn',
   moreOutsideBudget: (n) => `Còn ${n} nhà đang bán ở đây ngoài ngân sách của bạn`,
+  homesForSale: (n, fresh) => `${n} nhà đang bán${fresh > 0 ? ` · ${fresh} mới đăng` : ''}`,
+  noHomesForSale: 'Hiện chưa có nhà đang bán',
   priceOnRequest: 'Liên hệ để biết giá',
   beds: (n) => `${n} PN`,
   baths: (n) => `${n} PT`,
@@ -595,6 +630,7 @@ const VI: Words = {
   send: (agent) => `Gửi danh sách của tôi cho ${agent}`,
   sendChanges: (agent) => `Gửi thay đổi cho ${agent}`,
   sendFailed: 'Chưa gửi được. Vui lòng thử lại.',
+  messagesOff: 'Cuộc trò chuyện này đã tắt nhắn tin.',
   follow: (n) => (n === 1 ? 'Theo dõi khu này' : `Theo dõi ${n} khu này`),
   followLine: (agent) =>
     `Nhận email khi có nhà phù hợp được rao bán ở đây. ${agent} vẫn sẽ gửi thêm gợi ý cho bạn.`,
@@ -602,6 +638,9 @@ const VI: Words = {
   followLineBudget: (agent) =>
     `Nhận email khi có nhà trong ngân sách được rao bán. ${agent} vẫn sẽ gửi thêm gợi ý cho bạn.`,
   followDoneBudget: 'Xong. Chúng tôi sẽ gửi email khi có nhà trong ngân sách được rao bán ở đây.',
+  followLineAny: (agent) =>
+    `Nhận email khi có nhà được rao bán ở đây. ${agent} vẫn sẽ gửi thêm gợi ý cho bạn.`,
+  followDoneAny: 'Xong. Chúng tôi sẽ gửi email khi có nhà được rao bán ở đây.',
   yourEmail: 'Email của bạn',
   followButton: 'Theo dõi',
   sentYou: (agent, communities, cities) =>
@@ -643,6 +682,7 @@ const VI: Words = {
   noMatch:
     'Email và mật khẩu không khớp. Nếu quên mật khẩu, bạn có thể đặt lại trong ứng dụng Percho.',
   signedInAs: (email) => `Bạn đang đăng nhập bằng ${email}.`,
+  otherAccount: 'Dùng tài khoản khác',
   keepIt: 'Lưu vào tài khoản của tôi',
   kept: 'Danh sách này đã có trong tài khoản của bạn.',
   keptAs: (email) => `Trong ứng dụng Percho, hãy đăng nhập bằng ${email}.`,

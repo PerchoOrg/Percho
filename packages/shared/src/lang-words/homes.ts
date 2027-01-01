@@ -112,6 +112,7 @@ export const HOMES: Readonly<Record<string, Said>> = {
   // Asking for a tour
   'Request a tour': ['预约看房', '투어 신청', 'Pedir una visita', 'Đặt lịch xem nhà'],
   'Request sent': ['已提交', '신청 완료', 'Solicitud enviada', 'Đã gửi yêu cầu'],
+  '{x1} will reach out about {x2} shortly.': ['{x1} 很快会就 {x2} 联系你。', '{x2} 관련해 {x1}님이 곧 연락드려요.', '{x1} te contactará pronto sobre {x2}.', '{x1} sẽ sớm liên hệ với bạn về {x2}.'],
   'An agent will reach out about {x} shortly.': ['agent 很快会就 {x} 联系你。', '{x} 관련해 에이전트가 곧 연락드려요.', 'Un agente te contactará pronto sobre {x}.', 'Agent sẽ sớm liên hệ với bạn về {x}.'],
   Email: ['邮箱', '이메일', 'Correo', 'Email'],
   'Phone (optional)': ['电话（选填）', '전화번호(선택)', 'Teléfono (opcional)', 'Điện thoại (không bắt buộc)'],
