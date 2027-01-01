@@ -22,6 +22,7 @@ import {
 	type Ranked,
 	type ScoreContext,
 	interleave,
+	miles,
 	placeMatches,
 	spread,
 } from "@percho/shared/recommend";
@@ -92,6 +93,11 @@ export interface FeedPool {
 	 * city. Absent from an older server, and from a place's own deck.
 	 */
 	areas?: readonly GeoUnit[];
+	/**
+	 * About where the phone is, by its network (phase1637): the cities near it
+	 * are dealt first. Absent when the server could not tell.
+	 */
+	near?: { lat: number; lng: number } | undefined;
 	listings: readonly ListingCardV3[];
 	communities: readonly CommunityCardV3[];
 	/**
@@ -158,6 +164,13 @@ export interface GenerateFeedInput {
 	 * asked. Absent → nothing.
 	 */
 	search?: SearchSignals;
+	/**
+	 * The id of the card the deck opens on: the one in front when the app was
+	 * last left (phase1637, `frontId` in `state/feed-session.ts`), seen or not.
+	 * It takes the deck's first place and the rest is dealt as ever. Passed
+	 * over when the pool no longer holds it.
+	 */
+	openOn?: string;
 }
 
 export interface GenerateFeedResult {
@@ -190,18 +203,62 @@ function firstUnseen<T>(
 }
 
 /**
+ * What a city brings beside the buyer's taste (phase1637): up to 10 for being
+ * near and 8 for being a market (`GeoUnit.heat`). Owner, 2026-12-31:
+ * 「按照你建议的」 to near first and much sold, 「要考虑一定的热度」; until then a
+ * buyer who had shown nothing was dealt the cities by the alphabet.
+ */
+const NEAR_WEIGHT = 10;
+const HEAT_WEIGHT = 8;
+/** As near as can be, and not near at all. By network, a phone is placed to ten miles at best. */
+const NEAR_MILES = 10;
+const FAR_MILES = 100;
+
+type Point = { lat: number; lng: number };
+
+/**
+ * What "near" is measured from: the places with a heart, and the phone only
+ * while there are none. Someone in Atlanta who likes Bellevue is looking
+ * around Seattle.
+ */
+function nearFrom(pool: FeedPool, signals: SignalState): readonly Point[] {
+	const liked = new Set([
+		...(signals.likedAreaIds ?? []),
+		...signals.likedCommunityIds,
+	]);
+	const points = [
+		...[...pool.geoUnits, ...(pool.areas ?? [])].flatMap((u) =>
+			liked.has(u.id) ? [u.centroid] : [],
+		),
+		...pool.communities.flatMap(({ id, lat, lng }) =>
+			liked.has(id) && lat !== undefined && lng !== undefined
+				? [{ lat, lng }]
+				: [],
+		),
+	];
+	return points.length > 0 || !pool.near ? points : [pool.near];
+}
+
+function standing(unit: GeoUnit, from: readonly Point[]): number {
+	const away = Math.min(...from.map((p) => miles(p, unit.centroid)), FAR_MILES);
+	const share = (FAR_MILES - away) / (FAR_MILES - NEAR_MILES);
+	return NEAR_WEIGHT * Math.min(1, share) + HEAT_WEIGHT * (unit.heat ?? 0);
+}
+
+/**
  * Soft geo ordering: a turned-down unit sinks but is never removed. A city
- * with a film is scored as its communities are (`place-score.ts`); stable sort
- * on id keeps it deterministic.
+ * with a film is scored as its communities are (`place-score.ts`), on top of
+ * its `standing`; stable sort on id keeps it deterministic.
  */
 function rankGeoUnits(
 	units: readonly GeoUnit[],
 	score: ScoreContext,
 	signals: SignalState,
-	areas: FeedPool["areas"],
+	pool: FeedPool,
 	search?: SearchSignals,
 ): GeoUnit[] {
-	const areaOf = areaOfUnit(areas);
+	const areaOf = areaOfUnit(pool.areas);
+	const from = nearFrom(pool, signals);
 	const conditions = conditionsOf(signals.answers);
 	const penalty = missPenalty(strengthOf(signals.answers));
 	const total = new Map(
@@ -209,7 +266,8 @@ function rankGeoUnits(
 			const f = areaFeatures(u);
 			return [
 				u.id,
-				scorePlace(f, score).total -
+				scorePlace(f, score).total +
+					standing(u, from) -
 					penalty * standingOf(f, conditions).misses -
 					SEARCH_MISS * citySearchMisses(u, search, areaOf(u.id)) +
 					citySearched(u, search?.queries),
@@ -1061,8 +1119,10 @@ function pickHome(
  *   · never one whose doors cannot both be pictured (「但是要有图」);
  *   · never one that asks what another, already answered, asked (`asks`);
  *   · never one with fewer than two places on a side;
- *   · of the rest, the one whose two sides split the places the buyer could
- *     still land on most evenly (`plausible`), so the answer moves the most.
+ *   · of the rest, the first by its `turn` (phase1635: the kind of home, then
+ *     schools), and after those the one whose two sides split the places the
+ *     buyer could still land on most evenly (`plausible`), so the answer
+ *     moves the most.
  *
  * The places it is weighed against, and pictured from, are every place,
  * seen or not. They stand for the kind of place a door means;
@@ -1093,6 +1153,12 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 
 	let best: TradeoffCardV3 | null = null;
 	let bestGain = -1;
+	// A question with a turn is asked before one without, the lower first.
+	const ahead = (q: TradeoffCardV3, gain: number): boolean => {
+		const turn = q.turn ?? Number.POSITIVE_INFINITY;
+		const bestTurn = best?.turn ?? Number.POSITIVE_INFINITY;
+		return turn === bestTurn ? gain > bestGain : turn < bestTurn;
+	};
 	for (const question of TRADEOFFS) {
 		if (!question.places || ctx.seen.has(question.id)) continue;
 		if (ctx.settled.has(question.id)) continue;
@@ -1107,7 +1173,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		// question is, answer by answer.
 		if (question.options !== undefined) {
 			const lit = litOptions(question, among, ctx.score, settled);
-			if (lit !== null && lit.gain > bestGain) {
+			if (lit !== null && ahead(question, lit.gain)) {
 				bestGain = lit.gain;
 				best = lit.card;
 			}
@@ -1159,7 +1225,7 @@ function pickPlaceQuestion(ctx: FillContext): TradeoffCardV3 | null {
 		// pool of thirty moves little.
 		const gain =
 			(Math.min(l, r) / (l + r)) * Math.min(1, ((l + r) / pool.length) * 1.5);
-		if (gain > bestGain) {
+		if (ahead(question, gain)) {
 			bestGain = gain;
 			best = lit;
 		}
@@ -1234,7 +1300,10 @@ function withOptionFigure(
 	if (mid === null) return option;
 	return {
 		...option,
-		detail: `Around ${(Math.round(mid / 100) * 100).toLocaleString("en-US")} sq ft`,
+		detail:
+			key === "minutes"
+				? `Around ${Math.round(mid)} min to the highway`
+				: `Around ${(Math.round(mid / 100) * 100).toLocaleString("en-US")} sq ft`,
 	};
 }
 
@@ -1340,28 +1409,42 @@ function pickTradeoff(ctx: FillContext, rotate: number): TradeoffCardV3 | null {
 	return null;
 }
 
-/**
- * The first metro area not yet dealt, in the server's order (phase1461).
- * Not ranked and not scored: there are a handful, and each is shown once
- * before the cities take the slot.
- */
+/** The first metro area not yet dealt, in the server's order (phase1461). */
 function pickMetroArea(ctx: FillContext): FeedCardV3 | null {
 	const unit = firstUnseen(ctx.areas, (u) => `area-${u.id}`, ctx.seen, 0);
 	return unit === null ? null : metroAreaCard(unit);
 }
 
-function pickGeo(ctx: FillContext, rotate: number): FeedCardV3 | null {
-	// A metro area before a city: the wider frame first, one to a slot.
-	const area = pickMetroArea(ctx);
-	if (area !== null) return area;
-	if (ctx.level === null) return null;
-	const units = unitsAtLevel(ctx.geoRanked, ctx.level);
-	// Read from the top once the ranking says something, as `pickCommunity`
-	// does — rotation handed the second geo slot the fifth-ranked city.
-	const cursor = ctx.knows ? 0 : rotate;
-	const unit = firstUnseen(units, (u) => `area-${u.id}`, ctx.seen, cursor);
-	if (unit === null) return null;
+/**
+ * The best city not yet dealt, its metro area first: the wider frame, one to a
+ * slot. An area's turn is its first city's (phase1637) — every area used to
+ * come before any city, and a buyer in Atlanta met Greater Seattle on the
+ * fifth card. One with none of its cities here comes after them all.
+ */
+function pickGeo(ctx: FillContext): FeedCardV3 | null {
+	const units =
+		ctx.level === null ? [] : unitsAtLevel(ctx.geoRanked, ctx.level);
+	// Always from the top, as `pickCommunity` reads.
+	const unit = firstUnseen(units, (u) => `area-${u.id}`, ctx.seen, 0);
+	if (unit === null) return pickMetroArea(ctx);
+	const { citySlug } = unit;
+	const area = ctx.areas.find(
+		(a) => citySlug !== undefined && a.citySlugs?.includes(citySlug),
+	);
+	if (area !== undefined && !ctx.seen.has(`area-${area.id}`)) {
+		return metroAreaCard(area);
+	}
 	return { kind: "area", id: `area-${unit.id}`, unit };
+}
+
+/** The card of that id as the pool holds it now: a filmed community's, a city's, a metro area's. */
+function cardOf(ctx: FillContext, id: string): FeedCardV3 | null {
+	const community = ctx.communityRanked.find((c) => c.id === id);
+	if (community !== undefined) return community;
+	const unit = [...ctx.areas, ...ctx.geoRanked].find(
+		(u) => `area-${u.id}` === id,
+	);
+	return unit === undefined ? null : { kind: "area", id, unit };
 }
 
 function pickCommunity(ctx: FillContext): CommunityCardV3 | null {
@@ -1425,7 +1508,7 @@ function fillSlot(
 		case "tradeoff":
 			return pickTradeoff(ctx, rotate);
 		case "geo":
-			return pickGeo(ctx, rotate);
+			return pickGeo(ctx);
 		case "community":
 			return pickCommunity(ctx);
 		case "listing":
@@ -1717,7 +1800,7 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 		pool,
 		seen,
 		level,
-		geoRanked: rankGeoUnits(geoUnits, score, signals, pool.areas, input.search),
+		geoRanked: rankGeoUnits(geoUnits, score, signals, pool, input.search),
 		areas: pool.areas ?? [],
 		communityRanked: rankCommunities(
 			pool.communities,
@@ -1741,7 +1824,15 @@ export function generateFeed(input: GenerateFeedInput): GenerateFeedResult {
 	const runLimit = runLimitsFor(mix);
 	const hasGeoSlot = mix.some((s) => s.fill === "geo");
 
-	for (let i = 0; i < count; i++) {
+	// The card the app was left on, in the deck's first place.
+	const left = input.openOn === undefined ? null : cardOf(ctx, input.openOn);
+	if (left !== null) {
+		cards.push(left);
+		seen.add(left.id);
+		ctx.lastDealt.set(left.id, input.seenIds.length + 1);
+	}
+
+	for (let i = cards.length; i < count; i++) {
 		const wanted = rotate0 + i;
 		// The build without homes asks about places at fixed positions.
 		if (input.listings === false && isQuestionPosition(wanted)) {
@@ -1876,7 +1967,7 @@ export function rerankTail(
 		pool.areas,
 		opts.search,
 	).forEach((c, i) => rankOf.set(c.id, i));
-	rankGeoUnits(pool.geoUnits, score, signals, pool.areas, opts.search).forEach(
+	rankGeoUnits(pool.geoUnits, score, signals, pool, opts.search).forEach(
 		(u, i) => rankOf.set(`area-${u.id}`, i),
 	);
 

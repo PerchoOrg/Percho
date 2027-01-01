@@ -63,7 +63,7 @@ export function PhotoTile({
 	small: string;
 	/** Under the name on a big tile: "Suwanee, GA · 45 min at rush hour". */
 	big: string;
-	/** A last small line on a small tile — a home's FMLS number. */
+	/** A last small line — a home's FMLS number. */
 	foot?: string;
 	size: "small" | "big";
 	corner?: ReactNode;
@@ -114,6 +114,11 @@ export function PhotoTile({
 							<Text style={styles.lineBig} numberOfLines={1}>
 								{big}
 							</Text>
+							{!!foot && (
+								<Text style={styles.footSmall} numberOfLines={1}>
+									{foot}
+								</Text>
+							)}
 						</View>
 						{!!price && <Text style={styles.priceBig}>{price}</Text>}
 					</View>

@@ -110,6 +110,15 @@ describe("the dictionary", () => {
 		);
 		expect(unknown).toEqual([]);
 	});
+
+	it("says the figures a dealt question works out, and not as a place nearby", () => {
+		expect(tx("Around 2,100 sq ft", "zh")).toBe("约 2,100 平方尺");
+		expect(tx("Around $250/mo", "zh")).toBe("每月约 $250");
+		expect(tx("Lots around 0.3 acre", "es")).toBe("Lotes de unos 0.3 acres");
+		expect(tx("Around 10 min to the highway", "ko")).toBe(
+			"고속도로까지 약 10분",
+		);
+	});
 });
 
 describe("langOf", () => {

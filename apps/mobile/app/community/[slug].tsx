@@ -225,7 +225,7 @@ export default function CommunityWhyScreen() {
 			<View style={styles.root}>
 				<PageBar onBack={backOrFeed} />
 				<View style={styles.center}>
-					<Text style={styles.err}>Couldn't load this neighbourhood.</Text>
+					<Text style={styles.err}>Couldn't load this neighborhood.</Text>
 				</View>
 			</View>
 		);
@@ -540,7 +540,7 @@ export default function CommunityWhyScreen() {
 						sources={
 							profile
 								? profile.sources.map((src) => src.name).join(" · ")
-								: "Resident-stated attributes and interests from Nextdoor neighbourhood profiles."
+								: "Resident-stated attributes and interests from Nextdoor neighborhood profiles."
 						}
 						google={data.photoCredits ?? []}
 						beside={

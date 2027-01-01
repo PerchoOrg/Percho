@@ -449,8 +449,8 @@ export type SideMatch =
  *   `tag` / `notTag` — a character tag (`placeTags` in `place-score.ts`).
  *   `corridor`  — the highway its drive is to, by its trunk ("GA-400"); the
  *                 side-of-town question's two are chosen when it is dealt.
- *   `built` / `dues` / `homeKind` / `amenity` — what the homes sold there
- *                 are (`homeFacts`, from FMLS closed sales).
+ *   `built` / `dues` / `homeSqft` / `homeKind` / `amenity` — what the homes
+ *                 sold there are (`homeFacts`, from FMLS closed sales).
  *
  * One definition, the score's: `@percho/shared/recommend`.
  */
@@ -579,9 +579,10 @@ export interface QuestionOptionV3 {
 	detail?: string;
 	/**
 	 * A figure the third line says of the places this answer brings, worked
-	 * out when the card is dealt, as a door's `figure` is: the middle home.
+	 * out when the card is dealt, as a door's `figure` is: the middle home, or
+	 * the middle drive to the highway.
 	 */
-	figure?: "homeSqft";
+	figure?: "homeSqft" | "minutes";
 }
 
 /** The glyphs a list question's answers wear (`components/cards/QuestionGlyph`). */
@@ -627,6 +628,17 @@ export interface TradeoffCardV3 {
 	 * the bank are trade-offs, asked by how evenly they split the places.
 	 */
 	first?: number;
+	/**
+	 * Its turn among the trade-offs (phase1635; owner, 2026-12-31: 「可以先问
+	 * 房型」): those with one are asked first, in that order. Without one a
+	 * trade-off is asked by how evenly it splits the places.
+	 */
+	turn?: number;
+	/**
+	 * A buyer's answer to it is a condition on every place, as the budget is
+	 * (`conditionsOf`): the places that meet it come first, all of them.
+	 */
+	condition?: true;
 	/**
 	 * The opening questions' two parts (phase759; owner, 2026-12-07, on
 	 * `/demos/feed-questions-v2`: 「可以」): `move` is why, asked after the

@@ -91,7 +91,7 @@ export default function CompareCommunitiesScreen() {
 	return (
 		<CompareScreen
 			status={state.status}
-			failed="Couldn’t load these neighbourhoods."
+			failed="Couldn’t load these neighborhoods."
 			onRetry={retry}
 			places={places}
 			onOpen={(id) => {

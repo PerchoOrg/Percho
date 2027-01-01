@@ -890,6 +890,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "layout",
 		axis: "home-kind",
 		places: true,
+		turn: 1,
+		condition: true,
 		prompt: "A house or a townhome?",
 		look: "duo",
 		title: "A house or\na townhome?",
@@ -899,7 +901,9 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			label: "House",
 			support: "A detached home",
 			icon: "yard",
-			place: { field: "homeKind", kind: "house", only: true },
+			// Houses among others too (phase1635): the answer puts every place
+			// that misses it last, and a place with both has the house.
+			place: { field: "homeKind", kind: "house" },
 			frames: QUESTION_FRAMES.house,
 		},
 		right: {
@@ -999,7 +1003,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "buying",
 				label: "Buying a home",
-				support: "Homes for sale and their neighborhoods",
+				support: "Neighborhoods in your budget",
 				glyph: "house",
 				open: true,
 			},
@@ -1013,7 +1017,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "exploring",
 				label: "Just exploring",
-				support: "A look around Atlanta",
+				support: "A look around",
 				glyph: "compass",
 				open: true,
 			},
@@ -1186,8 +1190,8 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		options: [
 			{
 				id: "trails",
-				label: "Lakeside trails",
-				support: "A walk by the water",
+				label: "Trails and parks",
+				support: "A walk close to home",
 				place: { field: "tag", tag: "trails" },
 				frame: QUESTION_FRAMES.trailsAndWater[0],
 				focusY: 0.41,
@@ -1205,7 +1209,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "club",
 				label: "At the club",
-				support: "Golf, pool or tennis",
+				support: "Golf or a country club",
 				place: { field: "tag", tag: "club" },
 				frame: QUESTION_FRAMES.club[0],
 				focusY: 0.7,
@@ -1213,7 +1217,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "yard",
 				label: "A quiet yard",
-				support: "About ⅓ acre",
+				support: "On a calm street",
 				place: { field: "tag", tag: "quiet" },
 				frame: QUESTION_FRAMES.quietStreet[0],
 				focusY: 0.55,
@@ -1238,7 +1242,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "highway",
 				label: "Closer to the highway",
-				support: "5 min to GA‑400 or I‑85",
+				support: "8 minutes or less",
 				glyph: "highway",
 				place: { field: "minutes", op: "lte", value: 8 },
 				against: { field: "minutes", op: "gte", value: 13 },
@@ -1247,11 +1251,14 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 			{
 				id: "space",
 				label: "A bigger home",
-				support: "15 min to the highway",
+				support: "3,000 sq ft or more",
 				glyph: "house",
-				place: { field: "minutes", op: "gte", value: 13 },
+				// By the homes sold there (phase1635). Until then by the drive, 13
+				// minutes or more: 57 of those 197 places had homes smaller than
+				// the middle one.
+				place: { field: "homeSqft", op: "gte", value: 3000 },
 				against: { field: "minutes", op: "lte", value: 8 },
-				figure: "homeSqft",
+				figure: "minutes",
 			},
 			{
 				id: "remote",
@@ -1268,6 +1275,7 @@ export const TRADEOFFS: readonly TradeoffCardV3[] = [
 		theme: "location",
 		axis: "schools-weight",
 		places: true,
+		turn: 2,
 		prompt: "How much do schools matter?",
 		look: "list",
 		title: "How much do\nschools matter?",

@@ -606,6 +606,15 @@ describe("parseCommunity", () => {
 });
 
 describe("parsePoolResponse", () => {
+	it("reads where the phone is off the field put beside the answer (phase1637)", () => {
+		const near = (v: unknown) =>
+			parsePoolResponse({ pool: {}, near: v }).pool.near;
+		expect(near("33.7,-84.4")).toEqual({ lat: 33.7, lng: -84.4 });
+		for (const v of [null, undefined, "", "33.7", "x,y"]) {
+			expect(near(v)).toBeUndefined();
+		}
+	});
+
 	it("parses a full page and reports done", () => {
 		const page = parsePoolResponse({
 			done: true,

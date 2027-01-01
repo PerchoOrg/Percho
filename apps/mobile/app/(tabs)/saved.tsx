@@ -24,6 +24,9 @@
  *   · SORT (phase1600; 「同时能不能增加一个排序的功能」) — as saved, by price
  *     either way, or by city, which puts a city's saves together
  *     (`lib/saved/sort.ts`). The same button and the same popover.
+ *   · SIZE (phase1624; owner, 2026-12-31: 「要用那种横屏那种 一行只有一个卡片
+ *     的那种形式」) — Search's own button and Search's own choice, kept once
+ *     for both (`state/finder.ts`): two across, or one wide photograph a row.
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
  *     要说compare" — it names what the mode is for) — turns cards (and area headers) into checkboxes, up to
  *     COMPARE_MAX. The FIRST pick sets the kind and the rest dim: homes,
@@ -83,6 +86,7 @@ import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { Text } from "../../components/Text";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { SavedGrid } from "../../components/saved/SavedViews";
+import { TileSizeButton } from "../../components/search/TileSizeButton";
 import { useAreas } from "../../hooks/use-areas";
 import { askPlaceCard, useFeedPool } from "../../hooks/use-feed-pool";
 import { useHomesOn } from "../../hooks/use-test-homes";
@@ -111,6 +115,7 @@ import {
 } from "../../lib/saved/shelves";
 import { SORTS, type SavedSort, sortSaves } from "../../lib/saved/sort";
 import { useAuthStore } from "../../state/auth";
+import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { useSavedStore } from "../../state/saved";
 import {
@@ -213,6 +218,8 @@ export default function SavedTab() {
 	const keptAreas = useSavedRowsStore((s) => s.areas);
 	const [filter, setFilter] = useState<Filter>("all");
 	const [sort, setSort] = useState<SavedSort>("saved");
+	const tileSize = useFinderStore((s) => s.tiles);
+	const setTileSize = useFinderStore((s) => s.setTiles);
 	/** Which button's popover is open. */
 	const [pop, setPop] = useState<"filter" | "sort" | null>(null);
 	/** Where the title's row ends on screen — a popover opens under it. */
@@ -507,6 +514,7 @@ export default function SavedTab() {
 		clearLike(t.id, t.kind);
 	};
 	const flat = {
+		size: tileSize,
 		tiles,
 		selecting,
 		picked,
@@ -690,6 +698,11 @@ export default function SavedTab() {
 							</Text>
 						</Pressable>
 					)}
+					<TileSizeButton
+						tiles={tileSize}
+						style={styles.sizeBtn}
+						onPress={() => setTileSize(tileSize === "small" ? "big" : "small")}
+					/>
 				</View>
 			</View>
 
@@ -857,6 +870,13 @@ const styles = StyleSheet.create({
 		borderWidth: 1,
 		borderColor: colors.border,
 		backgroundColor: colors.surface,
+	},
+	/** Search's disc, drawn as the buttons beside it. */
+	sizeBtn: {
+		marginRight: 0,
+		borderRadius: 11,
+		borderWidth: 1,
+		borderColor: colors.border,
 	},
 	/** "Communities" is long: it gives way, not Sort and Compare. */
 	filterBtn: { flexShrink: 1 },

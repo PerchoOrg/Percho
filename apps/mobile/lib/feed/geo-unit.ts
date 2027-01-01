@@ -82,6 +82,8 @@ export interface GeoUnit {
 	frameCredits?: readonly FilmSubtitle[];
 	/** The place line and figures above a filmed city's card (phase378). */
 	glance?: PlaceGlance;
+	/** A filmed city (phase1637): how much of a market it is, 0–1. It orders the feed's cities. */
+	heat?: number;
 	communityCount: number;
 	/** ≤3 real `communities.name`. */
 	sampleCommunityNames: readonly string[];

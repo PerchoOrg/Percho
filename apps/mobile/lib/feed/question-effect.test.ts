@@ -200,10 +200,12 @@ describe("every place question, on the live pool", () => {
 		);
 	});
 
-	it("words the drive question's homes from the places behind each answer", () => {
+	it("words the drive question's homes and drive from the places behind each answer", () => {
 		const drive = DEALT.find((q) => q.id === "to-drive");
 		expect(drive?.options?.[0]?.detail).toMatch(/^Around [\d,]+ sq ft$/);
-		expect(drive?.options?.[1]?.detail).toMatch(/^Around [\d,]+ sq ft$/);
+		expect(drive?.options?.[1]?.detail).toMatch(
+			/^Around \d+ min to the highway$/,
+		);
 		expect(drive?.options?.[2]?.detail).toBeUndefined();
 	});
 

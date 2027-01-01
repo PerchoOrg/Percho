@@ -30,6 +30,9 @@ import { FIRST_PAGE_SIZE, PAGE_RETRIES } from "../lib/feed/ratios";
 import { type WholePool, askWhole } from "../lib/feed/whole-ask";
 import { type SharedRef, sharedCardInPool } from "../lib/share/share-link";
 
+/** The server's word for about where this phone is (`apps/web/lib/feed/near.ts`). */
+const NEAR_HEADER = "x-percho-near";
+
 /** The feed endpoint's own ceiling (`lib/zod/feed-pool.ts`). */
 const SAMPLER_PAGE_SIZE = 40;
 
@@ -224,6 +227,7 @@ function mergePool(prev: FeedPool, next: FeedPool): FeedPool {
 		geoUnits: next.geoUnits.length > 0 ? next.geoUnits : prev.geoUnits,
 		// The metro areas likewise: every one of them on every response.
 		areas: next.areas && next.areas.length > 0 ? next.areas : prev.areas,
+		near: next.near ?? prev.near,
 		listings: byId(prev.listings, next.listings),
 		communities: byId(prev.communities, next.communities),
 		// Trade-off door photos ACCUMULATE, newest winning a key it fills. Each
@@ -248,7 +252,12 @@ async function poolAt(
 	const ask = async () => {
 		const res = await fetchWithin(url, undefined, timeoutMs);
 		if (!res.ok) throw new Error(`feed pool: HTTP ${res.status}`);
-		const body: unknown = await res.json();
+		// Where the phone is comes beside the answer, which is one for everyone.
+		// Kept with it, so the next cold open deals by it too.
+		const body: unknown = {
+			...(await res.json()),
+			near: res.headers.get(NEAR_HEADER),
+		};
 		if (wholeAt !== null) storePool(wholeAt, body);
 		return parsePoolResponse(body);
 	};

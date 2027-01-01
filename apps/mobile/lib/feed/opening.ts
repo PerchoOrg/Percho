@@ -35,14 +35,16 @@
  * searches (`search-signals.ts`) and their likes. A Price chosen in Search
  * is the budget said, and the question is not asked (`settled`).
  *
- * The budget is a CONDITION on a place; so is each condition chosen in
- * Search (`search-signals.ts`), counted beside it by the deck.
+ * The budget is a CONDITION on a place; so is a buyer's kind of home
+ * (`condition`, phase1635), and each condition chosen in Search
+ * (`search-signals.ts`), counted beside them by the deck.
  *
  * A place stands by how many conditions it misses. That is counted here, on
  * the phone, beside the shared score (`@percho/shared/recommend`) rather than
- * inside it: the score's answers part is one answer wide, and several stated
- * conditions have to add up. A trade-off answered later is not a condition —
- * it stays in the score, a tie-breaker among places that stand alike.
+ * inside it: a condition missed puts a place behind every one that meets it,
+ * whatever else it has. Any other trade-off is not a condition — it stays in
+ * the score, where the answers add up (`ANSWER_SPAN`, phase1635), and orders
+ * places that stand alike.
  *
  * Pure: answers in, readings out.
  */
@@ -233,13 +235,15 @@ function doorFit(f: ItemFeatures, m: PlaceMatch): boolean | undefined {
 
 /**
  * What the buyer has asked of a place: one condition per opening question
- * answered with something that narrows. "Not for us" and the questions
+ * answered with something that narrows, and for someone buying the kind of
+ * home (`condition`). "Not for us" and the questions
  * about the person — why, and the retired whether they live here and how
  * far along — state none. A retired question's answer states none, but for
  * the two-figure budget's.
  */
 export function conditionsOf(answers: Answers): Condition[] {
 	const out: Condition[] = [];
+	const buying = whyOf(answers) === "buying";
 	for (const a of answers ?? []) {
 		const q = TRADEOFFS.find((t) => t.id === a.cardId);
 		if (!q) continue;
@@ -251,7 +255,7 @@ export function conditionsOf(answers: Answers): Condition[] {
 			}
 			continue;
 		}
-		if (q.first === undefined) continue;
+		if (q.first === undefined && !(q.condition && buying)) continue;
 		if (a.option !== undefined) {
 			// A row the bank has says what it asks.
 			const option = a.option;
