@@ -4,7 +4,7 @@
  *
  *   name     — the community, the city, or the home's street address
  *   where    — "Suwanee, GA"; a city's county, "Gwinnett County, GA"
- *   figures  — the price first (drawn green), then the rest
+ *   figures  — the price first (drawn bold), then the rest
  *
  * Owner, 2026-12-11: 「search 和saved 页面里的community和city 还有home tag
  * price 等等看上去有点乱糟糟的」 — the same community was drawn five ways
@@ -23,7 +23,7 @@ export type PlaceKind = "community" | "area" | "listing";
 export interface PlaceLines {
 	name: string;
 	where: string;
-	/** Drawn first on the figures line, in green. */
+	/** Drawn first on the figures line, in bold. */
 	price?: string;
 	/** The rest of the figures line, in order. */
 	figures: string[];

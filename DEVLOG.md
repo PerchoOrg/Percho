@@ -29,6 +29,56 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-01 17:58 UTC — phase1653: Search and Community Picks filter the homes for sale
+
+**Objective**: the owner's 「做」 on `/demos/search-live-v2`: every condition is asked of each home active or pending now, and what shows is the communities those homes are in. Search and the agent's Community Picks together.
+**Actions**:
+- The rule is one pure module, `packages/shared/src/finder-homes.ts`, read by the phone (Search, Community Picks, the feed's order) and by the server (a list of picks is held to it when its filters say `by: "homes"`). Numbers are one home's, exactly; what a community has goes by the looser list of phase1651; a city is in every part of Atlanta that holds a third of its communities.
+- `GET /api/mobile/finder/homes`: every home for sale in the communities with a tour, in numbers only (889 communities, about 5,060 homes, 86 KB zipped, 0.5 s warm on this Mac). The phone keeps it (`state/live-homes.ts`) and answers each tap itself.
+- Screens: one box for the place (`PlacePage.tsx`), one page for everything else (`FiltersSheet.tsx`), a green tag for each thing set and none when nothing is (`FilterBar.tsx`, `lib/search/filter-tags.ts`). Community Picks draws the same parts (`agent/picks/steps.tsx`). A tile says the prices asked there now and how many of its homes fit.
+- Greater Seattle and the other metro areas are no longer choices on the page; they are found by typing.
+- Gone: the three buttons and their sheets (`FinderSlots`, `SearchSheet`, `WhereSheet`, `sheet-options`, `use-finder-answer`, `finder-answer`, `cell-width`) and what only they read in `finder.ts`. `/api/mobile/finder` and the old rule stay for phones on older code and for lists of picks already sent.
+- The new lines in all five languages.
+**Issues**: found in the simulator and mended: a community found by name but outside what is set said "27 of 27 homes fit" (it says what it has for sale: `homesWordsOf`); the keyboard's Search lost the last letter typed (the field's own words are used); "Cualquiera" broke over two lines.
+**Learnings**: `state/picks-draft.ts` is read from storage after the Send picks screen has asked whose draft it is, so a list begun signed out is thrown away at the first change after signing in. Only a link reaches that screen signed out; left as it is.
+**Known**: a pending home counts on a tile, but the app opens active ones only, and a client's page shows active ones only. Saved and a community's own card still print the median of what sold.
+**Next steps**: an OTA on the owner's word; the demo's page stays as the drawing.
+
+## 2027-01-01 17:49 UTC — phase1652.6–1652.7: the kind's colour is the photograph's edge, and every row says its kind
+
+**Objective**: the owner on `/demos/card-colours-v1`: 「颜色放到照片边上 怎么样？ 首页feed里只有tag需要变颜色」 (C for the small card, the feed as it is), then on pictures of it in the app: 「另外两张卡片上都有城市和都会区的这个文字的话，那小区应该也要加上这个文字」.
+**Actions**:
+- `PlaceRow.tsx`: a 2.5 edge in `kindFill` round the photograph where kinds are mixed; the word for the kind is black again. `Figures` in `PlaceTile.tsx`: the price is bold black, not green. So one card has one colour. Drawn by the cards under the Search map, the results, Messages' saved list and an address's page.
+- `search.tsx`: a community's and a home's result say "Community" and "Home", as a city's and a metro area's did (left out since phase1500). Rows under "Communities near …" lead with how far, as before, and have the edge.
+- Not touched: the feed (coloured tag, green figures), tiles in Saved, the map (a selected mark keeps its black ring), the row one level up.
+**Checks**: `pnpm check`'s parts. Simulator in Chinese, muted: the map's cards, "Atlanta" (city, metro area, community), an address, "Lambert High School" with communities near it.
+**Known**: on a 390 wide phone an address's ZIP is cut from its second line, "房子 · In Hillbrooke · Alpharetta, GA…".
+**Next steps**: on phones with the next OTA, which waits for his word.
+
+## 2027-01-01 17:28 UTC — phase1652.5: one card, fewer colours (demo)
+
+**Objective**: the owner, with the kinds' colours on his phone and two screenshots of the card under the Search map: 「同一个卡片上的颜色太杂乱了 再设计一下给我demo」. One card had a black name, a blue or purple word for its kind and a green price. The feed's card has the same: a blue tag over four green figures.
+**Actions**: `apps/web/public/demos/card-colours-v1/index.html`. The cards stand on his own two screenshots (the lower half, the cards painted out and drawn again at `PlaceRow.tsx`'s and `MapRail.tsx`'s numbers), and beside them the four kinds and the feed's block. Words and places do not move; only colours do. No app code is changed.
+- A: the kind alone has a colour; the price and the feed's figures are black and bold.
+- B: one colour a card; the price and the figures take the kind's. A home's price is then red, which reads as a price cut.
+- C: the words are black and grey; the photograph has an edge in the kind's colour, as an unselected mark on the map has.
+- D: the small card as it was before phase1652.3 (kind black, price green); the feed stays as it is now, two colours.
+**Recommended**: A. A colour then says one thing, on every screen.
+**Checks**: headless Chrome at 390, 440 and 1440, all 20 combinations of the switches, no error, each card 100 high as on the phone.
+**Next steps**: his letter, then `PlaceRow.tsx`, `Figures` in `PlaceTile.tsx` and `PlaceBlock.tsx`, and an OTA on his word on phase1652.4's two bases.
+
+## 2027-01-01 17:18 UTC — phase1652.4: OTA of the kinds' colours, to 1.3.0 and 1.2.0
+
+**Objective**: the owner: 「ota」, for phase1652.2–1652.3.
+**Published**, narrow, on the newest update of each runtime:
+- 1.3.0 build 44 (`41f0fa0a`): `ota/3360709a-ac99-4041-a2ad-d1be188b7305`, on `92067094`.
+- 1.2.0 build 36 (`18e8bc6a`): `ota/2a40820b-5369-447a-a127-32fa994d7897`, on `5559dde2`.
+These two are the bases of the next OTA.
+**What is in it**: the ten files of `8691635b6` and `a59abe338` under `apps/mobile`, the same lines as on main; nothing else of main's.
+**Checks**: both rehearsed first: fingerprints right, `tsc`, 1,940 and 1,933 tests, every "not lost" check of the earlier OTAs, production server only. The 1.3.0 bundle opened in a new simulator: a card, Alpharetta's page, Search's map. After it the update server was asked as a phone of each version and named the new update.
+**Issue**: that simulator was not muted. `quiet.sh` cannot change an export's bytecode and says so with a failure; my command went on regardless and a film played aloud for some seconds. Look at an export only after `quiet.sh` has passed (`&&`), which means the plain bundle of `expo export:embed` built from the OTA's own checkout.
+**Kit**: `~/.config/percho/session-notes/kind-colours-ota-2027-01-01/` (`W44=<worktree> W36=<another> bash go.sh dry|live`).
+
 ## 2027-01-01 16:56 UTC — phase1652.2–1652.3: a kind of place has a colour, on its tag, on the map and in the rows
 
 **Objective**: the owner on `/demos/kind-tags-v2`: 「感觉大小不用改变 还是用之前的小的 变颜色就行 宝石色吧」, then 「你再查查 其他地方有没有也需要变颜色的 比如地图」.

@@ -334,7 +334,6 @@ import {
 } from "../../lib/feed/place-score";
 import { lookupImage, lookupRowLines } from "../../lib/lookup/result";
 import {
-	KIND_WORD,
 	cityLines,
 	communityLines,
 	homeLines,
@@ -664,9 +663,7 @@ export default function SearchTab() {
 				name: lines.name,
 				where: lines.where,
 				...(asking ? { price: rangeShort(asking) } : {}),
-				figures: [
-					homesWordsOf(entry, live, finderFilters),
-				],
+				figures: [homesWordsOf(entry, live, finderFilters)],
 			};
 		},
 		[entryById, liveHomes, finderFilters],
@@ -2106,22 +2103,29 @@ export default function SearchTab() {
 			onRequested={() => markRequested(words.toLowerCase())}
 		/>
 	);
-	const placeItem = (f: FoundPlace): PileItem => ({
-		key: f.path,
-		path: f.path,
-		node: (
-			<PlaceRow
-				{...(f.card.thumbUrl ? { imageUrl: f.card.thumbUrl } : {})}
-				lines={f.card.lines}
-				{...(f.near?.away
-					? { kindWord: f.near.away }
-					: f.card.kind === "area"
-						? { kindWord: f.metro ? "Metro area" : KIND_WORD.area }
-						: {})}
-				onPress={() => navigateTo(f.path)}
-			/>
-		),
-	});
+	// Every row says what it is (owner, 2027-01-01: 「另外两张卡片上都有城市和
+	// 都会区的这个文字的话，那小区应该也要加上」). One near what was asked for says
+	// how far instead: "Communities near …" stands over it.
+	const placeItem = (f: FoundPlace): PileItem => {
+		const kind = f.metro
+			? "Metro area"
+			: f.card.kind === "area"
+				? "City"
+				: "Community";
+		return {
+			key: f.path,
+			path: f.path,
+			node: (
+				<PlaceRow
+					{...(f.card.thumbUrl ? { imageUrl: f.card.thumbUrl } : {})}
+					lines={f.card.lines}
+					kind={kind}
+					kindWord={f.near?.away ?? kind}
+					onPress={() => navigateTo(f.path)}
+				/>
+			),
+		};
+	};
 	const pileItems = (): PileItem[] => {
 		const items: PileItem[] = [];
 		const say = (key: string, node: ReactNode) =>
@@ -2137,6 +2141,7 @@ export default function SearchTab() {
 					<PlaceRow
 						{...(image ? { imageUrl: image } : {})}
 						lines={lookupRowLines(lookup)}
+						kindWord="Home"
 						{...(foot ? { foot } : {})}
 						onPress={() =>
 							navigateTo(`/lookup/result?q=${encodeURIComponent(query)}`)
@@ -2262,6 +2267,7 @@ export default function SearchTab() {
 					<PlaceRow
 						{...(l.coverUrl ? { imageUrl: l.coverUrl } : {})}
 						lines={homeLines(l)}
+						kindWord="Home"
 						{...(foot ? { foot } : {})}
 						onPress={() => {
 							remember();
