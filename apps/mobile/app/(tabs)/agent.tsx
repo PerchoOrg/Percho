@@ -141,7 +141,7 @@ export default function AgentScreen() {
 		}, []),
 	);
 	// Shown: the new homes to send are off the tab's count (phase1168). Their
-	// clients' rows still say so, until they are sent or passed over.
+	// clients' rows still say so, until they are looked at (phase1671).
 	useEffect(() => {
 		if (focused && own && userId) setSeenHomes(userId, homesWaiting(picks));
 	}, [focused, own, userId, picks, setSeenHomes]);
