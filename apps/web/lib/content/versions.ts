@@ -192,6 +192,13 @@ export const TRACKS = {
         en: 'The first. One search for the five or six largest employers with a workplace in the city and how many people each has there, every count from a page that is opened and named. A count for the county, the state or the whole company does not stand in; fewer than two is no list.',
         zh: '第一版。搜一次，找在本市有工作地点的五六家最大雇主，以及各自在本市有多少人，每个数都要来自打开过的网页并给出网址。全县、全州或全公司的人数不能顶替；不足两家就不列。',
       },
+      {
+        v: 2,
+        key: 'b014a8b',
+        since: '2027-01-02T10:11',
+        en: 'The ask says how many people work in the city, by the Census Bureau’s count, and how many of them the largest employer has at the least: one in fifty. A list whose first has fewer is of firms some page named, not of the largest (Ellenwood: 147 people of 14,298), so the run looks for the hospital, the school system, the offices, the airport or the biggest plant, or gives an empty list. A workplace that has closed since the count is left out. In code: the same one in fifty, and an employer of fewer than ten people is left out.',
+        zh: '提问里写明本市有多少个工作岗位（人口普查局的数），以及最大的雇主至少该有多少人：五十分之一。清单上第一名还不到这个数，说明只是某个网页提到过的公司，不是最大的（Ellenwood：14,298 个岗位，第一名 147 人），这时要去找医院、学区、政府机构、机场或最大的工厂，找不到就不列。统计之后已经关门的也不列。代码里再挡一道同样的五十分之一，不到十个人的雇主也不列。',
+      },
     ],
   },
   'work.figures': {

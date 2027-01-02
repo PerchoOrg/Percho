@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 10:18 UTC — phase1695: the cities near Atlanta and the metro areas are filled; the largest employers are the largest
+
+**Objective**: close the two fills the owner ordered on 2027-01-02 (「做」 for the 67 cities near Atlanta, 「做完这个做大都会区」), and put right what the last read of them showed.
+
+**Where it stands** (`card:pages --report`):
+- **Cities near Atlanta with no film: 74 of 74 have every step.** Left blank, because nobody publishes it or a rule keeps it off: crime 41 (a town under 10,000 with its own police; Auburn, Locust Grove, Lovejoy and Rex, whose force sent the FBI no full year), employers 33 (towns of a few hundred jobs; Mulberry, Tyrone and Winston, over a thousand each, were asked twice), communities 10 (none of ours there), a sale price 8 (fewer than five sales; the Census value shows), jobs 5 (three towns of under ten, and Palmetto and Conley, below), price history 1 (Rydal), beside the state 1 (Tate).
+- **Metro areas with no film: 105 of 105 have every step but jobs, which 48 have.** The Bureau of Labor Statistics answers 25 calls a day without a key; `com.percho.basic-pages` asks for the other 57 over the next two days. Blank by source: crime 23 (too few of the cities' forces reported), job centres 7 of the 48 (their Facts name none), price by county 3 (Connecticut, whose counties were redrawn), price history 2, insurance 1.
+- **Cities outside the Atlanta area: 92, all in Georgia, none begun**; the same job takes them.
+
+**Issues**:
+- Locust Grove and Rockmart, two of the first samples, had no jobs: their work step ran before the Census count was wired in. Run again: 5,001 and 4,022.
+- "Largest employers" was not always that. Ellenwood's led with 147 people where 14,298 work, Chamblee's with 344 of 28,812: firms some page had named. Manchester's list ended in "The President Theatre 1". Palmetto had "1,340 jobs in the city" over a post office of 2,100: the count is of the city's limits, the employer of its address.
+
+**Decisions**:
+- `largestEmployers` (`lib/cities/work.ts`): a list stands when its first has one job in fifty of the Bureau's count or more; an employer of fewer than ten people is left out. The ask for them says the count and that least number, and where to look when the first found is under it (`work.employers` v2). One in fifty is my number. The ask also says to leave out a workplace that has closed: East Point's new list had a hospital closed since the report.
+- Where the employers add up to more than the jobs counted, the count is left out and not the employers: a buyer knows the place by its addresses.
+- Eleven cities asked again (`city:work`). Ellenwood is led by FedEx (1,323), South Fulton by the city and UPS, Chamblee and East Point by firms of a city report; Jenkinsburg has none left.
+- Two cities with a film fail the same rule, Lawrenceville ("Great Expressions Dental Centers 350", over 38,778 jobs) and Roswell. A filmed city's figures are not changed without the owner's word: put to him.
+
+**Actions**: `lib/cities/work.ts`, `scripts/admin/city-work.ts`, `lib/content/versions.ts`, `prompts-today.ts`, tests.
+**Checks**: 4,028 web tests, types, lint. Seen whole in a muted simulator: Griffin, Ellenwood, Woolsey, Greater Charlotte, Greater Hartford, Chicagoland.
+**Next steps**: the owner's word on the two filmed cities, on Greater Atlanta's and Greater Seattle's price (Realtor.com's; the 105 are Zillow's), on "What's next" listing what has opened already, and on the OTA of phase1692. Then the communities.
+
 ## 2027-01-02 10:06 UTC — phase1694: what 1.4.0 still needs, gone through again; five store pictures taken again (`/demos/store-screenshots-v13`); nothing built, uploaded or submitted
 
 **Objective**: the owner: 「现在看看还有啥没做完的 准备打包发布新版本」. His change of 2027-01-01 (「还有个改动」) is done: 「做完了」. Then 「给我review新的截图」.

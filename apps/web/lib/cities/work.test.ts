@@ -4,6 +4,8 @@ import {
   areaSeries,
   askWorkFigures,
   employersIn,
+  employersPrompt,
+  largestEmployers,
   readAreaWork,
   readCityWork,
   residentsWork,
@@ -232,5 +234,41 @@ describe('employersIn', () => {
       undefined,
     );
     expect(employersIn(null)).toBe(undefined);
+  });
+});
+
+describe('largestEmployers', () => {
+  const list = (...people: number[]) => ({
+    year: 2025,
+    rows: people.map((n, i) => ({ name: `Firm ${i}`, people: n })),
+  });
+
+  it('is nothing where the first is too small to be the largest of so many jobs', () => {
+    expect(largestEmployers(list(147, 75, 24), 14298)).toBe(undefined);
+    expect(largestEmployers(list(500, 320), 19862)).toEqual(list(500, 320));
+  });
+
+  it('leaves out a handful of people, and the list with it where one is left', () => {
+    expect(largestEmployers(list(68, 15, 10, 3, 1), 761)).toEqual(list(68, 15, 10));
+    expect(largestEmployers(list(65, 5), 304)).toBe(undefined);
+  });
+
+  it('stands as it is where the jobs are not counted', () => {
+    expect(largestEmployers(list(147, 75), undefined)).toEqual(list(147, 75));
+    expect(largestEmployers(undefined, 4000)).toBe(undefined);
+  });
+});
+
+describe('employersPrompt', () => {
+  it('says how many the largest has at the least, where the jobs are counted', () => {
+    expect(employersPrompt({ name: 'Ellenwood', state: 'GA', jobs: 14298 })).toContain(
+      '14,298 people work in Ellenwood',
+    );
+    expect(employersPrompt({ name: 'Ellenwood', state: 'GA', jobs: 14298 })).toContain(
+      'the largest employer has 286 people or more',
+    );
+    expect(employersPrompt({ name: 'Woolsey', state: 'GA', jobs: 23 })).toBe(
+      employersPrompt({ name: 'Woolsey', state: 'GA' }),
+    );
   });
 });

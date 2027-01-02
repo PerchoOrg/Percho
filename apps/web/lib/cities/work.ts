@@ -430,6 +430,27 @@ export function workFiguresIn(text: string, facts: readonly WorkFact[]): WorkFig
   };
 }
 
+/** Fewer people than this is none of a city's largest employers ("The President Theatre 1"). */
+const EMPLOYER_LEAST = 10;
+/** The largest employer of a city has one job in this many at the least. */
+const LARGEST_OF = 50;
+
+/**
+ * The employers as a list of the LARGEST, against the Bureau's count of the
+ * jobs there (phase1695): Ellenwood's led with 147 people of 14,298, three
+ * firms some page had named. Nothing where the first is too small to be the
+ * largest, or fewer than two are left. PURE.
+ */
+export function largestEmployers(
+  employers: CityWork['employers'],
+  jobs: number | undefined,
+): CityWork['employers'] {
+  const rows = (employers?.rows ?? []).filter((r) => r.people >= EMPLOYER_LEAST);
+  const most = Math.max(0, ...rows.map((r) => r.people));
+  if (rows.length < 2 || most * LARGEST_OF < (jobs ?? 0)) return undefined;
+  return { ...employers, rows };
+}
+
 /**
  * The ask for a city whose Facts name no employer (phase1682): its largest,
  * looked up. Owner, 2027-01-01: 「最大雇主 …… 这些用 AI 来做就好了」. PURE.
@@ -438,7 +459,10 @@ export function employersPrompt(city: {
   name: string;
   state: string;
   county?: string | null;
+  /** The Census Bureau's count of the jobs there, when it has one. */
+  jobs?: number;
 }): string {
+  const largest = Math.ceil((city.jobs ?? 0) / LARGEST_OF);
   return `A home buyer's phone shows a page about ${city.name}, a city in ${city.state}${city.county ? `, in ${city.county} County` : ''}. Its Work section lists the city's largest employers.
 
 Search the web for them: the "Principal Employers" table of the city's or the county's annual financial report, the chamber of commerce, the economic development office, the employer's own page, the local newspaper.
@@ -447,8 +471,14 @@ RULES
 - The five or six largest employers with a workplace IN ${city.name}, and how many people each employs at its workplaces there. Never its count for the county, the state or the whole company.
 - Every count is a number written on a page you opened; give that page's address. Leave an employer out when no page gives its count there. Never estimate.
 - Counts from 2018 or later. "year" is the year most of them are of.
+- An older report may name a workplace that has closed or moved away since: look, and leave it out.
 - The name as a person would say it ("Walmart", not "Wal-Mart Stores East, LP"). A school system or the city itself is an employer like any other.
-- An empty list when fewer than two can be found.
+- An empty list when fewer than two can be found.${
+    largest >= EMPLOYER_LEAST
+      ? `
+- ${city.jobs?.toLocaleString('en-US')} people work in ${city.name}, by the Census Bureau's count. In a place of that size the largest employer has ${largest} people or more there. When the largest you have found has fewer, it is not the largest: look for the hospital, the school system, the county's or the city's own offices, a college, an airport, the biggest plant or warehouse. An empty list when the largest still has fewer.`
+      : ''
+  }
 
 Answer with JSON only:
 {"year":0,"rows":[{"name":"","people":0,"url":"https://…"}]}`;

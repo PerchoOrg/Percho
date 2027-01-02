@@ -29,6 +29,7 @@ import {
   employersPrompt,
   fetchResidentsWork,
   fetchZipWork,
+  largestEmployers,
 } from '../../apps/web/lib/cities/work';
 import {
   type AnyFactRow,
@@ -99,23 +100,26 @@ async function main() {
       (zip && state.name ? await census(fetchZipWork(zip, state)) : null);
     const facts = printed(await readFactsOf(sb, 'city', city.id));
     const told = await askWorkFigures({ name: city.name, state: city.state, level: 'city' }, facts);
-    const lookUp = !told.employers && !kept.employers;
-    const found = lookUp
-      ? await askJson(employersPrompt(city), {
-          label: 'largest employers',
-          place: city.name,
-          grounded: true,
-        })
-      : null;
-    if (found && !found.ok) {
-      say(`  employers: ${found.error}`);
-      process.exitCode = 1;
-    }
     const own =
       OFFICIAL.jobs.places[city.state ?? '']?.[placeKey(censusName(city.name, city.state))];
     // A name with no limits and no count of its own: a post office's (Ellenwood).
     const inZip = own === undefined && zip ? OFFICIAL.jobs.zips[zip] : undefined;
     const counted = own ?? inZip;
+    const named =
+      largestEmployers(told.employers, counted) ?? largestEmployers(kept.employers, counted);
+    const found = named
+      ? null
+      : await askJson(employersPrompt({ ...city, jobs: counted }), {
+          label: 'largest employers',
+          place: city.name,
+          grounded: true,
+        });
+    if (found && !found.ok) {
+      say(`  employers: ${found.error}`);
+      process.exitCode = 1;
+    }
+    const employers =
+      named ?? (found?.ok ? largestEmployers(employersIn(found.value), counted) : undefined);
     const jobs =
       counted && counted >= JOBS_LEAST
         ? {
@@ -123,14 +127,14 @@ async function main() {
             year: OFFICIAL.jobs.year,
             source: `U.S. Census Bureau, LEHD${inZip ? ` · ZIP ${zip}` : ''}`,
           }
-        : told.jobs;
-    const searched = found?.ok ? employersIn(found.value) : undefined;
+        : (told.jobs ?? kept.jobs);
+    // The count is of the city's limits and the employers of its addresses:
+    // Palmetto's post office has 2,100 people, and the city 1,340 jobs.
+    const wider = (employers?.rows ?? []).reduce((n, r) => n + r.people, 0);
     const work = {
-      ...kept,
-      ...(residents ? { residents } : {}),
-      ...(jobs ? { jobs } : {}),
-      ...(told.employers ? { employers: told.employers } : {}),
-      ...(searched ? { employers: searched } : {}),
+      ...((residents ?? kept.residents) ? { residents: residents ?? kept.residents } : {}),
+      ...(jobs && jobs.count >= wider ? { jobs } : {}),
+      ...(employers ? { employers } : {}),
     };
     say(`${city.slug} — ${city.name}, ${city.state} (${facts.length} facts read)`);
     if (work.residents) {

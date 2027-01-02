@@ -303,6 +303,7 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
     all(
       employersPrompt({ name: 'Milltown', state: 'GA' }),
       employersPrompt({ name: 'Milltown', state: 'GA', county: 'Mill' }),
+      employersPrompt({ name: 'Milltown', state: 'GA', county: 'Mill', jobs: 14000 }),
     ),
   // A city's ask and an area's: the two differ in what "centres" asks for.
   'work.figures': () =>
