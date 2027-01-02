@@ -12,7 +12,7 @@
  */
 import { createClient } from '@supabase/supabase-js';
 import { countyTaxRates } from '../../apps/web/lib/areas/county-tax';
-import { STATE_FIPS } from '../../apps/web/lib/cities/work';
+import { STATE_FIPS } from '../../apps/web/lib/cities/state-fips';
 
 const YEAR = 2024;
 const STATES = ['GA', 'WA'];

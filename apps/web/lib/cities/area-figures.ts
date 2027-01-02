@@ -46,7 +46,7 @@ import { usdShort } from '@percho/shared/money';
 import { z } from 'zod';
 import stations from './area-weather-stations.json';
 import { csvCells, metroKey } from './home-values';
-import { STATE_FIPS } from './work';
+import { STATE_FIPS } from './state-fips';
 
 const figureSchema = z.object({
   value: z.number().finite().nonnegative(),
