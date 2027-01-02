@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 05:20 UTC — phase1678.1: OTA of communities and homes on one page, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1678.
+**Published**, phase1678's 17 files in the app, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/199ee8a1-2084-4c4c-a58b-3dafa74e153f`, on `ca2ac0be`.
+- 1.2.0 (36, `18e8bc6a`): `ota/89d684cf-916c-4ad8-b913-5fbdcf897591`, on `839fb855`.
+- 1.1.4 (33, `8aeb975e`): `ota/993698c6-a9cd-47fc-bce3-26839007a205`, on `c468e4fd`.
+- 1.1.3 (27, `d4a72525`): `ota/6cd54aee-eba2-40f2-9915-90e35ddd01fc`, on `3e1749ae`.
+- 1.1.2 (25, `e762540b`): `ota/2dc6d53d-8cfd-4a0c-97be-13c4597efc18`, on `21f8c9f2`.
+
+**Issues**: none; the patch applied whole on all five.
+**Checks**: the server's part (a name in the usage page) was live first. All five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 2,008 / 2,001 / 2,001 / 2,000 / 2,000 tests passed, the last two with the known `question-frames` failure. In a muted simulator, removed since, with a stand-in for the server: 1.3.0's tree with a client and 1.1.2's with another agent, from the ＋ through both halves, Filters and the map to a community and a home as two cards in the conversation. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it and the two old rows gone.
+**Not checked**: a real phone; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/communities-and-homes-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/`).
+
 ## 2027-01-02 04:58 UTC — phase1679: a page of the new homes screens as phones have them
 
 **Objective**: the owner, after the OTA of phase1672: 「给我一个页面看看」.
