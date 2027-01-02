@@ -66,10 +66,11 @@ export const PICKS = {
 } as const;
 
 /**
- * A community that goes into a conversation by itself, as its card (phase1673)
- * — beside Community Picks, which are several with a page of their own.
+ * What goes into a conversation as cards (phase1678), in its ＋ and over the
+ * page they are chosen on — beside Community Picks, a list with a page of its
+ * own.
  */
-export const ONE_COMMUNITY = "One community";
+export const CARDS = "Communities and homes";
 
 /** The people an agent works with, a row each (phase1137). */
 export const CLIENTS = "Clients";
