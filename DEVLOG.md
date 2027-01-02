@@ -29,6 +29,29 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 00:22 UTC — phase1657.5: OTA of the notifications question and of messages at once, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to the question whether phase1657.3 (notifications) and phase1659 (a message shows at once, a name asked after an agent's code) should go to phones together. The other session published nothing and left both to this one.
+**Published**, the app's half of both, each on the newest update of its runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/2fa92b0d-5c87-46e9-ac27-2386d290bbc2`, on `4cc05721`.
+- 1.2.0 (36, `18e8bc6a`): `ota/7071b306-d61b-4f76-b574-0a761300220f`, on `421e065d`.
+- 1.1.4 (33, `8aeb975e`): `ota/32ae7989-b3b5-4b89-b88d-072d6af7e1c2`, on `3c5b25c0`.
+- 1.1.3 (27, `d4a72525`): `ota/c362d2fa-277a-4125-8842-a58d22dccd61`, on `909c8b05`.
+- 1.1.2 (25, `e762540b`): `ota/98ef72b4-b7b3-4e3a-8144-7dd99481c95f`, on `e9cc8aac`.
+
+**Found**: 1.1.4, 1.1.3 and 1.1.2 have no push module, and their `lib/push/device.ts` is a stub. The notifications half does nothing there: no question and no line, as nothing could ring. An OTA cannot bring it; only a newer version from the store does. The owner had been told "five versions" for both, and is told otherwise with this.
+**Decisions**: two patches of the same 14 files, which differ in `device.ts` alone. 1.3.0 and 1.2.0 have `askForPushOnce` on their own `native()` (main's is on Android's `pushable()`, not on phones); the three older ones have it as one more stub, so that main's screens go on running there as they are. `device.test.ts` stays on main: the live trees have none.
+**Checks**: all five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,970 / 1,963 / 1,963 / 1,962 / 1,962 tests, the last two with the known `question-frames` failure. The trees of 1.3.0, 1.2.0 and 1.1.4 run in a muted simulator, removed since, with made-up people and a server of the test's own that has a Realtime channel too:
+- The feed opens.
+- A buyer is asked at an agent's message, says yes, the phone is registered and the line is gone. An agent says no on 1.3.0: the line stands in the conversation and over the list. On 1.1.4 there is neither.
+- A message saved while the conversation is open is asked for in the same hundredth of a second and is on the screen 1.2 s later, both sides.
+- With no name, the question comes first and then the conversation.
+
+Afterwards the update server, asked as a phone of each version, gave the new update, and its file is the one built here, byte for byte.
+**Not checked**: a real phone; the native parts of 1.1.4 and older (their trees ran on 1.3.0's); 1.1.3 and 1.1.2 in the simulator, whose patch is 1.1.4's.
+**Kit**: `~/.config/percho/session-notes/messages-ota-2027-01-01/`: `pub.sh <version>`, `ask.py`, and `rig/`, the test's own server and the walks (`go.sh <version> <agent|buyer> <script> [name]`).
+**Learnings**: a made-up agent sent to the buyer's page first was asked there, so the walk's "Don't Allow" found nothing. Who is to be asked must meet the first message in the step being tested.
+
 ## 2027-01-01 23:56 UTC — phase1657.4: one client's two accounts are one
 
 **Objective**: the owner: 「留google账号」, to phase1657.2's question. Production data only; no code.
