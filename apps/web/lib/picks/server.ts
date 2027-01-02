@@ -136,6 +136,8 @@ export type PickHome = {
   /** The site's page for it, `/v/fmls/<id>`; null for a home not from the feed. */
   path: string | null;
   listedAt: string;
+  /** FMLS's own word, "Pending" (`fmlsStatusLabel`): the row stays 'active' under contract. */
+  status: string | null;
   /** What a buyer's brief is asked of (phase1063): the year built, and the listing's own word on its state and its schools. */
   built: number | null;
   condition: string[];
@@ -172,7 +174,7 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
     db
       .from('listings')
       .select(
-        'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, status, lot_size, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition, stories:home_details->features->stories, hoa:home_details->hoa, kind:home_details->kind, main_beds:home_details->levels->main->beds, basement:home_details->features->basement, garage:home_details->garageSpaces, private_pool:home_details->privatePool, pool:home_details->features->pool, shared:home_details->communityFeatures, place:communities(county, home_facts:profile->homeFacts, facts:community_home_facts(search_amenities))',
+        'id, community_id, price, beds, baths, sqft, address, mls_number, external_office, remote_photos, cover_url, created_at, fmls_synced_at, source, source_id, year_built, status, lot_size, high:home_details->schools->>high, middle:home_details->schools->>middle, condition:home_details->features->condition, stories:home_details->features->stories, hoa:home_details->hoa, kind:home_details->kind, main_beds:home_details->levels->main->beds, basement:home_details->features->basement, garage:home_details->garageSpaces, private_pool:home_details->privatePool, pool:home_details->features->pool, shared:home_details->communityFeatures, state:home_details->>status, place:communities(county, home_facts:profile->homeFacts, facts:community_home_facts(search_amenities))',
       )
       .in('community_id', batch)
       .eq('status', 'active')
@@ -226,6 +228,7 @@ export async function activeHomes(communityIds: readonly string[]): Promise<Pick
                 ? `/v/fmls/${encodeURIComponent(r.source_id)}`
                 : null,
             listedAt: r.created_at,
+            status: typeof r.state === 'string' ? r.state : null,
             built: r.year_built,
             condition: Array.isArray(r.condition)
               ? r.condition.filter((c): c is string => typeof c === 'string')

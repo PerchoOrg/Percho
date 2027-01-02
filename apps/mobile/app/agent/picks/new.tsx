@@ -786,7 +786,7 @@ export default function SendPicksScreen() {
 						disabled={d.ticked.length === 0 || over}
 						bottom={insets.bottom}
 						{...(d.ticked.length > 0
-							? { tray: <Tray chosen={chosenTiles} /> }
+							? { tray: <Tray chosen={chosenTiles} onToggle={toggleTick} /> }
 							: {})}
 					/>
 				)

@@ -20,8 +20,9 @@
  * kind leads the second line, since communities and homes share the rail. Its
  * outline has the kind's colour (`KindOutline`).
  *
- * Send picks' map lays the same rail (phase1132): there a card has a tick at
- * its right, and a tap picks the community instead of opening it.
+ * Send picks' map lays the same rail (phase1132), and the homes an agent sends:
+ * there a card has a tick at its right, which picks, and the card opens as it
+ * does here (phase1676; it picked until then).
  */
 import { fmlsNumberLabel } from "@percho/shared/fmls";
 import { useEffect, useRef } from "react";
@@ -39,7 +40,7 @@ import {
 } from "../../lib/place/lines";
 import { type KindWord, colors, radii } from "../../theme/tokens";
 import { PlaceRow } from "../PlaceRow";
-import { Tick } from "../agent/picks/flow-ui";
+import { TickButton } from "../agent/picks/flow-ui";
 import { KindOutline } from "./KindOutline";
 
 /** One mark on the map, as its card. */
@@ -53,10 +54,10 @@ export interface MapRailCard {
 	mlsNumber?: string;
 	/** A last small line, where there is no FMLS number. */
 	foot?: string;
-	/** Choosing: whether it is picked. Undefined where a tap opens. */
+	/** Choosing: whether it is picked. Undefined where nothing is. */
 	picked?: boolean;
-	/** Cannot be picked now. */
-	dim?: boolean;
+	/** No more can be picked. */
+	blocked?: boolean;
 }
 
 /** What a card is: a community where nothing is said, as on Send picks. */
@@ -72,6 +73,7 @@ export function MapRail({
 	active,
 	onActive,
 	onOpen,
+	onPick,
 }: {
 	cards: readonly MapRailCard[];
 	/** The card that is up — set by a swipe here or by a mark tap. */
@@ -79,6 +81,8 @@ export function MapRail({
 	/** The rail settled on another card. */
 	onActive: (path: string) => void;
 	onOpen: (path: string) => void;
+	/** Choosing: the tick of a card was tapped. */
+	onPick?: (path: string) => void;
 }) {
 	const railRef = useRef<ScrollView>(null);
 	/** Where the rail last settled, so a swipe is not answered with a scroll. */
@@ -135,16 +139,18 @@ export function MapRail({
 							{...(c.kind ? { kindWord: kind } : {})}
 							edge={false}
 							{...(foot ? { foot } : {})}
-							{...(c.picked !== undefined
-								? {
-										right: <Tick on={c.picked} />,
-										accessibilityRole: "checkbox" as const,
-										accessibilityState: { checked: c.picked },
-									}
-								: {})}
-							dim={c.dim ?? false}
+							{...(onPick ? { right: <View style={styles.tickRoom} /> } : {})}
 							onPress={() => onOpen(c.path)}
 						/>
+						{onPick && (
+							<TickButton
+								on={c.picked ?? false}
+								blocked={c.blocked ?? false}
+								label={c.lines.name}
+								onPress={() => onPick(c.path)}
+								style={styles.tick}
+							/>
+						)}
 						<KindOutline kind={kind} up={c.path === active} />
 					</View>
 				);
@@ -154,6 +160,18 @@ export function MapRail({
 }
 
 const styles = StyleSheet.create({
+	/** The tick's own room in the row; its button lies over it, the card's height. */
+	tickRoom: { width: 24 },
+	tick: {
+		position: "absolute",
+		right: 0,
+		top: 0,
+		bottom: 0,
+		marginRight: 0,
+		paddingRight: 13,
+		paddingTop: 12,
+		justifyContent: "flex-start",
+	},
 	railBox: { flexGrow: 0 },
 	rail: { gap: CARD_GAP, paddingHorizontal: RAIL_PAD },
 	card: {

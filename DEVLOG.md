@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 04:31 UTC — phase1676: wherever an agent chooses, a tap opens the place and the circle picks it
+
+**Objective**: the owner: 「选择之前应该能点击home看看」, 「这里点击直接去 Explore Page，不要去 Feed 页面。」, of the communities 「这两个还是最好统一一下」; then 「好」 to `/demos/look-then-pick-v1` (phase1675) for Homes for sale and Community Picks, with the Pending mark, and to the two newer pages taking the same rule.
+**Actions**, the app:
+- One rule on all four pages (Homes for sale, Community Picks' second step, One community, a client's new homes): the photograph and the words open the Explore page; the circle, a button of its own (`TickButton` in `flow-ui.tsx`; on a photograph tile, `pick` of `PhotoTile`), picks. So do the map's cards (`MapRail`) and a name or an address typed (`PlacePage`).
+- The Explore page opened from there, of a home, a community or a city, has "Select this home / community / city" or "Remove" at its foot (`PickFoot`), in place of a home's Request a tour, and goes back to the list where it was. At five the circles are grey, the places still open, and the button says "5 of 5 selected". Opened any other way a page is as it was. `lib/agent/look.ts` has the rule.
+- The small photographs over the button open too, so one that the filters took off the list can be looked at and taken out. They are 38 points, were 30.
+- "Pending" or "Under contract" beside a home's price (`StatusTag`), and among the figures of its card on the map.
+**Actions**, the server: `homesToSearch` and `activeHomes` send FMLS's own word for the home (`home_details.status`), since `listings.status` stays 'active' under contract. Counted today: 184 of 4,423.
+**Decisions**:
+- What the button does is handed to the page by the screen that opened it, not kept in a shared store: two clients' pages can lie in one stack.
+- The page of places is a modal, and a page pushed from it lies under it. It steps aside while the other is up and comes back with what was typed, the keyboard down.
+- Pending homes stay in the list, marked: an agent may still want to send one.
+- Changing a list already sent (`picks/edit.tsx`) is left as it was: what is there was chosen once, and he did not name it.
+**Checks**: typecheck, lint, tests (mobile, with three new for `look.ts`; web 3,967), unreachable. Both queries on the production database, read only. In a muted simulator with a stand-in for the server and today's homes and communities: each of the four pages from the list; one typed; the map; the covers and Remove; five and a sixth; a city; the film at full screen, where the foot goes. A buyer's Search, its page of places, a home's Request a tour and a community's page are as they were.
+**Not checked**: a real phone; Android; VoiceOver, where a circle on a photograph tile is not reached by itself (as a heart on Saved is not) and picking goes through the page.
+**Next steps**: goes to phones by OTA on his word, with phase1673's and phase1674's app parts; the server's has to be live first. Then phase1677 (communities and homes on one page), which waits for his letter.
+
 ## 2027-01-02 04:19 UTC — phase1672.1: OTA of the new page for a client's new homes, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1672.

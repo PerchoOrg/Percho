@@ -167,6 +167,7 @@ export function PlaceField({
 	busy = false,
 	placeholder = PLACEHOLDER,
 	lifted = false,
+	autoFocus = true,
 }: {
 	typed: string;
 	onType: (typed: string) => void;
@@ -179,6 +180,8 @@ export function PlaceField({
 	busy?: boolean;
 	placeholder?: string;
 	lifted?: boolean;
+	/** False on the way back to what was typed: the keyboard would be over it. */
+	autoFocus?: boolean;
 }) {
 	return (
 		<View style={styles.line}>
@@ -204,7 +207,7 @@ export function PlaceField({
 					onChangeText={onType}
 					placeholder={placeholder}
 					placeholderTextColor={colors.ink3}
-					autoFocus
+					autoFocus={autoFocus}
 					autoCorrect={false}
 					autoCapitalize="words"
 					returnKeyType={onSubmit ? "search" : "done"}

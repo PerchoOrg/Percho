@@ -42,8 +42,6 @@ export function PlaceRow({
 	dim = false,
 	style,
 	onPress,
-	accessibilityRole = "button",
-	accessibilityState,
 }: {
 	imageUrl?: string;
 	lines: PlaceLines;
@@ -58,15 +56,13 @@ export function PlaceRow({
 	edge?: boolean;
 	/** A home's FMLS number. */
 	foot?: string;
-	/** The selection tick, when selecting. */
+	/** At the row's end: a button, a wait, the room a map card's tick lies over. */
 	right?: ReactNode;
 	/** A hairline above — every row but the first. */
 	rule?: boolean;
 	dim?: boolean;
 	style?: StyleProp<ViewStyle>;
 	onPress: () => void;
-	accessibilityRole?: "button" | "checkbox";
-	accessibilityState?: { checked: boolean };
 }) {
 	const kind = edge && kindWord && isKind(kindWord) ? kindWord : undefined;
 	return (
@@ -74,8 +70,7 @@ export function PlaceRow({
 			style={[styles.row, rule && styles.rule, dim && styles.dim, style]}
 			disabled={dim}
 			onPress={onPress}
-			accessibilityRole={accessibilityRole}
-			{...(accessibilityState ? { accessibilityState } : {})}
+			accessibilityRole="button"
 			accessibilityLabel={[
 				kindWord,
 				lines.name,

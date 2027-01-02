@@ -12,7 +12,8 @@
  * the three lines of `lib/place/lines.ts`, phase958).
  *
  * On the photograph: the kind as a word tag, the tick while selecting, the
- * ring once picked; on Saved, a heart in the top right (phase1083; owner,
+ * ring once picked; where an agent chooses, the tick is a button and the tile
+ * opens the place (phase1676); on Saved, a heart in the top right (phase1083; owner,
  * 2026-12-20: 「全部按照推荐的做」) — a button of its own inside the tile. A
  * tile whose heart came off stays, faded, the heart an outline that puts the
  * save back; the tab decides when it goes (`lib/saved/lifted.ts`).
@@ -50,6 +51,7 @@ export function PhotoTile({
 	size,
 	corner,
 	picked,
+	pick,
 	heart,
 	dim = false,
 	style,
@@ -69,6 +71,11 @@ export function PhotoTile({
 	corner?: ReactNode;
 	/** Selecting: whether it is picked. Undefined when not selecting. */
 	picked?: boolean;
+	/**
+	 * Selecting where a tap on the tile opens the place: the tick is a button
+	 * of its own (phase1676). `blocked`: no more can be picked.
+	 */
+	pick?: { blocked: boolean; onPress: () => void };
 	heart?: { saved: boolean; onPress: () => void };
 	dim?: boolean;
 	style?: StyleProp<ViewStyle>;
@@ -76,14 +83,17 @@ export function PhotoTile({
 	accessibilityLabel: string;
 }) {
 	const wide = size === "big";
-	const selecting = picked !== undefined;
+	const selecting = picked !== undefined && !pick;
+	const mark = picked && <Text style={styles.tickMark}>✓</Text>;
 	return (
 		<Pressable
 			style={[style, dim && styles.dim]}
 			disabled={dim}
 			onPress={onPress}
 			accessibilityRole={selecting ? "checkbox" : "button"}
-			accessibilityState={selecting ? { checked: picked } : undefined}
+			accessibilityState={
+				selecting ? { checked: picked } : pick && { selected: picked ?? false }
+			}
 			accessibilityLabel={accessibilityLabel}
 		>
 			<View
@@ -142,12 +152,34 @@ export function PhotoTile({
 					</View>
 				)}
 				{selecting && (
-					<View style={[styles.tick, picked && styles.tickOn]}>
-						{picked && <Text style={styles.tickMark}>✓</Text>}
-					</View>
+					<View style={[styles.tick, picked && styles.tickOn]}>{mark}</View>
 				)}
 				{picked && <View style={styles.ring} pointerEvents="none" />}
 			</View>
+			{pick && (
+				<Pressable
+					style={styles.pick}
+					onPress={pick.onPress}
+					disabled={pick.blocked}
+					accessibilityRole="checkbox"
+					accessibilityState={{
+						checked: picked ?? false,
+						disabled: pick.blocked,
+					}}
+					accessibilityLabel={`Select ${name}`}
+				>
+					<View
+						style={[
+							styles.tick,
+							styles.tickBig,
+							picked && styles.tickOn,
+							pick.blocked && styles.dim,
+						]}
+					>
+						{mark}
+					</View>
+				</Pressable>
+			)}
 			{heart && (
 				<Pressable
 					style={({ pressed }) => [styles.heart, pressed && styles.pressed]}
@@ -231,6 +263,9 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	/** The corner, for a thumb. */
+	pick: { position: "absolute", right: 0, top: 0, width: 60, height: 60 },
+	tickBig: { width: 28, height: 28, borderRadius: 14 },
 	tickOn: { backgroundColor: colors.accent, borderColor: colors.accent },
 	heart: {
 		position: "absolute",

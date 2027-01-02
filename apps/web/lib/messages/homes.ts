@@ -78,6 +78,9 @@ export async function messageHomes(ids: readonly string[]): Promise<Map<string, 
  *
  * "Listed" is the listing's own date (`home_details.listedOn`), not the day the
  * row was made here: a community's homes all arrive on the day it gets a page.
+ *
+ * A home for sale here stays 'active' when it goes under contract: FMLS's own
+ * word for what it is now goes with it, for the list to say (phase1676).
  */
 export async function homesToSearch(pickIds: string[]): Promise<ClientHome[]> {
   const db = createUncachedServiceClient();
@@ -87,7 +90,7 @@ export async function homesToSearch(pickIds: string[]): Promise<ClientHome[]> {
       db
         .from('listings')
         .select(
-          'id, price, beds, baths, sqft, address, mls_number, external_office, cover_url, created_at, lat, lng, community_id, source, source_id, first:remote_photos->0->>url, listed:home_details->>listedOn, communities(name, city)',
+          'id, price, beds, baths, sqft, address, mls_number, external_office, cover_url, created_at, lat, lng, community_id, source, source_id, first:remote_photos->0->>url, listed:home_details->>listedOn, state:home_details->>status, communities(name, city)',
         )
         .eq('status', 'active')
         .not('community_id', 'is', null)
@@ -121,6 +124,7 @@ export async function homesToSearch(pickIds: string[]): Promise<ClientHome[]> {
     listedAt: (typeof r.listed === 'string' && r.listed) || r.created_at,
     liked: r.community_id !== null && hearted.has(r.community_id),
     picked: r.community_id !== null && picked.has(r.community_id),
+    status: typeof r.state === 'string' ? r.state : null,
   }));
   return homes.sort((a, b) => Date.parse(b.listedAt) - Date.parse(a.listedAt));
 }

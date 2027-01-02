@@ -7,7 +7,8 @@
  * and a tap on it flies in; a home alone is its price, with a heart where it
  * is in a community the client put a heart on. A tap is read off the map
  * itself — the one event that has always arrived on the owner's phone — and
- * brings a home's card up along the foot; a tap on the CARD ticks it.
+ * brings a home's card up along the foot; the card opens the home and its
+ * circle ticks it (phase1676; the whole card ticked until then).
  *
  * Homes stand far closer than communities, so nothing here turns on a zoom
  * band: the same grid groups them at every zoom, and a group of one is drawn
@@ -17,6 +18,7 @@
  * (`use-map-row.ts`, phase1661.1). The one whose card is up is drawn as itself
  * and not in a count, or the map would come to a dot that does not say which.
  */
+import { fmlsStatusLabel } from "@percho/shared/fmls";
 import type { ClientHome } from "@percho/shared/messages";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -79,6 +81,7 @@ export function HomesMap({
 	fitKey,
 	ticked,
 	full,
+	onOpen,
 	onToggle,
 	onList,
 }: {
@@ -89,6 +92,7 @@ export function HomesMap({
 	ticked: readonly string[];
 	/** As many are ticked as can be sent. */
 	full: boolean;
+	onOpen: (home: ClientHome) => void;
 	onToggle: (home: ClientHome) => void;
 	onList: () => void;
 }) {
@@ -242,25 +246,33 @@ export function HomesMap({
 						cards={cards.map((p): MapRailCard => {
 							const on = ticked.includes(p.id);
 							const h = p.home;
+							const mark = fmlsStatusLabel(h.status);
+							const lines = homeLines({
+								address: h.address ?? "",
+								city: h.community ?? h.city ?? "",
+								...(h.price ? { price: h.price } : {}),
+								...(h.beds ? { beds: h.beds } : {}),
+								...(h.baths ? { baths: h.baths } : {}),
+								...(h.sqft ? { sqft: h.sqft } : {}),
+							});
 							return {
 								path: p.id,
-								lines: homeLines({
-									address: h.address ?? "",
-									city: h.community ?? h.city ?? "",
-									...(h.price ? { price: h.price } : {}),
-									...(h.beds ? { beds: h.beds } : {}),
-									...(h.baths ? { baths: h.baths } : {}),
-									...(h.sqft ? { sqft: h.sqft } : {}),
-								}),
+								lines: mark
+									? { ...lines, figures: [mark, ...lines.figures] }
+									: lines,
 								...(h.photo ? { thumbUrl: h.photo } : {}),
 								...(h.mls ? { mlsNumber: h.mls } : {}),
 								picked: on,
-								dim: full && !on,
+								blocked: full && !on,
 							};
 						})}
 						active={up}
 						onActive={swipedTo}
 						onOpen={(id) => {
+							const p = byId.get(id);
+							if (p) onOpen(p.home);
+						}}
+						onPick={(id) => {
 							const p = byId.get(id);
 							if (p) onToggle(p.home);
 						}}

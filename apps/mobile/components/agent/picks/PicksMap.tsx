@@ -7,7 +7,8 @@
  *
  *   · it draws what the filters leave, and what is picked whether it passes or
  *     not: a green tick, never folded into a count.
- *   · a tap on a mark brings its card up; a tap on the CARD picks it. Marks
+ *   · a tap on a mark brings its card up; the card opens the community and its
+ *     circle picks it (phase1676; the whole card picked until then). Marks
  *     stand close and a tap can land beside its mark (`MARK_TAP_RADIUS_PX`),
  *     so a mark does not pick by itself.
  *   · a swipe to another card brings its place to the middle of the map
@@ -78,6 +79,7 @@ export function PicksMap({
 	note,
 	waiting,
 	kept,
+	onOpen,
 	onToggle,
 	onList,
 }: {
@@ -96,6 +98,7 @@ export function PicksMap({
 	note: string | null;
 	waiting: boolean;
 	kept: RefObject<KeptMap | null>;
+	onOpen: (place: PickTile) => void;
 	onToggle: (id: string) => void;
 	onList: () => void;
 }) {
@@ -302,12 +305,16 @@ export function PicksMap({
 								thumbUrl: coverCardUrl(p.place.cover),
 								...(foot ? { foot } : {}),
 								picked: on,
-								dim: full && !on,
+								blocked: full && !on,
 							};
 						})}
 						active={up}
 						onActive={swipedTo}
-						onOpen={onToggle}
+						onOpen={(id) => {
+							const card = cards.find((p) => p.id === id);
+							if (card) onOpen(card.place);
+						}}
+						onPick={onToggle}
 					/>
 				</View>
 			) : null}
