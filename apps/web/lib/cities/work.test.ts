@@ -3,6 +3,7 @@ import {
   areaJobs,
   areaSeries,
   askWorkFigures,
+  employersIn,
   readAreaWork,
   readCityWork,
   residentsWork,
@@ -201,5 +202,35 @@ describe('reading what is kept', () => {
     };
     expect(readAreaWork({ work })).toEqual(work);
     expect(readAreaWork({ card: {} })).toBeUndefined();
+  });
+});
+
+describe('employersIn', () => {
+  it('keeps the ones with a count and a page, the largest first', () => {
+    const url = 'https://rockmart-ga.gov/report.pdf';
+    expect(
+      employersIn({
+        year: 2024,
+        rows: [
+          { name: 'Walmart', people: 300, url },
+          { name: 'Meggitt', people: 700, url },
+          { name: 'The mill', people: 400, url: 'a newspaper' },
+          { name: 'City of Rockmart', people: 0, url },
+        ],
+      }),
+    ).toEqual({
+      year: 2024,
+      rows: [
+        { name: 'Meggitt', people: 700 },
+        { name: 'Walmart', people: 300 },
+      ],
+    });
+  });
+
+  it('is nothing with fewer than two', () => {
+    expect(employersIn({ rows: [{ name: 'Walmart', people: 300, url: 'https://x.co' }] })).toBe(
+      undefined,
+    );
+    expect(employersIn(null)).toBe(undefined);
   });
 });

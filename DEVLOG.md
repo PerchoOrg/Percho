@@ -44,6 +44,17 @@ rotation, not on the way in.
 **Learnings**: no Playwright or Puppeteer on the Mac; `npm i playwright-core` in a scratch folder with `channel: 'chrome'` drives the installed Chrome. `python -m http.server` answers no byte ranges, so a film cannot be sought against it.
 **Next steps**: waits for his 「A 做」 / 「B 做」 / 「C 做」 / 「A 和 B 都做」. To build A: the tap in `feed.tsx` `onTapTarget` (`CARD_TAP_TARGET` pauses today) by which side it lands on, a hold for the pause, `seekTo` to the segment's start in `CommunityFace.tsx`, the dashes back, a `film_turn` usage event, and a row in `lang-words` for the hint.
 
+## 2027-01-02 07:33 UTC — phase1682.2: Where to live and the largest employers for places with no film; six sample places filled
+
+**Objective**: the last two sections a basic card had no way to get, both by a model on the owner's word (「Where to live？这些用 AI 来做就好了」), then two places a level filled end to end for him to look at.
+**Actions**:
+- `area:parts <slug…>|--missing`: one Codex search divides the area into four to seven parts with their cities and a sentence each, kept at `metro_areas.page_data.parts`; `area-detail.ts` reads it where there is no film. Track `area.parts` v1.
+- `city:work` looks up the largest employers where a city's Facts name none (`employersPrompt`, a page for every count). Track `work.employers` v1.
+- Filled, everything but the film: communities manchester-brookhaven (Brookhaven) and bright-water (Snellville); cities Locust Grove and Rockmart; metro areas Greater Boston and Greater Phoenix.
+**Decisions**: "Where to live" asks for no prices, drives or ranks; the page has its figures from other sources.
+**Issues**: the Labor Bureau's keyless door takes 25 calls a day, so the 103 other areas' jobs are some four days' runs.
+**Next steps**: the owner looks at the six; then every place, on his word.
+
 ## 2027-01-02 07:19 UTC — phase1682: a source we may use for every figure of a basic card's page, and importers that run over every place
 
 **Objective**: the owner: every basic card (a place with no film: 17,000 communities, 166 cities, 105 metro areas) is to have a full Explore page, each section from a settled source and not all from a model. He read the list of sources (private page "Explore 来源清单") and ruled on it, 2027-01-01: drive times from our own road server, used as they are and with no word about rush hour (「不用标注什么高峰不高峰的，短一点就短一点」); another source for the metro area's price if Realtor.com's may not be printed, named on the page; property tax from a source and not an estimate; Zillow and Freddie Mac kept and named; What's next, largest employers and Where to live stay Codex's.

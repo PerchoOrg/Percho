@@ -219,6 +219,35 @@ export function buildAreaResearchPrompt(area: {
     .replaceAll('{{MIN_FACTS}}', String(AREA_MIN_FACTS));
 }
 
+/**
+ * The parts alone, for the page of an area with no film (phase1682): what its
+ * "Where to live" prints of each — its name, its cities and one sentence. The
+ * research above asks for the same parts and everything a film weighs them by.
+ * Owner, 2027-01-01, on which of the page's sections a model may write: 「靠 AI
+ * 的这三块没有必要换 …… Where to live？这些用 AI 来做就好了」. PURE.
+ */
+export function areaPartsPrompt(area: {
+  name: string;
+  state: string;
+  /** The Census Bureau's name for it: "Boston-Cambridge-Newton, MA-NH". */
+  censusName?: string | null;
+}): string {
+  return `A home buyer's phone shows a page about ${area.name}, a metropolitan area${area.censusName ? ` (the Census Bureau's "${area.censusName}")` : ` in ${area.state}`}. Its reader is moving there from another part of the country and does not know it. One section, "Where to live", says how the area divides.
+
+Search the web for how people there divide it: a relocation guide, the regional commission, the local newspaper. Divide the area into four to seven parts the way locals name them (by side of the core city, by highway, by water). Every side of the core city belongs to a part, and the core city itself is in one. For each part give:
+- "name": what people there call it, in six words at most ("North, along GA-400");
+- "cities": the four to eight cities or towns that stand for it, the ones a mover would look for a home in, each a real place in this metropolitan area by its own name, in one part only;
+- "known_for": one plain sentence of at most 20 words: what kind of place it is, what is there.
+
+RULES
+- State what is so. No "best", "top", "vibrant", "charming" or "booming", and no advice.
+- No prices, no drive times and no rankings: the page has them from other sources.
+- Never who lives there: no race, ethnicity, national origin, religion, age, income class or family type. Nothing about crime, safety or how good a school is.
+
+Answer with JSON only:
+{"parts":[{"name":"","cities":[""],"known_for":""}]}`;
+}
+
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 const chapterOf = (v: unknown): AreaChapter | null =>
   (AREA_FILM_CHAPTERS as readonly string[]).includes(text(v)) ? (text(v) as AreaChapter) : null;

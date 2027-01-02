@@ -49,6 +49,7 @@
     "area:add": "tsx ../../scripts/admin/add-area.ts",
     "area:costs": "tsx ../../scripts/admin/area-costs.ts",
     "area:figures": "tsx ../../scripts/admin/area-figures.ts",
+    "area:parts": "tsx ../../scripts/admin/area-parts.ts",
     "area:work": "tsx ../../scripts/admin/area-work.ts",
     "city:work": "tsx ../../scripts/admin/city-work.ts",
     "area:seed": "tsx ../../scripts/admin/seed-metro-areas.ts",

@@ -166,6 +166,34 @@ export const TRACKS = {
   // draws (phase1551). Owner 2026-12-30, of the employers being a sentence in a city's
   // Facts today and one Codex step to keep it as figures: 「可以」. A part of its
   // own: no fact is asked for or worded otherwise by it.
+  'area.parts': {
+    kind: 'prompt',
+    en: 'Where to live: the parts of a metro area with no film',
+    zh: 'Where to live：没有影片的都会区分成哪几片',
+    versions: [
+      {
+        v: 1,
+        key: 'abd1d02',
+        since: '2027-01-02T07:45',
+        en: 'The first. One search divides the area into four to seven parts as locals name them, each with the cities that stand for it and one plain sentence. No price, drive, rank or grade, and never who lives there: the page has its figures from other sources.',
+        zh: '第一版。搜一次，按当地人的叫法把都会区分成四到七片，每片给出代表它的城市和一句平实的说明。不写房价、车程、排名，也不写住的是什么人：页面上的数字另有来源。',
+      },
+    ],
+  },
+  'work.employers': {
+    kind: 'prompt',
+    en: 'Work: the largest employers of a city whose Facts name none',
+    zh: 'Work：Facts 里没有雇主的城市，上网查最大雇主',
+    versions: [
+      {
+        v: 1,
+        key: '2f49450',
+        since: '2027-01-02T07:50',
+        en: 'The first. One search for the five or six largest employers with a workplace in the city and how many people each has there, every count from a page that is opened and named. A count for the county, the state or the whole company does not stand in; fewer than two is no list.',
+        zh: '第一版。搜一次，找在本市有工作地点的五六家最大雇主，以及各自在本市有多少人，每个数都要来自打开过的网页并给出网址。全县、全州或全公司的人数不能顶替；不足两家就不列。',
+      },
+    ],
+  },
   'work.figures': {
     kind: 'prompt',
     en: 'Work: employers, jobs and job centres, copied from the Facts',

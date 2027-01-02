@@ -183,20 +183,20 @@ export const PARTS: readonly Part[] = [
     selfStamped: true,
     at: {
       community: null,
-      city: { steps: [], start: 'hand', tracks: ['work.figures'] },
+      city: { steps: [], start: 'hand', tracks: ['work.figures', 'work.employers'] },
       area: { steps: [], start: 'hand', tracks: ['work.figures'] },
     },
   },
   {
     key: 'profile',
-    en: 'A city’s own figures: rankings, history, plans, schools',
-    zh: '城市底数：排名、历史、规划、学校',
+    en: 'A city’s own figures: rankings, history, plans, schools; where to live in a metro area',
+    zh: '城市底数：排名、历史、规划、学校；都会区的 Where to live',
     makers: ['codex', 'code'],
     layer: 'page',
     at: {
       community: null,
       city: { steps: ['profile'], start: 'run', tracks: ['city.profile'] },
-      area: null,
+      area: { steps: [], start: 'hand', tracks: ['area.parts'] },
     },
   },
   {

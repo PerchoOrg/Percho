@@ -395,6 +395,48 @@ export function workFiguresIn(text: string, facts: readonly WorkFact[]): WorkFig
   };
 }
 
+/**
+ * The ask for a city whose Facts name no employer (phase1682): its largest,
+ * looked up. Owner, 2027-01-01: 「最大雇主 …… 这些用 AI 来做就好了」. PURE.
+ */
+export function employersPrompt(city: {
+  name: string;
+  state: string;
+  county?: string | null;
+}): string {
+  return `A home buyer's phone shows a page about ${city.name}, a city in ${city.state}${city.county ? `, in ${city.county} County` : ''}. Its Work section lists the city's largest employers.
+
+Search the web for them: the "Principal Employers" table of the city's or the county's annual financial report, the chamber of commerce, the economic development office, the employer's own page, the local newspaper.
+
+RULES
+- The five or six largest employers with a workplace IN ${city.name}, and how many people each employs at its workplaces there. Never its count for the county, the state or the whole company.
+- Every count is a number written on a page you opened; give that page's address. Leave an employer out when no page gives its count there. Never estimate.
+- Counts from 2018 or later. "year" is the year most of them are of.
+- The name as a person would say it ("Walmart", not "Wal-Mart Stores East, LP"). A school system or the city itself is an employer like any other.
+- An empty list when fewer than two can be found.
+
+Answer with JSON only:
+{"year":0,"rows":[{"name":"","people":0,"url":"https://…"}]}`;
+}
+
+const lookedUpSchema = z.object({
+  year: z.number().nullish(),
+  rows: z.array(z.object({ name: z.string(), people: z.number(), url: z.string() })),
+});
+
+/** The employers of an answer that name a page and a whole number of people; fewer than two is no list. PURE. */
+export function employersIn(value: unknown): NonNullable<CityWork['employers']> | undefined {
+  const parsed = lookedUpSchema.safeParse(value);
+  if (!parsed.success) return undefined;
+  const rows = parsed.data.rows
+    .filter((r) => r.name.trim() && Number.isInteger(r.people) && r.people > 0)
+    .filter((r) => /^https?:\/\//.test(r.url))
+    .map((r) => ({ name: r.name.trim(), people: r.people }))
+    .sort((a, b) => b.people - a.people)
+    .slice(0, 6);
+  return rows.length >= 2 ? { rows, ...YEAR(parsed.data.year) } : undefined;
+}
+
 /** One Codex run, nothing searched: the plan the pipeline's words run on (CLAUDE.md §11.5). */
 export async function askWorkFigures(
   place: { name: string; state: string; level: 'city' | 'area' },

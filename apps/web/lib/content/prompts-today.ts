@@ -4,12 +4,16 @@ import {
   buildPlaceNotesCheckPrompt,
   buildPlaceNotesPrompt,
 } from '@/lib/ai/community-tour-prompt';
-import { buildAreaResearchCheckPrompt, buildAreaResearchPrompt } from '@/lib/cities/area-research';
+import {
+  areaPartsPrompt,
+  buildAreaResearchCheckPrompt,
+  buildAreaResearchPrompt,
+} from '@/lib/cities/area-research';
 import { CITY_FILM_SECTIONS } from '@/lib/cities/chapters';
 import { buildCityResearchPrompt } from '@/lib/cities/city-research';
 import type { PoolPhoto } from '@/lib/cities/photo-pool';
 import { buildCityStoryPrompt } from '@/lib/cities/story';
-import { workFiguresPrompt } from '@/lib/cities/work';
+import { employersPrompt, workFiguresPrompt } from '@/lib/cities/work';
 import { sectionPrompt as factSectionPrompt } from '@/lib/communities/fact-sections';
 import { tierPrompt } from '@/lib/communities/fact-tiers';
 import { buildFactsCheckPrompt } from '@/lib/communities/facts-check';
@@ -289,6 +293,16 @@ export const PROMPTS_TODAY: Record<string, () => string[]> = {
       ...(['community', 'city', 'area'] as const).map((level) =>
         tierPrompt(level, lake, [{ id: 'f1', line: fact.line, why: fact.why }]),
       ),
+    ),
+  'area.parts': () =>
+    all(
+      areaPartsPrompt({ name: 'Greater Milltown', state: 'GA' }),
+      areaPartsPrompt({ name: 'Greater Milltown', state: 'GA', censusName: 'Milltown-Mill, GA' }),
+    ),
+  'work.employers': () =>
+    all(
+      employersPrompt({ name: 'Milltown', state: 'GA' }),
+      employersPrompt({ name: 'Milltown', state: 'GA', county: 'Mill' }),
     ),
   // A city's ask and an area's: the two differ in what "centres" asks for.
   'work.figures': () =>

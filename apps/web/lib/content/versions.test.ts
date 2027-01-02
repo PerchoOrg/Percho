@@ -62,7 +62,9 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   // `scripted` sends what the pictures are chosen by and, for `retell` and `where`, the lines' own.
   'lib/poi/tour-steps/plan.ts': ['pictures.pick', 'lines.retell', 'lines.where'],
   'lib/poi/tour-steps/research.ts': ['research', 'city.research', 'area.research'],
+  '../../scripts/admin/area-parts.ts': ['area.parts'],
   '../../scripts/admin/city-around.ts': ['city.known'],
+  '../../scripts/admin/city-work.ts': ['work.employers'],
   // One of the topics a city's profile looks up, asked alone for a city with no film.
   '../../scripts/admin/city-basics.ts': ['city.profile'],
   '../../scripts/admin/board-chinese.ts': ['translation'],

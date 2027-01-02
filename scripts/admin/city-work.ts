@@ -3,6 +3,8 @@
  * section of its page (phase1551): what its residents do, from the Census
  * Bureau's survey; its largest employers and its count of jobs, copied out of
  * its own Facts by one Codex run with nothing searched (`lib/cities/work.ts`).
+ * Where the Facts name no employer and none is kept, one run looks them up
+ * (phase1682).
  *
  *   pnpm --filter @percho/web city:work <city-slug…> [--dry]
  *   pnpm --filter @percho/web city:work --all [--missing] [--dry]   # cities with no film too
@@ -12,7 +14,14 @@
  * and the run is on the Codex plan. Run it on the Mac, where Codex is.
  */
 import { createClient } from '@supabase/supabase-js';
-import { askWorkFigures, cityWorkSchema, fetchResidentsWork } from '../../apps/web/lib/cities/work';
+import { askJson } from '../../apps/web/lib/cities/ask';
+import {
+  askWorkFigures,
+  cityWorkSchema,
+  employersIn,
+  employersPrompt,
+  fetchResidentsWork,
+} from '../../apps/web/lib/cities/work';
 import {
   type AnyFactRow,
   newestAnswer,
@@ -45,7 +54,7 @@ async function main() {
   if (slugs.length === 0 && !all)
     throw new Error('Usage: pnpm city:work <city-slug…> | --all [--missing] [--dry]');
   const sb = createClient(url, key);
-  const read = sb.from('cities').select('id, slug, name, state, page_data');
+  const read = sb.from('cities').select('id, slug, name, state, county, page_data');
   const { data: cities, error } = await (all ? read : read.in('slug', slugs)).order('slug');
   if (error) throw new Error(error.message);
   for (const slug of slugs) {
@@ -64,11 +73,22 @@ async function main() {
     });
     const facts = printed(await readFactsOf(sb, 'city', city.id));
     const told = await askWorkFigures({ name: city.name, state: city.state, level: 'city' }, facts);
+    const lookUp = !told.employers && !kept.employers;
+    const found = lookUp
+      ? await askJson(employersPrompt(city), {
+          label: 'largest employers',
+          place: city.name,
+          grounded: true,
+        })
+      : null;
+    if (found && !found.ok) say(`  employers: ${found.error}`);
+    const searched = found?.ok ? employersIn(found.value) : undefined;
     const work = {
       ...kept,
       ...(residents ? { residents } : {}),
       ...(told.jobs ? { jobs: told.jobs } : {}),
       ...(told.employers ? { employers: told.employers } : {}),
+      ...(searched ? { employers: searched } : {}),
     };
     say(`${city.slug} — ${city.name}, ${city.state} (${facts.length} facts read)`);
     if (work.residents) {
@@ -99,11 +119,12 @@ async function main() {
       .eq('id', city.id);
     if (failed) throw new Error(`${city.slug}: ${failed.message}`);
     // Only where the run was made: a place with no facts was asked nothing.
-    if (facts.length > 0) {
-      await stamp(sb, { level: 'city', placeId: city.id, model: RESEARCH_CODEX_MODEL }, [
-        'work.figures',
-      ]);
-    }
+    const asked = [
+      ...(facts.length > 0 ? (['work.figures'] as const) : []),
+      ...(found?.ok ? (['work.employers'] as const) : []),
+    ];
+    if (asked.length > 0)
+      await stamp(sb, { level: 'city', placeId: city.id, model: RESEARCH_CODEX_MODEL }, asked);
     say('  kept in page_data.work');
   };
 

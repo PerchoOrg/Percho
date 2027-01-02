@@ -509,6 +509,11 @@ export async function fetchAreaDetail(
       const card = (await readStills(service, 'area', [basic])).get(basic) ?? [];
       photos = coverPhoto(card);
       poster = card[0]?.url;
+      // No film to have been written from parts: the ones asked for alone (`pnpm area:parts`).
+      const kept = parseAreaResearch({
+        parts: (area.page_data as { parts?: unknown }).parts,
+      }).parts;
+      parts = areaParts(kept, area, (await activeCities).data ?? []);
     }
     // A film the owner has not put on show is no part of a basic card's page.
     const { data: cut } = basic
