@@ -30,6 +30,7 @@ import {
 	areaWeather,
 	areaWhere,
 	areaWork,
+	markStarts,
 	weatherChart,
 } from "../../lib/area/sections";
 import { smoothPath } from "../../lib/community/sections";
@@ -209,35 +210,50 @@ function WorkSection({ view }: { view: AreaWorkView }) {
 	);
 }
 
-const DOT = 9;
-const LEVEL = 10;
 /** Above the dots: the state's and the country's names. */
 const MARK_H = 20;
 const at = (x: number) => `${x * 100}%` as const;
 
 function CrimeSection({ view }: { view: AreaCrimeView }) {
-	const base = MARK_H + 4 + view.levels * LEVEL;
+	const base = MARK_H + 4 + view.height;
+	const [width, setWidth] = useState(0);
+	const [words, setWords] = useState<[number, number]>([0, 0]);
+	const starts = markStarts(
+		view.marks.map((m) => m.x),
+		words,
+		width,
+	);
 	return (
 		<Card icon="report" title="Crime" corner={view.corner}>
 			<Text style={shared.measure}>Violent crimes per 100,000 people</Text>
-			<View style={[styles.crime, { height: base + 24 }]}>
+			<View
+				style={[styles.crime, { height: base + 24 }]}
+				onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+			>
+				{view.marks.map((m) => (
+					<View
+						key={m.who}
+						style={[styles.mark, { left: at(m.x), height: base - MARK_H + 6 }]}
+					/>
+				))}
 				{view.marks.map((m, i) => (
-					<View key={m.who}>
-						<View
-							style={[
-								styles.mark,
-								{ left: at(m.x), height: base - MARK_H + 6 },
-							]}
-						/>
-						<View
-							style={[
-								styles.markWords,
-								i === 0 ? { right: at(1 - m.x) } : { left: at(m.x) },
-							]}
-						>
-							<Text style={styles.markWho}>{m.who}</Text>
-							<Text style={styles.markRate}>{m.rate}</Text>
-						</View>
+					<View
+						key={m.who}
+						style={[
+							styles.markWords,
+							{ left: starts[i], opacity: width && words[i] ? 1 : 0 },
+						]}
+						onLayout={(e) => {
+							const wide = e.nativeEvent.layout.width;
+							setWords(([a, b]) => (i === 0 ? [wide, b] : [a, wide]));
+						}}
+					>
+						<Text style={styles.markWho} numberOfLines={1}>
+							{m.who}
+						</Text>
+						<Text style={styles.markRate} numberOfLines={1}>
+							{m.rate}
+						</Text>
 					</View>
 				))}
 				{view.dots.map((d, i) => (
@@ -247,7 +263,13 @@ function CrimeSection({ view }: { view: AreaCrimeView }) {
 						key={i}
 						style={[
 							styles.cityDot,
-							{ left: at(d.x), top: base - DOT - 2 - d.level * LEVEL },
+							{
+								width: view.dot,
+								height: view.dot,
+								marginLeft: -view.dot / 2,
+								left: at(d.x),
+								top: base - view.dot - 2 - d.up,
+							},
 						]}
 					/>
 				))}
@@ -502,10 +524,7 @@ const styles = StyleSheet.create({
 	},
 	cityDot: {
 		position: "absolute",
-		width: DOT,
-		height: DOT,
-		marginLeft: -DOT / 2,
-		borderRadius: DOT / 2,
+		borderRadius: 5,
 		backgroundColor: colors.accent,
 		opacity: 0.6,
 	},

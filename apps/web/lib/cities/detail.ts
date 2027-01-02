@@ -60,6 +60,7 @@ import {
 } from './links';
 import { fetchCityCommunities, fetchCityPeers } from './peers';
 import { cityPeople, withPeopleStat } from './population';
+import { STATE_NAMES } from './state-fips';
 import { readCityWork } from './work';
 
 export interface CityFilm {
@@ -374,6 +375,12 @@ export async function fetchCityDetail(
   const shared: CityFundamentals = {
     ...named,
     stats: withPeopleStat(named.stats, cityPeople(city.slug, city.page_data)),
+    // The state is named on other sections too ("among Georgia public schools"),
+    // and a place too small for the Census has no comparison to name it (Tate).
+    compare: {
+      ...named.compare,
+      against: named.compare.against || (STATE_NAMES[city.state] ?? city.state),
+    },
   };
 
   // None of these reads needs another's answer but `peers`, which waits for

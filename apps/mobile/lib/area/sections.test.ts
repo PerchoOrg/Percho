@@ -9,6 +9,7 @@ import {
 	areaWork,
 	dollars,
 	jobsShort,
+	markStarts,
 	weatherChart,
 } from "./sections";
 
@@ -215,8 +216,13 @@ describe("a metro area's sections", () => {
 			usRate: 328,
 		};
 		const view = areaCrime({ ...area, crime });
-		expect(view?.dots.map((d) => d.level)).toEqual([0, 1, 0, 0, 0, 0]);
-		expect(view?.levels).toBe(2);
+		expect(view?.dots.map((d) => d.up)).toEqual([0, 10, 0, 0, 0, 0]);
+		expect(view?.height).toBe(20);
+		// Chicagoland has 144 cities, most of them low: smaller dots, not a tower.
+		const many = Array.from({ length: 144 }, (_, i) => 20 + i / 2);
+		const tall = areaCrime({ ...area, crime: { ...crime, rates: many } });
+		expect(tall?.dot).toBeLessThan(view?.dot ?? 0);
+		expect(tall?.height).toBeLessThanOrEqual(135);
 		expect(view?.dots[5]?.x).toBeCloseTo(0.915);
 		expect(view?.ticks.map((t) => t.say)).toEqual([
 			"0",
@@ -229,6 +235,19 @@ describe("a metro area's sections", () => {
 		expect(view?.line).toBe("Each dot is a city. Half are at 111 or lower.");
 		expect(view?.note).toBe("6 of 9 cities have figures · source: FBI");
 		expect(areaCrime(area)).toBeNull();
+	});
+
+	it("keeps the two rates' words on the card and apart", () => {
+		// At their lines where there is room.
+		expect(markStarts([0.5, 0.55], [60, 120], 320)).toEqual([100, 176]);
+		// Hartford: the state's name is longer than what lies left of its line.
+		expect(markStarts([0.18, 0.55], [105, 60], 320)).toEqual([0, 176]);
+		// Pittsburgh: and the country's line is under it.
+		expect(markStarts([0.15, 0.22], [111, 60], 320)).toEqual([0, 111]);
+		// Fayetteville: the state's is the higher, near the right end.
+		expect(markStarts([0.55, 0.89], [60, 85], 320)).toEqual([116, 235]);
+		// Both near the right end: the lower gives way too.
+		expect(markStarts([0.9, 0.95], [60, 85], 320)).toEqual([175, 235]);
 	});
 
 	it("Weather: the card's two figures, and the year January first", () => {

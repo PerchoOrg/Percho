@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 09:55 UTC — phase1692: the crime line of a large metro area, drawn to fit
+
+**Objective**: the metro areas' Crime section was drawn for Greater Atlanta; now 84 have it, and some did not fit.
+**Actions**: `apps/mobile/lib/area/sections.ts` (`DOTS`, `piled`, `markStarts`), `components/area/AreaSections.tsx`, `apps/web/lib/cities/detail.ts` (the state's name).
+**Issues**:
+- Chicagoland's 144 cities stood 430 points tall, Greater Philadelphia's 250: eight metro areas over 135.
+- The state's name ran off the card where its rate is low ("nnecticut 110"), or into "U.S. 328": twenty of 84 cut or touching, most by a little.
+- Tate: "among  public schools". The state was named by the Census comparison, which a place of 800 people has none of.
+**Resolution**: the dot is 9 points, 6 where the stack would pass 135, 4 where it still would; Greater Atlanta's is as it was. The two rates' words are measured and moved in from the edge and from each other, in any language. The state's name is the city's own where there is no comparison; that is read on the server and there now. The drawing waits for an OTA or the next build.
+**Verified**: in the simulator, muted: Chicagoland, Greater Pittsburgh, Greater Hartford.
+
 ## 2027-01-02 09:45 UTC — phase1691: the nearest hospital is named, and one sale is no median
 
 **Objective**: read the 67 filled cities and the metro areas as a phone draws them, and put right what shows wrong.

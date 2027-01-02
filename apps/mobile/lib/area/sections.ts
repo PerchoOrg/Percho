@@ -274,9 +274,12 @@ export function areaCommute(d: Area): AreaFigureView | null {
 
 export interface AreaCrimeView {
 	corner: string;
-	/** A dot a city: how far along the line, and how many lie under it. */
-	dots: { x: number; level: number }[];
-	levels: number;
+	/** A dot a city: how far along the line, and how far above it, in points. */
+	dots: { x: number; up: number }[];
+	/** A dot's width, smaller where many cities would stack high. */
+	dot: number;
+	/** What the dots take above the line. */
+	height: number;
 	/** The state and the country, the lower first. */
 	marks: { who: string; rate: number; x: number }[];
 	ticks: { say: string; x: number }[];
@@ -284,8 +287,34 @@ export interface AreaCrimeView {
 	note: string;
 }
 
-/** Two dots closer than this share of the line would cover each other. */
-const DOT_APART = 0.03;
+/**
+ * A dot's size in points, the step from one to the next above it, and the share
+ * of the line under which two would cover each other. The largest that keeps
+ * the stack under `TALLEST`: Chicagoland's 144 cities stood 430 points tall.
+ */
+const DOTS = [
+	{ dot: 9, level: 10, apart: 0.03 },
+	{ dot: 6, level: 6.6, apart: 0.02 },
+	{ dot: 4, level: 4.7, apart: 0.014 },
+] as const;
+const TALLEST = 135;
+
+/** The rates as dots of this size, each put on top of those it would cover. */
+function piled(
+	rates: readonly number[],
+	top: number,
+	{ dot, level: step, apart }: (typeof DOTS)[number],
+): Pick<AreaCrimeView, "dots" | "dot" | "height"> {
+	const last: number[] = [];
+	const dots = rates.map((rate) => {
+		const x = rate / top;
+		let under = last.findIndex((l) => x - l >= apart);
+		if (under < 0) under = last.length;
+		last[under] = x;
+		return { x, up: under * step };
+	});
+	return { dots, dot, height: last.length * step };
+}
 
 /**
  * The cities' rates on one line, dots that would cover each other stacked.
@@ -299,19 +328,14 @@ export function areaCrime(d: Area): AreaCrimeView | null {
 	const most = Math.max(...rates, crime.stateRate, crime.usRate);
 	const step = most > 1000 ? 500 : 200;
 	const top = Math.ceil(most / step) * step;
-	const last: number[] = [];
-	const dots = rates.map((rate) => {
-		const x = rate / top;
-		let level = last.findIndex((l) => x - l >= DOT_APART);
-		if (level < 0) level = last.length;
-		last[level] = x;
-		return { x, level };
-	});
+	const [large, ...smaller] = DOTS;
+	let pile = piled(rates, top, large);
+	for (const size of smaller)
+		if (pile.height > TALLEST) pile = piled(rates, top, size);
 	const half = rates[Math.ceil(rates.length / 2) - 1];
 	return {
 		corner: String(crime.year),
-		dots,
-		levels: last.length,
+		...pile,
 		marks: [
 			{ who: crime.against, rate: crime.stateRate },
 			{ who: "U.S.", rate: crime.usRate },
@@ -325,6 +349,26 @@ export function areaCrime(d: Area): AreaCrimeView | null {
 		line: `Each dot is a city. Half are at ${half} or lower.`,
 		note: `${rates.length} of ${crime.cities} cities have figures · source: FBI`,
 	};
+}
+
+/**
+ * Where the two rates' words start, in points: the lower's end at its line and
+ * the higher's begin at theirs, moved in where they would run off the card or
+ * into each other ("Connecticut 110" was cut to "nnecticut 110").
+ */
+export function markStarts(
+	lines: readonly number[],
+	words: readonly number[],
+	width: number,
+): [number, number] {
+	const [low = 0, high = 0] = words;
+	let first = Math.max(0, (lines[0] ?? 0) * width - low);
+	const second = Math.min(
+		Math.max((lines[1] ?? 0) * width, first + low),
+		width - high,
+	);
+	first = Math.min(first, second - low);
+	return [first, second];
 }
 
 // ─── weather ────────────────────────────────────────────────────────────────
