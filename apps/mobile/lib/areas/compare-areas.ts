@@ -11,10 +11,10 @@
  * A ranked list of 29 counties is the wrong shape for that question; three
  * columns is the right one.
  *
- * ── The one difference from `lib/listing/compare.ts` ───────────────────────
+ * ── Why a row may mark its best cell ───────────────────────────────────────
  *
- * That table deliberately marks no winner, because ranking whole HOMES on a
- * composite would be our opinion dressed as a fact. Here a row is a single
+ * Ranking whole HOMES on a composite would be our opinion dressed as a fact.
+ * Here a row is a single
  * measured quantity with an agreed direction — a lower tax bill is lower for
  * everyone — so marking the best cell in a row states an arithmetic fact, not
  * a preference. What stays absent is the same thing: there is no total, no

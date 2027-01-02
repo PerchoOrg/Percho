@@ -7,8 +7,6 @@
     "./city": "./src/city.ts",
     "./community-compare": "./src/community-compare.ts",
     "./community-profile": "./src/community-profile.ts",
-    "./compare-table": "./src/compare-table.ts",
-    "./compare-take": "./src/compare-take.ts",
     "./dims": "./src/dims.ts",
     "./figure-frame": "./src/figure-frame.ts",
     "./finder": "./src/finder.ts",

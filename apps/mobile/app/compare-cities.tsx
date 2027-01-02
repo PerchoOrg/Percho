@@ -33,6 +33,13 @@ import { useFinderStore } from "../state/finder";
 
 type TabKey = "facts" | "numbers" | "life" | "cost";
 
+/** What the payment is worked on, by what the prices are. */
+const PAY_BASIS = {
+	sold: "on the median price",
+	census: "on the median value",
+	each: "on each city’s price",
+} as const;
+
 export default function CompareCitiesScreen() {
 	const { slugs } = useLocalSearchParams<{ slugs?: string }>();
 	const { state, retry } = useCompared<CityDetailDTO>(slugs, {
@@ -55,7 +62,7 @@ export default function CompareCitiesScreen() {
 						numbers: cityNumberSections(cities, { to, work }),
 						life: cityLifeSection(cities),
 						pay: cityPayPlaces(cities),
-						sold: priceBasis(cities).sold,
+						basis: priceBasis(cities).basis,
 						facts: cities.map((c) => c.facts ?? { good: [], watch: [] }),
 					}
 				: null,
@@ -126,7 +133,8 @@ export default function CompareCitiesScreen() {
 				<>
 					<PayCard
 						places={view.pay}
-						basis={view.sold ? "on the median price" : "on the median value"}
+						basis={PAY_BASIS[view.basis]}
+						marked={view.basis !== "each"}
 					/>
 					<Foot>
 						30-year loan. Tax and insurance are filled in for each city. A
