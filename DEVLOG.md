@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 07:19 UTC — phase1682: a source we may use for every figure of a basic card's page, and importers that run over every place
+
+**Objective**: the owner: every basic card (a place with no film: 17,000 communities, 166 cities, 105 metro areas) is to have a full Explore page, each section from a settled source and not all from a model. He read the list of sources (private page "Explore 来源清单") and ruled on it, 2027-01-01: drive times from our own road server, used as they are and with no word about rush hour (「不用标注什么高峰不高峰的，短一点就短一点」); another source for the metro area's price if Realtor.com's may not be printed, named on the page; property tax from a source and not an estimate; Zillow and Freddie Mac kept and named; What's next, largest employers and Where to live stay Codex's.
+**Actions**, source by source:
+- **Drives**: OSRM on this Mac over OpenStreetMap's roads of five states (`scripts/osrm/`, `com.percho.osrm`, 127.0.0.1:5055; `lib/communities/osrm.ts` asks it first and the public demo server after). Communities: `community:commute <slug…>|--all`. Cities: `lib/cities/city-drives.ts`, `city:drives`. Google's Routes is left to `buyer-brief.ts` alone. Both stored figures (`offPeak`, `rush`) are the same number: installed apps need the two.
+- **No rush hour** in the app, the site, Community Picks' wording, Search's filter ("Drive to work") and the two comparisons, in all five languages.
+- **A metro area's price**: Zillow's own Metro and County files (`area-figures.ts`), in place of Realtor.com's median listing price on FRED. **Its commute**: the survey's two whole tables (ACS 2025), in place of the Census API and Census Reporter, which turned away 93 of 107 areas. County names from TIGERweb. Every area has a NOAA station now (`area-weather-stations.json`, 107).
+- **Property tax**: `lib/areas/county-tax.ts`, `county:tax`: the Census Bureau's tax paid over home value, for 197 counties of Georgia and Washington, in place of 29 hand-typed estimates. A city's page reads it itself (`CityDetail.propertyTaxPct`), no longer off one of its communities.
+- **Crime**: 259 forces asked of the FBI's yearly file in place of 91; 181 with a full year in place of 78.
+- **Importers over every place**: `community:highway`, `community:safety`, `community:police` take `--missing`; `city:work` takes cities with no film and runs three at once; `city:basics` is new (Census figures, location line, drives, What's next) and is read by `lib/cities/basics.ts`.
+- **Convenience with no photographs**: the nearest grocery, pharmacy, park, library and hospital as rows, on a community's page as on a city's. `NEAREST_KINDS` grew by pharmacy and library.
+- Zillow and OpenStreetMap are in a city page's Sources; the payment calculator says "Rate: Freddie Mac."
+**Decisions**: free-flow minutes over Google's: 352 drives of 90 cities differ from Google's off-peak by a median of one minute, 5% by more than ten. ACS 2020–2024 for the tax: the 2025 table of tax paid answers 401. The county's rate is what owners pay, which runs under a new buyer's first bill (`import-ga-millage.ts` says why); it is still a figure with a source where there was a guess.
+**Issues**: Zillow has no row for two areas (Dayton, the Hudson Valley): no headline price there, their counties have one. Connecticut's three have no price by county (its counties were redrawn). 78 of 259 forces did not report twelve months. The prompts of a city film still explain "~37 min · 55 at rush"; a new city's facts carry one figure, which they allow. Films already made say the old minutes aloud.
+**Checks**: `pnpm check` in parts after merging main, all pass. Each importer run on a few places; the four communities tried (windward, sawnee-village, anatole, surfside-club-estates) hold their new drives, road, safety and police rows, their pages not rebuilt.
+**Order that matters**: the site refuses a community page with an unknown `nearest` kind, so this is deployed before any `community:profile` runs from it.
+**Next steps**: `county:tax --apply`; two sample places a level for the owner; then, on his word, every place, and the OTA.
+
 ## 2027-01-02 07:10 UTC — phase1681.2: OTA of Compare without homes and with a price for every city, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1681, after seeing the price before and after.

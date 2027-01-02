@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App and site: a drive is one figure, by car. The second figure for rush hour is gone, in Search's drive-to-work filter too. On the site now; on phones with the next update
+- App: a community with no tour yet lists its nearest grocery, pharmacy, park, library and hospital. With the next update, as each page is filled
 - App: on Saved, Compare is for communities, cities and metro areas. Homes are saved as before and are no longer compared. On phones now in every version from 1.1.2 to 1.3.0
 - App: comparing a city in Washington with one in Georgia shows a price for both, and says under each whether it is what homes sold for or the Census value. One of them could be blank, in the monthly payment too. On phones now in every version from 1.1.2 to 1.3.0
 - App: Alpharetta, Buford, Cumming, Duluth, Johns Creek, Peachtree Corners, Sugar Hill and Suwanee now show the average trip to work, on their pages and when compared. There now without an update
