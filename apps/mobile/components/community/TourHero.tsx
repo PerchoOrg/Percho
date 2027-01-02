@@ -17,9 +17,14 @@ import type { TourSegment } from "@percho/shared/tour-buckets";
  *     white and underlined ("A" off the same demo); over the switch, while the
  *     film plays, the full-screen button (his 「需要全屏按钮」) and, beside it,
  *     the feed card's button for the subtitles (phase1607);
- *   · one continuous line along the foot, as on the feed card (phase1084):
- *     the film's progress, which a touch moves; among the photos, how far
- *     through them.
+ *   · a line along the foot, as on the feed card: the film's progress, a dash
+ *     a picture (phase1687), which a touch moves; among the photos, one line,
+ *     how far through them.
+ *
+ * The film is gone through as on the feed card (phase1687; owner, 2027-01-02:
+ * 「explore 里的那个视频也得有这个功能」): a tap on the right turns to the next
+ * picture, on the left to the one before, a hold stops it, and a tap plays a
+ * stopped one on (phase1689).
  *
  * Gone with it: the thumbs-down, the count beside Photos and the "3 / 51"
  * over them, the bar cut into the film's parts with their names under it
@@ -37,6 +42,7 @@ import {
 	type MutableRefObject,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
@@ -51,14 +57,17 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { CommunityPhotoDTO } from "../../lib/community/detail-dto";
 import { awayDistance } from "../../lib/community/explore";
+import { turnStep, turnTo } from "../../lib/feed/film-turn";
 import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
 import { setMuted } from "../../lib/media/mute";
 import { letGo, takeOver } from "../../lib/media/one-player";
 import { portraitFrame } from "../../lib/media/portrait";
+import { noteReached, noteSkim } from "../../lib/usage/film-skim";
 import { useFilmWatch } from "../../lib/usage/use-film-watch";
 import { useSoundStore } from "../../state/sound";
 import { useSubtitlesStore } from "../../state/subtitles";
@@ -212,13 +221,22 @@ const TIME_UPDATE_INTERVAL_S = 0.25;
  * back to where the buyer just left (CardVideo has the long version).
  */
 const SEEK_HOLD_MS = 1500;
-/** A tick this close to the seek's target, in seconds, is the seek landing. */
+/**
+ * A tick this far past the seek's target, in seconds, is the seek landing. One
+ * before it is not: a turn made in a picture's last second asks for a place
+ * less than that away.
+ */
 const SEEK_LANDED_S = 1.5;
+const SEEK_SHORT_S = 0.3;
+/** How long a finger stays down before it is a hold, as on the card. */
+const HOLD_MS = 300;
 
 /** The line along the foot: its weight, how far up, and the band a finger gets. */
 const LINE_H = 3;
 const LINE_BOTTOM = 12;
 const LINE_HIT = 28;
+/** Between two pictures' dashes, the feed card's. */
+const DASH_GAP = 3;
 /** Line → the bottom row. */
 const FOOT_GAP = 10;
 /** A film with no subtitles; one array, so its lines are not laid at every tick. */
@@ -319,7 +337,8 @@ function TourVideo({
 			const at = currentTime / dur;
 			const h = hold.current;
 			if (h) {
-				const landed = Math.abs(at - h.at) * dur < SEEK_LANDED_S;
+				const past = (at - h.at) * dur;
+				const landed = past > -SEEK_SHORT_S && past < SEEK_LANDED_S;
 				if (Date.now() < h.until && !landed) return;
 				hold.current = null;
 			}
@@ -467,9 +486,13 @@ export function TourHero(props: TourHeroProps) {
 		}
 	};
 
-	// A tap on the film holds it, and another lets it go (phase681; owner:
-	// 「点击视频应该可以暂停 而不是全屏，只有点击放大按钮才这样」).
+	// Stopped by a hold, or by a tap on a film with no cut to turn by (phase681; owner: 「点击视频应该可以暂停 而不是全屏，只有点击放大按钮才这样」).
 	const [paused, setPaused] = useState(false);
+	const ends = segments.map((s) => s.endFraction);
+	const turns = ends.length > 1;
+	const note = (what: Parameters<typeof noteSkim>[1]) => {
+		if (watchId) noteSkim(watchId, what);
+	};
 	// The film's end is the photos when there are some (phase1087) — at the
 	// whole screen too, which it leaves. With none it loops.
 	const onEnd = useCallback(() => {
@@ -477,12 +500,59 @@ export function TourHero(props: TourHeroProps) {
 		setMode("photos");
 	}, [expanded, onToggleExpand]);
 
+	// A tap on the film, as on the feed card: a stopped one goes on, one cut
+	// into pictures turns (`lib/feed/film-turn.ts`). On from the last picture is
+	// what the film's end is here: the photos, or its start.
+	const onFilmTap = (e: GestureResponderEvent) => {
+		if (paused || !turns) {
+			setPaused(!paused);
+			return;
+		}
+		const step = turnStep(e.nativeEvent.pageX, width);
+		note(step === 1 ? "turns" : "backs");
+		const to = turnTo(ends, ratio, step);
+		seekRef.current?.(to);
+		if (step === 1 && to === 0) {
+			if (watchId) noteReached(watchId, 1);
+			if (stills) onEnd();
+		} else if (watchId) noteReached(watchId, to);
+	};
+
 	// A finger on the line along the foot: where it is, 0..1, while it is down.
-	// The film is asked to go there when it lifts, as on the feed card.
+	// The film is asked to go there when it lifts, as on the feed card. The
+	// gesture handler's pan and not a responder (phase1687): on a pushed page
+	// iOS takes a drag to the right for the way back, and a responder's touch
+	// with it, so the line could only be dragged left (`Slider` has the same).
 	const [dragAt, setDragAt] = useState<number | null>(null);
 	const lineWidth = width - 24;
-	const along = (e: GestureResponderEvent) =>
-		Math.min(Math.max(e.nativeEvent.locationX / lineWidth, 0), 1);
+	const along = (x: number) => Math.min(Math.max(x / lineWidth, 0), 1);
+	const onLine = {
+		down: (x: number) => {
+			note("drags");
+			setDragAt(along(x));
+		},
+		move: (x: number) => setDragAt(along(x)),
+		up: (x: number) => {
+			const to = along(x);
+			seekRef.current?.(to);
+			if (watchId) noteReached(watchId, to);
+			setDragAt(null);
+		},
+	};
+	// The pan is made once; it reads what is current through this.
+	const line = useRef(onLine);
+	line.current = onLine;
+	const scrub = useMemo(
+		() =>
+			Gesture.Pan()
+				.runOnJS(true)
+				.minDistance(0)
+				.onBegin((e) => line.current.down(e.x))
+				.onUpdate((e) => line.current.move(e.x))
+				// A touch that never moved ends here too, without `onEnd`.
+				.onFinalize((e) => line.current.up(e.x)),
+		[],
+	);
 	const scrubs = !!videoUrl && !showingPhotos;
 	const lineAt =
 		dragAt ??
@@ -496,9 +566,15 @@ export function TourHero(props: TourHeroProps) {
 		<View style={{ width, height, backgroundColor: explore.overlayBg }}>
 			{videoUrl ? (
 				<Pressable
-					onPress={() => setPaused((was) => !was)}
+					onPress={onFilmTap}
+					delayLongPress={HOLD_MS}
+					onLongPress={() => {
+						if (paused) return;
+						note("holds");
+						setPaused(true);
+					}}
 					accessibilityRole="button"
-					accessibilityLabel={paused ? "Play" : "Pause"}
+					accessibilityLabel={paused ? "Play" : turns ? "Next photo" : "Pause"}
 				>
 					<TourVideo
 						url={videoUrl}
@@ -777,35 +853,52 @@ export function TourHero(props: TourHeroProps) {
 				</View>
 			</View>
 
-			{/* One line along the foot, as on the feed card (phase1084). */}
+			{/* Along the foot, as on the feed card: a dash a picture of the film
+			    (phase1687), one line for the photos or a film with no cut. */}
 			{hasLine && (
-				<View
-					style={[
-						styles.lineBand,
-						{ bottom: LINE_BOTTOM - (LINE_HIT - LINE_H) / 2 + lift },
-					]}
-					accessibilityLabel={showingPhotos ? undefined : "Tour progress"}
-					{...(scrubs
-						? {
-								onStartShouldSetResponder: () => true,
-								onMoveShouldSetResponder: () => true,
-								onResponderTerminationRequest: () => false,
-								onResponderGrant: (e: GestureResponderEvent) =>
-									setDragAt(along(e)),
-								onResponderMove: (e: GestureResponderEvent) =>
-									setDragAt(along(e)),
-								onResponderRelease: (e: GestureResponderEvent) => {
-									seekRef.current?.(along(e));
-									setDragAt(null);
-								},
-								onResponderTerminate: () => setDragAt(null),
-							}
-						: { pointerEvents: "none" as const })}
-				>
-					<View style={styles.lineTrack} pointerEvents="none">
-						<View style={[styles.lineFill, { width: `${lineAt * 100}%` }]} />
+				<GestureDetector gesture={scrub}>
+					<View
+						style={[
+							styles.lineBand,
+							{ bottom: LINE_BOTTOM - (LINE_HIT - LINE_H) / 2 + lift },
+						]}
+						accessibilityLabel={showingPhotos ? undefined : "Tour progress"}
+						pointerEvents={scrubs ? "auto" : "none"}
+						collapsable={false}
+					>
+						{turns && !showingPhotos ? (
+							<View style={styles.dashes} pointerEvents="none">
+								{ends.map((end, i) => {
+									const from = i === 0 ? 0 : (ends[i - 1] ?? 0);
+									const share = Math.max(end - from, 1e-6);
+									const done = Math.min(
+										Math.max((lineAt - from) / share, 0),
+										1,
+									);
+									return (
+										<View
+											key={end}
+											style={[
+												styles.lineTrack,
+												{ flexGrow: share, flexBasis: 0 },
+											]}
+										>
+											<View
+												style={[styles.lineFill, { width: `${done * 100}%` }]}
+											/>
+										</View>
+									);
+								})}
+							</View>
+						) : (
+							<View style={styles.lineTrack} pointerEvents="none">
+								<View
+									style={[styles.lineFill, { width: `${lineAt * 100}%` }]}
+								/>
+							</View>
+						)}
 					</View>
-				</View>
+				</GestureDetector>
 			)}
 
 			{/* Who took the photo on screen — Google asks for the author wherever
@@ -968,6 +1061,7 @@ const styles = StyleSheet.create({
 		height: LINE_HIT,
 		justifyContent: "center",
 	},
+	dashes: { flexDirection: "row", gap: DASH_GAP },
 	lineTrack: {
 		height: LINE_H,
 		borderRadius: LINE_H / 2,

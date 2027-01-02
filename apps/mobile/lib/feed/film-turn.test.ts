@@ -55,8 +55,8 @@ describe("turnTo", () => {
 		expect(turnTo(ENDS, 0.3, -1)).toBe(0);
 	});
 
-	it("goes on from the last picture to the film's end", () => {
-		expect(turnTo(ENDS, 0.9, 1)).toBe(1);
+	it("starts the film over from the last picture with no page after it", () => {
+		expect(turnTo(ENDS, 0.9, 1)).toBe(0);
 	});
 
 	it("goes on from the last picture to where the page after the film begins", () => {
