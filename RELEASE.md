@@ -19,7 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
-- App: for agents, Community Picks and Communities and homes open with the communities already there, on the list and on the map. They used to stay empty for two to six seconds. Goes to phones with the next update
+- App: for agents, Community Picks and Communities and homes open with the communities already there, on the list and on the map. They used to stay empty for two to six seconds. On phones now in every version from 1.1.2 to 1.3.0
 - App: for agents, communities and homes to send are chosen on one page. The + in a conversation has "Communities and homes" in place of "One community" and "Homes for sale". One search box takes a city, a community, an address, an FMLS number or a Zillow link, and a switch under it turns between communities and homes. What you searched for, your filters and what you picked stay as you switch. Pick up to five, of both kinds if you like, and each goes as its own card. On phones now in every version from 1.1.2 to 1.3.0
 - App: for agents, look before you pick. Wherever you choose homes or communities to send, tap one to open its page, and tap the circle to pick it. The page has Select or Remove at the bottom and takes you back to the list where you were. The small photos over the button open too. A home that is pending or under contract now says so beside its price. On phones now in every version from 1.1.2 to 1.3.0
 - App: for agents, the “…” on a client's Community Picks list opens without the client's name over its buttons; the page already says it. On phones now in every version from 1.1.2 to 1.3.0

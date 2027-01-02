@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 06:05 UTC — phase1680.1: OTA of Community Picks opening with its places on it, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1680.
+**Published**, phase1680's 5 files in the app and the shared package, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/95aa6264-2bec-46bf-8bca-64febfc56949`, on `199ee8a1`.
+- 1.2.0 (36, `18e8bc6a`): `ota/81a84aea-e379-40e6-85af-b9cf5d0f816b`, on `89d684cf`.
+- 1.1.4 (33, `8aeb975e`): `ota/748974cd-b4f8-49d4-a626-f8b1a47c0c22`, on `993698c6`.
+- 1.1.3 (27, `d4a72525`): `ota/c197c096-9f34-443d-8f80-109cc7c31525`, on `6cd54aee`.
+- 1.1.2 (25, `e762540b`): `ota/93734717-fe1c-45fd-b006-aadcded02b57`, on `2dc6d53d`.
+
+**Issues**: none; the files it changes were the same in all five as on main.
+**Checks**: all five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 2,011 / 2,004 / 2,004 / 2,003 / 2,003 tests passed, the last two with the known `question-frames` failure. In a muted simulator, removed since, with the stand-in that answers as late as the live site did: 1.3.0's and 1.1.2's trees from the ＋ to the map with its marks at once, a community ticked and sent, and Community Picks. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it and no request to `picks/preview`.
+**Not checked**: a real phone; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Next steps**: none. `picks/preview` should go quiet in `request_timings` as phones take the update. Kit: `~/.config/percho/session-notes/picks-open-at-once-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/walk.sh`).
+
 ## 2027-01-02 05:53 UTC — phase1680: the page an agent picks places on opens with them
 
 **Objective**: the owner, of Community Picks and "Communities and homes" from a conversation's ＋: 「大概花了两到三秒钟去 load 这个地图 … 和这个主 tab 里边的地图 … 时间相差太多 … 我还没开始搜索呢，你查一查」.
