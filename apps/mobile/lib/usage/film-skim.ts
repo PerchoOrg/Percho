@@ -19,11 +19,27 @@ export interface FilmSkim {
 	holds: number;
 }
 
+const NONE: FilmSkim = { turns: 0, backs: 0, drags: 0, holds: 0 };
+
 const counts = new Map<string, FilmSkim>();
+/** The furthest a turn or the bar took each film, 0..1. */
+const furthest = new Map<string, number>();
 
 export function noteSkim(filmId: string, what: keyof FilmSkim): void {
-	const now = counts.get(filmId) ?? { turns: 0, backs: 0, drags: 0, holds: 0 };
+	const now = counts.get(filmId) ?? NONE;
 	counts.set(filmId, { ...now, [what]: now[what] + 1 });
+}
+
+/** A turn can outrun what the player says: where it took the film is said here. */
+export function noteReached(filmId: string, at: number): void {
+	furthest.set(filmId, Math.max(furthest.get(filmId) ?? 0, Math.min(at, 1)));
+}
+
+/** The furthest place noted, 0..1, and it is forgotten. */
+export function takeReached(filmId: string): number {
+	const at = furthest.get(filmId) ?? 0;
+	furthest.delete(filmId);
+	return at;
 }
 
 /** The film's counts, and they are forgotten. Only what happened: no zeros. */
