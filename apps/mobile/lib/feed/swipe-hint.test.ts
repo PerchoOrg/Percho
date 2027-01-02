@@ -22,6 +22,24 @@ describe("swipeHintOwed", () => {
 	});
 });
 
+describe("the tap that turns a picture", () => {
+	const swiped = { ...film, onDone: true, canTurn: true, turnDone: false };
+
+	it("is told once the swipes are, over a film cut into pictures", () => {
+		expect(swipeHintOwed(swiped)).toBe("turn");
+		expect(swipeHintOwed({ ...swiped, canGoBack: true })).toBe("back");
+		expect(swipeHintOwed({ ...swiped, canGoBack: true, backDone: true })).toBe(
+			"turn",
+		);
+		expect(swipeHintOwed({ ...swiped, onDone: false })).toBe("on");
+	});
+
+	it("is not told again, nor over a film with no cut", () => {
+		expect(swipeHintOwed({ ...swiped, turnDone: true })).toBe(null);
+		expect(swipeHintOwed({ ...swiped, canTurn: false })).toBe(null);
+	});
+});
+
 describe("hintFade", () => {
 	it("is whole while the card gives way, gone before the turn is half done", () => {
 		expect(hintFade(0)).toBe(1);

@@ -91,6 +91,21 @@ export interface FilmWatchEvent extends UsageBase {
 	durationMs: number;
 	/** Times it ran off the end and started over. */
 	loops: number;
+	/**
+	 * The furthest place in the film that was on screen, by playing or by a
+	 * turn (phase1685): `playedMs` alone cannot say how far a viewer who turned
+	 * the pictures got. Absent from an app older than that.
+	 */
+	reachedMs?: number;
+	/**
+	 * How it was gone through beside watching (phase1685, `film-skim.ts`): taps
+	 * that turned to the next picture and to the one before, touches on the
+	 * bar, and holds that stopped it. Each absent when there was none.
+	 */
+	turns?: number;
+	backs?: number;
+	drags?: number;
+	holds?: number;
 }
 
 export interface SaveEvent extends UsageBase {
@@ -221,9 +236,16 @@ export interface WatchTally {
 	last: number | null;
 	playedS: number;
 	loops: number;
+	/** The furthest position heard, in seconds. */
+	reachedS: number;
 }
 
-export const EMPTY_TALLY: WatchTally = { last: null, playedS: 0, loops: 0 };
+export const EMPTY_TALLY: WatchTally = {
+	last: null,
+	playedS: 0,
+	loops: 0,
+	reachedS: 0,
+};
 
 /**
  * The longest step between two ticks that still counts as playing. Ticks come
@@ -238,12 +260,14 @@ export function addTick(
 	currentTime: number,
 	duration: number,
 ): WatchTally {
-	if (tally.last == null) return { ...tally, last: currentTime };
+	const reachedS = Math.max(tally.reachedS, currentTime);
+	if (tally.last == null) return { ...tally, last: currentTime, reachedS };
 	const step = currentTime - tally.last;
 	if (step >= 0) {
 		return {
 			...tally,
 			last: currentTime,
+			reachedS,
 			playedS: step <= MAX_PLAY_STEP_S ? tally.playedS + step : tally.playedS,
 		};
 	}

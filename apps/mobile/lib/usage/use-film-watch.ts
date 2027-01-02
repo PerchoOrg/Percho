@@ -5,6 +5,7 @@
  */
 import { useEffect } from "react";
 import { EMPTY_TALLY, type FilmWatchEvent, addTick } from "./events";
+import { takeSkim } from "./film-skim";
 import { trackUsage } from "./track";
 
 /** Under this much film time nothing is reported: a card swiped straight past. */
@@ -27,6 +28,8 @@ export function useFilmWatch(
 ): void {
 	useEffect(() => {
 		if (!filmId || !active) return;
+		// What was counted while it was not in front is not this stretch's.
+		takeSkim(filmId);
 		let tally = EMPTY_TALLY;
 		// Read on each tick: by the cleanup the player may have been released.
 		let duration = 0;
@@ -36,7 +39,11 @@ export function useFilmWatch(
 		});
 		return () => {
 			sub.remove();
-			if (tally.playedS < MIN_PLAYED_S) return;
+			const skim = takeSkim(filmId);
+			// A film turned through in under a second of play was still gone through.
+			if (tally.playedS < MIN_PLAYED_S && Object.keys(skim).length === 0) {
+				return;
+			}
 			trackUsage({
 				type: "film_watch",
 				filmId,
@@ -44,6 +51,8 @@ export function useFilmWatch(
 				playedMs: Math.round(tally.playedS * 1000),
 				durationMs: Math.round(duration * 1000),
 				loops: tally.loops,
+				reachedMs: Math.round(tally.reachedS * 1000),
+				...skim,
 			});
 		};
 	}, [player, filmId, surface, active]);

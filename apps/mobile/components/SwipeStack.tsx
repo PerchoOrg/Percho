@@ -199,7 +199,9 @@ export interface SwipeStackProps<T> {
 	 * exclusive-tap gesture (see `useSwipeCard`) detects the tap, so a
 	 * Pressable-vs-Pan conflict is impossible by construction.
 	 */
-	onTapTarget?: (target: string) => void;
+	onTapTarget?: (target: string, x?: number) => void;
+	/** A finger held still on the front card's bare face, and its lift (`useSwipeCard`). */
+	onHold?: (on: boolean) => void;
 
 	/**
 	 * Called with a stable handle that turns the page, or takes the card in
@@ -381,6 +383,7 @@ export function SwipeStack<T>({
 	onDismissed,
 	leavingMark,
 	onTapTarget,
+	onHold,
 	onPagerReady,
 
 	renderCard,
@@ -467,10 +470,11 @@ export function SwipeStack<T>({
 			setLeavingKey(null);
 			if (done && item !== null) onDismissed?.(item);
 		},
-		onTapTarget: (target) => {
+		onTapTarget: (target, x) => {
 			if (target === "__touchdown__") return;
-			if (top) onTapTarget?.(target);
+			if (top) onTapTarget?.(target, x);
 		},
+		...(onHold ? { onHold } : {}),
 	});
 
 	/**
