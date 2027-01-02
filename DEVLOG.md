@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 08:22 UTC — phase1685.1: OTA of the tap that turns a film's pictures, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1685, after the recordings on `/demos/film-turn-v1`.
+**Published**, phase1685's 17 files in the app and the shared package, ported onto the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/6612961c-dd9f-433f-858b-b923787436b4`, on `de2a1aa6`.
+- 1.2.0 (36, `18e8bc6a`): `ota/3275cec7-a731-4e44-a5c2-d76a254e94dc`, on `a1e7b1c9`.
+- 1.1.4 (33, `8aeb975e`): `ota/df9dd87e-3095-4608-b1fc-3a370d1140a2`, on `362b58e2`.
+- 1.1.3 (27, `d4a72525`): `ota/73e1fd0b-e90c-4598-828e-3034be4429e5`, on `a9c81ad5`.
+- 1.1.2 (25, `e762540b`): `ota/6c2adb9d-da78-4aff-982c-398bbb04657c`, on `82ba0656`.
+
+**Issues**: one file needed mending, the same way on all five (their `CommunityFace.tsx` is one file): the phones' card still carries a city film's side rail (`tourChapters`, `RailDot`, `railTouch`), which main dropped. It is kept as it was; the server has sent no chapters since phase1410, so the bar along the foot is what draws, now as dashes. 44's patch differs from the other four's only in the lines around `use-film-watch.ts`'s rating ask (`patch-44.diff`, `patch-36.diff` for 36, 33, 27, 25).
+**Checks**: all five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 2,000 / 1,993 / 1,993 / 1,993 / 1,993 tests (the last two with the known `question-frames` failure). In a muted simulator, as a new install, 1.3.0's and 1.1.2's own trees: the swipe line, then "Tap for the next photo", a tap on, a second, a tap back, a 3 s hold (the picture and bar stand), a bar drag, a swipe back. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it (`ask.log`).
+**Not checked**: a real phone (HLS there has a keyframe every 4 s; the simulator sought within 0.2 s); 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Said wrongly to the owner before this, and corrected**: that any session's OTA would carry what is on main. An OTA is the approved change alone on each runtime's newest update.
+**Next steps**: about 2027-01-16, read "How films were gone through" on the Dashboard and tell him whether the bar is dragged and how far films are turned. Kit: `~/.config/percho/session-notes/film-turn-2027-01-02/ota/`.
+
 ## 2027-01-02 08:17 UTC — phase1686: the page of a city with no film is filled as a filmed one's is; six Atlanta cities done for the owner to look at
 
 **Objective**: owner, 2027-01-02: fill every basic card, 「顺序就是亚特兰大地区的 city，还有大都市区，还有剩余的这些 community」, each until its Explore page 「有尽量完全的数据」, and first 「你先做几个给我 review」. Six cities were run with the steps of phase1682 and laid beside Alpharetta's page; this is what was still missing, and where each now comes from.
