@@ -33,17 +33,20 @@ export interface PickPlaces {
 	/** The homes, or the communities, did not load. */
 	failed: boolean;
 	retry: () => void;
+	/** The pool they were made from, for a screen that reads more of it. */
+	feed: ReturnType<typeof useFeedPool>;
 }
 
 /** `cities`: whether a city's own film can be picked. */
 export function usePickPlaces({ cities }: { cities: boolean }): PickPlaces {
 	const stage = useFunnelStore((s) => s.stage);
-	const { pool } = useFeedPool({
+	const feed = useFeedPool({
 		stage,
 		cities: [],
 		likedCommunityIds: [],
 		enabled: true,
 	});
+	const { pool } = feed;
 	const { homes, failed } = useLiveHomes();
 	const [tiles, setTiles] = useState<Map<string, PickTile> | null>(null);
 	const [missed, setMissed] = useState(false);
@@ -96,5 +99,6 @@ export function usePickPlaces({ cities }: { cities: boolean }): PickPlaces {
 			if (missed) setTries((n) => n + 1);
 			void loadLiveHomes();
 		},
+		feed,
 	};
 }

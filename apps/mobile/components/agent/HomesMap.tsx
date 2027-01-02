@@ -20,7 +20,7 @@
  */
 import { fmlsStatusLabel } from "@percho/shared/fmls";
 import type { ClientHome } from "@percho/shared/messages";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Keyboard,
 	StyleSheet,
@@ -47,6 +47,7 @@ import { Hint } from "../Hint";
 import { MapRail, type MapRailCard } from "../search/MapRail";
 import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../search/ViewSwitch";
 import { CountMark, MARK_TAP_RADIUS_PX } from "../search/map-marks";
+import type { KeptMap } from "./picks/PicksMap";
 
 /** The List button over the foot of the map, and clear of the cards. */
 const SWITCH_FOOT = 16;
@@ -80,6 +81,7 @@ export function HomesMap({
 	fitKey,
 	ticked,
 	full,
+	kept,
 	onOpen,
 	onToggle,
 	onList,
@@ -91,6 +93,8 @@ export function HomesMap({
 	ticked: readonly string[];
 	/** As many are ticked as can be sent. */
 	full: boolean;
+	/** Where the map was under the same conditions: here before, or with the communities on it. */
+	kept: RefObject<KeptMap | null>;
 	onOpen: (home: ClientHome) => void;
 	onToggle: (home: ClientHome) => void;
 	onList: () => void;
@@ -100,8 +104,10 @@ export function HomesMap({
 	const points = useMemo(() => pointsOf(homes), [homes]);
 	/** It opens on the hearted communities' homes when there are any. */
 	const start = () => {
+		const was = kept.current;
+		if (was?.asked === fitKey) return { region: was.region, up: was.up };
 		const liked = points.filter((p) => p.home.liked);
-		return regionAround(liked.length > 0 ? liked : points);
+		return { region: regionAround(liked.length > 0 ? liked : points) };
 	};
 	const {
 		map,
@@ -122,7 +128,7 @@ export function HomesMap({
 				? nearestTo(inView, r, RAIL_MAX).sort((a, b) => a.lng - b.lng)
 				: [];
 		},
-		start: () => ({ region: start() }),
+		start,
 		size,
 		bottom: RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
 	});
@@ -133,6 +139,9 @@ export function HomesMap({
 		fitted.current = fitKey;
 		flyTo(regionAround(points));
 	}, [fitKey]);
+	useEffect(() => {
+		kept.current = { asked: fitted.current, region, up };
+	}, [kept, region, up]);
 
 	const clusters = useMemo(() => {
 		const near = placesInView(points, region, 1.2);
