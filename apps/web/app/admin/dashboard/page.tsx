@@ -76,6 +76,7 @@ import {
   filmRows,
   funnel,
   lastDays,
+  skimSummary,
 } from '@/lib/usage/summary';
 import { REPORT_STALE_SEC } from '@/lib/worker-hub/alerts';
 import { formatDuration, formatUsd } from '@/lib/worker-hub/format';
@@ -716,6 +717,8 @@ export default async function DashboardPage({
   const windowEvents = events.filter((r) => within(r.at, inWindow));
   const steps = funnel(windowEvents, fresh);
   const watched = filmRows(windowEvents).slice(0, 7);
+  const skim = skimSummary(windowEvents);
+  const ofCounted = (n: number) => (skim.counted === 0 ? '—' : `${n} · ${pct(n / skim.counted)}`);
   const filmIds = watched.map((f) => f.filmId).filter((id) => /^[0-9a-f-]{36}$/.test(id));
   const names = new Map<string, string>();
   if (filmIds.length > 0) {
@@ -1300,6 +1303,20 @@ export default async function DashboardPage({
               f.installs,
               pct(f.share),
             ])}
+          />
+          {/* How a film is gone through, since a tap turns its pictures (phase1685). */}
+          <p className="mt-4 mb-1.5 font-semibold text-[13px]">How films were gone through</p>
+          <Pairs
+            rows={[
+              ['Watches on the feed', skim.watches],
+              ['From an app that records this', skim.counted],
+              ['Turned a picture by a tap', ofCounted(skim.turned)],
+              ['Pictures turned, by who turned any (middle)', skim.turnsEach ?? '—'],
+              ['Touched the progress bar', ofCounted(skim.touchedBar)],
+              ['Held the film still', ofCounted(skim.held)],
+              ['Got past half the film', ofCounted(skim.pastHalf)],
+              ['Got to its end', ofCounted(skim.toEnd)],
+            ]}
           />
         </Card>
         <Card

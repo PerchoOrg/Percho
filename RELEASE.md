@@ -18,6 +18,10 @@ days at 90°F and wet days a year. Its page has the tour, its photos, the facts
 worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
+### 2027-01-02
+- App: tap a tour to see its next photo. A tap on the right of the picture goes to the next one, a tap on the left goes back one, and the tour plays on from there. Hold to pause. The bar under the tour is a dash for each photo again, so you can see how many there are. Leave it alone and the tour plays as it always has. With the next update
+- Dashboard: under "Films people watched", how tours were gone through: how many were turned by hand and by how many photos, how often the bar was dragged, how often a tour was held, and how many were seen to the half and to the end. The numbers begin once the update above is on phones
+
 ### 2027-01-01
 - App: a metro area is found with "metro area" or "metro" typed after its name ("Greater Boston metro area"). That found nothing before. There without an update
 - Admin: Buyers & agents has a Requests page: the places people asked us to film, each with its photo, who asked, and where its film stands, and the reviews waiting for approval, which were at the foot of the Dashboard. The number on its tab is how many are waiting

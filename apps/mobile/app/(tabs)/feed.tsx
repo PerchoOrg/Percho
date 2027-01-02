@@ -98,6 +98,7 @@ import {
 	useFeedPool,
 	wholePool,
 } from "../../hooks/use-feed-pool";
+import { useFilmWords } from "../../hooks/use-film-words";
 import { useIsAgent } from "../../hooks/use-is-agent";
 import { useTestHomes } from "../../hooks/use-test-homes";
 import { askPlace, contactAgent } from "../../lib/agent/contact";
@@ -114,6 +115,7 @@ import { TRADEOFFS } from "../../lib/feed/content";
 import { deckKeys } from "../../lib/feed/deck-key";
 import { buildSamplerDeck, samplerEnabled } from "../../lib/feed/dev-sampler";
 import { buildGestureEvent, buildSwipeEvent } from "../../lib/feed/events";
+import { cardFilm, turnStep } from "../../lib/feed/film-turn";
 import { cardPoster, cardStills } from "../../lib/feed/first-poster";
 import {
 	type FeedPool,
@@ -215,10 +217,12 @@ import {
 } from "../../lib/share/share-link";
 import { openShareSheet } from "../../lib/share/share-sheet";
 import { releaseSplash } from "../../lib/splash-gate";
+import { noteSkim } from "../../lib/usage/film-skim";
 import { markFeedReady } from "../../lib/usage/timing";
 import { useAroundStore } from "../../state/around";
 import { useEventQueue } from "../../state/event-queue";
 import { useFeedSession } from "../../state/feed-session";
+import { useFilmTurnStore } from "../../state/film-turn";
 import { useFinderStore } from "../../state/finder";
 import { useFunnelStore } from "../../state/funnel";
 import { loadLiveHomes, useLiveHomesStore } from "../../state/live-homes";
@@ -518,6 +522,8 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	const finishBack = useTutorialStore((s) => s.finishBack);
 	const ownNextDone = useTutorialStore((s) => s.ownNextDone);
 	const finishOwnNext = useTutorialStore((s) => s.finishOwnNext);
+	const turnDone = useTutorialStore((s) => s.turnDone);
+	const finishTurn = useTutorialStore((s) => s.finishTurn);
 	const [hintUp, setHintUp] = useState<SwipeHintKind | null>(null);
 
 	// BOTH stores must be read back before a deck is built, or the first render
@@ -580,6 +586,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 */
 	const [paused, setPaused] = useState(false);
 	/**
+	 * A finger is held still on the card in front (phase1685): its film waits
+	 * until the finger lifts. On a film cut into pictures a tap turns to the
+	 * next one and no longer pauses, so this is how such a film is stopped.
+	 */
+	const [holding, setHolding] = useState(false);
+	/**
 	 * A home card's "more" (phase543): the sheet behind the three dots over
 	 * it — its map, its share, its community. `openMap` is absent for a home
 	 * with nowhere on the map to go.
@@ -596,6 +608,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: activeIndex is the trigger, not a read
 	useEffect(() => {
 		setPaused(false);
+		setHolding(false);
 		shownAt.current = Date.now();
 	}, [activeIndex]);
 
@@ -1041,6 +1054,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	 * under the outgoing card's place.
 	 */
 	const topCard = deck[activeIndex];
+	// A film cut into pictures: a tap on it turns to the next one, or the one
+	// before (phase1685). Its cut is read as its face reads it.
+	const topFilm = cardFilm(topCard);
+	const topWords = useFilmWords(topFilm?.url);
+	const topTurns = (topWords?.segments ?? topFilm?.cut ?? []).length > 1;
 	// The questions Search has answered: not asked, nor counted (phase786).
 	const finderFilters = useFinderStore((s) => s.filters);
 	const finderKind = useFinderStore((s) => s.kind);
@@ -1674,9 +1692,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				backDone,
 				// Not over a home: its photos have a line of their own.
 				canGoBack: canGoBack && topCard?.kind !== "listing",
+				canTurn: topTurns,
+				turnDone,
 			});
-	/** The film in front waits: something covers it, or the buyer paused it. */
-	const held = !focused || paused;
+	/** The film in front waits: something covers it, or the buyer stopped it. */
+	const held = !focused || paused || holding;
 	const hintShown = hintOwed !== null && hintUp === hintOwed;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `activeIndex` is a trigger — the wait is each film's own
 	useEffect(() => {
@@ -1684,16 +1704,20 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		const timer = setTimeout(() => {
 			setHintUp(hintOwed);
 			// The card shows what the line means: it gives way, and the edge of
-			// the one it is about comes in.
-			pager.current?.nudge(SWIPE_HINTS[hintOwed].step);
+			// the one it is about comes in. The tap's line is about no card.
+			const { step } = SWIPE_HINTS[hintOwed];
+			if (step !== undefined) pager.current?.nudge(step);
 		}, SWIPE_HINTS[hintOwed].afterMs);
 		return () => clearTimeout(timer);
 	}, [hintOwed, held, hintShown, activeIndex]);
 	useEffect(() => {
-		if (!hintShown || hintOwed !== "back" || held) return;
-		const timer = setTimeout(finishBack, BACK_HINT_MS);
+		if (!hintShown || hintOwed === "on" || held) return;
+		const timer = setTimeout(
+			hintOwed === "turn" ? finishTurn : finishBack,
+			BACK_HINT_MS,
+		);
 		return () => clearTimeout(timer);
-	}, [hintShown, hintOwed, held, finishBack]);
+	}, [hintShown, hintOwed, held, finishBack, finishTurn]);
 
 	/** The questions answered — a question card draws its chosen door open. */
 	const answers = signals.answers;
@@ -1903,9 +1927,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	);
 
 	const onTapTarget = useCallback(
-		(target: string) => {
+		(target: string, x?: number) => {
 			if (target === CARD_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
+				// A film cut into pictures turns: on from the right of the screen,
+				// back from its left (phase1685). A film that was stopped goes on.
+				if (top && topTurns && x !== undefined) {
+					useFilmTurnStore.getState().ask(top.id, turnStep(x, width));
+					setPaused(false);
+					if (!turnDone) finishTurn();
+					return;
+				}
 				// Only a card with a film has anything to pause; a photo card
 				// showing a play glyph would promise a video it does not have.
 				const hasVideo =
@@ -2184,7 +2216,21 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			chooseAnswer,
 			markSkipped,
 			undoQuestion,
+			topTurns,
+			width,
+			turnDone,
+			finishTurn,
 		],
+	);
+
+	/** A finger held still on the card in front, and its lift (`holding`). */
+	const onHold = useCallback(
+		(on: boolean) => {
+			setHolding(on);
+			const top = deckRef.current[activeIndex];
+			if (on && top && cardFilm(top)) noteSkim(top.id, "holds");
+		},
+		[activeIndex],
 	);
 
 	// Destructured so the two handlers below narrow: TypeScript drops a
@@ -2540,6 +2586,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 									canGoBack={canGoBack}
 									onDismissed={onDismissed}
 									onTapTarget={onTapTarget}
+									onHold={onHold}
 									onPagerReady={onPagerReady}
 									renderCard={renderCard}
 									keyExtractor={keyOf}

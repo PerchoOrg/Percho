@@ -124,8 +124,18 @@ interface UseSwipeCardArgs {
 	 * to the routing/emitting callbacks — see `lib/gesture/tap-slot.ts` for
 	 * why a tap inside the pan gesture has to be detected here rather than by
 	 * a nested `Pressable`.
+	 *
+	 * `x` comes with a bare tap on the face (`CARD_TAP_TARGET`): where on the
+	 * screen it landed, for a film whose tap turns to the next picture or the
+	 * one before by the side it is on (phase1685).
 	 */
-	onTapTarget?: (target: string) => void;
+	onTapTarget?: (target: string, x?: number) => void;
+	/**
+	 * A finger held still on the bare face, and then its lift (phase1685): the
+	 * film in front waits while it is down. Nothing is dispatched for a tap
+	 * that became a hold.
+	 */
+	onHold?: (on: boolean) => void;
 }
 
 interface UseSwipeCardResult {
@@ -136,7 +146,7 @@ interface UseSwipeCardResult {
 	 * touch, so a swipe always wins the exclusive and nothing that drags the
 	 * card can fire a tap.
 	 */
-	gesture: ReturnType<typeof Gesture.Exclusive>;
+	gesture: ReturnType<typeof Gesture.Simultaneous>;
 	/**
 	 * The pan half on its own, so a gesture inside a card can declare a relation
 	 * to it — `blocksExternalGesture` takes a base gesture and refuses a
@@ -203,13 +213,20 @@ interface UseSwipeCardResult {
  * thread and cannot read `handlers` (a ref); this runs on the JS thread via
  * `runOnJS` and derefs the ref there, where it is valid.
  */
-function dispatchTapTarget(target: string) {
+function dispatchTapTarget(target: string, x?: number) {
 	if (target === "__touchdown__") return;
-	lastTapTarget?.(target);
+	lastTapTarget?.(target, x);
 }
 
 /** The latest tap-target handler, set by `useSwipeCard` (JS thread only). */
-let lastTapTarget: ((target: string) => void) | null = null;
+let lastTapTarget: ((target: string, x?: number) => void) | null = null;
+
+/**
+ * How long a still finger on the bare face is a hold and no longer a tap
+ * (phase1685). Under the tap's own limit of half a second, so the two overlap
+ * for a moment: a tap that became a hold is not dispatched (`heldTouch`).
+ */
+const HOLD_MS = 300;
 
 export function useSwipeCard({
 	cardWidth,
@@ -220,6 +237,7 @@ export function useSwipeCard({
 	onPage,
 	onDismissed,
 	onTapTarget,
+	onHold,
 }: UseSwipeCardArgs): UseSwipeCardResult {
 	const tx = useSharedValue(0);
 	const topAbs = useSharedValue(0);
@@ -245,6 +263,9 @@ export function useSwipeCard({
 	 */
 	const tapSlot = useSharedValue<TapSlot>({ target: null });
 	const tapStatus = useSharedValue<TapStatus>({ active: false });
+	/** A hold is stopping the film; and whether this touch ever became one. */
+	const holding = useSharedValue(false);
+	const heldTouch = useSharedValue(false);
 	/**
 	 * `onPage`, read through a ref so it is NOT a gesture-memo input.
 	 *
@@ -262,8 +283,11 @@ export function useSwipeCard({
 	 * A ref keeps the latest callback reachable without making its identity a
 	 * reason to rebuild.
 	 */
-	const handlers = useRef({ onPage, onDismissed, onTapTarget });
-	handlers.current = { onPage, onDismissed, onTapTarget };
+	const handlers = useRef({ onPage, onDismissed, onTapTarget, onHold });
+	handlers.current = { onPage, onDismissed, onTapTarget, onHold };
+	const dispatchHold = useCallback((on: boolean) => {
+		handlers.current.onHold?.(on);
+	}, []);
 	// Mirror into the module-level slot so `dispatchTapTarget` (which runs on
 	// the JS thread via runOnJS) can reach it without a ref deref in a worklet.
 	lastTapTarget = onTapTarget ?? null;
@@ -492,6 +516,7 @@ export function useSwipeCard({
 				.maxDistance(TAP_MAX_DX)
 				.onTouchesDown((_e, _mgr) => {
 					tapStatus.value = { active: true };
+					heldTouch.value = false;
 					// The face's own `onTouchStart` (a real React handler on the
 					// JS thread) already armed `tapSlot.target` before the
 					// gesture's touchesDown fired. Nothing to do here.
@@ -503,7 +528,7 @@ export function useSwipeCard({
 					// onEnd will never run. Keep `tapSlot` armed: the tap's
 					// own `onEnd` (below) dispatches it.
 				})
-				.onEnd((_e, success) => {
+				.onEnd((e, success) => {
 					tapStatus.value = { active: false };
 					// ONLY dispatch when the tap actually ENDED successfully
 					// (the finger stayed still). In `Gesture.Exclusive(pan,
@@ -525,11 +550,42 @@ export function useSwipeCard({
 					// its way out, and React still names the old one as the top —
 					// a tap now would hide or like a card the buyer is not looking at.
 					if (committed.value) return;
-					// A bare tap on the face is a tap on the CARD.
-					runOnJS(dispatchTapTarget)(target ?? CARD_TAP_TARGET);
+					// The finger had stopped the film (`holdGesture`): its lift is
+					// the end of that, not a tap.
+					if (heldTouch.value) return;
+					// A bare tap on the face is a tap on the CARD, and says where.
+					if (target === null) {
+						runOnJS(dispatchTapTarget)(CARD_TAP_TARGET, e.absoluteX);
+						return;
+					}
+					runOnJS(dispatchTapTarget)(target);
 				})
 		);
-	}, [pannable, tapStatus, tapSlot, committed]);
+	}, [pannable, tapStatus, tapSlot, committed, heldTouch]);
+
+	/**
+	 * A finger held still on the bare face stops the film in front until it
+	 * lifts (phase1685; a tap turns to the next picture now, so it no longer
+	 * pauses). Beside the pan and the tap, not in their exclusive: a hold that
+	 * waited for the pan to fail would begin only as the finger lifts. A touch
+	 * that began on a button or the bar has armed `tapSlot`, and is left alone.
+	 */
+	const holdGesture = useMemo(() => {
+		return Gesture.LongPress()
+			.enabled(pannable)
+			.minDuration(HOLD_MS)
+			.onStart(() => {
+				if (tapSlot.value.target !== null || committed.value) return;
+				heldTouch.value = true;
+				holding.value = true;
+				runOnJS(dispatchHold)(true);
+			})
+			.onFinalize(() => {
+				if (!holding.value) return;
+				holding.value = false;
+				runOnJS(dispatchHold)(false);
+			});
+	}, [pannable, tapSlot, committed, heldTouch, holding, dispatchHold]);
 
 	const page = useCallback(
 		(step: PageStep) => {
@@ -543,7 +599,10 @@ export function useSwipeCard({
 	);
 
 	return {
-		gesture: Gesture.Exclusive(gesture, tapGesture),
+		gesture: Gesture.Simultaneous(
+			Gesture.Exclusive(gesture, tapGesture),
+			holdGesture,
+		),
 		// The pan ALONE, for a card face that needs to block it. See `panGesture`
 		// on the return type.
 		panGesture: gesture,

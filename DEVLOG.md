@@ -29,6 +29,31 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 08:01 UTC — phase1685: a tap turns a film to its next picture, a hold pauses it, and how films are gone through is counted (NOT on phones; awaits his 「ota」)
+
+**Objective**: the owner, on `/demos/film-skim-v1`: 「做 A，然后把点了翻页和拖了进度条这些 metric 也做起来。」 Follows "phase1683: nobody watches a film to its end" below.
+**Part and layer** (§11): page layer only, in the app. No film, line or picture is made again; no prompt or rule version.
+**On the phone** (a film cut into pictures: community, city, metro area):
+- A tap on the right of the picture goes to the next picture and the film plays on from there; on the left three tenths of the width, to the start of the one before. From the last picture a tap goes to the page after the film (or the film's end where there is none).
+- A hold of 300 ms pauses; letting go plays on. A tap used to pause; it still does on a film with no cut (a home's video).
+- The bar is a dash a picture again (one line since phase1084). Dragging it is as before.
+- One line, "Tap for the next photo" (white pill, no arrow), once the two swipe lines are done with: after 2 s of a playing film, gone after 5 s or at the first tap. `turnDone` in `state/tutorial.ts`.
+- Untouched, the film plays as before.
+**Actions**:
+- `hooks/use-swipe-card.ts`: the bare tap hands on where it landed (`onTapTarget(target, x)`); a `LongPress` beside the pan/tap pair reports `onHold(on)`, and a touch that became a hold is not also a tap. `SwipeStack` passes both through.
+- `lib/feed/film-turn.ts` (+ test): `cardFilm`, `turnStep` (`BACK_SHARE` 0.3), `pictureAt`, `turnTo` (lands `TURN_IN` inside the asked picture). `state/film-turn.ts`: the feed asks, the face in front (which owns `progress` and `seekTo`) makes the turn.
+- `app/(tabs)/feed.tsx`: `onTapTarget` asks a turn when the film in front has more than one picture; `onHold` holds it; the third hint. `CommunityFace.tsx`: the turn, `ProgressDash` back, a drag noted. `swipe-hint.ts`, `SwipeHint.tsx`, `lang-words/cards.ts` (the line in four languages, mine, read by nobody).
+- Counting: `film_watch` carries `reachedMs` (the furthest place heard), `turns`, `backs`, `drags`, `holds` (`lib/usage/film-skim.ts`, `use-film-watch.ts`; the server's schema passes new fields through, no deploy or migration). A film turned through in under a second of play is now reported too. Dashboard: "How films were gone through" under "Films people watched" (`skimSummary` in `apps/web/lib/usage/summary.ts`): watches with the count, how many turned and the turns in the middle, touched the bar, held, passed half, reached the end.
+- `apps/web/public/demos/film-turn-v1/`: what changes, in Chinese, and three recordings from the simulator.
+**Decisions**: the counts ride on the one `film_watch` a stretch already sends, not an event a tap: 20 taps would otherwise fill the queue's threshold by themselves. The turn goes through the existing `seekTo`: in expo-video 57 both seeks use `seekTolerance`, which nothing sets, so they are exact; the "tolerant seek" comments in `CardVideo` are out of date and left as they are.
+**Checked**: `pnpm check` exit 0 (mobile 194 files / 2,013 tests, web 407 / 3,971, none unreachable). In a simulator of my own (`filmturn1685`, iPhone 17e, the 1.3.0 build with this bundle, muted by `quiet.sh`), recorded and read frame by frame: six taps on and three back each land on the right picture, label and picture together within 0.2 s; three quick taps add up to three; a 4 s hold stands the picture, line and bar and plays on after; on a new install the swipe lines come first, then the new one, and a tap puts it away; sound and CC taps do not turn; the bar drag seeks and the dashes fill; a swipe on and back still pages; from the last picture a tap opens the page after the film; Suwanee's city film turns and holds the same. The rows arrived as meant: Chastain Park `backs 1, drags 1, holds 1`, Downtown Alpharetta `turns 1, drags 1, reachedMs 82451 of 82709`, Suwanee `turns 2, backs 1, holds 1`.
+**Issues / known**:
+- A turn past 82% of a film counts as watched (`onWatched`), as a drag there always has.
+- A stretch is reported when its card leaves the front. An app closed with the film in front loses that stretch, turns and all; so it was before.
+- After quick taps the picture of a skipped-over turn may never draw (the next seek replaces it); the label and bar are right at once.
+- Not seen on a real phone. HLS there has a keyframe every 4 s; the simulator sought within 0.2 s.
+- Other levels (§11.6): one face draws community, city and metro area films, so all three have it. The film on a place's own page (`TourHero`) does not turn by a tap.
+**Next steps**: his word 「ota」 sends it to phones. Two weeks after that, read "How films were gone through" and say whether the bar is used.
 ## 2027-01-02 07:51 UTC — phase1684: Requests, a page of Buyers & agents: the places people asked for, and the reviews to approve; "metro area" after a name is not part of it
 
 **Objective**: the owner saw "greater cincinnati metro area" and "greater boston metro area" on the Dashboard as requests and asked whether the searches had found anything. They had: both are from the team, on Greater Boston's page and Greater Cincinnati's card, by "Ask us to make a video tour". Nobody typed those words: the app makes them of the place's name (`placeTour`). Then: 「好 这些是重要request 应该放到醒目的地方 你设计一下」. Drawn first at the top of the Dashboard; he moved it: 「不用放到这个 dashboard 里面，你放到那个 buyer agents tab 里边 … 再加一个新的 sub tab，叫做 request，把所有的跟 customer 那边相关的 request 都可以放在一起」, the reviews waiting for approval with them.

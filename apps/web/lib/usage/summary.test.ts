@@ -10,6 +10,7 @@ import {
   funnel,
   lastDays,
   median,
+  skimSummary,
 } from './summary';
 
 function ev(
@@ -88,6 +89,53 @@ describe('dailyRows', () => {
     const [first] = dailyRows(rows, installs, days, '2026-12-02');
     expect(first?.nextDay).toBeNull();
     expect(first?.week).toBeNull();
+  });
+});
+
+describe('skimSummary', () => {
+  const watch = (payload: Record<string, unknown>) =>
+    ev('a', 'film_watch', '2027-01-02T15:00:00Z', {
+      filmId: 'x',
+      surface: 'feed',
+      playedMs: 4000,
+      durationMs: 80_000,
+      ...payload,
+    });
+
+  it('counts how films were gone through, out of the watches that say how far they got', () => {
+    const rows = [
+      // An app before phase1685: no place reached, so not counted.
+      watch({}),
+      watch({ reachedMs: 4000 }),
+      watch({ reachedMs: 45_000, turns: 9, backs: 1 }),
+      watch({ reachedMs: 79_000, turns: 21, holds: 1 }),
+      watch({ reachedMs: 60_000, drags: 2 }),
+      // A film on a place's own page is another matter.
+      watch({ surface: 'page', reachedMs: 80_000, turns: 3 }),
+    ];
+    expect(skimSummary(rows)).toEqual({
+      watches: 5,
+      counted: 4,
+      turned: 2,
+      turnsEach: 15.5,
+      touchedBar: 1,
+      held: 1,
+      pastHalf: 3,
+      toEnd: 1,
+    });
+  });
+
+  it('is all noughts with nothing watched', () => {
+    expect(skimSummary([])).toEqual({
+      watches: 0,
+      counted: 0,
+      turned: 0,
+      turnsEach: null,
+      touchedBar: 0,
+      held: 0,
+      pastHalf: 0,
+      toEnd: 0,
+    });
   });
 });
 
