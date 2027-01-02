@@ -327,7 +327,7 @@ describe("newHomesSummary", () => {
 			"2 new homes in A and B since you last sent the list.",
 		);
 		expect(newHomesSummary(0, [], 4)).toBe(
-			"Nothing new since you last sent the list.",
+			"Nothing new since you last looked.",
 		);
 	});
 });
