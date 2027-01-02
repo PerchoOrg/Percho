@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>片子没人看完：让人自己一张一张翻</title>
+<style>
+@font-face{font-family:TabO;src:url("/demos/subtitle-switch-v1/TabBarIcons.ttf")}
+@font-face{font-family:TabF;src:url("/demos/subtitle-switch-v1/TabBarIconsFill.ttf")}
+@font-face{font-family:PLine;src:url("/demos/subtitle-switch-v1/PerchoIconsOutline.ttf")}
+:root{--green:#0E4534;--ink:#111;--ink2:#5E5E5E;--ink3:#737373;--page:#EDEDEA;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--z:1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:26px 14px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 12px}
+h2.sec{font-size:21px;line-height:1.4;margin:48px 0 6px}
+.lead{font-size:16px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 8px}
+.rec{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--green);border-radius:20px;padding:2px 10px;margin-left:8px;vertical-align:2px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:800px;margin:14px 0 10px}
+.nums div{background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:12px 12px 11px;font-size:13.5px;line-height:1.45;color:#444}
+.nums b{display:block;font-size:27px;line-height:1.2;color:var(--ink);letter-spacing:-.4px}
+@media (max-width:640px){.nums{grid-template-columns:repeat(2,1fr)}}
+.two{display:flex;gap:44px;align-items:flex-start;margin-top:14px}
+.live{flex:0 0 auto}
+.side{flex:1;min-width:0;padding-top:34px}
+.try{font-size:17px;font-weight:700;margin:0 2px 10px}
+.side ol{margin:0;padding-left:22px;font-size:16px;line-height:1.7;color:#333}
+.side li{margin:0 0 9px}
+.side li b{color:var(--ink)}
+.side p{font-size:16px;line-height:1.7;color:#333;margin:14px 0 0}
+@media (max-width:940px){.two{flex-direction:column;gap:18px}.side{width:100%;padding-top:0}}
+.ask{margin-top:44px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:19px;margin:0 0 8px}
+.ask p{font-size:16px;line-height:1.75;color:#333;margin:6px 0}
+.src{font-size:13px;line-height:1.7;color:var(--ink3);max-width:800px;margin:0 0 14px}
+
+/* The phone: 428 x 926 pt, the owner's own size. Everything in it is in the app's points. */
+.phone{zoom:var(--z);width:452px;border-radius:64px;background:#0B0B0B;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.scr{position:relative;width:428px;height:926px;border-radius:52px;background:#fff;overflow:hidden}
+.notch{position:absolute;left:133px;top:0;width:162px;height:33px;border-radius:0 0 20px 20px;background:#0B0B0B;z-index:60}
+.clock{position:absolute;left:44px;top:15px;font-size:16px;font-weight:600}
+.bat{position:absolute;right:34px;top:18px;width:25px;height:12px;border:1.2px solid #999;border-radius:4px;padding:1.5px}
+.bat i{display:block;height:100%;width:80%;background:#111;border-radius:2px}
+.ind{position:absolute;left:143px;bottom:8px;width:142px;height:5px;border-radius:3px;background:#111;z-index:61}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:96px;padding-bottom:34px;background:#fff;border-top:.5px solid rgba(0,0,0,.13);display:flex}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:500;color:#8C8C8C}
+.tabs div.on{color:var(--green);font-weight:700}
+.tabs u{position:relative;display:block;width:27px;height:33px;text-decoration:none;font:27px/33px TabO}
+.tabs .on u::before{content:attr(data-g);position:absolute;left:0;top:0;font-family:TabF;opacity:.22}
+.bk{position:absolute;left:19px;right:19px;top:59px}
+.bk .n{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:700;letter-spacing:-.4px}
+.bk .n i{font-style:normal;font-size:12.3px;font-weight:600;letter-spacing:0;color:#fff;background:var(--green);height:24px;line-height:24px;padding:0 16px 0 11px;border-radius:4px 0 0 4px;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%)}
+.bk .f{display:flex;justify-content:space-between;border-top:1px solid #EDEDED;margin-top:10px;padding-top:8px;font-size:12.5px;color:var(--ink2);text-align:center}
+.bk .f b{display:block;font-size:17px;color:var(--green)}
+
+/* the film */
+.film{position:absolute;left:11px;right:11px;top:172px;bottom:104px;border-radius:26px;overflow:hidden;background:#222 center/cover;touch-action:pan-y}
+.film video,.film>.still{position:absolute;left:-2px;top:-2px;width:calc(100% + 4px);height:calc(100% + 4px);object-fit:cover}
+.film>.still{z-index:0;display:none}
+.photos .film>.still{display:block}
+.film::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.24) 0,transparent 20%,transparent 60%,rgba(0,0,0,.42) 82%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.film>*:not(video){z-index:2}
+/* where a touch on the picture lands: under every button */
+.film>.zone{position:absolute;top:0;bottom:0;z-index:1;cursor:pointer}
+.zone.l{left:0;width:30%}
+.zone.r{right:0;width:70%}
+.zone.all{left:0;right:0}
+.label{position:absolute;left:12px;top:15px;max-width:240px;display:flex;align-items:center;gap:5px;background:rgba(14,13,11,.5);color:#fff;border-radius:12px;padding:7px 10px;font-size:13px;line-height:16px;font-weight:600;white-space:nowrap;pointer-events:none}
+.label span{overflow:hidden;text-overflow:ellipsis}
+.label svg{width:9px;height:12px;flex:0 0 auto}
+.fd{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.disc{width:36px;height:36px;border-radius:18px;background:rgba(14,13,11,.5);color:#fff;font:19px/36px PLine;text-align:center;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.fd .disc{display:block}
+.disc svg{width:23px;height:23px}
+/* the words, and the discs standing on them */
+.foot{position:absolute;left:24px;right:84px;bottom:24px;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+.foot .row{display:flex;gap:8px;margin:0 0 8px -6px;pointer-events:auto}
+.say{width:100%;min-height:20px;font-size:15px;line-height:20px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85);white-space:nowrap}
+.photos .say{white-space:normal}
+.bits,.line{position:absolute;left:24px;right:24px;bottom:11px;height:3px;pointer-events:none}
+.bits{display:flex;gap:3px}
+.bits i{height:100%;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.bits b,.line b{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.line{border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.c .bits,.c.photos .line{display:none}
+.c.photos .bits{display:flex}
+.ex{position:absolute;right:8px;bottom:31px;width:84px;text-align:center;color:#fff;font-size:11.5px;line-height:14px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:12px;pointer-events:none}
+.ex i{display:flex;width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.92);margin:0 auto 4px;align-items:center;justify-content:center}
+.ex svg{width:23px;height:23px}
+.paused{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:34px;background:rgba(14,13,11,.5);display:none;align-items:center;justify-content:center;pointer-events:none}
+.paused svg{width:28px;height:28px;margin-left:4px}
+.is-paused .paused{display:flex}
+.hint{position:absolute;left:50%;top:56%;transform:translateX(-50%);background:rgba(14,13,11,.58);color:#fff;border-radius:17px;padding:8px 14px;font-size:14px;line-height:18px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.hint.gone{opacity:0}
+
+/* B: every picture of the film on one sheet */
+.film>.sheet{position:absolute;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .22s ease-out}
+.film>.sheet.on{transform:none}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 14px 10px 16px;font-size:18px;line-height:22px;font-weight:700;letter-spacing:-.2px}
+.sheet .hd span{font-weight:500;color:var(--ink3);margin-left:6px}
+.sheet .x{width:34px;height:34px;border-radius:17px;background:#EFEFEC;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sheet .x svg{width:20px;height:20px}
+.sheet .g{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;padding:2px 12px 18px;align-content:start}
+.sheet .g button{border:0;background:none;padding:0;text-align:left;font:600 11.5px/14px var(--ui);color:#111;cursor:pointer;min-width:0;align-self:start}
+.sheet .g img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;margin-bottom:5px;background:#E4E4E0}
+.sheet .g .now img{outline:3px solid #1B7A4D;outline-offset:-3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>片子没人看完：让人自己一张一张翻</h1>
+<div class="lead">
+<p>你朋友说 agent 不会把片子看完，想像看照片那样快点翻。我查了 app 自己的记录，不只是他，买家也一样：</p>
+</div>
+<div class="nums">
+  <div><b>78 秒</b>一部片子有多长（取中间那部）</div>
+  <div><b>3 秒</b>实际看了多久（取中间那次）</div>
+  <div><b>76%</b>不到 10 秒就划走了</div>
+  <div><b>3%</b>看到了九成以上</div>
+</div>
+<p class="src">过去 30 天 feed 里的 341 次观看，17 台手机，我们自己的手机和模拟器不算。里面 2 台是 agent 的手机，和买家差不多（中间那次看了 4 秒）。样本很小，其中一台 agent 手机就占了 194 次。不到 1 秒就划走的没有记下来，所以真实情况只会更短。</p>
+<div class="lead">
+<p><b>我的判断：</b>不用另做一套「照片版」。片子本来就是一张张照片配一句话拼起来的，app 知道每张照片从第几秒开始，所以可以让人点一下就跳到下一张。片子还是片子，快慢由看的人定。</p>
+<p>下面三个手机都能直接点。片子是现在 app 里的 Seven Oaks：89 秒，24 张画面。</p>
+</div>
+
+<h2 class="sec">A　点一下，翻一张<span class="rec">推荐</span></h2>
+<div class="two">
+  <div class="live"><div class="try">点画面右边试试</div><div id="a"></div></div>
+  <div class="side">
+    <ol>
+      <li><b>点画面右边：</b>跳到下一张，片子从那张接着放，声音和字幕跟着走。</li>
+      <li><b>点画面左边：</b>回上一张。</li>
+      <li><b>按住不放：</b>暂停，松手接着放。现在是点一下暂停，这个要换掉。</li>
+      <li><b>底下的进度条变成一段一段：</b>一段是一张画面，一眼知道有多少张、翻到第几张。12 月 20 号你把它改成了一整条线，这里要改回去。</li>
+      <li><b>第一次有一行小字</b>「Tap for the next photo」，点过一次就不再出现。</li>
+      <li><b>不点，就和现在一样：</b>片子自己往下放。</li>
+    </ol>
+    <p>24 张一路点完大约 15 秒，想停在哪张就停在哪张听它讲完。不加按钮，左右滑还是换下一个小区。</p>
+  </div>
+</div>
+
+<h2 class="sec">B　一屏看到所有画面</h2>
+<div class="two">
+  <div class="live"><div class="try">点字幕上面的格子按钮试试</div><div id="b"></div></div>
+  <div class="side">
+    <ol>
+      <li><b>CC 旁边多一个格子按钮。</b>点开是这部片子的全部 24 张画面，带名字，可以往下滚。</li>
+      <li><b>点哪张，片子就从哪张开始放。</b></li>
+      <li><b>别的都不变：</b>点画面还是暂停，进度条还是一整条线。</li>
+    </ol>
+    <p>看全貌最快：这个小区有没有泳池、附近有什么店，两秒钟就知道。代价是多一个按钮，而且人得先知道去点它。</p>
+  </div>
+</div>
+
+<h2 class="sec">C　照片模式（你朋友说的那种）</h2>
+<div class="two">
+  <div class="live"><div class="try">点字幕上面的照片按钮试试</div><div id="c"></div></div>
+  <div class="side">
+    <ol>
+      <li><b>CC 旁边多一个照片按钮。</b>点一下，片子变成不动的照片，没有声音，每张配一句话。</li>
+      <li><b>点右边下一张，点左边上一张。</b>照片不会自己往下走。</li>
+      <li><b>再点那个按钮，回到片子，</b>从这张接着放。</li>
+      <li><b>选一次，后面的卡片都跟着，</b>下次打开还记得。</li>
+    </ol>
+    <p>我不建议做这个。照片不动、没有声音，Percho 和别的 app 不一样的地方就没了，而且等于 app 里要一直养两套东西。A 已经能一张一张翻了。</p>
+  </div>
+</div>
+
+<div class="ask">
+  <h2>你回什么</h2>
+  <p><b>「A 做」、「B 做」、「C 做」，或者「A 和 B 都做」。</b></p>
+  <p>我推荐先做 A。它只改 app，不用重做任何一部片子。</p>
+  <p><b>还有两件事要说：</b></p>
+  <p>1. 进度条有没有人拖，现在 app 没有记，我说不出来。不管选哪个，我会把「点了翻页」「拖了进度条」都记下来，过两周看数字。</p>
+  <p>2. 这一页是网页，跳得很快。手机上片子跳一张可能要零点几秒，要在 app 里做出来才知道顺不顺。不顺的话，点的那一下先显示那张照片，片子随后接上。做好先给你看，你说 ota 才发。</p>
+</div>
+</div>
+
+<script>
+const P = "/demos/film-skim-v1/";
+// Seven Oaks' film as it is on show (f43f23f5…): each picture's name and the second it ends at.
+const SEGS = [["Seven Oaks Clubhouse", 6.1], ["Seven Oaks Entrance", 9.9], ["Seven Oaks Pool", 14.3], ["Seven Oaks Courts", 18.6], ["Seven Oaks Playground", 21.29], ["Seven Oaks Lake", 23.69], ["Seven Oaks Green Space", 26.09], ["Seven Oaks Neighborhood", 29.59], ["Seven Oaks Entrance", 32.29], ["Seven Oaks Clubhouse", 34.69], ["Seven Oaks Playground", 37.09], ["The Boardwalk at Town Center", 42.29], ["Webb Bridge Park", 45.83], ["Caney Creek Preserve", 49.37], ["Union Hill Park", 53.67], ["Dynamo Swim Club", 56.67], ["River Trail Middle School", 61.27], ["Northview High School", 68.07], ["Emory Johns Creek Hospital", 71.46], ["Patel Brothers", 75.86], ["H Mart Johns Creek", 79.26], ["Biryani House Atlanta", 82.16], ["Delbar - Old Milton", 84.96], ["MOTW Coffee and Pastries", 89.26]];
+const CUES = [[0.0, 2.45, "7 Oaks in Johns Creek, Georgia,"], [2.45, 4.64, "has 40 acres of green space"], [6.1, 6.96, "Kids can swim"], [6.96, 8.71, "for the 7 Oaks Tsunamis"], [8.71, 10.79, "For Thursday home meets, street"], [10.79, 12.67, "parking’s limited to one side"], [14.3, 16.08, "You can play ALTA and USTA"], [16.08, 17.42, "league tennis here"], [18.59, 20.65, "You can walk along the shore of"], [20.65, 22.89, "the neighborhood’s stocked lake"], [22.89, 24.85, "Every time you drive home, you"], [24.85, 27.25, "cross its dam on 7 Oaks Parkway,"], [27.25, 28.73, "the only road in or out"], [32.29, 33.87, "The garden and card clubs both"], [33.87, 35.3, "meet in the neighborhood"], [37.09, 38.29, "Walk the boardwalk"], [38.29, 39.11, "at Town Center or catch"], [39.11, 40.75, "a summer concert"], [42.29, 44.65, "Webb Bridge Park has shaded"], [44.65, 46.31, "trails, and Caney Creek Preserve"], [46.31, 48.08, "has an off-leash dog area"], [48.08, 49.69, "You can play roller hockey"], [49.69, 51.71, "under cover at Union Hill Park"], [53.66, 55.14, "Dynamo Swim Club offers"], [55.14, 56.31, "lessons year-round"], [56.66, 57.82, "After Findley Oaks"], [57.82, 59.34, "Elementary School comes"], [59.34, 60.81, "River Trail Middle School"], [60.81, 62.86, "Then it’s Northview High School,"], [62.86, 64.98, "a little under 3 miles from here"], [64.98, 65.78, "in 7 Oaks"], [68.06, 69.69, "Emory Johns Creek Hospital"], [69.69, 71.04, "offers emergency care"], [71.46, 73.83, "For Indian spices, Patel Brothers"], [73.83, 75.38, "is under 2 miles away"], [75.38, 76.88, "Have lunch at H Mart’s"], [76.88, 77.64, "food court"], [79.26, 81.37, "Bring home biryani and warm"], [81.37, 82.81, "naan or have Persian kabobs"], [82.81, 83.43, "at Delbar"], [84.96, 86.79, "When you visit, leave time"], [86.79, 88.45, "for spiced Yemeni chai"]];
+// C: the sentence spoken over each picture, whole (the one that runs longest over it).
+const CAPS = ["7 Oaks in Johns Creek, Georgia, has 40 acres of green space", "Kids can swim for the 7 Oaks Tsunamis", "For Thursday home meets, street parking’s limited to one side", "You can play ALTA and USTA league tennis here", "You can walk along the shore of the neighborhood’s stocked lake", "You can walk along the shore of the neighborhood’s stocked lake", "Every time you drive home, you cross its dam on 7 Oaks Parkway, the only road in or out", "Every time you drive home, you cross its dam on 7 Oaks Parkway, the only road in or out", "", "The garden and card clubs both meet in the neighborhood", "", "Walk the boardwalk at Town Center or catch a summer concert", "Webb Bridge Park has shaded trails, and Caney Creek Preserve has an off-leash dog area", "Webb Bridge Park has shaded trails, and Caney Creek Preserve has an off-leash dog area", "You can play roller hockey under cover at Union Hill Park", "Dynamo Swim Club offers lessons year-round", "After Findley Oaks Elementary School comes River Trail Middle School", "Then it’s Northview High School, a little under 3 miles from here in 7 Oaks", "Emory Johns Creek Hospital offers emergency care", "For Indian spices, Patel Brothers is under 2 miles away", "Have lunch at H Mart’s food court", "Bring home biryani and warm naan or have Persian kabobs at Delbar", "Bring home biryani and warm naan or have Persian kabobs at Delbar", "When you visit, leave time for spiced Yemeni chai"];
+const N = SEGS.length;
+const TAB = ["\ue3d2", "\ue30c", "\ue2a8", "\ue15c", "\ue434"];
+const TABS = ["Feed", "Search", "Saved", "Messages", "You"];
+const CELLS = [["$1M", "median price"], ["1994", "year built"], ["$175/mo", "HOA fee"], ["Top-rated", "schools"]];
+const line = (d, w = 1.9, c = "currentColor") => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+// Subtitles on: a filled plate with the letters cut out. Off: the outline, struck through.
+const CS = "M10.6 10.4a2.3 2.3 0 1 0 0 3.2M17.4 10.4a2.3 2.3 0 1 0 0 3.2";
+const ccIcon = (on) => on
+  ? `<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><rect x="2" y="4.5" width="20" height="15" rx="4" fill="#fff"/><path d="${CS}" stroke="#1B1A18" stroke-width="2"/></svg>`
+  : line(`<rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="${CS}"/><path d="M3.5 21.5 20.5 2.5"/>`);
+const GRID = line('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>');
+const PHOTO = line('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.6" cy="10" r="1.6"/><path d="m4 17.5 5-4.500 3.500 3 3-2.500 4.500 4"/>');
+const FILM = line('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z" fill="currentColor"/>');
+const DOWN = line('<path d="m6 9.500 6 6 6-6"/>', 2.2, "#111");
+const PIN = '<svg viewBox="0 0 11 13"><path fill="#fff" fill-rule="evenodd" d="M5.500 0A4.800 4.800 0 00.7 4.800C.7 8.200 5.500 13 5.500 13s4.800-4.800 4.800-8.200A4.800 4.800 0 005.500 0zm0 6.500a1.700 1.700 0 110-3.400 1.700 1.700 0 010 3.400z"/></svg>';
+const HOUSE = line('<path d="M3.500 11 12 4l8.500 7M5.500 9.800V20h13V9.800M10 20v-5.500h4V20"/>', 1.9, "#0E4534");
+const COMPASS = line('<circle cx="12" cy="12" r="8.500"/><path d="m15.500 8.500-2 5-5 2 2-5 5-2Z"/>', 1.9, "#0E4534");
+const PLAY = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 3.500v17l14-8.500z"/></svg>';
+
+const cueAt = (t) => (CUES.find((c) => t >= c[0] && t < c[1]) || [0, 0, ""])[2];
+const segAt = (t) => { const k = SEGS.findIndex((s) => t < s[1]); return k < 0 ? N - 1 : k; };
+const startOf = (k) => (k ? SEGS[k - 1][1] : 0);
+const still = (k) => `${P}p${String(k).padStart(2, "0")}.jpg`;
+const thumb = (k) => `${P}t${String(k).padStart(2, "0")}.jpg`;
+
+const ALT = { a: "", b: `<button class="disc alt" aria-label="All photos">${GRID}</button>`, c: '<button class="disc alt" aria-label="Photos"></button>' };
+const filmHtml = (kind) => `<div class="film" style="background-image:url('${still(0)}')">
+  <video src="${P}seven-oaks.mp4" poster="${still(0)}" muted playsinline loop preload="metadata"></video>
+  ${kind === "c" ? `<img class="still" src="${still(0)}" alt="">` : ""}
+  ${kind === "b" ? '<div class="zone all"></div>' : '<div class="zone l"></div><div class="zone r"></div>'}
+  <div class="label">${PIN}<span></span></div>
+  <div class="fd"><button class="disc snd" aria-label="Sound">\ue456</button><b class="disc">\ue2a8</b><b class="disc">\ue398</b></div>
+  <div class="foot"><div class="row"><button class="disc cc" aria-label="Subtitles"></button>${ALT[kind]}</div><div class="say"></div></div>
+  <div class="ex"><div><i>${HOUSE}</i><span>Homes</span></div><div><i>${COMPASS}</i><span>Explore</span></div></div>
+  ${kind === "b" ? "" : `<div class="bits">${SEGS.map((g, i) => `<i style="flex:${(g[1] - startOf(i)).toFixed(2)}"><b></b></i>`).join("")}</div>`}
+  ${kind === "a" ? "" : '<div class="line"><b></b></div>'}
+  <div class="paused">${PLAY}</div>
+  ${kind === "a" ? '<div class="hint">Tap for the next photo</div>' : ""}
+  ${kind === "b" ? `<div class="sheet"><div class="hd"><div>In this film<span>${N} photos</span></div><button class="x" aria-label="Close">${DOWN}</button></div><div class="g">${SEGS.map((g, i) => `<button data-i="${i}"><img src="${thumb(i)}" loading="lazy" alt="">${g[0]}</button>`).join("")}</div></div>` : ""}
+</div>`;
+
+const live = [];
+function phone(id, kind) {
+  const root = document.getElementById(id);
+  // `at`: the picture on screen in C's photo mode. `wants`: playing unless the person stopped it.
+  const s = { kind, on: true, sound: false, photos: false, at: 0, open: false, wants: true, note: null };
+  root.innerHTML = `<div class="phone ${kind}"><div class="scr"><div class="notch"></div><span class="clock">7:48</span><span class="bat"><i></i></span>
+    <div class="bk"><div class="n">Seven Oaks<i>Community</i></div><div class="f">${CELLS.map(([v, l]) => `<span><b>${v}</b>${l}</span>`).join("")}</div></div>
+    ${filmHtml(kind)}
+    <div class="tabs">${TABS.map((n, i) => `<div class="${i ? "" : "on"}"><u data-g="${TAB[i]}">${TAB[i]}</u>${n}</div>`).join("")}</div><div class="ind"></div></div></div>`;
+  const q = (c) => root.querySelector(c), all = (c) => [...root.querySelectorAll(c)];
+  const box = q(".phone"), v = q("video"), film = q(".film");
+  const me = { s, v, seen: false };
+  live.push(me);
+  v.muted = true;
+
+  const run = () => { if (s.wants && me.seen && !s.photos && !s.open) v.play().catch(() => {}); else v.pause(); };
+  const go = (k) => { v.currentTime = startOf(k) + 0.04; };
+  const dress = () => {
+    q(".cc").innerHTML = ccIcon(s.on);
+    q(".snd").textContent = s.sound && !s.photos ? "\ue450" : "\ue456";
+    if (kind === "c") { q(".alt").innerHTML = s.photos ? FILM : PHOTO; q(".still").src = still(s.at); }
+    box.classList.toggle("photos", s.photos);
+    if (kind === "b") {
+      q(".sheet").classList.toggle("on", s.open);
+      const k = segAt(v.currentTime);
+      all(".sheet .g button").forEach((b, i) => b.classList.toggle("now", i === k));
+    }
+  };
+  /** Next or back one picture. Past the last one the film starts over, as it does when left to play. */
+  const flip = (d) => {
+    if (s.photos) { s.at = (s.at + d + N) % N; dress(); return; }
+    const k = segAt(v.currentTime) + d;
+    go(k < 0 ? 0 : k % N);
+    s.wants = true;
+    run();
+  };
+
+  // One press on the picture. A: a tap turns, a hold stops the film while it lasts. B: a tap stops it.
+  let down = null;
+  const lift = (ev, counts) => {
+    if (!down) return;
+    const d = down;
+    down = null;
+    clearTimeout(d.timer);
+    if (d.held) { run(); return; }
+    if (!counts || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 12) return;
+    if (kind === "b") { s.wants = !s.wants; run(); return; }
+    const hint = q(".hint");
+    if (hint) hint.classList.add("gone");
+    flip(d.left ? -1 : 1);
+  };
+  all(".zone").forEach((z) => {
+    z.addEventListener("pointerdown", (ev) => {
+      down = { x: ev.clientX, y: ev.clientY, left: z.classList.contains("l"), held: false, timer: 0 };
+      if (kind === "a") down.timer = setTimeout(() => { if (down) { down.held = true; v.pause(); } }, 280);
+    });
+    z.addEventListener("pointerup", (ev) => lift(ev, true));
+    z.addEventListener("pointercancel", (ev) => lift(ev, false));
+    z.addEventListener("pointerleave", (ev) => lift(ev, false));
+    z.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  });
+
+  q(".cc").addEventListener("click", () => {
+    s.on = !s.on;
+    const words = s.photos ? CAPS[s.at] : cueAt(v.currentTime);
+    s.note = s.on && words ? null : [s.on ? "Subtitles on" : "Subtitles off", performance.now() + 1300];
+    dress();
+  });
+  q(".snd").addEventListener("click", () => {
+    if (s.photos) return;
+    s.sound = !s.sound;
+    for (const o of live) if (o !== me) { o.s.sound = false; o.v.muted = true; o.dress(); }
+    v.muted = !s.sound;
+    if (s.sound) { s.wants = true; run(); }
+    dress();
+  });
+  if (kind === "b") {
+    q(".alt").addEventListener("click", () => { s.open = true; run(); dress(); });
+    q(".sheet .x").addEventListener("click", () => { s.open = false; run(); dress(); });
+    q(".sheet .g").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button");
+      if (!b) return;
+      go(Number(b.dataset.i));
+      s.open = false;
+      s.wants = true;
+      run();
+      dress();
+    });
+  }
+  if (kind === "c") {
+    q(".alt").addEventListener("click", () => {
+      if (s.photos) { go(s.at); s.wants = true; } else s.at = segAt(v.currentTime);
+      s.photos = !s.photos;
+      s.note = [s.photos ? "Photos" : "Film", performance.now() + 1100];
+      run();
+      dress();
+    });
+  }
+  me.dress = dress;
+  dress();
+
+  const paint = () => {
+    const at = v.currentTime, k = s.photos ? s.at : segAt(at);
+    q(".label span").textContent = SEGS[k][0];
+    const say = q(".say");
+    const words = s.note && performance.now() < s.note[1] ? s.note[0] : !s.on ? "" : s.photos ? CAPS[k] : cueAt(at);
+    const key = `${s.photos}|${words}`;
+    if (say.dataset.w !== key) {
+      say.dataset.w = key;
+      say.textContent = words;
+      // A line that runs over shrinks a little, as the app's does.
+      let px = 15;
+      say.style.fontSize = "15px";
+      while (!s.photos && say.scrollWidth > say.clientWidth + 0.5 && px > 11) { px -= 0.25; say.style.fontSize = `${px}px`; }
+    }
+    all(".bits b").forEach((b, i) => {
+      const part = s.photos ? (i <= k ? 1 : 0) : (at - startOf(i)) / (SEGS[i][1] - startOf(i));
+      b.style.width = `${Math.max(0, Math.min(1, part)) * 100}%`;
+    });
+    const bar = q(".line b");
+    if (bar) bar.style.width = `${Math.min(1, at / SEGS[N - 1][1]) * 100}%`;
+    box.classList.toggle("is-paused", kind === "b" && !s.wants && !s.open);
+    requestAnimationFrame(paint);
+  };
+  paint();
+  new IntersectionObserver(([e]) => { me.seen = e.isIntersecting; run(); }, { threshold: 0.25 }).observe(film);
+}
+for (const k of ["a", "b", "c"]) phone(k, k);
+
+const zoom = () => document.documentElement.style.setProperty("--z", Math.max(0.5, Math.min(1, (document.documentElement.clientWidth - 28) / 452)).toFixed(3));
+zoom();
+addEventListener("resize", zoom);
+</script>
+</body>
+</html>
