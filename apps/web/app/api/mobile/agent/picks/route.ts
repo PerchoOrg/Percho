@@ -34,7 +34,7 @@ export const POST = timed('/api/mobile/agent/picks', 'POST', async function POST
   const body = await readBody(req, pickCreateSchema);
   if ('response' in body) return body.response;
   try {
-    return NextResponse.json(await sendPicks(auth.agent, body.data));
+    return NextResponse.json(await sendPicks(auth.agent, auth.user.id, body.data));
   } catch (err) {
     return failed('create', err);
   }

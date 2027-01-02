@@ -442,6 +442,11 @@ export type PickListItem = {
   draft: boolean;
   /** The client's messages (phase1137); null until they have an account. */
   threadId: string | null;
+  /**
+   * Sent to another agent in the conversation this one has with them as their
+   * buyer (phase1669): that agent's id. They are no client of this agent's.
+   */
+  withAgent: string | null;
   createdAt: string;
   /**
    * Each place of the list — its cities, then its communities — as the row's
@@ -666,8 +671,18 @@ const placeIds = (row: Pick<PickRow, 'city_ids' | 'community_ids'>) => [
   ...row.community_ids,
 ];
 
+/** A list with the agent of the conversation it is in. */
+type ListRow = PickRow & { agent_threads: { agent_id: string } | null };
+const LIST_COLUMNS = `${PICK_COLUMNS}, agent_threads(agent_id)` as const;
+
+/** The agent a list went to, when it is in a conversation where its maker is the buyer. */
+const withAgentOf = (row: Pick<ListRow, 'agent_id' | 'agent_threads'>): string | null =>
+  row.agent_threads && row.agent_threads.agent_id !== row.agent_id
+    ? row.agent_threads.agent_id
+    : null;
+
 function listItem(
-  row: PickRow,
+  row: ListRow,
   reactions: readonly ReactionRow[],
   fresh: readonly PickHome[],
   faces: { covers: ReadonlyMap<string, string>; names: ReadonlyMap<string, string> },
@@ -712,6 +727,7 @@ function listItem(
     closed: row.closed_at !== null,
     draft: row.draft,
     threadId: row.thread_id,
+    withAgent: withAgentOf(row),
     createdAt: row.created_at,
     marks,
     shared: row.shared,
@@ -773,14 +789,14 @@ export async function listPicks(agentId: string, ids?: readonly string[]): Promi
   if (ids?.length === 0) return [];
   const own = createUncachedServiceClient()
     .from('community_picks')
-    .select(PICK_COLUMNS)
+    .select(LIST_COLUMNS)
     .eq('agent_id', agentId)
     .or(KNOWN);
   const { data, error } = await (ids ? own.in('id', [...ids]) : own)
     .order('created_at', { ascending: false })
     .limit(200);
   if (error) throw new Error(`community_picks: ${error.message}`);
-  const rows = (data ?? []) as PickRow[];
+  const rows = (data ?? []) as ListRow[];
   const [reactions, homes, faces, savedNames, under] = await Promise.all([
     reactionsOf(rows.map((r) => r.id)),
     activeHomes([...new Set(rows.filter((r) => !r.closed_at).flatMap((r) => r.community_ids))]),
@@ -825,14 +841,18 @@ export async function seeAnswers(ids: readonly string[]): Promise<void> {
 export async function listNames(agentId: string): Promise<ListName[]> {
   const { data, error } = await createUncachedServiceClient()
     .from('community_picks')
-    .select('id, client_name, thread_id, unnamed, self_made, answered_at, answers_seen_at')
+    .select(
+      'id, agent_id, client_name, thread_id, unnamed, self_made, answered_at, answers_seen_at, agent_threads(agent_id)',
+    )
     .eq('agent_id', agentId)
     .eq('shared', false)
     .or(KNOWN)
     .order('created_at', { ascending: false })
     .limit(200);
   if (error) throw new Error(`community_picks: ${error.message}`);
-  return (data ?? []).map((r) => ({
+  // One sent to an agent this one writes to is no client's (phase1669).
+  const clients = (data ?? []).filter((r) => !withAgentOf(r));
+  return clients.map((r) => ({
     id: r.id,
     clientName: r.client_name,
     threadId: r.thread_id,
@@ -847,18 +867,19 @@ export async function threadLists(
   by: { ids: string[] } | { threadId: string },
 ): Promise<ThreadList[]> {
   if ('ids' in by && by.ids.length === 0) return [];
-  const all = createUncachedServiceClient().from('community_picks').select(PICK_COLUMNS);
+  const all = createUncachedServiceClient().from('community_picks').select(LIST_COLUMNS);
   const { data, error } = await ('ids' in by
     ? all.in('id', by.ids)
     : all.eq('thread_id', by.threadId)
   ).limit(200);
   if (error) throw new Error(`community_picks: ${error.message}`);
-  const rows = (data ?? []) as PickRow[];
+  const rows = (data ?? []) as ListRow[];
   const [reactions, faces] = await Promise.all([reactionsOf(rows.map((r) => r.id)), facesOf(rows)]);
   return rows.map((row) => {
     const places = placeIds(row);
     return {
       id: row.id,
+      from: withAgentOf(row) ? ('buyer' as const) : ('agent' as const),
       code: row.code,
       title: row.title,
       communities: row.community_ids.length,
@@ -885,14 +906,14 @@ export async function threadLists(
   });
 }
 
-async function ownRow(agentId: string, id: string): Promise<PickRow | null> {
+async function ownRow(agentId: string, id: string): Promise<ListRow | null> {
   const { data } = await createUncachedServiceClient()
     .from('community_picks')
-    .select(PICK_COLUMNS)
+    .select(LIST_COLUMNS)
     .eq('id', id)
     .eq('agent_id', agentId)
     .maybeSingle();
-  return (data as PickRow | null) ?? null;
+  return (data as ListRow | null) ?? null;
 }
 
 export async function pickDetail(agentId: string, id: string): Promise<PickDetail | null> {
@@ -1024,7 +1045,10 @@ export type PicksToSend = {
     title?: string | undefined;
     note?: string | undefined;
     lang: Lang;
-    /** The client's messages with this agent, when the list is made from there (phase1137). */
+    /**
+     * The client's messages with this agent, when the list is made from there
+     * (phase1137); or this agent's own with another agent (phase1669).
+     */
     threadId?: string | undefined;
   }[];
   watchNew: boolean;
@@ -1053,6 +1077,8 @@ export type PicksToSend = {
  */
 export async function sendPicks(
   agent: Pick<AgentRow, 'id' | 'name'>,
+  /** The agent's own account. */
+  userId: string,
   input: PicksToSend,
 ): Promise<{ saved: SavedPicks; picks: PickDetail[]; link?: PickDetail }> {
   const db = createUncachedServiceClient();
@@ -1096,8 +1122,9 @@ export async function sendPicks(
 
   const homes = await activeHomes(ids);
   const sent = homes.filter((h) => homeFitsFilters(h, input.saved.filters)).map((h) => h.id);
-  const threads = await ownThreads(
+  const threads = await openThreads(
     agent.id,
+    userId,
     input.clients.flatMap((c) => c.threadId ?? []),
   );
   const same = {
@@ -1128,6 +1155,7 @@ export async function sendPicks(
       : null;
   const picks: PickDetail[] = [];
   for (const client of input.clients) {
+    const thread = client.threadId ? threads.get(client.threadId) : undefined;
     const id = await insertPick({
       ...same,
       from_id: linkId,
@@ -1136,7 +1164,9 @@ export async function sendPicks(
       note: client.note ?? letterNote(client.name, agent.name),
       watch_new: input.watchNew,
       lang: client.lang,
-      thread_id: client.threadId && threads.has(client.threadId) ? client.threadId : null,
+      thread_id: thread?.id ?? null,
+      // Else it would be its conversation's buyer's: the agent who sends it.
+      ...(thread?.toAgent ? { buyer_id: thread.toAgent } : {}),
     });
     const detail = await pickDetail(agent.id, id);
     if (!detail) throw new Error('community_picks: the new row was not read back');
@@ -1168,18 +1198,44 @@ async function nameLink(linkId: string): Promise<void> {
   if (nameError) throw new Error(`community_picks name: ${nameError.message}`);
 }
 
-/** Those of these threads that are this agent's, with nobody blocked in them. */
-async function ownThreads(agentId: string, ids: readonly string[]): Promise<Set<string>> {
-  if (ids.length === 0) return new Set();
+/**
+ * Those of these conversations a list of this agent's can go in, with nobody
+ * blocked in them: with a client of theirs, or the one they have with another
+ * agent as that one's buyer (phase1669; owner, 2027-01-01:
+ * 「message里选择communities应默认走community picks的流程」). `toAgent`: that
+ * agent's account, whose the list is.
+ */
+async function openThreads(
+  agentId: string,
+  userId: string,
+  ids: readonly string[],
+): Promise<Map<string, { id: string; toAgent: string | null }>> {
+  if (ids.length === 0) return new Map();
   const { data, error } = await createUncachedServiceClient()
     .from('agent_threads')
-    .select('id')
-    .eq('agent_id', agentId)
+    .select('id, agent_id, buyer_id, agents(user_id)')
     .is('buyer_blocked_at', null)
     .is('agent_blocked_at', null)
     .in('id', [...ids]);
   if (error) throw new Error(`agent_threads: ${error.message}`);
-  return new Set((data ?? []).map((t) => t.id));
+  return new Map(
+    (data ?? []).flatMap((t): [string, { id: string; toAgent: string | null }][] => {
+      if (t.agent_id === agentId) return [[t.id, { id: t.id, toAgent: null }]];
+      const toAgent = t.agents?.user_id;
+      return toAgent && t.buyer_id === userId ? [[t.id, { id: t.id, toAgent }]] : [];
+    }),
+  );
+}
+
+/** Messages are off in this conversation, by either side. */
+async function isBlocked(threadId: string): Promise<boolean> {
+  const { data, error } = await createUncachedServiceClient()
+    .from('agent_threads')
+    .select('buyer_blocked_at, agent_blocked_at')
+    .eq('id', threadId)
+    .maybeSingle();
+  if (error) throw new Error(`agent_threads: ${error.message}`);
+  return Boolean(data?.buyer_blocked_at || data?.agent_blocked_at);
 }
 
 export type SavedDetail = SavedPicks & {
@@ -1329,6 +1385,7 @@ export async function patchPick(
   await patchUnder(row, update);
   if (patch.shared && patch.notify && row.draft && row.thread_id) {
     tellOfPicks({
+      agentId,
       threadId: row.thread_id,
       pickId: id,
       code: row.code,
@@ -1440,7 +1497,14 @@ export async function sendHomes(
   if (error) throw new Error(`community_picks send: ${error.message}`);
   const homes = sent.filter((h) => !row.homes_sent.includes(h)).length;
   if (notify && homes > 0 && row.thread_id) {
-    tellOfPicks({ threadId: row.thread_id, pickId: id, code: row.code, title: row.title, homes });
+    tellOfPicks({
+      agentId,
+      threadId: row.thread_id,
+      pickId: id,
+      code: row.code,
+      title: row.title,
+      homes,
+    });
   }
   return pickDetail(agentId, id);
 }
@@ -1930,9 +1994,7 @@ export async function answered(
     if (named === 'taken' || named === 'not_found') return 'who';
     row = named;
   }
-  if (row.thread_id && !(await ownThreads(row.agent_id, [row.thread_id])).has(row.thread_id)) {
-    return 'blocked';
-  }
+  if (row.thread_id && (await isBlocked(row.thread_id))) return 'blocked';
   const given = (await reactionsOf([row.id])).filter((r) => r.verdict || r.note);
   if (given.length === 0) return 'not_found';
   const before = row.answered_at;

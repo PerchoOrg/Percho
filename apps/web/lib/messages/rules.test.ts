@@ -5,12 +5,12 @@ import {
   type ThreadList,
   type ThreadMessage,
   blockedOf,
-  buyerLast,
   clientGroups,
   clientOf,
   clientOrder,
   foundAgents,
   isUnread,
+  newestIn,
   readToWith,
   samePerson,
   shortlistWords,
@@ -330,7 +330,7 @@ describe('isUnread', () => {
   });
 });
 
-describe('buyerLast', () => {
+describe('newestIn', () => {
   const said = {
     mine: true,
     body: 'Hi',
@@ -340,24 +340,29 @@ describe('buyerLast', () => {
   };
   const list = { title: 'Lily, 3 places', opened_at: null, created_at: '2026-12-31T11:00:00Z' };
   it('is a list where nothing was written', () => {
-    expect(buyerLast(null, list)).toEqual({
+    expect(newestIn(null, list)).toEqual({
       last: { ...said, mine: false, body: 'Lily, 3 places', at: list.created_at },
       opened: false,
     });
-    expect(buyerLast(null, undefined).last).toBeNull();
+    expect(newestIn(null, undefined).last).toBeNull();
   });
   it('is whichever came last', () => {
-    expect(buyerLast(said, list).last?.body).toBe('Lily, 3 places');
-    expect(buyerLast({ ...said, at: '2026-12-31T12:00:00Z' }, list).last?.body).toBe('Hi');
+    expect(newestIn(said, list).last?.body).toBe('Lily, 3 places');
+    expect(newestIn({ ...said, at: '2026-12-31T12:00:00Z' }, list).last?.body).toBe('Hi');
   });
   it('says they are connected where there is nothing else', () => {
     const at = '2026-12-31T09:00:00Z';
-    expect(buyerLast(null, undefined, at).last).toMatchObject({ question: 'connected', at });
-    expect(buyerLast(said, undefined, at).last?.body).toBe('Hi');
-    expect(buyerLast(null, list, at).last?.body).toBe('Lily, 3 places');
+    expect(newestIn(null, undefined, at).last).toMatchObject({ question: 'connected', at });
+    expect(newestIn(said, undefined, at).last?.body).toBe('Hi');
+    expect(newestIn(null, list, at).last?.body).toBe('Lily, 3 places');
   });
   it('knows a list they have looked at', () => {
-    expect(buyerLast(null, { ...list, opened_at: '2026-12-31T11:05:00Z' }).opened).toBe(true);
+    expect(newestIn(null, { ...list, opened_at: '2026-12-31T11:05:00Z' }).opened).toBe(true);
+  });
+  it('is their own where they sent it, and not for them to read', () => {
+    const { last, opened } = newestIn(null, { ...list, mine: true });
+    expect(last).toMatchObject({ mine: true, body: 'Lily, 3 places' });
+    expect(opened).toBe(true);
   });
 });
 
@@ -400,6 +405,7 @@ describe('timeline', () => {
   });
   const picks: ThreadList = {
     id: 'p1',
+    from: 'agent',
     code: 'abc',
     title: 'Homes for Emily',
     communities: 2,
@@ -447,6 +453,19 @@ describe('timeline', () => {
     const draft = [{ ...picks, draft: true }];
     expect(timeline('buyer', [], draft, new Map())).toEqual([]);
     expect(timeline('agent', [], draft, new Map())).toEqual([]);
+  });
+
+  it('is the other way round for a list the buyer, an agent too, sent this one', () => {
+    const sent: ThreadList = { ...picks, from: 'buyer' };
+    const maker = timeline('buyer', [], [sent], new Map());
+    expect(kinds(maker)).toEqual(['picks', 'act', 'act', 'note']);
+    expect(maker[0]).toMatchObject({ mine: true, openedAt: '2026-12-20T12:00:00Z' });
+    expect(maker[3]).toMatchObject({ mine: false });
+    const reader = timeline('agent', [], [sent], new Map());
+    expect(kinds(reader)).toEqual(['picks', 'note']);
+    expect(reader[0]).toMatchObject({ mine: false, openedAt: null });
+    expect(reader[1]).toMatchObject({ mine: true });
+    expect(timeline('agent', [], [{ ...sent, closed: true }], new Map())).toEqual([]);
   });
 
   it('carries the community a message was sent from', () => {

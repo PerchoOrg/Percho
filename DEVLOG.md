@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:14 UTC — phase1669: Community Picks in an agent's conversation with another agent
+
+**Objective**: the owner: 「message里选择communities应默认走community picks的流程」. In a client's conversation the ＋ has opened Send picks since phase1172. The one place left was a conversation between two agents, where "Communities" sent each community as a card of its own (phase1179). Send picks is the way there too now.
+**Actions**:
+- App: the ＋ there says "Community Picks" and opens Send picks at step 2, with the other agent's name and that conversation in it (`lib/agent/picks-to.ts`, which a client's page uses too). After Send in the app it goes back to that conversation. `app/agent/send-communities.tsx` is gone, and `usePickPlaces` has no `cities` option any more.
+- A list in a conversation says whose it is by itself (`mine` on a `picks` item): the reader's own is on the right, opens its own page and has "Opened" and the answers under it; one sent to them is on the left and opens as a client sees it. `Conversation` and `ThreadPage` no longer take `side` and `onPicks`. Four words of it are in the five languages, for a buyer's page is the one that draws them.
+- Server: a list's maker can be the buyer of the conversation it is in. `sendPicks` takes such a conversation and writes `buyer_id`, the other agent; `withAgent` on a list tells the app where it went; `threadLists` says `from`. The other agent is told by push or email as a client is, and their heart, note and shortlist come back into the same conversation.
+- The console's page of one person no longer counts an agent's own lists, sent this way, among those they were given (`lib/usage/people-read.ts`).
+**Decisions**:
+- The same conversation, not a second one. Every list was in a conversation where its maker is the agent; sending to another agent by that rule would have opened one with the roles turned round, and the list would not be where it was sent from. So the rule gave way, in the reads, with no migration: the maker is the buyer where `agent_threads.agent_id` is not the list's `agent_id`.
+- The other agent is no client: such a list is on Community Picks, but makes no row among the agent's clients, and none in `community_pick_buyers`, which would show the same person twice in Messages.
+**Issues**: the phase was 1668 until another session merged its own of that number.
+**Checks**: `pnpm` typecheck, lint, tests (app and web) and the unreachable scan, on main with phase1668 in it. Against the real database, reading only: every agent's clients, every buyer's conversations and every conversation's lists, by main's code and by this: the same but for the two new fields. In a muted simulator, removed since, with a stand-in for the server: between agents, the ＋ to the list in the conversation, then its answers; a list received, opened, and Message back to the same page; a client's own way, as it was.
+**Not checked**: a real list between two real agents: no test message goes to a real person, so the writes, the push and the email were read and not run. A real phone; Android.
+**Next steps**: the app's part goes to phones with an OTA, on his word; the server's part is live before it. An agent whose app is older sees a list sent to them drawn as their own, and tapping it finds nothing, until their phone takes that update.
+
 ## 2027-01-02 03:05 UTC — phase1668: the agent's Homes for sale, searched as Communities is
 
 **Objective**: the owner, of the page an agent picks homes to send from: 「怎么 Search Bar 里边还有 Community 和 City 的这个提示 … 这个 Filtering 感觉 … 和 Community 那边的 Filtering 应该大体上是一致的」. He said 「做」 to `/demos/share-homes-v1` (phase1666); this is that page in the app.

@@ -43,13 +43,13 @@ import {
 	linkToShare,
 	listsWithHomes,
 } from "../../../lib/agent/clients";
+import { sendPicksTo } from "../../../lib/agent/picks-to";
 import { CLIENTS, PICKS } from "../../../lib/agent/words";
 import { clientMark } from "../../../lib/messages/marks";
 import { sendMedia } from "../../../lib/messages/send-media";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
 import { useInboxMarks } from "../../../state/inbox-marks";
-import { usePicksDraft } from "../../../state/picks-draft";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 
@@ -172,10 +172,6 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 			}
 			items={page?.items ?? null}
 			conversation={c}
-			side="agent"
-			onPicks={(list) =>
-				router.push({ pathname: "/agent/picks/[id]", params: { id: list.id } })
-			}
 			{...(page && page.client.threadId === null
 				? { undelivered: { name: who, onInvite: () => void invite() } }
 				: {})}
@@ -219,7 +215,8 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 						plus={[
 							{
 								label: PICKS.one,
-								onPress: () => sendPicksTo(userId, id, page.client),
+								onPress: () =>
+									sendPicksTo(userId, { ...page.client, chat: id }),
 							},
 							{
 								label: "Homes for sale",
@@ -249,22 +246,6 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 			) : null}
 		</ThreadPage>
 	);
-}
-
-/**
- * Community Picks for this client, from their page: Send picks on its second step,
- * which ends back here. Nothing is asked (phase1172): picks in hand for
- * somebody else are kept, this client's own unfinished ones go on.
- */
-function sendPicksTo(userId: string, key: string, { name, threadId }: Client) {
-	usePicksDraft.getState().begin(userId, {
-		clients: [name],
-		...(threadId ? { threads: { [name]: threadId } } : {}),
-		chat: key,
-		step: 2,
-		reached: 2,
-	});
-	router.push("/agent/picks/new");
 }
 
 /** "3 new homes to send · Review ›", a list at a time. */

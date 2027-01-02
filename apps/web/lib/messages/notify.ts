@@ -151,8 +151,11 @@ export async function accountEmail(userId: string): Promise<string | null> {
 /**
  * The agent sent a list, or new homes in one, to a client who has the app: the
  * list is among the client's Community Picks from now on, and they are told.
+ * One sent to another agent (phase1669) is in their conversation alone.
  */
 export function tellOfPicks(p: {
+  /** Whose list it is. */
+  agentId: string;
   threadId: string;
   pickId: string;
   code: string;
@@ -163,13 +166,35 @@ export function tellOfPicks(p: {
   afterwards('picks', async () => {
     const { data: thread, error } = await db()
       .from('agent_threads')
-      .select('buyer_id, buyer_blocked_at, agent_blocked_at, agents(name, email)')
+      .select(
+        'agent_id, buyer_id, buyer_blocked_at, agent_blocked_at, agents(user_id, name, email)',
+      )
       .eq('id', p.threadId)
       .maybeSingle();
     if (error) throw new Error(`agent_threads: ${error.message}`);
     const buyerId = thread?.buyer_id;
     if (!thread?.agents || !buyerId || thread.buyer_blocked_at || thread.agent_blocked_at) return;
     tellOpen(p.threadId);
+    if (thread.agent_id !== p.agentId) {
+      const { data: from, error: fromError } = await db()
+        .from('agents')
+        .select('name, email')
+        .eq('id', p.agentId)
+        .maybeSingle();
+      if (fromError) throw new Error(`agents: ${fromError.message}`);
+      if (!from || !thread.agents.user_id) return;
+      await deliver({
+        userId: thread.agents.user_id,
+        to: thread.agents.email,
+        notice: picksToBuyer({
+          ...p,
+          origin: siteOrigin(),
+          agentName: from.name,
+          agentEmail: from.email,
+        }),
+      });
+      return;
+    }
     const { error: keepError } = await db()
       .from('community_pick_buyers')
       .upsert(
@@ -220,12 +245,18 @@ export function tellOfAnswers(p: {
     if (error) throw new Error(`agents: ${error.message}`);
     if (!agent) return;
     if (p.threadId) {
+      const { data: thread } = await db()
+        .from('agent_threads')
+        .select('agent_id')
+        .eq('id', p.threadId)
+        .maybeSingle();
       const { error: saveError } = await db()
         .from('agent_messages')
         .insert({
           id: randomUUID(),
           thread_id: p.threadId,
-          sender: 'buyer',
+          // From whoever the list was made for: the other agent, where its maker is the buyer.
+          sender: thread && thread.agent_id !== p.agentId ? 'agent' : 'buyer',
           body: shortlistWords(p.answers),
           question: SHORTLIST,
         });

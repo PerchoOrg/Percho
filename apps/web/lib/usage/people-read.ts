@@ -575,9 +575,11 @@ export async function readBuyer(
   if (!account && !agent && found.rows.length === 0) return null;
   if (requests.error) throw new Error(requests.error.message);
   const ofThreads = (threads.data ?? []).map((t) => t.id);
-  const sent = ofThreads.length
-    ? await sb.from('community_picks').select('id').in('thread_id', ofThreads).limit(200)
+  const inThreads = ofThreads.length
+    ? await sb.from('community_picks').select('id, agent_id').in('thread_id', ofThreads).limit(200)
     : { data: [] };
+  // An agent's own, sent to the agent they write to, is no list they were given (phase1669).
+  const sent = (inThreads.data ?? []).filter((p) => p.agent_id !== agent?.id);
   const book = await readBook(
     sb,
     found.rows,
@@ -585,12 +587,7 @@ export async function readBuyer(
   );
   const [lists, talk] = await Promise.all([
     readLists(sb, accounts, {
-      ids: [
-        ...new Set([
-          ...(opened.data ?? []).map((p) => p.pick_id),
-          ...(sent.data ?? []).map((p) => p.id),
-        ]),
-      ],
+      ids: [...new Set([...(opened.data ?? []).map((p) => p.pick_id), ...sent.map((p) => p.id)])],
     }),
     readThreads(sb, accounts, { buyer: id }),
   ]);

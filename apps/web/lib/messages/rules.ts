@@ -208,15 +208,15 @@ export function readToWith(
 export const CONNECTED = "You're connected";
 
 /**
- * The newest thing in a buyer's conversation: a message, or a Community Picks
- * list, by its title (phase1636; owner, of a list that had reached him and was
+ * The newest thing in a conversation: a message, or a Community Picks list
+ * sent in it, by its title (phase1636; owner, of a list that had reached him and was
  * nowhere in Messages: 「在我和张岩的这个对话里也没有看到这个 Community Pics 的
- * 记录」). `opened`: it is a list they have looked at already. With neither,
- * one begun by the agent's own code says that they are connected.
+ * 记录」). `opened`: it is a list they have looked at already, or their own. With
+ * neither, one begun by the agent's own code says that they are connected.
  */
-export function buyerLast(
+export function newestIn(
   message: LastMessage | null,
-  list: { title: string; opened_at: string | null; created_at: string } | undefined,
+  list: { title: string; opened_at: string | null; created_at: string; mine?: boolean } | undefined,
   joinedAt: string | null = null,
 ): { last: LastMessage | null; opened: boolean } {
   if (!message && !list && joinedAt) {
@@ -226,9 +226,10 @@ export function buyerLast(
   if (!list || (message && Date.parse(message.at) >= Date.parse(list.created_at))) {
     return { last: message, opened: false };
   }
+  const mine = list.mine === true;
   return {
-    last: { mine: false, body: list.title, question: null, community: null, at: list.created_at },
-    opened: list.opened_at !== null,
+    last: { mine, body: list.title, question: null, community: null, at: list.created_at },
+    opened: mine || list.opened_at !== null,
   };
 }
 
@@ -272,6 +273,11 @@ export type ThreadMessage = {
 /** A list as a thread shows it (`threadLists` in `lib/picks/server.ts`). */
 export type ThreadList = {
   id: string;
+  /**
+   * Who made it: the agent of this conversation — or its buyer, who is an agent
+   * themselves and sent it to this one (phase1669).
+   */
+  from: 'buyer' | 'agent';
   code: string;
   title: string;
   communities: number;
@@ -292,9 +298,9 @@ export type ThreadList = {
 };
 
 /**
- * A thread in time: the messages, the lists, and what the buyer did with
- * them. The buyer sees their own notes but no line about their own hearts, no
- * list that is closed, and not that the agent can see they opened it.
+ * A thread in time: the messages, the lists, and what the one they were made
+ * for did with them. That one sees their own notes but no line about their own
+ * hearts, no list that is closed, and not that the other can see they opened it.
  *
  * A list made and not yet sent is in nobody's thread (phase1179; owner, of a
  * draft's card standing in the conversation: 「即使没有点击send link 这个message
@@ -307,20 +313,22 @@ export function timeline(
   places: ReadonlyMap<string, MessagePlace>,
   homes: ReadonlyMap<string, MessageHome> = new Map(),
 ): ThreadItem[] {
-  const shown = lists.filter((l) => !l.draft && (side === 'agent' || !l.closed));
+  const shown = lists.filter((l) => !l.draft && (l.from === side || !l.closed));
   const items: ThreadItem[] = [
     ...shown.flatMap((l): ThreadItem[] => {
+      const mine = l.from === side;
       const answerOf = new Map(l.answers.map((a) => [a.placeId, a]));
       return [
         {
           kind: 'picks',
           id: l.id,
+          mine,
           code: l.code,
           title: l.title,
           places: placesWords(l.communities, l.cities),
           draft: l.draft,
           closed: l.closed,
-          openedAt: side === 'agent' ? l.openedAt : null,
+          openedAt: mine ? l.openedAt : null,
           marks: l.places.map((p) => ({
             id: p.id,
             cover: p.cover,
@@ -332,7 +340,7 @@ export function timeline(
           const a = answerOf.get(p.id);
           if (!a || !p.name) return [];
           return [
-            ...(side === 'agent' && a.answer
+            ...(mine && a.answer
               ? [
                   {
                     kind: 'act' as const,
@@ -349,7 +357,7 @@ export function timeline(
                   {
                     kind: 'note' as const,
                     id: `${l.id}:${p.id}:note`,
-                    mine: side === 'buyer',
+                    mine: !mine,
                     body: a.note,
                     name: p.name,
                     at: a.at,

@@ -152,10 +152,15 @@ export type ThreadItem =
 			waiting?: boolean;
 			at: string;
 	  }
-	/** A Community Picks list the agent made for the buyer. */
+	/**
+	 * A Community Picks list one side made for the other: the agent for the
+	 * buyer, or a buyer who is an agent themselves for this agent (phase1669).
+	 */
 	| {
 			kind: "picks";
 			id: string;
+			/** The reader made it. */
+			mine: boolean;
 			code: string;
 			title: string;
 			/** "4 communities" */
@@ -166,7 +171,7 @@ export type ThreadItem =
 			marks: ThreadMark[];
 			at: string;
 	  }
-	/** The buyer's answer to one place of a list; the agent's side only. */
+	/** The answer to one place of a list the reader made. */
 	| {
 			kind: "act";
 			id: string;
@@ -176,7 +181,7 @@ export type ThreadItem =
 			reason: string | null;
 			at: string;
 	  }
-	/** What the buyer wrote under a place of a list. */
+	/** What the one it was made for wrote under a place of a list. */
 	| { kind: "note"; id: string; mine: boolean; body: string; name: string; at: string };
 
 /** Which side has blocked the other; the reader's own first. */

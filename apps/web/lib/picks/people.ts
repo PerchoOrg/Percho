@@ -337,7 +337,7 @@ async function keepShortlist(from: HeldRow, threadId: string | null): Promise<vo
       saidOn(from.id),
       db()
         .from('agent_threads')
-        .select('agent_read_at, agent_messages(sender, created_at)')
+        .select('agent_id, agent_read_at, agent_messages(sender, created_at)')
         .eq('id', threadId)
         .order('created_at', {
           referencedTable: 'agent_messages',
@@ -361,12 +361,14 @@ async function keepShortlist(from: HeldRow, threadId: string | null): Promise<vo
       name: names.get(a.id) ?? 'A community',
       verdict: verdictOf(a.said?.verdict),
     }));
+    // Made by this conversation's buyer for its agent (phase1669): the agent answers.
+    const toAgent = thread.agent_id !== from.agent_id;
     const { error: saveError } = await db()
       .from('agent_messages')
       .insert({
         id: shortlistId(from.id, sentAt),
         thread_id: threadId,
-        sender: 'buyer',
+        sender: toAgent ? 'agent' : 'buyer',
         body: shortlistWords(answers),
         question: SHORTLIST,
         created_at: sentAt,
@@ -374,6 +376,7 @@ async function keepShortlist(from: HeldRow, threadId: string | null): Promise<vo
     // Another request put it there.
     if (saveError?.code === '23505') return;
     if (saveError) throw new Error(`agent_messages: ${saveError.message}`);
+    if (toAgent) return;
     const readTo = readToWith(
       { sentAt, seenAt: from.answers_seen_at },
       thread.agent_read_at,
