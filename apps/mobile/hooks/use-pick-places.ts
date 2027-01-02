@@ -1,6 +1,6 @@
 /**
- * `usePickPlaces` — what an agent chooses communities from, in Send picks
- * (phase1653): every filmed community, as the tile a list
+ * `usePickPlaces` — what an agent chooses communities from, in Send picks and
+ * in a conversation (phase1653): every filmed community, as the tile a list
  * keeps and as what Filters ask of it, the filmed cities, and the homes for
  * sale. The phone finds among them by Search's own rule and asks the server
  * nothing as the conditions change.
@@ -35,7 +35,8 @@ export interface PickPlaces {
 	retry: () => void;
 }
 
-export function usePickPlaces(): PickPlaces {
+/** `cities`: whether a city's own film can be picked. */
+export function usePickPlaces({ cities }: { cities: boolean }): PickPlaces {
 	const stage = useFunnelStore((s) => s.stage);
 	const { pool } = useFeedPool({
 		stage,
@@ -73,18 +74,18 @@ export function usePickPlaces(): PickPlaces {
 		const offers = wherePlaces(pool, NO_MORE);
 		return {
 			places: withParts<NamedPlace>([
-				...offers.cities.filter((c) => tiles?.has(c.id)),
+				...(cities ? offers.cities.filter((c) => tiles?.has(c.id)) : []),
 				...communities,
 			]),
 			offers: {
-				cities: offers.cities,
+				cities: cities ? offers.cities : [],
 				// A metro area is no pick: it is offered for the communities in it.
 				areas: offers.areas.filter((a) =>
 					communities.some((c) => whereHas(c, a.key)),
 				),
 			},
 		};
-	}, [pool, tiles]);
+	}, [pool, tiles, cities]);
 
 	return {
 		tiles,

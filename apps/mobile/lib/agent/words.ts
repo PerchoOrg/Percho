@@ -65,6 +65,12 @@ export const PICKS = {
 	watchLine: "When one lists in their budget here",
 } as const;
 
+/**
+ * A community that goes into a conversation by itself, as its card (phase1673)
+ * — beside Community Picks, which are several with a page of their own.
+ */
+export const ONE_COMMUNITY = "One community";
+
 /** The people an agent works with, a row each (phase1137). */
 export const CLIENTS = "Clients";
 

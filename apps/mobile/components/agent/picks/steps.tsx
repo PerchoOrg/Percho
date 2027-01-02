@@ -329,6 +329,9 @@ type Row =
  * a community by its name, is chosen on the page the box opens; one tapped
  * there is ticked. The bar stays as the list scrolls, and over the map that
  * Search's Map button turns the photographs into (phase1132).
+ *
+ * Also where one community is chosen, to go into a conversation by itself
+ * (phase1673, `app/agent/client-community.tsx`).
  */
 export function StepCommunities({
 	from: { tiles, places, offers, homes, failed, retry },
@@ -340,7 +343,7 @@ export function StepCommunities({
 	onFace,
 	keptMap,
 	onToggle,
-	line = `Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`,
+	one = false,
 	button,
 }: {
 	/** What is chosen from (`usePickPlaces`). */
@@ -355,8 +358,8 @@ export function StepCommunities({
 	/** Where the map was, for coming back to it. */
 	keptMap: RefObject<KeptMap | null>;
 	onToggle: (id: string) => void;
-	/** What is said under the title; another where the communities are not a client's list. */
-	line?: string;
+	/** Only one is chosen, and another taken in its place: the page's bar says so. */
+	one?: boolean;
 	/** Beside the title: Send picks' way to the saved lists (phase1187). */
 	button?: QuestionButton | undefined;
 }) {
@@ -364,7 +367,7 @@ export function StepCommunities({
 	/** The page of places, and what is typed on it. */
 	const [placing, setPlacing] = useState(false);
 	const [typed, setTyped] = useState("");
-	const full = ticked.length >= PICKS_MAX;
+	const full = !one && ticked.length >= PICKS_MAX;
 	/** A list from when the limit was ten: its own places alone, until enough are taken out. */
 	const over = chosen.length > PICKS_MAX;
 
@@ -448,12 +451,18 @@ export function StepCommunities({
 				extraData={{ filters, ticked, homes }}
 				keyExtractor={(r) => r.key}
 				ListHeaderComponent={
-					<View style={s.listHead}>
-						<Question title="Choose communities" line={line} button={button} />
-					</View>
+					one ? null : (
+						<View style={s.listHead}>
+							<Question
+								title="Choose communities"
+								line={`Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`}
+								button={button}
+							/>
+						</View>
+					)
 				}
-				// The header is 0; the row is the first of the data.
-				stickyHeaderIndices={[1]}
+				// Over the first of the data stands the header, where there is one.
+				stickyHeaderIndices={[one ? 0 : 1]}
 				renderItem={({ item }) =>
 					item.kind === "bar" ? (
 						bar
@@ -528,7 +537,10 @@ export function StepCommunities({
 							onFilters({ where });
 							setTyped("");
 						}}
-						onCommunity={(row) => onToggle(row.id)}
+						onCommunity={(row) => {
+							onToggle(row.id);
+							if (one) putAway();
+						}}
 						isOn={(id) => ticked.includes(id)}
 						full={full}
 						onDone={putAway}

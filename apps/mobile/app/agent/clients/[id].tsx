@@ -9,7 +9,8 @@
  * client with no account: 「如果用户没有注册 现在不允许说话 那发送的那些东西却可以
  * 看到 很奇怪」, 「没装app的也可以写 但是提示收不到」, 「做」 on
  * `/demos/client-chat-v2`): the message field with a ＋ for photos and videos
- * (phase1174), Community Picks and homes for sale. What is written to a client with no account waits for them; the line
+ * (phase1174), Community Picks, one community by itself (phase1673) and homes
+ * for sale. What is written to a client with no account waits for them; the line
  * under it says so and offers to invite them. Share link and ＋ Send picks,
  * which stood there, are gone: a list's link is on the list's own page.
  */
@@ -44,7 +45,7 @@ import {
 	linkToShare,
 } from "../../../lib/agent/clients";
 import { sendPicksTo } from "../../../lib/agent/picks-to";
-import { CLIENTS, PICKS } from "../../../lib/agent/words";
+import { CLIENTS, ONE_COMMUNITY, PICKS } from "../../../lib/agent/words";
 import { clientMark } from "../../../lib/messages/marks";
 import { sendMedia } from "../../../lib/messages/send-media";
 import { useAgentStore } from "../../../state/agent";
@@ -217,6 +218,18 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 								label: PICKS.one,
 								onPress: () =>
 									sendPicksTo(userId, { ...page.client, chat: id }),
+							},
+							{
+								label: ONE_COMMUNITY,
+								onPress: () =>
+									router.push({
+										pathname: "/agent/client-community",
+										params: {
+											id,
+											name: page.client.name,
+											inApp: page.client.threadId === null ? "0" : "1",
+										},
+									}),
 							},
 							{
 								label: "Homes for sale",

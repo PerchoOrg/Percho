@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:43 UTC — phase1673: one community goes into a conversation by itself again, beside Community Picks
+
+**Objective**: the owner, after phase1669 had made the ＋'s communities a list everywhere: 「还是应该可以支持单独的 community 分享，不用成一个 pix，在这样可以 in app 去做这个分享。你看看怎么能把这个分开，然后同时支持。」
+**Actions**:
+- The ＋ of an agent's two conversations (`app/agent/clients/[id].tsx`, `app/messages/[id].tsx`) has "One community" under "Community Picks". The word is `ONE_COMMUNITY` in `lib/agent/words.ts`.
+- `app/agent/client-community.tsx`, new: Search's box, Filters, the photographs and the map, as in Send picks (`StepCommunities` with `one`); one is ticked and another tapped is ticked in its place; one found by its name is ticked and the page of places closes. Its photo and name stand over the button. It goes as a home does: "Send in the app" to a client with the app and to another agent, "Share the link" to a client with no account, and into the conversation only once the link has gone (`communityText`, the film's page with the agent's card).
+- `usePickPlaces` takes `cities` again: a message carries no city. `StepCommunities`' `line`, which only the page deleted in phase1669 had used, is gone.
+- The Dashboard files the page under "Agent: clients".
+**Decisions**: two rows and not one chooser that ends in a card for one and a list for several: that was built off `/demos/client-chat-v2` and he took it back (phase1176). One is a card, several are Community Picks, as he ruled for links in phase1627; so this page takes one only, where the one before phase1669 took ten. Nothing on the server changed: a message has carried a community since phase1172, and every version on phones draws it.
+**Checks**: typecheck, lint, tests, unreachable, again after the rebase on phase1672. A muted simulator with a stand-in for the server, removed since: to another agent; to a client with the app, found by name, with the first send failing and the second keeping the message's id; to a client with no account, the sheet closed (nothing sent, "Mark as sent" offered), then copied (recorded as sent as a link); the map; the card opens the community; Send picks' second step as it was. The link answers 200.
+**Not checked**: a real phone; Android; a message between two real accounts.
+**Next steps**: on phones with the next OTA, on his word. Asked him: should the share button on a community's own page offer the people one talks to, beside iOS's sheet? It hands out a link only.
+
 ## 2027-01-02 03:41 UTC — phase1672: new homes for a client: the home is the page, and each goes as a card
 
 **Objective**: the owner, of the agent's "New homes for Tia" page with one home on it: 「这个页面再设计设计」; then 「做」 on `/demos/new-homes-v1` (phase1670). Built as drawn there.
