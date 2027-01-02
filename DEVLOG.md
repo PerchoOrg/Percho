@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:47 UTC — phase1675: a demo of looking at a home or a community before it is picked
+
+**Objective**: the owner, over his phone's Homes for sale: 「选择之前应该能点击home看看 你觉得呢」; then 「这里点击直接去 Explore Page，不要去 Feed 页面。」; then, before anything was built: 「这个 community 也存在同样的问题，community pics 里边也是只能点击不能看，所以这两个还是最好统一一下。再看看这个什么样的 experience 来讲是比较比较对 agent 来讲比较 make sense。」
+**Found**: in both, a tap anywhere picks, and nothing opens the place: the rows and the map's cards of `client-homes.tsx`, the tiles, the map's cards and the typed names of `StepCommunities`. One ticked and then filtered out of the list can only be taken out by taking the filters off: the covers at the foot are pictures, not buttons. And the homes an agent may send are `listings.status = 'active'`, where a home already here stays when it goes under contract: 184 of 4,423 are Pending (137) or Active Under Contract (47) by `home_details.status`, under "For sale" with no mark; 2375 Cortez Way NE in his screenshot is one. The mark has been owed on the cards since phase545.
+**Actions**: `/demos/look-then-pick-v1`, one design for both, two phones that can be tapped: the photograph and the words open Explore; the circle picks; Explore opened from there has Select / Remove at its foot (in place of the home's Request a tour) and goes back to the list; the covers at the foot open too; full, the circles grey and the places still open; Pending / Under contract beside the price. Six homes and six communities of today; their Explore pages are the app's own (the 1.3.0 tree in a muted simulator), three screens of each put together.
+**Decisions**: Explore and not the card, on his word, though elsewhere a place opens on its card (phase1471): an agent here is checking a place, not meeting it. Select goes back to the list: the next thing an agent does is look at the next one.
+**Checks**: both phones walked in Chrome: look, select (the list where it was), five picked, the sixth opens and says 5 of 5 selected, one taken out from the covers; no request failed.
+**Not built**: waits for his 「做」. It needs: the two lists, both maps' cards (`MapRail`), the typed names (`PlacePage`), `CoverTray`, a foot for `/listing/[id]` and `/community/[slug]`, and the home's status in `homesToSearch` and `ClientHome`. The page of new homes (phase1672) opens a home by its photograph only and ticks by the rest of the row, and the page of one community (phase1673) is `StepCommunities` too: both take the same rule.
+
 ## 2027-01-02 03:46 UTC — phase1674: the "…" of a Community Picks list no longer says the client's name
 
 **Objective**: the owner, of the box behind "…" on a client's list: 「不要上面这个名字，这个名字跟外边界面里边那个名字重复了」.
