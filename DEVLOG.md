@@ -29,6 +29,24 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 01:53 UTC — phase1661.1: the agent's two maps come to the card they are swiped to
+
+**Objective**: the owner, asked whether Send picks' map and the agent's map of homes should do as Search does since phase1661: 「当然要改」.
+**Actions** (`hooks/use-map-row.ts` new, `components/agent/picks/PicksMap.tsx`, `components/agent/HomesMap.tsx`):
+- A swipe to another card brings its place to the middle of what is clear of the map, as close in as it was, and the row is held meanwhile. The two maps had the same code for where the map is and which card is up; it is now one hook.
+- The homes' map: the home whose card is up is drawn as its price, out of its count. A home in a count had no mark at all, so the map would have come to a dot that does not say which.
+- Send picks: back from the list, the map has the same card up as when it was left. It came back where it was, but with the westmost card.
+- Both: a tap on a mark with no card in the row makes the row of those around it. The row is the 40 nearest the middle, so near the edge of a dense map a tap brought up the first card instead.
+
+**Decisions**:
+- Search keeps its own code: its row has cities, communities, homes and places with no film, and is released by other things.
+- What the map reports after a move of the row is still not read, except its spans when its shape has changed: the page's foot grows with the first pick and the map gets 38 pt shorter.
+- Not filled up with places past the edges as on Search: he was asked about the centring.
+
+**Checks**: `pnpm check`'s four parts. A muted simulator of my own (iPhone 17, signed out) with made-up homes and with the real communities, by touch: swipes, three quick ones in a row, a pan after them, a tap on a mark in the row and on one out of it, a pick and swipes after it, the list and back, other words in the box while a row is held.
+**Not checked**: a real phone; Android; signed in with a real client's homes.
+**Next steps**: 「ota」, together with phase1661.
+
 ## 2027-01-02 01:32 UTC — phase1665.1: OTA of the grey disc for the archived conversations, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1665.

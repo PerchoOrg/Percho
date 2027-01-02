@@ -10,6 +10,8 @@
  *   · a tap on a mark brings its card up; a tap on the CARD picks it. Marks
  *     stand close and a tap can land beside its mark (`MARK_TAP_RADIUS_PX`),
  *     so a mark does not pick by itself.
+ *   · a swipe to another card brings its place to the middle of the map
+ *     (`use-map-row.ts`, phase1661.1).
  *   · other filters, another place: it flies to fit what they leave. A tick
  *     moves nothing, nor does a home that sells meanwhile.
  *
@@ -25,6 +27,7 @@ import {
 	useWindowDimensions,
 } from "react-native";
 import MapView, { type LatLng } from "react-native-maps";
+import { useMapRow } from "../../../hooks/use-map-row";
 import type { PickTile } from "../../../lib/agent/api";
 import { coverCardUrl } from "../../../lib/api/base";
 import type { MapRegion } from "../../../lib/schools/school-pins";
@@ -44,7 +47,7 @@ import { colors } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { androidMap } from "../../map/android";
 import { MapRail, type MapRailCard } from "../../search/MapRail";
-import { ViewSwitch } from "../../search/ViewSwitch";
+import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../../search/ViewSwitch";
 import {
 	CITY_DELTA,
 	CountMark,
@@ -54,15 +57,14 @@ import {
 } from "../../search/map-marks";
 import type { PickSays } from "./steps";
 
-/** Where the map was, for coming back to it from the photographs. */
-export type KeptMap = { asked: string; region: MapRegion };
+/** Where the map was and whose card was up, for coming back to it from the photographs. */
+export type KeptMap = { asked: string; region: MapRegion; up: string | null };
 
 /** The List button over the foot of the map, and clear of the cards. */
 const SWITCH_FOOT = 16;
 const RAIL_CLEARANCE = 118;
 /** The cards are drawn all at once: past this many, the ones nearest the middle. */
 const RAIL_MAX = 40;
-const FLY_MS = 500;
 /** How far outside a name a tap is still for it. */
 const NAME_REACH = 4;
 
@@ -98,7 +100,6 @@ export function PicksMap({
 	onList: () => void;
 }) {
 	const window = useWindowDimensions();
-	const map = useRef<MapView>(null);
 	const [size, setSize] = useState({ w: window.width, h: window.height / 2 });
 
 	const passing = useMemo(() => pointsOf(places), [places]);
@@ -109,31 +110,50 @@ export function PicksMap({
 	}, [passing, picked]);
 	const pickedIds = new Set(picked.map((p) => p.id));
 
-	const [region, setRegionNow] = useState<MapRegion>(() =>
-		kept.current?.asked === asked ? kept.current.region : regionAround(passing),
-	);
+	const isApart = (r: MapRegion) =>
+		bandDelta(r.latitudeDelta, size.h) <= CITY_DELTA;
+	const {
+		map,
+		region,
+		cards,
+		up,
+		flyTo,
+		raise,
+		swipedTo,
+		onTouchStart,
+		onRegionChangeComplete,
+	} = useMapRow({
+		asked,
+		places: drawn,
+		cardsFor: (r) =>
+			isApart(r)
+				? nearestTo(placesInView(drawn, r), r, RAIL_MAX).sort(
+						(a, b) => a.lng - b.lng,
+					)
+				: [],
+		start: () => {
+			const was = kept.current;
+			return was?.asked === asked
+				? { region: was.region, up: was.up }
+				: { region: regionAround(passing) };
+		},
+		size,
+		bottom: RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
+	});
 	const empty = passing.length === 0;
 	/** What the map last fitted; nothing is not flown to. */
 	const fitted = useRef(empty ? "" : asked);
-	const setRegion = (r: MapRegion) => {
-		setRegionNow(r);
-		kept.current = { asked: fitted.current, region: r };
-	};
-	const flyTo = (r: MapRegion) => {
-		map.current?.animateToRegion(r, FLY_MS);
-		// As Search: the marks key off the region, and iOS does not reliably
-		// say a flight of our own is over.
-		setRegion(r);
-	};
 	// biome-ignore lint/correctness/useExhaustiveDependencies: once for what was asked
 	useEffect(() => {
 		if (asked === fitted.current || empty) return;
 		fitted.current = asked;
 		flyTo(regionAround(passing));
 	}, [asked, empty]);
+	useEffect(() => {
+		kept.current = { asked: fitted.current, region, up };
+	}, [kept, region, up]);
 
-	const zoom = bandDelta(region.latitudeDelta, size.h);
-	const apart = zoom <= CITY_DELTA;
+	const apart = isApart(region);
 	const clusters = useMemo(
 		() =>
 			apart
@@ -151,17 +171,6 @@ export function PicksMap({
 		[apart, drawn, picked, region, size],
 	);
 	const marks = apart ? placesInView(drawn, region, 1.2) : picked;
-
-	const cards = apart
-		? nearestTo(placesInView(drawn, region), region, RAIL_MAX).sort(
-				(a, b) => a.lng - b.lng,
-			)
-		: [];
-	const [active, setActive] = useState<string | null>(null);
-	/** One card is always up, and its mark ringed, so one says which the other is. */
-	const up = cards.some((c) => c.id === active)
-		? active
-		: (cards[0]?.id ?? null);
 
 	/**
 	 * Names where there is room for them — sooner than on Search, whose names
@@ -206,7 +215,7 @@ export function PicksMap({
 					NAME_REACH,
 				) ??
 				clusterAt(marks, at, region, size, MARK_TAP_RADIUS_PX)?.id;
-			if (id) setActive(id);
+			if (id) raise(id);
 			return;
 		}
 		const alone = clusterAt(picked, at, region, size);
@@ -229,39 +238,42 @@ export function PicksMap({
 				})
 			}
 		>
-			<MapView
-				ref={map}
-				style={StyleSheet.absoluteFill}
-				mapType="mutedStandard"
-				{...androidMap}
-				showsPointsOfInterests={false}
-				showsCompass={false}
-				initialRegion={region}
-				onRegionChangeComplete={setRegion}
-				onPress={(e) => onTap(e.nativeEvent.coordinate)}
-			>
-				{clusters.map((c) => (
-					<CountMark
-						key={`${c.key}-${c.count}`}
-						cluster={c}
-						onPress={() => zoomTo(c)}
-					/>
-				))}
-				{marks.map((p) => (
-					<PlaceMark
-						look="community"
-						key={p.id}
-						identifier={p.id}
-						coordinate={{ latitude: p.lat, longitude: p.lng }}
-						name={p.name}
-						heroUrl={coverCardUrl(p.place.cover)}
-						side={names.get(p.id)?.side}
-						active={p.id === up}
-						picked={pickedIds.has(p.id)}
-						onPress={() => (apart ? setActive(p.id) : zoomTo(asCluster(p)))}
-					/>
-				))}
-			</MapView>
+			{/* The touches of the map alone: the cards lie over it. */}
+			<View style={StyleSheet.absoluteFill} onTouchStart={onTouchStart}>
+				<MapView
+					ref={map}
+					style={StyleSheet.absoluteFill}
+					mapType="mutedStandard"
+					{...androidMap}
+					showsPointsOfInterests={false}
+					showsCompass={false}
+					initialRegion={region}
+					onRegionChangeComplete={onRegionChangeComplete}
+					onPress={(e) => onTap(e.nativeEvent.coordinate)}
+				>
+					{clusters.map((c) => (
+						<CountMark
+							key={`${c.key}-${c.count}`}
+							cluster={c}
+							onPress={() => zoomTo(c)}
+						/>
+					))}
+					{marks.map((p) => (
+						<PlaceMark
+							look="community"
+							key={p.id}
+							identifier={p.id}
+							coordinate={{ latitude: p.lat, longitude: p.lng }}
+							name={p.name}
+							heroUrl={coverCardUrl(p.place.cover)}
+							side={names.get(p.id)?.side}
+							active={p.id === up}
+							picked={pickedIds.has(p.id)}
+							onPress={() => (apart ? raise(p.id) : zoomTo(asCluster(p)))}
+						/>
+					))}
+				</MapView>
+			</View>
 
 			{waiting || note ? (
 				<View style={styles.note} pointerEvents="none">
@@ -294,7 +306,7 @@ export function PicksMap({
 							};
 						})}
 						active={up}
-						onActive={setActive}
+						onActive={swipedTo}
 						onOpen={onToggle}
 					/>
 				</View>

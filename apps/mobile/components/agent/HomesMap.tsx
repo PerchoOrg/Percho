@@ -12,6 +12,10 @@
  * Homes stand far closer than communities, so nothing here turns on a zoom
  * band: the same grid groups them at every zoom, and a group of one is drawn
  * as the home.
+ *
+ * A swipe to another card brings its home to the middle of the map
+ * (`use-map-row.ts`, phase1661.1). The one whose card is up is drawn as itself
+ * and not in a count, or the map would come to a dot that does not say which.
  */
 import type { ClientHome } from "@percho/shared/messages";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -23,12 +27,13 @@ import {
 	useWindowDimensions,
 } from "react-native";
 import MapView, { type LatLng, Marker } from "react-native-maps";
+import { useMapRow } from "../../hooks/use-map-row";
 import { homeLines, moneyShort } from "../../lib/place/lines";
-import type { MapRegion } from "../../lib/schools/school-pins";
 import {
 	type PlaceCluster,
 	clusterAt,
 	clusterPlaces,
+	countsBeside,
 	nearestTo,
 	placesInView,
 	regionAround,
@@ -39,7 +44,7 @@ import { textStyles } from "../../theme/typography";
 import { Hint } from "../Hint";
 import { STATIC_MARK_TRACKS, androidMap } from "../map/android";
 import { MapRail, type MapRailCard } from "../search/MapRail";
-import { ViewSwitch } from "../search/ViewSwitch";
+import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../search/ViewSwitch";
 import { CountMark, MARK_TAP_RADIUS_PX } from "../search/map-marks";
 
 /** The List button over the foot of the map, and clear of the cards. */
@@ -49,9 +54,10 @@ const RAIL_CLEARANCE = 118;
 const RAIL_MAX = 40;
 /** Cards come up once the homes in view are this few: before that the map is for finding the place. */
 const RAIL_FROM = 60;
-const FLY_MS = 500;
 /** A tap on a dot flies no closer than a few streets. */
 const CLOSEST = 0.004;
+/** Half the width of a home's price, for a count to stand clear of it. */
+const PRICE_R = 30;
 
 type Point = {
 	id: string;
@@ -87,7 +93,6 @@ export function HomesMap({
 	onList: () => void;
 }) {
 	const window = useWindowDimensions();
-	const map = useRef<MapView>(null);
 	const [size, setSize] = useState({ w: window.width, h: window.height / 2 });
 	const points = useMemo(() => pointsOf(homes), [homes]);
 	/** It opens on the hearted communities' homes when there are any. */
@@ -95,13 +100,29 @@ export function HomesMap({
 		const liked = points.filter((p) => p.home.liked);
 		return regionAround(liked.length > 0 ? liked : points);
 	};
-	const [region, setRegion] = useState<MapRegion>(start);
-	const flyTo = (r: MapRegion) => {
-		map.current?.animateToRegion(r, FLY_MS);
-		// As Search: the marks key off the region, and iOS does not reliably
-		// say a flight of our own is over.
-		setRegion(r);
-	};
+	const {
+		map,
+		region,
+		cards,
+		up,
+		flyTo,
+		raise,
+		swipedTo,
+		onTouchStart,
+		onRegionChangeComplete,
+	} = useMapRow({
+		asked: fitKey,
+		places: points,
+		cardsFor: (r) => {
+			const inView = placesInView(points, r);
+			return inView.length <= RAIL_FROM
+				? nearestTo(inView, r, RAIL_MAX).sort((a, b) => a.lng - b.lng)
+				: [];
+		},
+		start: () => ({ region: start() }),
+		size,
+		bottom: RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
+	});
 	const fitted = useRef(fitKey);
 	// biome-ignore lint/correctness/useExhaustiveDependencies: once per set of conditions
 	useEffect(() => {
@@ -110,25 +131,32 @@ export function HomesMap({
 		flyTo(regionAround(points));
 	}, [fitKey]);
 
-	const clusters = useMemo(
-		() => clusterPlaces(placesInView(points, region, 1.2), region, size),
-		[points, region, size],
-	);
+	const clusters = useMemo(() => {
+		const near = placesInView(points, region, 1.2);
+		const one = near.filter((p) => p.id === up);
+		const rest = clusterPlaces(
+			near.filter((p) => p.id !== up),
+			region,
+			size,
+		);
+		return [
+			...clusterPlaces(one, region, size),
+			...rest.filter((c) => c.count === 1),
+			...countsBeside(
+				rest.filter((c) => c.count > 1),
+				one,
+				region,
+				size,
+				PRICE_R,
+			),
+		];
+	}, [points, region, size, up]);
 	const byId = useMemo(() => new Map(points.map((p) => [p.id, p])), [points]);
 	/** A group of one is the home itself: its name is the home's id. */
 	const homeOf = (c: PlaceCluster) =>
 		c.count === 1 && c.name ? byId.get(c.name) : undefined;
 
 	const inView = placesInView(points, region);
-	const cards =
-		inView.length <= RAIL_FROM
-			? nearestTo(inView, region, RAIL_MAX).sort((a, b) => a.lng - b.lng)
-			: [];
-	const [active, setActive] = useState<string | null>(null);
-	/** One card is always up, and its mark dark, so one says which the other is. */
-	const up = cards.some((c) => c.id === active)
-		? active
-		: (cards[0]?.id ?? null);
 
 	const lastZoom = useRef(0);
 	const zoomTo = (c: PlaceCluster) => {
@@ -139,7 +167,7 @@ export function HomesMap({
 	};
 	const tapped = (c: PlaceCluster) => {
 		const home = homeOf(c);
-		if (home) setActive(home.id);
+		if (home) raise(home.id);
 		else zoomTo(c);
 	};
 	const onTap = (at: LatLng) => {
@@ -158,40 +186,43 @@ export function HomesMap({
 				})
 			}
 		>
-			<MapView
-				ref={map}
-				style={StyleSheet.absoluteFill}
-				mapType="mutedStandard"
-				{...androidMap}
-				showsPointsOfInterests={false}
-				showsCompass={false}
-				initialRegion={region}
-				onRegionChangeComplete={setRegion}
-				onPress={(e) => onTap(e.nativeEvent.coordinate)}
-			>
-				{clusters.map((c) => {
-					const one = homeOf(c);
-					if (!one)
+			{/* The touches of the map alone: the cards lie over it. */}
+			<View style={StyleSheet.absoluteFill} onTouchStart={onTouchStart}>
+				<MapView
+					ref={map}
+					style={StyleSheet.absoluteFill}
+					mapType="mutedStandard"
+					{...androidMap}
+					showsPointsOfInterests={false}
+					showsCompass={false}
+					initialRegion={region}
+					onRegionChangeComplete={onRegionChangeComplete}
+					onPress={(e) => onTap(e.nativeEvent.coordinate)}
+				>
+					{clusters.map((c) => {
+						const one = homeOf(c);
+						if (!one)
+							return (
+								<CountMark
+									key={`${c.key}-${c.count}`}
+									cluster={c}
+									onPress={() => zoomTo(c)}
+								/>
+							);
+						const on = ticked.includes(one.id);
 						return (
-							<CountMark
-								key={`${c.key}-${c.count}`}
-								cluster={c}
-								onPress={() => zoomTo(c)}
+							<PriceMark
+								// Drawn once and kept: a new look is a new mark.
+								key={`${one.id}-${on}-${one.id === up}`}
+								home={one.home}
+								ticked={on}
+								active={one.id === up}
+								onPress={() => raise(one.id)}
 							/>
 						);
-					const on = ticked.includes(one.id);
-					return (
-						<PriceMark
-							// Drawn once and kept: a new look is a new mark.
-							key={`${one.id}-${on}-${one.id === up}`}
-							home={one.home}
-							ticked={on}
-							active={one.id === up}
-							onPress={() => setActive(one.id)}
-						/>
-					);
-				})}
-			</MapView>
+					})}
+				</MapView>
+			</View>
 
 			{points.length === 0 || (cards.length === 0 && inView.length > 0) ? (
 				points.length === 0 ? (
@@ -228,7 +259,7 @@ export function HomesMap({
 							};
 						})}
 						active={up}
-						onActive={setActive}
+						onActive={swipedTo}
 						onOpen={(id) => {
 							const p = byId.get(id);
 							if (p) onToggle(p.home);

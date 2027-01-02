@@ -20,6 +20,7 @@ county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
 - App: on Search, swipe the cards under the map and the map follows, with each place in the middle. There is more to swipe, too: zoomed out, the cities come after Greater Atlanta, and where only one or two places are in view the nearest ones come after them. With filters on, the zoomed-out map now has cards as well. Comes with the next update of the app
+- App: for agents, the map you choose communities on and the map you choose homes on follow the cards in the same way. The home whose card is in front now always shows its price on the map, even where homes stand close together. Comes with the next update of the app
 - App: the way to archived conversations is a round grey button with a box on it, on an agent's page as it was on a buyer's. On phones now in every version from 1.1.2 to 1.3.0
 - App: archived conversations are behind a box icon beside the "Messages" heading, for agents and buyers. It was a small grey word under the list. On phones now in every version from 1.1.2 to 1.3.0
 - App: a message shows in the other person's open conversation the moment it is sent. It could take up to ten seconds. On phones now in every version from 1.1.2 to 1.3.0
