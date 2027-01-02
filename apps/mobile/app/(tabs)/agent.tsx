@@ -204,11 +204,7 @@ export default function AgentScreen() {
 				<View>
 					<View style={styles.headLine}>
 						<Text style={styles.head}>Messages</Text>
-						{archived.length > 0 ? (
-							<View style={styles.archived}>
-								<ArchivedButton />
-							</View>
-						) : null}
+						{archived.length > 0 ? <ArchivedButton /> : null}
 					</View>
 					{shown.length > 0 ? (
 						<InLanguage lang="en">
@@ -292,16 +288,16 @@ const styles = StyleSheet.create({
 	},
 	wayTxt: { ...textStyles.headline, color: colors.ink },
 	down: { opacity: 0.8 },
+	/** As tall as the disc whether it is there or not, so the list stays put. */
 	headLine: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		marginTop: 26,
-		marginBottom: 10,
+		minHeight: PLUS_TAB,
+		marginTop: 18,
+		marginBottom: 8,
 	},
 	head: { ...textStyles.sectionHead, color: colors.ink },
-	/** Taller than the word beside it: the line stays the word's height. */
-	archived: { marginVertical: -8 },
 	empty: { ...textStyles.footnote, color: colors.ink2 },
 	foot: {
 		alignItems: "center",
