@@ -43,7 +43,7 @@ rotation, not on the way in.
 
 **Not seen**: build 46 on a real phone, its white launch screen and the password it offers there; a Google sign-in from a phone carried through (one went through on 2027-01-02 00:38 UTC, and the site has the button too, so it cannot be told which it was).
 
-**Privacy label beside the list made for it**: it has Coarse Location, Customer Support and Other Data Types on top, and not Other Diagnostic Data (the app's error reports). It can be changed at any time without a review; his to decide.
+**Privacy label**: it is the list another session gave him, type for type: the 16 Percho collects, and Coarse Location and Other Data Types, which Google's sign-in package declares in its own privacy manifest. Nothing is owed there.
 
 **Next steps**:
 - No OTA to `production` while it is in review.
