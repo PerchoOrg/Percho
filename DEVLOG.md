@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 09:43 UTC — phase1689.1: OTA of the hold that stays and the Explore page's film, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「好」, asked whether to send phase1689 to every phone from 1.1.2 to 1.3.0.
+**Published**, the 12 files of phase1687 and 1689 in the app and the shared package, ported onto the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/cf8bfa56-1c74-469b-b4b7-486edc49e5d8`, on `a7c2b710`.
+- 1.2.0 (36, `18e8bc6a`): `ota/60137dd9-977a-46aa-a6b0-ceb21477fcd2`, on `dd7009e6`.
+- 1.1.4 (33, `8aeb975e`): `ota/872cc83e-a8f9-41f2-b87d-dc64f0c1f0f3`, on `acc60850`.
+- 1.1.3 (27, `d4a72525`): `ota/7ac7cee6-0cfb-46d6-aee6-1a29ae296880`, on `309be105`.
+- 1.1.2 (25, `e762540b`): `ota/9df61ec6-a5db-413a-8b3c-3dcd1a12828c`, on `d8cbf278`.
+
+**What it carries**: a hold stops a film and it stays stopped, a tap plays it on; the film on a community, city or metro area page is turned, held and dragged as the card's; the hint's new line; a page's film counted as the feed's.
+**Found on the way, and put right on main first**: a new phone that did what the hint says had the hint lying over the play sign. A hold ends it now.
+**Issues**: one file mended, the same on all five: `TourHero.tsx`, whose phones' copy has none of Android's lines. The change itself is main's, line for line.
+**Checks**: all five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 2,010 / 2,003 / 2,003 / 2,002 / 2,002 tests (the last two with the known `question-frames` failure). In a muted simulator, as a new install, 1.3.0's tree (feed and Chastain Park's page, the bar dragged right; before the hint's mend) and 1.1.2's (the same, and the hint again after it). Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it (`ask.log`).
+**Not checked**: a real phone; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Next steps**: about 2027-01-16, "How films were gone through" on the Dashboard: is the bar dragged, how far are films turned, and is a film held more often now. Kit: `~/.config/percho/session-notes/film-hold-ota-2027-01-02/`.
+
 ## 2027-01-02 09:34 UTC — phase1690: the page of a place with no film is kept whole by one command
 
 **Objective**: the owner, of the six cities' pages: 「做」 (the other 67 cities of the Atlanta area the same way, a post office's name with its ZIP's figures and said so), 「然后更新基础卡的管线 尽量自动化」, 「做完这个做大都会区」.
