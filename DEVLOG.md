@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 02:33 UTC — phase1667: every icon was a question mark after two updates in one evening
+
+**Objective**: the owner, with the feed and Saved on his phone, every icon over a photo a question mark: 「全是问号」.
+**Found**, and brought about in a simulator with the live 1.3.0 code and an update server on this Mac:
+- iOS knows a font by the name inside its file and keeps the first file it was given under a name for as long as the app runs. Our two icon fonts were always "Phosphor-Fill" and "Phosphor" inside. `expo-font`, when the app starts over in place, takes out the NEW file's address, which was never in, then offers the new file, is told the name is taken, and says nothing.
+- So since a running app takes an update (phase1654), a changed font was not read: the app went on with the old file. expo-updates keeps one version back, so after one update all looks well, and the next one deletes that file. Every icon drawn from it is then a question mark.
+- phase1660.1 changed both fonts (the box for "Archived"). Its OTA was out at 01:07 UTC and phase1665's at 01:32. A phone that took both without the app being closed between them has it. The tab bar, Homes and Explore come from other fonts.
+- Closing the app and opening it again brings the icons back.
+**Actions**:
+- `scripts/icon-fonts/build-icon-font.py` names each font by its drawings (`PerchoIcons-b6744a95`), so a changed one is another font to iOS. Both are built again: the drawings, widths and metrics are the same bytes, only the name differs.
+- `theme/icon-font.test.ts` fails when a font's drawings and its name do not agree.
+**Decisions**:
+- The tab bar's two fonts are left as they are: they have not changed since 2026-12-22, and the app asks for them by the very name inside them, so a new name there needs a new one in the app too. The test fails on the first change to either and says so.
+- Not a patch of `expo-font`: native code, which no OTA carries.
+**Checks**: in two muted simulators, removed since: old fonts, then two updates in place: three question marks, as on his phone; closed and opened: whole. The same, then this version taken in place: whole, without closing the app. Then two more with the fonts changed once again: whole. Types, lint, 1,999 + 3,954 tests, the unreachable scan. The OTA rehearsed on all five versions.
+**Not checked**: a real phone.
+**Learnings**: one update in a simulator does not show this kind of fault; two do. An OTA that changes a file the app holds open needs both.
+**Next steps**: 「ota」. Until this is out, every other OTA does this to phones that took phase1660.2 while running and were not closed since: phase1661.3's, out at the time of writing, does too. It goes before or with the next one. Kit: `~/.config/percho/session-notes/icon-font-ota-2027-01-01/` (`pub.sh <version>`, on phase1661.3's five tags; `rig/`).
+
 ## 2027-01-02 02:31 UTC — phase1661.3: OTA of the maps that come to their cards, to 1.1.2 through 1.3.0
 
 **Objective**: the owner's yes to phase1661, 1661.1 and 1661.2 going to phones together.

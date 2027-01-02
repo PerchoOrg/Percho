@@ -122,7 +122,13 @@ def main() -> int:
 
 
 def rename_family(ttf_path: Path, family: str) -> None:
-    """Rewrite name IDs 1/3/4/6/16/17 to `family` (fontTools API)."""
+    """Rewrite name IDs 1/3/4/6/16/17 to `family` (fontTools API).
+
+    Before these fonts change: a changed font needs a new name, or phones that
+    take the update while the app runs lose the icons. Use `name_by_drawings`
+    (`build-icon-font.py`) and give `TAB_BAR_FONT` / `TAB_BAR_FONT_FILL` another
+    name too (phase1667; `icon-font.test.ts` fails until then).
+    """
     from fontTools.ttLib import TTFont
 
     font = TTFont(ttf_path)

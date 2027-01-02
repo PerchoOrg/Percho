@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: the icons over a photo (sound, heart, share) could all turn into question marks after the app had updated itself twice without being closed. Fixed; closing the app and opening it again also brings them back. Comes with the next update of the app
 - App: in a conversation, tap the name at the top for that person's page. For an agent it has the client's Community Picks lists, and merging two entries of one client. For a buyer it has the agent's phone and email. Report and Block are at the bottom of it, and the "…" menu is gone. Comes with the next update of the app
 - App: for agents, the + in a client's conversation says Community Picks and Homes for sale, as the rest of the app does. It said Communities and Homes. Comes with the next update of the app
 - App: on Search, swipe the cards under the map and the map follows, with each place in the middle. There is more to swipe, too: zoomed out, the cities come after Greater Atlanta, and where only one or two places are in view the nearest ones come after them. With filters on, the zoomed-out map now has cards as well. On phones now in every version from 1.1.2 to 1.3.0

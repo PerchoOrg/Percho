@@ -28,9 +28,15 @@ weight is not, so it is fetched from the pinned npm package — the same source
 and version `build-tabbar-icon-font.py` uses, which is why the two fonts'
 drawings match.
 
-The two subsets keep their own INTERNAL family names ("Phosphor-Fill" and
-"Phosphor"): CoreText keys fonts by that name, so two subsets sharing one would
-silently collide and render tofu (see `rename_family` in the tabbar script).
+THE NAME INSIDE THE FILE (phase1667)
+------------------------------------
+CoreText keys fonts by the name INSIDE the file, and keeps the first file it was
+given under a name for as long as the app runs. An update is taken by a running
+app (phase1654), and the files of the version before are deleted right after: a
+changed font under its old name was never read, the one in use was gone, and
+every icon was a question mark until the app was closed. So each version of a
+font carries a name of its own, made from its drawings (`name_by_drawings`).
+Until phase1667 they were Phosphor's own names, "Phosphor-Fill" and "Phosphor".
 
 USAGE
 -----
@@ -48,6 +54,7 @@ Requires `fonttools` (pip install fonttools) and `brand/icons/Phosphor-Fill.ttf`
 """
 
 import gzip
+import hashlib
 import io
 import json
 import subprocess
@@ -167,6 +174,28 @@ def subset(source: Path, out: Path, unicodes: str) -> None:
     )
 
 
+def name_by_drawings(ttf_path: Path, family: str) -> str:
+    """Name the font `<family>-<hash of its drawings>`, inside the file.
+
+    The hash is over the bytes of `cmap`, `glyf` and `hmtx` as they are in the
+    file; `theme/icon-font.test.ts` reads the same bytes. The name must not be
+    the bare `family` the app asks for: that would find the old file too.
+    """
+    from fontTools.ttLib import TTFont
+
+    font = TTFont(ttf_path)
+    digest = hashlib.sha256()
+    for tag in ("cmap", "glyf", "hmtx"):
+        digest.update(font.reader[tag])
+    stamped = f"{family}-{digest.hexdigest()[:8]}"
+    # Family, unique, full and PostScript name.
+    for record in font["name"].names:
+        if record.nameID in (1, 3, 4, 6):
+            record.string = stamped
+    font.save(ttf_path)
+    return stamped
+
+
 def art_widths(font_path: Path, codes: dict[str, int]) -> dict[str, float]:
     """Each glyph's drawn width as a fraction of the em box.
 
@@ -216,7 +245,8 @@ def main() -> int:
     subset(fetch_regular_ttf(), OUT_OUTLINE, unicodes)
 
     for out in (OUT_FONT, OUT_OUTLINE):
-        print(f"{out.relative_to(REPO)}  {out.stat().st_size:,} bytes")
+        name = name_by_drawings(out, out.stem)
+        print(f"{out.relative_to(REPO)}  {out.stat().st_size:,} bytes  {name}")
     print(f"{len(codes)} glyphs\n")
     print("ICON_GLYPH codepoints (must match icon-font.ts):")
     for name in sorted(codes):
