@@ -89,7 +89,7 @@ async function readBook(
 
 // ─── accounts ──────────────────────────────────────────────────────────────
 
-interface Accounts {
+export interface Accounts {
   agents: Array<{
     id: string;
     user_id: string;
@@ -110,7 +110,7 @@ interface Accounts {
   }>;
 }
 
-async function readAccounts(sb: TypedClient): Promise<Accounts> {
+export async function readAccounts(sb: TypedClient): Promise<Accounts> {
   const [agents, buyers] = await Promise.all([
     readAllPages((from, to) =>
       sb
@@ -143,7 +143,7 @@ export interface Team {
   phones: Map<string, 'team' | 'simulator'>;
 }
 
-async function teamOf(sb: TypedClient, { agents, buyers }: Accounts): Promise<Team> {
+export async function teamOf(sb: TypedClient, { agents, buyers }: Accounts): Promise<Team> {
   const users = new Set(
     [
       ...agents.filter((a) => a.is_admin || isDemo(a.email)),

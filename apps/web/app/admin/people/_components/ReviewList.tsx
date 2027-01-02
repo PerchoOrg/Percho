@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Reviews on the Dashboard: the ones waiting to be read first, then newest.
+ * Reviews on the Requests page: the ones waiting to be read first, then newest.
  *
  * A review is shown to nobody until someone here presses Approve (phase631).
  * Hide sets `rejected`, which buyers never see and the writer cannot edit

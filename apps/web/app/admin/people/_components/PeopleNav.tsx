@@ -13,11 +13,19 @@ import { useState } from 'react';
 const TABS = [
   { href: '/admin/people', words: 'Buyers', owns: /^\/admin\/people($|\/buyer)/ },
   { href: '/admin/people/agents', words: 'Agents', owns: /^\/admin\/people\/agent/ },
+  { href: '/admin/people/requests', words: 'Requests', owns: /^\/admin\/people\/requests/ },
   { href: '/admin/people/pages', words: 'Client pages', owns: /^\/admin\/people\/pages/ },
   { href: '/admin/people/signups', words: 'Sign-ups', owns: /^\/admin\/people\/signups/ },
 ];
 
-export function PeopleNav({ directory }: { directory: Named[] }) {
+export function PeopleNav({
+  directory,
+  requests,
+}: {
+  directory: Named[];
+  /** How many requests wait on someone, drawn on their tab. */
+  requests: React.ReactNode;
+}) {
   const pathname = usePathname() ?? '';
   const router = useRouter();
   const [q, setQ] = useState('');
@@ -42,6 +50,7 @@ export function PeopleNav({ directory }: { directory: Named[] }) {
           }`}
         >
           {t.words}
+          {t.words === 'Requests' ? requests : null}
         </Link>
       ))}
       <form

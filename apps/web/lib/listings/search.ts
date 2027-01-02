@@ -66,7 +66,7 @@ import { fetchCityFilms } from '@/lib/cities/detail';
 import { publicCoverImageUrl } from '@/lib/communities/cover';
 import { type CommunityListCard, fetchCommunityListCards } from '@/lib/communities/list';
 import { streamPosterUrl } from '@/lib/feed/vertical-videos';
-import { nameLike, namesPlace } from '@/lib/listings/place-match';
+import { nameLike, namesPlace, withoutMetro } from '@/lib/listings/place-match';
 import {
   type SearchCandidateDTO,
   type SearchPlaceDTO,
@@ -410,12 +410,12 @@ function listingsInBounds(
 }
 
 /**
- * `q` MUST already be the sanitised output of `mobileSearchQuerySchema`.
+ * `typed` MUST already be the sanitised output of `mobileSearchQuerySchema`.
  * `listings: false` (the communities-only app, phase308) skips the listing
  * read entirely rather than filtering its result.
  */
 export async function searchEntities(
-  q: string,
+  typed: string,
   opts: {
     listings: boolean;
     /** The places with a basic card too, and metro areas (phase1554): the app that has their card asks. */
@@ -423,6 +423,7 @@ export async function searchEntities(
   } = { listings: true },
 ): Promise<SearchResultDTO> {
   const supabase = createUncachedAnonClient();
+  const q = withoutMetro(typed);
   const zip = isZipQuery(q);
   const films = filmedCommunities();
   const [allCities, filmed, basic, areasOnShow, listingRes, schoolRes] = await Promise.all([
@@ -467,7 +468,7 @@ export async function searchEntities(
   }
 
   return {
-    q,
+    q: typed,
     cities: [...cities, ...extra.city.map(basicCity)],
     ...(opts.basic ? { areas: [...areasOnShow, ...extra.area.map(basicArea)] } : {}),
     schools: projectSearchSchools((schoolRes.data ?? []) as SchoolRow[]),
