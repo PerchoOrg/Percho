@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 10:06 UTC — phase1694: what 1.4.0 still needs, gone through again; five store pictures taken again (`/demos/store-screenshots-v13`); nothing built, uploaded or submitted
+
+**Objective**: the owner: 「现在看看还有啥没做完的 准备打包发布新版本」. His change of 2027-01-01 (「还有个改动」) is done: 「做完了」. Then 「给我review新的截图」.
+**Found**:
+- The five live updates (1.1.2 to 1.3.0) have all of main's app but Android's parts and phase1691's and 1692's metro area page. Main's last app change before the build is phase1692 (`289dc8023`), by the word of the session that made it.
+- Build 45 lacks Google sign-in, the white launch screen, `webcredentials` and every change since 2026-12-31: build 46 is needed.
+- Store pictures 3 and 10 showed rush hour, 7 the "…", 1 and 2 one line under the film where there is a dash a photo. 4, 5, 6, 8 and 9 are as the app is.
+- The privacy label on the App Store page says Email Address is used to track, which is wrong, and has neither Other User Content nor Diagnostics. The sixteen data types he was given are in the session memory; he enters them himself (no API).
+**Actions**:
+- The 1.4.0 draft's notes for the reviewer: Report and Block are behind the name (phase1662), and notifications are asked at the first message (phase1657). Read back; the words before are in `~/.asc-tools/notes-140-b-before.txt`.
+- The five pictures, from main's code in a muted simulator signed in as the demo agent, both sizes. Kit: `~/.local/share/percho-store-shots/v13-140/`. Messages was taken with the app's clock set back to the day of its messages, so it says "Today" as the one he passed did.
+**Checks**: every part of `pnpm check` on `289dc8023`; the reviewer's demo account signs in; the 232 migrations are applied; the live site is main.
+**Left**: What's New has no line for a tap and a hold on a film, nor for an agent's Homes for sale.
+**Next steps**: his word on the five, then their upload; his word on build 46 (Expo's cloud, $2 of the $45), to TestFlight and onto the draft in place of 45; a Google sign-in on his phone; 「提交」.
+
 ## 2027-01-02 10:02 UTC — phase1693: a monument is no park
 
 **Objective**: "Jefferson Davis Monument" stood among Social Circle's parks.
