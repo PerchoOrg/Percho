@@ -7,6 +7,7 @@
 import { type ReactNode, useRef, useState } from "react";
 import {
 	ActivityIndicator,
+	Image,
 	type LayoutChangeEvent,
 	Pressable,
 	StyleSheet,
@@ -253,6 +254,35 @@ export function Foot({
 	);
 }
 
+/** The photographs of what is chosen so far and how many of how many, over the button. */
+export function CoverTray({
+	covers,
+	count,
+}: {
+	covers: readonly { id: string; uri: string | null }[];
+	count: string;
+}) {
+	return (
+		<View style={ui.tray}>
+			<View style={ui.trayCovers}>
+				{covers.map(({ id, uri }) =>
+					uri ? (
+						<Image
+							resizeMethod="resize"
+							key={id}
+							source={{ uri }}
+							style={ui.trayCover}
+						/>
+					) : (
+						<View key={id} style={ui.trayCover} />
+					),
+				)}
+			</View>
+			<Text style={ui.trayCount}>{count}</Text>
+		</View>
+	);
+}
+
 export const ui = StyleSheet.create({
 	bar: { paddingBottom: 4 },
 	barRight: { flexDirection: "row", alignItems: "center", gap: 16 },
@@ -398,6 +428,21 @@ export const ui = StyleSheet.create({
 	},
 	ghostTxt: { ...textStyles.headline, color: colors.accent },
 	hint: { ...textStyles.footnote, color: colors.ink2, textAlign: "center" },
+	tray: { flexDirection: "row", alignItems: "center", gap: 10 },
+	trayCovers: {
+		flex: 1,
+		flexDirection: "row",
+		gap: 5,
+		alignItems: "center",
+		minHeight: 30,
+	},
+	trayCover: {
+		width: 30,
+		height: 30,
+		borderRadius: 7,
+		backgroundColor: colors.surface2,
+	},
+	trayCount: { ...textStyles.headline, fontSize: 15, color: colors.accent },
 	/** The pale green of a chosen thing (an added client, a chosen card). */
 	soft: { backgroundColor: explore.posBg },
 	thumb: {

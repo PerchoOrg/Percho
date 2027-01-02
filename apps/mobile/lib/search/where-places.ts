@@ -29,9 +29,10 @@ import {
 	type Region,
 	regionOf,
 } from "@percho/shared/regions";
+import type { CommunityCardV3 } from "../feed/card-types";
 import type { FeedPool } from "../feed/generate-feed";
 import type { GeoUnit } from "../feed/geo-unit";
-import { areaFeatures } from "../feed/place-score";
+import { areaFeatures, communityFeatures } from "../feed/place-score";
 import { type PlaceLines, cityLines, moneyShort } from "../place/lines";
 import type { SearchArea, SearchCity } from "./search-dto";
 import { stateName } from "./states";
@@ -248,6 +249,25 @@ export function whereChips(communities: readonly FinderPlace[]): {
 /** A community with its name, which Where's keys do without. */
 export interface NamedPlace extends FinderPlace {
 	name: string;
+}
+
+/** The pool's communities as Filters read them where an agent chooses, in the order given. */
+export function namedPlaces(
+	cards: readonly CommunityCardV3[],
+	areas: FeedPool["areas"],
+): NamedPlace[] {
+	const areaOf = areaOfUnit(areas);
+	return cards.map((card) => {
+		const area = areaOf(card.geoUnitId);
+		return {
+			id: card.id,
+			name: card.name,
+			city: card.city,
+			...(card.state ? { state: card.state } : {}),
+			...(area ? { area } : {}),
+			features: communityFeatures(card),
+		};
+	});
 }
 
 /** What the typed words name. */

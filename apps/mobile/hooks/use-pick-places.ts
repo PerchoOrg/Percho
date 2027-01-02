@@ -9,11 +9,10 @@ import { NO_FILTERS, whereHas } from "@percho/shared/finder";
 import { type LiveHomes, withParts } from "@percho/shared/finder-homes";
 import { useEffect, useMemo, useState } from "react";
 import { type PickTile, previewPicks } from "../lib/agent/api";
-import { communityFeatures } from "../lib/feed/place-score";
 import {
 	type NamedPlace,
 	type WherePlaces,
-	areaOfUnit,
+	namedPlaces,
 	wherePlaces,
 } from "../lib/search/where-places";
 import { useFunnelStore } from "../state/funnel";
@@ -66,25 +65,11 @@ export function usePickPlaces({ cities }: { cities: boolean }): PickPlaces {
 	}, [tries]);
 
 	const found = useMemo(() => {
-		const areaOf = areaOfUnit(pool.areas);
 		const byId = new Map(pool.communities.map((c) => [c.id, c]));
 		// In the server's order: the most homes sold first.
-		const communities = [...(tiles?.keys() ?? [])].flatMap(
-			(id): NamedPlace[] => {
-				const card = byId.get(id);
-				if (!card) return [];
-				const area = areaOf(card.geoUnitId);
-				return [
-					{
-						id,
-						name: card.name,
-						city: card.city,
-						...(card.state ? { state: card.state } : {}),
-						...(area ? { area } : {}),
-						features: communityFeatures(card),
-					},
-				];
-			},
+		const communities = namedPlaces(
+			[...(tiles?.keys() ?? [])].flatMap((id) => byId.get(id) ?? []),
+			pool.areas,
 		);
 		const offers = wherePlaces(pool, NO_MORE);
 		return {
