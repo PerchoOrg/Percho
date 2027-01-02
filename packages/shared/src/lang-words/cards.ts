@@ -229,9 +229,10 @@ export const CARDS: Readonly<Record<string, Said>> = {
   'Not a factor': ['不考虑', '고려하지 않아요', 'No influye', 'Không xét đến'],
   'Leave school ratings out': ['不参考学校评级', '학교 평가는 빼고', 'No tener en cuenta las escuelas', 'Không tính đánh giá trường'],
 
-  // The swipe's two lines, the ends of the deck, being offline
+  // The swipe's two lines and the tap's, the ends of the deck, being offline
   'Swipe for the next place': ['左滑看下一个地方', '밀어서 다음 곳 보기', 'Desliza para ver el siguiente lugar', 'Vuốt để xem nơi tiếp theo'],
   'Swipe right to go back': ['右滑回到上一个', '오른쪽으로 밀면 이전 곳', 'Desliza a la derecha para volver', 'Vuốt sang phải để quay lại'],
+  'Tap for the next photo': ['点一下看下一张', '탭하면 다음 사진', 'Toca para ver la siguiente foto', 'Chạm để xem ảnh tiếp theo'],
   Next: ['下一步', '다음', 'Siguiente', 'Tiếp'],
   Done: ['完成', '완료', 'Listo', 'Xong'],
   'Got it': ['知道了', '알겠어요', 'Entendido', 'Đã hiểu'],
