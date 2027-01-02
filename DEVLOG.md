@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 07:33 UTC — phase1682.2: Where to live and the largest employers for places with no film; six sample places filled
+
+**Objective**: the last two sections a basic card had no way to get, both by a model on the owner's word (「Where to live？这些用 AI 来做就好了」), then two places a level filled end to end for him to look at.
+**Actions**:
+- `area:parts <slug…>|--missing`: one Codex search divides the area into four to seven parts with their cities and a sentence each, kept at `metro_areas.page_data.parts`; `area-detail.ts` reads it where there is no film. Track `area.parts` v1.
+- `city:work` looks up the largest employers where a city's Facts name none (`employersPrompt`, a page for every count). Track `work.employers` v1.
+- Filled, everything but the film: communities manchester-brookhaven (Brookhaven) and bright-water (Snellville); cities Locust Grove and Rockmart; metro areas Greater Boston and Greater Phoenix.
+**Decisions**: "Where to live" asks for no prices, drives or ranks; the page has its figures from other sources.
+**Issues**: the Labor Bureau's keyless door takes 25 calls a day, so the 103 other areas' jobs are some four days' runs.
+**Next steps**: the owner looks at the six; then every place, on his word.
+
 ## 2027-01-02 07:19 UTC — phase1683: nobody watches a film to its end; three ways to turn its pictures by hand (a demo page, `/demos/film-skim-v1`)
 
 **Objective**: the owner, after talking with an agent near Seattle: agents will not sit through a film and would sooner turn photographs; can the feed offer another way to go through a film (faster, page by page)? He asked for my judgement first, then options and a demo. He doubts anyone uses the progress bar.
@@ -43,17 +54,6 @@ rotation, not on the way in.
 **Issues**: not known and said on the page: (1) whether anyone drags the bar, as no event records it; whatever is built records turns, drags and the grid. (2) How a jump feels on a phone: `applySeek` lands on the nearest keyframe and takes a moment on HLS; if it drags, the tapped picture's photograph is shown at once and the film joins it.
 **Learnings**: no Playwright or Puppeteer on the Mac; `npm i playwright-core` in a scratch folder with `channel: 'chrome'` drives the installed Chrome. `python -m http.server` answers no byte ranges, so a film cannot be sought against it.
 **Next steps**: waits for his 「A 做」 / 「B 做」 / 「C 做」 / 「A 和 B 都做」. To build A: the tap in `feed.tsx` `onTapTarget` (`CARD_TAP_TARGET` pauses today) by which side it lands on, a hold for the pause, `seekTo` to the segment's start in `CommunityFace.tsx`, the dashes back, a `film_turn` usage event, and a row in `lang-words` for the hint.
-
-## 2027-01-02 07:33 UTC — phase1682.2: Where to live and the largest employers for places with no film; six sample places filled
-
-**Objective**: the last two sections a basic card had no way to get, both by a model on the owner's word (「Where to live？这些用 AI 来做就好了」), then two places a level filled end to end for him to look at.
-**Actions**:
-- `area:parts <slug…>|--missing`: one Codex search divides the area into four to seven parts with their cities and a sentence each, kept at `metro_areas.page_data.parts`; `area-detail.ts` reads it where there is no film. Track `area.parts` v1.
-- `city:work` looks up the largest employers where a city's Facts name none (`employersPrompt`, a page for every count). Track `work.employers` v1.
-- Filled, everything but the film: communities manchester-brookhaven (Brookhaven) and bright-water (Snellville); cities Locust Grove and Rockmart; metro areas Greater Boston and Greater Phoenix.
-**Decisions**: "Where to live" asks for no prices, drives or ranks; the page has its figures from other sources.
-**Issues**: the Labor Bureau's keyless door takes 25 calls a day, so the 103 other areas' jobs are some four days' runs.
-**Next steps**: the owner looks at the six; then every place, on his word.
 
 ## 2027-01-02 07:19 UTC — phase1682: a source we may use for every figure of a basic card's page, and importers that run over every place
 
