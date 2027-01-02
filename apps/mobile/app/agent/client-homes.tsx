@@ -14,7 +14,9 @@
  * that names no home here is looked up as Search looks one up. The list puts
  * the homes of the hearted communities first, then the rest that pass. Up to
  * five are ticked, in the list, on the map or as they are typed, and each goes
- * into the conversation as its own card.
+ * into the conversation as its own card. A tap opens the home's page, from the
+ * covers over the button too, and the circle beside it ticks (phase1676,
+ * `lib/agent/look.ts`; the whole row ticked until then, and nothing opened).
  *
  * How they go is as a list of Community Picks goes (phase1179; owner: 「homes
  * 分享 也是一样的逻辑 如果没有app就默认是share link」): to a client with no
@@ -35,7 +37,7 @@
  */
 import { type ClientHome, HOMES_MAX } from "@percho/shared/messages";
 import { greetingName } from "@percho/shared/picks";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -52,7 +54,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { InLanguage } from "../../components/Text";
 import { HomesMap } from "../../components/agent/HomesMap";
-import { CoverTray, Tick, ui } from "../../components/agent/picks/flow-ui";
+import { StatusTag } from "../../components/agent/StatusTag";
+import {
+	CoverTray,
+	TickButton,
+	ui,
+} from "../../components/agent/picks/flow-ui";
 import { homeWords } from "../../components/messages/HomeCard";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { FilterBar, PlaceField } from "../../components/search/FilterBar";
@@ -76,6 +83,7 @@ import {
 	placesNamed,
 	searchHomes,
 } from "../../lib/agent/home-search";
+import { lookAtHome } from "../../lib/agent/look";
 import { shareOut } from "../../lib/agent/share-out";
 import type { LookupResult } from "../../lib/lookup/api";
 import { sendMessage } from "../../lib/messages/api";
@@ -140,6 +148,8 @@ export default function ClientHomesScreen() {
 	const [face, setFace] = useState<"list" | "map">("list");
 	/** The page of places, and what is typed on it. */
 	const [placing, setPlacing] = useState(false);
+	// A home opened from that page is under it: the page steps aside.
+	const focused = useIsFocused();
 	const [typed, setTyped] = useState("");
 	const [ticked, setTicked] = useState<ClientHome[]>([]);
 	const [busy, setBusy] = useState(false);
@@ -233,6 +243,14 @@ export default function ClientHomesScreen() {
 	const n = ticked.length;
 	const tickedIds = ticked.map((h) => h.id);
 	const full = n >= HOMES_MAX;
+	const look = (home: ClientHome) => {
+		const on = tickedIds.includes(home.id);
+		lookAtHome(home.id, {
+			on,
+			...(full && !on ? { full: HOMES_MAX } : {}),
+			toggle: () => toggle(home),
+		});
+	};
 	const row = (home: ClientHome) => {
 		const on = tickedIds.includes(home.id);
 		return (
@@ -241,7 +259,8 @@ export default function ClientHomesScreen() {
 				home={home}
 				on={on}
 				off={full && !on}
-				onPress={() => toggle(home)}
+				onOpen={() => look(home)}
+				onTick={() => toggle(home)}
 			/>
 		);
 	};
@@ -296,6 +315,7 @@ export default function ClientHomesScreen() {
 						fitKey={JSON.stringify(filters)}
 						ticked={tickedIds}
 						full={full}
+						onOpen={look}
 						onToggle={toggle}
 						onList={() => setFace("list")}
 					/>
@@ -338,8 +358,16 @@ export default function ClientHomesScreen() {
 				<View style={[ui.foot, { paddingBottom: insets.bottom + 12 }]}>
 					{n > 0 ? (
 						<CoverTray
-							covers={ticked.map((h) => ({ id: h.id, uri: h.photo }))}
+							covers={ticked.map((h) => ({
+								id: h.id,
+								name: h.address ?? "the home",
+								uri: h.photo,
+							}))}
 							count={`${n} of ${HOMES_MAX}`}
+							onOpen={(id) => {
+								const home = ticked.find((h) => h.id === id);
+								if (home) look(home);
+							}}
 						/>
 					) : null}
 					<Pressable
@@ -376,7 +404,11 @@ export default function ClientHomesScreen() {
 					) : null}
 				</View>
 
-				<Modal visible={placing} animationType="fade" onRequestClose={putAway}>
+				<Modal
+					visible={placing && focused}
+					animationType="fade"
+					onRequestClose={putAway}
+				>
 					<View style={[styles.places, { paddingTop: insets.top + 8 }]}>
 						<PlaceField
 							typed={typed}
@@ -384,6 +416,7 @@ export default function ClientHomesScreen() {
 							onBack={putAway}
 							placeholder={PLACEHOLDER}
 							busy={looking}
+							autoFocus={typed === ""}
 						/>
 						<PlacePage
 							typed={typed}
@@ -421,49 +454,59 @@ function HomeRow({
 	home,
 	on,
 	off,
-	onPress,
+	onOpen,
+	onTick,
 }: {
 	home: ClientHome;
 	on: boolean;
 	/** As many are ticked as can be sent, and this is not one of them. */
 	off: boolean;
-	onPress: () => void;
+	onOpen: () => void;
+	onTick: () => void;
 }) {
 	const w = homeWords(home);
 	return (
-		<Pressable
-			style={({ pressed }) => [
-				styles.row,
-				pressed && styles.down,
-				off && styles.off,
-			]}
-			onPress={onPress}
-			disabled={off}
-			accessibilityRole="checkbox"
-			accessibilityState={{ checked: on, disabled: off }}
-		>
-			{home.photo ? (
-				<Image source={{ uri: home.photo }} style={styles.photo} />
-			) : (
-				<View style={styles.photo} />
-			)}
-			<View style={styles.text}>
-				{w.price ? <Text style={styles.price}>{w.price}</Text> : null}
-				{w.figures ? <Text style={styles.line}>{w.figures}</Text> : null}
-				{w.where ? (
-					<Text style={styles.line} numberOfLines={1}>
-						{w.where}
-					</Text>
-				) : null}
-				{w.courtesy ? (
-					<Text style={styles.courtesy}>
-						{/* The number stays beside its "FMLS". */}
-						{w.courtesy.replace("FMLS #", "FMLS\u00a0#")}
-					</Text>
-				) : null}
-			</View>
-			<Tick on={on} blocked={off} />
-		</Pressable>
+		<View style={styles.row}>
+			<Pressable
+				style={({ pressed }) => [styles.home, pressed && styles.down]}
+				onPress={onOpen}
+				accessibilityRole="button"
+			>
+				{home.photo ? (
+					<Image
+						resizeMethod="resize"
+						source={{ uri: home.photo }}
+						style={styles.photo}
+					/>
+				) : (
+					<View style={styles.photo} />
+				)}
+				<View style={styles.text}>
+					<View style={styles.priceLine}>
+						{w.price ? <Text style={styles.price}>{w.price}</Text> : null}
+						<StatusTag status={home.status} />
+					</View>
+					{w.figures ? <Text style={styles.line}>{w.figures}</Text> : null}
+					{w.where ? (
+						<Text style={styles.line} numberOfLines={1}>
+							{w.where}
+						</Text>
+					) : null}
+					{w.courtesy ? (
+						<Text style={styles.courtesy}>
+							{/* The number stays beside its "FMLS". */}
+							{w.courtesy.replace("FMLS #", "FMLS\u00a0#")}
+						</Text>
+					) : null}
+				</View>
+			</Pressable>
+			<TickButton
+				on={on}
+				blocked={off}
+				label={home.address ?? "the home"}
+				onPress={onTick}
+			/>
+		</View>
 	);
 }
 
@@ -490,14 +533,18 @@ const styles = StyleSheet.create({
 	},
 	row: {
 		flexDirection: "row",
-		alignItems: "center",
-		gap: 12,
-		paddingVertical: 10,
 		borderBottomWidth: StyleSheet.hairlineWidth,
 		borderBottomColor: colors.border,
 	},
+	home: {
+		flex: 1,
+		minWidth: 0,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingVertical: 10,
+	},
 	down: { opacity: 0.7 },
-	off: { opacity: 0.35 },
 	photo: {
 		width: 76,
 		height: 60,
@@ -505,6 +552,7 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	text: { flex: 1, minWidth: 0 },
+	priceLine: { flexDirection: "row", alignItems: "center", gap: 8 },
 	price: { ...textStyles.headline, color: colors.ink },
 	line: { ...textStyles.footnote, color: colors.ink2, marginTop: 1 },
 	courtesy: {

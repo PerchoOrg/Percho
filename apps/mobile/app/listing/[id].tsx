@@ -21,7 +21,8 @@
  *   Listed by      agent, brokerage, their numbers
  *   FMLS           the detail disclosure — the only place the page carries
  *                  FMLS's terms
- *   ActionDock     Request a tour
+ *   ActionDock     Request a tour; where an agent opened the home to choose it,
+ *                  Select this home (phase1676, `PickFoot`)
  *
  * Every card can be independently absent — absence over placeholder, always.
  * A listing with no FMLS facts (`detail.home`) keeps the head, remarks, cost
@@ -60,6 +61,7 @@ import { FmlsDisclosure } from "../../components/FmlsDisclosure";
 import { FmlsListingTag } from "../../components/FmlsListingTag";
 import { Text } from "../../components/Text";
 import { UpRow } from "../../components/UpRow";
+import { PickFoot, useChoice } from "../../components/agent/picks/PickFoot";
 import { ActionDock } from "../../components/listing/explore/ActionDock";
 import { CostBlock } from "../../components/listing/explore/CostBlock";
 import { InsightRail } from "../../components/listing/explore/InsightRail";
@@ -144,6 +146,7 @@ function ListingExploreScreen() {
 	// `community` is the name the feed card already showed, so its row does
 	// not wait for the community's own fetch.
 	const params = useLocalSearchParams<{ id?: string; community?: string }>();
+	const choice = useChoice();
 	const insets = useSafeAreaInsets();
 	const { width } = useWindowDimensions();
 	const state = useListingDetail(params.id);
@@ -506,15 +509,19 @@ function ListingExploreScreen() {
 				)}
 			</ScrollView>
 
-			<ActionDock
-				bottomInset={insets.bottom}
-				onTour={() => {
-					enqueue(buildDockActionEvent(ctx(), { action: "tour" }));
-					// No account asked for (phase1614): the sheet takes a name and an
-					// email, which is all an agent needs to answer.
-					setTourOpen(true);
-				}}
-			/>
+			{choice ? (
+				<PickFoot choice={choice} />
+			) : (
+				<ActionDock
+					bottomInset={insets.bottom}
+					onTour={() => {
+						enqueue(buildDockActionEvent(ctx(), { action: "tour" }));
+						// No account asked for (phase1614): the sheet takes a name and an
+						// email, which is all an agent needs to answer.
+						setTourOpen(true);
+					}}
+				/>
+			)}
 
 			{/* Overlays — mounted only while open (see DEVLOG 2026-07-27). */}
 			{moreOpen && (

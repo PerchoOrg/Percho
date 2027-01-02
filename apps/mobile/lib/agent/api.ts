@@ -431,6 +431,8 @@ export type NewHome = PickHome & {
 	/** Its photographs, when it is the only new one; absent from an older server. */
 	photos?: string[];
 	photoCount?: number;
+	/** FMLS's own word, "Pending" (phase1676; `fmlsStatusLabel`); absent from an older server. */
+	status?: string | null;
 };
 
 export type PickListItem = {
