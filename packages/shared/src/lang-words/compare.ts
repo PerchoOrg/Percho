@@ -131,7 +131,7 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   // The month of owning the typical home, a lane a place (phase1553).
   'on the median price': ['按中位价算', '중간 가격 기준', 'sobre el precio mediano', 'theo giá trung vị'],
   'on the median value': ['按房价中位数算', '집값 중간값 기준', 'sobre el valor mediano', 'theo giá trị trung vị'],
-  "on each city's price": ['按各城市自己的房价算', '도시별 가격 기준', 'sobre el precio de cada ciudad', 'theo giá của từng thành phố'],
+  "on each city’s price": ['按各城市自己的房价算', '도시별 가격 기준', 'sobre el precio de cada ciudad', 'theo giá của từng thành phố'],
   Down: ['首付', '다운', 'Inicial', 'Trả trước'],
   Rate: ['利率', '금리', 'Tasa', 'Lãi suất'],
   'A month': ['每月', '월', 'Al mes', 'Mỗi tháng'],
