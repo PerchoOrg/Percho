@@ -169,7 +169,7 @@ export default function SendPicksScreen() {
 	 * covers (a city's own film is a pick, phase916; owner: 「city 选1」, 「有可能
 	 * 只推动了几个城市」).
 	 */
-	const from = usePickPlaces();
+	const from = usePickPlaces({ cities: true });
 
 	useEffect(() => {
 		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
