@@ -3,7 +3,9 @@ import {
 	type FinderFilters,
 	type FinderPlace,
 	NO_FILTERS,
+	communityKey,
 	highKey,
+	whereLabel,
 } from "@percho/shared/finder";
 import {
 	type LiveHome,
@@ -162,6 +164,18 @@ describe("whereToggled", () => {
 		]);
 		expect(whereToggled(all, ["Milton|GA"], "Milton|GA")).toEqual([]);
 	});
+	it("keeps a community or the city or the part it is in, whichever was tapped last", () => {
+		const one = communityKey("Two Halves", "two-halves");
+		expect(whereLabel(one)).toBe("Two Halves");
+		expect(found({ where: [one] })).toEqual(["two-halves"]);
+		expect(whereToggled(all, ["Milton|GA"], one)).toEqual([one]);
+		expect(whereToggled(all, [one], "|north")).toEqual(["|north"]);
+		expect(whereToggled(all, [one], "Alpharetta|GA")).toEqual([
+			one,
+			"Alpharetta|GA",
+		]);
+		expect(whereToggled(all, [one, LAMBERT], one)).toEqual([LAMBERT]);
+	});
 });
 
 describe("what a place says of its homes", () => {
@@ -216,6 +230,28 @@ describe("an option", () => {
 		);
 		expect(showWords({ ...among, homes: null }, NO_FILTERS)).toBe("Done");
 	});
+	it("is asked of the homes where homes are chosen", () => {
+		const recent: LiveHomes = new Map([
+			["whole", { has: [], homes: [home({ beds: 5 })] }],
+		]);
+		const homes: Among = {
+			...among,
+			listedWithin: (days) => (days === null ? LIVE : recent),
+		};
+		// Milton's sold-out community shares a pool, and has no home to send.
+		const pool = ask({ amenities: ["pool"], where: ["Milton|GA"] });
+		expect(leavesNone(homes, pool, { bedsMin: 5 })).toBe(false);
+		expect(leavesNone(homes, pool, { listedDays: 7 })).toBe(true);
+		expect(leavesNone(homes, NO_FILTERS, { listedDays: 7 })).toBe(false);
+		expect(showWords(homes, NO_FILTERS)).toBe("Show 3 homes");
+		expect(showWords(homes, { ...NO_FILTERS, listedDays: 7 })).toBe(
+			"Show 1 home",
+		);
+		expect(showWords(homes, ask({ bedsMin: 6 }))).toBe(
+			"No home fits all of it",
+		);
+		expect(showWords({ ...homes, homes: null }, NO_FILTERS)).toBe("Done");
+	});
 });
 
 describe("the homes as they are sent", () => {
@@ -239,6 +275,17 @@ describe("the homes as they are sent", () => {
 		});
 		expect(read?.at).toBe(Date.parse(at));
 		expect(read?.places.get("a")).toEqual({ has: ["pool"], homes: [one] });
+		const named = parseLiveHomes({
+			at,
+			schools: [LAMBERT],
+			places: {
+				a: {
+					has: [],
+					homes: [[...toRow(one, new Map([[LAMBERT, 0]])), "the-id"]],
+				},
+			},
+		});
+		expect(named?.places.get("a")?.homes).toEqual([{ ...one, id: "the-id" }]);
 		expect(parseLiveHomes({ error: "no" })).toBeNull();
 		expect(parseLiveHomes(null)).toBeNull();
 	});

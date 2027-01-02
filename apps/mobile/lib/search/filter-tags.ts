@@ -9,7 +9,6 @@
  */
 import {
 	AMENITY_OPTIONS,
-	type FinderFilters,
 	GRADE_MIN_OPTIONS,
 	KIND_WORDS,
 	LOT_MIN_OPTIONS,
@@ -17,12 +16,14 @@ import {
 	budgetWords,
 	commuteWords,
 } from "@percho/shared/finder";
+import type { Asked } from "./among";
 
 /** The parts of the sheet, by what is set there. */
 export type FilterSection =
 	| "price"
 	| "rooms"
 	| "kind"
+	| "listed"
 	| "size"
 	| "home"
 	| "community"
@@ -34,15 +35,15 @@ export interface FilterTag {
 	words: string;
 	section: FilterSection;
 	/** What its × lays over the conditions. */
-	off: Partial<FinderFilters>;
+	off: Partial<Asked>;
 }
 
-export function filterTags(f: FinderFilters): FilterTag[] {
+export function filterTags(f: Asked): FilterTag[] {
 	const tags: FilterTag[] = [];
 	const add = (
 		words: string | null | undefined,
 		section: FilterSection,
-		off: Partial<FinderFilters>,
+		off: Partial<Asked>,
 	) => {
 		if (words) tags.push({ words, section, off });
 	};
@@ -58,6 +59,8 @@ export function filterTags(f: FinderFilters): FilterTag[] {
 		{ bedsMin: null, bathsMin: null },
 	);
 	add(f.kinds.map((k) => KIND_WORDS[k]).join(", "), "kind", { kinds: [] });
+	if (f.listedDays)
+		add(`Last ${f.listedDays} days`, "listed", { listedDays: null });
 	if (f.sqftMin !== null)
 		add(`${f.sqftMin.toLocaleString("en-US")}+ sq ft`, "size", {
 			sqftMin: null,

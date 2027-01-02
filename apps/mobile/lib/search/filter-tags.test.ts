@@ -1,8 +1,9 @@
 import { type FinderFilters, NO_FILTERS } from "@percho/shared/finder";
 import { describe, expect, it } from "vitest";
+import type { Asked } from "./among";
 import { filterTags } from "./filter-tags";
 
-const words = (f: Partial<FinderFilters>) =>
+const words = (f: Partial<Asked>) =>
 	filterTags({ ...NO_FILTERS, ...f }).map((t) => t.words);
 
 describe("filterTags", () => {
@@ -53,5 +54,12 @@ describe("filterTags", () => {
 		let left = f;
 		for (const t of filterTags(f).slice(0, 2)) left = { ...left, ...t.off };
 		expect(left).toEqual({ ...NO_FILTERS, traits: ["new"] });
+	});
+
+	it("says how lately a home was listed, after the kind of home", () => {
+		expect(
+			words({ listedDays: 7, kinds: ["townhome"], sqftMin: 2000 }),
+		).toEqual(["Townhomes", "Last 7 days", "2,000+ sq ft"]);
+		expect(words({ listedDays: null })).toEqual([]);
 	});
 });
