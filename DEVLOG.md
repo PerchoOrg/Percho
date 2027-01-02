@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 01:13 UTC — phase1662: a demo of what stands at a conversation's lower left and upper right
+
+**Objective**: the owner, over two screenshots of a client's conversation: the ＋'s names 「要和其他地方一致，比如说 Community Pics」, and of "Same person as… / Report / Block": 「从来没见过在和人对话的时候有这个。你再重新设计一下这个左下角和右上角应该放什么东西」. A page to choose from; no app code.
+**Actions**: `/demos/chat-menus-v1`:
+- 1, the ＋: "Community Picks", "Homes for sale", "Photos and videos", in that order. It was "Photos and videos", "Communities", "Homes". The Homes page's own title goes with it.
+- 2, the upper right: the "…" goes on both sides. The name over the conversation opens the person's page (a small arrow after it), with Report and Block at its foot. A client's page has their Community Picks with the answers, and "Same person as…" as "Merge with another client"; an agent's has Call and Email.
+- A (recommended): nothing at an agent's upper right; a buyer keeps the phone. B: the same, and "♥ 2" there, how many places the client liked.
+
+**Found**: App Store guideline 1.2 asks an app with user content for a way to report and a way to block, and does not say where: they can move, not go. Apple's own Messages has Block behind the contact at the top of the conversation (support.apple.com/en-us/111104). WhatsApp's, Messenger's and Airbnb's help pages gave only their desktop steps, so the page does not quote them.
+**Decisions**: between two agents the ＋ keeps "Communities": what goes there is a card for each community (phase1179), not a list of Community Picks. The Saved tab's filter says "Homes" for what was saved and is left as it is.
+**Next steps**: his choice. All of a client's page is in what `GET /agent/clients/[key]` already answers (`picks`, `joins`, `joined`, `blocked`), so it is app code alone and can go by OTA.
+
 ## 2027-01-02 01:07 UTC — phase1660.2: OTA of the archived conversations' box, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1660.1.
