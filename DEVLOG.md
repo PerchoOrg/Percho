@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 00:31 UTC — phase1660: a demo of where "Archived" could stand
+
+**Objective**: the owner: 「agent archived那个按钮有没有别的样式 或者别的位置 不太好看 你看看别人怎么做的」. A page to choose from; no app code.
+**Actions**: `/demos/archived-v1`: today's, and three others, each for an agent with three conversations, an agent with more than seven, and a buyer.
+- A (recommended): a box icon on the heading's line, in line with the ＋ on the Agent tab; on a buyer's Messages, where the heading has the ＋ beside it, a grey disc next to that. "Show more" is alone in the list's foot, centered.
+- B: a row on top of the list, as WhatsApp has it.
+- C: still last, but a whole row like a person's.
+
+**Found**: five apps' own help pages: WhatsApp on top of the list, Telegram in the list and can be hidden, Messenger, Google Messages and Airbnb in a menu. Signal's page refuses to be read and is left out; WhatsApp's and Airbnb's steps are of the desktop, Google Messages is Android's, Telegram's page is of 2019.
+**Decisions**: A, because the row is for what has been put away: B has it first every time the tab is opened, and C has it a scroll away with many clients. "No count" (2026-12-23) holds in all three, and so does that it is there only when something is archived.
+**Next steps**: his choice. The app has no box icon yet: `PerchoIcons.ttf` needs the glyph, or it is drawn of bars as the ＋ is.
+
 ## 2027-01-02 00:22 UTC — phase1657.5: OTA of the notifications question and of messages at once, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to the question whether phase1657.3 (notifications) and phase1659 (a message shows at once, a name asked after an agent's code) should go to phones together. The other session published nothing and left both to this one.
