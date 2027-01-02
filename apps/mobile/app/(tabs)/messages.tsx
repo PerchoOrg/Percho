@@ -36,6 +36,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { Inbox } from "../../components/messages/Inbox";
+import { NoticesOff } from "../../components/messages/NoticesOff";
 import { closeSwiped } from "../../components/messages/SwipeRow";
 import { OnThisPhone } from "../../components/picks/KeepList";
 import { haptics } from "../../lib/haptics";
@@ -110,19 +111,25 @@ export default function MessagesTab() {
 				) : null}
 			</View>
 			{shown.length > 0 && userId ? (
-				<Inbox
-					rows={shown}
-					unread={marks.unread}
-					onArchive={(r, on) => setRowArchived(userId, r.mark, on)}
-					onUnread={(r, on) =>
-						setRowUnread(
-							userId,
-							r.mark,
-							on,
-							r.thread?.unread ? { thread: r.thread.id } : null,
-						)
-					}
-				/>
+				<>
+					<NoticesOff
+						line="Notifications are off. You won't hear when an agent writes."
+						inList
+					/>
+					<Inbox
+						rows={shown}
+						unread={marks.unread}
+						onArchive={(r, on) => setRowArchived(userId, r.mark, on)}
+						onUnread={(r, on) =>
+							setRowUnread(
+								userId,
+								r.mark,
+								on,
+								r.thread?.unread ? { thread: r.thread.id } : null,
+							)
+						}
+					/>
+				</>
 			) : onPhone ? (
 				<Inbox
 					rows={phoneRows}

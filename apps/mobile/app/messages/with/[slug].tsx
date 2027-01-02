@@ -3,15 +3,28 @@
  * `/demos/picks-who-opened-v2` part 5): the conversation with them. Signed in,
  * it opens at once — reading somebody's code is the asking; signed out, whose
  * it is and why to sign in. On the web it is `/messages/with/<slug>` too.
+ *
+ * An account with no name is asked for one first (phase1659; owner,
+ * 2027-01-01: 「我这边名字一直显示a buyer 不对」). Signing up with an email asks
+ * for none, and the agent, who has just met them, had "A buyer" in their
+ * messages. Asked once: it is the account's name from then on.
  */
 import type { AgentToConnect } from "@percho/shared/messages";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import {
+	ActivityIndicator,
+	KeyboardAvoidingView,
+	Pressable,
+	StyleSheet,
+	View,
+} from "react-native";
 import { Face } from "../../../components/Face";
-import { Text } from "../../../components/Text";
+import { Text, TextInput } from "../../../components/Text";
 import { PageBar } from "../../../components/page-bar/PageBar";
+import { accountName } from "../../../lib/account-name";
 import { problem } from "../../../lib/agent/api";
+import { setAccountName } from "../../../lib/auth";
 import { agentToConnect, connectWith } from "../../../lib/messages/api";
 import { firstName } from "../../../lib/messages/thread";
 import { useAuthStore } from "../../../state/auth";
@@ -25,6 +38,9 @@ export default function ConnectScreen() {
 	const { slug } = useLocalSearchParams<{ slug: string }>();
 	const known = useAuthStore((s) => s.hydrated);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
+	const named = useAuthStore(
+		(s) => accountName(s.session?.user.user_metadata) !== "",
+	);
 	const [agent, setAgent] = useState<AgentToConnect | null>(null);
 	/** Why it did not open, and whether trying again may help. */
 	const [stopped, setStopped] = useState<{ line: string; again: boolean }>();
@@ -51,11 +67,11 @@ export default function ConnectScreen() {
 	// On the screen only: left behind under another page, it does not take its place.
 	useFocusEffect(
 		useCallback(() => {
-			if (known && userId) void connect();
-		}, [known, userId, connect]),
+			if (known && userId && named) void connect();
+		}, [known, userId, named, connect]),
 	);
 
-	// Whose it is, for who has yet to sign in.
+	// Whose it is, for who has yet to sign in or to say their name.
 	const look = useCallback(async () => {
 		setStopped(undefined);
 		const a = await agentToConnect(slug);
@@ -66,11 +82,11 @@ export default function ConnectScreen() {
 		else setAgent(a);
 	}, [slug]);
 	useEffect(() => {
-		if (known && !userId) void look();
-	}, [known, userId, look]);
+		if (known && !(userId && named)) void look();
+	}, [known, userId, named, look]);
 
 	return (
-		<View style={styles.screen}>
+		<KeyboardAvoidingView style={styles.screen} behavior="padding">
 			<PageBar onBack={leave} title="" collapsed />
 			<View style={styles.body}>
 				{stopped ? (
@@ -79,7 +95,7 @@ export default function ConnectScreen() {
 						{stopped.again ? (
 							<Button
 								label="Try again"
-								onPress={() => void (userId ? connect() : look())}
+								onPress={() => void (userId && named ? connect() : look())}
 							/>
 						) : null}
 					</>
@@ -94,17 +110,79 @@ export default function ConnectScreen() {
 						>{`Sign in, and what ${firstName(agent.name)} sends you comes to your Messages.`}</Text>
 						<Button label="Sign in" onPress={() => router.push("/auth")} />
 					</>
+				) : agent && !named ? (
+					<>
+						<Face name={agent.name} photoUrl={agent.photoUrl} size={84} />
+						<Text
+							style={styles.title}
+						>{`What should ${firstName(agent.name)} call you?`}</Text>
+						<NameField />
+					</>
 				) : (
 					<ActivityIndicator color={colors.ink3} />
 				)}
 			</View>
-		</View>
+		</KeyboardAvoidingView>
 	);
 }
 
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
+/** The account's name. Once it has one, the page goes on by itself. */
+function NameField() {
+	const [name, setName] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [error, setError] = useState<string | null>(null);
+	const save = async () => {
+		const typed = name.trim();
+		if (!typed || busy) return;
+		setError(null);
+		setBusy(true);
+		const r = await setAccountName(typed);
+		if (r.ok) return;
+		setBusy(false);
+		setError(r.error ?? "Something went wrong. Please try again.");
+	};
 	return (
-		<Pressable style={styles.cta} onPress={onPress} accessibilityRole="button">
+		<>
+			<TextInput
+				style={styles.input}
+				value={name}
+				onChangeText={setName}
+				placeholder="Your name"
+				placeholderTextColor={colors.ink3}
+				autoComplete="name"
+				textContentType="name"
+				autoCapitalize="words"
+				maxLength={80}
+				editable={!busy}
+				onSubmitEditing={() => void save()}
+				returnKeyType="done"
+			/>
+			{error ? <Text style={styles.line}>{error}</Text> : null}
+			<Button
+				label="Continue"
+				onPress={() => void save()}
+				off={busy || !name.trim()}
+			/>
+		</>
+	);
+}
+
+function Button({
+	label,
+	onPress,
+	off = false,
+}: {
+	label: string;
+	onPress: () => void;
+	off?: boolean;
+}) {
+	return (
+		<Pressable
+			style={[styles.cta, off && styles.ctaOff]}
+			onPress={onPress}
+			disabled={off}
+			accessibilityRole="button"
+		>
 			<Text style={styles.ctaTxt}>{label}</Text>
 		</Pressable>
 	);
@@ -131,6 +209,16 @@ const styles = StyleSheet.create({
 		textAlign: "center",
 		marginTop: 8,
 	},
+	input: {
+		...textStyles.body,
+		color: colors.ink,
+		backgroundColor: colors.surface2,
+		borderRadius: radii.btn,
+		paddingHorizontal: 16,
+		paddingVertical: 14,
+		alignSelf: "stretch",
+		marginTop: 20,
+	},
 	cta: {
 		minHeight: 50,
 		minWidth: 200,
@@ -141,5 +229,6 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		marginTop: 24,
 	},
+	ctaOff: { opacity: 0.6 },
 	ctaTxt: { ...textStyles.headline, color: colors.onCard },
 });
