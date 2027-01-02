@@ -169,7 +169,7 @@ export default function SendPicksScreen() {
 	 * covers (a city's own film is a pick, phase916; owner: 「city 选1」, 「有可能
 	 * 只推动了几个城市」).
 	 */
-	const from = usePickPlaces({ cities: true });
+	const from = usePickPlaces();
 
 	useEffect(() => {
 		void listSavedPicks().then((r) => setSaved(r.ok ? r.data.saved : []));
@@ -487,20 +487,23 @@ export default function SendPicksScreen() {
 	};
 
 	/** The list into the client's conversation, which opens after it. */
-	const sendInApp = async (client: string, id: string, threadId: string) => {
+	const sendInApp = async (client: string, pick: PickDetail) => {
 		setBusy(client);
-		const r = await updatePick(id, { shared: true, notify: true });
+		const r = await updatePick(pick.id, { shared: true, notify: true });
 		setBusy(null);
 		if (!r.ok) {
 			Alert.alert("Couldn’t send your picks", "Please try again.");
 			return;
 		}
 		void loadPicks();
+		const params = { id: pick.threadId ?? "" };
 		if (await sentTo(userId, client)) {
-			router.push({
-				pathname: "/agent/clients/[id]",
-				params: { id: threadId },
-			});
+			// Another agent, whom this one writes to, is no client (phase1669).
+			router.push(
+				pick.withAgent
+					? { pathname: "/messages/[id]", params }
+					: { pathname: "/agent/clients/[id]", params },
+			);
 		}
 	};
 
@@ -544,8 +547,7 @@ export default function SendPicksScreen() {
 		const { chat } = now();
 		const pick = await listNow(client);
 		if (!pick) return;
-		if (client !== LINK && pick.threadId)
-			return sendInApp(client, pick.id, pick.threadId);
+		if (client !== LINK && pick.threadId) return sendInApp(client, pick);
 		// Sent only when it was (phase1179): a sheet closed leaves the list a
 		// draft, and the foot offers to say it went after all.
 		if (!(await shareOut(sendText(pick.title, pick.url)))) {

@@ -73,6 +73,11 @@ export const MESSAGES: Readonly<Record<string, Said>> = {
   // A conversation
   Messages: ['消息', '메시지', 'Mensajes', 'Tin nhắn'],
   Open: ['打开', '열기', 'Abrir', 'Mở'],
+  // Under a list an agent sent another agent, and what that one said of its places (phase1669)
+  Opened: ['已打开', '열어 봄', 'Abierta', 'Đã mở'],
+  Closed: ['已关闭', '닫힘', 'Cerrada', 'Đã đóng'],
+  Liked: ['喜欢', '좋아요', 'Le gustó', 'Thích'],
+  'Passed on': ['不考虑', '패스', 'Descartó', 'Bỏ qua'],
   Today: ['今天', '오늘', 'Hoy', 'Hôm nay'],
   Yesterday: ['昨天', '어제', 'Ayer', 'Hôm qua'],
   '{n1}:{n2} AM': ['上午 {n1}:{n2}', '오전 {n1}:{n2}', '{n1}:{n2} a. m.', '{n1}:{n2} SA'],

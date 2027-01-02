@@ -27,20 +27,13 @@ import {
 	PlusList,
 	PlusListContext,
 } from "./ComposerPlus";
-import {
-	Conversation,
-	type Joined,
-	type PicksItem,
-	type Undelivered,
-} from "./Conversation";
+import { Conversation, type Joined, type Undelivered } from "./Conversation";
 import { NoticesOff } from "./NoticesOff";
 
 export function ThreadPage<P>({
 	bar,
 	items,
 	conversation: c,
-	side,
-	onPicks,
 	undelivered,
 	joined,
 	hearsOf,
@@ -52,8 +45,6 @@ export function ThreadPage<P>({
 	/** Null until it is read. */
 	items: readonly ThreadItem[] | null;
 	conversation: Conversing<P>;
-	side: "buyer" | "agent";
-	onPicks: (list: PicksItem) => void;
 	/** Set when the other side has no account (phase1172). */
 	undelivered?: Undelivered | undefined;
 	/** The agent's side: when the client's account joined, and from where (phase1636). */
@@ -95,8 +86,6 @@ export function ThreadPage<P>({
 							<Conversation
 								items={items}
 								pending={c.pending}
-								side={side}
-								onPicks={onPicks}
 								undelivered={undelivered}
 								joined={joined}
 							/>
