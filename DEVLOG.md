@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 09:28 UTC — phase1689: a hold stops a film and it stays stopped; a tap plays it on; the pause button is out
+
+**Objective**: the owner, to phase1688's three: 「我用了 但是没停住啊 按住的时候停 松开就不停了 / 如果能修好 然后再点击接着播放（不用长按） 感觉也不错」.
+**Said wrongly to him, and corrected**: that his phone had never held a film. It was so when phase1687 read the rows; the row that came at 09:01 has six holds. Read again before telling a person what they did.
+**Actions**:
+- Feed: a hold (300 ms) sets the same pause a tap used to (`onHold` has no lift any more); a bare tap on a stopped film plays it on, wherever it lands, and turns nothing; else it turns as before. The sign in the middle is the old one, for every film. `TourHero`: the same.
+- Out: `PauseDisc`, its tap target, the `pauses` count (never on a phone). `CommunityFace` is as it was before phase1687 but for where a turn got to (`noteReached`).
+- The hint a new phone sees once is "Tap for next photo, hold to pause", in the five languages (the four are mine, unread).
+- `/demos/film-pause-v1`: this one first, to press and as two recordings; A and B under it.
+**Tradeoff, told to him**: a stopped film is not turned by a tap.
+**Checks**: typecheck, lint, tests (mobile 2,022, web 3,998, shared), unreachable scan. Muted simulator on live data: feed (hold, lift, 2.5 s still, tap on, tap turns, hold, swipe: the next film plays), Chastain Park's page (the same). The rows say two turns and two holds, one turn and two holds, as pressed.
+**Not checked**: a real phone; Android.
+**Next steps**: on his word, the OTA of phase1687 and this together, onto phase1686.2's five.
+
 ## 2027-01-02 09:16 UTC — phase1688: three ways to pause a film with no button, to try
 
 **Objective**: the owner, on phase1687's pause button: 「不想要多一个button 给我别的方案看看demo」.

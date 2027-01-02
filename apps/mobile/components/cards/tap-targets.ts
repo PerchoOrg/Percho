@@ -14,7 +14,5 @@ export const ASK_TOUR_TAP_TARGET = "ask-tour";
 export const MAKE_TOUR_TAP_TARGET = "make-tour";
 /** The film's subtitles, on or off (`SubtitlesDisc`, phase1607). */
 export const SUBTITLES_TAP_TARGET = "subtitles";
-/** The film stopped, or let go on (`PauseDisc`, phase1687). */
-export const PAUSE_TAP_TARGET = "pause";
 /** The explore link's target id. */
 export const EXPLORE_TAP_TARGET = "explore";

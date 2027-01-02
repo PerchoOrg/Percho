@@ -17,11 +17,9 @@ export interface FilmSkim {
 	drags: number;
 	/** Holds that stopped the film. */
 	holds: number;
-	/** Presses of the button that stops it (phase1687). */
-	pauses: number;
 }
 
-const NONE: FilmSkim = { turns: 0, backs: 0, drags: 0, holds: 0, pauses: 0 };
+const NONE: FilmSkim = { turns: 0, backs: 0, drags: 0, holds: 0 };
 
 const counts = new Map<string, FilmSkim>();
 /** The furthest a turn or the bar took each film, 0..1. */
@@ -32,7 +30,7 @@ export function noteSkim(filmId: string, what: keyof FilmSkim): void {
 	counts.set(filmId, { ...now, [what]: now[what] + 1 });
 }
 
-/** A stopped film is not heard from: where a turn took it is said here. */
+/** A turn can outrun what the player says: where it took the film is said here. */
 export function noteReached(filmId: string, at: number): void {
 	furthest.set(filmId, Math.max(furthest.get(filmId) ?? 0, Math.min(at, 1)));
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>不加按钮，怎么暂停</title>
+<title>按住停住，点一下接着放</title>
 <style>
 @font-face{font-family:TabO;src:url("/demos/subtitle-switch-v1/TabBarIcons.ttf")}
 @font-face{font-family:TabF;src:url("/demos/subtitle-switch-v1/TabBarIconsFill.ttf")}
@@ -88,23 +88,59 @@ h2.sec{font-size:21px;line-height:1.4;margin:48px 0 6px}
 .hint{position:absolute;left:50%;top:56%;transform:translateX(-50%);background:rgba(14,13,11,.58);color:#fff;border-radius:17px;padding:8px 14px;font-size:14px;line-height:18px;font-weight:600;white-space:nowrap;pointer-events:none;transition:opacity .2s}
 .hint.gone{opacity:0}
 
+.clips{display:grid;grid-template-columns:repeat(2,minmax(0,360px));gap:26px;margin-top:16px}
+@media (max-width:640px){.clips{grid-template-columns:minmax(0,1fr);max-width:400px}}
+.clip video{display:block;width:100%;border-radius:22px;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.clip h3{font-size:17px;margin:14px 2px 6px}
+.clip ol{margin:0;padding-left:22px;font-size:15px;line-height:1.7;color:#333}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>不加按钮，怎么暂停</h1>
+<h1>按住停住，点一下接着放</h1>
 <div class="lead">
-<p>三个方案，画面上都不多任何东西。三个手机都能直接点，<b>用手机打开这一页试最准</b>。</p>
-<p><b>三个都一样的地方：</b></p>
-<ul>
-<li>停住以后，点左右还能翻，翻完还是停着，可以一张一张慢慢看。</li>
-<li>停住和接着放的时候，画面中间闪一下图标，马上消失，不挡照片。</li>
-<li>什么都不碰，片子照常自己放。</li>
-<li>Feed 和 Explore 页用同一套，社区、城市、都会区都一样。</li>
-</ul>
+<p>按你说的改好了，<b>还没有发到手机</b>。画面上没有多出按钮，上一版那个暂停按钮已经拿掉。</p>
+</div>
+<div class="two">
+  <div class="live"><div class="try">按住画面半秒再松手，然后点一下</div><div id="c"></div></div>
+  <div class="side">
+    <ol>
+      <li><b>按住：</b>停住。松手以后还是停着，中间有一个播放三角。</li>
+      <li><b>停着的时候点一下：</b>接着放，点哪里都行，不用长按。</li>
+      <li><b>在放的时候点一下：</b>还是翻页，右边下一张，左边上一张，和现在一样。</li>
+      <li><b>Explore 页的片子</b>也是这一套，社区、城市、都会区都一样。</li>
+      <li>新手机上只出现一次的那行提示，改成「Tap for next photo, hold to pause」。</li>
+    </ol>
+    <p><b>代价：</b>停着的时候不能翻页，点一下是接着放。想停在下一张，要先点一下放起来，翻过去，再按住。</p>
+  </div>
 </div>
 
-<h2 class="sec">A　点中间，停；再点中间，接着放<span class="rec">推荐</span></h2>
+<h2 class="sec">App 里的录屏</h2>
+<div class="clips">
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-pause-v1/feed.jpg" src="/demos/film-pause-v1/feed.mp4"></video>
+<h3>Feed</h3>
+<ol>
+<li>按住 1 秒，松手，片子一直停着</li>
+<li>点一下，接着放；再点一下，翻到下一张</li>
+<li>再按住，又停住</li>
+</ol>
+</div>
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-pause-v1/explore.jpg" src="/demos/film-pause-v1/explore.mp4"></video>
+<h3>Explore 页</h3>
+<ol>
+<li>按住，松手，停着</li>
+<li>点一下，接着放；再点右边，翻到下一张</li>
+<li>再按住，停住；再点一下，接着放</li>
+</ol>
+</div>
+</div>
+
+<h2 class="sec" style="margin-top:64px">上次给你看的另外两个</h2>
+<div class="lead"><p>留在这里方便对比。这两个停着的时候还能点左右翻页。</p></div>
+
+<h2 class="sec">A　点中间，停；再点中间，接着放</h2>
 <div class="two">
   <div class="live"><div class="try">点画面中间试试，再点右边</div><div id="a"></div></div>
   <div class="side">
@@ -132,24 +168,6 @@ h2.sec{font-size:21px;line-height:1.4;margin:48px 0 6px}
   </div>
 </div>
 
-<h2 class="sec">C　按住，停住不放</h2>
-<div class="two">
-  <div class="live"><div class="try">按住画面半秒再松手</div><div id="c"></div></div>
-  <div class="side">
-    <ol>
-      <li><b>按住半秒：</b>停住，松手以后还是停着。再按住半秒，接着放。</li>
-      <li><b>点一下还是翻页，</b>和现在手机上完全一样，翻页的地方一点不变小。</li>
-      <li>第一次那行提示改成「Hold to pause」。</li>
-    </ol>
-    <p><b>代价：</b>没人会发现。上一版也是按住，你手机上翻了 34 次，一次都没有按住过。</p>
-  </div>
-</div>
-
-<div class="ask">
-  <h2>你回什么</h2>
-  <p><b>「A」、「B」或者「C」。</b>我推荐 A。</p>
-  <p>选好以后，我把刚才做的暂停按钮拿掉，换成你选的这个，Feed 和 Explore 一起改。那个按钮没有发到过手机。</p>
-</div>
 <p class="src" style="margin-top:14px">这一页是网页，手感和 App 接近，不完全一样。片子是 Seven Oaks（Johns Creek），89 秒，24 张图。声音默认关着，点右上角的喇叭打开。</p>
 </div>
 
@@ -178,7 +196,7 @@ const cueAt = (t) => (CUES.find((c) => t >= c[0] && t < c[1]) || [0, 0, ""])[2];
 const segAt = (t) => { const k = SEGS.findIndex((s) => t < s[1]); return k < 0 ? N - 1 : k; };
 const startOf = (k) => (k ? SEGS[k - 1][1] : 0);
 const still = (k) => `${P}p${String(k).padStart(2, "0")}.jpg`;
-const HINT = { a: "Tap right for next, middle to pause", b: "Tap right for next, middle to play", c: "Hold to pause" };
+const HINT = { a: "Tap right for next, middle to pause", b: "Tap right for next, middle to play", c: "Tap for next photo, hold to pause" };
 const filmHtml = (kind) => `<div class="film ${kind === "c" ? "hold" : ""}" style="background-image:url('${still(0)}')">
   <video src="${P}seven-oaks.mp4" poster="${still(0)}" muted playsinline loop preload="metadata"></video>
   <div class="zone l" data-z="l"></div><div class="zone m" data-z="m"></div><div class="zone r" data-z="r"></div>
@@ -220,6 +238,11 @@ function phone(id, kind) {
     clearTimeout(off);
     off = setTimeout(() => g.classList.remove("on"), 550);
   };
+  /** C: the app's own sign, there for as long as the film is stopped. */
+  const sign = () => {
+    q(".paused").innerHTML = PLAY;
+    q(".paused").classList.toggle("on", !s.wants);
+  };
   const toggle = () => { s.wants = !s.wants; run(); flash(); };
   /** Next or back one picture. Past the last one the film starts over. */
   const flip = (d) => {
@@ -237,12 +260,12 @@ function phone(id, kind) {
     clearTimeout(d.timer);
     if (d.held || !counts || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 12) return;
     q(".hint").classList.add("gone");
-    if (d.z === "m") toggle(); else flip(d.z === "l" ? -1 : 1);
+    if (kind === "c" && !s.wants) { s.wants = true; run(); sign(); } else if (d.z === "m") toggle(); else flip(d.z === "l" ? -1 : 1);
   };
   for (const z of all(".zone")) {
     z.addEventListener("pointerdown", (ev) => {
       down = { x: ev.clientX, y: ev.clientY, z: z.dataset.z, held: false, timer: 0 };
-      if (kind === "c") down.timer = setTimeout(() => { if (down) { down.held = true; q(".hint").classList.add("gone"); toggle(); } }, 450);
+      if (kind === "c") down.timer = setTimeout(() => { if (down) { down.held = true; q(".hint").classList.add("gone"); s.wants = false; run(); sign(); } }, 300);
     });
     z.addEventListener("pointerup", (ev) => lift(ev, true));
     z.addEventListener("pointercancel", (ev) => lift(ev, false));

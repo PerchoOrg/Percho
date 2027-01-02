@@ -100,14 +100,12 @@ export interface FilmWatchEvent extends UsageBase {
 	/**
 	 * How it was gone through beside watching (phase1685, `film-skim.ts`): taps
 	 * that turned to the next picture and to the one before, touches on the
-	 * bar, holds that stopped it, and presses of the button that does
-	 * (phase1687). Each absent when there was none.
+	 * bar, and holds that stopped it. Each absent when there was none.
 	 */
 	turns?: number;
 	backs?: number;
 	drags?: number;
 	holds?: number;
-	pauses?: number;
 }
 
 export interface SaveEvent extends UsageBase {

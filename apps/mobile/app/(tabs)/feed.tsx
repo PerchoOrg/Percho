@@ -75,7 +75,6 @@ import {
 	EXPLORE_TAP_TARGET,
 	FMLS_DMCA_TAP_TARGET,
 	MAKE_TOUR_TAP_TARGET,
-	PAUSE_TAP_TARGET,
 	SAVE_TAP_TARGET,
 	SUBTITLES_TAP_TARGET,
 } from "../../components/cards/tap-targets";
@@ -579,19 +578,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	/**
 	 * The buyer paused the top card with a bare tap (owner, 2026-08-25: "when
-	 * tapping on the card, we should pause and resume"). Belongs to one
+	 * tapping on the card, we should pause and resume"), or a film cut into
+	 * pictures, which a tap turns, with a hold (phase1689). Belongs to one
 	 * viewing: the next card always starts playing, so it resets with the
 	 * cursor rather than in the swipe handler — the deck also recomposes
 	 * `activeIndex` to 0 on its own (§ the 2026-08-23 entry), and that must
 	 * not inherit a pause either.
 	 */
 	const [paused, setPaused] = useState(false);
-	/**
-	 * A finger is held still on the card in front (phase1685): its film waits
-	 * until the finger lifts. On a film cut into pictures a tap turns to the
-	 * next one and no longer pauses, so this is how such a film is stopped.
-	 */
-	const [holding, setHolding] = useState(false);
 	/**
 	 * A home card's "more" (phase543): the sheet behind the three dots over
 	 * it — its map, its share, its community. `openMap` is absent for a home
@@ -609,7 +603,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: activeIndex is the trigger, not a read
 	useEffect(() => {
 		setPaused(false);
-		setHolding(false);
 		shownAt.current = Date.now();
 	}, [activeIndex]);
 
@@ -1697,7 +1690,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				turnDone,
 			});
 	/** The film in front waits: something covers it, or the buyer stopped it. */
-	const held = !focused || paused || holding;
+	const held = !focused || paused;
 	const hintShown = hintOwed !== null && hintUp === hintOwed;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `activeIndex` is a trigger — the wait is each film's own
 	useEffect(() => {
@@ -1765,7 +1758,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								}
 								isTop={isTop}
 								suspended={held}
-								paused={isTop && paused}
 								tapSlot={args.tapSlot}
 								deckGesture={args.deckGesture}
 								{...(toCity ? { onExplore: toCity } : {})}
@@ -1838,7 +1830,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							nameAbove={page.rows !== "none" && blockNamesCard(card, inPlace)}
 							isTop={isTop}
 							suspended={held}
-							paused={isTop && paused}
 							tapSlot={args.tapSlot}
 							/* Lets the progress bar's drag block the deck's swipe —
 							   without it the two race for the same gesture. */
@@ -1915,7 +1906,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			enqueue,
 			takeSeq,
 			held,
-			paused,
 			deckOf,
 			noteInterest,
 			shareCard,
@@ -1934,9 +1924,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		(target: string, x?: number) => {
 			if (target === CARD_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
+				// A stopped film goes on, wherever the tap is (phase1689; owner,
+				// 2027-01-02: 「再点击接着播放（不用长按）」).
+				if (paused) {
+					setPaused(false);
+					return;
+				}
 				// A film cut into pictures turns: on from the right of the screen,
-				// back from its left (phase1685). One that was stopped stays so:
-				// its photographs, one at a time (phase1687).
+				// back from its left (phase1685).
 				if (top && topTurns && x !== undefined) {
 					useFilmTurnStore.getState().ask(top.id, turnStep(x, width));
 					if (!turnDone) finishTurn();
@@ -1952,7 +1947,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							: top?.kind === "community"
 								? !!top.videoUrl
 								: false;
-				if (hasVideo) setPaused((p) => !p);
+				if (hasVideo) setPaused(true);
 				return;
 			}
 			if (target === ASK_TOUR_TAP_TARGET || target === MAKE_TOUR_TAP_TARGET) {
@@ -2040,12 +2035,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// the explore page too, which is the point — the buyer is
 				// silencing Percho, not this one card.
 				toggleSound();
-				return;
-			}
-			if (target === PAUSE_TAP_TARGET) {
-				const top = deckRef.current[activeIndex];
-				if (top && !paused) noteSkim(top.id, "pauses");
-				setPaused(!paused);
 				return;
 			}
 			if (target === SUBTITLES_TAP_TARGET) {
@@ -2234,15 +2223,17 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		],
 	);
 
-	/** A finger held still on the card in front, and its lift (`holding`). */
-	const onHold = useCallback(
-		(on: boolean) => {
-			setHolding(on);
-			const top = deckRef.current[activeIndex];
-			if (on && top && cardFilm(top)) noteSkim(top.id, "holds");
-		},
-		[activeIndex],
-	);
+	/**
+	 * A finger held still on the card in front stops its film, and it stays
+	 * stopped when the finger lifts (phase1689; owner, 2027-01-02, of the hold
+	 * that let go with it: 「按住的时候停 松开就不停了」). A tap plays it on.
+	 */
+	const onHold = useCallback(() => {
+		const top = deckRef.current[activeIndex];
+		if (paused || !top || !cardFilm(top)) return;
+		noteSkim(top.id, "holds");
+		setPaused(true);
+	}, [activeIndex, paused]);
 
 	// Destructured so the two handlers below narrow: TypeScript drops a
 	// property's narrowing inside a closure, but keeps a `const`'s.
@@ -2613,12 +2604,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							 * Paused glyph, centred on the card. Drawn here rather than in the
 							 * faces: `suspended` also covers "an explore page is over us",
 							 * where nobody can see the card, and a glyph that appears for the
-							 * pop-back animation's duration would flash. Only a TAP pause
-							 * shows it, and only on a film a tap stops: one it turns is
-							 * stopped by its button, which says so itself, and its picture
-							 * is what it was stopped to see. `pointerEvents="none"` so the next tap reaches the deck.
+							 * pop-back animation's duration would flash. Only the
+							 * buyer's own pause shows it. `pointerEvents="none"` so the next
+							 * tap reaches the deck.
 							 */}
-							{paused && !topTurns && (
+							{paused && (
 								<View style={styles.pausedWrap} pointerEvents="none">
 									<View style={styles.pausedDisc}>
 										<View style={styles.pausedTriangle} />

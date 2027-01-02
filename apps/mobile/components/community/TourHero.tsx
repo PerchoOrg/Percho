@@ -23,8 +23,8 @@ import type { TourSegment } from "@percho/shared/tour-buckets";
  *
  * The film is gone through as on the feed card (phase1687; owner, 2027-01-02:
  * 「explore 里的那个视频也得有这个功能」): a tap on the right turns to the next
- * picture, on the left to the one before, a hold stops it while it lasts, and
- * the button over the full-screen one stops it until it is pressed again.
+ * picture, on the left to the one before, a hold stops it, and a tap plays a
+ * stopped one on (phase1689).
  *
  * Gone with it: the thumbs-down, the count beside Photos and the "3 / 51"
  * over them, the bar cut into the film's parts with their names under it
@@ -87,7 +87,6 @@ import {
 	PortraitAsk,
 } from "../cards/CardCorner";
 import { PinIcon } from "../cards/CommunityFace";
-import { PauseDisc } from "../cards/PauseDisc";
 import { SubtitlesDisc, useSubtitlesNote } from "../cards/SubtitlesDisc";
 import { BackDisc } from "../page-bar/PageBar";
 
@@ -495,19 +494,12 @@ export function TourHero(props: TourHeroProps) {
 		}
 	};
 
-	// Stopped by its button, or by a tap on a film with no cut to turn by
-	// (phase681; owner: 「点击视频应该可以暂停 而不是全屏，只有点击放大按钮才这样」).
+	// Stopped by a hold, or by a tap on a film with no cut to turn by (phase681; owner: 「点击视频应该可以暂停 而不是全屏，只有点击放大按钮才这样」).
 	const [paused, setPaused] = useState(false);
-	/** A finger held still on the film: stopped while it is there. */
-	const [holding, setHolding] = useState(false);
 	const ends = segments.map((s) => s.endFraction);
 	const turns = ends.length > 1;
 	const note = (what: Parameters<typeof noteSkim>[1]) => {
 		if (watchId) noteSkim(watchId, what);
-	};
-	const togglePaused = () => {
-		if (!paused) note("pauses");
-		setPaused(!paused);
 	};
 	useBackKey(Boolean(expanded && onToggleExpand), () => onToggleExpand?.());
 	// The film's end is the photos when there are some (phase1087) — at the
@@ -517,12 +509,12 @@ export function TourHero(props: TourHeroProps) {
 		setMode("photos");
 	}, [expanded, onToggleExpand]);
 
-	// A tap on the film, as on the feed card (`lib/feed/film-turn.ts`). A
-	// stopped one stays stopped. On from the last picture is what the film's
-	// end is here: the photos, or its start.
+	// A tap on the film, as on the feed card: a stopped one goes on, one cut
+	// into pictures turns (`lib/feed/film-turn.ts`). On from the last picture is
+	// what the film's end is here: the photos, or its start.
 	const onFilmTap = (e: GestureResponderEvent) => {
-		if (!turns) {
-			togglePaused();
+		if (paused || !turns) {
+			setPaused(!paused);
 			return;
 		}
 		const step = turnStep(e.nativeEvent.pageX, width);
@@ -531,10 +523,7 @@ export function TourHero(props: TourHeroProps) {
 		seekRef.current?.(to);
 		if (step === 1 && to === 0) {
 			if (watchId) noteReached(watchId, 1);
-			if (stills) {
-				setPaused(false);
-				onEnd();
-			}
+			if (stills) onEnd();
 		} else if (watchId) noteReached(watchId, to);
 	};
 
@@ -589,12 +578,12 @@ export function TourHero(props: TourHeroProps) {
 					onPress={onFilmTap}
 					delayLongPress={HOLD_MS}
 					onLongPress={() => {
+						if (paused) return;
 						note("holds");
-						setHolding(true);
+						setPaused(true);
 					}}
-					onPressOut={() => setHolding(false)}
 					accessibilityRole="button"
-					accessibilityLabel={turns ? "Next photo" : paused ? "Play" : "Pause"}
+					accessibilityLabel={paused ? "Play" : turns ? "Next photo" : "Pause"}
 				>
 					<TourVideo
 						url={videoUrl}
@@ -605,7 +594,7 @@ export function TourHero(props: TourHeroProps) {
 						onActiveChange={onTick}
 						seekRef={seekRef}
 						// The film and its sound wait under the photos too.
-						suspended={!pageFocused || showingPhotos || paused || holding}
+						suspended={!pageFocused || showingPhotos || paused}
 						{...(stills ? { onEnd } : {})}
 						{...(frame
 							? { frame }
@@ -675,8 +664,7 @@ export function TourHero(props: TourHeroProps) {
 				pointerEvents="none"
 			/>
 
-			{/* Only on a film a tap stops: one it turns has its button. */}
-			{paused && !turns && !showingPhotos && (
+			{paused && !showingPhotos && (
 				<View style={styles.pausedWrap} pointerEvents="none">
 					<View style={styles.pausedDisc}>
 						<View style={styles.pausedGlyph} />
@@ -806,15 +794,6 @@ export function TourHero(props: TourHeroProps) {
 					)}
 				</View>
 				<View style={styles.footRight} pointerEvents="box-none">
-					{/* Over the other two, not a third beside them: a city film's
-					    printed figures reach 76% of the width on their line. */}
-					{videoUrl && turns && !showingPhotos && (
-						<PauseDisc
-							paused={paused}
-							onPress={togglePaused}
-							size={FULL_DISC}
-						/>
-					)}
 					{videoUrl && !showingPhotos && (
 						// The film's two buttons side by side (phase1607; owner,
 						// 2026-12-31: 「小区详情页顶部那个片子也可以加同样的这个 CC」).
