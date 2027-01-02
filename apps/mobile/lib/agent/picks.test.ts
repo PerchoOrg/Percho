@@ -9,8 +9,9 @@ import {
 	homeSpecs,
 	homesButtonLabel,
 	initials,
+	leftOutLine,
 	newHomesMessage,
-	newHomesSummary,
+	newHomesTitle,
 	pickLine,
 	pickName,
 	pickStatus,
@@ -287,47 +288,70 @@ describe("newHomesMessage", () => {
 		beds,
 		baths,
 	});
-	it("greets the client and says what the one home is", () => {
-		expect(newHomesMessage("Marcus Reed", [home(523990)], ["Reunion"])).toBe(
-			"Hi Marcus, a new home just listed in Reunion: 4 bd, 3 ba, $523,990.\nIt's marked NEW on your list below. Want to go see it?",
-		);
-	});
-	it("gives several homes as a price range, named where they are", () => {
+	it("in the app says where they are and asks: the cards say the rest", () => {
+		expect(
+			newHomesMessage("Marcus Reed", [home(523990)], ["Reunion"], false),
+		).toBe("Hi Marcus, here's a new one in Reunion. Want to go see it?");
 		expect(
 			newHomesMessage(
 				"Lily & Tom Chen",
 				[home(612000), home(489000), home(null)],
 				["Hillbrooke", "Windward"],
+				false,
 			),
 		).toBe(
-			"Hi Lily & Tom, 3 new homes just listed in Hillbrooke and Windward, $489K to $612K.\nThey're marked NEW on your list below. Which ones would you like to see?",
+			"Hi Lily & Tom, here are 3 new ones in Hillbrooke and Windward. Which ones would you like to see?",
+		);
+	});
+	it("with a link says what the one home is, and where to look", () => {
+		expect(
+			newHomesMessage("Marcus Reed", [home(523990)], ["Reunion"], true),
+		).toBe(
+			"Hi Marcus, there's a new home in Reunion: 4 bd, 3 ba, $523,990.\nIt's marked NEW on your list below. Want to go see it?",
+		);
+	});
+	it("with a link gives several homes as a price range, named where they are", () => {
+		expect(
+			newHomesMessage(
+				"Lily & Tom Chen",
+				[home(612000), home(489000), home(null)],
+				["Hillbrooke", "Windward"],
+				true,
+			),
+		).toBe(
+			"Hi Lily & Tom, there are 3 new homes in Hillbrooke and Windward, $489K to $612K.\nThey're marked NEW on your list below. Which ones would you like to see?",
 		);
 		expect(
-			newHomesMessage("Ann", [home(5e5), home(5e5)], ["A", "B", "C"]),
+			newHomesMessage("Ann", [home(5e5), home(5e5)], ["A", "B", "C"], true),
 		).toBe(
-			"Hi Ann, 2 new homes just listed in 3 communities, $500K.\nThey're marked NEW on your list below. Which ones would you like to see?",
+			"Hi Ann, there are 2 new homes in 3 communities, $500K.\nThey're marked NEW on your list below. Which ones would you like to see?",
 		);
 	});
 	it("leaves out what it does not know", () => {
-		expect(newHomesMessage("Ann", [home(null, 0, 0)], [])).toBe(
-			"Hi Ann, a new home just listed in your communities.\nIt's marked NEW on your list below. Want to go see it?",
+		expect(newHomesMessage("Ann", [home(null, 0, 0)], [], true)).toBe(
+			"Hi Ann, there's a new home in your communities.\nIt's marked NEW on your list below. Want to go see it?",
 		);
+		expect(newHomesMessage("Ann", [home(null, 0, 0)], [""], false)).toBe(
+			"Hi Ann, here's a new one in your communities. Want to go see it?",
+		);
+	});
+	it("says nothing of no homes", () => {
+		expect(newHomesMessage("Ann", [], [], false)).toBe("");
 	});
 });
 
-describe("newHomesSummary", () => {
-	it("says how many are new, where, and that the rest have none", () => {
-		expect(newHomesSummary(1, ["Reunion"], 4)).toBe(
-			"1 new home in Reunion since you last sent the list. The other 3 on it have nothing new.",
+describe("newHomesTitle / leftOutLine", () => {
+	it("counts the homes", () => {
+		expect(newHomesTitle("Tia", 1)).toBe("New home for Tia");
+		expect(newHomesTitle("Tia", 3)).toBe("3 new homes for Tia");
+		expect(newHomesTitle("Tia", 0)).toBe("New homes for Tia");
+	});
+	it("says what comes of those not ticked", () => {
+		expect(leftOutLine(1)).toBe(
+			"The one you leave out won’t come up here again.",
 		);
-		expect(newHomesSummary(3, ["Hillbrooke", "Windward"], 3)).toBe(
-			"3 new homes in Hillbrooke and Windward since you last sent the list. The other 1 on it has nothing new.",
-		);
-		expect(newHomesSummary(2, ["A", "B"], 2)).toBe(
-			"2 new homes in A and B since you last sent the list.",
-		);
-		expect(newHomesSummary(0, [], 4)).toBe(
-			"Nothing new since you last looked.",
+		expect(leftOutLine(3)).toBe(
+			"The 3 you leave out won’t come up here again.",
 		);
 	});
 });
