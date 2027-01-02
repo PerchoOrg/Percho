@@ -190,7 +190,7 @@ import {
 } from "../../lib/gesture/tap-slot";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
 import type { TourPlace } from "../../lib/place/tour-ask";
-import { noteSkim } from "../../lib/usage/film-skim";
+import { noteReached, noteSkim } from "../../lib/usage/film-skim";
 import { useAroundStore } from "../../state/around";
 import { useFilmTurnStore } from "../../state/film-turn";
 import { type SavedKind, useSavedStore } from "../../state/saved";
@@ -210,10 +210,12 @@ import {
 	CORNER_INSET,
 	CardCorner,
 } from "./CardCorner";
+import { PauseDisc } from "./PauseDisc";
 import { SubtitlesDisc, useSubtitlesNote } from "./SubtitlesDisc";
 import { TourButtons } from "./TourButtons";
 import {
 	EXPLORE_TAP_TARGET,
+	PAUSE_TAP_TARGET,
 	SAVE_TAP_TARGET,
 	SUBTITLES_TAP_TARGET,
 } from "./tap-targets";
@@ -329,6 +331,8 @@ interface CommunityFaceProps {
 	isTop: boolean;
 	/** The feed screen is not in front (see `CardVideoProps.suspended`). */
 	suspended?: boolean;
+	/** Stopped by its button (`PauseDisc`); the feed holds it, and passes `suspended` too. */
+	paused?: boolean;
 	/**
 	 * Opens the place's Explore page: the white round button on the right
 	 * (phase580). The name opens it too, as it has since phase404.9, but no
@@ -404,6 +408,7 @@ export function CommunityFace({
 	card,
 	isTop,
 	suspended,
+	paused = false,
 	onExplore,
 	deck,
 	tapSlot,
@@ -808,9 +813,20 @@ export function CommunityFace({
 		if (!turn || !isTop) return;
 		turnMade();
 		if (bounds.length < 2 || showAround) return;
-		seekTo.value = turnTo(bounds, progress.value, turn.step, stopAt);
+		const to = turnTo(bounds, progress.value, turn.step, stopAt);
+		seekTo.value = to;
+		noteReached(card.id, to);
+		// A stopped film is not heard from, so it cannot say it got to its end.
+		if (suspended && stopAt !== undefined && to >= stopAt) setEnded(true);
 		noteSkim(card.id, turn.step === 1 ? "turns" : "backs");
 	}, [turn]);
+
+	// A film cut into pictures turns by a tap, so it is stopped by a button
+	// (phase1687); one with no cut is stopped by the tap itself.
+	const pauseDisc =
+		plays && segments.length > 1 && tapSlot ? (
+			<PauseDisc paused={paused} onTouchStart={arm(PAUSE_TAP_TARGET)} />
+		) : null;
 
 	/** The agent whose Spotlight this film is, for the button under the heart. */
 	const spotlightBy = card.spotlightBy;
@@ -1014,7 +1030,7 @@ export function CommunityFace({
 					// Between two spoken lines, and with the subtitles off, the
 					// place is empty; their button stays over it (phase1607).
 					<>
-						<View style={styles.subtitlesDisc}>
+						<View style={styles.filmDiscs}>
 							<SubtitlesDisc
 								on={subtitlesOn}
 								onPress={toggleSubtitles}
@@ -1022,6 +1038,7 @@ export function CommunityFace({
 									? { onTouchStart: arm(SUBTITLES_TAP_TARGET) }
 									: {})}
 							/>
+							{pauseDisc}
 						</View>
 						<View style={styles.subtitleBox} pointerEvents="none">
 							{!subtitle && subtitlesNote ? (
@@ -1041,11 +1058,17 @@ export function CommunityFace({
 							)}
 						</View>
 					</>
-				) : nameOnFilm ? (
-					<View style={styles.tagRow}>
-						<Text style={styles.badgeLabel}>{tag}</Text>
-					</View>
-				) : null}
+				) : (
+					<>
+						{/* A film with no subtitles is stopped as any other. */}
+						{!!pauseDisc && <View style={styles.filmDiscs}>{pauseDisc}</View>}
+						{nameOnFilm && (
+							<View style={styles.tagRow}>
+								<Text style={styles.badgeLabel}>{tag}</Text>
+							</View>
+						)}
+					</>
+				)}
 				<View style={[styles.infoRow, !nameOnFilm && styles.gone]}>
 					<View style={styles.infoLeft}>
 						{/* ONE line, and a long name gives up size before letters
@@ -1434,7 +1457,14 @@ const styles = StyleSheet.create({
 		marginBottom: 6,
 	},
 	/** Over the words, its edge a little outside theirs, as a round thing sits. */
-	subtitlesDisc: { alignSelf: "flex-start", marginLeft: -6, marginBottom: 4 },
+	/** The subtitles' button and the one that stops the film, over the words. */
+	filmDiscs: {
+		flexDirection: "row",
+		alignSelf: "flex-start",
+		gap: CORNER_GAP,
+		marginLeft: -6,
+		marginBottom: 4,
+	},
 	/**
 	 * The subtitles' place (phase990): one line, 16 pt, white over the card's
 	 * scrim with a shadow for a bright picture — the owner's pick off

@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 09:04 UTC — phase1687: a pause button on the film, and the Explore page's film is gone through as the card's is
+
+**Objective**: the owner, on his phone after phase1685.1: 「不错 / 但是没法暂停 / explore 里的那个视频也得有这个功能」.
+**What his phone had recorded**: 34 turns, 3 back, 2 drags, no hold at all over four films. The hold was the only way to stop a film since the tap became a turn; nobody finds it, and it never left a film stopped.
+**Actions**:
+- `PauseDisc` (new): beside the CC disc on the feed card (drawn on a film with no subtitles too), over the full-screen one on a page (a city film's printed figures reach 76% of the width on the other two's line). A stopped film stays stopped through turns; on from its last picture the card opens the page after the film and a page its photos.
+- `TourHero` (community, city and metro area pages, small and full screen): tap right / left, hold, pause, a dash a picture, through the same `lib/feed/film-turn.ts`. A film with no cut still stops by a tap.
+- The page's bar is the gesture handler's pan now. As a responder it could only be dragged to the left: on a pushed page iOS takes a drag to the right for the way back, and the touch with it (`Slider.tsx` had met the same). It was so before this phase, on phones now.
+- Counts: `pauses` on `film_watch`; a page's film now counts turns, backs, drags, holds and pauses as the feed's does; `reachedMs` is also where a turn or the bar took the film, since a stopped one is not heard from. Dashboard: "Held the film" is "Paused the film", holds and presses together.
+**Checks**: typecheck, lint, tests (mobile 2,022, web 3,998, shared) and the unreachable scan, run apart and all green. In a muted simulator on live data: feed (pause, on twice and back while stopped, on), Chastain Park's page (the same, drags both ways, past the last picture to Photos and back), Suwanee's (small and full screen), Greater Atlanta's (stopped on a printed figure). The rows that arrived match the presses made for pages (9 turns, 1 back, 1 drag, 3 pauses in one).
+**Not checked**: a real phone; Android; the feed's own row with a pause in it (its turns were checked in phase1685).
+**Known**: a page's row is written when the page is left, as before, so two pages of one film stacked on each other share one count. A turn made while stopped lands on the picture's first frame, where a printed figure (up from 0.2 s in) is not drawn yet; it comes as soon as the film goes on.
+**Learnings**: `simctl recordVideo` lost about five seconds of one walk (15 s on film, 21 s by the page's own events), which looked like two taps that did nothing. Shots and the recorded counts settled it.
+**Next steps**: on his word, the OTA, onto phase1686.2's five. `/demos/film-turn-v1` shows both parts.
+
 ## 2027-01-02 08:43 UTC — phase1686.2: OTA of the pages of places with no film, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to the list of what it would change on his phone (phase1682 to 1686.1's app side).

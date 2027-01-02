@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>点一下翻到下一张：App 里做好了</title>
+<title>点一下翻到下一张，也能暂停</title>
 <style>
 :root{--green:#0E4534;--ink:#111;--ink3:#737373;--page:#EDEDEA;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
@@ -30,23 +30,67 @@ ol.list,ul.list{max-width:800px;margin:6px 0 0;padding-left:22px;font-size:16px;
 </head>
 <body>
 <div class="wrap">
-<h1>点一下翻到下一张：App 里做好了</h1>
+<h1>点一下翻到下一张，也能暂停</h1>
 <div class="lead">
-<p>方案 A 已经做进 App，<b>2027-01-02 已经发到手机</b>，1.1.2 到 1.3.0 每个版本都有，打开 App 就会拿到。</p>
-<p>下面三段是 iPhone 模拟器里真实 App 的录屏，连的是线上数据。模拟器测试不放声音，所以没有声音；录屏里看不到手指，每段下面写了我按了哪里。</p>
+<p>下面都是 iPhone 模拟器里真实 App 的录屏，连的是线上数据。模拟器测试不放声音，所以没有声音；录屏里看不到手指，每段下面写了我按了哪里。</p>
 </div>
 
-<h2>手机上会变的</h2>
+<h2>新做的：暂停按钮，Explore 页也能翻</h2>
+<div class="lead">
+<p>这一部分按「没法暂停」和「explore 里的那个视频也得有这个功能」做的，<b>还没有发到手机</b>。</p>
+</div>
+<ol class="list">
+<li><b>片子上多了一个暂停按钮</b>。Feed 卡片上在字幕按钮（CC）右边，Explore 页上在全屏按钮的上面。按一下停住，再按一下接着放。</li>
+<li><b>停住以后还能翻</b>：点右边、点左边照样换图，换完还是停着，可以一张一张慢慢看。</li>
+<li><b>Explore 页的片子和 Feed 一样了</b>：点右边下一张，点左边上一张，按住停住，进度条一张图一小段。社区、城市、都会区三种页面都有，全屏时也一样。</li>
+<li>Explore 页的最后一张图再点右边，转到 Photos，和片子自己放完一样。</li>
+<li>顺手修好一处：Explore 页的进度条以前只能往左拖，往右拖没有反应，现在两边都能拖。</li>
+</ol>
+<div class="clips">
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-turn-v1/pause.jpg" src="/demos/film-turn-v1/pause.mp4"></video>
+<h3>Feed：暂停，停着翻</h3>
+<ol>
+<li>点右边，翻一张</li>
+<li>按暂停，停 2 秒</li>
+<li>点右边两下，再点左边一下，片子一直停着</li>
+<li>按播放，接着放</li>
+</ol>
+</div>
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-turn-v1/explore.jpg" src="/demos/film-turn-v1/explore.mp4"></video>
+<h3>Explore：社区页</h3>
+<ol>
+<li>点右边，翻一张</li>
+<li>按暂停，再点右边两下</li>
+<li>按播放</li>
+<li>把进度条往右拖</li>
+</ol>
+</div>
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-turn-v1/metro.jpg" src="/demos/film-turn-v1/metro.mp4"></video>
+<h3>Explore：都会区页</h3>
+<ol>
+<li>点右边两下</li>
+<li>按暂停，停在「6.5 million」这张</li>
+</ol>
+</div>
+</div>
+
+<h2>第一版：已经在手机上的</h2>
+<div class="lead">
+<p>2027-01-02 已经发到手机，1.1.2 到 1.3.0 每个版本都有。</p>
+</div>
 <ol class="list">
 <li><b>点画面右边，翻到下一张图</b>；点左边（左起三成的宽度），回到上一张图的开头。</li>
-<li><b>按住，片子停住</b>；松手接着放。以前是点一下暂停，现在点一下是翻页，暂停改成按住。</li>
+<li><b>按住，片子停住</b>；松手接着放。以前是点一下暂停，现在点一下是翻页。</li>
 <li><b>底部的进度条变回一张图一小段</b>，一眼能看出这部片子有多少张、现在在第几张。拖它照旧可以跳。</li>
 <li><b>提示语「Tap for the next photo」只出现一次</b>：新手机先看到原来两条滑动的提示，之后片子放两秒出现这一条，五秒后自己消失，点一下也消失。</li>
 <li>什么都不碰，片子照常自己放，和现在一样。</li>
 <li>没有动的：左右滑换地方、右上角的声音 / 收藏 / 分享、Homes 和 Explore、字幕开关、片尾那一页。社区、城市、都会区的片子都是这一套；只有一段视频、没有分图的片子（房子的视频）还是点一下暂停。</li>
 </ol>
 
-<h2>录屏</h2>
+<h2>第一版的录屏</h2>
 <div class="clips">
 <div class="clip">
 <video controls muted playsinline preload="metadata" poster="/demos/film-turn-v1/hint-hold.jpg" src="/demos/film-turn-v1/hint-hold.mp4"></video>
@@ -88,10 +132,10 @@ ol.list,ul.list{max-width:800px;margin:6px 0 0;padding-left:22px;font-size:16px;
 
 <div class="ask">
 <h2>用下来再说</h2>
-<p>已经在手机上了。用下来想改哪里（比如左边回退的宽度、提示语的字、要不要保留点一下暂停），直接说。</p>
+<p>用下来想改哪里（比如暂停按钮的位置、左边回退的宽度、提示语的字），直接说。</p>
 <p>提示语的另外四种语言是我自己翻的，没有人看过：中文「点一下看下一张」，韩文「탭하면 다음 사진」，西班牙文「Toca para ver la siguiente foto」，越南文「Chạm để xem ảnh tiếp theo」。</p>
 </div>
-<p class="src">录屏：iPhone 17e 模拟器，App 1.3.0 装上这一版的代码，2027-01-02。片子是 Chastain Park（Sandy Springs）和 Downtown Alpharetta 两部。</p>
+<p class="src">录屏：iPhone 17e 模拟器，App 1.3.0 装上这一版的代码，2027-01-02。片子是 Chastain Park（Sandy Springs）、Downtown Alpharetta 和 Greater Atlanta 三部。</p>
 </div>
 </body>
 </html>

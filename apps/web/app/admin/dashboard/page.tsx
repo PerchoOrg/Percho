@@ -1313,7 +1313,7 @@ export default async function DashboardPage({
               ['Turned a picture by a tap', ofCounted(skim.turned)],
               ['Pictures turned, by who turned any (middle)', skim.turnsEach ?? '—'],
               ['Touched the progress bar', ofCounted(skim.touchedBar)],
-              ['Held the film still', ofCounted(skim.held)],
+              ['Paused the film', ofCounted(skim.held)],
               ['Got past half the film', ofCounted(skim.pastHalf)],
               ['Got to its end', ofCounted(skim.toEnd)],
             ]}

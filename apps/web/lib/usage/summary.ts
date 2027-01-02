@@ -202,7 +202,7 @@ export function filmRows(rows: readonly UsageRow[]): FilmRow[] {
 /**
  * How films were gone through (phase1685): of the watches that say how far the
  * film got — an app from that phase on — how many turned a picture by a tap,
- * touched the bar or held it still, and how far they got by any of it.
+ * touched the bar or stopped it (held it, or its button, phase1687), and how far they got by any of it.
  */
 export interface SkimSummary {
   /** Every watch of a film on the feed. */
@@ -233,7 +233,7 @@ export function skimSummary(rows: readonly UsageRow[]): SkimSummary {
     turned: turned.length,
     turnsEach: median(turned.map(turns)),
     touchedBar: counted.filter((r) => num(r.payload, 'drags') > 0).length,
-    held: counted.filter((r) => num(r.payload, 'holds') > 0).length,
+    held: counted.filter((r) => num(r.payload, 'holds') + num(r.payload, 'pauses') > 0).length,
     pastHalf: counted.filter((r) => got(r) >= 0.5).length,
     toEnd: counted.filter((r) => got(r) >= 0.9).length,
   };
@@ -362,6 +362,7 @@ export function describeEvent(r: UsageRow): string {
         num(p, 'backs') ? `${num(p, 'backs')} back` : '',
         num(p, 'drags') ? `touched the bar ${num(p, 'drags')}×` : '',
         num(p, 'holds') ? `held it ${num(p, 'holds')}×` : '',
+        num(p, 'pauses') ? `paused it ${num(p, 'pauses')}×` : '',
         num(p, 'loops') ? `looped ${num(p, 'loops')}×` : '',
       ].filter(Boolean);
       return `Watched ${seconds('playedMs')} of ${seconds('durationMs')} — ${str(p, 'filmId')}${

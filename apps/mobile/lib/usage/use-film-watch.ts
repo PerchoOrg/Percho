@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { filmWatchedThrough } from "../review/ask";
 import { watchedThrough } from "../review/rule";
 import { EMPTY_TALLY, type FilmWatchEvent, addTick } from "./events";
-import { takeSkim } from "./film-skim";
+import { takeReached, takeSkim } from "./film-skim";
 import { trackUsage } from "./track";
 
 /** Under this much film time nothing is reported: a card swiped straight past. */
@@ -32,6 +32,7 @@ export function useFilmWatch(
 		if (!filmId || !active) return;
 		// What was counted while it was not in front is not this stretch's.
 		takeSkim(filmId);
+		takeReached(filmId);
 		let tally = EMPTY_TALLY;
 		// Read on each tick: by the cleanup the player may have been released.
 		let duration = 0;
@@ -42,6 +43,7 @@ export function useFilmWatch(
 		return () => {
 			sub.remove();
 			const skim = takeSkim(filmId);
+			const turnedTo = takeReached(filmId) * duration;
 			// A film turned through in under a second of play was still gone through.
 			if (tally.playedS < MIN_PLAYED_S && Object.keys(skim).length === 0) {
 				return;
@@ -53,7 +55,7 @@ export function useFilmWatch(
 				playedMs: Math.round(tally.playedS * 1000),
 				durationMs: Math.round(duration * 1000),
 				loops: tally.loops,
-				reachedMs: Math.round(tally.reachedS * 1000),
+				reachedMs: Math.round(Math.max(tally.reachedS, turnedTo) * 1000),
 				...skim,
 			});
 			// A film seen to its end is the moment to ask for a rating (phase1158).

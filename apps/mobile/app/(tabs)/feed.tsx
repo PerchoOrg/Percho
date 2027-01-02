@@ -75,6 +75,7 @@ import {
 	EXPLORE_TAP_TARGET,
 	FMLS_DMCA_TAP_TARGET,
 	MAKE_TOUR_TAP_TARGET,
+	PAUSE_TAP_TARGET,
 	SAVE_TAP_TARGET,
 	SUBTITLES_TAP_TARGET,
 } from "../../components/cards/tap-targets";
@@ -1764,6 +1765,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 								}
 								isTop={isTop}
 								suspended={held}
+								paused={isTop && paused}
 								tapSlot={args.tapSlot}
 								deckGesture={args.deckGesture}
 								{...(toCity ? { onExplore: toCity } : {})}
@@ -1836,6 +1838,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							nameAbove={page.rows !== "none" && blockNamesCard(card, inPlace)}
 							isTop={isTop}
 							suspended={held}
+							paused={isTop && paused}
 							tapSlot={args.tapSlot}
 							/* Lets the progress bar's drag block the deck's swipe —
 							   without it the two race for the same gesture. */
@@ -1912,6 +1915,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			enqueue,
 			takeSeq,
 			held,
+			paused,
 			deckOf,
 			noteInterest,
 			shareCard,
@@ -1931,10 +1935,10 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			if (target === CARD_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
 				// A film cut into pictures turns: on from the right of the screen,
-				// back from its left (phase1685). A film that was stopped goes on.
+				// back from its left (phase1685). One that was stopped stays so:
+				// its photographs, one at a time (phase1687).
 				if (top && topTurns && x !== undefined) {
 					useFilmTurnStore.getState().ask(top.id, turnStep(x, width));
-					setPaused(false);
 					if (!turnDone) finishTurn();
 					return;
 				}
@@ -2036,6 +2040,12 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				// the explore page too, which is the point — the buyer is
 				// silencing Percho, not this one card.
 				toggleSound();
+				return;
+			}
+			if (target === PAUSE_TAP_TARGET) {
+				const top = deckRef.current[activeIndex];
+				if (top && !paused) noteSkim(top.id, "pauses");
+				setPaused(!paused);
 				return;
 			}
 			if (target === SUBTITLES_TAP_TARGET) {
@@ -2217,6 +2227,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			markSkipped,
 			undoQuestion,
 			topTurns,
+			paused,
 			width,
 			turnDone,
 			finishTurn,
@@ -2603,9 +2614,11 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							 * faces: `suspended` also covers "an explore page is over us",
 							 * where nobody can see the card, and a glyph that appears for the
 							 * pop-back animation's duration would flash. Only a TAP pause
-							 * shows it. `pointerEvents="none"` so the next tap reaches the deck.
+							 * shows it, and only on a film a tap stops: one it turns is
+							 * stopped by its button, which says so itself, and its picture
+							 * is what it was stopped to see. `pointerEvents="none"` so the next tap reaches the deck.
 							 */}
-							{paused && (
+							{paused && !topTurns && (
 								<View style={styles.pausedWrap} pointerEvents="none">
 									<View style={styles.pausedDisc}>
 										<View style={styles.pausedTriangle} />

@@ -109,7 +109,7 @@ describe('skimSummary', () => {
       watch({ reachedMs: 4000 }),
       watch({ reachedMs: 45_000, turns: 9, backs: 1 }),
       watch({ reachedMs: 79_000, turns: 21, holds: 1 }),
-      watch({ reachedMs: 60_000, drags: 2 }),
+      watch({ reachedMs: 60_000, drags: 2, pauses: 1 }),
       // A film on a place's own page is another matter.
       watch({ surface: 'page', reachedMs: 80_000, turns: 3 }),
     ];
@@ -119,7 +119,7 @@ describe('skimSummary', () => {
       turned: 2,
       turnsEach: 15.5,
       touchedBar: 1,
-      held: 1,
+      held: 2,
       pastHalf: 3,
       toEnd: 1,
     });
