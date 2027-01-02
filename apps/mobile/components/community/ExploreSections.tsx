@@ -45,7 +45,7 @@ import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { TimedImage } from "../TimedImage";
 import { Ring } from "../charts/Marks";
-import { parts } from "./ExploreParts";
+import { KindRows, parts } from "./ExploreParts";
 import { PaymentCalculator } from "./PaymentCalculator";
 import { PriceTrend } from "./PriceTrend";
 import { SectionGlyph } from "./SectionGlyph";
@@ -278,6 +278,7 @@ function ConvenienceSection({ view }: { view: ConvenienceView }) {
 					))}
 				</Strip>
 			)}
+			{view.rows && <KindRows rows={view.rows} />}
 			{!!view.line && <Text style={styles.under}>{view.line}</Text>}
 		</Card>
 	);
@@ -288,7 +289,7 @@ function ConvenienceSection({ view }: { view: ConvenienceView }) {
 function RouteSection({ view }: { view: RouteView }) {
 	const half = `${50 / view.stops.length}%` as const;
 	return (
-		<Card icon="car" title="Getting around" corner="by car on a weekday">
+		<Card icon="car" title="Getting around" corner="by car">
 			<View style={styles.route}>
 				{view.stops.length > 1 && (
 					<View style={[styles.road, { left: half, right: half }]} />
@@ -305,11 +306,6 @@ function RouteSection({ view }: { view: RouteView }) {
 						<Text style={styles.stopName} numberOfLines={1}>
 							{s.name}
 						</Text>
-						{s.rush !== undefined && (
-							<Text style={styles.stopRush} numberOfLines={1}>
-								{s.rush} rush
-							</Text>
-						)}
 					</View>
 				))}
 			</View>
@@ -631,12 +627,6 @@ export const sectionStyles = StyleSheet.create({
 		color: colors.ink,
 	},
 	stopName: { ...textStyles.note, lineHeight: 16, color: colors.ink },
-	stopRush: {
-		...textStyles.note,
-		fontSize: 11.5,
-		lineHeight: 15,
-		color: colors.ink3,
-	},
 
 	measure: {
 		...textStyles.note,

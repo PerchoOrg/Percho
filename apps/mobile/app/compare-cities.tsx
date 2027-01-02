@@ -110,9 +110,8 @@ export default function CompareCitiesScreen() {
 					<SectionsCard sections={view.numbers} count={count} onDrive={setTo} />
 					<Foot>
 						A longer bar is a larger figure; green is the one worth having, and
-						a row with no green has no better end. Drives are the middle of a
-						weekday; a range is quiet to rush. Crime is what each city’s police
-						reported to the FBI.
+						a row with no green has no better end. Crime is what each city’s
+						police reported to the FBI.
 					</Foot>
 				</>
 			)}

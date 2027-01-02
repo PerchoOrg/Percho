@@ -261,12 +261,11 @@ describe("numberSections", () => {
 		expect(bests(dues)).toEqual([false, false, false]);
 	});
 
-	it("names the drive's place of work in the row's unit, and the quiet hours under it", () => {
-		const drive = rowOf(part("Getting around"), "Rush drive");
+	it("names the drive's place of work in the row's unit", () => {
+		const drive = rowOf(part("Getting around"), "Drive");
 		expect(drive?.kind === "bars" && drive.unit).toBe("min to Perimeter");
-		expect(values(drive)).toEqual(["46", "69", "54"]);
+		expect(values(drive)).toEqual(["31", "54", "39"]);
 		expect(bests(drive)).toEqual([true, false, false]);
-		expect(notes(drive)[0]).toEqual(["31 off-peak"]);
 		const yours = numberSections(three, "perimeter", { work: "perimeter" });
 		expect(yours[1]?.rows[0]?.label).toBe("Your drive");
 	});

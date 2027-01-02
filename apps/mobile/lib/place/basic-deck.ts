@@ -8,7 +8,7 @@ import { askBasicWithin } from "../../hooks/use-feed-pool";
 import type { FeedCardV3 } from "../feed/card-types";
 import type { FeedPool } from "../feed/generate-feed";
 import type { ListTab } from "../feed/place-deck";
-import { openCards } from "./open-card";
+import { openCards, openPlace } from "./open-card";
 
 /** The slug of the city whose communities are asked for, or null for any other card. */
 export function basicCityOf(card: FeedCardV3 | undefined): string | null {
@@ -24,6 +24,8 @@ export async function openBasicCommunities(
 	citySlug: string,
 	pool: FeedPool,
 	tab: ListTab,
+	/** The community tapped, on the city's page; the first without. */
+	tapped?: string,
 ): Promise<void> {
 	if (asking) return;
 	asking = true;
@@ -33,5 +35,10 @@ export async function openBasicCommunities(
 		...pool.communities.filter((c) => c.geoUnitId === `city:${citySlug}`),
 		...basic,
 	];
-	if (cards.length > 0) openCards(cards, 0, tab);
+	const at = tapped
+		? cards.findIndex((c) => c.kind === "community" && c.slug === tapped)
+		: 0;
+	if (cards[at]) openCards(cards, at, tab);
+	// Not among them, or the server did not answer: by itself.
+	else if (tapped) await openPlace([], `/community/${tapped}`, tab);
 }

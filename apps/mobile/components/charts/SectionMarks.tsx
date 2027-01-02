@@ -92,6 +92,16 @@ export interface BarRow {
 	own?: boolean;
 }
 
+/** A name's column wide enough for the longest of them ("Langston Hughes HS"), up to 140. */
+export const nameColumn = (names: readonly string[], least: number): number =>
+	Math.min(
+		140,
+		Math.max(
+			least,
+			Math.ceil(Math.max(0, ...names.map((n) => n.length)) * 7.4),
+		),
+	);
+
 export function BarRows({
 	rows,
 	name = 84,
