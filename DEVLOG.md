@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 01:15 UTC — phase1663: a demo of other styles for "Archived"
+
+**Objective**: the owner, on the box of phase1660.1: 「这个archived有别的样式吗 给我几个demo」.
+**Actions**: `apps/web/public/demos/archived-v2/index.html`. The place stays (the heading's line, right), only the look changes. What is live now, then five: a grey pill that says "Archived", the bare word, a grey disc with the box on both pages, two words side by side that swap the list in place, three dots with a menu. Each for the agent's tab and a buyer's Messages, upper part of the phone only, and the page says so. Under them five other drawings for the icon (box bold, box filled, tray, folder, clock), from Phosphor, the set the app's icons come from.
+**Decisions**: the pill is marked as my pick: it says what it is, it is the same grey as the two buttons above it, and it is one form on both pages. No count in any of them (owner 2026-12-23) and nothing shows until something is archived. No app code until he chooses.
+**Next steps**: his number; then `ArchivedButton.tsx`, and an OTA on his word.
+
 ## 2027-01-02 01:13 UTC — phase1662: a demo of what stands at a conversation's lower left and upper right
 
 **Objective**: the owner, over two screenshots of a client's conversation: the ＋'s names 「要和其他地方一致，比如说 Community Pics」, and of "Same person as… / Report / Block": 「从来没见过在和人对话的时候有这个。你再重新设计一下这个左下角和右上角应该放什么东西」. A page to choose from; no app code.
