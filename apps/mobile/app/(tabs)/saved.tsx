@@ -29,10 +29,11 @@
  *     for both (`state/finder.ts`): two across, or one wide photograph a row.
  *   · COMPARE (the button read "Select" until phase387; owner: "不要用select
  *     要说compare" — it names what the mode is for) — turns cards (and area headers) into checkboxes, up to
- *     COMPARE_MAX. The FIRST pick sets the kind and the rest dim: homes,
+ *     five (three metro areas). The FIRST pick sets the kind and the rest dim:
  *     communities, cities and metro areas (phase1553) are each compared among
- *     themselves (`lib/saved/pick.ts`). A saved city with no page of its own
- *     is dimmed from the start: cities are compared by their pages, and the
+ *     themselves (`lib/saved/pick.ts`). A home is dimmed from the start, as
+ *     homes are not compared (phase1681), and so is a saved city with no page
+ *     of its own: cities are compared by their pages, and the
  *     county table that took the rest went with the county page in phase1083.
  *
  * Removal is the heart on each tile (phase1083; owner, 2026-12-20: 「全部按照
@@ -69,6 +70,10 @@
  * is kept on the device and fetched as soon as the saved list is known, so the
  * tab opens drawn; a kept row is fetched again each launch.
  */
+import {
+	COMMUNITY_COMPARE_MAX,
+	COMMUNITY_COMPARE_MIN,
+} from "@percho/shared/community-compare";
 import type { Area } from "@percho/shared/lenses";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -96,7 +101,6 @@ import { areasByKey } from "../../lib/areas/areas-dto";
 import { countyKeyForPoint } from "../../lib/areas/locate";
 import type { GeoUnit } from "../../lib/feed/geo-unit";
 import { isMetroArea, unitHref, unitInPool } from "../../lib/feed/metro-area";
-import { COMPARE_MAX, COMPARE_MIN } from "../../lib/listing/compare";
 import { LISTINGS_IN_APP } from "../../lib/listings-in-app";
 import { cityLines } from "../../lib/place/lines";
 import { openPlace } from "../../lib/place/open-card";
@@ -427,8 +431,8 @@ export default function SavedTab() {
 	/** The kind the first pick locked us into, if anything is picked. */
 	const lockedKind = picks[0] ? pickKindOf(picks[0]) : null;
 	/**
-	 * The saves a tap cannot pick: a city with no page of its own, and, once
-	 * one is picked, every save of another kind.
+	 * The saves a tap cannot pick: a home, a city with no page of its own, and,
+	 * once one is picked, every save of another kind.
 	 */
 	const unpickable = useMemo(
 		() =>
@@ -629,14 +633,17 @@ export default function SavedTab() {
 	}
 
 	// Selecting is only offered once some ONE kind has a pair. Gating on the
-	// total instead would offer the mode to a buyer holding one home and one
+	// total instead would offer the mode to a buyer holding one city and one
 	// neighbourhood, where the kind-lock makes every second tap illegal — a
-	// mode you can enter but cannot finish. A city with no page is no half of
-	// a pair, for the same reason.
-	const canSelect = PICK_KINDS.some(
-		(k) =>
-			savedEntries.filter((e) => pickKindOf(e) === k).length >= BOUNDS[k].min,
-	);
+	// mode you can enter but cannot finish. A home, and a city with no page, is
+	// no half of a pair, for the same reason. Nor is the mode offered while
+	// homes alone are on screen.
+	const canSelect =
+		filter !== "listing" &&
+		PICK_KINDS.some(
+			(k) =>
+				savedEntries.filter((e) => pickKindOf(e) === k).length >= BOUNDS[k].min,
+		);
 	const headButton = (
 		opens: "filter" | "sort",
 		word: string,
@@ -684,7 +691,7 @@ export default function SavedTab() {
 	);
 	const bounds = lockedKind ? BOUNDS[lockedKind] : null;
 	// Cities are not "across cities", nor are metro areas.
-	const inTowns = lockedKind === "listing" || lockedKind === "community";
+	const inTowns = lockedKind === "community";
 
 	return (
 		<View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
@@ -715,7 +722,7 @@ export default function SavedTab() {
 						"Filter saved items",
 					)}
 					{headButton("sort", "Sort", sort !== "saved", "Sort saved items")}
-					{canSelect && (
+					{(canSelect || selecting) && (
 						<Pressable
 							style={[styles.iconBtn, selecting && styles.iconBtnOn]}
 							onPress={() => (selecting ? closeSelect() : setSelecting(true))}
@@ -807,8 +814,8 @@ export default function SavedTab() {
 					<View style={styles.barTxt}>
 						<Text style={styles.barCount}>
 							{picked.length === 0
-								? `Pick ${bounds?.min ?? COMPARE_MIN}–${bounds?.max ?? COMPARE_MAX}`
-								: `${picked.length} of ${bounds?.max ?? COMPARE_MAX} selected`}
+								? `Pick ${COMMUNITY_COMPARE_MIN}–${COMMUNITY_COMPARE_MAX}`
+								: `${picked.length} of ${bounds?.max ?? COMMUNITY_COMPARE_MAX} selected`}
 						</Text>
 						<Text style={styles.barSub} numberOfLines={2}>
 							{bounds
@@ -822,7 +829,7 @@ export default function SavedTab() {
 						onPress={openCompare}
 						accessibilityRole="button"
 					>
-						<Text style={styles.barBtnTxt}>Get the take</Text>
+						<Text style={styles.barBtnTxt}>Compare</Text>
 					</Pressable>
 				</View>
 			)}
