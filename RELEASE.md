@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: for agents, "1 new home to send" over a client's conversation goes away once you tap Review, whether you send the home or not. It comes back only when another home is listed. Comes with the next update of the app
 - App: for agents, sending communities to another agent now works as it does for a client. The + says Community Picks and opens the same steps: choose, name, write, send. They get one list with its tours instead of separate cards, and what they like or pass on shows in the conversation. Comes with the next update of the app
 - App: for agents, the page for picking homes to send is searched the way communities are. The box takes an address, an FMLS number or a Zillow link, and opens on the communities your client liked, then parts of Atlanta and cities. Filters are the same as for communities, with one more: how recently a home was listed. What you set shows as green tags. The brokerage and FMLS number are no longer cut off, and the homes you ticked show as small photos over the button, up to five. On phones now in every version from 1.1.2 to 1.3.0
 - App: the icons over a photo (sound, heart, share) could all turn into question marks after the app had updated itself twice without being closed. Fixed; closing the app and opening it again also brings them back. On phones now in every version from 1.1.2 to 1.3.0

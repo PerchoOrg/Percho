@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:24 UTC — phase1671: "1 new home to send" is gone once Review is tapped, sent or not
+
+**Objective**: the owner, over a client's conversation with the green bar still over the message field: 「点了review之后不管发不发都取消这个提示」.
+**Found**: a home stopped being new only when sent or by "Don't send these"; looked at and backed out of, it stayed. And his client has two open lists of the same three communities, so each new home is offered twice: with only the opened list put right, the same bar would have come back from the other.
+**Actions**:
+- The page Review opens (`app/agent/picks/send.tsx`) passes all its new homes over as it opens; what is ticked is still sent from there. So it is from a notice and from the list's own page too.
+- The bar (`NewHomes` in `app/agent/clients/[id].tsx`, `homesToReview`) is gone at the tap, without waiting for the server.
+- `POST /api/mobile/agent/picks/[id]/send` also passes what was sent or skipped over in the same client's other lists (`passOver`). If that part fails the send still counts. `skipped` takes 1,000 ids, was 200.
+- Passing over no longer writes `homes_sent` back, so it cannot undo a send it overlaps.
+- Opened again with nothing new, the page says so and has no message and no buttons (it drafted "0 new homes").
+**Decisions**: kept on the server, not on the phone: the client's row on the Agent tab, the list's page and another phone all read the same. Nothing is lost by it: the homes stay on the client's page and under ＋ › Homes for sale. A home listed later brings the bar back, for that one only.
+**Checks**: `pnpm check`. In a muted simulator with a stand-in server on this Mac, two lists with the same home, the pass-over answered after 2.5 s: Review, straight back, no bar; the Agent tab's row without it; another home listed, the bar with 1; sent, no bar; the page opened again by its link. Read only, on production: both of that client's lists are found from either, in 63 ms.
+**Not checked**: a real phone; the write to the other list on production.
+**Left as it was**: "Don't send this home" stands, and now does what going back does. The client's row counts a home once for each list it is in ("2 new homes" for one).
+**Next steps**: the app's part goes to phones by OTA on his word; the server's has to be live first. `/demos/new-homes-v1` (phase1670) draws this page again: what it builds keeps this rule.
+
 ## 2027-01-02 03:19 UTC — phase1670: a demo of the page that sends new homes to a client, drawn again
 
 **Objective**: the owner, over a screenshot of "New homes for …" with one new home on it: 「这个页面再设计设计」. A page to look at; no app code.
