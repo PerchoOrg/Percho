@@ -19,8 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
-- App: on Saved, Compare is for communities, cities and metro areas. Homes are saved as before and are no longer compared. Comes with the next update of the app
-- App: comparing a city in Washington with one in Georgia shows a price for both, and says under each whether it is what homes sold for or the Census value. One of them could be blank, in the monthly payment too. Comes with the next update of the app
+- App: on Saved, Compare is for communities, cities and metro areas. Homes are saved as before and are no longer compared. On phones now in every version from 1.1.2 to 1.3.0
+- App: comparing a city in Washington with one in Georgia shows a price for both, and says under each whether it is what homes sold for or the Census value. One of them could be blank, in the monthly payment too. On phones now in every version from 1.1.2 to 1.3.0
 - App: Alpharetta, Buford, Cumming, Duluth, Johns Creek, Peachtree Corners, Sugar Hill and Suwanee now show the average trip to work, on their pages and when compared. There now without an update
 - App: for agents, Community Picks and Communities and homes open with the communities already there, on the list and on the map. They used to stay empty for two to six seconds. On phones now in every version from 1.1.2 to 1.3.0
 - App: for agents, communities and homes to send are chosen on one page. The + in a conversation has "Communities and homes" in place of "One community" and "Homes for sale". One search box takes a city, a community, an address, an FMLS number or a Zillow link, and a switch under it turns between communities and homes. What you searched for, your filters and what you picked stay as you switch. Pick up to five, of both kinds if you like, and each goes as its own card. On phones now in every version from 1.1.2 to 1.3.0

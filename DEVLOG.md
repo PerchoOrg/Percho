@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 07:10 UTC — phase1681.2: OTA of Compare without homes and with a price for every city, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1681, after seeing the price before and after.
+**Published**, phase1681's and 1681.1's 20 files in the app and the shared package (11 of them deletions), the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/de2a1aa6-62ec-49c7-a692-39f600c00f47`, on `95aa6264`.
+- 1.2.0 (36, `18e8bc6a`): `ota/a1e7b1c9-0d11-4cb0-ba23-b0b3e558181d`, on `81a84aea`.
+- 1.1.4 (33, `8aeb975e`): `ota/362b58e2-945c-4fab-90f0-9d66c7557346`, on `748974cd`.
+- 1.1.3 (27, `d4a72525`): `ota/a9c81ad5-6a78-4961-b99a-88dceb5c0f64`, on `c197c096`.
+- 1.1.2 (25, `e762540b`): `ota/82ba0656-3409-430a-aa12-05c3a1f90c02`, on `93734717`.
+
+**Issues**: `saved.tsx` and the deleted `compare.tsx` differ on phones from main by Android's lines only (`useBackKey`, `resizeMethod`); the patch was made again on the phones' own files, and the result is main's less those lines. phase1681.1 is one apostrophe, curly as the rest of the screen's.
+**Checks**: all five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 1,985 / 1,978 / 1,978 / 1,977 / 1,977 tests passed, the last two with the known `question-frames` failure. In a muted simulator with saved answers: 1.3.0's and 1.1.2's trees comparing three cities (Numbers, Cost), and 1.1.2's comparing communities and metro areas. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it.
+**Not checked**: a real phone; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Next steps**: none. The gaps in the places' figures are another session's work. Kit: `~/.config/percho/session-notes/compare-places-only-2027-01-01/ota/`.
+
 ## 2027-01-02 06:54 UTC — phase1681: homes are not compared; three gaps in comparing cities closed
 
 **Objective**: the owner doubted comparing homes (「现在的这个肯定是不行的」) and asked whether communities, cities and metro areas compare well enough. Reviewed, read only: they do wherever a place has a film. His word on the findings: 「拿掉，然后开始修这几个问题」.
