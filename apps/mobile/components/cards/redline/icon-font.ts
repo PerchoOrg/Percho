@@ -78,7 +78,9 @@ export type RedlineIconName =
 	// phase395; it was the box-and-arrow iOS draws for its share sheet.
 	| "share"
 	// phase1137: calling the agent, over their messages.
-	| "phone";
+	| "phone"
+	// phase1660: the archived conversations, beside the list's heading.
+	| "archive";
 
 /** The family name registered with `expo-font`. */
 export const ICON_FONT = "PerchoIcons";
@@ -133,6 +135,7 @@ export const ICON_GLYPH: Record<RedlineIconName, string> = {
 	soundOff: "\ue456", // speaker-simple-slash-fill — muted
 	share: "\ue398", // paper-plane-tilt-fill — send this card (phase395; was export-fill)
 	phone: "\ue3b8", // phone-fill — call the agent (phase1137)
+	archive: "\ue00c", // archive-fill — the archived conversations (phase1660)
 };
 
 /**
@@ -186,6 +189,7 @@ export const ICON_ART_WIDTH: Record<RedlineIconName, number> = {
 	soundOff: 0.8438,
 	share: 0.875,
 	phone: 0.7812,
+	archive: 0.875,
 };
 
 /**
@@ -222,6 +226,7 @@ export const OUTLINE_ART_WIDTH: Record<RedlineIconName, number> = {
 	soundOff: 0.8438,
 	share: 0.875,
 	phone: 0.7812,
+	archive: 0.875,
 };
 
 /**
