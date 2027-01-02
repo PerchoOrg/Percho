@@ -95,7 +95,7 @@ export function newHomesSummary(
 	places: readonly string[],
 	onList: number,
 ): string {
-	if (homes === 0) return "Nothing new since you last sent the list.";
+	if (homes === 0) return "Nothing new since you last looked.";
 	const what = homes === 1 ? "1 new home" : `${homes} new homes`;
 	const where = whereWords(places);
 	const head = `${what}${where ? ` in ${where}` : ""} since you last sent the list.`;

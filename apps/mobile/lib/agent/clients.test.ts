@@ -4,6 +4,7 @@ import type { PickListItem } from "./api";
 import {
 	clientAt,
 	clientLine,
+	homesToReview,
 	homesToSend,
 	inviteText,
 	joinedLine,
@@ -180,6 +181,27 @@ describe("homesToSend / listsWithHomes", () => {
 				list({ id: "p3", newHomes: 1, closed: true }),
 			]).map((p) => p.id),
 		).toEqual(["p2"]);
+	});
+});
+
+describe("homesToReview", () => {
+	const two = [
+		list({ newHomes: 1, freshIds: ["h1"] }),
+		list({ id: "p2", newHomes: 1, freshIds: ["h1"] }),
+	];
+	it("offers a list at a time", () => {
+		expect(homesToReview(two, new Set())).toEqual({ id: "p1", homes: ["h1"] });
+		expect(homesToReview([list()], new Set())).toBeNull();
+	});
+	it("is done with a home looked at, in another list too", () => {
+		expect(homesToReview(two, new Set(["h1"]))).toBeNull();
+	});
+	it("still offers what has come since", () => {
+		const later = list({ id: "p2", newHomes: 2, freshIds: ["h1", "h2"] });
+		expect(homesToReview([later], new Set(["h1"]))).toEqual({
+			id: "p2",
+			homes: ["h2"],
+		});
 	});
 });
 
