@@ -29,12 +29,13 @@ rotation, not on the way in.
 
 ---
 
-## 2027-01-02 04:58 UTC — phase1678: a page of the new homes screens as phones have them
+## 2027-01-02 04:58 UTC — phase1679: a page of the new homes screens as phones have them
 
 **Objective**: the owner, after the OTA of phase1672: 「给我一个页面看看」.
 **Actions**: `/demos/new-homes-v2`: ten screenshots of the app in three rows. One new home, from the bar in the conversation to what the client sees; several, with a home opened from the list; a client without the app.
 **Decisions**: taken from the tree of 1.3.0's newest update (`ota/ca2ac0be`, phase1676.1), not from phase1672's own: since then a tap on a row opens the home and the circle picks it, which `/demos/new-homes-v1` does not show. Real homes, a made-up agent and client, a stand-in server on this Mac, a muted simulator, removed since.
 **Checks**: the page at 1,240 and 500 wide in headless Chrome.
+**Issues**: another session took phase1678 in the same minutes; the commit (`5bab11cf5`) still says it.
 **Next steps**: none; he looks.
 
 ## 2027-01-02 04:57 UTC — phase1678: communities and homes chosen on one page
