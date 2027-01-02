@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:19 UTC — phase1670: a demo of the page that sends new homes to a client, drawn again
+
+**Objective**: the owner, over a screenshot of "New homes for …" with one new home on it: 「这个页面再设计设计」. A page to look at; no app code.
+**Actions**: `/demos/new-homes-v1`: one phone that answers, with 1, 3 or 8 new homes, for a client with the app and one without, and under it what the client gets now and would get. The eight homes are FMLS listings active at about 03:07 UTC, read once with the public key; the client and the list's conditions are made up. The covers are copies, 240 px.
+**Found**, in `app/agent/picks/send.tsx` and the server behind it:
+- The home cannot be looked at before it is sent: its photo and its row only tick it. Nothing on the page opens `/listing/[id]`. `client-homes.tsx` is the same.
+- The brokerage and the FMLS number are not on the page. `PickHome` has both.
+- To a client with the app the message says "It's marked NEW on your list below", and nothing is below. The list's card stands in the conversation at the time the list was made (`at: l.createdAt`, `lib/messages/rules.ts`), over the message, and the home itself is not sent there.
+- One send makes two notices: `sendPickHomes(…, notify)` tells of the list (`tellOfPicks`) and `sendToClient` of the message.
+- "just listed" is said of every new home; on this page a home can be new to the list and ten days on the market.
+**Decisions, put to him**:
+- One home: it is the page. Its photographs across the whole width, swiped, a tap opening its page; price, figures, address, when listed, credit. No tick, no NEW, no "101 for sale", no community card. Under the title, the list's conditions (`criteriaWords`) in place of "since you last sent the list".
+- Several: under their community's name, with what the client said of it; the photo opens the home, the rest ticks. What is left out is said not to come up again, which is so today and is not said.
+- The message stays over the buttons, and "Don't send" is a button beside Send.
+- To a client with the app: the message, then each home as its own card (`HomeCard`, phase1172), one notice. Five at most, as on Homes for sale; with more than five new, none is ticked at first. That changes phase888's "every new home ticked" for that case.
+- A client without the app: the link, as now.
+**Checks**: walked in headless Chrome at 1040 and as a 390-wide phone: the three counts, a tick taken off, five of eight, the send, the link's sheet. No file missing, nothing wider than the screen.
+**To build it, on his word**: the server first (the homes' photographs and the list's conditions on `PickDetail`; a send that carries message and homes with one notice), then the app and an OTA; older apps ignore the new fields.
+
 ## 2027-01-02 03:18 UTC — phase1668.3: OTA of the agent's Homes for sale, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1668.

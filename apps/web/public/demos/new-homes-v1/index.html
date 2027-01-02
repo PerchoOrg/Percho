@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>New homes for Lily：重新设计</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:25px;line-height:1.3;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 8px}
+.lead{margin:0 0 16px;color:#3F4A45;max-width:720px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.pick button{font:600 14px/1 -apple-system,"PingFang SC",sans-serif;padding:11px 14px;border-radius:18px;border:1px solid #CDD4D0;background:#fff;color:#111;cursor:pointer}
+.pick button.on{background:#0E4534;border-color:#0E4534;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start;margin-top:14px}
+.side{flex:1;min-width:280px;max-width:480px}
+.side ol,.side ul{margin:0 0 24px;padding-left:20px}.side li{margin:0 0 10px;color:#3F4A45}.side b{color:#111}
+.two{display:flex;flex-wrap:wrap;gap:28px;margin-top:14px}
+.two figure{margin:0}.two figcaption{font-weight:600;margin:0 0 8px}
+.sec2{margin-top:48px}
+
+.phone{position:relative;width:390px;max-width:calc(100vw - 32px);height:min(800px,calc(100vh - 40px));min-height:640px;border-radius:34px;overflow:hidden;border:1px solid #D5DBD8;background:#fff;line-height:1.25;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;touch-action:manipulation;display:flex;flex-direction:column}
+.phone.short{height:560px;min-height:0}
+.phone button,.phone textarea{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left}
+.phone button{cursor:pointer;user-select:none;-webkit-user-select:none}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.scroll::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+.bar{flex:none;height:56px;display:flex;align-items:center;padding:8px 16px 0}
+.disc{width:32px;height:32px;border-radius:16px;background:#F2F2F2!important;display:flex;align-items:center;justify-content:center}
+.disc:before{content:"";width:9px;height:9px;margin-left:3px;border:solid #0E4534;border-width:0 0 2px 2px;transform:rotate(45deg)}
+.bar p{margin:0;flex:1;text-align:center;font-size:17px;font-weight:600;padding-right:32px}
+
+.in{padding:0 20px 20px}
+.t{font-size:32px;font-weight:700;letter-spacing:-.4px;line-height:38px;margin:6px 0 2px}
+.sub{font-size:15px;line-height:20px;color:#5E5E5E;margin:0}
+
+.hero{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;background:#F2F2F2}
+.rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail img{flex:none;width:100%;aspect-ratio:3/2;object-fit:cover;scroll-snap-align:start;cursor:pointer;background:#F2F2F2}
+.chip{position:absolute;right:10px;bottom:10px;background:rgba(8,16,13,.55);color:#fff;font-size:13px;font-weight:600;border-radius:12px;padding:4px 9px;pointer-events:none}
+.pl{display:flex;align-items:baseline;justify-content:space-between;margin-top:12px}
+.pl b{font-size:26px;font-weight:700;letter-spacing:-.3px}.pl span{font-size:15px;color:#5E5E5E}
+.sp{font-size:17px;margin:3px 0 0}.ad{font-size:17px;color:#5E5E5E;margin:3px 0 0}
+.lk{font-size:15px;font-weight:600;margin:8px 0 0}.lk i,.g i{font-style:normal;color:#E0345A}
+.cr{font-size:12px;line-height:16px;color:#737373;margin:8px 0 0}
+
+.g{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 0}
+.g b{font-size:19px;font-weight:700;letter-spacing:-.2px}.g span{font-size:15px;color:#5E5E5E;white-space:nowrap}
+.hm{padding:12px 0;border-bottom:1px solid #EAEAEA}.hm.off .tx,.hm.off .tk{opacity:.35}
+.hl{display:flex;align-items:center;gap:12px}
+.ph{position:relative;flex:none;width:120px;height:90px;border-radius:11px;overflow:hidden;background:#F2F2F2!important}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .chip{right:auto;left:6px;bottom:6px;font-size:12px;padding:2px 7px;border-radius:10px}
+.tx{flex:1;min-width:0;display:flex!important;align-items:center;gap:8px;min-height:90px}
+.tx div{flex:1;min-width:0}.tx b{display:block;font-size:17px;font-weight:600}
+.tx span{display:block;font-size:15px;line-height:20px;color:#5E5E5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.1px}
+.tk{flex:none;width:24px;height:24px;border-radius:12px;border:1.5px solid #BDBDBD;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.on .tk{background:#0E4534;border-color:#0E4534}
+.fm{font-size:11px;line-height:15px;color:#737373;padding-top:18px}.fm img{height:14px;display:block;margin-bottom:6px}
+
+.foot{flex:none;border-top:1px solid #E6E6E6;padding:12px 20px 26px;background:#fff}
+.msg{background:#F2F2F2;border-radius:16px;padding:10px 14px}
+.msg textarea{display:block;width:100%;resize:none;outline:none;font-size:17px;line-height:22px;max-height:132px;overflow-y:auto}
+.msg textarea::placeholder{color:#737373}
+.msg small{display:block;font-size:15px;color:#0E4534;margin-top:4px}
+.left{font-size:13px;color:#5E5E5E;text-align:center;margin:8px 0 0}
+.bt{display:flex;gap:10px;margin-top:10px}
+.bt button{height:50px;border-radius:16px;font-size:17px;font-weight:600;text-align:center}
+.no{flex:none;width:118px;background:#F2F2F2!important}.go{flex:1;background:#0E4534!important;color:#fff!important}.go:disabled{opacity:.45;cursor:default}
+
+.chat{display:flex;flex-direction:column;gap:8px;padding:14px 16px 20px}
+.bub{max-width:272px;border-radius:18px;padding:9px 14px;font-size:16px;line-height:21px;white-space:pre-wrap}
+.me{align-self:flex-end}.bub.me{background:#0E4534;color:#fff}.it{align-self:flex-start}.bub.it{background:#F2F2F2}
+.lc{width:272px;max-width:100%;border:1px solid #E2E2E2;border-radius:16px;padding:14px}
+.lc b{display:block;font-size:16px;font-weight:600}.lc span{display:block;font-size:15px;color:#5E5E5E;margin-top:2px}
+.lc div{display:flex;gap:6px;margin-top:10px}.lc div img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.lc em{display:block;font-style:normal;font-size:15px;font-weight:600;color:#0E4534;background:#F2F2F2;border-radius:18px;text-align:center;padding:8px;margin-top:12px}
+.hc{width:236px;border:1px solid #E2E2E2;border-radius:16px;overflow:hidden}
+.hc img{display:block;width:100%;height:132px;object-fit:cover;background:#F2F2F2}
+.hc div{padding:10px 12px 11px}.hc b{display:block;font-size:17px;font-weight:600}.hc span{display:block;font-size:15px;line-height:20px;margin-top:2px}.hc span+span{color:#5E5E5E}.hc small{display:block;font-size:11px;line-height:14px;color:#737373;margin-top:6px}
+.tm{font-size:12px;color:#737373;text-align:center;margin:6px 0 0}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#F7F7F7;border-radius:20px 20px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.25);padding:18px 18px 30px}
+.sheet pre{margin:0;background:#fff;border-radius:12px;padding:12px 14px;font:15px/21px -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word}
+.sheet p{margin:12px 0 0;font-size:13px;color:#5E5E5E;text-align:center}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.3)}
+.toast{position:absolute;z-index:9;left:50%;top:70px;transform:translateX(-50%);background:#111;color:#fff;border-radius:18px;padding:9px 16px;font:14px/1.4 -apple-system,"PingFang SC",sans-serif;width:max-content;max-width:88%;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}.toast.up{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<h1>New homes for Lily：重新设计</h1>
+<p class="lead">手机可以点、可以左右滑照片、可以改留言。房子和照片都是真的，Lily 和要求是编的。</p>
+<div class="pick" id="sizes"><button data-n="1">1 套新房</button><button data-n="3">3 套</button><button data-n="8">8 套</button></div>
+<div class="pick" id="ways"><button data-w="app">Lily 装了 app</button><button data-w="link">没装 app</button></div>
+<div class="row">
+<div class="phone" id="ph"></div>
+<div class="side">
+<h2>只有 1 套的时候</h2>
+<ol>
+<li><b>房子是主角。</b>照片放到整行宽，左右滑看全部，点一下打开这套房子的页面。现在照片很小，点了只会取消勾选，发之前没法看房子。</li>
+<li><b>小区的大卡片拿掉。</b>小区的均价、年份、HOA、学校都不写了，这些是你挑小区的时候看的。只留小区名字。Lily 点过喜欢，就多写一行。</li>
+<li><b>标题下面写 Lily 要什么。</b>客户多了，一眼就想起 Lily 的预算和房间数。原来那句 “since you last sent the list” 拿掉。</li>
+<li><b>勾、NEW、“101 for sale” 都拿掉。</b>只有一套，不用勾。这一页本来就全是新的。</li>
+<li><b>补上经纪公司和 FMLS 号。</b>FMLS 要求房子旁边有，现在这一页漏了。</li>
+</ol>
+<h2>底部</h2>
+<ol>
+<li><b>留言固定在按钮上面，</b>房子再多也看得见，点进去就能改。</li>
+<li><b>Don’t send 做成真的按钮，</b>和 Send 并排。现在是一行灰字，像不能点。</li>
+</ol>
+<h2>好几套的时候</h2>
+<ol>
+<li><b>按小区分组，</b>小区只有一行名字，右边写 Lily 喜欢过还是 pass 过。</li>
+<li><b>点照片看房子，点右边打勾。</b></li>
+<li><b>没勾的，底部写明以后不再提示。</b>现在也是这样，只是没说。</li>
+<li><b>一次最多发 5 套。</b>超过 5 套就先都不勾，你来挑。和 Homes for sale 那一页一样。</li>
+</ol>
+</div>
+</div>
+
+<div class="sec2">
+<h2>Lily 在 app 里收到的</h2>
+<p class="lead">现在留言说房子在 “your list below”，可是下面什么都没有：list 在上面，要自己翻上去、点开、再找。改成房子直接跟在留言后面，点一下就能看。手机也只响一次，现在一次发送会响两次。</p>
+<div class="two">
+<figure><figcaption>现在</figcaption><div class="phone short" id="was"></div></figure>
+<figure><figcaption>改成</figcaption><div class="phone short" id="will"></div></figure>
+</div>
+<p class="lead" style="margin-top:20px">没装 app 的客户不变，还是发链接，打开就是 Lily 的 list，新房子标着 NEW。</p>
+</div>
+</main>
+<script src="/demos/new-homes-v1/data.js"></script>
+<script>
+const WHO="Lily",MAX=5,NOW=Date.parse("2027-01-02T03:07:00Z"),DIR="/demos/new-homes-v1/";
+const ANSWER={"Big Canoe":"like","Bent Tree":"pass"},ORDER=["Big Canoe","Governors Preserve","Bent Tree"];
+const LINK="percho.co/p/lily-demo";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const usd=(n)=>"$"+n.toLocaleString("en-US");
+const specs=(h)=>`${h.bd} bd · ${h.ba} ba · ${h.sf.toLocaleString("en-US")} sq ft`;
+const ago=(h)=>{const m=Math.round((NOW-Date.parse(h.at))/6e4);if(m<60)return `${m} min ago`;const H=Math.round(m/60);if(H<24)return `${H} h ago`;const d=Math.round(H/24);return d===1?"yesterday":`${d} days ago`};
+const credit=(h)=>`Listing courtesy of ${esc(h.o)} · FMLS&nbsp;#${h.m}`;
+const places=(hs)=>{const n=ORDER.filter((c)=>hs.some((h)=>h.c===c));return n.length===1?n[0]:n.length===2?n.join(" and "):`${n.length} communities`};
+const FM=`<div class="fm"><img src="/fmls-logo.png" alt="FMLS">Listings marked with the FMLS logo come from FMLS. Information Deemed Reliable But Not Guaranteed. If you believe any FMLS Listing contains material that infringes your copyrighted work, please click here to review our DMCA policy and learn how to submit a takedown request. © FMLS</div>`;
+
+let n=1,way="app",on=new Set(),own=null,view="page";
+const homes=()=>HOMES.slice(0,n);
+const chosen=()=>homes().filter((h)=>on.has(h.m));
+const reset=()=>{on=new Set(n>MAX?[]:homes().map((h)=>h.m));own=null;view="page"};
+function words(){
+  if(own!==null)return own;
+  const hs=chosen();if(!hs.length)return "";
+  const where=places(hs);
+  if(way==="link"){
+    return hs.length===1
+      ?`Hi ${WHO}, there's a new home in ${where}. It's marked NEW on your list below. Want to go see it?`
+      :`Hi ${WHO}, there are ${hs.length} new homes in ${where}. They're marked NEW on your list below. Which ones would you like to see?`;
+  }
+  return hs.length===1
+    ?`Hi ${WHO}, here's a new one in ${where}. Want to go see it?`
+    :`Hi ${WHO}, here are ${hs.length} new ones in ${where}. Which ones would you like to see?`;
+}
+const answer=(c)=>ANSWER[c]==="like"?`<i>♥</i> ${WHO} liked it`:ANSWER[c]==="pass"?`${WHO} passed on it`:"";
+
+function one(h){
+  return `<div class="hero"><div class="rail">${h.ph.map((u,i)=>`<img src="${esc(u)}" alt="" ${i>1?'loading="lazy"':""} data-open>`).join("")}</div><span class="chip" id="at">1 / ${h.n}</span></div>
+  <div class="pl"><b>${usd(h.p)}</b><span>Listed ${ago(h)}</span></div>
+  <p class="sp">${specs(h)}</p><p class="ad">${esc(h.a)}, ${esc(h.c)}</p>
+  ${ANSWER[h.c]==="like"?`<p class="lk"><i>♥</i> ${WHO} liked ${esc(h.c)}</p>`:""}
+  <p class="cr">${credit(h)}</p>`;
+}
+function many(hs){
+  const full=on.size>=MAX;
+  return ORDER.map((c)=>{const g=hs.filter((h)=>h.c===c);return g.length?`<div class="g"><b>${c}</b><span>${answer(c)}</span></div>`+g.map((h)=>{
+    const y=on.has(h.m);
+    return `<div class="hm ${y?"on":full?"off":""}"><div class="hl"><button class="ph" data-open aria-label="See ${esc(h.a)}"><img src="${esc(h.ph[0])}" alt=""><span class="chip">${h.n} photos</span></button>
+    <button class="tx" data-t="${h.m}" role="checkbox" aria-checked="${y}"><div><b>${usd(h.p)}</b><span>${specs(h)}</span><span>${esc(h.a)}</span><span>Listed ${ago(h)}</span></div><i class="tk" style="font-style:normal">${y?"✓":""}</i></button></div><p class="cr">${credit(h)}</p></div>`}).join(""):""}).join("");
+}
+function foot(){
+  const k=on.size,out=n-k;
+  const go=way==="link"?"Share the link":k===0?`Choose up to ${MAX}`:n===1?`Send to ${WHO}`:`Send ${k} ${k===1?"home":"homes"}`;
+  return `<div class="msg"><textarea rows="1" placeholder="Your message to ${WHO}" aria-label="Your message to ${WHO}">${esc(words())}</textarea>${way==="link"?`<small>${LINK}</small>`:""}</div>
+  ${n>1&&k>0&&out>0?`<p class="left">The ${out===1?"one":out} you leave out won’t come up here again.</p>`:""}
+  <div class="bt"><button class="no">Don’t send</button><button class="go" ${k?"":"disabled"}>${k===0?`Choose up to ${MAX}`:go}</button></div>`;
+}
+const card=(h,cls)=>`<div class="hc ${cls}"><img src="${esc(h.ph[0])}" alt=""><div><b>${usd(h.p)}</b><span>${specs(h)}</span><span>${esc(h.a)} · ${esc(h.c)}</span><small>${credit(h)}</small></div></div>`;
+const list=(cls)=>`<div class="lc ${cls}"><b>${WHO}, 3 communities I’d love to show you</b><span>3 communities</span><div>${[1,2,3].map((i)=>`<img src="${DIR}c${i}.jpg" alt="">`).join("")}</div>${cls==="it"?"<em>Open</em>":""}</div>`;
+
+function grow(){const t=$("#ph textarea");if(!t)return;t.style.height="auto";t.style.height=Math.min(t.scrollHeight,132)+"px"}
+function drawFoot(){$("#ph .foot").innerHTML=foot();grow()}
+function draw(){
+  $$("#sizes button").forEach((b)=>b.classList.toggle("on",+b.dataset.n===n));
+  $$("#ways button").forEach((b)=>b.classList.toggle("on",b.dataset.w===way));
+  const hs=homes(),el=$("#ph");
+  if(view==="chat"){
+    el.innerHTML=`<div class="bar"><button class="disc" aria-label="Back" data-again></button><p>${WHO}</p></div><div class="scroll"><div class="chat"><p class="tm">Dec 20</p>${list("me")}<p class="tm">Today 7:08 PM</p>${words().trim()?`<div class="bub me">${esc(words())}</div>`:""}${chosen().map((h)=>card(h,"me")).join("")}</div></div><div class="toast"></div>`;
+    const s=$(".scroll",el);s.scrollTop=n===1?s.scrollHeight:0;
+    return;
+  }
+  el.innerHTML=`<div class="bar"><button class="disc" aria-label="Back"></button></div>
+  <div class="scroll"><div class="in"><p class="t">${n===1?"New home":`${n} new homes`} for ${WHO}</p><p class="sub">${WHO}’s list: $650K – $950K · 3+ bedrooms</p>${n===1?one(hs[0]):`<div id="many">${many(hs)}</div>`}${FM}</div></div>
+  <div class="foot"></div><div class="toast"></div>${view==="sheet"?`<div class="dim" data-again></div><div class="sheet"><pre>${esc(words())}\n\nhttps://www.${LINK}</pre><p>手机自己的分享菜单：短信、微信、邮件</p></div>`:""}`;
+  drawFoot();
+  const r=$(".rail",el);if(r)r.addEventListener("scroll",()=>{$("#at").textContent=`${Math.round(r.scrollLeft/r.clientWidth)+1} / ${hs[0].n}`},{passive:true});
+}
+let tt;const say=(s)=>{const t=$("#ph .toast");t.textContent=s;t.classList.add("up");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("up"),1900)};
+
+$("#sizes").onclick=(e)=>{const b=e.target.closest("button");if(!b)return;n=+b.dataset.n;reset();draw()};
+$("#ways").onclick=(e)=>{const b=e.target.closest("button");if(!b)return;way=b.dataset.w;reset();draw()};
+$("#ph").addEventListener("input",(e)=>{if(e.target.matches("textarea")){own=e.target.value;grow()}});
+$("#ph").addEventListener("click",(e)=>{
+  const q=(s)=>e.target.closest(s);
+  if(q("[data-again]")){view="page";return draw()}
+  if(q("[data-open]"))return say("打开这套房子的页面（app 里现成的）");
+  const t=q("[data-t]");
+  if(t){const m=t.dataset.t;if(on.has(m))on.delete(m);else if(on.size<MAX)on.add(m);else return;$("#many").innerHTML=many(homes());return drawFoot()}
+  if(q(".no"))return say(n===1?"不发，回到上一页，这套以后不再提示":"都不发，回到上一页，以后不再提示");
+  if(q(".go")&&on.size){view=way==="link"?"sheet":"chat";return draw()}
+});
+const h0=HOMES[0];
+const head=`<div class="bar"><span class="disc"></span><p>Agent</p></div>`;
+$("#was").innerHTML=head+`<div class="scroll"><div class="chat"><p class="tm">Dec 20</p>${list("it")}<p class="tm">Today 7:08 PM</p><div class="bub it">Hi ${WHO}, a new home just listed in Big Canoe: ${h0.bd} bd, ${h0.ba} ba, ${usd(h0.p)}.\nIt's marked NEW on your list below. Want to go see it?</div></div></div>`;
+$("#will").innerHTML=head+`<div class="scroll"><div class="chat"><p class="tm">Dec 20</p>${list("it")}<p class="tm">Today 7:08 PM</p><div class="bub it">Hi ${WHO}, here's a new one in Big Canoe. Want to go see it?</div>${card(h0,"it")}</div></div>`;
+for(const s of $$(".short .scroll"))s.scrollTop=s.scrollHeight;
+reset();draw();addEventListener("load",()=>{grow();for(const s of $$(".short .scroll"))s.scrollTop=s.scrollHeight});
+</script>
+</body>
+</html>
