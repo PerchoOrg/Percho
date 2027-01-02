@@ -1,8 +1,9 @@
 import type { CityFilm } from '@/lib/cities/detail';
 import type { PoolCommunityDTO } from '@/lib/feed/community-pool';
 import type { TourSegment } from '@/lib/feed/tour-segments';
+import { tourFigures } from '@percho/shared/glance';
 import { describe, expect, it } from 'vitest';
-import { pickTours, projectSite, tourFigures } from './data';
+import { pickTours, projectSite } from './data';
 
 const row = (over: Partial<PoolCommunityDTO> & { id: string; slug: string }): PoolCommunityDTO => ({
   name: over.slug,
