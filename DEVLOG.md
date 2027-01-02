@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 10:44 UTC — phase1696: version 1.4.0 (46) is built and sent to App Review
+
+**Objective**: the owner: 「开始打包 更新 发布新的版本吧」, after his OK to the pictures (「截图没问题」) and to the words (「可以」).
+
+**Actions**:
+- **Build**: `app.json` 1.4.0, build 46, from main `4efd3654b`. EAS `5a9a52d8-e3c4-4e0a-b1f0-7bd17d98b5bf`, runtime `c85f3bc062135fd552fe9fba5add15e2419efb54` (what main gives with this commit in it). On Expo's cloud, $2 inside the month's credit.
+- **TestFlight**: uploaded by its build id, VALID in App Store Connect as `2cf7ffb8-ca75-459c-a8c1-b056a74ac749`, in `Internal`. It took 45's place on the draft.
+- **The words on the draft**: the description (six lines; it no longer promises utility costs, flood zones and emergency services, which no neighborhood page draws), What's New (the tour's tap and hold, one page for an agent's communities and homes, a part "For agents"), keywords (`georgia`, `community`, `commute`, `map`, `remote` in; words the name and subtitle already hold out), the reviewer's notes (what the safety part shows, where homes for sale show).
+- **Submitted** 2027-01-02 10:44 UTC, review submission `b8b3c368-08e2-4852-a32d-55c10b6a8eb0`: WAITING_FOR_REVIEW. It goes on sale by itself once approved.
+
+**Checks**: on `4efd3654b` typecheck, lint, the unreachable scan and every test (mobile 2,023; web 1,449 + 1,384 + 1,195). Inside the package: version, bundle id, `production` channel, runtime, production push, `applinks` and `webcredentials`, Google's package and url scheme. The reviewer's account signs in. All twenty pictures on the draft are complete. The store's public page has the owner's new privacy label: 18 types, none used for tracking.
+
+**Not seen**: build 46 on a real phone, its white launch screen and the password it offers there; a Google sign-in from a phone carried through (one went through on 2027-01-02 00:38 UTC, and the site has the button too, so it cannot be told which it was).
+
+**Privacy label beside the list made for it**: it has Coarse Location, Customer Support and Other Data Types on top, and not Other Diagnostic Data (the app's error reports). It can be changed at any time without a review; his to decide.
+
+**Next steps**:
+- No OTA to `production` while it is in review.
+- After approval, 1.4.0 is one more version to keep level: updates for it go to runtime `c85f3bc0…`, based on this commit. Build 45's `7bf95f1c…` never gets one (it has no Google package).
+
 ## 2027-01-02 10:18 UTC — phase1695: the cities near Atlanta and the metro areas are filled; the largest employers are the largest
 
 **Objective**: close the two fills the owner ordered on 2027-01-02 (「做」 for the 67 cities near Atlanta, 「做完这个做大都会区」), and put right what the last read of them showed.

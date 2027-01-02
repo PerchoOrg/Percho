@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-02
+- App: version 1.4.0 is with Apple for review. It goes on the App Store by itself once approved, with new pictures and a new description. What was marked "with the next update" is in it
 - App: violent crime on a large metro area's page fits. Chicagoland's dots no longer stand in a tower taller than half the screen, and the state's name is no longer cut off at the edge. Coming to phones with the next update
 - App: a city's page names its nearest hospital and library where their names were too long to fit. Griffin showed a hospital 17 miles away and not its own. A city where fewer than five homes sold in two years shows the Census home value, not a median of one or two sales. There without an update
 - App: metro areas with no tour yet say much more on their pages. Each now has its median price from Zillow with a figure for every county, the average commute county by county, the weather month by month, and the parts of the area to live in with what each is like. 82 of the 105 also show violent crime, a dot for each city. Comparing two metro areas shows state income tax and the cost of home insurance for both. Jobs by field are on 48 of them, the rest follow within days. There now without an update
