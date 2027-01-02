@@ -391,9 +391,7 @@ export function cityWork(d: City): CityWorkView | null {
 				}
 			: {}),
 		source: [
-			employers || jobs
-				? "Employers and jobs: from the pages behind the Facts"
-				: null,
+			employers || jobs ? "Employers and jobs: from public web pages" : null,
 			residents?.source,
 		]
 			.filter(Boolean)

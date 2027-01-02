@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 07:47 UTC — phase1682.3: the nearest library is a public one, and a park is a park
+
+**Objective**: the six sample places of phase1682.2 looked at in the app, in a muted simulator, before the owner sees them.
+
+**Actions**: every section the page has is filled on all six. Two things were wrong. Manchester's nearest library was the Botanical Garden's: a fifth of the map's "libraries" in Georgia are a university's, a court's or a hospital's. `isOfItsKind` (`lib/communities/osm-region.ts`), used where `osm:region` writes its file, keeps one that stands at a branch on the federal list of public libraries (IMLS, Public Libraries Survey, fiscal year 2024, free and in the public domain) or says it is public; leaves out of the parks the restrooms, parking lots, dog runs, homeowners' pools, historic districts and city halls; and leaves out chains that are gone (Rite Aid, Fred's, BI-LO). The two kept files were put through the rule, not fetched again: 1,067 → 872 libraries, 7,029 → 6,686 parks, 1,267 → 1,225 pharmacies in Georgia. The Work section's source line says "from public web pages": an employer looked up for a small city stands behind no fact.
+
+**Decisions**: no crime figure for Locust Grove (8,947 people) and Rockmart (4,732) is the owner's rule of 2026-12-28, not a gap.
+
+**Issues**: the lists already stored keep what they have. A dry run over the cities' stored everyday places finds 107 such names in the rows of some sixty cities (Marietta's library "Building D", Rome's parks "City Hall" and "Courthouse") and 29 in `city-places.json`. Not written: it changes live cities nobody asked about; it goes to him with the count.
+
+**Learnings**: a basic community's city is what one listing said. Of the 471 filmed communities inside a city with its own police, two are on a card with another city's name, and both are among the four basic ones looked at (Manchester says Brookhaven and lies in Atlanta; Anatole says Atlanta and lies in South Fulton). `community:police` knows the city a place lies in: once it has run over all of them, the cards that disagree can be listed.
+
+**Next steps**: his word on the six, on the OTA and on the run over every place.
+
 ## 2027-01-02 07:33 UTC — phase1682.2: Where to live and the largest employers for places with no film; six sample places filled
 
 **Objective**: the last two sections a basic card had no way to get, both by a model on the owner's word (「Where to live？这些用 AI 来做就好了」), then two places a level filled end to end for him to look at.

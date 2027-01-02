@@ -589,11 +589,11 @@ export const PLACES: Readonly<Record<string, Said>> = {
   'Food, hotels & arts': ['餐饮、酒店和文娱', '음식·숙박·예술', 'Restaurantes, hoteles y artes', 'Ăn uống, khách sạn và nghệ thuật'],
   'Other services': ['其他服务业', '기타 서비스', 'Otros servicios', 'Dịch vụ khác'],
   Government: ['政府', '공공 부문', 'Gobierno', 'Chính quyền'],
-  'Employers and jobs: from the pages behind the Facts': [
-    '雇主和岗位数：来自 Facts 引用的网页',
-    '고용주와 일자리: Facts가 인용한 페이지',
-    'Empleadores y empleos: de las páginas que citan los Facts',
-    'Nhà tuyển dụng và việc làm: từ các trang mà phần Facts dẫn',
+  'Employers and jobs: from public web pages': [
+    '雇主和岗位数：来自公开网页',
+    '고용주와 일자리: 공개 웹페이지',
+    'Empleadores y empleos: páginas web públicas',
+    'Nhà tuyển dụng và việc làm: từ các trang web công khai',
   ],
   'MARTA rail': ['MARTA 轨道', 'MARTA 전철', 'Tren MARTA', 'Tàu MARTA'],
   'Reported by the {s}': ['由 {s} 上报', '{s} 보고', 'Reportado por {s}', 'Do {s} báo cáo'],

@@ -13,17 +13,26 @@
  * in a database — the same map Overpass answers from. It is asked one degree
  * square at a time, one request after another: the whole state at once runs
  * past its time limit. Nothing but this script calls it.
+ *
+ * Which of the map's libraries are public ones is read from the federal list
+ * of them (phase1682): the Public Libraries Survey of the Institute of Museum
+ * and Library Services, a free file a year, in the public domain.
  */
-import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { csvCells } from '../../apps/web/lib/cities/home-values.js';
 import {
   type Box,
   type DrawnRoad,
   EVERYDAY,
+  type LibraryBranch,
   type NamedPoint,
   type OsmRegion,
   type Tags,
+  isOfItsKind,
   namedPoint,
   rampsOf,
   takesEmergencies,
@@ -40,6 +49,7 @@ const REGIONS: Readonly<Record<string, { file: string; area: Box }>> = {
   georgia: { file: 'osm-region.json', area: { s: 30, w: -86, n: 36, e: -80 } },
   seattle: { file: 'osm-region-seattle.json', area: { s: 47, w: -123, n: 49, e: -121 } },
 };
+const LIBRARIES = 'https://www.imls.gov/sites/default/files/2026-06/pls_fy2024_csv.zip';
 const REGION = REGIONS[process.argv[2] ?? 'georgia'];
 if (!REGION) throw new Error(`Usage: osm:region [${Object.keys(REGIONS).join(' | ')}]`);
 const AREA = REGION.area;
@@ -66,6 +76,30 @@ async function ask<T>(sql: string): Promise<T[]> {
   }
   // A square left out would read as "no hospital here": no file at all instead.
   throw new Error(`Postpass ${why}`);
+}
+
+/** Every public library's branches in the country, by the year's survey. */
+async function libraryBranches(): Promise<LibraryBranch[]> {
+  const res = await fetch(LIBRARIES, { signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`IMLS ${res.status} for the public libraries`);
+  const dir = mkdtempSync(join(tmpdir(), 'libraries-'));
+  try {
+    const zip = join(dir, 'pls.zip');
+    writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
+    const csv = execFileSync('unzip', ['-p', zip, '*outlet*.csv'], { maxBuffer: 1 << 28 });
+    const [head = [], ...rows] = csv.toString('latin1').split(/\r?\n/).map(csvCells);
+    const col = (name: string) => head.findIndex((h) => h.trim() === name);
+    const [name, lat, lng] = [col('LIBNAME'), col('LATITUDE'), col('LONGITUD')];
+    const branches = rows.flatMap((r) => {
+      const b = { name: r[name] ?? '', lat: Number(r[lat]), lng: Number(r[lng]) };
+      return b.name && b.lat && b.lng ? [b] : [];
+    });
+    // A list read wrong would leave every page without a library.
+    if (branches.length < 10_000) throw new Error(`IMLS: only ${branches.length} branches read`);
+    return branches;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 /** The tags the file is sorted by; each is a column of its row, under its own name. */
@@ -105,6 +139,7 @@ const byPlace = (a: { lat: number; lng: number }, b: { lat: number; lng: number 
 const oneLine = (entry: string) => JSON.stringify(JSON.parse(entry));
 
 async function main() {
+  const branches = await libraryBranches();
   // By OSM id: what crosses a square's edge is answered in both.
   const places = new Map<string, PlaceRow>();
   const roads = new Map<number, RoadRow>();
@@ -150,7 +185,10 @@ async function main() {
     hospitals: named((t) => t.amenity === 'hospital' && takesEmergencies(t)),
     fire: named((t) => t.amenity === 'fire_station'),
     schools: named((t) => t.amenity === 'school'),
-    everyday: EVERYDAY.map((k) => ({ kind: k.kind, places: named(k.is) })),
+    everyday: EVERYDAY.map((k) => ({
+      kind: k.kind,
+      places: named(k.is).filter((p) => isOfItsKind(k.kind, p, branches)),
+    })),
   };
   // One entry a line, so a re-run's diff is what changed on the map.
   writeFileSync(

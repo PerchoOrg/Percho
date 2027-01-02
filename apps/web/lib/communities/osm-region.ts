@@ -15,6 +15,8 @@
  *
  * Pure: the callers fetch and read files.
  */
+import { haversineMiles } from '../geo/distance';
+
 export interface Box {
   s: number;
   w: number;
@@ -74,6 +76,57 @@ export const EVERYDAY: ReadonlyArray<{ kind: string; is: (t: Tags) => boolean }>
   { kind: 'Park', is: (t) => t.leisure === 'park' },
   { kind: 'Library', is: (t) => t.amenity === 'library' },
 ];
+
+/** A branch on the federal list of public libraries (IMLS, Public Libraries Survey). */
+export interface LibraryBranch {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+/** The map still has some of their stores; the chains are gone. */
+const CLOSED_CHAIN = /^(rite aid|fred's|bi-lo)\b/i;
+/** Drawn as a park on the map, and nowhere a buyer would go for one. `HOA` as written: Hoa Mai Park is a park. */
+const NO_PARK =
+  /restroom|parking|private|residents|abandoned|clubhouse|cemetery|historic district|amenity center|water department|\bdogs?\b|\bquad\b/i;
+/** "ICC Pool", "Arlington Boat Ramp"; "Dinsmore Park and Boat Ramp" is a park. */
+const ONE_THING = /^(?!.*\bpark (?:&|and)\b).*(?:\bpool|\bboat ramp)$/i;
+/** A building, by the last of its name: "Rome City Hall", "Engel Stadium", "Fire Station 11". */
+const A_BUILDING =
+  /(?:city hall|court ?house|chamber of commerce|stadium|high school|museum|depot|post office site|park office|building|\bclub|fire station(?: no\.?| number)? ?\d*)$/i;
+/** Libraries for members, students or lawyers. College Park's branch is a public one. */
+const NO_LIBRARY =
+  /law library|tool library|reading room|media center|high school|historical society|genealog|\bcollege\b(?! park)/i;
+const firstWord = (name: string) =>
+  name
+    .trim()
+    .split(/[\s-]+/)[0]
+    ?.toLowerCase();
+
+/**
+ * Whether an everyday place is what its kind says (phase1682). The map's
+ * "library" is also a law school's, a hospital's and a botanical garden's, a
+ * fifth of them: only one that stands at a public branch counts, or close by
+ * one of the same first word (the list's point is the street address, the
+ * map's the building), or one that says it is public — Smyrna's own is on no
+ * state's list. PURE.
+ */
+export function isOfItsKind(
+  kind: string,
+  p: NamedPoint,
+  branches: readonly LibraryBranch[],
+): boolean {
+  if (CLOSED_CHAIN.test(p.name)) return false;
+  if (kind === 'Park')
+    return ![NO_PARK, ONE_THING, A_BUILDING, /\bHOA\b/].some((no) => no.test(p.name));
+  if (kind !== 'Library' || /\bpublic library\b/i.test(p.name)) return true;
+  if (NO_LIBRARY.test(p.name)) return false;
+  return branches.some((b) => {
+    if (Math.abs(b.lat - p.lat) > 0.05) return false;
+    const miles = haversineMiles(p, b);
+    return miles <= 0.2 || (miles <= 3 && firstWord(b.name) === firstWord(p.name));
+  });
+}
 
 /** Whether everything asked for around a place is inside the file's area. */
 export function covers(area: Box, box: Box): boolean {

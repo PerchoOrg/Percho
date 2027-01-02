@@ -370,7 +370,7 @@ describe("a city's sections", () => {
 			rest: 43,
 		});
 		expect(work?.source).toBe(
-			"Employers and jobs: from the pages behind the Facts · U.S. Census Bureau, ACS 2020–2024",
+			"Employers and jobs: from public web pages · U.S. Census Bureau, ACS 2020–2024",
 		);
 	});
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EVERYDAY,
   covers,
+  isOfItsKind,
   namedPoint,
   rampsOf,
   roadName,
@@ -117,5 +118,39 @@ describe('rampsOf', () => {
   it('leaves out a freeway stretch nobody calls the highway', () => {
     const on = { ref: null, points: [[-84.0, 34.0]] } as const;
     expect(rampsOf([on], [{ ...i85, ref: 'GA 141' }])).toEqual([]);
+  });
+});
+
+describe('isOfItsKind', () => {
+  const p = (name: string, lat = 33.79, lng = -84.37) => ({ name, lat, lng });
+  const branches = [
+    { name: 'PEACHTREE BRANCH LIBRARY', lat: 33.789, lng: -84.38 },
+    { name: 'EAST COBB LIBRARY', lat: 33.97, lng: -84.43 },
+  ];
+  it('keeps a library that is a public branch, and no other', () => {
+    expect(isOfItsKind('Library', p('Peachtree Branch', 33.79, -84.381), branches)).toBe(true);
+    // The Botanical Garden's, 0.6 miles from the branch: nobody borrows a book there.
+    expect(isOfItsKind('Library', p('Sheffield Botanical Library'), branches)).toBe(false);
+    expect(
+      isOfItsKind('Library', p('Christian Science Reading Room', 33.79, -84.381), branches),
+    ).toBe(false);
+    // The list has it two miles from the building.
+    expect(isOfItsKind('Library', p('East Cobb Library', 33.99, -84.41), branches)).toBe(true);
+    expect(isOfItsKind('Library', p('Smyrna Public Library', 33.88, -84.51), branches)).toBe(true);
+  });
+  it('leaves out what is drawn as a park and is none', () => {
+    for (const no of ['Restrooms', 'Lea Hills HOA Park', 'Dog Park', 'ICC Pool', 'Rome City Hall'])
+      expect(isOfItsKind('Park', p(no), [])).toBe(false);
+    for (const yes of [
+      'Hoa Mai Park',
+      'Dogwood Park',
+      'Dinsmore Park and Boat Ramp',
+      'City Hall Park',
+    ])
+      expect(isOfItsKind('Park', p(yes), [])).toBe(true);
+  });
+  it('leaves out a chain that is gone', () => {
+    expect(isOfItsKind('Pharmacy', p('Rite Aid'), [])).toBe(false);
+    expect(isOfItsKind('Pharmacy', p('CVS Pharmacy'), [])).toBe(true);
   });
 });
