@@ -10,9 +10,10 @@
  * Zillow and Redfin have it.
  *
  * `FilterBar` stands over the list or the map; `PlaceField` takes its place
- * while the box is in use (`PlacePage` is under it).
+ * while the box is in use (`PlacePage` is under it). The agent's Homes for
+ * sale has both since phase1668, its box asking for an address.
  */
-import { type FinderFilters, whereLabel } from "@percho/shared/finder";
+import { whereLabel } from "@percho/shared/finder";
 import { useState } from "react";
 import {
 	ActivityIndicator,
@@ -21,7 +22,7 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
-import type { Among } from "../../lib/search/among";
+import type { Among, Asked } from "../../lib/search/among";
 import { type FilterSection, filterTags } from "../../lib/search/filter-tags";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -43,15 +44,18 @@ export function FilterBar({
 	onChange,
 	onPlace,
 	onDone,
+	placeholder = PLACEHOLDER,
 	lifted = false,
 }: {
 	among: Among;
-	filters: FinderFilters;
-	onChange: (patch: Partial<FinderFilters>) => void;
+	filters: Asked;
+	onChange: (patch: Partial<Asked>) => void;
 	/** The box tapped. */
 	onPlace: () => void;
 	/** The sheet was put away, or a tag or the place taken off. */
 	onDone?: () => void;
+	/** What the empty box says. */
+	placeholder?: string;
 	/** Over the map: each part is a white one of its own. */
 	lifted?: boolean;
 }) {
@@ -60,7 +64,7 @@ export function FilterBar({
 	const tags = filterTags(filters);
 	const placed = filters.where.length > 0;
 	const ground = lifted ? styles.lifted : styles.flat;
-	const takeOff = (patch: Partial<FinderFilters>) => {
+	const takeOff = (patch: Partial<Asked>) => {
 		onChange(patch);
 		onDone?.();
 	};
@@ -80,7 +84,7 @@ export function FilterBar({
 						>
 							{placed
 								? [...new Set(filters.where.map(whereLabel))].join(", ")
-								: PLACEHOLDER}
+								: placeholder}
 						</Text>
 					</Pressable>
 					{placed && (
@@ -160,6 +164,7 @@ export function PlaceField({
 	onFocus,
 	onBlur,
 	busy = false,
+	placeholder = PLACEHOLDER,
 	lifted = false,
 }: {
 	typed: string;
@@ -171,6 +176,7 @@ export function PlaceField({
 	onFocus?: () => void;
 	onBlur?: () => void;
 	busy?: boolean;
+	placeholder?: string;
 	lifted?: boolean;
 }) {
 	return (
@@ -195,7 +201,7 @@ export function PlaceField({
 					style={styles.input}
 					value={typed}
 					onChangeText={onType}
-					placeholder={PLACEHOLDER}
+					placeholder={placeholder}
 					placeholderTextColor={colors.ink3}
 					autoFocus
 					autoCorrect={false}

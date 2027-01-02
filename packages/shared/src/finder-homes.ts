@@ -37,6 +37,7 @@ import {
 	type FinderPlace,
 	NO_FILTERS,
 	districtKey,
+	isCommunityKey,
 	isHighKey,
 	whereHas,
 	whereLabel,
@@ -59,6 +60,8 @@ export interface LiveHome {
 	pending: boolean;
 	/** The Where key of its high school (`highKey`). */
 	high: string | null;
+	/** Which listing it is, where that was asked for (`SentHome`). */
+	id?: string;
 }
 
 export interface LivePlace {
@@ -289,7 +292,8 @@ export function withParts<P extends FinderPlace>(places: readonly P[]): P[] {
 /**
  * Where with one more place, or without it. A city of a part already chosen is
  * that city alone, and a whole part takes the place of its cities: both at once
- * would be the part, and say nothing of the city.
+ * would be the part, and say nothing of the city. So with a community and the
+ * city or the part it is in.
  */
 export function whereToggled(
 	places: readonly FinderPlace[],
@@ -306,11 +310,17 @@ export function whereToggled(
 				whereHas(p, city) &&
 				(p.parts?.includes(part.slice(1) as Region) ?? false),
 		);
+	const within = (community: string, wider: string) =>
+		isCommunityKey(community) &&
+		(isCity(wider) || isPart(wider)) &&
+		places.some((p) => whereHas(p, community) && whereHas(p, wider));
 	return [
 		...where.filter(
 			(k) =>
 				!(isCity(key) && isPart(k) && inside(key, k)) &&
-				!(isPart(key) && isCity(k) && inside(k, key)),
+				!(isPart(key) && isCity(k) && inside(k, key)) &&
+				!within(key, k) &&
+				!within(k, key),
 		),
 		key,
 	];
@@ -414,13 +424,16 @@ export type HomeRow = [
 	number,
 ];
 
+/** A home as it is sent; with `?ids=1`, its listing's id after the numbers (phase1668). */
+export type SentHome = HomeRow | [...HomeRow, string];
+
 /** The answer of `/api/mobile/finder/homes`. Communities by id. */
 export interface LiveHomesDTO {
 	/** When it was read, ISO. */
 	at: string;
 	/** High schools, as Where keys. */
 	schools: string[];
-	places: Record<string, { has: SearchAmenity[]; homes: HomeRow[] }>;
+	places: Record<string, { has: SearchAmenity[]; homes: SentHome[] }>;
 }
 
 const PENDING = 1 << HOME_TRAITS.length;
@@ -463,7 +476,9 @@ export function parseLiveHomes(
 				(a) => Array.isArray(has) && has.includes(a),
 			),
 			homes: (Array.isArray(homes) ? homes : []).flatMap((row): LiveHome[] => {
-				if (!isNumbers(row) || row.length < 10) return [];
+				const numbers: unknown = Array.isArray(row) ? row.slice(0, 10) : null;
+				if (!isNumbers(numbers) || numbers.length < 10) return [];
+				const id: unknown = (row as unknown[])[10];
 				const [
 					price,
 					beds,
@@ -475,7 +490,7 @@ export function parseLiveHomes(
 					hoa,
 					bits,
 					school,
-				] = row as HomeRow;
+				] = numbers as HomeRow;
 				const high: unknown = schools[school];
 				return [
 					{
@@ -490,6 +505,7 @@ export function parseLiveHomes(
 						traits: bits & (PENDING - 1),
 						pending: (bits & PENDING) !== 0,
 						high: typeof high === "string" ? high : null,
+						...(typeof id === "string" ? { id } : {}),
 					},
 				];
 			}),
