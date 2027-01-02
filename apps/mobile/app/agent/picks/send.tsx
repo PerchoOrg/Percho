@@ -57,6 +57,7 @@ import {
 	problem,
 	sendPickHomes,
 } from "../../../lib/agent/api";
+import { lookAtHome } from "../../../lib/agent/look";
 import {
 	leftOutLine,
 	newHomesMessage,
@@ -275,6 +276,13 @@ export default function SendHomesScreen() {
 										home={h}
 										on={on}
 										off={full && !on}
+										onOpen={() =>
+											lookAtHome(h.id, {
+												on,
+												...(full && !on ? { full: HOMES_MAX } : {}),
+												toggle: () => toggle(h.id),
+											})
+										}
 										onToggle={() => toggle(h.id)}
 									/>
 								);

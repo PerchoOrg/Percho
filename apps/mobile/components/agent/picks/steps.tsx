@@ -12,8 +12,9 @@
  *      phase1117 had it as a row of its own under the box); the chosen ones
  *      ride under it as green chips.
  *   2. Communities — Search's own box, Filters and tags (phase1653) over the
- *      photographs of every community with a home that fits, each ticked by a
- *      tap (phase1127), or over the same ones on a map (phase1132); or Saved
+ *      photographs of every community with a home that fits, each opened by a
+ *      tap and ticked by its circle (phase1676; phase1127 had the tap tick it),
+ *      or over the same ones on a map (phase1132); or Saved
  *      picks, from the button beside the title (each card opens its page, or
  *      "Use" takes it on to the name).
  *   3. Name — "Community picks for Lily & Tom (Suwanee, $500K – $750K)" until
@@ -32,6 +33,7 @@ import {
 } from "@percho/shared/finder-homes";
 import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
+import { useIsFocused } from "expo-router";
 import { type RefObject, useMemo, useRef, useState } from "react";
 import {
 	ActivityIndicator,
@@ -52,6 +54,7 @@ import {
 } from "../../../hooks/use-above-keyboard";
 import type { PickPlaces } from "../../../hooks/use-pick-places";
 import type { AgentCard, PickTile, SavedPicks } from "../../../lib/agent/api";
+import { lookAtPlace } from "../../../lib/agent/look";
 import { initials, pickTags } from "../../../lib/agent/picks";
 import { meantClients } from "../../../lib/agent/several";
 import { PICKS } from "../../../lib/agent/words";
@@ -278,13 +281,15 @@ function PickPhoto({
 	says: { price, foot, minutes },
 	on,
 	blocked,
-	onPress,
+	onOpen,
+	onPick,
 }: {
 	place: PickTile;
 	says: PickSays;
 	on: boolean;
 	blocked: boolean;
-	onPress: () => void;
+	onOpen: () => void;
+	onPick: () => void;
 }) {
 	const isCity = place.kind === "city";
 	const where = isCity ? "City tour" : (minutes ?? cityOf(place));
@@ -301,8 +306,8 @@ function PickPhoto({
 			// Every tile here is a community: only a city says what it is.
 			{...(isCity ? { corner: <PlaceTag word="City" /> } : {})}
 			picked={on}
-			dim={blocked}
-			onPress={onPress}
+			pick={{ blocked, onPress: onPick }}
+			onPress={onOpen}
 			accessibilityLabel={[place.name, where, price, foot]
 				.filter(Boolean)
 				.join(", ")}
@@ -326,8 +331,9 @@ type Row =
  * (phase1653; owner, 2027-01-01: 「同样的这个逻辑还有这个流程会在 agent 的
  * community picks 那个地方也会用到」): what is set here means what it means on a
  * buyer's Search. The phone finds, and no tap waits on the server. A place, or
- * a community by its name, is chosen on the page the box opens; one tapped
- * there is ticked. The bar stays as the list scrolls, and over the map that
+ * a community by its name, is chosen on the page the box opens. A community is
+ * opened by a tap — a photograph, a card of the map, a name — and ticked by the
+ * circle beside it (phase1676). The bar stays as the list scrolls, and over the map that
  * Search's Map button turns the photographs into (phase1132).
  *
  * Also where one community is chosen, to go into a conversation by itself
@@ -439,6 +445,20 @@ export function StepCommunities({
 		setPlacing(false);
 		setTyped("");
 	};
+	// A page opened from the page of places is under it: that one steps aside.
+	const focused = useIsFocused();
+	const pick = (id: string) => {
+		onToggle(id);
+		if (one) putAway();
+	};
+	const look = (place: PickTile) => {
+		const on = ticked.includes(place.id);
+		lookAtPlace(place, {
+			on,
+			...(full && !on ? { full: PICKS_MAX } : {}),
+			toggle: () => pick(place.id),
+		});
+	};
 
 	return (
 		<View style={s.list}>
@@ -492,7 +512,8 @@ export function StepCommunities({
 										says={saysOf(p)}
 										on={on}
 										blocked={!on && full}
-										onPress={() => onToggle(p.id)}
+										onOpen={() => look(p)}
+										onPick={() => onToggle(p.id)}
 									/>
 								);
 							})}
@@ -514,6 +535,7 @@ export function StepCommunities({
 						note={note}
 						waiting={waiting}
 						kept={keptMap}
+						onOpen={look}
 						onToggle={onToggle}
 						onList={() => onFace("list")}
 					/>
@@ -525,9 +547,18 @@ export function StepCommunities({
 					onPress={() => onFace("map")}
 				/>
 			)}
-			<Modal visible={placing} animationType="fade" onRequestClose={putAway}>
+			<Modal
+				visible={placing && focused}
+				animationType="fade"
+				onRequestClose={putAway}
+			>
 				<View style={[s.places, { paddingTop: insets.top + 8 }]}>
-					<PlaceField typed={typed} onType={setTyped} onBack={putAway} />
+					<PlaceField
+						typed={typed}
+						onType={setTyped}
+						onBack={putAway}
+						autoFocus={typed === ""}
+					/>
 					<PlacePage
 						typed={typed}
 						rows={named}
@@ -538,11 +569,10 @@ export function StepCommunities({
 							setTyped("");
 						}}
 						onCommunity={(row) => {
-							onToggle(row.id);
-							if (one) putAway();
+							const place = tiles?.get(row.id);
+							if (place) look(place);
 						}}
-						isOn={(id) => ticked.includes(id)}
-						full={full}
+						pick={{ isOn: (id) => ticked.includes(id), full, onPick: pick }}
 						onDone={putAway}
 					/>
 				</View>
@@ -636,14 +666,26 @@ function SearchIcon() {
 }
 
 /** The covers chosen so far and how many of five, over step 2's button once there is one. */
-export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
+export function Tray({
+	chosen,
+	onToggle,
+}: {
+	chosen: readonly PickTile[];
+	onToggle: (id: string) => void;
+}) {
 	const over = chosen.length - PICKS_MAX;
 	return (
 		<CoverTray
-			covers={chosen
-				.slice(0, 7)
-				.map((p) => ({ id: p.id, uri: coverWideUrl(p.cover) }))}
+			covers={chosen.slice(0, 6).map((p) => ({
+				id: p.id,
+				name: p.name,
+				uri: coverWideUrl(p.cover),
+			}))}
 			count={over > 0 ? `Take out ${over}` : `${chosen.length} of ${PICKS_MAX}`}
+			onOpen={(id) => {
+				const place = chosen.find((p) => p.id === id);
+				if (place) lookAtPlace(place, { on: true, toggle: () => onToggle(id) });
+			}}
 		/>
 	);
 }
