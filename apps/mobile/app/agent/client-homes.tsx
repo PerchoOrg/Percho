@@ -33,7 +33,7 @@
  * Every home is said as the listing has it, with its brokerage and FMLS number
  * beside it and FMLS's terms under the list.
  */
-import type { ClientHome } from "@percho/shared/messages";
+import { type ClientHome, HOMES_MAX } from "@percho/shared/messages";
 import { greetingName } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useRef, useState } from "react";
@@ -84,8 +84,6 @@ import { makeUuid } from "../../lib/uuid";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 
-/** Homes sent at once, at most: each is a card of its own. */
-const HOMES_MAX = 5;
 const PLACEHOLDER = "Address or FMLS #";
 const NONE = { places: [], homes: null };
 
