@@ -98,7 +98,7 @@ export default function MessagesTab() {
 			<View style={styles.top}>
 				<Text style={styles.title}>Messages</Text>
 				<View style={styles.ways}>
-					{archived.length > 0 ? <ArchivedButton disc /> : null}
+					{archived.length > 0 ? <ArchivedButton /> : null}
 					{shown.length > 0 || onPhone ? (
 						<PlusButton
 							size={PLUS_TAB}
