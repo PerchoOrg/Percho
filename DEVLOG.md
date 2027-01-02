@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 01:07 UTC — phase1660.2: OTA of the archived conversations' box, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1660.1.
+**Published**, phase1660.1's seven files in the app, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/8c486b7b-0096-452a-803a-7bf3d3e978f3`, on `2fa92b0d`.
+- 1.2.0 (36, `18e8bc6a`): `ota/fb4d6dcb-2f1a-4eed-85e8-20efbc332d9e`, on `7071b306`.
+- 1.1.4 (33, `8aeb975e`): `ota/ca15765b-2d7d-40bd-b265-d03685c8d83d`, on `32ae7989`.
+- 1.1.3 (27, `d4a72525`): `ota/12c9bc28-29bd-4c6f-a1a6-f624d94d1b79`, on `c362d2fa`.
+- 1.1.2 (25, `e762540b`): `ota/62f211ea-252a-43c7-bb87-7d1f1eb1c5f1`, on `98ef72b4`.
+
+**Checks**: all five rehearsed: nothing but the patch differs, fingerprints (two icon fonts changed and they did not move), `tsc`, 1,970 / 1,963 / 1,963 / 1,962 / 1,962 tests, the last two with the known `question-frames` failure. In a muted simulator, removed since: the feed and a buyer's side on 1.3.0, an agent's on 1.2.0 and on 1.1.4; a row archived, the box, the page behind it. Afterwards the update server, asked as a phone of each version, gave the new update; its file is the one built here, and its icon font is main's, with the box in it.
+**Not checked**: a real phone; 1.1.3 and 1.1.2 in the simulator.
+**Kit**: `~/.config/percho/session-notes/archived-ota-2027-01-01/`: `pub.sh <version>` (its patch is `--binary` now), `ask.py`.
+
 ## 2027-01-02 00:48 UTC — phase1660.1: the archived conversations are behind a box on the heading's line
 
 **Objective**: the owner: 「A」, off `/demos/archived-v1`.

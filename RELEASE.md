@@ -19,7 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
-- App: archived conversations are behind a box icon beside the "Messages" heading, for agents and buyers. It was a small grey word under the list. Comes with the next update of the app
+- App: archived conversations are behind a box icon beside the "Messages" heading, for agents and buyers. It was a small grey word under the list. On phones now in every version from 1.1.2 to 1.3.0
 - App: a message shows in the other person's open conversation the moment it is sent. It could take up to ten seconds. On phones now in every version from 1.1.2 to 1.3.0
 - App: someone who scans an agent's QR code and has no name on their account is asked for it once, so the agent sees who it is and not "A buyer". On phones now in every version from 1.1.2 to 1.3.0
 - App: the phone asks about notifications the first time you open a message someone sent you. If they are off, the list of messages says so, with a button to turn them on. On phones now in 1.2.0 and 1.3.0. Older versions cannot get notifications at all, until the app is updated from the store
