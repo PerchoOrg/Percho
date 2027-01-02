@@ -1,7 +1,7 @@
 /**
  * A conversation between a buyer and an agent (phase1137), oldest first: the
  * messages with the community each was sent from, the Community Picks sent, and
- * on the agent's side what the buyer hearted and passed on.
+ * under a list the reader made, what the other hearted and passed on.
  *
  * What a person wrote is drawn with React Native's own `Text`, as they wrote
  * it; a ready-made question reads in the reader's language.
@@ -16,6 +16,7 @@ import type {
 	MessagePlace,
 	ThreadItem,
 } from "@percho/shared/messages";
+import { router } from "expo-router";
 import { type ReactNode, useMemo, useState } from "react";
 import {
 	FlatList,
@@ -36,11 +37,11 @@ import { openPlace } from "../../lib/place/open-card";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { AnswerMark, CoverMarks } from "../CoverMarks";
-import { Text } from "../Text";
+import { Text, useTx } from "../Text";
 import { HomeCard } from "./HomeCard";
 import { MediaGroup, MediaViewer } from "./MediaGroup";
 
-export type PicksItem = Extract<ThreadItem, { kind: "picks" }>;
+type PicksItem = Extract<ThreadItem, { kind: "picks" }>;
 
 /** The other side has no account: what is written waits for them. */
 export type Undelivered = {
@@ -55,16 +56,12 @@ export type Joined = { at: string; line: ReactNode };
 export function Conversation({
 	items,
 	pending = null,
-	side,
-	onPicks,
 	undelivered,
 	joined,
 }: {
 	items: readonly ThreadItem[];
 	/** The message on its way. */
 	pending?: ThreadItem | null;
-	side: "buyer" | "agent";
-	onPicks: (list: PicksItem) => void;
 	undelivered?: Undelivered | undefined;
 	joined?: Joined | undefined;
 }) {
@@ -113,14 +110,12 @@ export function Conversation({
 					) : (
 						<Row
 							row={row}
-							side={side}
 							faded={
 								pending !== null &&
 								(row.kind === "item"
 									? row.item.id === pending.id
 									: row.kind !== "time" && row.of === pending.id)
 							}
-							onPicks={onPicks}
 							onMedia={(media, index) => setViewing({ media, index })}
 						/>
 					)
@@ -166,17 +161,14 @@ function NotDelivered({
 
 function Row({
 	row,
-	side,
 	faded,
-	onPicks,
 	onMedia,
 }: {
 	row: Exclude<ThreadRow, { kind: "joined" }>;
-	side: "buyer" | "agent";
 	faded: boolean;
-	onPicks: (list: PicksItem) => void;
 	onMedia: (media: readonly MessageMedia[], index: number) => void;
 }) {
+	const say = useTx();
 	if (row.kind === "time") return <Text style={styles.time}>{row.line}</Text>;
 	if (row.kind === "about") return <Place place={row.place} mine={row.mine} />;
 	if (row.kind === "home")
@@ -233,18 +225,17 @@ function Row({
 				<View style={styles.act}>
 					<AnswerMark answer={item.answer} />
 					<NativeText style={styles.actTxt} numberOfLines={2}>
-						{ACT[item.answer]}{" "}
+						{say(ACT[item.answer])}{" "}
 						<NativeText style={styles.actName}>{item.name}</NativeText>
-						{item.reason ? ` · ${item.reason}` : ""}
+						{item.reason ? ` · ${say(item.reason)}` : ""}
 					</NativeText>
 				</View>
 			);
 		case "picks":
-			return <Picks list={item} side={side} onPress={() => onPicks(item)} />;
+			return <Picks list={item} />;
 	}
 }
 
-/** The agent's side only, so in English. */
 const ACT = { like: "Liked", maybe: "Maybe", pass: "Passed on" } as const;
 
 export function Bubble({
@@ -334,16 +325,9 @@ function Place({ place, mine }: { place: MessagePlace; mine: boolean }) {
 	);
 }
 
-function Picks({
-	list,
-	side,
-	onPress,
-}: {
-	list: PicksItem;
-	side: "buyer" | "agent";
-	onPress: () => void;
-}) {
-	const mine = side === "agent";
+/** The reader's own opens the page they made it on; one sent to them, the list itself. */
+function Picks({ list }: { list: PicksItem }) {
+	const { mine } = list;
 	const state = list.draft
 		? "Draft"
 		: list.closed
@@ -354,7 +338,13 @@ function Picks({
 	return (
 		<Pressable
 			style={[styles.list, mine ? styles.right : styles.left]}
-			onPress={onPress}
+			onPress={() =>
+				router.push(
+					mine
+						? { pathname: "/agent/picks/[id]", params: { id: list.id } }
+						: { pathname: "/picks/[code]", params: { code: list.code } },
+				)
+			}
 			accessibilityRole="button"
 		>
 			<NativeText style={styles.listTitle} numberOfLines={2}>

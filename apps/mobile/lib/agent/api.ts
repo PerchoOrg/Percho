@@ -457,6 +457,11 @@ export type PickListItem = {
 	draft?: boolean;
 	/** The conversation of the client it is for, once there is one (phase1137). */
 	threadId?: string | null;
+	/**
+	 * The other agent it went to, in the conversation this one has with them as
+	 * their buyer (phase1669); null for a client's list.
+	 */
+	withAgent?: string | null;
 	createdAt: string;
 	/** Each community in order: its cover, the client's answer, whether they looked. */
 	marks?: PickMark[];

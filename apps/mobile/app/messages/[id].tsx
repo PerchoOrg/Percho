@@ -6,9 +6,9 @@
  *
  * The ＋ beside the field sends photos and videos (phase1174) and a place from
  * Saved (phase1172; `app/messages/saved.tsx`) — or, when the reader is an agent
- * themselves, communities and homes as their own clients' page does
+ * themselves, Community Picks and homes as their own clients' page does
  * (phase1179; owner: 「如果我是agent 身份 那就可以发communities / homes. 不论对方是
- * 什么身份」).
+ * 什么身份」; a list, and not cards, since phase1669).
  */
 import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
@@ -26,6 +26,8 @@ import { useConversation } from "../../hooks/use-conversation";
 import { openedThreads } from "../../hooks/use-person";
 import { useThreadMoves } from "../../hooks/use-thread-moves";
 import type { Result } from "../../lib/agent/api";
+import { sendPicksTo } from "../../lib/agent/picks-to";
+import { PICKS } from "../../lib/agent/words";
 import { actOnThread, getThread, sendMessage } from "../../lib/messages/api";
 import { agentMark } from "../../lib/messages/marks";
 import { sendMedia } from "../../lib/messages/send-media";
@@ -54,16 +56,15 @@ export default function MessagesScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const known = useAuthStore((s) => s.hydrated);
 	const userId = useAuthStore((s) => s.session?.user.id ?? null);
-	if (userId) return <Thread key={`${userId}:${id}`} id={id} />;
+	if (userId) return <Thread key={`${userId}:${id}`} id={id} userId={userId} />;
 	return <SignedOutThread known={known} onBack={leave} />;
 }
 
-function Thread({ id }: { id: string }) {
+function Thread({ id, userId }: { id: string; userId: string }) {
 	const say = useTx();
 	/** The reader is an agent themselves: this is one agent writing to another. */
 	const iAmAgent = useAgentStore(
-		(s) =>
-			s.agent !== null && s.userId === useAuthStore.getState().session?.user.id,
+		(s) => s.agent !== null && s.userId === userId,
 	);
 	const kept = useMessagesStore((s) => s.threads.find((t) => t.id === id));
 	const markRead = useMessagesStore((s) => s.read);
@@ -130,19 +131,12 @@ function Thread({ id }: { id: string }) {
 			}
 			items={page?.items ?? null}
 			conversation={c}
-			side="buyer"
 			{...(agent && page?.blocked === null
 				? {
 						hearsOf: firstName(agent.name),
 						empty: `You're connected. What ${firstName(agent.name)} sends you comes here.`,
 					}
 				: {})}
-			onPicks={(list) =>
-				router.push({
-					pathname: "/picks/[code]",
-					params: { code: list.code },
-				})
-			}
 		>
 			{page && agent ? (
 				<MessageFoot
@@ -153,17 +147,14 @@ function Thread({ id }: { id: string }) {
 					}
 					conversation={c}
 					plus={
-						// An agent sends communities and homes whoever they write to
+						// An agent sends Community Picks and homes whoever they write to
 						// (phase1179); anybody else, a place from their Saved.
 						iAmAgent
 							? [
 									{
-										label: "Communities",
+										label: PICKS.one,
 										onPress: () =>
-											router.push({
-												pathname: "/agent/send-communities",
-												params: { agentId: agent.id },
-											}),
+											sendPicksTo(userId, { name: agent.name, threadId: id }),
 									},
 									{
 										label: "Homes for sale",
