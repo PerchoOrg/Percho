@@ -21,6 +21,8 @@ import {
 	type HomeAmenity,
 	type HomeFeature,
 	type HomeKind,
+	NEAREST_KINDS,
+	type NearestKind,
 	WORK_PLACES,
 	type WorkPlace,
 } from "@percho/shared/community-profile";
@@ -377,11 +379,27 @@ export function schoolsSection(
 
 // ─── convenience ────────────────────────────────────────────────────────────
 
+/** An everyday kind and the places of it: "Groceries", "Publix, 0.8 mi". */
+export interface KindRow {
+	kind: string;
+	icon: SectionIcon;
+	names: string;
+}
+
+const NEAR_KIND: Record<NearestKind, Omit<KindRow, "names">> = {
+	groceries: { kind: "Groceries", icon: "shop" },
+	pharmacy: { kind: "Pharmacy", icon: "pill" },
+	park: { kind: "Park", icon: "lot" },
+	library: { kind: "Library", icon: "school" },
+};
+
 export interface ConvenienceView {
 	/** The head's corner: "miles from Windward". */
 	from: string;
 	/** Places outside the community that its film shows, nearest first. */
 	places: { url: string; name: string; kind: string; miles: number }[];
+	/** A place with no film (phase1682): the nearest of each everyday kind. */
+	rows?: KindRow[];
 	/** "Trader Joe's is 1.4 mi away, Emory Johns Creek Hospital 4.2 mi." */
 	line?: string;
 }
@@ -427,9 +445,25 @@ export function convenienceSection(
 		});
 	}
 	places.sort((a, b) => a.miles - b.miles);
+	const from = `miles from ${name.length > 14 ? "here" : name}`;
 	const groceries = profile.nearest?.find((n) => n.kind === "groceries");
 	const hospital = profile.safety?.rows.find((r) => r.label === "Hospital");
 	const hospitalMiles = milesOf(hospital?.note);
+	if (places.length === 0 && (profile.nearest?.length ?? 0) > 1) {
+		const row = (name: string, miles: number) =>
+			`${shortName(name)}, ${miles} mi`;
+		const rows: KindRow[] = NEAREST_KINDS.flatMap((kind) => {
+			const at = profile.nearest?.find((n) => n.kind === kind);
+			return at ? [{ ...NEAR_KIND[kind], names: row(at.name, at.miles) }] : [];
+		});
+		if (hospital && hospitalMiles !== null)
+			rows.push({
+				kind: "Hospital",
+				icon: "cross",
+				names: row(hospital.name, hospitalMiles),
+			});
+		return { from, places, rows };
+	}
 	const near = [
 		groceries
 			? { name: shortName(groceries.name), miles: groceries.miles }
@@ -444,7 +478,7 @@ export function convenienceSection(
 		: null;
 	if (places.length === 0 && !line) return null;
 	return {
-		from: `miles from ${name.length > 14 ? "here" : name}`,
+		from,
 		places: places.slice(0, STRIP),
 		...(line ? { line } : {}),
 	};
@@ -458,8 +492,6 @@ export interface RouteView {
 		minutes: number;
 		/** "GA-400", "Perimeter" */
 		name: string;
-		/** The same drive at eight in the morning. */
-		rush?: number;
 	}[];
 }
 
@@ -482,9 +514,7 @@ export function routeSection(profile: CommunityProfile): RouteView | null {
 		});
 	const drives = WORK_PLACES.flatMap((place) => {
 		const drive = commute?.to[place];
-		return drive
-			? [{ ...WORK[place], minutes: drive.offPeak, rush: drive.rush }]
-			: [];
+		return drive ? [{ ...WORK[place], minutes: drive.offPeak }] : [];
 	});
 	// The route reads left to right, the nearest first.
 	drives.sort((a, b) => a.minutes - b.minutes);

@@ -20,7 +20,7 @@ import {
  * 文字能放到卡片里吗」) — small tiles, two across, unless the buyer asks for
  * large ones (「就全部小图 然后给个大图选项」; a size chosen by the photograph's
  * own shape was drawn and turned down). With a place of work chosen a tile
- * says the rush-hour minutes to it.
+ * says the minutes by car to it.
  *
  * Phase1653 (`/demos/search-live-v2`; 「这版基本上可以了」, 「做」): the prices on
  * a tile are those asked there now, and its last line says how many homes of
@@ -226,8 +226,8 @@ function Tile({
 	const { card } = entry;
 	const lines = communityLines(card);
 	const price = asking ? rangeShort(asking) : undefined;
-	const rush = work ? card.commute?.to[work]?.rush : undefined;
-	const minutes = rush !== undefined ? `${rush} min` : undefined;
+	const drive = work ? card.commute?.to[work]?.offPeak : undefined;
+	const minutes = drive !== undefined ? `${drive} min` : undefined;
 	return (
 		<PhotoTile
 			style={big ? styles.tileBig : styles.tile}
@@ -237,7 +237,7 @@ function Tile({
 			name={lines.name}
 			{...(price ? { price } : {})}
 			small={minutes ?? card.city}
-			big={`${lines.where}${minutes ? ` · ${minutes} at rush hour` : ""}`}
+			big={`${lines.where}${minutes ? ` · ${minutes} drive` : ""}`}
 			{...(foot ? { foot } : {})}
 			size={big ? "big" : "small"}
 			corner={<PlaceTag word="Community" />}
@@ -247,7 +247,7 @@ function Tile({
 				lines.where,
 				price,
 				foot,
-				minutes && `${minutes} at rush hour`,
+				minutes && `${minutes} drive`,
 				"Watch",
 			]
 				.filter(Boolean)

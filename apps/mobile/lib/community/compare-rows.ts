@@ -107,12 +107,12 @@ export function workFor(
 	let best: WorkPlace = "perimeter";
 	let spread = -1;
 	for (const place of WORK_PLACES) {
-		const rush = communities.flatMap((c) => {
+		const minutes = communities.flatMap((c) => {
 			const d = c.profile?.commute?.to[place];
-			return d ? [d.rush] : [];
+			return d ? [d.offPeak] : [];
 		});
-		if (rush.length < 2) continue;
-		const s = Math.max(...rush) - Math.min(...rush);
+		if (minutes.length < 2) continue;
+		const s = Math.max(...minutes) - Math.min(...minutes);
 		if (s > spread) {
 			spread = s;
 			best = place;
@@ -227,15 +227,11 @@ export function numberSections(
 	const drives = profiles.map((p) => p?.commute?.to[work]);
 	const around = kept([
 		bars({
-			label: buyer?.work ? "Your drive" : "Rush drive",
+			label: buyer?.work ? "Your drive" : "Drive",
 			unit: `min to ${WORK_LABEL[work]}`,
-			values: drives.map((d) => d?.rush),
+			values: drives.map((d) => d?.offPeak),
 			show: String,
 			best: { end: "lo", gap: GAP.drive },
-			notes: (i) => {
-				const d = drives[i];
-				return d ? [`${d.offPeak} off-peak`] : undefined;
-			},
 		}),
 	]);
 

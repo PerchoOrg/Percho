@@ -180,7 +180,7 @@ export function factHost(source: string): string | null {
   return source.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] ?? source;
 }
 /** The everyday kinds a community's nearest place is named for. */
-export const NEAREST_KINDS = ['groceries', 'park'] as const;
+export const NEAREST_KINDS = ['groceries', 'pharmacy', 'park', 'library'] as const;
 export type NearestKind = (typeof NEAREST_KINDS)[number];
 
 /** `CommunityProfile.homeFacts`, for the cards and lists that carry it alone. */
@@ -254,8 +254,9 @@ export interface CommunityProfile {
   cityPrice?: { city: string; mid: number; sales: number };
   /**
    * The drive from the community to each place of work (phase1095), in
-   * whole minutes, leaving a Tuesday at 10:00 and at 08:00 —
-   * `scripts/admin/import-community-commute.ts` says how they are worked out.
+   * whole minutes — `scripts/admin/import-community-commute.ts` says how it is
+   * worked out. Both figures are the same since phase1682, for installed apps
+   * that read the two.
    */
   commute?: {
     /** The day they were worked out, YYYY-MM-DD. */
