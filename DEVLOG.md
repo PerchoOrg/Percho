@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:27 UTC — phase1669.1: OTA of Community Picks between agents, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1669.
+**Published**, phase1669's 13 files in the app and the shared package, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/0dac3841-a97c-48cb-a6c3-041a9af5edad`, on `daf1cbe7`.
+- 1.2.0 (36, `18e8bc6a`): `ota/549f0a3f-3217-4145-aabb-9a00d9f799a0`, on `71b64ff5`.
+- 1.1.4 (33, `8aeb975e`): `ota/00d59422-af0a-4bc1-b2b7-1bca9ed64106`, on `79c6f58e`.
+- 1.1.3 (27, `d4a72525`): `ota/be7247d8-50c5-46ff-bf81-385e465340b7`, on `cc215ea0`.
+- 1.1.2 (25, `e762540b`): `ota/1bcbc196-2ebc-43f8-97f4-fac3e78d6777`, on `56af86c0`.
+
+**Checks**: the server's part was live first (`f162918e1`, Ready on Vercel). The patch went on all five with no conflict and is the same in each. All five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,992 / 1,985 / 1,985 / 1,984 / 1,984 tests, the last two with the known `question-frames` failure. In a muted simulator, removed since, with a stand-in for the server, the trees of 1.3.0 and 1.1.2: from the ＋ to the list in the conversation, and a list received, opened, and Message back. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with phase1662's, phase1667's and phase1668's work still in it.
+**Not checked**: a real phone; a real list between two real agents; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Not in it**: phase1671, on main and waiting for its own word.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/picks-between-agents-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/`).
+
 ## 2027-01-02 03:24 UTC — phase1671: "1 new home to send" is gone once Review is tapped, sent or not
 
 **Objective**: the owner, over a client's conversation with the green bar still over the message field: 「点了review之后不管发不发都取消这个提示」.
