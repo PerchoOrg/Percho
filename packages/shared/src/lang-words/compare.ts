@@ -131,6 +131,7 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   // The month of owning the typical home, a lane a place (phase1553).
   'on the median price': ['按中位价算', '중간 가격 기준', 'sobre el precio mediano', 'theo giá trung vị'],
   'on the median value': ['按房价中位数算', '집값 중간값 기준', 'sobre el valor mediano', 'theo giá trị trung vị'],
+  "on each city’s price": ['按各城市自己的房价算', '도시별 가격 기준', 'sobre el precio de cada ciudad', 'theo giá của từng thành phố'],
   Down: ['首付', '다운', 'Inicial', 'Trả trước'],
   Rate: ['利率', '금리', 'Tasa', 'Lãi suất'],
   'A month': ['每月', '월', 'Al mes', 'Mỗi tháng'],
@@ -145,6 +146,9 @@ export const COMPARE: Readonly<Record<string, Said>> = {
   Rent: ['租金', '임대료', 'Alquiler', 'Tiền thuê'],
   'median, a month': ['每月，中位数', '월, 중간값', 'mediana, al mes', 'trung vị, mỗi tháng'],
   'median value, Census': ['房价中位数，人口普查局', '집값 중간값, 인구조사국', 'valor mediano, Censo', 'giá trị trung vị, Cục Điều tra Dân số'],
+  'median sold, or Census value': ['成交中位价，或人口普查房价', '거래 중간값 또는 인구조사 집값', 'mediana vendida, o valor del Censo', 'giá bán trung vị, hoặc giá trị theo Điều tra Dân số'],
+  sold: ['成交价', '거래가', 'vendido', 'giá bán'],
+  'Census value': ['人口普查房价', '인구조사 집값', 'valor del Censo', 'giá trị Điều tra Dân số'],
   "in the state's top 10%": ['在本州前 10%', '주 내 상위 10%', 'en el 10% mejor del estado', 'trong top 10% của tiểu bang'],
   '{n1} of {n2}': ['{n1} / {n2}', '{n1} / {n2}', '{n1} de {n2}', '{n1} / {n2}'],
   Drive: ['开车', '운전', 'En auto', 'Lái xe'],
