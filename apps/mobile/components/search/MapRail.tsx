@@ -8,9 +8,9 @@
  * view (phase386); what it lists is whatever the map is showing.
  *
  * The CARD is how a place is opened. A tap on a mark brings its card up, and
- * swiping the rail rings the mark the card belongs to — the map itself does
- * not move, since every card is already in view and a flight would re-ask
- * the viewport feed and reshuffle the rail under the finger.
+ * swiping the rail rings the mark the card belongs to. On Search the map comes
+ * to that mark as well (phase1661), and the cards are held as they were: what
+ * is in view changes with the map, and would reshuffle them under the finger.
  *
  * What a card opens is the tab's to say (`onOpen`). Since phase1083 a
  * community with a film opens its film, in a deck of the rail's filmed

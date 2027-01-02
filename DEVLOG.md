@@ -29,6 +29,28 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 01:23 UTC — phase1661: the Search map comes to the card it is swiped to, and its row has more than one
+
+**Objective**: the owner, with a picture of Search: 「列表里只有一个 Greater Atlanta，有没有可能后面多放一点？…City 或者是 Community」, and 「滑底下的列表，它会在地图里地图上 highlight，但是没有居中 … 先不说放大，就先居中 … 地图和列表一个互相辉映的关系」.
+**Actions** (`app/(tabs)/search.tsx`, `lib/search/map-row.ts` new, `regionCentredOn` in `map-places.ts`):
+- A swipe to another card brings its place to the middle of what is clear of the map (between the box and the cards), as close in as it was.
+- The row is kept as it was while it is swiped along (`KeptRow`). Since phase503 the map did not move, because the places that come into view would change the row under the finger. The buyer's own move of the map, other filters, or a tap on a mark with no card in it makes a new row.
+- Zoomed out, the cities in view come after the metro area, 20 at most: with homes for sale first, most sold first, three of the north before the mixing (`citiesInTurn`, the feed's own order). With filters on, the communities they leave; until now that view had no cards at all. The one whose card is up is taken out of its count and has its own mark.
+- Fewer than eight in view, at any zoom: the nearest past the edges come after them. A street with one film had one card.
+- Zoomed in to a city whose card is up, its communities come after it.
+- Closer in, the communities are in the order of the List. They were by the alphabet, against the ruling of 2026-12-31.
+
+**Decisions**:
+- A tap on a mark does not move the map: the second tap opens it (phase1587) and it must still be under the finger.
+- While the row moves the map, what the map reports is not read: a flight cut short by the next swipe reports a place between the two. A touch of the map ends that.
+- The spans stay as they are in a flight, so the counts are not grouped anew at each swipe.
+- No zooming in, on his word.
+
+**Checks**: `pnpm check` of the whole repo. A muted simulator of my own (iPhone 17, signed out), by touch: the metro view, two zooms of counts, the photographs, the street; four quick swipes in a row; a pan after a swipe; the centred mark tapped open; a card opened and back, the row still there; filters on; a typed search.
+**Not checked**: a real phone; Android; the tap on a mark outside a kept row.
+**Cost**: where communities are drawn as themselves, a swipe asks `/api/mobile/map` once more (and `/basic` closer in), as a pan does. Zoomed out it asks nothing.
+**Next steps**: 「ota」. Send picks' map and the agent's map of homes use the same cards and still only ring the mark: his to say.
+
 ## 2027-01-02 01:21 UTC — phase1665: the way to the archived conversations is a grey disc on both pages
 
 **Objective**: the owner's choice off `/demos/archived-v2`: 「灰色圆钮」. He named no icon, so the box stays.

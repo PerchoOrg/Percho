@@ -11,6 +11,7 @@ import {
 	parseMapPlaces,
 	placesInView,
 	regionAround,
+	regionCentredOn,
 	regionHolding,
 	standingApart,
 	zoomRegionFor,
@@ -475,6 +476,26 @@ describe("regionHolding", () => {
 	});
 	it("has none for no places", () => {
 		expect(regionHolding([], map, edges)).toBeNull();
+	});
+});
+
+describe("regionCentredOn", () => {
+	const region = {
+		latitude: 33.9,
+		longitude: -84.3,
+		latitudeDelta: 0.8,
+		longitudeDelta: 0.5,
+	};
+	it("puts the place in the middle of what is clear, as close in as before", () => {
+		const at = { lat: 34.2, lng: -84.1 };
+		const to = regionCentredOn(at, region, SIZE, { top: 100, bottom: 200 });
+		expect(to.latitudeDelta).toBe(0.8);
+		expect(to.longitudeDelta).toBe(0.5);
+		expect(to.longitude).toBe(-84.1);
+		// From the top of an 800 pt map: clear from 100 to 600, so 350.
+		const fromTop =
+			((to.latitude + to.latitudeDelta / 2 - at.lat) / to.latitudeDelta) * 800;
+		expect(fromTop).toBeCloseTo(350);
 	});
 });
 
