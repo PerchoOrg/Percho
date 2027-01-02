@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 06:54 UTC — phase1681: homes are not compared; three gaps in comparing cities closed
+
+**Objective**: the owner doubted comparing homes (「现在的这个肯定是不行的」) and asked whether communities, cities and metro areas compare well enough. Reviewed, read only: they do wherever a place has a film. His word on the findings: 「拿掉，然后开始修这几个问题」.
+**Actions**:
+- Homes out of Compare. `app/compare.tsx`, `components/compare/{CompareSection,TakeCard}.tsx`, `lib/listing/{compare,take}.ts` with their tests, and `packages/shared/src/compare-{table,take}.ts` are deleted; `lib/saved/pick.ts` has three kinds. A saved home is dimmed in the mode, and the button is not offered with Saved filtered to homes. Homes are saved as before.
+- Saved's bar says "Compare" where it said "Get the take", the words of the deleted page.
+- A city's price (`lib/city/compare-rows.ts` `priceBasis`): sold prices where every city has one, else Census values where every one has one, else each city's own, each saying which it is and none marked green. Before, a Washington city (no sold prices) turned the row to Census values, and a city with no film, which has only a sold price, was blank in Price and Cost. A city with neither is left out of the choice.
+- "Average trip to work" on the eight cities whose profiles were written by hand (Alpharetta 26, Buford 28, Cumming 28, Duluth 30, Johns Creek 30, Peachtree Corners 26, Sugar Hill 33, Suwanee 30 minutes), by a new `pnpm --filter @percho/web city:commute <slug…> [--apply]`. It writes the one row onto `cities.profile.stats`; the eight files in `scripts/admin/city-profiles/` have it too. Live: the cities' own pages (Work) and Compare show it with no app update.
+**Decisions**: two kinds of price in one row, said so, over a blank: a buyer reads "sold" and "Census value" under the figures. Not green, as the two are not one measure. `city:profile` was not used for the eight: it writes a whole profile from the file, film included. Cumming's row says "inside the city", as its other figures are the county's.
+**Checks**: the Census read gives Roswell, Milton and Dunwoody the minutes their live pages already had. Each of the eight live answers before and after differs by that one row. `pnpm check` in parts: all pass. On a simulator with saved answers: Bellevue, Alpharetta and Peachtree City in Numbers and Cost; Saved's bar, a pick of two cities and the Homes filter, with made-up saves in a throwaway bundle.
+**Issues**: not looked at: a real phone, the four other languages on screen (their words are in and tested).
+**Learnings**: the words of the deleted page stay in `lang-words/`: app versions not yet updated still draw it. A city or a metro area with no film has little to compare but its price; that is the basic card pages' work, not Compare's. About 43% of filmed cities have no crime figure and 36% no largest employer.
+**Next steps**: on `main`, not on phones: the owner is asked before the OTA.
+
 ## 2027-01-02 06:05 UTC — phase1680.1: OTA of Community Picks opening with its places on it, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1680.

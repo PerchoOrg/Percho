@@ -130,14 +130,14 @@ const unit = (r: ReturnType<typeof row>) =>
 describe("one basis for every lane", () => {
 	it("is what homes sold for where every city has sales on file", () => {
 		expect(priceBasis([alpharetta, suwanee])).toEqual({
-			sold: true,
+			basis: "sold",
 			prices: [725000, 619500],
 		});
 	});
 
 	it("is the Census value for all of them where one has none", () => {
 		expect(priceBasis([alpharetta, bothell])).toEqual({
-			sold: false,
+			basis: "census",
 			prices: [649000, 925100],
 		});
 		const price = row(
@@ -146,6 +146,38 @@ describe("one basis for every lane", () => {
 			"Price",
 		);
 		expect(unit(price)).toBe("median value, Census");
+	});
+
+	it("is each city's own, marked as such, where neither covers them all", () => {
+		// No film: its sales are on file and its Census figures are not.
+		const peachtreeCity = city({
+			name: "Peachtree City",
+			price: { mid: 553000, sales: 400 },
+		});
+		const cities = [bothell, alpharetta, peachtreeCity];
+		expect(priceBasis(cities)).toEqual({
+			basis: "each",
+			prices: [925100, 725000, 553000],
+		});
+		const price = row(cityNumberSections(cities), "Homes", "Price");
+		expect(values(price)).toEqual(["$925K", "$725K", "$553K"]);
+		expect(unit(price)).toBe("median sold, or Census value");
+		if (price?.kind !== "bars") throw new Error("no price row");
+		expect(price.cells.map((c) => c?.notes)).toEqual([
+			["Census value"],
+			["sold"],
+			["sold"],
+		]);
+		// A sale and a value are not one measure: the cheapest is not marked.
+		expect(price.cells.some((c) => c?.best)).toBe(false);
+	});
+
+	it("leaves a city with no price at all out of the choice", () => {
+		const unpriced = city({ name: "Unpriced" });
+		expect(priceBasis([alpharetta, suwanee, unpriced])).toEqual({
+			basis: "sold",
+			prices: [725000, 619500, undefined],
+		});
 	});
 
 	it("counts the people in ZIP codes, or inside the limits for all", () => {
