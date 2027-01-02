@@ -7,8 +7,8 @@
  * client answers on; one needs none of that, and goes as its own card, which
  * opens its page. The two are a row each in the ＋, never one chooser that ends
  * in either (he took that back in phase1176). Chosen from what Send picks'
- * second step chooses from, and as it does (`StepCommunities`): one is ticked,
- * and another tapped is ticked in its place.
+ * second step chooses from, and as it does (`StepCommunities`): a tap opens one,
+ * its circle ticks it, and another ticked takes its place.
  *
  * It goes as a home does (`client-homes.tsx`): into the conversation to a
  * client with the app or another agent (`agentId` in place of `id`); to a
@@ -28,6 +28,7 @@ import { StepCommunities } from "../../components/agent/picks/steps";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { usePickPlaces } from "../../hooks/use-pick-places";
 import { type PickTile, sendToClient } from "../../lib/agent/api";
+import { lookAtPlace } from "../../lib/agent/look";
 import { communityText } from "../../lib/agent/picks";
 import { shareOut } from "../../lib/agent/share-out";
 import { ONE_COMMUNITY } from "../../lib/agent/words";
@@ -124,7 +125,21 @@ export default function ClientCommunityScreen() {
 					disabled={!picked}
 					busy={busy}
 					bottom={insets.bottom}
-					{...(picked ? { tray: <Picked place={picked} /> } : {})}
+					{...(picked
+						? {
+								tray: (
+									<Picked
+										place={picked}
+										onOpen={() =>
+											lookAtPlace(picked, {
+												on: true,
+												toggle: () => toggle(picked.id),
+											})
+										}
+									/>
+								),
+							}
+						: {})}
 					{...(viaLink && unsure && picked && !busy
 						? {
 								extra: (
@@ -147,10 +162,15 @@ export default function ClientCommunityScreen() {
 	);
 }
 
-/** What goes, over the button: the ticked photograph may be far down the list. */
-function Picked({ place }: { place: PickTile }) {
+/** What goes, over the button: the ticked photograph may be far down the list. It opens the place, as the covers of several do. */
+function Picked({ place, onOpen }: { place: PickTile; onOpen: () => void }) {
 	return (
-		<View style={ui.tray}>
+		<Pressable
+			style={({ pressed }) => [ui.tray, pressed && ui.pressed]}
+			onPress={onOpen}
+			accessibilityRole="button"
+			accessibilityLabel={`See ${place.name}`}
+		>
 			<Image
 				resizeMethod="resize"
 				source={{ uri: coverWideUrl(place.cover) }}
@@ -159,7 +179,7 @@ function Picked({ place }: { place: PickTile }) {
 			<Text style={styles.name} numberOfLines={1}>
 				{place.name}
 			</Text>
-		</View>
+		</Pressable>
 	);
 }
 
