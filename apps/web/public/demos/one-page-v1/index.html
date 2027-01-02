@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>社区和房子，合成一页</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F3F5F3;color:#111;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:25px;line-height:1.3;margin:0 0 6px}
+h2{font-size:18px;margin:0 0 10px}
+.lead{margin:0 0 18px;color:#3F4A45;max-width:720px}
+.say{max-width:720px;margin:0;padding-left:22px}.say li{margin:0 0 10px;color:#3F4A45}.say b{color:#111}
+.row{display:flex;flex-wrap:wrap;gap:36px;margin:26px 0 30px}
+.note{max-width:720px;margin:0 0 10px;color:#3F4A45}
+.phone{position:relative;width:390px;max-width:calc(100vw - 32px);height:min(800px,calc(100vh - 40px));min-height:620px;border-radius:34px;overflow:hidden;border:1px solid #D5DBD8;background:#fff;line-height:1.25;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.phone button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.phone svg{display:block;flex:none}
+.scroll{overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.scroll::-webkit-scrollbar{display:none}
+.main{position:absolute;inset:0;display:flex;flex-direction:column}
+.bar{flex:none;height:58px;display:flex;align-items:center;justify-content:center;position:relative;font-size:17px;font-weight:600;border-bottom:1px solid #EDEDED}
+.disc{position:absolute;left:16px;top:10px;width:38px;height:38px;border-radius:19px;background:#F2F2F2;display:flex;align-items:center;justify-content:center}
+.steps{position:absolute;left:66px;right:20px;top:27px;display:flex;gap:4px}.steps i{flex:1;height:4px;border-radius:2px;background:#E2E2E2}.steps .on{background:#0E4534}
+.q{font-size:24px;line-height:29px;font-weight:700;padding:12px 20px 2px}
+.l1{display:flex;gap:8px;padding:8px 16px 8px}
+.box,.fb{height:46px;border-radius:23px;background:#F2F2F2!important;display:flex;align-items:center;font-size:16px}
+.box{flex:1;min-width:0;gap:8px;padding:0 14px!important;color:#737373!important}.fb{flex:none;gap:7px;padding:0 15px!important;font-weight:600!important}
+.list{flex:1;min-height:0;padding:0 20px 84px}
+.sh{font-size:15px;color:#737373;margin:10px 0 2px}
+
+.hm{display:flex;border-bottom:1px solid #EDEDED}
+.hm .see{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 0!important}
+.see:active{opacity:.6}
+.hm img{flex:none;width:76px;height:60px;border-radius:10px;object-fit:cover;background:#F2F2F2}
+.hm div{flex:1;min-width:0}.hm b{display:block;font-size:17px;font-weight:600}
+.hm u{text-decoration:none;display:inline-block;margin-left:8px;padding:1px 6px;border:1px solid #BDBDBD;border-radius:5px;font-size:12px;line-height:16px;font-weight:600;color:#3A3A3A;vertical-align:2px}
+.hm span{display:block;font-size:15px;line-height:20px;color:#5E5E5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm small{display:block;font-size:11px;line-height:14px;color:#737373;margin-top:3px}
+.tk{flex:none;width:56px;margin-right:-20px;display:flex;align-items:center;justify-content:center}
+.tk em{width:26px;height:26px;border-radius:13px;border:1.5px solid #ADADAD;display:flex;align-items:center;justify-content:center}
+.on .tk em{background:#0E4534;border-color:#0E4534}.off .tk em{background:#F2F2F2;border-color:#E2E2E2}.off .tk{cursor:default}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px}
+.tile{position:relative;border-radius:14px}
+.tile .see{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#DDE2DF!important}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .see::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.78))}
+.tile p{position:absolute;left:10px;right:10px;bottom:9px;z-index:1;margin:0;color:#E9E9E9;font-size:13px;line-height:1.35}
+.tile p>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile p b{font-size:16px;font-weight:600;color:#fff}.tile p strong{font-weight:600;color:#fff}
+.tile.on .see::before{content:"";position:absolute;inset:0;z-index:2;border:3px solid #0E4534;border-radius:14px}
+.tile .tk{position:absolute;z-index:3;right:0;top:0;width:58px;height:58px;margin:0;align-items:flex-start;justify-content:flex-end;padding:9px 9px 0 0!important}
+.tile .tk em{width:28px;height:28px;border-radius:14px;border:2px solid #fff;background:rgba(0,0,0,.3)}
+.tile.on .tk em{background:#0E4534;border-color:#0E4534}.tile.off .tk em{background:rgba(0,0,0,.12);border-color:rgba(255,255,255,.45)}
+
+.foot{flex:none;border-top:1px solid #E8E8E8;padding:12px 20px 26px;background:#fff;position:relative;z-index:4}
+.sw{position:absolute;left:50%;transform:translateX(-50%);top:-60px;height:44px;border-radius:22px;padding:0 20px!important;background:#0E4534!important;color:#fff!important;font-weight:600!important;font-size:16px;box-shadow:0 3px 8px rgba(0,0,0,.28);display:flex;align-items:center;gap:8px}
+.tray{display:flex;align-items:center;gap:10px;padding-bottom:10px}.tray div{display:flex;gap:6px;flex:1}
+.tray button{width:38px;height:38px;border-radius:9px;overflow:hidden}.tray button:active{opacity:.6}.tray img{width:100%;height:100%;object-fit:cover;display:block;background:#F2F2F2}
+.tray span{font-size:15px;font-weight:600;color:#0E4534}
+.cta{display:block;width:100%;height:50px;border-radius:16px;background:#0E4534!important;color:#fff!important;font-weight:600!important;font-size:17px;text-align:center!important}
+.cta:disabled{opacity:.45;cursor:default}
+.cta.out{background:#fff!important;color:#0E4534!important;border:1.5px solid #0E4534!important}
+.cta.full{background:#EDEDED!important;color:#737373!important;opacity:1}
+
+.page{position:absolute;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.open .page{transform:none}
+.page .scroll{flex:1;min-height:0}.page .scroll img{display:block;width:100%;height:auto}
+.end{padding:22px 20px 30px;text-align:center;font:14px/1.5 -apple-system,"PingFang SC",sans-serif;color:#737373}
+.back{position:absolute;z-index:2;left:0;top:48px;width:66px;height:58px}.back.gone{display:none}
+.page .top{position:absolute;z-index:1;left:0;top:0;width:100%;display:block}
+.toast{position:absolute;z-index:9;left:50%;bottom:190px;transform:translateX(-50%);background:#111;color:#fff;border-radius:18px;padding:9px 16px;font:14px/1.4 -apple-system,"PingFang SC",sans-serif;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}.toast.up{opacity:1}
+
+.page{z-index:7}
+.cap{max-width:390px;margin:0 0 12px}.cap b{display:block;font-size:17px}.cap span{color:#3F4A45;font-size:15px;line-height:1.5;display:block}
+.kinds{display:flex;height:40px;margin:2px 20px 8px;border-radius:12px;background:#F2F2F2;padding:3px}
+.kinds button{flex:1;text-align:center;border-radius:10px;font-size:15px;font-weight:600;color:#5E5E5E}
+.kinds .on{background:#fff;color:#0E4534;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.tags{display:flex;gap:8px;padding:0 16px 8px;flex-wrap:wrap}
+.tag{height:32px;border-radius:16px;background:#E3EEE8!important;color:#0E4534!important;font-size:14px!important;font-weight:600!important;padding:0 12px!important}
+.bt{flex:1;min-width:0;height:46px;display:flex;align-items:center;gap:8px}.bx{padding:0 4px!important;color:#5E5E5E!important}
+.box span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box.set{color:#111!important;font-weight:600}
+.box input{flex:1;min-width:0;border:0;background:none;outline:0;font:16px/1.2 -apple-system,"SF Pro Text",Arial,sans-serif;color:#111;user-select:text;-webkit-user-select:text}
+.none{padding:26px 10px;text-align:center;font-size:15px;color:#5E5E5E}
+.hit{display:flex;border-bottom:1px solid #EDEDED}.hit .see,.hit .city{flex:1;min-width:0;padding:11px 0!important}
+.hit b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hit span{display:block;font-size:14px;color:#5E5E5E}
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}.pill{height:38px;border-radius:19px;border:1px solid #D5DBD8!important;padding:0 15px!important;font-size:15px!important}
+.pill.on{background:#0E4534!important;color:#fff!important;border-color:#0E4534!important}
+.group{margin:0 0 18px}.wide{position:relative;margin-top:12px}.wide .see{aspect-ratio:auto;height:150px}
+.veil{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.34)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#fff;border-radius:22px 22px 0 0;padding:18px 20px 26px}
+.sheet h3{margin:0 0 4px;font-size:18px;text-align:center}.sheet h4{margin:16px 0 4px;font-size:17px}
+.sheet .more{margin:18px 0 16px;font:14px/1.5 -apple-system,"PingFang SC",sans-serif;color:#737373}
+.sheet .end2{display:flex;gap:18px;align-items:center}.sheet .end2 .cta{flex:1}.sheet .clear{font-size:16px;font-weight:600;color:#0E4534}
+.chat{position:absolute;inset:0;z-index:8;background:#fff;display:flex;flex-direction:column}
+.chat .bar{justify-content:flex-start;gap:11px;padding-left:66px}.ava{width:36px;height:36px;border-radius:18px;background:#5E5E5E;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.msgs{flex:1;min-height:0;padding:16px;display:flex;flex-direction:column;gap:8px}.msgs>*{flex:none}
+.bub{align-self:flex-start;max-width:272px;border-radius:18px;padding:9px 14px;background:#F2F2F2;font-size:16px;line-height:21px}.bub.me{align-self:flex-end;background:#0E4534;color:#fff}
+.pc{align-self:flex-end;width:230px;display:flex;align-items:center;gap:10px;padding:7px!important;border:1px solid #E2E2E2!important;border-radius:16px}.pc img{width:44px;height:44px;border-radius:10px;object-fit:cover}.pc b{display:block;font-size:15px;font-weight:600}.pc span{font-size:13px;color:#5E5E5E}.pc div{min-width:0}.pc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc{align-self:flex-end;width:236px;border:1px solid #E2E2E2!important;border-radius:16px;overflow:hidden}.hc img{width:100%;height:132px;object-fit:cover;display:block}.hc div{padding:10px 12px 11px}.hc b{display:block;font-size:17px;font-weight:600}.hc span{display:block;font-size:15px;line-height:20px;color:#5E5E5E}.hc small{display:block;font-size:11px;line-height:14px;color:#737373;margin-top:6px}
+.sentw{align-self:flex-end;font-size:13px;color:#737373}
+.comp{flex:none;display:flex;gap:10px;align-items:center;padding:10px 16px 26px;background:#fff}.plus{width:42px;height:42px;border-radius:21px;background:#F2F2F2!important;font-size:27px!important;line-height:38px!important;text-align:center!important}
+.fld{flex:1;height:42px;border-radius:21px;border:1px solid #DADADA;padding:0 15px;display:flex;align-items:center;color:#737373;font-size:16px}
+.menu{position:absolute;left:16px;bottom:88px;z-index:10;width:246px;border-radius:16px;background:#fff;box-shadow:0 8px 34px rgba(0,0,0,.28);overflow:hidden}
+.menu button{display:block;width:100%;height:52px;padding:0 16px!important;font-size:17px;border-top:1px solid #EDEDED!important}.menu button:first-child{border-top:0!important}
+.mveil{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.14)}
+</style>
+</head>
+<body>
+<main>
+<h1>选社区和选房子，合成一页</h1>
+<p class="lead">＋ 里的 One community 和 Homes for sale 合成一行，叫 <b>Communities and homes</b>。同一个搜索框，同一套 Filters，最多选 5 个，社区和房子可以一起选，每个发出去是一张卡片。Community Picks 不动。</p>
+<p class="lead">两台手机都能点，从 ＋ 里的 Communities and homes 开始。区别只在一处：<b>在哪里切换看社区还是看房子。</b></p>
+<div class="row"><div><p class="cap"><b>A · 搜索框下面直接切换（我推荐）</b><span>一眼看到有两种，点一下就换。换过去以后，地点、筛选和已经选好的都还在。</span></p><div class="phone" id="a"></div></div>
+<div><p class="cap"><b>B · 放进 Filters 里</b><span>默认两种一起显示，社区下面接着它的房子。只想看一种，就打开 Filters 选 Show。</span></p><div class="phone" id="b"></div></div></div>
+<h2>为什么推荐 A</h2>
+<p class="note">agent 打开这一页的时候，已经知道自己要发社区还是发房子。A 点一下就到，B 要先打开 Filters 再选。另外现在能发的房子有四千多套，B 里社区和房子混着排，要翻很久。</p>
+<h2>两个都一样的地方</h2>
+<ol class="say">
+<li><b>一个搜索框什么都能搜。</b>城市、社区名、地址、FMLS 号码、Zillow 链接。搜出来的每一行写明是社区还是房子。可以试试打 wind 或者 1120。</li>
+<li><b>筛选条件是共用的。</b>选了 100 万以内，社区那边只剩有这种房子的社区，房子那边就是这些房子。</li>
+<li><b>点照片是看，点圆圈是选。</b>这是“先看，再选”那一版的规则，这里一起用上了。</li>
+</ol>
+<h2>这里没有画的</h2>
+<p class="note">地图还是一张，显示你当时在看的那一种。对方没有 app 的时候，底下的按钮变成分享链接，和现在一样。里面的数字是 2027 年 1 月 1 日的，房子只放了 6 套。</p>
+</main>
+<script>
+const P="/demos/look-then-pick-v1/",MAX=5;
+const C=[{"k":"c1","n":"Windward","c":"Alpharetta","live":[[2795000,5,0],[1345000,5,0],[799000,5,0],[1115000,5,0],[1350000,6,0],[5850000,7,0],[4495000,5,0],[1560000,6,0],[3200000,8,0],[1175000,5,0],[1500000,6,0],[1650000,3,0],[774900,4,0],[650000,4,0]]},{"k":"c2","n":"Vickery","c":"Cumming","live":[[1019000,4,0],[890000,4,0],[2250000,6,1],[1075000,5,0],[1199000,5,0],[1299000,5,1],[899900,4,0],[729900,3,0],[1400000,5,0],[1260000,5,0],[715000,2,0]]},{"k":"c3","n":"Rivermoore Park","c":"Suwanee","live":[[1500000,6,0],[1325000,6,0],[1595000,5,0],[1100000,6,0],[985000,4,0],[729900,4,0],[1329900,6,0]]},{"k":"c4","n":"Inman Park","c":"Atlanta","live":[[300000,1,0],[650000,2,0],[764900,3,1],[1725000,5,1],[249000,1,0],[365000,1,0],[1000000,3,0],[1245000,3,0],[299000,1,0],[296000,1,0]]},{"k":"c5","n":"Drew Valley","c":"Brookhaven","live":[[1850000,6,0],[1875000,5,0],[1995000,5,0],[1875000,4,0],[749000,3,0],[1599000,5,0],[775000,4,0],[2395000,5,0]]},{"k":"c6","n":"Sugarloaf Country Club","c":"Duluth","live":[[2699000,7,0],[3250000,6,1],[1499999,4,0],[3199000,6,0],[2599000,5,0],[1690000,6,0],[2700000,6,1],[2249000,6,0],[2890000,5,0]]}],H=[{"k":"h1","p":799000,"b":5,"a":5,"s":3073,"ad":"1120 Longcreek Pointe","c":"Windward","o":"Chattahoochee North, LLC","m":"7761931"},{"k":"h2","p":1650000,"b":3,"a":4,"s":4020,"ad":"6425 Spinnaker Lane","c":"Windward","o":"Berkshire Hathaway HomeServices Georgia Properties","m":"7875828"},{"k":"h3","p":1400000,"b":5,"a":4,"s":3894,"ad":"7040 Vickery Creek Road","c":"Vickery","o":"Keller Williams Realty Peachtree Rd.","m":"7844332"},{"k":"h4","st":"Under contract","p":1100000,"b":6,"a":6,"s":6538,"ad":"914 Meadow Club Court","c":"Rivermoore Park","o":"Keller Williams Realty Atlanta Partners","m":"7866306"},{"k":"h5","st":"Pending","p":1850000,"b":6,"a":6,"s":4098,"ad":"2375 Cortez Way NE","c":"Drew Valley","o":"Compass","m":"7875698"},{"k":"h6","p":1000000,"b":3,"a":2,"s":2036,"ad":"1117 Austin Avenue NE","c":"Inman Park","o":"Keller Williams Realty Metro Atlanta","m":"7873088"}];
+const esc=(s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const I={back:(c="#0E4534")=>`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg>`,
+ tick:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 10 18 19.5 7"/></svg>`,
+ glass:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>`,
+ sliders:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h9M18 8h3M3 16h3M12 16h9"/><circle cx="15" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></svg>`,
+ pin:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><path d="M12 21.5s7-6.6 7-12a7 7 0 1 0-14 0c0 5.400 7 12 7 12Z"/><circle cx="12" cy="9.500" r="2.300" fill="#fff"/></svg>`};
+const by=(k)=>C.find((x)=>x.k===k)||H.find((x)=>x.k===k),isC=(x)=>x.k[0]==="c";
+const short=(p)=>p>=1e6?"$"+Math.round(p/1e5)/10+"M":"$"+Math.round(p/1e3)+"K";
+const tk=(x,on,off)=>`<button class="tk" data-pick="${x.k}" role="checkbox" aria-checked="${on}" aria-label="Select ${esc(x.n||x.ad)}"${off?" disabled":""}><em>${on?I.tick:""}</em></button>`;
+const PRICES=[[null,"Any"],[8e5,"$800K"],[1e6,"$1M"],[15e5,"$1.5M"]],BEDS=[[null,"Any"],[3,"3+"],[4,"4+"],[5,"5+"]];
+function phone(id,inFilters){
+ const el=document.getElementById(id);
+ const s={at:"chat",menu:true,kind:inFilters?"both":"c",max:null,beds:null,where:null,typing:false,q:"",sheet:false,picked:[],sent:[],open:null};
+ el.innerHTML=`<div class="main"><div class="bar"><button class="disc" data-leave aria-label="Back">${I.back()}</button>Communities and homes</div><div class="top1"></div><div class="list scroll"></div><div class="foot"></div></div><div class="over"></div><div class="page"><div class="scroll"></div><img class="top" src="${P}bar.jpg" alt=""><button class="back" data-back aria-label="Back"></button><div class="foot"></div></div><div class="chatbox"></div><div class="toast"></div>`;
+ const q=(x)=>el.querySelector(x),list=q(".list"),foot=q(".main .foot"),view=q(".page .scroll"),dock=q(".page .foot"),back=q(".back"),toast=q(".toast");
+ const say=(t)=>{toast.textContent=t;toast.classList.add("up");clearTimeout(toast.t);toast.t=setTimeout(()=>toast.classList.remove("up"),1600)};
+ const fits=(p,b)=>(s.max===null||p<=s.max)&&(s.beds===null||b>=s.beds);
+ const cityOf=(h)=>C.find((c)=>c.n===h.c).c;
+ const homes=()=>H.filter((h)=>fits(h.p,h.b)&&(!s.where||cityOf(h)===s.where));
+ const comms=()=>C.filter((c)=>(!s.where||c.c===s.where)&&c.live.some((l)=>fits(l[0],l[1])));
+ const asked=()=>s.max!==null||s.beds!==null;
+ const mark=(x)=>{const on=s.picked.includes(x.k),off=!on&&s.picked.length>=MAX;return{on,off,c:(on?" on":"")+(off?" off":"")}};
+ const homeRow=(x)=>{const m=mark(x);return `<div class="hm${m.c}"><button class="see" data-see="${x.k}"><img src="${P}${x.k}-s.jpg" alt=""><div><b>$${x.p.toLocaleString("en-US")}${x.st?`<u>${x.st}</u>`:""}</b><span>${x.b} bd · ${x.a} ba · ${x.s.toLocaleString("en-US")} sqft</span><span>${esc(x.ad)} · ${esc(x.c)}</span><small>Listing courtesy of ${esc(x.o)} · FMLS&nbsp;#${x.m}</small></div></button>${tk(x,m.on,m.off)}</div>`};
+ const tile=(x,wide)=>{const m=mark(x),ps=x.live.map((l)=>l[0]),fit=x.live.filter((l)=>fits(l[0],l[1])).length,pend=x.live.filter((l)=>l[2]).length;
+  const f=asked()?`${fit} of ${x.live.length} homes fit`:`${x.live.length-pend} for sale${pend?` · ${pend} pending`:""}`;
+  return `<div class="tile${wide?" wide":""}${m.c}"><button class="see" data-see="${x.k}"><img src="${P}${x.k}-s.jpg" alt=""><p><b>${esc(x.n)}</b><span><strong>${short(Math.min(...ps))}–${short(Math.max(...ps))}</strong> · ${esc(x.c)}</span><span>${f}</span></p></button>${tk(x,m.on,m.off)}</div>`};
+ const hits=()=>{const t=s.q.trim().toLowerCase();if(!t)return `<div class="sh">Cities</div><div class="pills">${C.map((c)=>`<button class="pill${s.where===c.c?" on":""}" data-city="${c.c}">${c.c}</button>`).join("")}</div>`;
+  const has=(w)=>(" "+w.toLowerCase()).includes(" "+t),r=[];
+  for(const c of C)if(has(c.c))r.push(`<div class="hit"><button class="city" data-city="${c.c}"><b>${c.c}</b><span>City · Georgia</span></button></div>`);
+  for(const c of C)if(has(c.n)){const m=mark(c);r.push(`<div class="hit${m.c}"><button class="see" data-see="${c.k}"><b>${esc(c.n)}</b><span>Community · ${c.c}</span></button>${tk(c,m.on,m.off)}</div>`)}
+  for(const h of H)if(has(h.ad)||h.m.startsWith(t)){const m=mark(h);r.push(`<div class="hit${m.c}"><button class="see" data-see="${h.k}"><b>${esc(h.ad)}</b><span>Home · $${h.p.toLocaleString("en-US")} · ${esc(h.c)}</span></button>${tk(h,m.on,m.off)}</div>`)}
+  return r.join("")||`<div class="none">Nothing by that name yet.</div>`};
+ const drawTop=()=>{const n=(s.max!==null)+(s.beds!==null)+(inFilters&&s.kind!=="both");
+  q(".top1").innerHTML=s.typing?`<div class="l1"><div class="box"><button data-typed aria-label="Back">${I.back("#111")}</button><input placeholder="City, community, address" autocomplete="off" autocapitalize="off" spellcheck="false"></div></div>`
+  :`<div class="l1"><div class="box${s.where?" set":""}"><button class="bt" data-type>${I.glass}<span>${s.where||"City, community, address"}</span></button>${s.where?`<button class="bx" data-off="where" aria-label="Clear the place">✕</button>`:""}</div><button class="fb" data-sheet>${I.sliders}Filters${n?` · ${n}`:""}</button></div>${inFilters?"":`<div class="kinds" role="tablist"><button data-kind="c" class="${s.kind==="c"?"on":""}">Communities</button><button data-kind="h" class="${s.kind==="h"?"on":""}">Homes</button></div>`}${n?`<div class="tags">${inFilters&&s.kind!=="both"?`<button class="tag" data-off="kind">${s.kind==="c"?"Communities":"Homes"} ✕</button>`:""}${s.max!==null?`<button class="tag" data-off="max">Up to ${short(s.max)} ✕</button>`:""}${s.beds!==null?`<button class="tag" data-off="beds">${s.beds}+ beds ✕</button>`:""}</div>`:""}`;
+  const i=q(".top1 input");if(i){i.value=s.q;i.addEventListener("input",()=>{s.q=i.value;list.innerHTML=hits()});i.focus({preventScroll:true})}};
+ const drawList=(keep)=>{const y=list.scrollTop;if(s.typing){list.innerHTML=hits()}else{const cs=comms(),hs=homes(),none=`<div class="none">No home for sale fits all of it. Take one off above.</div>`;
+  list.innerHTML=s.kind==="c"?(cs.length?`<div class="grid">${cs.map((c)=>tile(c)).join("")}</div>`:none):s.kind==="h"?(hs.length?`<div class="sh">For sale · ${hs.length}</div>${hs.map(homeRow).join("")}`:none):(cs.length?cs.map((c)=>`<div class="group">${tile(c,true)}${hs.filter((h)=>h.c===c.n).map(homeRow).join("")}</div>`).join(""):none)}
+  list.scrollTop=keep?y:0};
+ const drawFoot=()=>{const n=s.picked.length;foot.innerHTML=`${s.typing?"":`<button class="sw" data-same>${I.pin}Map</button>`}${n?`<div class="tray"><div>${s.picked.map((k)=>`<button data-see="${k}" aria-label="Look at it again"><img src="${P}${k}-s.jpg" alt=""></button>`).join("")}</div><span>${n} of ${MAX}</span></div>`:""}<button class="cta" data-send${n?"":" disabled"}>${n>1?`Send ${n} in the app`:"Send in the app"}</button>`};
+ const seg=(name,opts,cur)=>`<div class="pills">${opts.map(([v,l])=>`<button class="pill${v===cur?" on":""}" data-set="${name}" data-v="${v===null?"":v}">${l}</button>`).join("")}</div>`;
+ const drawSheet=()=>{const nc=comms().length,nh=homes().length,w=(n,one,many)=>`${n} ${n===1?one:many}`,words=inFilters&&s.kind==="c"?w(nc,"community","communities"):inFilters&&s.kind==="h"?w(nh,"home","homes"):!inFilters?(s.kind==="c"?w(nc,"community","communities"):w(nh,"home","homes")):`${w(nc,"community","communities")}, ${w(nh,"home","homes")}`;
+  q(".over").innerHTML=s.sheet?`<div class="veil" data-shut></div><div class="sheet"><h3>Filters</h3>${inFilters?`<h4>Show</h4>${seg("kind",[["both","Both"],["c","Communities"],["h","Homes"]],s.kind)}`:""}<h4>Price, up to</h4>${seg("max",PRICES,s.max)}<h4>Bedrooms</h4>${seg("beds",BEDS,s.beds)}<p class="more">下面还有现在的其他条件，不变，没有画。</p><div class="end2"><button class="clear" data-clear>Clear</button><button class="cta" data-shutb>Show ${words}</button></div></div>`:""};
+ const card=(k)=>{const x=by(k);return isC(x)?`<button class="pc" data-card="${k}"><img src="${P}${k}-s.jpg" alt=""><div><b>${esc(x.n)}</b><span>${x.c}, GA</span></div></button>`:`<button class="hc" data-card="${k}"><img src="${P}${k}-s.jpg" alt=""><div><b>$${x.p.toLocaleString("en-US")}</b><span>${x.b} bd · ${x.a} ba · ${x.s.toLocaleString("en-US")} sqft</span><span>${esc(x.ad)}</span><small>Listing courtesy of ${esc(x.o)} · FMLS&nbsp;#${x.m}</small></div></button>`};
+ const drawChat=()=>{q(".chatbox").innerHTML=s.at!=="chat"?"":`<div class="chat"><div class="bar"><span class="disc">${I.back()}</span><span class="ava">LC</span>Lily Chen</div><div class="msgs scroll"><div class="bub">We like Windward a lot. Anything there with five bedrooms?</div>${s.sent.map(card).join("")}${s.sent.length?`<span class="sentw">Sent</span>`:""}</div><div class="comp"><button class="plus" data-plus aria-label="More">+</button><div class="fld">Message Lily</div></div></div>${s.menu?`<div class="mveil" data-plus></div><div class="menu"><button data-same>Community Picks</button><button data-go>Communities and homes</button><button data-same>Photos and videos</button></div>`:""}`;const m=q(".msgs");if(m)m.scrollTop=1e5};
+ const draw=(keep)=>{drawTop();drawList(keep);drawFoot();drawSheet();drawChat()};
+ const see=(k)=>{s.open=k;const x=by(k),on=s.picked.includes(k),what=isC(x)?"community":"home";q(".page .top").style.display=isC(x)?"none":"block";
+  view.innerHTML=`<img src="${P}${k}.jpg" alt=""><div class="end">只截了前三屏，App 里下面还有。</div>`;view.scrollTop=0;back.classList.remove("gone");
+  dock.innerHTML=on?`<button class="cta out" data-pick="${k}">Remove</button>`:s.picked.length>=MAX?`<button class="cta full" disabled>5 of 5 selected</button>`:`<button class="cta" data-pick="${k}">Select this ${what}</button>`;el.classList.add("open")};
+ const shut=()=>{s.open=null;el.classList.remove("open")};
+ view.addEventListener("scroll",()=>{if(s.open&&isC(by(s.open)))back.classList.toggle("gone",view.scrollTop>50)});
+ el.addEventListener("click",(e)=>{const b=e.target.closest("button,[data-shut],[data-plus]");if(!b||b.disabled)return;const d=b.dataset;
+  if(d.see)return see(d.see);
+  if("back"in d)return shut();
+  if(d.pick){const had=s.picked.includes(d.pick);s.picked=had?s.picked.filter((k)=>k!==d.pick):s.picked.length<MAX?[...s.picked,d.pick]:s.picked;
+   if(s.typing&&!s.open&&!had){s.typing=false;s.q=""}else if(s.open){shut();s.typing=false;s.q=""}return draw(true)}
+  if("plus"in d){s.menu=!s.menu;return drawChat()}
+  if("go"in d){s.menu=false;s.at="page";return draw()}
+  if("leave"in d){s.at="chat";return drawChat()}
+  if("send"in d){s.sent=[...s.sent,...s.picked];s.picked=[];s.at="chat";return draw()}
+  if("card"in d)return say("卡片点开就是它的 Explore 页");
+  if("type"in d){s.typing=true;s.q="";return draw()}
+  if("typed"in d){s.typing=false;s.q="";return draw()}
+  if(d.city){s.where=s.where===d.city?null:d.city;s.typing=false;s.q="";return draw()}
+  if(d.kind){s.kind=d.kind;return draw()}
+  if("sheet"in d){s.sheet=true;return drawSheet()}
+  if("shut"in d||"shutb"in d){s.sheet=false;return draw()}
+  if("clear"in d){s.max=s.beds=null;if(inFilters)s.kind="both";return drawSheet()}
+  if(d.set){s[d.set]=d.set==="kind"?d.v:d.v===""?null:+d.v;return drawSheet()}
+  if(d.off){s[d.off]=d.off==="kind"?"both":null;return draw()}
+  if("same"in d)say("这里不变，没有画")});
+ draw();
+}
+phone("a",false);phone("b",true);
+addEventListener("load",()=>[...C,...H].forEach((x)=>{new Image().src=P+x.k+".jpg"}));
+</script>
+</body>
+</html>

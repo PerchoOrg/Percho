@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 04:17 UTC — phase1677: a demo of communities and homes chosen on one page
+
+**Objective**: the owner, to phase1673's "One community" beside "Homes for sale": 「能把community和home合成一起吗？在同一个search里加filtering不就行了？」
+**Found**: the two pages already have the same box, Filters, map button and way of sending (`client-community.tsx`, `client-homes.tsx`); what differs is what the list holds and that one takes one and the other five. Filters ask the same of both: the homes for sale.
+**Actions**: `/demos/one-page-v1`, two phones that can be tapped from the ＋ to the cards in the conversation. Both: one row in the ＋, "Communities and homes", over Photos and videos; one box for a city, a community, an address, an FMLS number or a link, each result saying what it is; five at most, of either, each its own card. **A**, proposed: Communities | Homes under the box, with the place, the filters and what is ticked kept. **B**: "Show" as the first thing in Filters, both at first, each community with its homes under it. Photographs and figures are `/demos/look-then-pick-v1`'s, and so is its rule (phase1675): the photograph opens Explore, the circle picks.
+**Decisions**: A, because an agent knows which of the two they are sending, and because 4,423 homes among the communities are a long way to scroll. Community Picks stays a row of its own: a list with a name and a page (phase1176). Taking one community only, as phase1673 does, goes: on a page that takes both, one rule for both is simpler.
+**Checks**: both walked in Chrome: filters, the switch with what was ticked kept, five and a sixth refused, one taken out from the small photographs, a name and an address typed, sent, the cards; no request failed; 390 wide.
+**Next steps**: waits for his letter. To build after phase1676 (looking before picking, another session), which changes the same lists.
+
 ## 2027-01-02 03:47 UTC — phase1675: a demo of looking at a home or a community before it is picked
 
 **Objective**: the owner, over his phone's Homes for sale: 「选择之前应该能点击home看看 你觉得呢」; then 「这里点击直接去 Explore Page，不要去 Feed 页面。」; then, before anything was built: 「这个 community 也存在同样的问题，community pics 里边也是只能点击不能看，所以这两个还是最好统一一下。再看看这个什么样的 experience 来讲是比较比较对 agent 来讲比较 make sense。」
