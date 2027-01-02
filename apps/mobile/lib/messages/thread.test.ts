@@ -7,6 +7,7 @@ import {
 	lastLine,
 	rowTime,
 	shortlistLines,
+	theyWrote,
 	threadRows,
 	waitingState,
 } from "./thread";
@@ -225,6 +226,28 @@ describe("lastLine", () => {
 		expect(lastLine({ ...last, body: "", community: "Windward" })).toBe(
 			"Sent a community",
 		);
+	});
+});
+
+describe("theyWrote", () => {
+	const note = (mine: boolean): ThreadItem => ({
+		kind: "note",
+		id: "n",
+		mine,
+		body: "Too far from work",
+		name: "Ashbury",
+		at: at(21, 9),
+	});
+	it("is a message or a note of the other side's", () => {
+		expect(theyWrote([])).toBe(false);
+		expect(theyWrote([message("a", at(21, 9)), note(true)])).toBe(false);
+		expect(
+			theyWrote([
+				message("a", at(21, 9)),
+				message("b", at(21, 9), null, false),
+			]),
+		).toBe(true);
+		expect(theyWrote([note(false)])).toBe(true);
 	});
 });
 

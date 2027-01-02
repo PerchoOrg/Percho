@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Conversing } from "../../hooks/use-conversation";
+import { theyWrote } from "../../lib/messages/thread";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
@@ -80,7 +81,12 @@ export function ThreadPage<P>({
 				{bar}
 				{items ? (
 					<PlusListContext.Provider value={setPlus}>
-						{hearsOf ? <NoticesOff name={hearsOf} /> : null}
+						{hearsOf ? (
+							<NoticesOff
+								line={`Notifications are off. You won't hear when ${hearsOf} writes.`}
+								ask={theyWrote(items)}
+							/>
+						) : null}
 						{empty && items.length === 0 && !c.pending && !joined ? (
 							<View style={styles.fill}>
 								<Text style={styles.stateTxt}>{empty}</Text>
