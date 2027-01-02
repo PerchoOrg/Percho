@@ -201,7 +201,7 @@ export interface SwipeStackProps<T> {
 	 */
 	onTapTarget?: (target: string, x?: number) => void;
 	/** A finger held still on the front card's bare face, and its lift (`useSwipeCard`). */
-	onHold?: (on: boolean) => void;
+	onHold?: () => void;
 
 	/**
 	 * Called with a stable handle that turns the page, or takes the card in

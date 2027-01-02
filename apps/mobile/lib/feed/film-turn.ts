@@ -63,19 +63,19 @@ export function pictureAt(ends: readonly number[], at: number): number {
 /**
  * Where the film goes, 0..1 of its length: the start of the picture after the
  * one at `at`, or of the one before it. On from the last picture is `end` —
- * where the page after the film begins, else the film's own end, from which it
- * starts over. Back from the first is its start.
+ * where the page after the film begins; with no such page the film starts over,
+ * and a stopped one could not do that from its own end. Back from the first is
+ * its start.
  */
 export function turnTo(
 	ends: readonly number[],
 	at: number,
 	step: TurnStep,
-	end = 1,
+	end?: number,
 ): number {
 	const on = pictureAt(ends, at);
 	if (step === -1) return on < 2 ? 0 : (ends[on - 2] ?? 0) + TURN_IN;
 	const next = ends[on];
-	return on >= ends.length - 1 || next === undefined
-		? Math.min(1, end + TURN_IN)
-		: next + TURN_IN;
+	if (on < ends.length - 1 && next !== undefined) return next + TURN_IN;
+	return end === undefined ? 0 : Math.min(1, end + TURN_IN);
 }

@@ -131,11 +131,10 @@ interface UseSwipeCardArgs {
 	 */
 	onTapTarget?: (target: string, x?: number) => void;
 	/**
-	 * A finger held still on the bare face, and then its lift (phase1685): the
-	 * film in front waits while it is down. Nothing is dispatched for a tap
-	 * that became a hold.
+	 * A finger held still on the bare face (phase1685): it stops the film in
+	 * front. Nothing is dispatched for a tap that became a hold.
 	 */
-	onHold?: (on: boolean) => void;
+	onHold?: () => void;
 }
 
 interface UseSwipeCardResult {
@@ -263,8 +262,7 @@ export function useSwipeCard({
 	 */
 	const tapSlot = useSharedValue<TapSlot>({ target: null });
 	const tapStatus = useSharedValue<TapStatus>({ active: false });
-	/** A hold is stopping the film; and whether this touch ever became one. */
-	const holding = useSharedValue(false);
+	/** Whether this touch became a hold. */
 	const heldTouch = useSharedValue(false);
 	/**
 	 * `onPage`, read through a ref so it is NOT a gesture-memo input.
@@ -285,8 +283,8 @@ export function useSwipeCard({
 	 */
 	const handlers = useRef({ onPage, onDismissed, onTapTarget, onHold });
 	handlers.current = { onPage, onDismissed, onTapTarget, onHold };
-	const dispatchHold = useCallback((on: boolean) => {
-		handlers.current.onHold?.(on);
+	const dispatchHold = useCallback(() => {
+		handlers.current.onHold?.();
 	}, []);
 	// Mirror into the module-level slot so `dispatchTapTarget` (which runs on
 	// the JS thread via runOnJS) can reach it without a ref deref in a worklet.
@@ -551,7 +549,7 @@ export function useSwipeCard({
 					// a tap now would hide or like a card the buyer is not looking at.
 					if (committed.value) return;
 					// The finger had stopped the film (`holdGesture`): its lift is
-					// the end of that, not a tap.
+					// not a tap, which would play it on.
 					if (heldTouch.value) return;
 					// A bare tap on the face is a tap on the CARD, and says where.
 					if (target === null) {
@@ -564,11 +562,11 @@ export function useSwipeCard({
 	}, [pannable, tapStatus, tapSlot, committed, heldTouch]);
 
 	/**
-	 * A finger held still on the bare face stops the film in front until it
-	 * lifts (phase1685; a tap turns to the next picture now, so it no longer
-	 * pauses). Beside the pan and the tap, not in their exclusive: a hold that
-	 * waited for the pan to fail would begin only as the finger lifts. A touch
-	 * that began on a button or the bar has armed `tapSlot`, and is left alone.
+	 * A finger held still on the bare face stops the film in front (phase1685;
+	 * a tap turns to the next picture now, so it no longer pauses). Beside the
+	 * pan and the tap, not in their exclusive: a hold that waited for the pan to
+	 * fail would begin only as the finger lifts. A touch that began on a button
+	 * or the bar has armed `tapSlot`, and is left alone.
 	 */
 	const holdGesture = useMemo(() => {
 		return Gesture.LongPress()
@@ -577,15 +575,9 @@ export function useSwipeCard({
 			.onStart(() => {
 				if (tapSlot.value.target !== null || committed.value) return;
 				heldTouch.value = true;
-				holding.value = true;
-				runOnJS(dispatchHold)(true);
-			})
-			.onFinalize(() => {
-				if (!holding.value) return;
-				holding.value = false;
-				runOnJS(dispatchHold)(false);
+				runOnJS(dispatchHold)();
 			});
-	}, [pannable, tapSlot, committed, heldTouch, holding, dispatchHold]);
+	}, [pannable, tapSlot, committed, heldTouch, dispatchHold]);
 
 	const page = useCallback(
 		(step: PageStep) => {
