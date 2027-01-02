@@ -26,15 +26,18 @@
  *   "Sent".
  */
 import { type FinderFilters, groupsOn } from "@percho/shared/finder";
-import {
-	askingRange,
-	findByHomes,
-	homesWordsOf,
-} from "@percho/shared/finder-homes";
+import { askingRange, findByHomes } from "@percho/shared/finder-homes";
 import type { Lang } from "@percho/shared/lang";
 import { PICKS_MAX, PICKS_REASON_MAX, placesWords } from "@percho/shared/picks";
 import { useIsFocused } from "expo-router";
-import { type RefObject, useMemo, useRef, useState } from "react";
+import {
+	type ReactElement,
+	type ReactNode,
+	type RefObject,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -60,6 +63,12 @@ import { meantClients } from "../../../lib/agent/several";
 import { PICKS } from "../../../lib/agent/words";
 import { coverCardUrl, coverWideUrl } from "../../../lib/api/base";
 import { rangeShort } from "../../../lib/place/lines";
+import {
+	type Among,
+	type Asked,
+	homesSaid,
+	placesLeft,
+} from "../../../lib/search/among";
 import { whereNamed } from "../../../lib/search/where-places";
 import { colors, explore, radii } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
@@ -327,90 +336,74 @@ type Row =
 	| { key: string; kind: "tiles"; tiles: PickTile[] };
 
 /**
- * Search's own box, Filters and tags over the photographs, by the same rule
- * (phase1653; owner, 2027-01-01: 「同样的这个逻辑还有这个流程会在 agent 的
- * community picks 那个地方也会用到」): what is set here means what it means on a
- * buyer's Search. The phone finds, and no tap waits on the server. A place, or
- * a community by its name, is chosen on the page the box opens. A community is
- * opened by a tap — a photograph, a card of the map, a name — and ticked by the
- * circle beside it (phase1676). The bar stays as the list scrolls, and over the map that
- * Search's Map button turns the photographs into (phase1132).
- *
- * Also where one community is chosen, to go into a conversation by itself
- * (phase1673, `app/agent/client-community.tsx`).
+ * The communities that pass, on their photographs or on the map, each opened by
+ * a tap and ticked by the circle on it (phase1676). What is over them is the
+ * screen's: in Send picks the title and the box (`StepCommunities`), on the
+ * page of communities and homes nothing (`app/agent/client-places.tsx`).
  */
-export function StepCommunities({
-	from: { tiles, places, offers, homes, failed, retry },
+export function CommunitiesFound({
+	from: { tiles, failed, retry },
+	among,
 	filters,
-	onFilters,
+	only,
 	ticked,
 	chosen,
+	full,
+	none = "No home for sale fits all of it. Take one off above.",
+	head,
+	bar,
 	face,
 	onFace,
 	keptMap,
+	onOpen,
 	onToggle,
-	one = false,
-	button,
 }: {
-	/** What is chosen from (`usePickPlaces`). */
-	from: PickPlaces;
-	filters: FinderFilters;
-	onFilters: (patch: Partial<FinderFilters>) => void;
+	from: Pick<PickPlaces, "tiles" | "failed" | "retry">;
+	among: Among;
+	filters: Asked;
+	/** These alone, whatever passes. */
+	only?: readonly PickTile[] | undefined;
 	ticked: readonly string[];
 	/** The ticked ones as tiles: the map draws them whatever the filters say. */
 	chosen: readonly PickTile[];
+	/** As many are ticked as can be. */
+	full: boolean;
+	/** What is said when none passes. */
+	none?: string | undefined;
+	/** Over the photographs, and gone with them as they scroll. */
+	head?: ReactElement;
+	/** Under that, and it stays; over the map too. */
+	bar?: ReactNode;
 	face: "list" | "map";
 	onFace: (face: "list" | "map") => void;
 	/** Where the map was, for coming back to it. */
 	keptMap: RefObject<KeptMap | null>;
+	onOpen: (place: PickTile) => void;
 	onToggle: (id: string) => void;
-	/** Only one is chosen, and another taken in its place: the page's bar says so. */
-	one?: boolean;
-	/** Beside the title: Send picks' way to the saved lists (phase1187). */
-	button?: QuestionButton | undefined;
 }) {
-	const insets = useSafeAreaInsets();
-	/** The page of places, and what is typed on it. */
-	const [placing, setPlacing] = useState(false);
-	const [typed, setTyped] = useState("");
-	const full = !one && ticked.length >= PICKS_MAX;
-	/** A list from when the limit was ten: its own places alone, until enough are taken out. */
-	const over = chosen.length > PICKS_MAX;
-
-	const among = useMemo(() => ({ places, homes }), [places, homes]);
-	const narrowed = groupsOn(filters).length > 0;
+	const { places, homes } = among;
+	const narrowed = groupsOn(filters).length > 0 || Boolean(filters.listedDays);
 	/** What passes, as tiles; null while that is not known. */
 	const found = useMemo((): PickTile[] | null => {
-		if (!tiles || places.length === 0 || (narrowed && !homes)) return null;
-		return findByHomes(places, homes ?? new Map(), filters).flatMap(
-			(f) => tiles.get(f.place.id) ?? [],
-		);
-	}, [tiles, places, homes, filters, narrowed]);
+		if (!tiles || places.length === 0) return null;
+		const left = narrowed
+			? placesLeft(among, filters)
+			: findByHomes(places, homes ?? new Map(), filters);
+		return left?.flatMap((f) => tiles.get(f.place.id) ?? []) ?? null;
+	}, [tiles, among, places, homes, filters, narrowed]);
 	const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
-	const named = useMemo(
-		() =>
-			placing
-				? whereNamed(
-						typed,
-						offers,
-						places.filter((p) => !p.level),
-						homes,
-					)
-				: [],
-		[placing, typed, offers, places, homes],
-	);
 
 	const saysOf = (tile: PickTile): PickSays => {
 		const place = byId.get(tile.id);
 		if (tile.kind === "city" || !place)
 			return tile.price ? { price: tile.price } : {};
-		const live = homes?.get(tile.id);
-		const asking = askingRange(live?.homes ?? []);
+		const asking = askingRange(homes?.get(tile.id)?.homes ?? []);
+		const foot = homesSaid(among, place, filters);
 		const work = filters.commute?.to;
 		const rush = work && place.features.rush?.[work];
 		return {
 			...(asking ? { price: rangeShort(asking) } : {}),
-			...(homes ? { foot: homesWordsOf(place, live, filters) } : {}),
+			...(foot ? { foot } : {}),
 			...(rush !== undefined ? { minutes: `${rush} min` } : {}),
 		};
 	};
@@ -419,46 +412,17 @@ export function StepCommunities({
 		found === null && failed
 			? "The homes for sale didn’t load."
 			: found?.length === 0
-				? "No home for sale fits all of it. Take one off above."
+				? none
 				: null;
 	const waiting = found === null && !failed;
-	const rows: Row[] = [{ key: "bar", kind: "bar" }];
-	const shown = over ? chosen : (found ?? []);
-	if (!over && waiting) rows.push({ key: "wait", kind: "wait" });
-	if (!over && note) rows.push({ key: "note", kind: "note", words: note });
+	const rows: Row[] = bar ? [{ key: "bar", kind: "bar" }] : [];
+	const shown = only ?? found ?? [];
+	if (!only && waiting) rows.push({ key: "wait", kind: "wait" });
+	if (!only && note) rows.push({ key: "note", kind: "note", words: note });
 	for (let i = 0; i < shown.length; i += 2) {
 		const pair = shown.slice(i, i + 2);
 		rows.push({ key: pair[0]?.id ?? String(i), kind: "tiles", tiles: pair });
 	}
-
-	const bar = (
-		<View style={s.bar}>
-			<FilterBar
-				among={among}
-				filters={filters}
-				onChange={onFilters}
-				onPlace={() => setPlacing(true)}
-			/>
-		</View>
-	);
-	const putAway = () => {
-		setPlacing(false);
-		setTyped("");
-	};
-	// A page opened from the page of places is under it: that one steps aside.
-	const focused = useIsFocused();
-	const pick = (id: string) => {
-		onToggle(id);
-		if (one) putAway();
-	};
-	const look = (place: PickTile) => {
-		const on = ticked.includes(place.id);
-		lookAtPlace(place, {
-			on,
-			...(full && !on ? { full: PICKS_MAX } : {}),
-			toggle: () => pick(place.id),
-		});
-	};
 
 	return (
 		<View style={s.list}>
@@ -470,22 +434,12 @@ export function StepCommunities({
 				// Every tile's tick, and the row over them, are drawn from here.
 				extraData={{ filters, ticked, homes }}
 				keyExtractor={(r) => r.key}
-				ListHeaderComponent={
-					one ? null : (
-						<View style={s.listHead}>
-							<Question
-								title="Choose communities"
-								line={`Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`}
-								button={button}
-							/>
-						</View>
-					)
-				}
-				// Over the first of the data stands the header, where there is one.
-				stickyHeaderIndices={[one ? 0 : 1]}
+				ListHeaderComponent={head ?? null}
+				// The header is 0; the row is the first of the data.
+				stickyHeaderIndices={bar ? [head ? 1 : 0] : []}
 				renderItem={({ item }) =>
 					item.kind === "bar" ? (
-						bar
+						<>{bar}</>
 					) : item.kind === "wait" ? (
 						<ActivityIndicator style={s.wait} color={colors.ink3} />
 					) : item.kind === "note" ? (
@@ -512,7 +466,7 @@ export function StepCommunities({
 										says={saysOf(p)}
 										on={on}
 										blocked={!on && full}
-										onOpen={() => look(p)}
+										onOpen={() => onOpen(p)}
 										onPick={() => onToggle(p.id)}
 									/>
 								);
@@ -535,7 +489,7 @@ export function StepCommunities({
 						note={note}
 						waiting={waiting}
 						kept={keptMap}
-						onOpen={look}
+						onOpen={onOpen}
 						onToggle={onToggle}
 						onList={() => onFace("list")}
 					/>
@@ -547,6 +501,118 @@ export function StepCommunities({
 					onPress={() => onFace("map")}
 				/>
 			)}
+		</View>
+	);
+}
+
+/**
+ * Search's own box, Filters and tags over the photographs, by the same rule
+ * (phase1653; owner, 2027-01-01: 「同样的这个逻辑还有这个流程会在 agent 的
+ * community picks 那个地方也会用到」): what is set here means what it means on a
+ * buyer's Search. The phone finds, and no tap waits on the server. A place, or
+ * a community by its name, is chosen on the page the box opens. A community is
+ * opened by a tap — a photograph, a card of the map, a name — and ticked by the
+ * circle beside it (phase1676). The bar stays as the list scrolls, and over the
+ * map that Search's Map button turns the photographs into (phase1132).
+ */
+export function StepCommunities({
+	from,
+	filters,
+	onFilters,
+	ticked,
+	chosen,
+	face,
+	onFace,
+	keptMap,
+	onToggle,
+	button,
+}: {
+	/** What is chosen from (`usePickPlaces`). */
+	from: PickPlaces;
+	filters: FinderFilters;
+	onFilters: (patch: Partial<FinderFilters>) => void;
+	ticked: readonly string[];
+	/** The ticked ones as tiles. */
+	chosen: readonly PickTile[];
+	face: "list" | "map";
+	onFace: (face: "list" | "map") => void;
+	keptMap: RefObject<KeptMap | null>;
+	onToggle: (id: string) => void;
+	/** Beside the title: Send picks' way to the saved lists (phase1187). */
+	button?: QuestionButton | undefined;
+}) {
+	const { tiles, places, offers, homes } = from;
+	const insets = useSafeAreaInsets();
+	/** The page of places, and what is typed on it. */
+	const [placing, setPlacing] = useState(false);
+	const [typed, setTyped] = useState("");
+	const full = ticked.length >= PICKS_MAX;
+
+	const among = useMemo(() => ({ places, homes }), [places, homes]);
+	const named = useMemo(
+		() =>
+			placing
+				? whereNamed(
+						typed,
+						offers,
+						places.filter((p) => !p.level),
+						homes,
+					)
+				: [],
+		[placing, typed, offers, places, homes],
+	);
+	const putAway = () => {
+		setPlacing(false);
+		setTyped("");
+	};
+	// A page opened from the page of places is under it: that one steps aside.
+	const focused = useIsFocused();
+	const look = (place: PickTile) => {
+		const on = ticked.includes(place.id);
+		lookAtPlace(place, {
+			on,
+			...(full && !on ? { full: PICKS_MAX } : {}),
+			toggle: () => onToggle(place.id),
+		});
+	};
+
+	return (
+		<View style={s.list}>
+			<CommunitiesFound
+				from={from}
+				among={among}
+				filters={filters}
+				// A list from when the limit was ten: its own places alone, until
+				// enough are taken out.
+				only={chosen.length > PICKS_MAX ? chosen : undefined}
+				ticked={ticked}
+				chosen={chosen}
+				full={full}
+				head={
+					<View style={s.listHead}>
+						<Question
+							title="Choose communities"
+							line={`Pick up to ${PICKS_MAX}. Your client gets a video tour of each, with the homes for sale in your price range.`}
+							button={button}
+						/>
+					</View>
+				}
+				bar={
+					<View style={s.bar}>
+						<FilterBar
+							among={among}
+							filters={filters}
+							onChange={onFilters}
+							onPlace={() => setPlacing(true)}
+						/>
+					</View>
+				}
+				face={face}
+				onFace={onFace}
+				keptMap={keptMap}
+				onOpen={look}
+				onToggle={onToggle}
+			/>
 			<Modal
 				visible={placing && focused}
 				animationType="fade"
@@ -572,7 +638,7 @@ export function StepCommunities({
 							const place = tiles?.get(row.id);
 							if (place) look(place);
 						}}
-						pick={{ isOn: (id) => ticked.includes(id), full, onPick: pick }}
+						pick={{ isOn: (id) => ticked.includes(id), full, onPick: onToggle }}
 						onDone={putAway}
 					/>
 				</View>

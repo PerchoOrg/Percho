@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 04:57 UTC — phase1678: communities and homes chosen on one page
+
+**Objective**: the owner, of the ＋ with a row for one community and a row for homes: 「能把community和home合成一起吗？在同一个search里加filtering不就行了？」. Two ways on `/demos/one-page-v1` (phase1677): a switch under the box, or a "Show" inside Filters. 「a」, the switch.
+**What it is** (`apps/mobile/app/agent/client-places.tsx`, in place of `client-homes.tsx` and `client-community.tsx`): the ＋ of a conversation, with a client or with another agent, has Community Picks, "Communities and homes", Photos and videos. The page has one box (a city, a community, a school, an address, an FMLS number, a portal's link), one Filters, one map, and under the box a switch, Communities | Homes. The place, the conditions, the map's area and what is ticked stay as it is turned. Up to five of either kind are ticked, seen as small photos over the button, and each goes as its own card; to someone with no account as links, recorded once they have gone.
+**Actions**:
+- `lib/search/among.ts`: the page's communities under the homes' own condition, how lately a home was listed (`communities`, `placesLeft`, `homesSaid`); Send picks and Search are as they were.
+- `lib/agent/home-search.ts`: `eitherNamed` for what is typed. With Homes up a name gives "Homes in Windward", which narrows, and the community under it, to open or tick. A community with no tour has its homes alone. `linksText` says both kinds.
+- `CommunitiesFound` is out of `StepCommunities` (`components/agent/picks/steps.tsx`), `HomesFound` out of the old page; both maps keep one area (`kept`). `usePickPlaces` hands its pool to `useSendHomes`, so it is not asked for twice. `FilterBar` has room under its box (`under`).
+- `lib/usage/people.ts` (web): the new page's name; the two old ones stay, phones still have them.
+**Decisions**: the list of Community Picks stays a row of its own: it has a name, a note and a page the client answers on, and one chooser must not end in either a card or a list (phase1176). It opens on Communities. Where no community with a tour fits but homes do, Communities says so and how many.
+**Checks**: `pnpm typecheck`, `pnpm lint`, all tests and the unreachable scan. In a muted simulator with a stand-in for the server (the live site's 889 communities, 4,419 homes), removed since: both lists and both maps, the switch with conditions and ticks kept; "4+ beds" and "Last 7 days" as 53 communities and 59 homes; a name, an address, a community with no tour; a sixth refused on the list and on a home's page; Select and Remove on a community's page; sent to a client with one failure, where the second try kept the first's id; to another agent; as links, where a closed sheet sent nothing; the homes failing to load, and Try again. Send picks' second step is unchanged.
+**Not checked**: a real phone, Android, two real accounts.
+**Next steps**: the OTA, on his word, on the bases of phase1676.1. Phones have the two rows until then. Kit: `~/.config/percho/session-notes/communities-and-homes-2027-01-01/`.
+
 ## 2027-01-02 04:49 UTC — phase1676.1: OTA of looking at a place before it is picked, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1676 with phase1673 and phase1674; those two went out just before, from their own session (phase1674.1), and this is on top of them.

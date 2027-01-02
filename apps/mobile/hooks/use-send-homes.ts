@@ -9,9 +9,8 @@ import { useEffect, useMemo, useState } from "react";
 import { getAllHomes, getHomesToSearch } from "../lib/agent/api";
 import { type HomesAmong, homesAmong } from "../lib/agent/home-search";
 import { namedPlaces } from "../lib/search/where-places";
-import { useFunnelStore } from "../state/funnel";
 import { askHomes } from "../state/live-homes";
-import { useFeedPool } from "./use-feed-pool";
+import type { useFeedPool } from "./use-feed-pool";
 
 export interface SendHomes {
 	/** As the server orders them; null until read. */
@@ -23,15 +22,16 @@ export interface SendHomes {
 	retry: () => void;
 }
 
-/** `client`: their key, for where their lists and hearts are; none in a conversation with an agent. */
-export function useSendHomes(client: string | undefined): SendHomes {
-	const stage = useFunnelStore((s) => s.stage);
-	const { pool, offline, retry } = useFeedPool({
-		stage,
-		cities: [],
-		likedCommunityIds: [],
-		enabled: true,
-	});
+export function useSendHomes(
+	/** Their key, for where their lists and hearts are; none in a conversation with an agent. */
+	client: string | undefined,
+	/** The pool the communities beside the homes were made from (`usePickPlaces`). */
+	{
+		pool,
+		offline,
+		retry,
+	}: Pick<ReturnType<typeof useFeedPool>, "pool" | "offline" | "retry">,
+): SendHomes {
 	const [homes, setHomes] = useState<ClientHome[] | null>(null);
 	const [facts, setFacts] = useState<LiveHomes | null>(null);
 	const [missed, setMissed] = useState(false);

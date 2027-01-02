@@ -2,18 +2,18 @@ import { communityKey, highKey } from "@percho/shared/finder";
 import { type LiveHome, traitBits } from "@percho/shared/finder-homes";
 import type { ClientHome } from "@percho/shared/messages";
 import { describe, expect, it } from "vitest";
-import { leavesNone, showWords } from "../search/among";
+import { homesSaid, leavesNone, placesLeft, showWords } from "../search/among";
 import type { NamedPlace } from "../search/where-places";
 import {
 	type HomeFilters,
 	NO_HOME_FILTERS,
+	eitherNamed,
 	homesAmong,
 	homesNamed,
-	homesText,
 	likedChips,
+	linksText,
 	namedHomes,
 	nothingNamed,
-	placesNamed,
 	searchHomes,
 } from "./home-search";
 
@@ -208,16 +208,63 @@ describe("the box", () => {
 		expect(typed("77")).toEqual([]);
 	});
 
-	it("names places with how many homes are for sale in each", () => {
-		const rows = (words: string) =>
-			placesNamed(words, AMONG).map((r) => [r.key, r.sub]);
-		expect(rows("windward")).toEqual([
-			["Windward|community:wind", "Community · Alpharetta · 1 home"],
+	// Windward has a tour; Park Meadows has homes for sale and none.
+	const TOURED = {
+		places: [WIND],
+		offers: { areas: [], cities: [] },
+		homes: FACTS,
+	};
+	const rows = (
+		words: string,
+		kind: "communities" | "homes",
+		among: typeof AMONG | null = AMONG,
+	) =>
+		eitherNamed(words, kind, TOURED, among).map((r) => [
+			r.key,
+			r.name,
+			r.sub,
+			r.homes ?? false,
 		]);
-		expect(rows("suwanee")).toEqual([["Suwanee|GA", "City · 2 homes"]]);
-		expect(rows("north gwin")).toEqual([
-			[NORTH, "High school · Gwinnett County · 1 home"],
+
+	it("with homes up, names the homes in a place, and the community to pick under them", () => {
+		expect(rows("windward", "homes")).toEqual([
+			["Windward|community:wind", "Homes in Windward", "1 for sale", true],
+			[undefined, "Windward", expect.stringContaining("Alpharetta"), false],
 		]);
+		expect(rows("suwanee", "homes")).toEqual([
+			["Suwanee|GA", "Suwanee", "City · 2 homes", false],
+		]);
+		expect(rows("north gwin", "homes")).toEqual([
+			[
+				NORTH,
+				expect.any(String),
+				"High school · Gwinnett County · 1 home",
+				false,
+			],
+		]);
+	});
+
+	it("offers a community with no tour as its homes alone, whichever is up", () => {
+		const park = [
+			[
+				"Park Meadows|community:park",
+				"Homes in Park Meadows",
+				"2 for sale",
+				true,
+			],
+		];
+		expect(rows("park mea", "homes")).toEqual(park);
+		expect(rows("park mea", "communities")).toEqual(park);
+	});
+
+	it("with communities up, names the one to pick, before the homes are in too", () => {
+		const wind = [
+			[undefined, "Windward", expect.stringContaining("Alpharetta"), false],
+		];
+		expect(rows("windward", "communities")).toEqual(wind);
+		expect(rows("windward", "communities", null)).toEqual(wind);
+		expect(rows("windward", "homes", null)).toEqual(wind);
+		expect(rows("park mea", "communities", null)).toEqual([]);
 	});
 
 	it("says what was not found", () => {
@@ -234,15 +281,80 @@ describe("the box", () => {
 	});
 });
 
-describe("homesText", () => {
-	it("is a home's address over its page, for one and for several", () => {
-		expect(homesText("Vivian", [home({})])).toBe(
-			"Vivian, a home I’d like you to see: 412 Meadow Park Ln\nhttps://www.percho.co/v/fmls/1",
+describe("communities under the same conditions", () => {
+	const both = { ...AMONG, communities: true as const };
+	const left = (over: Partial<HomeFilters>) =>
+		placesLeft(both, f(over))?.map((p) => p.place.id);
+
+	it("keeps a community with a home that fits, how lately it was listed too", () => {
+		expect(left({ kinds: ["townhome"] })).toEqual(["park"]);
+		expect(left({ listedDays: 7 })).toEqual(["park"]);
+		expect(left({ listedDays: 30 })).toEqual(["park", "wind"]);
+		// One home is new and another has a basement: no one home is both.
+		expect(left({ listedDays: 7, traits: ["basement"] })).toEqual([]);
+	});
+
+	it("does not know how lately before the homes to send are in", () => {
+		const early = {
+			places: both.places,
+			homes: FACTS,
+			communities: true as const,
+		};
+		expect(placesLeft(early, f({ listedDays: 7 }))).toBeNull();
+		expect(showWords(early, f({ listedDays: 7 }))).toBe("Done");
+		expect(leavesNone(early, NO_HOME_FILTERS, { listedDays: 7 })).toBe(false);
+	});
+
+	it("counts communities on the sheets, and greys what leaves none", () => {
+		expect(showWords(both, NO_HOME_FILTERS)).toBe("Show 2 communities");
+		expect(showWords(both, f({ listedDays: 7 }))).toBe("Show 1 community");
+		expect(leavesNone(both, f({ listedDays: 7 }), { duesMax: 200 })).toBe(
+			false,
 		);
 		expect(
-			homesText("Vivian", [home({}), home({ address: "9 Elm St", url: null })]),
+			leavesNone(both, f({ listedDays: 7 }), { where: ["Alpharetta|GA"] }),
+		).toBe(true);
+	});
+
+	it("says how many of a community's homes fit, of all it has", () => {
+		expect(homesSaid(both, PARK, NO_HOME_FILTERS)).toBe("2 for sale");
+		expect(homesSaid(both, PARK, f({ listedDays: 7 }))).toBe(
+			"1 of 2 homes fit",
+		);
+	});
+});
+
+describe("linksText", () => {
+	const a = {
+		what: "home" as const,
+		name: "412 Meadow Park Ln",
+		url: "https://www.percho.co/v/fmls/1",
+	};
+	const wind = {
+		what: "community" as const,
+		name: "Windward",
+		url: "https://www.percho.co/c/windward",
+	};
+
+	it("is what it is called over its page, for one and for several", () => {
+		expect(linksText("Vivian", [a])).toBe(
+			"Vivian, a home I’d like you to see: 412 Meadow Park Ln\nhttps://www.percho.co/v/fmls/1",
+		);
+		expect(linksText("Vivian", [wind])).toBe(
+			"Vivian, a community I’d like you to see: Windward\nhttps://www.percho.co/c/windward",
+		);
+		expect(
+			linksText("Vivian", [a, { ...a, name: "9 Elm St", url: null }]),
 		).toBe(
 			"Vivian, 2 homes I’d like you to see:\n\n412 Meadow Park Ln\nhttps://www.percho.co/v/fmls/1\n\n9 Elm St",
 		);
+	});
+
+	it("says both kinds, and keeps the order they were picked in", () => {
+		const text = linksText("Lily", [a, wind, a]);
+		expect(text).toMatch(
+			/^Lily, a community and 2 homes I’d like you to see:\n/,
+		);
+		expect(text.indexOf("Meadow")).toBeLessThan(text.indexOf("Windward"));
 	});
 });

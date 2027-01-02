@@ -309,7 +309,8 @@ export function screenOf(path: string): string {
   const [, first = '', second = ''] = path.split(/[/?]/);
   if (first === 'agent') {
     if (second === 'picks') return 'Agent: Community Picks';
-    if (second === 'clients' || second === 'client-homes' || second === 'client-community')
+    // `client-homes` and `client-community` are one page since phase1678, `client-places`.
+    if (['clients', 'client-places', 'client-homes', 'client-community'].includes(second))
       return 'Agent: clients';
     if (second === 'join') return 'Agent: signing up';
     if (second === 'spotlights' || second === 'new' || second.length === 36)
