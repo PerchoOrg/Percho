@@ -1,4 +1,8 @@
-import { NO_FILTERS, groupsOn } from "@percho/shared/finder";
+import {
+	type FinderFilters,
+	NO_FILTERS,
+	groupsOn,
+} from "@percho/shared/finder";
 import {
 	type Found,
 	askingRange,
@@ -227,8 +231,8 @@ import { hasLink } from "@percho/shared/lookup";
  * (`components/search/MapRail.tsx`). A tap on a mark no longer opens its page:
  * it brings its card up, and the CARD opens the place — a filmed community on
  * its film, in a deck of the rail's filmed communities (phase1083); one with
- * no film, and a home, on its page. Swiping the rail rings
- * the mark each card belongs to. It is not the sheet the notes above are
+ * no film, and a home, on its page. Swiping the rail rings the mark each card
+ * belongs to and brings the map to it (phase1661, below). It is not the sheet the notes above are
  * about — it is one card high, and the map stays the subject. A typed search
  * has its cards down the page instead (phase1500).
  *
@@ -236,6 +240,26 @@ import { hasLink } from "@percho/shared/lookup";
  * search's marks: 「在地图上应该也有方式可以直接打开」): the first tap brings the
  * card up and rings the mark, a tap on the ringed one opens it. For every level,
  * on the rail and over a search. A house found by its address opens at once.
+ *
+ * ── The map and the row go together (phase1661) ─────────────────────────────
+ * Owner, 2027-01-01: 「滑底下的列表，它会在地图里 highlight，但是没有居中 …
+ * 先不说放大，就先居中 … 地图和列表一个互相辉映的关系」, and of the one card a
+ * zoomed-out map had: 「也不要只放一个亚特兰大的 Greater Atlanta」.
+ *
+ *   · a swipe to another card brings its place to the middle of what is clear
+ *     of the map, as close in as it was. A tap on a mark does not: the second
+ *     tap opens it, and it must be under the finger still.
+ *   · the row stays as it was while it is swiped along (`KeptRow`): the map
+ *     did not move until now because the places coming into view would change
+ *     the row under the finger. The buyer's own move of the map, other
+ *     conditions, or a mark that has no card in it, and it is a new row. The
+ *     move itself is `use-following-map.ts`, the agent's two maps' as well.
+ *   · while the map shows counts, the cities in view come after the metro
+ *     areas, a few of the north first (`lib/search/map-row.ts`); under the
+ *     finder's conditions, the communities they leave. They are in the counts:
+ *     the one whose card is up is taken out of its count and has its mark.
+ *   · where fewer than eight are in view, at any zoom, the nearest past the
+ *     edges come after them. A street with one film had one card.
  *
  * ── Cities and metro areas open (phase1468) ─────────────────────────────────
  * Owner, 2026-12-29: 「点放大后击不了城市或者都会区」. A filmed city was one of
@@ -262,7 +286,14 @@ import { hasLink } from "@percho/shared/lookup";
  * no tap is involved, and this map's taps are not to be relied on.
  */
 import { router, useLocalSearchParams } from "expo-router";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import {
 	Keyboard,
 	Platform,
@@ -316,6 +347,7 @@ import {
 import { useAreas } from "../../hooks/use-areas";
 import { useBasicNames } from "../../hooks/use-basic-names";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { useFollowingMap } from "../../hooks/use-following-map";
 import { useLiveHomes } from "../../hooks/use-live-homes";
 import { useLookupPreview } from "../../hooks/use-lookup-preview";
 import { useMapContent } from "../../hooks/use-map-content";
@@ -341,7 +373,6 @@ import {
 import { placeOfPath } from "../../lib/place/list-cards";
 import { openCards, openPlace } from "../../lib/place/open-card";
 import {
-	type MapRegion,
 	type SchoolPin,
 	proficiencyStep,
 	schoolNote,
@@ -377,6 +408,7 @@ import {
 } from "../../lib/search/map-looks";
 import {
 	HOLD_AREA,
+	type PlaceCluster,
 	clusterAt,
 	clusterPlaces,
 	countsBeside,
@@ -387,6 +419,7 @@ import {
 	standingApart,
 	zoomRegionFor,
 } from "../../lib/search/map-places";
+import { citiesInTurn, nextAfter, withKept } from "../../lib/search/map-row";
 import type { SearchCommunity } from "../../lib/search/search-dto";
 import { beginsWord, matchPlaces } from "../../lib/search/typed";
 import {
@@ -427,6 +460,13 @@ function tapLog(what: string, detail?: unknown): void {
 	console.warn(`[map-tap] ${what}`, detail === undefined ? "" : detail);
 }
 
+/** A place on the map as its card of the row. */
+const cardOf = (p: OpenPlace): RowCard => ({
+	path: p.path,
+	at: { lat: p.lat, lng: p.lng },
+	...p.card,
+});
+
 /** How far outside its label a name still takes the tap, in screen points.
  *  Little: past it, the tap is for the photograph beside it. */
 const NAME_REACH_PX = 4;
@@ -459,8 +499,24 @@ type OpenPlace = {
 	card: Omit<MapRailCard, "path">;
 };
 
+/** What the row may come to hold: its card is made only once it does. */
+type RowPlace = Point & { path: string; whole: () => OpenPlace };
+/** A card of the row, and where its place is: a swipe to it takes the map there. */
+type RowCard = MapRailCard & { at: Point | null };
+/** The row as it was when it was first swiped along. */
+type KeptRow = {
+	cards: readonly RowCard[];
+	/** The communities with no film the map had drawn. */
+	basics: readonly SearchCommunity[];
+	/** Under other conditions, or once the homes' prices are in, it is another row. */
+	filters: FinderFilters;
+	priced: boolean;
+};
+
 /** Most cards of places with no film in the row, where a view has no film. */
 const BASIC_ROW = 20;
+/** Most cards after the metro areas', zoomed out. */
+const FAR_ROW = 20;
 
 /** Landing spans for the `?focusLat=` deep link — the feed header's Map
  *  button on a community / home card (owner, 2026-09-14: land on the card's
@@ -647,6 +703,11 @@ export default function SearchTab() {
 	);
 	const entryById = useMemo(
 		() => new Map(finder.entries.map((e) => [e.id, e])),
+		[finder.entries],
+	);
+	/** Where each stands in the list: the map's row has them in the same order. */
+	const placeInList = useMemo(
+		() => new Map(finder.entries.map((e, i) => [e.id, i])),
 		[finder.entries],
 	);
 	/** A community on a card: the prices asked there now, and how many of its
@@ -972,12 +1033,31 @@ export default function SearchTab() {
 	// deliberately not surfaced: the tab's own job is searching, and it still
 	// works — the map is only without its county lines.
 	const { areas: areaData } = useAreas();
-	/** What the map is currently showing — the whole tab keys off it now:
-	 *  the zoom bands, the viewport feed, the school layer, the labels. Only
-	 *  `onRegionChangeComplete` writes it, which fires when a gesture ENDS,
-	 *  not through the pan, so this is a handful of renders and not a stream
-	 *  of them. */
-	const [region, setRegion] = useState<MapRegion>(METRO_REGION);
+	/** The map, and what it is currently showing (`region`) — the whole tab keys
+	 *  off it now: the zoom bands, the viewport feed, the school layer, the
+	 *  labels. It is written as a gesture ENDS, not through the pan, so this is
+	 *  a handful of renders and not a stream of them.
+	 *
+	 *  The row being swiped along (`keptRow`) stays as it is while the map goes
+	 *  from one of its places to the next (phase1661). Any other move of the map
+	 *  (`setRegion`) is a new view, and a new row. */
+	const {
+		region,
+		setRegion,
+		held: keptRow,
+		hold: setKeptRow,
+		finger,
+		follow,
+		onTouchStart,
+		onRegionChangeComplete,
+	} = useFollowingMap<KeptRow>(mapRef, METRO_REGION);
+	const kept =
+		keptRow &&
+		!searching &&
+		keptRow.filters === finderFilters &&
+		keptRow.priced === (liveHomes !== null)
+			? keptRow
+			: null;
 
 	// ── The zoom bands ────────────────────────────────────────────────────────
 	/** Past the city band the map has CONTENT — dots, and the viewport feed
@@ -1167,8 +1247,6 @@ export default function SearchTab() {
 		if (placeOfPath(path)) openAmong(cardPaths, path);
 		else router.push(path);
 	};
-	/** Where the finger last came down, in the map's own points; a new one each time. */
-	const finger = useRef<{ x: number; y: number } | null>(null);
 	/** The touch that brought the last card up. */
 	const raisedBy = useRef<{ x: number; y: number } | null>(null);
 	/**
@@ -1178,9 +1256,14 @@ export default function SearchTab() {
 	 * no card. `on` is whether the tap was on the mark, not only nearest to it.
 	 */
 	const pressMark = (path: string, on = true) => {
+		// Not in the row being swiped along: its card is in that of this view.
+		if (kept && !cardPaths.includes(path)) setKeptRow(null);
 		// A place with no film has its card on the rail once it is tapped.
 		if (basicPoints.some((p) => p.path === path)) setTappedBasic(path);
-		else if (!cardPaths.includes(path)) {
+		else if (
+			!cardPaths.includes(path) &&
+			!filmCards.some((c) => c.path === path)
+		) {
 			navigateTo(path);
 			return;
 		}
@@ -1285,7 +1368,7 @@ export default function SearchTab() {
 				best = { path, d, at };
 			}
 		};
-		for (const p of openPlaces) consider(p.path, p);
+		for (const p of placeMarks) consider(p.path, p);
 		for (const c of films) {
 			const at = pointOf(c);
 			if (at) consider(`/community/${c.slug}`, at);
@@ -1297,7 +1380,7 @@ export default function SearchTab() {
 			}
 		}
 		// A count beside a photograph: the nearer of the two has the tap.
-		const count = clusterAt(placeClusters, tap, region, mapSize);
+		const count = clusterAt(counts, tap, region, mapSize);
 		if (count && (!best || px(count.lat, count.lng) < best.d)) {
 			zoomToPlace(tap);
 			return;
@@ -1371,39 +1454,119 @@ export default function SearchTab() {
 	 *  exception to "a tap never re-frames the map" (2026-09-13), by the
 	 *  owner's word (phase536, `zoomToPlace`). */
 	const livePlaces = useMapPlaces();
-	const placeClusters = useMemo(() => {
-		if (searching) return foundMarks.groups;
-		if (cityBand) return [];
-		// Under the finder's conditions, what they leave.
-		if (found) {
-			return clusterPlaces(
-				found.flatMap((e) => {
-					// A city and a metro area have marks of their own (`openPlaces`).
-					if (e.level) return [];
-					const at = pointOf(e.card);
-					return at ? [{ name: e.card.name, ...at }] : [];
-				}),
+	/** The filmed cities, each with its card. */
+	const cityPlaces = useMemo(
+		() =>
+			citiesInTurn(
+				livePlaces.filter((p) => p.kind === "city"),
+				pool,
+			).map((p): OpenPlace => {
+				// Its figures are on its card in the pool.
+				const unit = pool.geoUnits.find((u) => u.citySlug === p.slug);
+				const thumbUrl = p.posterUrl ?? unit?.heroUrl;
+				return {
+					path: `/city/${p.slug}`,
+					name: p.name,
+					lat: p.lat,
+					lng: p.lng,
+					look: "city",
+					card: {
+						kind: "area",
+						lines: cityLines({
+							name: p.name,
+							...(p.state ? { state: p.state } : {}),
+							...(p.county ? { county: p.county } : {}),
+							...(unit?.glance ? { glance: unit.glance } : {}),
+						}),
+						...(thumbUrl ? { thumbUrl } : {}),
+					},
+				};
+			}),
+		[livePlaces, pool],
+	);
+	/**
+	 * What the row is filled from, in view and past the edges (phase1661; owner,
+	 * 2027-01-01: 「底下的列表也不要只放一个…Greater Atlanta」): while the map shows
+	 * counts the cities, and closer in, or under the finder's conditions, the
+	 * filmed communities those leave.
+	 */
+	const rowFrom = useMemo((): readonly RowPlace[] => {
+		if (searching) return [];
+		if (!cityBand && !found) {
+			return cityPlaces.map((p) => ({ ...p, whole: () => p }));
+		}
+		const cards = found
+			? found.flatMap((e) => (e.level ? [] : [e.card]))
+			: pool.communities;
+		return cards.flatMap((c): RowPlace[] => {
+			const at = pointOf(c);
+			if (!at) return [];
+			const path = `/community/${c.slug}`;
+			const whole = (): OpenPlace => ({
+				path,
+				name: c.name,
+				...at,
+				look: "community",
+				card: {
+					kind: "community",
+					lines: cardLines(c),
+					...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
+				},
+			});
+			return [{ path, ...at, whole }];
+		});
+	}, [searching, cityBand, found, cityPlaces, pool.communities, cardLines]);
+	const farRow = useMemo(
+		() =>
+			cityBand
+				? []
+				: placesInView(rowFrom, region)
+						.slice(0, FAR_ROW)
+						.map((p) => p.whole()),
+		[cityBand, rowFrom, region],
+	);
+	/** The counts, without the place at `but`, which has a mark of its own. */
+	const countsWithout = useCallback(
+		(but?: string): PlaceCluster[] => {
+			if (searching) return foundMarks.groups;
+			if (cityBand) return [];
+			// Under the finder's conditions, what they leave.
+			if (found) {
+				return clusterPlaces(
+					found.flatMap((e) => {
+						// A city and a metro area have marks of their own (`openPlaces`).
+						if (e.level || `/community/${e.card.slug}` === but) return [];
+						const at = pointOf(e.card);
+						return at ? [{ name: e.card.name, ...at }] : [];
+					}),
+					region,
+					mapSize,
+				);
+			}
+			return countsBeside(
+				clusterPlaces(
+					livePlaces.filter((p) => `/${p.kind}/${p.slug}` !== but),
+					region,
+					mapSize,
+				),
+				(pool.areas ?? []).flatMap((u) => (u.areaSlug ? [u.centroid] : [])),
 				region,
 				mapSize,
+				LOOKS.area.r,
 			);
-		}
-		return countsBeside(
-			clusterPlaces(livePlaces, region, mapSize),
-			(pool.areas ?? []).flatMap((u) => (u.areaSlug ? [u.centroid] : [])),
+		},
+		[
+			searching,
+			foundMarks,
+			cityBand,
+			found,
 			region,
 			mapSize,
-			LOOKS.area.r,
-		);
-	}, [
-		searching,
-		foundMarks,
-		cityBand,
-		found,
-		region,
-		mapSize,
-		livePlaces,
-		pool.areas,
-	]);
+			livePlaces,
+			pool.areas,
+		],
+	);
+	const placeClusters = useMemo(() => countsWithout(), [countsWithout]);
 	/** The counties' names go once the map is about its content. */
 	const countiesNamed =
 		!homesBand && region.latitudeDelta <= COUNTY_NAME_MAX_DELTA;
@@ -1482,29 +1645,7 @@ export default function SearchTab() {
 					: [],
 			);
 		}
-		return placesInView(livePlaces, region).flatMap((p) => {
-			if (p.kind !== "city") return [];
-			// Its figures are on its card in the pool.
-			const unit = pool.geoUnits.find((u) => u.citySlug === p.slug);
-			const thumbUrl = p.posterUrl ?? unit?.heroUrl;
-			return {
-				path: `/city/${p.slug}`,
-				name: p.name,
-				lat: p.lat,
-				lng: p.lng,
-				look: "city" as const,
-				card: {
-					kind: "area" as const,
-					lines: cityLines({
-						name: p.name,
-						...(p.state ? { state: p.state } : {}),
-						...(p.county ? { county: p.county } : {}),
-						...(unit?.glance ? { glance: unit.glance } : {}),
-					}),
-					...(thumbUrl ? { thumbUrl } : {}),
-				},
-			};
-		});
+		return placesInView(cityPlaces, region);
 	}, [
 		searching,
 		foundPlaces,
@@ -1512,8 +1653,7 @@ export default function SearchTab() {
 		found,
 		cityBand,
 		pool.areas,
-		pool.geoUnits,
-		livePlaces,
+		cityPlaces,
 		region,
 	]);
 
@@ -1524,7 +1664,7 @@ export default function SearchTab() {
 		tap: LatLng,
 		films: readonly { slug: string; lat?: number; lng?: number }[],
 	): string | undefined => {
-		const place = openPlaces.find((p) =>
+		const place = placeMarks.find((p) =>
 			clusterAt([p], tap, region, mapSize, LOOKS[p.look].r),
 		);
 		if (place) return place.path;
@@ -1549,7 +1689,7 @@ export default function SearchTab() {
 	 *  keeps it one flight. */
 	const lastPlaceZoom = useRef(0);
 	const zoomToPlace = (tap: LatLng): boolean => {
-		const hit = clusterAt(placeClusters, tap, region, mapSize);
+		const hit = clusterAt(counts, tap, region, mapSize);
 		if (!hit) return false;
 		lastPlaceZoom.current = Date.now();
 		tapLog("place mark: zoom in", { count: hit.count });
@@ -1696,12 +1836,16 @@ export default function SearchTab() {
 			setRegion(target);
 		}, FOCUS_FLY_DELAY_MS);
 		return () => clearTimeout(t);
-	}, [focusLat, focusLng, focusKind, mapReady]);
+	}, [focusLat, focusLng, focusKind, mapReady, setRegion]);
 
 	/** What the marks draw from: a typed question shows what IT found, and
 	 *  browsing shows the viewport feed. */
 	const mapFeed = useMemo(() => {
-		const feed = mapContent.result;
+		const feed = withKept(
+			mapContent.result,
+			kept ? pool.communities : [],
+			activeMark,
+		);
 		// The finder's conditions hold on the map as on the list.
 		return feed && foundIds
 			? {
@@ -1709,7 +1853,7 @@ export default function SearchTab() {
 					communities: feed.communities.filter((c) => foundIds.has(c.id)),
 				}
 			: feed;
-	}, [mapContent.result, foundIds]);
+	}, [mapContent.result, foundIds, kept, pool.communities, activeMark]);
 	const shown = searching
 		? { communities: foundMarks.alone, listings: pinMode ? [] : foundHomes }
 		: mapFeed;
@@ -1720,7 +1864,11 @@ export default function SearchTab() {
 	// See the header. None over a typed search, which has its own answers, nor
 	// under the finder's conditions, which are only known of the filmed.
 	const basicOn = showMap && !searching && !foundIds;
-	const basicHere = useMapContent(region, basicOn && homesBand, mapBasicUrl);
+	const basicRead = useMapContent(region, basicOn && homesBand, mapBasicUrl);
+	const basicHere = useMemo(
+		() => withKept(basicRead.result, kept?.basics ?? [], activeMark),
+		[basicRead.result, kept, activeMark],
+	);
 	/** The one last tapped: its card is on the rail while its point is drawn. */
 	const [tappedBasic, setTappedBasic] = useState<string | null>(null);
 	/** Where the films' own marks stand: a point keeps clear of them, and a tap between is theirs. */
@@ -1762,7 +1910,7 @@ export default function SearchTab() {
 		);
 		if (!homesBand) return places;
 		const communities = pointsWithRoom(
-			(basicHere.result?.communities ?? []).flatMap((c) => {
+			(basicHere?.communities ?? []).flatMap((c) => {
 				const at = pointOf(c);
 				return at
 					? {
@@ -1792,7 +1940,7 @@ export default function SearchTab() {
 		homesBand,
 		marksLabelled,
 		basicNames,
-		basicHere.result,
+		basicHere,
 		filmPoints,
 		schoolPins,
 		region,
@@ -1801,54 +1949,80 @@ export default function SearchTab() {
 	]);
 
 	// ── The preview rail ──────────────────────────────────────────────────────
-	// The marks in view, as cards. The viewport feed reads 20% past each edge;
-	// a card for a mark that is off the glass would be a card for nothing.
-	const filmCards = useMemo((): MapRailCard[] => {
+	// The marks in view, as cards, and where they are few the nearest past the
+	// edges after them: the map comes to each (phase1661). Until it did, a card
+	// for a mark that is off the glass was a card for nothing.
+	const filmCards = useMemo((): RowCard[] => {
 		if (searching) return [];
-		const named = placesInView(openPlaces, region).map(
-			(n): MapRailCard => ({ path: n.path, ...n.card }),
-		);
+		const named = placesInView(openPlaces, region).map(cardOf);
+		const goingOn = (row: RowCard[]) => [
+			...row,
+			...nextAfter(row, rowFrom, region).map((p) => cardOf(p.whole())),
+		];
+		if (!cityBand) return goingOn([...named, ...farRow.map(cardOf)]);
 		const feed = mapFeed;
-		if (!cityBand || !feed) return named;
+		if (!feed) return named;
 		const inView = (lat?: number, lng?: number) =>
 			lat !== undefined &&
 			lng !== undefined &&
 			Math.abs(lat - region.latitude) <= region.latitudeDelta / 2 &&
 			Math.abs(lng - region.longitude) <= region.longitudeDelta / 2;
-		return [
+		// One the list does not hold, newer than it, comes last.
+		const inList = (id: string) => placeInList.get(id) ?? placeInList.size;
+		// A city whose card is up has its communities after it: the map was
+		// brought to it from farther out, or it was tapped.
+		const up = named.find((c) => c.path === activeMark);
+		return goingOn([
+			...(up ? [up] : []),
 			...feed.communities
 				.filter((c) => inView(c.lat, c.lng))
+				.sort((a, b) => inList(a.id) - inList(b.id))
 				.map(
-					(c): MapRailCard => ({
+					(c): RowCard => ({
 						path: `/community/${c.slug}`,
+						at: pointOf(c),
 						kind: "community",
 						// A filmed one is in the pool with its range and figures.
 						lines: cardLines(c),
 						...(c.heroUrl ? { thumbUrl: c.heroUrl } : {}),
 					}),
 				),
-			...named,
+			...named.filter((c) => c !== up),
 			...(homesBand ? feed.listings : [])
 				.filter((l) => inView(l.lat, l.lng))
 				.map(
-					(l): MapRailCard => ({
+					(l): RowCard => ({
 						path: `/listing/${l.id}`,
+						at: pointOf(l),
 						kind: "listing",
 						lines: homeLines(l),
 						...(l.coverUrl ? { thumbUrl: l.coverUrl } : {}),
 						...(l.mlsNumber ? { mlsNumber: l.mlsNumber } : {}),
 					}),
 				),
-		];
-	}, [mapFeed, searching, cityBand, homesBand, region, cardLines, openPlaces]);
+		]);
+	}, [
+		mapFeed,
+		searching,
+		cityBand,
+		homesBand,
+		region,
+		cardLines,
+		openPlaces,
+		farRow,
+		rowFrom,
+		placeInList,
+		activeMark,
+	]);
 	/**
 	 * The films' cards, with that of a place with no film before them once its
 	 * point is tapped. Where the view has no film at all the row is of the
-	 * places it does have, the most homes sold first (phase1566).
+	 * places it does have, the most homes sold first (phase1566). While it is
+	 * being swiped along it is the row it was (phase1661).
 	 */
-	const railCards = useMemo((): MapRailCard[] => {
+	const railCards = useMemo((): readonly RowCard[] => {
+		if (kept) return kept.cards;
 		const here = placesInView(basicPoints, region);
-		const cardOf = (p: OpenPlace): MapRailCard => ({ path: p.path, ...p.card });
 		const tapped = here.find((p) => p.path === tappedBasic);
 		const noFilm =
 			filmCards.length === 0 &&
@@ -1867,7 +2041,13 @@ export default function SearchTab() {
 		region,
 		cityBand,
 		mapContent.loading,
+		kept,
 	]);
+	/** Whether a card of the row is of a place in view, and not one past the edges. */
+	const isInView = (path: string) => {
+		const at = railCards.find((c) => c.path === path)?.at;
+		return !!at && placesInView([at], region).length > 0;
+	};
 	/** What has a card now: the rail's, or a search's. */
 	const cardPaths = searching
 		? foundPlaces.map((f) => f.path)
@@ -1876,11 +2056,59 @@ export default function SearchTab() {
 	 *  first — so one mark is always ringed and says which card is whose. Places
 	 *  that are only near what was asked for are not picked out. */
 	const upCard =
-		activeMark !== null && cardPaths.includes(activeMark)
+		activeMark !== null &&
+		cardPaths.includes(activeMark) &&
+		(searching || kept || isInView(activeMark))
 			? activeMark
 			: searching && foundPlaces.every((f) => f.near)
 				? null
 				: (cardPaths[0] ?? null);
+	/** While the map shows counts, the city or the community whose card is up: it
+	 *  is taken out of its count, and has a mark of its own as long as its card is. */
+	const standing = useMemo(
+		() =>
+			cityBand ? undefined : rowFrom.find((p) => p.path === upCard)?.whole(),
+		[cityBand, rowFrom, upCard],
+	);
+	/** The places the map draws as themselves, and the counts beside them. */
+	const placeMarks = useMemo(
+		() => (standing ? [...openPlaces, standing] : openPlaces),
+		[openPlaces, standing],
+	);
+	const counts = useMemo(
+		() =>
+			standing
+				? countsBeside(
+						countsWithout(standing.path),
+						[standing],
+						region,
+						mapSize,
+						LOOKS[standing.look].r,
+					)
+				: placeClusters,
+		[standing, countsWithout, placeClusters, region, mapSize],
+	);
+	/**
+	 * The row was swiped to another card: its mark is ringed and the map comes to
+	 * it, as close in as it was (phase1661). The row is held, or the places that
+	 * come into view would change it under the finger.
+	 */
+	const swipedTo = (path: string) => {
+		setActiveMark(path);
+		const at = railCards.find((c) => c.path === path)?.at;
+		if (!at) return;
+		if (basicPoints.some((p) => p.path === path)) setTappedBasic(path);
+		const row = kept ?? {
+			cards: railCards,
+			basics: basicRead.result?.communities ?? [],
+			filters: finderFilters,
+			priced: liveHomes !== null,
+		};
+		follow(at, row, mapSize, {
+			top: insets.top + TOP_GAP + topH,
+			bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
+		});
+	};
 
 	/**
 	 * The names written on the map, each on the side of its mark there is room
@@ -1909,12 +2137,12 @@ export default function SearchTab() {
 				const at = pointOf(p);
 				return at ? [{ id: p.id, name: p.name, ...at }] : [];
 			}),
-			...openPlaces.map((p) => ({ ...p, id: p.path, as: p.look })),
+			...placeMarks.map((p) => ({ ...p, id: p.path, as: p.look })),
 		];
 		return namesThatFit(
 			[
 				...always,
-				...placeClusters.map((c) => ({
+				...counts.map((c) => ({
 					id: c.key,
 					name: placesNamed ? (c.name ?? "") : "",
 					lat: c.lat,
@@ -1972,8 +2200,8 @@ export default function SearchTab() {
 		cityBand,
 		unmet,
 		hits,
-		openPlaces,
-		placeClusters,
+		placeMarks,
+		counts,
 		placesNamed,
 		shown,
 		filmed,
@@ -2348,13 +2576,8 @@ export default function SearchTab() {
 							h: e.nativeEvent.layout.height,
 						})
 					}
-					onTouchStart={(e) => {
-						// The map starts at the screen's corner: page points are its own.
-						finger.current = {
-							x: e.nativeEvent.pageX,
-							y: e.nativeEvent.pageY,
-						};
-					}}
+					// The map starts at the screen's corner: page points are its own.
+					onTouchStart={onTouchStart}
 				>
 					{/* The tap gesture wraps the MAP, not an overlay on top of it: an
 				    overlay would take the touches the map needs for pan and
@@ -2369,7 +2592,7 @@ export default function SearchTab() {
 							showsCompass={false}
 							initialRegion={METRO_REGION}
 							onMapReady={() => setMapReady(true)}
-							onRegionChangeComplete={setRegion}
+							onRegionChangeComplete={onRegionChangeComplete}
 							// Two more wires for a community tap, both funnelled through
 							// `openCommunity`'s dedupe: the marker-level event when the dot's
 							// own recognizer catches the tap, and the bare map press when
@@ -2447,7 +2670,7 @@ export default function SearchTab() {
 										<Text style={styles.countyName}>{shape.name}</Text>
 									</Marker>
 								))}
-							{placeClusters.map((p) => (
+							{counts.map((p) => (
 								<CountMark
 									// The count is in the key: a mark that does not track its
 									// view would keep a stale one if it changed in place.
@@ -2456,7 +2679,7 @@ export default function SearchTab() {
 									side={names.get(p.key)?.side}
 								/>
 							))}
-							{[...openPoints, ...openPlaces].map((p) => (
+							{[...openPoints, ...placeMarks].map((p) => (
 								<PlaceMark
 									key={p.path}
 									coordinate={{ latitude: p.lat, longitude: p.lng }}
@@ -2807,7 +3030,7 @@ export default function SearchTab() {
 						<MapRail
 							cards={railCards}
 							active={upCard}
-							onActive={setActiveMark}
+							onActive={swipedTo}
 							onOpen={navigateTo}
 						/>
 						{/* IDX rule 13.7(e)i — under any list that shows an FMLS home. */}

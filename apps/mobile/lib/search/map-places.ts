@@ -252,6 +252,33 @@ export function regionHolding(
 }
 
 /**
+ * The map moved to one place, as close in as it was (phase1661; owner,
+ * 2027-01-01: 「先不说放大，就先居中」): the place in the middle of what is clear
+ * of `edges`. The spans are left as they are, so that nothing drawn by them is
+ * reckoned anew on the way.
+ */
+export function regionCentredOn(
+	at: { lat: number; lng: number },
+	region: MapRegion,
+	mapSize: { w: number; h: number },
+	edges: Pick<MapEdges, "top" | "bottom">,
+): MapRegion {
+	const perPt = region.latitudeDelta / mapSize.h;
+	return {
+		...region,
+		latitude: at.lat + ((edges.top - edges.bottom) / 2) * perPt,
+		longitude: at.lng,
+	};
+}
+
+/**
+ * How wide the map is for its height, by what it says it shows: the same
+ * wherever it is, and another once the map itself was made longer or shorter.
+ */
+export const mapShape = (r: MapRegion): number =>
+	(r.longitudeDelta * Math.cos((r.latitude * Math.PI) / 180)) / r.latitudeDelta;
+
+/**
  * Found places as the map draws them (phase1500): each on its own where it has
  * room, and those that would lie over each other as one count. The one whose
  * card is up always stands alone.
