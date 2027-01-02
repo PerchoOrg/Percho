@@ -104,6 +104,34 @@ and each line keeps the facts it rests on (`narration.segments[].facts`). It is
 a reading, not a tie: facts asked again later change no film (§11 rule 1), and
 which films tell a fact that has since gone is a read of what the lines kept.
 
+### A place with no film
+
+Its card is one photograph (`card:rows`, `card:photos`); its page is whole all
+the same: everything a filmed place's has but the film. A city's and a metro
+area's are kept so by one command, which `com.percho.basic-pages` runs on the
+Mac every six hours (phase1690):
+
+    pnpm --filter @percho/web card:pages [--level city|area] [slugs…] [--report]
+
+It finds the steps each place owes (`lib/basic-cards/page-parts.ts`), runs them
+in order, and reads the page a buyer gets.
+
+| City | From | | Metro area | From |
+|---|---|---|---|---|
+| `schools` | Georgia's scores, by the district the town is in | | `figures` | Zillow, the Census Bureau, NOAA; again every 30 days |
+| `hazards` | FEMA; places near by from OpenStreetMap | | `costs` | the Census Bureau; one study of every state for income tax, one for insurance |
+| `basics` | the Census Bureau, Georgia, OpenStreetMap; one search for what is next | | `crime` | the FBI's yearly files, a dot a city |
+| `facts` | the Facts ask, and its check | | `parts`, `facts` | one search for where to live; the Facts ask, and its check |
+| `work` | the Census Bureau; employers out of the Facts, or one search | | `work` | the Bureau of Labor Statistics; job centres out of the Facts |
+
+What was done stands on the place's row, `page_data.page`: the day each step
+ended well, and the sections the page still has nothing for. So a blank is
+known, not asked for again every run: a small town's own police report no
+figure, and a name only the post office uses has no medians. A step whose
+source did not answer is not written down, and the next run does it. A place
+nobody publishes figures of (Ellenwood, Rex) has its ZIP code's, said with the
+ZIP's number.
+
 A **home** is not in the table: nothing of a home is made by a model.
 `refresh-fmls-listings.ts` brings the homes of filmed communities in, for sale
 and under contract, every five minutes, the phone plays the photographs of

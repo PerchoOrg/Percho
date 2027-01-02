@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   acsCommutes,
+  acsHomeValues,
   areaFigureCells,
   areaFigureDetail,
   countyPrices,
@@ -262,6 +263,23 @@ describe('asking the sources', () => {
     // Of a code the survey does not know: the commute, the station, and the counties it was given none of.
     expect(found.missing).toHaveLength(3);
     expect(found.missing.join(' ')).toMatch(/no weather station is listed for 99999/);
+  });
+
+  it("has the survey's home value where Zillow has no row, and says so", async () => {
+    const surveyed = acsHomeValues(
+      'GEO_ID|B25077_E001|B25077_M001\n310M700US19430|235800|5641\n1600000US1319000|1|1',
+      2025,
+    );
+    const found = await fetchAreaFigures(
+      { cbsa_code: '19430', census_name: 'Dayton-Kettering-Beavercreek, OH' },
+      { ...TABLES, surveyed },
+      { fetcher: vi.fn(async () => new Response('[]')) },
+    );
+    expect(found.card.price).toEqual({
+      value: 235800,
+      asOf: '2025',
+      source: 'U.S. Census Bureau, ACS 2025',
+    });
   });
 
   it('asks nothing of an area with no code', async () => {

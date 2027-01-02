@@ -32,6 +32,11 @@ const SERVICES: Record<string, Service> = {
     what: 'Sends photos to the paid video model and collects the clips. Idle most days.',
     without: 'No paid clip is made; films without one go on.',
   },
+  'basic-pages': {
+    what: 'Fills the page of every city and metro area that has no film, and notes what it found nothing for.',
+    without: 'A new place opens on an empty page, and failed parts are not tried again.',
+    fresh: true,
+  },
   'board-loop': {
     what: 'Plans ten more communities an hour and puts their boards on Review.',
     without: 'No new boards arrive on Review.',

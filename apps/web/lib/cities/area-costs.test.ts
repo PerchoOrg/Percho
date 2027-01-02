@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { propertyTaxIn, readAreaCosts } from './area-costs';
+import { type UsCosts, propertyTaxIn, readAreaCosts, studiedCosts } from './area-costs';
 
 /** Census Reporter, 2026-12-30, cut to what is read. */
 const reporter = {
@@ -53,5 +53,37 @@ describe('readAreaCosts', () => {
     expect(readAreaCosts({ costs: {} })).toBeUndefined();
     expect(readAreaCosts({ costs: { insurance: { usd: 'a lot', source: 'x' } } })).toBeUndefined();
     expect(readAreaCosts(null)).toBeUndefined();
+  });
+});
+
+describe('studiedCosts', () => {
+  const table: UsCosts = {
+    incomeTax: {
+      source: 'Tax Foundation, 2026',
+      states: { GA: 4.99, OH: 2.75, TX: 0 },
+      own: { GA: 'Georgia Department of Revenue, 2026' },
+    },
+    insurance: {
+      source: 'Consumer Federation of America, 2024',
+      states: { GA: 3037, OH: 2115 },
+      metros: { '12060': 2961 },
+    },
+  };
+
+  it("has the area's own premium where the study has one, and the state's said to be the state's", () => {
+    expect(studiedCosts(table, { state: 'GA', cbsa_code: '12060' })).toEqual({
+      incomeTax: { rate: 4.99, source: 'Georgia Department of Revenue, 2026' },
+      insurance: { usd: 2961, source: 'Consumer Federation of America, 2024' },
+    });
+    expect(studiedCosts(table, { state: 'OH', cbsa_code: '10420' })).toEqual({
+      incomeTax: { rate: 2.75, source: 'Tax Foundation, 2026' },
+      insurance: { usd: 2115, source: 'Consumer Federation of America, 2024, statewide' },
+    });
+  });
+
+  it('says a state with no income tax has none, and nothing of what the study leaves out', () => {
+    expect(studiedCosts(table, { state: 'TX', cbsa_code: null })).toEqual({
+      incomeTax: { rate: 0, source: 'Tax Foundation, 2026' },
+    });
   });
 });

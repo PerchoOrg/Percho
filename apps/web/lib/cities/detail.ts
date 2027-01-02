@@ -368,7 +368,7 @@ export async function fetchCityDetail(
   // The card's people figure, on the page too (phase1113).
   const shared: CityFundamentals = {
     ...named,
-    stats: withPeopleStat(named.stats, cityPeople(city.slug)),
+    stats: withPeopleStat(named.stats, cityPeople(city.slug, city.page_data)),
   };
 
   // None of these reads needs another's answer but `peers`, which waits for

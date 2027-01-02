@@ -28,7 +28,12 @@ export interface CityOfficial {
   asOf: string;
   /** By state, by the place's name in lower case. */
   people: Record<string, Record<string, Yearly>>;
-  jobs: { year: number; places: Record<string, Record<string, number>> };
+  jobs: {
+    year: number;
+    places: Record<string, Record<string, number>>;
+    /** By ZIP code area, for a place the Bureau counts no jobs of (phase1690). */
+    zips: Record<string, number>;
+  };
   graduation: {
     classOf: number;
     /** By the state's number for it, as `k12_schools.raw.st_schid` has it: "GA-656-0182". */
@@ -95,6 +100,20 @@ export function yearlyPeople(
   };
 }
 
+/** "Fayette" → "GA-656": the county's own school district. PURE. */
+export const countyDistrict = (
+  file: CityOfficial['graduation'],
+  state: string,
+  county: string | null,
+): string | undefined =>
+  county
+    ? Object.entries(file.districts).find(
+        ([id, d]) =>
+          id.startsWith(`${state}-`) &&
+          d.name.toLowerCase() === `${county.replace(/ County$/i, '').toLowerCase()} county`,
+      )?.[0]
+    : undefined;
+
 export interface HighSchool {
   name: string;
   /** "GA-656-0182" */
@@ -106,10 +125,11 @@ const SCHOOLS_MOST = 3;
 /** A class smaller than this is a program's. */
 const CLASS_LEAST = 40;
 
-/** "Starr's Mill High School" → "Starr's Mill HS"; without the program after a dash. */
+/** "Starr's Mill High School" → "Starr's Mill HS"; without the program after a dash, or what the school is for. */
 const short = (name: string) =>
   name
     .replace(/ [-–] .*$/, '')
+    .replace(/ School (?:for|of) .*$/i, ' School')
     .replace(/ High(?: School)?$/i, ' HS')
     .slice(0, 32);
 /** "Fayette County" → "Fayette district", "Atlanta Public Schools" as it is. */
@@ -125,8 +145,9 @@ const row = (label: string, pct: number, baseline?: true) => ({
 /**
  * How many finish high school in four years: the city's own high schools, the
  * largest classes first, against their district; or the district against the
- * state where the city has none. `district` is the one most of the city's
- * schools are in. PURE.
+ * state where the city has none. A district of one high school is that school,
+ * and the school is set against the state (Bremen, phase1690). `district` is
+ * the one most of the city's schools are in, or its county's. PURE.
  */
 export function graduationOf(
   file: CityOfficial['graduation'],
@@ -144,18 +165,19 @@ export function graduationOf(
     .slice(0, SCHOOLS_MOST);
   const theirs = district ? file.districts[district] : undefined;
   const whole = file.state[state];
+  const alone = own.length === 1 && own[0]?.pupils === theirs?.pupils;
+  const stateRow = whole && row(state === 'GA' ? 'Georgia' : state, whole.pct, true);
   const rows =
-    own.length > 0 && theirs
-      ? [
-          ...own.map((s) => row(short(s.name), s.pct)),
-          row(districtName(theirs.name), theirs.pct, true),
-        ]
-      : theirs && whole
+    alone && stateRow
+      ? [...own.map((s) => row(short(s.name), s.pct)), stateRow]
+      : own.length > 0 && theirs
         ? [
-            row(districtName(theirs.name), theirs.pct),
-            row(state === 'GA' ? 'Georgia' : state, whole.pct, true),
+            ...own.map((s) => row(short(s.name), s.pct)),
+            row(districtName(theirs.name), theirs.pct, true),
           ]
-        : [];
+        : theirs && stateRow
+          ? [row(districtName(theirs.name), theirs.pct), stateRow]
+          : [];
   if (rows.length === 0) return null;
   return {
     schools: [],

@@ -23,7 +23,7 @@ import type { AreaWork } from '@percho/shared/area';
 import type { CityWork } from '@percho/shared/city';
 import { z } from 'zod';
 import { RESEARCH_CODEX_MODEL, runCodex } from '../insights/codex';
-import { findCensusPlace, getJson } from './census';
+import { FIVE_YEAR, findCensusPlace, getJson } from './census';
 import { STATE_FIPS } from './state-fips';
 
 // ─── what is kept ───────────────────────────────────────────────────────────
@@ -159,15 +159,32 @@ export async function fetchResidentsWork(
   stateAbbr: string,
 ): Promise<NonNullable<CityWork['residents']> | null> {
   const found = await findCensusPlace(name, stateAbbr);
-  if (!found) return null;
-  const place = `16000US${found.geoid}`;
-  const st = `04000US${found.stateFips}`;
+  return found
+    ? surveyedWork(`16000US${found.geoid}`, { fips: found.stateFips, name: found.stateName })
+    : null;
+}
+
+/** The same of a ZIP code, for a place the Bureau has no figures of (phase1690). Its source says so. */
+export async function fetchZipWork(
+  zip: string,
+  state: { fips: string; name: string },
+): Promise<NonNullable<CityWork['residents']> | null> {
+  const work = await surveyedWork(`86000US${zip}`, state, FIVE_YEAR);
+  return work && { ...work, source: `${work.source} · ZIP ${zip}` };
+}
+
+async function surveyedWork(
+  place: string,
+  state: { fips: string; name: string },
+  release = 'latest',
+): Promise<NonNullable<CityWork['residents']> | null> {
+  const st = `04000US${state.fips}`;
   type Answer = { release?: { id?: string; years?: string }; data?: Record<string, Estimates> };
   const ask = async (release: string) =>
     (await getJson(
       `https://api.censusreporter.org/1.0/data/show/${release}?table_ids=${WORK_TABLES.join(',')}&geo_ids=${place},${st}`,
     )) as Answer;
-  let acs = await ask('latest');
+  let acs = await ask(release);
   // "latest" is the one-year survey for a city large enough to have one, and
   // then the state beside it is that year's too: Georgia read 14.9% at home
   // on Atlanta's page and 15.9% on Alpharetta's. Every city is read from the
@@ -177,7 +194,7 @@ export async function fetchResidentsWork(
   return residentsWork(
     acs.data?.[place] ?? {},
     acs.data?.[st] ?? {},
-    found.stateName,
+    state.name,
     acs.release?.years ?? '',
   );
 }
@@ -271,26 +288,40 @@ export function areaJobs(
   };
 }
 
-/** The Bureau's keyless door: 25 series a call, 25 calls a day. An area is one call. */
-export async function fetchAreaJobs(area: {
-  state: string;
-  cbsa_code: string | null;
-}): Promise<Omit<AreaWork, 'centres'> | null> {
-  const series = areaSeries(area);
-  if (!series) return null;
+/** The Bureau's keyless door: 25 series a call, 25 calls a day. An area is twelve series. */
+export const AREAS_A_CALL = 2;
+
+/** The day's calls are spent: nothing is wrong, and tomorrow it answers. */
+export class JobsAnotherDay extends Error {}
+
+/** The jobs of up to `AREAS_A_CALL` areas in one call, in their order; null where the Bureau counts none. */
+export async function fetchAreaJobs(
+  areas: readonly { state: string; cbsa_code: string | null }[],
+): Promise<Array<Omit<AreaWork, 'centres'> | null>> {
+  const asked = areas.map(areaSeries);
+  const ids = asked.flatMap((s) =>
+    s ? [s.total, ...s.sectors.map((x) => x.id), s.unemployment] : [],
+  );
+  if (ids.length === 0) return areas.map(() => null);
   const year = new Date().getUTCFullYear();
   const res = await fetch('https://api.bls.gov/publicAPI/v1/timeseries/data/', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      seriesid: [series.total, ...series.sectors.map((s) => s.id), series.unemployment],
+      seriesid: ids,
       startyear: String(year - 2),
       endyear: String(year),
     }),
     signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`api.bls.gov returned ${res.status}`);
-  return areaJobs(await res.json(), series);
+  const answer = (await res.json()) as { status?: string; message?: string[] };
+  if (answer.status !== 'REQUEST_SUCCEEDED') {
+    const why = (answer.message ?? []).join(' ');
+    if (/threshold/i.test(why)) throw new JobsAnotherDay(why);
+    throw new Error(`api.bls.gov: ${why || answer.status}`);
+  }
+  return asked.map((series) => series && areaJobs(answer, series));
 }
 
 // ─── what the place's Facts already say (Codex) ─────────────────────────────

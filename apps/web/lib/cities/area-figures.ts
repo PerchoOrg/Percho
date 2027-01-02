@@ -221,36 +221,43 @@ export function zillowValues(csv: string): HomeValues {
   );
 }
 
-/** Mean minutes to work, by `areaGeo` and `countyGeo`. */
+/** A figure of the survey's, by `areaGeo` and `countyGeo`: mean minutes to work, or what homes are worth. */
 export type Commutes = ReadonlyMap<string, AreaFigure>;
 const areaGeo = (cbsa: string) => `31:${cbsa}`;
 const countyGeo = (fips: string) => `05:${fips}`;
 
+/** The estimate of every metro area and county in one of the survey's tables, a row a place. */
+const surveyed = (table: string) =>
+  new Map(
+    table.split(/\r?\n/).flatMap((line) => {
+      const [id = '', estimate] = line.split('|', 2);
+      const place = /^(31|05)0[0-9A-Z]{4}US(\d{5})$/.exec(id);
+      const value = figureOf(estimate);
+      return place && value ? [[`${place[1]}:${place[2]}`, value] as const] : [];
+    }),
+  );
+const acsSaid = (year: number) => ({
+  asOf: String(year),
+  source: `U.S. Census Bureau, ACS ${year}`,
+});
+
+/** What the middle home is worth, as its owners say: for the area Zillow has no row of (phase1690). PURE. */
+export const acsHomeValues = (values: string, year: number): Commutes =>
+  new Map([...surveyed(values)].map(([geo, value]) => [geo, { value, ...acsSaid(year) }]));
+
 /**
  * The mean travel time to work of every metro area and county of an ACS 1-year
  * survey, from its two tables as the Bureau puts them out (`GEO_ID|B08013_E001
- * |…`, a row a place): the minutes all workers travel over the workers who
- * travel. PURE.
+ * |…`): the minutes all workers travel over the workers who travel. PURE.
  */
 export function acsCommutes(minutes: string, workers: string, year: number): Commutes {
-  const total = (table: string) =>
-    new Map(
-      table.split(/\r?\n/).flatMap((line) => {
-        const [id = '', estimate] = line.split('|', 2);
-        const place = /^(31|05)0[0-9A-Z]{4}US(\d{5})$/.exec(id);
-        const value = figureOf(estimate);
-        return place && value ? [[`${place[1]}:${place[2]}`, value] as const] : [];
-      }),
-    );
-  const travelling = total(workers);
+  const travelling = surveyed(workers);
   return new Map(
-    [...total(minutes)].flatMap(([geo, sum]) => {
+    [...surveyed(minutes)].flatMap(([geo, sum]) => {
       const people = travelling.get(geo);
       if (!people) return [];
       const value = Math.round((sum / people) * 10) / 10;
-      return [
-        [geo, { value, asOf: String(year), source: `U.S. Census Bureau, ACS ${year}` }] as const,
-      ];
+      return [[geo, { value, ...acsSaid(year) }] as const];
     }),
   );
 }
@@ -388,8 +395,8 @@ export async function fetchAreaFigures(
     /** The five-digit FIPS code of each county of the area; without them, nothing by county. */
     counties?: readonly string[] | null;
   },
-  /** What is read once for every area: Zillow's two files, and the survey of commutes. */
-  tables: { metro: HomeValues; county: HomeValues; commutes: Commutes },
+  /** What is read once for every area: Zillow's two files, and the survey's commutes and home values. */
+  tables: { metro: HomeValues; county: HomeValues; commutes: Commutes; surveyed?: Commutes },
   opts: {
     fetcher?: Fetch;
   } = {},
@@ -401,8 +408,10 @@ export async function fetchAreaFigures(
   }
   const missing: string[] = [];
 
-  const price = tables.metro.get(metroKey(area.census_name ?? '') ?? '');
-  if (!price) missing.push(`median price: Zillow has no row for ${area.census_name}`);
+  const price =
+    tables.metro.get(metroKey(area.census_name ?? '') ?? '') ?? tables.surveyed?.get(areaGeo(cbsa));
+  if (!price)
+    missing.push(`median price: neither Zillow nor the survey has a row for ${area.census_name}`);
 
   const commute = tables.commutes.get(areaGeo(cbsa));
   if (!commute) missing.push(`avg commute: the survey has no row for ${cbsa}`);

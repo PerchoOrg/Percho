@@ -5,7 +5,7 @@
  *
  *   · the Census Bureau's population estimates, a figure a year since 2000
  *   · its LEHD Origin-Destination Employment Statistics: the jobs in every
- *     block, added up by the place the block lies in
+ *     block, added up by the place the block lies in and by its ZIP code
  *   · Georgia's Governor's Office of Student Achievement: who finished high
  *     school in four years, by school and by district
  *   · OpenStreetMap: MARTA's rail stations
@@ -92,18 +92,46 @@ async function people(): Promise<Record<string, Yearly>> {
   return Object.fromEntries([...out].sort(([a], [b]) => a.localeCompare(b)));
 }
 
-async function jobs(): Promise<Record<string, number>> {
-  const place = new Map<string, string>();
+/**
+ * Two places can have one name: Mountain Park is a city of 569 people in
+ * Fulton County and a census place of 13,000 in Gwinnett, and their jobs were
+ * one sum until phase1690. The city has the name, and the place without limits
+ * only where no city does.
+ */
+async function jobs(): Promise<
+  Pick<CityOfficial['jobs'], 'zips'> & { places: Record<string, number> }
+> {
+  const block = new Map<string, { place: string; zip: string }>();
+  const named = new Map<string, string>();
   for (const r of table(gunzipSync(await get(BLOCKS)).toString('utf8'))) {
     const name = r('stplcname');
-    if (name && r('stplc') !== '9999999') place.set(r('tabblk2020'), placeKey(name));
+    const place = name && r('stplc') !== '9999999' ? r('stplc') : '';
+    if (place) {
+      const key = placeKey(name);
+      if (!named.has(key) || !/ CDP(?:,| \(|$)/.test(name)) named.set(key, place);
+    }
+    block.set(r('tabblk2020'), { place, zip: r('zcta') });
   }
-  const out = new Map<string, number>();
+  const places = new Map<string, number>();
+  const zips = new Map<string, number>();
   for (const r of table(gunzipSync(await get(JOBS)).toString('utf8'))) {
-    const name = place.get(r('w_geocode'));
-    if (name) out.set(name, (out.get(name) ?? 0) + Number(r('C000')));
+    const at = block.get(r('w_geocode'));
+    const count = Number(r('C000'));
+    if (at?.place) places.set(at.place, (places.get(at.place) ?? 0) + count);
+    if (at && /^\d{5}$/.test(at.zip) && at.zip !== '99999')
+      zips.set(at.zip, (zips.get(at.zip) ?? 0) + count);
   }
-  return Object.fromEntries([...out].sort(([a], [b]) => a.localeCompare(b)));
+  return {
+    places: Object.fromEntries(
+      [...named]
+        .flatMap(([key, place]): [string, number][] => {
+          const count = places.get(place);
+          return count ? [[key, count]] : [];
+        })
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ),
+    zips: Object.fromEntries([...zips].sort(([a], [b]) => a.localeCompare(b))),
+  };
 }
 
 async function graduation(): Promise<CityOfficial['graduation']> {
@@ -154,7 +182,7 @@ async function rail(): Promise<CityOfficial['rail']> {
 }
 
 async function main() {
-  const [byYear, byPlace, finished, stations] = await Promise.all([
+  const [byYear, counted, finished, stations] = await Promise.all([
     people(),
     jobs(),
     graduation(),
@@ -163,14 +191,15 @@ async function main() {
   const file: CityOfficial = {
     asOf: new Date().toISOString().slice(0, 10),
     people: { [STATE]: byYear },
-    jobs: { year: JOBS_YEAR, places: { [STATE]: byPlace } },
+    jobs: { year: JOBS_YEAR, places: { [STATE]: counted.places }, zips: counted.zips },
     graduation: finished,
     rail: stations,
   };
   // A file with a part missing would take it from every page made after.
   const counts = {
     places: Object.keys(byYear).length,
-    jobs: Object.keys(byPlace).length,
+    jobs: Object.keys(counted.places).length,
+    zips: Object.keys(counted.zips).length,
     schools: Object.keys(finished.schools).length,
     districts: Object.keys(finished.districts).length,
     stations: stations.length,

@@ -18,6 +18,12 @@
  * BRIDGE_SERVER_TOKEN, BRIDGE_DATASET_ID):
  *   pnpm --filter @percho/web city:population           # read, print
  *   pnpm --filter @percho/web city:population --apply   # …and write the file
+ *   pnpm --filter @percho/web city:population --zips    # only which city each ZIP's addresses name
+ *
+ * `--zips` (phase1690) keeps what the two say of each ZIP in
+ * `scripts/admin/data/zip-cities.json`, so the page of a city with no film
+ * counts its people without asking either (`city:basics`), and writes nothing
+ * else.
  *
  * The census counts change once a year (each December's ACS release); rerun
  * then, or when a city is added.
@@ -32,15 +38,18 @@ import {
   type CityPeople,
   MIN_SHARE,
   type PopulationFile,
+  type ZipCities,
   cityPeopleFigure,
   limitsPeople,
   peopleByCity,
   zipCityCounts,
 } from '../../apps/web/lib/cities/population.js';
+import { zipPeople } from '../../apps/web/lib/cities/zip-people.js';
 import { BridgeClient } from '../../apps/web/lib/mls/bridge-client.js';
 import { readAllPages } from '../../apps/web/lib/supabase/paginate.js';
 
 const APPLY = process.argv.includes('--apply');
+const ZIPS = process.argv.includes('--zips');
 const MONTHS = 24;
 /** Two years of the live feed is ~140,000 sales. */
 const MIN_CLOSED = 80_000;
@@ -50,16 +59,6 @@ const WORKERS = 4;
 const REQUEST_GAP_MS = 220;
 const RESIDENTIAL = "PropertyType eq 'Residential'";
 const SELECT = ['ListingKey', 'City', 'StateOrProvince', 'PostalCode'] as const;
-/**
- * The census release asked for — the newest five-year one (each December,
- * bump it and rerun). "latest" would answer from a one-year release, which
- * has no ZIP counts.
- */
-const RELEASE = 'acs2024_5yr';
-const REPORTER = `https://api.censusreporter.org/1.0/data/show/${RELEASE}`;
-const HEADERS = { 'User-Agent': 'PerchoBot/1.0 (+https://www.percho.co)' };
-/** ZIPs asked of the census at once. */
-const ZIP_BATCH = 50;
 
 // Fill missing vars from .env.local (run from apps/web, as the usage says).
 for (const p of ['../../.env.local', '.env.local']) {
@@ -83,6 +82,7 @@ const OUT = join(
   dirname(fileURLToPath(import.meta.url)),
   '../../apps/web/lib/cities/city-population.json',
 );
+const ZIPS_OUT = join(dirname(fileURLToPath(import.meta.url)), 'data/zip-cities.json');
 
 let nextSlot = 0;
 function pace(): Promise<void> {
@@ -121,48 +121,6 @@ async function pooled<T, R>(items: T[], job: (item: T) => Promise<R>): Promise<R
   return out;
 }
 
-/**
- * Each ZIP's people, from the census's five-year release. A ZIP with no
- * census area of its own (a post-office-box ZIP: 30006) fails the whole ask,
- * and the answer names it — it is dropped and the rest asked again.
- */
-async function zipPeople(
-  zips: string[],
-): Promise<{ people: Map<string, number>; release: string }> {
-  const people = new Map<string, number>();
-  let release = '';
-  for (let i = 0; i < zips.length; i += ZIP_BATCH) {
-    let ids = zips.slice(i, i + ZIP_BATCH).map((z) => `86000US${z}`);
-    let res = await fetch(`${REPORTER}?table_ids=B01003&geo_ids=${ids.join(',')}`, {
-      headers: HEADERS,
-      signal: AbortSignal.timeout(30_000),
-    });
-    for (let tries = 0; res.status === 400 && tries < 3 && ids.length > 0; tries++) {
-      const missing = new Set(
-        ((await res.json()) as { error?: string }).error?.match(/86000US\d{5}/g) ?? [],
-      );
-      if (missing.size === 0) break;
-      console.error(`[city-population] no census area for ${[...missing].join(', ')}`);
-      ids = ids.filter((id) => !missing.has(id));
-      res = await fetch(`${REPORTER}?table_ids=B01003&geo_ids=${ids.join(',')}`, {
-        headers: HEADERS,
-        signal: AbortSignal.timeout(30_000),
-      });
-    }
-    if (!res.ok) throw new Error(`census ${res.status} for ${ids[0]}…`);
-    const body = (await res.json()) as {
-      release?: { years?: string };
-      data?: Record<string, { B01003?: { estimate?: { B01003001?: number } } }>;
-    };
-    release = body.release?.years ? `ACS ${body.release.years.replace('-', '–')}` : release;
-    for (const [geo, value] of Object.entries(body.data ?? {})) {
-      const n = value.B01003?.estimate?.B01003001;
-      if (typeof n === 'number' && n > 0) people.set(geo.replace('86000US', ''), n);
-    }
-  }
-  return { people, release };
-}
-
 async function main() {
   const probe = await bridge.listProperties(
     { raw: `StandardStatus eq 'Active' and ${RESIDENTIAL}` },
@@ -194,6 +152,21 @@ async function main() {
       `[city-population] only ${closed.length} sales in ${MONTHS} months — nothing written.`,
     );
     process.exit(1);
+  }
+
+  if (ZIPS) {
+    const byZip = [...zipCityCounts(closed)].sort(([x], [y]) => x.localeCompare(y));
+    const counted = await zipPeople(byZip.map(([zip]) => zip));
+    const file: ZipCities = {
+      computedAt: new Date().toISOString().slice(0, 10),
+      months: MONTHS,
+      zips: Object.fromEntries(byZip.map(([zip, byCity]) => [zip, Object.fromEntries(byCity)])),
+      people: Object.fromEntries(counted.people),
+      release: counted.release,
+    };
+    writeFileSync(ZIPS_OUT, `${JSON.stringify(file)}\n`);
+    console.error(`[city-population] ${closed.length} sales in ${byZip.length} ZIPs: ${ZIPS_OUT}`);
+    return;
   }
 
   const cities = await readAllPages<{

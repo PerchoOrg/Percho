@@ -18,13 +18,17 @@
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { askJson } from '../../apps/web/lib/cities/ask';
+import { basicZip } from '../../apps/web/lib/cities/basics';
+import { censusName } from '../../apps/web/lib/cities/census';
 import { type CityOfficial, placeKey } from '../../apps/web/lib/cities/official';
+import { STATE_FIPS } from '../../apps/web/lib/cities/state-fips';
 import {
   askWorkFigures,
   cityWorkSchema,
   employersIn,
   employersPrompt,
   fetchResidentsWork,
+  fetchZipWork,
 } from '../../apps/web/lib/cities/work';
 import {
   type AnyFactRow,
@@ -43,6 +47,9 @@ const dry = argv.includes('--dry');
 const all = argv.includes('--all');
 const missing = argv.includes('--missing');
 const slugs = argv.filter((a) => !a.startsWith('--'));
+/** The Bureau moves its smallest counts about; "1 jobs" is none worth printing. */
+const JOBS_LEAST = 10;
+const STATES: Record<string, string> = { GA: 'Georgia', WA: 'Washington' };
 /** Cities at once: Census Reporter turns more away. */
 const AT_ONCE = 3;
 
@@ -75,10 +82,21 @@ async function main() {
     const kept = before.success ? before.data : {};
     if (missing && (kept.residents || kept.employers || kept.jobs)) return;
 
-    const residents = await fetchResidentsWork(city.name, city.state).catch((err) => {
-      say(`  census — ${err instanceof Error ? err.message : err}`);
-      return null;
-    });
+    const census = <T>(of: Promise<T>) =>
+      of.catch((err) => {
+        say(`  census — ${err instanceof Error ? err.message : err}`);
+        process.exitCode = 1;
+        return null;
+      });
+    // A place the Bureau has no figures of has its ZIP's, by the ZIP's name (phase1690).
+    const zip = basicZip(pageData)[0];
+    const state = {
+      fips: STATE_FIPS[city.state ?? ''] ?? '',
+      name: STATES[city.state ?? ''] ?? '',
+    };
+    const residents =
+      (await census(fetchResidentsWork(city.name, city.state))) ??
+      (zip && state.name ? await census(fetchZipWork(zip, state)) : null);
     const facts = printed(await readFactsOf(sb, 'city', city.id));
     const told = await askWorkFigures({ name: city.name, state: city.state, level: 'city' }, facts);
     const lookUp = !told.employers && !kept.employers;
@@ -89,11 +107,23 @@ async function main() {
           grounded: true,
         })
       : null;
-    if (found && !found.ok) say(`  employers: ${found.error}`);
-    const count = OFFICIAL.jobs.places[city.state ?? '']?.[placeKey(city.name)];
-    const jobs = count
-      ? { count, year: OFFICIAL.jobs.year, source: 'U.S. Census Bureau, LEHD' }
-      : told.jobs;
+    if (found && !found.ok) {
+      say(`  employers: ${found.error}`);
+      process.exitCode = 1;
+    }
+    const own =
+      OFFICIAL.jobs.places[city.state ?? '']?.[placeKey(censusName(city.name, city.state))];
+    // A name with no limits and no count of its own: a post office's (Ellenwood).
+    const inZip = own === undefined && zip ? OFFICIAL.jobs.zips[zip] : undefined;
+    const counted = own ?? inZip;
+    const jobs =
+      counted && counted >= JOBS_LEAST
+        ? {
+            count: counted,
+            year: OFFICIAL.jobs.year,
+            source: `U.S. Census Bureau, LEHD${inZip ? ` · ZIP ${zip}` : ''}`,
+          }
+        : told.jobs;
     const searched = found?.ok ? employersIn(found.value) : undefined;
     const work = {
       ...kept,

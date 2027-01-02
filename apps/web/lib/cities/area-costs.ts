@@ -6,9 +6,10 @@
  *
  * Property tax is read by code, for every area the same way: the Census
  * Bureau's middle tax bill over its middle home value. The state's income tax
- * and the average premium have no public door a program can ask, so a person
- * gives them with who says them — one study for every area, or the two would
- * not be one figure.
+ * and the average premium have no public door a program can ask, so they stand
+ * in a table, each from one study of every state
+ * (`scripts/admin/data/us-costs.json`, phase1690): two areas' figures are then
+ * one figure.
  */
 import type { AreaCosts } from '@percho/shared/area';
 import { z } from 'zod';
@@ -31,6 +32,37 @@ export function readAreaCosts(pageData: unknown): AreaCosts | undefined {
   return Object.keys(costs).length > 0 ? costs : undefined;
 }
 
+/** `scripts/admin/data/us-costs.json`. */
+export interface UsCosts {
+  /** By state: the top rate; `own` names the state's revenue department where the figure is its. */
+  incomeTax: { source: string; states: Record<string, number>; own: Record<string, string> };
+  /** Dollars a year: by CBSA code for the largest metro areas, else by state. */
+  insurance: { source: string; states: Record<string, number>; metros: Record<string, number> };
+}
+
+/** An area's income tax and premium by the two studies; a state's premium is said to be the state's. PURE. */
+export function studiedCosts(
+  table: UsCosts,
+  area: { state: string; cbsa_code: string | null },
+): Pick<AreaCosts, 'incomeTax' | 'insurance'> {
+  const rate = table.incomeTax.states[area.state];
+  const metro = table.insurance.metros[area.cbsa_code ?? ''];
+  const usd = metro ?? table.insurance.states[area.state];
+  return {
+    ...(rate !== undefined
+      ? { incomeTax: { rate, source: table.incomeTax.own[area.state] ?? table.incomeTax.source } }
+      : {}),
+    ...(usd !== undefined
+      ? {
+          insurance: {
+            usd,
+            source: `${table.insurance.source}${metro === undefined ? ', statewide' : ''}`,
+          },
+        }
+      : {}),
+  };
+}
+
 type Estimates = Record<string, Record<string, { estimate: Record<string, number | null> }>>;
 
 /**
@@ -51,11 +83,23 @@ export function propertyTaxIn(json: unknown, cbsa: string): AreaCosts['propertyT
   };
 }
 
-export async function fetchPropertyTax(cbsa: string): Promise<AreaCosts['propertyTax'] | null> {
-  return propertyTaxIn(
-    await getJson(
-      `https://api.censusreporter.org/1.0/data/show/latest?table_ids=B25103,B25077&geo_ids=31000US${cbsa}`,
-    ),
-    cbsa,
-  );
+/** Areas asked of the Census at once. */
+const A_CALL = 50;
+
+/** Each area's rate by its CBSA code; one the Bureau has nothing of is not in it. */
+export async function fetchPropertyTaxes(
+  cbsas: readonly string[],
+): Promise<Map<string, NonNullable<AreaCosts['propertyTax']>>> {
+  const out = new Map<string, NonNullable<AreaCosts['propertyTax']>>();
+  for (let i = 0; i < cbsas.length; i += A_CALL) {
+    const these = cbsas.slice(i, i + A_CALL);
+    const answer = await getJson(
+      `https://api.censusreporter.org/1.0/data/show/latest?table_ids=B25103,B25077&geo_ids=${these.map((c) => `31000US${c}`).join(',')}`,
+    );
+    for (const cbsa of these) {
+      const tax = propertyTaxIn(answer, cbsa);
+      if (tax) out.set(cbsa, tax);
+    }
+  }
+  return out;
 }

@@ -1,6 +1,6 @@
 /**
  * Fetch the four figures of a metro area's card and keep them (phase1461):
- * median price (Zillow), average commute (Census ACS),
+ * median price (Zillow; the Census Bureau's for the two it has no row of), average commute (Census ACS),
  * days at 90°F and wet days a year (NOAA's 1991–2020 normals) — and what the
  * area's page opens from them (phase1467): the price and the commute of each
  * county, and the station's twelve months. See
@@ -22,6 +22,7 @@ import { createClient } from '@supabase/supabase-js';
 import {
   type AreaCardFigures,
   acsCommutes,
+  acsHomeValues,
   areaCardSchema,
   areaFigureCells,
   fetchAreaFigures,
@@ -44,8 +45,8 @@ async function zillow(level: 'Metro' | 'County') {
   return zillowValues(await res.text());
 }
 
-/** The newest year of the Census Bureau's survey of commutes that is out: last year's, from September. */
-async function commutes() {
+/** The newest year of the Census Bureau's survey that is out: last year's, from September. */
+async function survey() {
   const last = new Date().getUTCFullYear() - 1;
   for (const year of [last, last - 1]) {
     const table = async (name: string) => {
@@ -54,10 +55,18 @@ async function commutes() {
       );
       return res.ok ? res.text() : null;
     };
-    const [minutes, workers] = await Promise.all([table('b08013'), table('b08303')]);
-    if (minutes && workers) return acsCommutes(minutes, workers, year);
+    const [minutes, workers, values] = await Promise.all([
+      table('b08013'),
+      table('b08303'),
+      table('b25077'),
+    ]);
+    if (minutes && workers && values)
+      return {
+        commutes: acsCommutes(minutes, workers, year),
+        surveyed: acsHomeValues(values, year),
+      };
   }
-  throw new Error("the Census Bureau's commute tables: neither year answered");
+  throw new Error("the Census Bureau's survey: neither year answered");
 }
 
 async function main() {
@@ -71,11 +80,11 @@ async function main() {
   const read = sb
     .from('metro_areas')
     .select('id, slug, name, census_name, cbsa_code, counties, page_data');
-  const [{ data: areas, error }, metro, county, commuted] = await Promise.all([
+  const [{ data: areas, error }, metro, county, surveyed] = await Promise.all([
     (all ? read : read.in('slug', slugs)).order('slug'),
     zillow('Metro'),
     zillow('County'),
-    commutes(),
+    survey(),
   ]);
   if (error) throw new Error(error.message);
   for (const slug of slugs) {
@@ -84,7 +93,7 @@ async function main() {
 
   const one = async (area: NonNullable<typeof areas>[number], say: (line: string) => void) => {
     const { slug } = area;
-    const found = await fetchAreaFigures(area, { metro, county, commutes: commuted });
+    const found = await fetchAreaFigures(area, { metro, county, ...surveyed });
     say(`${slug} — ${area.name} (CBSA ${area.cbsa_code ?? 'none'})`);
     for (const cell of areaFigureCells(found.card)) {
       say(`  ${cell.value.padEnd(8)} ${cell.label.padEnd(16)} ${cell.source}`);
@@ -132,7 +141,6 @@ async function main() {
       .eq('id', area.id);
     if (failed) throw new Error(`${slug}: ${failed.message}`);
     say(`  kept — ${areaFigureCells(card).length} figures in page_data.card`);
-    if (found.missing.length > 0) process.exitCode = 1;
   };
   const queue = [...(areas ?? [])];
   await Promise.all(

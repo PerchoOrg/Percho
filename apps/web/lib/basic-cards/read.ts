@@ -117,7 +117,7 @@ async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
     profile,
     schools: citySchools(c.slug, c.page_data),
     price: prices.get(id),
-    people: cityPeople(c.slug)?.people ?? limitsPeople(profile.stats, c.name),
+    people: cityPeople(c.slug, c.page_data)?.people ?? limitsPeople(profile.stats, c.name),
   });
   return {
     id: `city:${c.slug}`,

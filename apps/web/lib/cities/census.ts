@@ -13,6 +13,11 @@
 
 const TIGER = 'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb';
 const REPORTER = 'https://api.censusreporter.org/1.0/data/show';
+/**
+ * The newest five-year release (each December, bump it). "latest" can answer
+ * from a one-year release, which has no ZIP codes.
+ */
+export const FIVE_YEAR = 'acs2024_5yr';
 const TABLES = ['B01003', 'B19013', 'B25077', 'B25064', 'B25003', 'B15003', 'B08303', 'B08013'];
 const TIMEOUT_MS = 20_000;
 
@@ -32,6 +37,8 @@ export interface CensusPlace {
 
 export interface CityCensus {
   geoid: string;
+  /** Set where these are a ZIP code's figures and not the city's own. */
+  zip?: string;
   /** "ACS 2020–2024" */
   acs: string;
   acsYear: string;
@@ -116,6 +123,7 @@ export function placeFigures(tables: Estimates): CensusPlace | null {
 const CENSUS_NAMES: Readonly<Record<string, string>> = {
   'Macon, GA': 'Macon-Bibb County',
   'Athens, GA': 'Athens-Clarke County unified government (balance)',
+  'Augusta, GA': 'Augusta-Richmond County consolidated government (balance)',
 };
 
 /** The name the Census Bureau lists a city by; most by their own. PURE. */
@@ -155,6 +163,20 @@ export async function findCensusPlace(
   };
 }
 
+/** The survey's figures of one geography beside its state's; null where the bureau prints too few. */
+async function acsBeside(geo: string, stateFips: string, release = 'latest') {
+  const st = `04000US${stateFips}`;
+  const acs = (await getJson(
+    `${REPORTER}/${release}?table_ids=${TABLES.join(',')}&geo_ids=${geo},${st}`,
+  )) as { release?: { years?: string }; data?: Record<string, Estimates> };
+  const city = placeFigures(acs.data?.[geo] ?? {});
+  const state = placeFigures(acs.data?.[st] ?? {});
+  const years = acs.release?.years ?? '';
+  return city && state
+    ? { acs: `ACS ${years.replace('-', '–')}`, acsYear: years.split('-')[1] ?? '', city, state }
+    : null;
+}
+
 export async function fetchCityCensus(name: string, stateAbbr: string): Promise<CityCensus | null> {
   const found = await findCensusPlace(name, stateAbbr);
   if (!found) return null;
@@ -162,24 +184,43 @@ export async function fetchCityCensus(name: string, stateAbbr: string): Promise<
   const then =
     (await tiger('tigerWMS_Census2010', 34, `GEOID='${geoid}'`, 'POP100'))[0] ??
     (await tiger('tigerWMS_Census2010', 36, `GEOID='${geoid}'`, 'POP100'))[0];
-
-  const place = `16000US${geoid}`;
-  const st = `04000US${stateFips}`;
-  const acs = (await getJson(
-    `${REPORTER}/latest?table_ids=${TABLES.join(',')}&geo_ids=${place},${st}`,
-  )) as { release?: { years?: string }; data?: Record<string, Estimates> };
-  const city = placeFigures(acs.data?.[place] ?? {});
-  const whole = placeFigures(acs.data?.[st] ?? {});
-  if (!city || !whole) return null;
-  const years = acs.release?.years ?? '';
+  const figures = await acsBeside(`16000US${geoid}`, stateFips);
+  if (!figures) return null;
   return {
     geoid,
-    acs: `ACS ${years.replace('-', '–')}`,
-    acsYear: years.split('-')[1] ?? '',
+    ...figures,
     pop2010: then ? Number(then.attributes.POP100) || null : null,
     pop2020: found.pop2020,
-    city,
-    state: whole,
     stateName: found.stateName,
   };
+}
+
+/**
+ * The same of a ZIP code, for a place the Bureau has no figures of (phase1690):
+ * one that is a post office's name and no city (Ellenwood), or a city too new
+ * for the survey (Mulberry, 2025). No count of people: a ZIP is shared
+ * (`population.ts`). What prints it says it is the ZIP's.
+ */
+export async function fetchZipCensus(zip: string, stateAbbr: string): Promise<CityCensus | null> {
+  const [state] = await tiger('tigerWMS_Current', 80, `STUSAB='${stateAbbr}'`, 'GEOID,NAME');
+  if (!state) return null;
+  const figures = await acsBeside(`86000US${zip}`, String(state.attributes.GEOID), FIVE_YEAR);
+  return (
+    figures && {
+      geoid: zip,
+      zip,
+      ...figures,
+      pop2010: null,
+      pop2020: null,
+      stateName: String(state.attributes.NAME),
+    }
+  );
+}
+
+/** The ZIP code area a point is in. */
+export async function zipAt(at: { lat: number; lng: number }): Promise<string | null> {
+  const query = `geometry=${at.lng},${at.lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=ZCTA5&returnGeometry=false&f=json`;
+  const found = (await getJson(`${TIGER}/tigerWMS_Current/MapServer/2/query?${query}`)) as Features;
+  const zip = String(found.features?.[0]?.attributes.ZCTA5 ?? '');
+  return /^\d{5}$/.test(zip) ? zip : null;
 }

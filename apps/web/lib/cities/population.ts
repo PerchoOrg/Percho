@@ -21,6 +21,7 @@
  * and the census's ZIP counts and writes `city-population.json`; the feed
  * and the city page read the file.
  */
+import { z } from 'zod';
 import populationFile from './city-population.json';
 
 export interface CityPeople {
@@ -46,10 +47,29 @@ export interface PopulationFile {
 
 const FILE = populationFile as PopulationFile;
 
-/** A city's people as its card prints them; absent where the file has no row for it. */
-export function cityPeople(slug: string): (CityPeople & { release: string }) | undefined {
+const keptSchema = z.object({
+  people: z.number().int().positive(),
+  basis: z.enum(['zip', 'limits']),
+  byZip: z.number().int().positive().optional(),
+  zips: z.number().int().positive().optional(),
+  limits: z.number().int().positive().optional(),
+  release: z.string().min(1),
+});
+export type KeptPeople = z.infer<typeof keptSchema>;
+
+/**
+ * A city's people as its card prints them; absent where nothing counted it. A
+ * city with no film has its count on its row (`page_data.people`, kept by
+ * `city:basics`, phase1690) and the file none.
+ */
+export function cityPeople(
+  slug: string,
+  pageData?: unknown,
+): (CityPeople & { release: string }) | undefined {
   const row = FILE.cities[slug];
-  return row && row.people > 0 ? { ...row, release: FILE.release } : undefined;
+  if (row && row.people > 0) return { ...row, release: FILE.release };
+  const kept = keptSchema.safeParse((pageData as { people?: unknown } | null | undefined)?.people);
+  return kept.success ? (kept.data as CityPeople & { release: string }) : undefined;
 }
 
 /** The larger of a city's two counts, and which it is; null with neither. */
@@ -118,6 +138,33 @@ export const MIN_SHARE = 0.05;
 
 const cityKey = (name: string | null | undefined, state: string | null | undefined) =>
   `${(name ?? '').trim().toLowerCase()}|${(state ?? '').trim().toUpperCase()}`;
+
+/** `scripts/admin/data/zip-cities.json`: the same counts, kept. By ZIP, by "sharpsburg|GA". */
+export interface ZipCities {
+  computedAt: string;
+  months: number;
+  zips: Record<string, Record<string, number>>;
+  /** The census's people in each, and the release that counted them. */
+  people: Record<string, number>;
+  release: string;
+}
+
+/** The ZIPs whose sales name a city (`MIN_SHARE` and up), the one that names it most often first. PURE. */
+export function zipsOf(file: ZipCities, city: { name: string; state: string }): string[] {
+  const key = cityKey(city.name, city.state);
+  return Object.entries(file.zips)
+    .flatMap(([zip, byCity]) => {
+      const mine = byCity[key] ?? 0;
+      const total = Object.values(byCity).reduce((n, c) => n + c, 0);
+      return mine > 0 && mine / total >= MIN_SHARE ? [{ zip, mine }] : [];
+    })
+    .sort((a, b) => b.mine - a.mine)
+    .map(({ zip }) => zip);
+}
+
+/** The kept counts as `peopleByCity` reads them. PURE. */
+export const zipCounts = (file: ZipCities): Map<string, Map<string, number>> =>
+  new Map(Object.entries(file.zips).map(([zip, byCity]) => [zip, new Map(Object.entries(byCity))]));
 
 /** For each five-digit ZIP, how many sales name each city. */
 export function zipCityCounts(rows: readonly AddressRow[]): Map<string, Map<string, number>> {

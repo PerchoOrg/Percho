@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  cityPeople,
   cityPeopleFigure,
   limitsPeople,
   peopleByCity,
   peopleShort,
   withPeopleStat,
   zipCityCounts,
+  zipsOf,
 } from './population';
 
 const sale = (City: string, PostalCode: string, StateOrProvince = 'GA') => ({
@@ -109,5 +111,38 @@ describe('the card’s figure: the larger of the two counts (phase1113)', () => 
       withPeopleStat(stats, { people: 108_080, basis: 'limits', release: 'ACS 2020–2024' }),
     ).toEqual(stats);
     expect(withPeopleStat(stats, undefined)).toEqual(stats);
+  });
+});
+
+describe('a city with no film (phase1690)', () => {
+  const file = {
+    computedAt: '2027-01-02',
+    months: 24,
+    zips: {
+      '30277': { 'sharpsburg|GA': 300, 'newnan|GA': 20 },
+      '30265': { 'newnan|GA': 500, 'sharpsburg|GA': 400 },
+      '30263': { 'newnan|GA': 900, 'sharpsburg|GA': 3 },
+    },
+    people: {},
+    release: 'ACS 2020–2024',
+  };
+
+  it('has the ZIPs its addresses are in, the one it has most of first', () => {
+    expect(zipsOf(file, { name: 'Sharpsburg', state: 'GA' })).toEqual(['30265', '30277']);
+    expect(zipsOf(file, { name: 'Woolsey', state: 'GA' })).toEqual([]);
+  });
+
+  it('has its people from its row, and a filmed city from the file', () => {
+    const people = {
+      people: 38_000,
+      basis: 'zip',
+      byZip: 38_000,
+      zips: 2,
+      release: 'ACS 2020–2024',
+    };
+    expect(cityPeople('sharpsburg-ga', { people })).toEqual(people);
+    expect(cityPeople('sharpsburg-ga', { people: { people: 0 } })).toBeUndefined();
+    expect(cityPeople('sharpsburg-ga')).toBeUndefined();
+    expect(cityPeople('alpharetta-ga', { people })?.people).not.toBe(38_000);
   });
 });

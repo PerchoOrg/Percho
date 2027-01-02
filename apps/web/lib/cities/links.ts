@@ -1,3 +1,7 @@
+import type { AreaCrime } from '@percho/shared/area';
+import type { CityDetailDTO, CrimeLevel } from '@percho/shared/city';
+import { type FoundLinks, countyPages } from '../communities/found-links';
+import { CITY_DISTRICTS, CITY_SITES, REDFIN_CITIES, placeKey } from '../communities/local-links';
 /**
  * What the city page adds to a stored profile at read time (phase371): the
  * Resources links and the safety block (natural hazards since phase384). Neither is researched copy — the links
@@ -8,10 +12,7 @@
  *
  * Pure, so the page's links can be tested without a database.
  */
-import type { AreaCrime } from '@percho/shared/area';
-import type { CityDetailDTO, CrimeLevel } from '@percho/shared/city';
-import { type FoundLinks, countyPages } from '../communities/found-links';
-import { CITY_DISTRICTS, CITY_SITES, REDFIN_CITIES, placeKey } from '../communities/local-links';
+import { AREA_CITIES_LEAST } from './area-crime';
 import crimeFile from './city-crime.json';
 import hazardsFile from './city-hazards.json';
 import placesFile from './city-places.json';
@@ -317,9 +318,6 @@ export function cityViolentCrime(slug: string): CityDetailDTO['violentCrime'] | 
 export function countyViolentCrime(slug: string): CityDetailDTO['violentCrime'] | undefined {
   return crimeFigure(CRIME.counties?.[slug]);
 }
-
-/** Fewer cities than this are no picture of an area. */
-const AREA_CITIES_LEAST = 5;
 
 /**
  * A metro area's cities, each by its own police's figure (phase1568): the

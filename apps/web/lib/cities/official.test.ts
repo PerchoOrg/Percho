@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { type CityOfficial, graduationOf, joinYears, placeKey, yearlyPeople } from './official';
+import {
+  type CityOfficial,
+  countyDistrict,
+  graduationOf,
+  joinYears,
+  placeKey,
+  yearlyPeople,
+} from './official';
 
 describe('placeKey', () => {
   it('is the place without what kind of place it is', () => {
@@ -109,5 +116,25 @@ describe('graduationOf', () => {
       { label: 'Georgia', pct: 87.2, display: '87.2%', baseline: true },
     ]);
     expect(graduationOf(file, 'GA', [], undefined)).toBeNull();
+  });
+
+  it('sets a district’s only high school beside the state (phase1690)', () => {
+    const one = {
+      ...file,
+      schools: { 'GA-763-0201': { pct: 99.5, pupils: 190 } },
+      districts: { 'GA-763': { name: 'Bremen City', pct: 99.5, pupils: 190 } },
+    };
+    expect(
+      graduationOf(one, 'GA', [{ name: 'Bremen High School', id: 'GA-763-0201' }], 'GA-763')?.rows,
+    ).toEqual([
+      { label: 'Bremen HS', pct: 99.5, display: '99.5%' },
+      { label: 'Georgia', pct: 87.2, display: '87.2%', baseline: true },
+    ]);
+  });
+
+  it('finds a county’s own district by its name', () => {
+    expect(countyDistrict(file, 'GA', 'Fayette')).toBe('GA-656');
+    expect(countyDistrict(file, 'GA', 'Pike')).toBeUndefined();
+    expect(countyDistrict(file, 'WA', 'Fayette')).toBeUndefined();
   });
 });

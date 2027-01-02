@@ -50,6 +50,7 @@ import {
 } from '@percho/shared/area';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { readAreaCosts } from './area-costs';
+import { readAreaCrime } from './area-crime';
 import {
   type AreaCardFigures,
   areaFigureCells,
@@ -568,7 +569,7 @@ export async function fetchAreaDetail(
   const costs = readAreaCosts(area.page_data);
   if (citiesError) console.warn('[area] cities unavailable', citiesError);
   const citySlugs = areaCitySlugs(area, card?.counties, cities ?? []);
-  const crime = areaViolentCrime(citySlugs);
+  const crime = areaViolentCrime(citySlugs) ?? readAreaCrime(area.page_data);
   const links = areaLinks(
     area,
     facts.flatMap((g) => [...g.good, ...g.watch].map((f) => f.source)),

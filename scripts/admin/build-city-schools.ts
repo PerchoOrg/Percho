@@ -25,13 +25,18 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
-import { isOfCity } from '../../apps/web/lib/cities/own-schools.js';
+import { type CityOfficial, countyDistrict } from '../../apps/web/lib/cities/official.js';
+import { schoolsFor } from '../../apps/web/lib/cities/own-schools.js';
 import { milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 import type { GeoJsonPolygonLike } from '../../apps/web/lib/geo/point-in-polygon.js';
 import { milestones } from '../../apps/web/lib/listings/schools.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FILE = join(here, '../../apps/web/lib/cities/city-schools.json');
+/** The districts, by the state's number for each. */
+const GRADUATION = (
+  JSON.parse(readFileSync(join(here, 'data/city-official.json'), 'utf8')) as CityOfficial
+).graduation;
 const PAGE = 1000;
 const LEVELS = ['elementary', 'middle', 'high'] as const;
 type Level = (typeof LEVELS)[number];
@@ -43,6 +48,8 @@ interface SchoolRow {
   lat: number | null;
   lng: number | null;
   test_scores: unknown;
+  /** "GA-656-0182" */
+  id: string | null;
 }
 
 async function main() {
@@ -69,7 +76,7 @@ async function main() {
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await sb
       .from('k12_schools')
-      .select('name, level, city, lat, lng, test_scores')
+      .select('name, level, city, lat, lng, test_scores, id:raw->>st_schid')
       .order('id')
       .range(from, from + PAGE - 1);
     if (error) throw new Error(`read failed: ${JSON.stringify(error)}`);
@@ -89,7 +96,9 @@ async function main() {
     const i = process.argv.indexOf('--city');
     return i >= 0 ? process.argv[i + 1] : undefined;
   })();
-  const cityQuery = sb.from('cities').select('slug, name, lat, lng, boundary, page_data');
+  const cityQuery = sb
+    .from('cities')
+    .select('slug, name, state, county, lat, lng, boundary, page_data');
   const { data: cities, error } = await (only
     ? cityQuery.eq('slug', only)
     : cityQuery.eq('status', 'active'));
@@ -103,7 +112,7 @@ async function main() {
     const centre =
       typeof c.lat === 'number' && typeof c.lng === 'number' ? { lat: c.lat, lng: c.lng } : null;
     const city = { ...c, boundary: c.boundary as GeoJsonPolygonLike | null };
-    const mine = scored.filter((s) => isOfCity(s, city));
+    const mine = schoolsFor(scored, city, countyDistrict(GRADUATION, c.state, c.county)).schools;
     out[c.slug] = mine
       .map((s) => {
         const all = byLevel[s.level];

@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 09:34 UTC — phase1690: the page of a place with no film is kept whole by one command
+
+**Objective**: the owner, of the six cities' pages: 「做」 (the other 67 cities of the Atlanta area the same way, a post office's name with its ZIP's figures and said so), 「然后更新基础卡的管线 尽量自动化」, 「做完这个做大都会区」.
+**The pipeline** (`pnpm card:pages`, `scripts/admin/basic-pages.ts`; the steps are `lib/basic-cards/page-parts.ts`): finds the steps each city and metro area with no film owes, runs them in order as programs of their own, four places at once, then reads the page a buyer gets and writes down what it has nothing for. The record is the place's own row (`page_data.page`: the day each step ended well, the blanks). A step that did not get its answer is not written down and is the next run's; one whose source is done for the day ends with code 75 and waits. Nothing is asked of Codex past 90% of the week. `com.percho.basic-pages` runs it every six hours; /admin's Mac page has its words. A metro area's figures are read again every 30 days, crime every 180, costs every 365.
+**Cities**, rules put right before the fill:
+- A place the Census has no figures of (Ellenwood, Rex, Rydal, Winston, Marble Hill, Tate, Mulberry, Centralhatchee) has its ZIP's, and each figure says the ZIP.
+- People are counted in the ZIPs its addresses use, as a filmed city's are (phase1113), from a file (`data/zip-cities.json`: which city each of 589 ZIPs' two years of sales name, and the census's people in each).
+- Jobs by the place's own code: a city had had a census-designated place of the same name added in (Buckhead in Morgan County 401, now 9; Mountain Park 3,480, now 52).
+- Its schools are its own state's: Auburn and Kingston had those of Auburn and Kingston, Washington. Its district is the one most of the schools in it belong to, never a state charter's own number; Hapeville, Jenkinsburg, Waco and Roopville had a neighbour's. A district of one high school stands beside Georgia.
+**Metro areas**:
+- Price is Zillow's for 103 (it was Realtor.com's for 102 of them); Dayton and the Hudson Valley, which Zillow has no row of, have the Census Bureau's. Months, hot and wet days and each county's price and commute for all of them: two had had them.
+- Crime, which only Atlanta and Seattle had: a dot for each city of 10,000 people or more in the area's own state, from the FBI's files for 2025 (`area-crime.ts`, `lib/cities/area-crime.ts`). 82 areas; the other 23 have fewer than five such cities.
+- Income tax and insurance for the side-by-side, out of one table each (`data/us-costs.json`: Tax Foundation 2026; Consumer Federation of America 2024, by metro area for 48 of the largest and statewide for the rest, said so). Georgia's 4.99% is its revenue department's: the Tax Foundation's table is from before the cut. `area:costs` takes no figures by hand now.
+- Jobs: two areas a call of the Bureau's 25 a day, so about three days for all of them, by the job itself.
+**Checks**: typecheck, lint, tests (web 4,022, mobile 2,022), the unreachable scan and the build. `city:crime 2025` writes the same file as before its reader was moved (`fbi-files.ts`). Conley from nothing to a page with no blank in two and a half minutes, by the command alone.
+**Issues**: Census Reporter turns a caller away for minutes at a time after about a hundred asks; it is waited for, and the fill of the cities was paced by it. The FBI's county numbers are its own: each is read off the towns whose county the Census gives.
+**Known**: Greater Atlanta's and Greater Seattle's cards, which have films, still have Realtor.com's price beside everyone else's Zillow; theirs is for the owner to say. "What's next" holds things already open: the ask, the same as a filmed city's, takes what "opened in the last three years". For the owner to say.
+**Next steps**: the fill is running as this is written (cities, then metro areas); its count and its blanks are the next entry. Then the rest of the basic cities outside the Atlanta area, which the job takes by itself, and the communities.
+
 ## 2027-01-02 09:28 UTC — phase1689: a hold stops a film and it stays stopped; a tap plays it on; the pause button is out
 
 **Objective**: the owner, to phase1688's three: 「我用了 但是没停住啊 按住的时候停 松开就不停了 / 如果能修好 然后再点击接着播放（不用长按） 感觉也不错」.

@@ -6,10 +6,11 @@
  * what is next for it — one Codex run that searches, in the words and by the
  * rules a filmed city's is asked (`researchPrompt`).
  *
- * Which police force serves it goes beside it (`page_data.police`, as a
- * community's has it): a city with none of its own shows its county's; and the
- * ZIP most of its communities are in (`page_data.zip`), for the few cities
- * Zillow has no line for.
+ * Beside it on the row: which police force serves it (`page_data.police`, as a
+ * community's has it), the county's where the city has none; the ZIP most of
+ * its addresses are in (`page_data.zip`), for what nobody publishes of the
+ * city itself; and how many people have its address (`page_data.people`), by
+ * the rule a filmed city's are counted by (phase1690).
  *
  *   pnpm --filter @percho/web city:basics <city-slug…> [--dry]
  *   pnpm --filter @percho/web city:basics --missing    # every basic card with none kept
@@ -24,15 +25,30 @@ import { createClient } from '@supabase/supabase-js';
 import { askJson } from '../../apps/web/lib/cities/ask';
 import { anchorsAway, censusBlocks, locationNote } from '../../apps/web/lib/cities/auto-profile';
 import { type CityBasics, cityBasicsSchema } from '../../apps/web/lib/cities/basics';
-import { fetchCityCensus } from '../../apps/web/lib/cities/census';
+import {
+  type CityCensus,
+  censusName,
+  fetchCityCensus,
+  fetchZipCensus,
+  zipAt,
+} from '../../apps/web/lib/cities/census';
 import { ANCHORS, cityConnections, cityDrives } from '../../apps/web/lib/cities/city-drives';
 import {
   type CityOfficial,
+  countyDistrict,
   graduationOf,
   placeKey,
   yearlyPeople,
 } from '../../apps/web/lib/cities/official';
-import { isOfCity } from '../../apps/web/lib/cities/own-schools';
+import { schoolsFor } from '../../apps/web/lib/cities/own-schools';
+import {
+  type KeptPeople,
+  type ZipCities,
+  cityPeopleFigure,
+  peopleByCity,
+  zipCounts,
+  zipsOf,
+} from '../../apps/web/lib/cities/population';
 import type { OsmRegion } from '../../apps/web/lib/communities/osm-region';
 import { forceAt } from '../../apps/web/lib/communities/police';
 import type { GeoJsonPolygonLike } from '../../apps/web/lib/geo/point-in-polygon';
@@ -51,6 +67,7 @@ const data = <T>(file: string): T =>
   JSON.parse(readFileSync(new URL(`./data/${file}`, import.meta.url), 'utf8')) as T;
 const OFFICIAL = data<CityOfficial>('city-official.json');
 const REGION = data<OsmRegion>('osm-region.json');
+const ZIPS = data<ZipCities>('zip-cities.json');
 const LISTED = data<{ cities: string[]; counties: string[] }>('police-forces.json');
 const FORCES = { cities: new Set(LISTED.cities), counties: new Set(LISTED.counties) };
 
@@ -77,20 +94,18 @@ interface City {
 }
 
 /** Who finishes high school in four years: the city's own schools' beside their district's. */
-function graduation(city: City, schools: readonly School[]): CityBasics['education'] {
-  const own = schools.filter((s) => isOfCity(s, city));
-  const districts = new Map<string, number>();
-  for (const s of own) {
-    const district = s.id?.split('-').slice(0, 2).join('-');
-    if (district && OFFICIAL.graduation.districts[district])
-      districts.set(district, (districts.get(district) ?? 0) + 1);
-  }
+function graduation(city: City, all: readonly School[]): CityBasics['education'] {
+  const { schools, district } = schoolsFor(
+    all,
+    city,
+    countyDistrict(OFFICIAL.graduation, city.state, city.county),
+  );
   return (
     graduationOf(
       OFFICIAL.graduation,
       city.state,
-      own.flatMap((s) => (s.level === 'high' && s.id ? [{ name: s.name, id: s.id }] : [])),
-      [...districts].sort((a, b) => b[1] - a[1])[0]?.[0],
+      schools.flatMap((s) => (s.level === 'high' && s.id ? [{ name: s.name, id: s.id }] : [])),
+      district,
     ) ?? undefined
   );
 }
@@ -153,6 +168,18 @@ async function main() {
     if ((page ?? []).length < 1000) break;
   }
 
+  // Which ZIPs each city's addresses are in.
+  const zips = new Map<string, string[]>();
+  for (const c of cities) {
+    const named = zipsOf(ZIPS, c);
+    const at =
+      named.length === 0 && c.lat !== null && c.lng !== null
+        ? await zipAt({ lat: c.lat, lng: c.lng })
+        : null;
+    zips.set(c.slug, at ? [at] : named);
+  }
+  const byZip = peopleByCity(zipCounts(ZIPS), new Map(Object.entries(ZIPS.people)), cities);
+
   const queue = [...cities];
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
@@ -167,8 +194,15 @@ async function main() {
           city.lat !== null && city.lng !== null
             ? { state: city.state, lat: city.lat, lng: city.lng }
             : null;
+        const [zip] = zips.get(city.slug) ?? [];
         const [census, drives, connections, planning] = await Promise.all([
-          or('census', fetchCityCensus(city.name, city.state)),
+          or(
+            'census',
+            fetchCityCensus(city.name, city.state).then(
+              (own): Promise<CityCensus | null> | CityCensus | null =>
+                own ?? (zip ? fetchZipCensus(zip, city.state) : null),
+            ),
+          ),
           at ? or('drives', cityDrives(at)) : null,
           at && city.state === 'GA'
             ? or('station and highway', cityConnections(at, OFFICIAL.rail, REGION.ramps))
@@ -176,12 +210,26 @@ async function main() {
           figuresOnly ? null : or("what's next", askPlans(city)),
         ]);
         const blocks = census ? censusBlocks(census) : null;
-        const people = yearlyPeople(OFFICIAL.people[city.state]?.[placeKey(city.name)]);
+        const people = yearlyPeople(
+          OFFICIAL.people[city.state]?.[placeKey(censusName(city.name, city.state))],
+        );
         const education = graduation(city, schools);
         const stats = [
           ...(people ? [people.stat] : []),
           ...(blocks?.stats ?? []).filter((s) => !people || s.label !== 'Population'),
         ];
+        const limits = Number(
+          stats.find((s) => s.label === 'Population')?.value.replace(/\D/g, '') ?? 0,
+        );
+        const figure = cityPeopleFigure(byZip[city.slug]?.people, limits);
+        const lived: KeptPeople | null = figure && {
+          ...figure,
+          ...(byZip[city.slug]
+            ? { byZip: byZip[city.slug]?.people, zips: byZip[city.slug]?.zips }
+            : {}),
+          ...(limits ? { limits } : {}),
+          release: ZIPS.release,
+        };
         const police = city.county
           ? forceAt({ city: city.name, county: city.county, state: city.state }, FORCES)
           : null;
@@ -198,6 +246,8 @@ async function main() {
               ]
             : []),
         ];
+        // What did not answer is told, and the run ends as one that failed.
+        if (said.length > 0) process.exitCode = 1;
         const before = cityBasicsSchema.safeParse(city.page_data?.basics);
         const basics = cityBasicsSchema.parse({
           ...(before.success ? before.data : {}),
@@ -212,8 +262,8 @@ async function main() {
           ...(blocks
             ? {
                 compare: blocks.compare,
-                growth: blocks.growth,
-                sources: blocks.sources,
+                ...(census?.zip ? {} : { growth: blocks.growth }),
+                sources: census?.zip ? blocks.sources.slice(0, 1) : blocks.sources,
               }
             : {}),
           ...(stats.length > 0 ? { stats } : {}),
@@ -230,7 +280,7 @@ async function main() {
         console.log(
           [
             `${city.slug} — ${basics.locationNote ?? ''}`,
-            `  ${(basics.stats ?? []).map((s) => `${s.label} ${s.value}`).join(' · ') || 'no census figures'}`,
+            `  ${(basics.stats ?? []).map((s) => `${s.label} ${s.value}`).join(' · ') || 'no census figures'}${census?.zip ? ` (ZIP ${census.zip})` : ''} · people ${lived ? `${lived.people} ${lived.basis}` : 'none'} · ZIPs ${(zips.get(city.slug) ?? []).join(' ')}`,
             `  ${basics.growth?.takeaway ?? ''} · ${(basics.education?.rows ?? []).map((r) => `${r.label} ${r.display}`).join(' · ')} · police ${police ? `${police.name} ${police.level}` : 'none'}`,
             `  ${(basics.gettingAround ?? []).map((g) => `${g.label} ${g.value}`).join(' · ')}`,
             ...(basics.planning ?? []).map((p) => `  next: ${p.title} — ${p.text}`),
@@ -238,16 +288,6 @@ async function main() {
           ].join('\n'),
         );
         if (dry) continue;
-        const { data: homes } = await sb
-          .from('communities')
-          .select('zip')
-          .eq('city', city.name)
-          .eq('state', city.state)
-          .not('zip', 'is', null)
-          .limit(1000);
-        const zips = new Map<string, number>();
-        for (const h of homes ?? []) zips.set(h.zip, (zips.get(h.zip) ?? 0) + 1);
-        const zip = [...zips].sort((a, b) => b[1] - a[1])[0]?.[0];
         // Read again: another job may have written its own part meanwhile.
         const { data: now, error: reread } = await sb
           .from('cities')
@@ -263,6 +303,7 @@ async function main() {
               basics,
               ...(police ? { police } : {}),
               ...(zip ? { zip } : {}),
+              ...(lived ? { people: lived } : {}),
             },
           })
           .eq('id', city.id);

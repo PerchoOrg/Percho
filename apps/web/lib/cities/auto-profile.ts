@@ -37,6 +37,8 @@ export function takeaway(city: number, state: number): string {
 
 /** The profile's stats, state comparison and growth, from the census. */
 export function censusBlocks(c: CityCensus) {
+  // A place with no figures of its own has its ZIP's, and each says so (phase1690).
+  const survey = c.zip ? `${c.acs} · ZIP ${c.zip}` : c.acs;
   const stats = [
     ...(c.pop2020
       ? [{ label: 'Population', value: c.pop2020.toLocaleString('en-US'), note: '2020 census' }]
@@ -44,15 +46,15 @@ export function censusBlocks(c: CityCensus) {
     {
       label: 'Homes owner-occupied',
       value: `${Math.round(c.city.ownerPct)}%`,
-      note: 'the rest rented',
+      note: c.zip ? `the rest rented · ZIP ${c.zip}` : 'the rest rented',
     },
     ...(c.city.medianRent
-      ? [{ label: 'Median rent', value: medianUsd(c.city.medianRent), note: `a month · ${c.acs}` }]
+      ? [{ label: 'Median rent', value: medianUsd(c.city.medianRent), note: `a month · ${survey}` }]
       : []),
     {
       label: 'Average trip to work',
       value: `${Math.round(c.city.commuteMin)} min`,
-      note: c.acs,
+      note: survey,
     },
   ];
   const row = (label: string, city: number, state: number, show: (n: number) => string) => ({
@@ -62,9 +64,9 @@ export function censusBlocks(c: CityCensus) {
     takeaway: takeaway(city, state),
   });
   const source = {
-    name: `U.S. Census Bureau, ${c.acs}`,
+    name: `U.S. Census Bureau, ${survey}`,
     year: c.acsYear,
-    url: `https://censusreporter.org/profiles/16000US${c.geoid}/`,
+    url: `https://censusreporter.org/profiles/${c.zip ? '86000' : '16000'}US${c.geoid}/`,
   };
   const compare = {
     against: c.stateName,
