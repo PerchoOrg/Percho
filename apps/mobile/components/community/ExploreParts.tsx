@@ -7,10 +7,12 @@
  * cards (phase1540, phase1551).
  */
 import { StyleSheet, View } from "react-native";
+import type { KindRow } from "../../lib/community/sections";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { ResourceGrid } from "./ResourceGrid";
+import { SectionGlyph } from "./SectionGlyph";
 
 /** The page's side padding and the gap between two of its tiles. */
 export const PAGE_PAD = 18;
@@ -36,6 +38,21 @@ export function Resources({
 			<ResourceGrid groups={groups} rows={{ bleed: PAGE_PAD }} />
 		</View>
 	);
+}
+
+/** Convenience without photographs: an everyday kind a row, and the places of it. */
+export function KindRows({ rows }: { rows: readonly KindRow[] }) {
+	return rows.map((r) => (
+		<View key={r.kind} style={styles.kind}>
+			<View style={styles.kindMark}>
+				<SectionGlyph name={r.icon} size={15} />
+			</View>
+			<View style={styles.kindWords}>
+				<Text style={styles.kindName}>{r.kind}</Text>
+				<Text style={styles.kindPlaces}>{r.names}</Text>
+			</View>
+		</View>
+	));
 }
 
 /** The type a page's rows and rings are set in, shared by both pages. */
@@ -110,5 +127,34 @@ export const parts = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+	kind: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		paddingVertical: 6,
+	},
+	kindMark: {
+		width: 30,
+		height: 30,
+		borderRadius: 15,
+		backgroundColor: colors.surface2,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	kindWords: { flex: 1, minWidth: 0 },
+	kindName: {
+		...textStyles.note,
+		fontSize: 11.5,
+		fontWeight: "700",
+		letterSpacing: 0.5,
+		textTransform: "uppercase",
+		color: colors.ink3,
+	},
+	kindPlaces: {
+		...textStyles.footnote,
+		fontSize: 13.5,
+		lineHeight: 18,
+		color: colors.ink,
+	},
 	resources: { marginTop: 18, gap: 12 },
 });

@@ -20,6 +20,7 @@ import type { CityDetailDTO } from "@percho/shared/city";
 import { usdShort } from "@percho/shared/money";
 import {
 	type CrimeView,
+	type KindRow,
 	type PriceView,
 	type SectionIcon,
 	crimeSection,
@@ -73,16 +74,9 @@ const stat = (d: City, label: string) =>
 /** "$1,948" of "$1,948 · 2024": a stat's figure without what follows it. */
 const figureOf = (value: string) => value.split(" · ")[0]?.trim() ?? value;
 
-/**
- * The share of a home's value the county asks for a year, from the page's own
- * month of holding ("Property tax", "est. 1.02%"); without it the listing
- * page's flat rate.
- */
-function taxRate(d: City): number {
-	const note = d.holding?.rows.find((r) => r.label === "Property tax")?.note;
-	const pct = Number(/(\d+(?:\.\d+)?)\s*%/.exec(note ?? "")?.[1]);
-	return pct > 0 && pct < 10 ? pct / 100 : DEFAULT_TAX_RATE;
-}
+/** The share of a home's value the county asks for a year; without it the listing page's flat rate. */
+const taxRate = (d: City): number =>
+	d.propertyTaxPct ? d.propertyTaxPct / 100 : DEFAULT_TAX_RATE;
 
 /** The card's own figure, "median sale price · median rent $1,948 a month", its line and a payment. */
 export function cityPrice(d: City): PriceView | null {
@@ -116,17 +110,22 @@ export function cityPrice(d: City): PriceView | null {
 // ─── communities ────────────────────────────────────────────────────────────
 
 export interface CommunitiesView {
-	/** "38 with a video tour" */
-	corner: string;
+	/** "38 with a video tour"; nothing where none has one. */
+	corner?: string;
 	rows: { slug: string; name: string; photo: string; price?: string }[];
+	/** Some of them have no film: a tap opens the city's own deck, which has those too. */
+	basic: boolean;
 }
 
 export function cityCommunities(d: City): CommunitiesView | null {
-	const all = d.communities;
-	if (!all || all.rows.length === 0) return null;
+	const filmed = d.communities;
+	const more = d.moreCommunities ?? [];
+	const rows = [...(filmed?.rows ?? []), ...more];
+	if (rows.length === 0) return null;
 	return {
-		corner: `${all.count} with a video tour`,
-		rows: all.rows.map((r) => ({
+		...(filmed?.count ? { corner: `${filmed.count} with a video tour` } : {}),
+		basic: more.length > 0,
+		rows: rows.map((r) => ({
 			slug: r.slug,
 			name: r.name,
 			photo: r.photo,
@@ -275,7 +274,7 @@ export function citySchools(d: City): CitySchoolsView | null {
 // ─── convenience ────────────────────────────────────────────────────────────
 
 export interface CityConvenienceView {
-	rows: { kind: string; icon: SectionIcon; names: string }[];
+	rows: KindRow[];
 }
 
 const KIND_ICON: Record<string, SectionIcon> = {
@@ -397,8 +396,16 @@ export function cityWork(d: City): CityWorkView | null {
 				}
 			: {}),
 		source: [
-			employers || jobs
-				? "Employers and jobs: from the pages behind the Facts"
+			// The count of jobs is the Census Bureau's own where it says so (phase1686).
+			employers && jobs && !jobs.source
+				? "Employers and jobs: from public web pages"
+				: employers
+					? "Employers: from public web pages"
+					: jobs && !jobs.source
+						? "Jobs: from public web pages"
+						: null,
+			jobs?.source
+				? `Jobs: ${[jobs.source, jobs.year].filter(Boolean).join(" ")}`
 				: null,
 			residents?.source,
 		]
@@ -412,11 +419,9 @@ export function cityWork(d: City): CityWorkView | null {
 export interface CityRouteView {
 	stops: {
 		icon: SectionIcon;
-		/** Between off-peak and rush: the figure the feed card prints. */
+		/** The figure the feed card prints. */
 		minutes: number;
 		name: string;
-		/** "45–65": off-peak to rush. */
-		range?: string;
 	}[];
 	/** "Georgia 400, the city's highway" */
 	notes: string[];
@@ -450,7 +455,6 @@ export function cityRoute(d: City): CityRouteView | null {
 				icon: STOP_ICON.find(([k]) => k.test(name))?.[1] ?? "work",
 				minutes: Math.round((min + max) / 2),
 				name,
-				...(max > min ? { range: `${min}–${max}` } : {}),
 			});
 		} else if (place !== "Average trip to work") {
 			notes.push(`${place}, ${r.value}`);
@@ -465,11 +469,16 @@ export function cityRoute(d: City): CityRouteView | null {
 
 // ─── crime ──────────────────────────────────────────────────────────────────
 
-/** The community's card, said of the city itself: the year, and who reported. */
+/**
+ * The community's card, said of the city itself: the year, and who reported.
+ * A city with no police of its own has its county's, said as the community's
+ * card says it (phase1686).
+ */
 export function cityCrime(d: City): CrimeView | null {
 	const crime = d.violentCrime;
 	const view = crimeSection(crime, d.name, d.name);
 	if (!crime || !view) return null;
+	if (crime.level === "county") return view;
 	return {
 		...view,
 		scope: String(crime.year),

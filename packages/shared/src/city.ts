@@ -99,7 +99,7 @@ export interface CityFundamentals {
   gettingAround: Array<{
     label: string;
     value: string;
-    /** Off-peak to rush, in minutes. */
+    /** Both the same figure since phase1682: the drive on open roads (`lib/cities/city-drives.ts`). */
     minutes?: { min: number; max: number };
   }>;
   planning: Array<{ title: string; text: string }>;
@@ -125,8 +125,8 @@ export interface CityWork {
     /** "U.S. Census Bureau, ACS 2020–2024" */
     source: string;
   };
-  /** Jobs located in the city. */
-  jobs?: { count: number; year?: number };
+  /** Jobs located in the city. `source`: "U.S. Census Bureau, LEHD"; without one, a page on the web. */
+  jobs?: { count: number; year?: number; source?: string };
   /** The largest employers by head count, largest first. */
   employers?: { rows: Array<{ name: string; people: number }>; year?: number };
 }
@@ -258,6 +258,10 @@ export interface CityDetailDTO extends CityFundamentals {
     /** "Duluth Police Department" */
     agency: string;
     source: CitySource;
+    /** A city with no police of its own shows its county's, by its name (phase1686). */
+    level?: 'city' | 'county';
+    /** "DeKalb County" */
+    place?: string;
   };
   /**
    * Everyday places around the city's centre, by kind — groceries, a
@@ -304,6 +308,12 @@ export interface CityDetailDTO extends CityFundamentals {
     basis: string;
     rows: Array<{ label: string; usd: number; note?: string }>;
   };
+  /**
+   * What the city's county taxes a home at, in percent of its value: the
+   * Census Bureau's tax paid over its home value (phase1682). What a month is
+   * priced with; absent where no rate is kept.
+   */
+  propertyTaxPct?: number;
   /** Places to go on from the page, each under a heading. */
   links?: Array<{ label: string; url: string; group?: string }>;
   /**
@@ -323,6 +333,11 @@ export interface CityDetailDTO extends CityFundamentals {
     count: number;
     rows: Array<{ slug: string; name: string; photo: string; mid?: number }>;
   };
+  /**
+   * Communities of a city with no film that have none either, the most homes
+   * sold first: they follow the filmed ones in its row (phase1686).
+   */
+  moreCommunities?: Array<{ slug: string; name: string; photo: string; mid?: number }>;
   work?: CityWork;
   /**
    * Every scored public school in and around the city, best standing first

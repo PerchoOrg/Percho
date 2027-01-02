@@ -152,7 +152,7 @@ export interface FinderFilters {
 	/** What homes here cost, at least and at most; either end may be open. */
 	budget: { min: number | null; max: number | null } | null;
 	/**
-	 * Where work is, and the most the rush-hour drive may take. Without a
+	 * Where work is, and the most the drive there may take. Without a
 	 * most it narrows nothing: the tiles say the minutes.
 	 */
 	commute: { to: WorkPlace; max: number | null } | null;

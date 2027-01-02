@@ -296,7 +296,7 @@ function Sheet({
 				{section("schools", "School rating", one("grade", GRADE_MIN_OPTIONS))}
 				{section(
 					"work",
-					"Rush-hour drive to work",
+					"Drive to work",
 					<>
 						<Pills>
 							{WORK_PLACES.map((to) => (
