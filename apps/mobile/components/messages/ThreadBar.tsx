@@ -1,6 +1,7 @@
 /**
- * The bar over a conversation (phase1137): back, whose it is, their phone when
- * they gave one, and "…".
+ * The bar over a conversation (phase1137): back, whose it is, and their phone
+ * when they gave one. Their name opens their own page (phase1662), which has
+ * what the "…" at the right held until then.
  */
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,6 +12,7 @@ import { textStyles } from "../../theme/typography";
 import { Face } from "../Face";
 import { RedlineIcon } from "../cards/redline/RedlineChrome";
 import { BackDisc } from "../page-bar/PageBar";
+import { Arrow } from "./PersonPage";
 
 export function ThreadBar({
 	name,
@@ -18,7 +20,7 @@ export function ThreadBar({
 	photoUrl,
 	phone,
 	onBack,
-	onMore,
+	onPerson,
 }: {
 	name: string;
 	/** "Keller Williams" */
@@ -26,27 +28,39 @@ export function ThreadBar({
 	photoUrl: string | null;
 	phone?: string | null;
 	onBack: () => void;
-	/** Absent until there is something to do. */
-	onMore?: () => void;
+	/** Absent until the conversation is read. */
+	onPerson?: () => void;
 }) {
 	const insets = useSafeAreaInsets();
 	return (
 		<View style={[styles.wrap, { paddingTop: insets.top + PAGE_BAR_TOP_GAP }]}>
 			<View style={styles.row}>
 				<BackDisc onPress={onBack} />
-				<View style={styles.who}>
+				<Pressable
+					style={({ pressed }) => [styles.who, pressed && styles.down]}
+					onPress={onPerson}
+					disabled={!onPerson}
+					accessibilityRole="button"
+				>
 					<Face name={name} photoUrl={photoUrl} size={34} />
 					<View style={styles.text}>
-						<Text style={styles.name} numberOfLines={1}>
-							{name}
-						</Text>
+						<View style={styles.line}>
+							<Text style={styles.name} numberOfLines={1}>
+								{name}
+							</Text>
+							{onPerson ? (
+								<View style={styles.arrow}>
+									<Arrow />
+								</View>
+							) : null}
+						</View>
 						{sub ? (
 							<Text style={styles.sub} numberOfLines={1}>
 								{sub}
 							</Text>
 						) : null}
 					</View>
-				</View>
+				</Pressable>
 				{phone ? (
 					<Pressable
 						onPress={() => callAgent(phone)}
@@ -56,19 +70,6 @@ export function ThreadBar({
 						accessibilityLabel={`Call ${name}`}
 					>
 						<RedlineIcon name="phone" size={22} color={colors.accent} />
-					</Pressable>
-				) : null}
-				{onMore ? (
-					<Pressable
-						onPress={onMore}
-						hitSlop={8}
-						style={styles.act}
-						accessibilityRole="button"
-						accessibilityLabel="More"
-					>
-						{[0, 1, 2].map((i) => (
-							<View key={i} style={styles.dot} />
-						))}
 					</Pressable>
 				) : null}
 			</View>
@@ -98,15 +99,16 @@ const styles = StyleSheet.create({
 		gap: 10,
 	},
 	text: { flex: 1, minWidth: 0 },
-	name: { ...textStyles.headline, color: colors.ink },
+	line: { flexDirection: "row", alignItems: "center", gap: 6 },
+	/** Taller than the name: the line stays the name's height. */
+	arrow: { marginVertical: -4 },
+	name: { ...textStyles.headline, color: colors.ink, flexShrink: 1 },
 	sub: { ...textStyles.note, color: colors.ink2 },
 	act: {
 		width: 32,
 		height: 32,
-		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		gap: 4,
 	},
-	dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.ink },
+	down: { opacity: 0.6 },
 });

@@ -9,7 +9,7 @@
  * client with no account: 「如果用户没有注册 现在不允许说话 那发送的那些东西却可以
  * 看到 很奇怪」, 「没装app的也可以写 但是提示收不到」, 「做」 on
  * `/demos/client-chat-v2`): the message field with a ＋ for photos and videos
- * (phase1174), communities and homes. What is written to a client with no account waits for them; the line
+ * (phase1174), Community Picks and homes for sale. What is written to a client with no account waits for them; the line
  * under it says so and offers to invite them. Share link and ＋ Send picks,
  * which stood there, are gone: a list's link is on the list's own page.
  */
@@ -26,6 +26,7 @@ import {
 } from "../../../components/messages/ThreadPage";
 import { PageBar } from "../../../components/page-bar/PageBar";
 import { useConversation } from "../../../hooks/use-conversation";
+import { openedClients } from "../../../hooks/use-person";
 import { useThreadMoves } from "../../../hooks/use-thread-moves";
 import {
 	type ClientDetail,
@@ -42,14 +43,8 @@ import {
 	linkToShare,
 	listsWithHomes,
 } from "../../../lib/agent/clients";
-import { CLIENTS } from "../../../lib/agent/words";
-import { threadAct } from "../../../lib/messages/api";
+import { CLIENTS, PICKS } from "../../../lib/agent/words";
 import { clientMark } from "../../../lib/messages/marks";
-import {
-	type MenuItem,
-	openMenu,
-	safetyItems,
-} from "../../../lib/messages/menu";
 import { sendMedia } from "../../../lib/messages/send-media";
 import { useAgentStore } from "../../../state/agent";
 import { useAuthStore } from "../../../state/auth";
@@ -85,6 +80,7 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 	// Opened: read, and no longer marked unread by hand (phase1151).
 	const onPage = useCallback(
 		(page: ClientDetail) => {
+			openedClients.set(`${userId}:${id}`, page);
 			const me = useAuthStore.getState().session?.user.id;
 			// The row it was opened from goes by their list's id while they have
 			// no account, and by their conversation's once they do (phase1646).
@@ -93,7 +89,7 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 				if (me) useInboxMarks.getState().setUnread(me, clientMark(key), false);
 			}
 		},
-		[markRead, id],
+		[markRead, id, userId],
 	);
 	const c = useConversation({
 		fetch,
@@ -117,25 +113,6 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 		c.reload();
 		void loadPicks();
 	};
-
-	/** This client's lists are that person's too. */
-	const join = (other: { key: string; name: string }) =>
-		Alert.alert(
-			`Same person as ${other.name}?`,
-			"Their lists and messages go on one page. This can’t be undone.",
-			[
-				{ text: "Cancel", style: "cancel" },
-				{
-					text: "Same person",
-					onPress: async () => {
-						const r = await actOnClient(id, { action: "join", key: other.key });
-						if (!r.ok) return Alert.alert(problem(r));
-						c.reload();
-						void loadPicks();
-					},
-				},
-			],
-		);
 
 	/** It was somebody else who opened this client's link (phase1636). */
 	const part = (account: string) =>
@@ -162,24 +139,6 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 		joined !== null &&
 		joined.name?.trim().toLowerCase() === client?.name.trim().toLowerCase();
 
-	const items: MenuItem[] = page
-		? [
-				...joinItems(page.joins, join),
-				...(page.client.threadId
-					? safetyItems({
-							name: who,
-							blockedByMe: page.blocked === "me",
-							act: async (action) => {
-								const r = await actOnClient(id, await threadAct(action));
-								if (r.ok && action !== "report") c.reload();
-								return r;
-							},
-							say,
-						})
-					: []),
-			]
-		: [];
-
 	return (
 		<ThreadPage
 			bar={
@@ -197,8 +156,14 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 							: {})}
 						photoUrl={null}
 						onBack={leave}
-						{...(items.length > 0
-							? { onMore: () => openMenu(items, say) }
+						{...(page
+							? {
+									onPerson: () =>
+										router.push({
+											pathname: "/agent/clients/about/[id]",
+											params: { id },
+										}),
+								}
 							: {})}
 					/>
 				) : (
@@ -253,21 +218,11 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 						conversation={c}
 						plus={[
 							{
-								label: "Photos and videos",
-								onPress: () =>
-									void sendMedia(
-										c,
-										(messageId, media) =>
-											sendToClient(id, { id: messageId, body: "", media }),
-										say,
-									),
-							},
-							{
-								label: "Communities",
+								label: PICKS.one,
 								onPress: () => sendPicksTo(userId, id, page.client),
 							},
 							{
-								label: "Homes",
+								label: "Homes for sale",
 								onPress: () =>
 									router.push({
 										pathname: "/agent/client-homes",
@@ -278,6 +233,16 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 										},
 									}),
 							},
+							{
+								label: "Photos and videos",
+								onPress: () =>
+									void sendMedia(
+										c,
+										(messageId, media) =>
+											sendToClient(id, { id: messageId, body: "", media }),
+										say,
+									),
+							},
 						]}
 					/>
 				</>
@@ -286,29 +251,8 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 	);
 }
 
-/** "Same person as Lily", or a second menu of the names when there are several. */
-function joinItems(
-	joins: ClientDetail["joins"],
-	join: (other: ClientDetail["joins"][number]) => void,
-): MenuItem[] {
-	const only = joins[0];
-	if (!only) return [];
-	if (joins.length === 1)
-		return [{ label: `Same person as ${only.name}`, go: () => join(only) }];
-	return [
-		{
-			label: "Same person as…",
-			go: () =>
-				openMenu(
-					joins.map((other) => ({ label: other.name, go: () => join(other) })),
-					say,
-				),
-		},
-	];
-}
-
 /**
- * Communities for this client, from their page: Send picks on its second step,
+ * Community Picks for this client, from their page: Send picks on its second step,
  * which ends back here. Nothing is asked (phase1172): picks in hand for
  * somebody else are kept, this client's own unfinished ones go on.
  */
