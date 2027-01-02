@@ -62,6 +62,7 @@ import {
 	sendText,
 } from "../../../lib/agent/picks";
 import { coverWideUrl } from "../../../lib/api/base";
+import { sendMessage } from "../../../lib/messages/api";
 import { openPlace } from "../../../lib/place/open-card";
 import { makeUuid } from "../../../lib/uuid";
 import { useAgentStore } from "../../../state/agent";
@@ -142,15 +143,18 @@ export default function SendHomesScreen() {
 		});
 
 	/** Into their conversation: the line, then the homes (phase1137). */
-	const sendInApp = async (threadId: string) => {
+	const sendInApp = async (threadId: string, withAgent?: string | null) => {
 		setBusy(true);
 		const r = await sendPickHomes(pick.id, sent, skipped, true);
 		// The homes are sent and marked; a line that did not go is written again
 		// in the conversation.
 		const line = said.trim();
+		const message = { id: makeUuid(), body: line };
 		const wrote =
 			r.ok && line
-				? await sendToClient(threadId, { id: makeUuid(), body: line })
+				? await (withAgent
+						? sendMessage({ ...message, agentId: withAgent })
+						: sendToClient(threadId, message))
 				: r;
 		setBusy(false);
 		if (!r.ok) {
@@ -165,7 +169,7 @@ export default function SendHomesScreen() {
 	};
 
 	const send = async () => {
-		if (pick.threadId) return sendInApp(pick.threadId);
+		if (pick.threadId) return sendInApp(pick.threadId, pick.withAgent);
 		const shared = await Share.share({
 			message: sendText(said, url),
 		}).catch(() => null);
