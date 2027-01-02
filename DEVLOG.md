@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 10:02 UTC — phase1693: a monument is no park
+
+**Objective**: "Jefferson Davis Monument" stood among Social Circle's parks.
+**Actions**: `lib/communities/osm-region.ts` (`A_MARKER`; an armory and a recreation department are offices), `scripts/admin/data/osm-region.json` and `-seattle.json` filtered by the rule (58 and 3 of their parks out, nothing else changed; the script gives the same at its next run). The six cities with no film whose stored list held one were listed again (`card:pages --step hazards --again`).
+**Decisions**: the rule is the one communities, cities and the region file share; a national monument stays. The lists of the cities with a film are older than the rule and are left as they are, on the owner's word of the same day.
+**Issues**: one row of names on Tate's page lost the end of its second line ("Ball Ground Public Li"), in the simulator, three times of three. The same words in the same style are whole one row further down, at every length tried, so it is not the layout; taken to be React Native drawing a row before its size is final, not proven, left.
+
 ## 2027-01-02 09:55 UTC — phase1692: the crime line of a large metro area, drawn to fit
 
 **Objective**: the metro areas' Crime section was drawn for Greater Atlanta; now 84 have it, and some did not fit.

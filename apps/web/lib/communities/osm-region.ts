@@ -95,7 +95,9 @@ const NO_PARK =
 const ONE_THING = /^(?!.*\bpark (?:&|and)\b).*(?:\bpool|\bboat ramp)$/i;
 /** A building, by the last of its name: "Rome City Hall", "Engel Stadium", "Fire Station 11". */
 const A_BUILDING =
-  /(?:city hall|court ?house|chamber of commerce|stadium|high school|museum|depot|post office site|park office|building|(?:city|county|municipal|government) complex|\bclub|fire station(?: no\.?| number)? ?\d*)$/i;
+  /(?:city hall|court ?house|chamber of commerce|stadium|high school|museum|depot|post office site|park office|building|(?:city|county|municipal|government) complex|armory|rec(?:reation)? department|\bclub|fire station(?: no\.?| number)? ?\d*)$/i;
+/** A stone by the road: "Jefferson Davis Monument" stood among Social Circle's parks. A national one is a place to go. */
+const A_MARKER = /(?<!\bnational )(?:monument|memorial)$/i;
 /** Libraries for members, students or lawyers. College Park's branch is a public one. */
 const NO_LIBRARY =
   /law library|tool library|reading room|media center|high school|historical society|genealog|\bcollege\b(?! park)/i;
@@ -120,7 +122,7 @@ export function isOfItsKind(
 ): boolean {
   if (CLOSED_CHAIN.test(p.name)) return false;
   if (kind === 'Park')
-    return ![NO_PARK, ONE_THING, A_BUILDING, /\bHOA\b/].some((no) => no.test(p.name));
+    return ![NO_PARK, ONE_THING, A_BUILDING, A_MARKER, /\bHOA\b/].some((no) => no.test(p.name));
   if (kind !== 'Library' || /\bpublic library\b/i.test(p.name)) return true;
   if (NO_LIBRARY.test(p.name)) return false;
   return branches.some((b) => {

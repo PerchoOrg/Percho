@@ -140,10 +140,20 @@ describe('isOfItsKind', () => {
     expect(isOfItsKind('Library', p('Smyrna Public Library', 33.88, -84.51), branches)).toBe(true);
   });
   it('leaves out what is drawn as a park and is none', () => {
-    for (const no of ['Restrooms', 'Lea Hills HOA Park', 'Dog Park', 'ICC Pool', 'Rome City Hall'])
+    for (const no of [
+      'Restrooms',
+      'Lea Hills HOA Park',
+      'Dog Park',
+      'ICC Pool',
+      'Rome City Hall',
+      'Jefferson Davis Monument',
+      'New Heard County Recreation Department',
+    ])
       expect(isOfItsKind('Park', p(no), [])).toBe(false);
     for (const yes of [
       'Hoa Mai Park',
+      'Fort Pulaski National Monument',
+      'Veterans Memorial Park',
       'Dogwood Park',
       'Dinsmore Park and Boat Ramp',
       'City Hall Park',
