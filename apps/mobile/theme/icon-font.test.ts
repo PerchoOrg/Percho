@@ -7,6 +7,7 @@
  * RNSVG red screen (DEVLOG 2026-07-30) — caught only after the owner opened the
  * app. So the invariants are asserted against the actual .ttf bytes here.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -66,6 +67,70 @@ function codepointsInFont(path: string): Set<number> {
 	}
 	return out;
 }
+
+/** One table of a font file, by its tag. */
+function table(buf: Buffer, tag: string): Buffer {
+	for (let i = 0; i < buf.readUInt16BE(4); i++) {
+		const rec = 12 + i * 16;
+		if (buf.toString("ascii", rec, rec + 4) !== tag) continue;
+		const at = buf.readUInt32BE(rec + 8);
+		return buf.subarray(at, at + buf.readUInt32BE(rec + 12));
+	}
+	throw new Error(`no ${tag} table in font`);
+}
+
+/** The names a font file goes by: family (1), full (4) and PostScript (6). */
+function namesInFont(buf: Buffer): Set<string> {
+	const name = table(buf, "name");
+	const strings = name.readUInt16BE(4);
+	const out = new Set<string>();
+	for (let i = 0; i < name.readUInt16BE(2); i++) {
+		const rec = 6 + i * 12;
+		if (![1, 4, 6].includes(name.readUInt16BE(rec + 6))) continue;
+		const at = strings + name.readUInt16BE(rec + 10);
+		const raw = name.subarray(at, at + name.readUInt16BE(rec + 8));
+		// Windows and Unicode records are UTF-16, the Mac's one byte a letter.
+		out.add(raw.toString("latin1").replaceAll("\0", ""));
+	}
+	return out;
+}
+
+/** What is drawn, and nothing else: the same bytes `name_by_drawings` hashes. */
+function drawings(buf: Buffer): string {
+	const hash = createHash("sha256");
+	for (const tag of ["cmap", "glyf", "hmtx"]) hash.update(table(buf, tag));
+	return hash.digest("hex").slice(0, 8);
+}
+
+/**
+ * iOS keeps the first font file it was given under a name for as long as the app
+ * runs, and a running app takes an update (phase1654), whose arrival deletes the
+ * old files. A changed font under its old name turned every icon into a question
+ * mark (owner, 2027-01-01). So a font that changes goes by another name.
+ */
+describe("a changed font goes by another name (phase1667)", () => {
+	const font = (file: string) =>
+		readFileSync(join(__dirname, "../assets/fonts", file));
+
+	it.each(["PerchoIcons", "PerchoIconsOutline"])(
+		"%s is named by its drawings",
+		(family) => {
+			// Red after a font was changed by hand: run build-icon-font.py.
+			const buf = font(`${family}.ttf`);
+			expect([...namesInFont(buf)]).toEqual([`${family}-${drawings(buf)}`]);
+		},
+	);
+
+	it.each([
+		["TabBarIcons", "0dfd44a0"],
+		["TabBarIconsFill", "7ffb14b5"],
+	])("%s has not changed since it was named", (family, was) => {
+		// These two still go by the bare name the app asks for. Before one is
+		// changed it needs `name_by_drawings`, and the app another name to ask
+		// for (`TAB_BAR_FONT`): the bare one would find the old file.
+		expect(drawings(font(`${family}.ttf`))).toBe(was);
+	});
+});
 
 describe("redline icon font", () => {
 	const present = codepointsInFont(FONT);
