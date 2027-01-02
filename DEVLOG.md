@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 04:45 UTC — phase1674.1: OTA of one community by itself and of the list's "…" without the name, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1672, phase1673 and phase1674; phase1672 had gone out already (phase1672.1).
+**Published**, phase1673's nine files in the app and phase1674's one, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/f37632aa-7956-42cc-b371-7fb1c83f43ae`, on `77e68441`.
+- 1.2.0 (36, `18e8bc6a`): `ota/a1c0b370-e0fe-45f1-9b49-fca305ac7a7b`, on `81987ee2`.
+- 1.1.4 (33, `8aeb975e`): `ota/014ebc97-04a3-47b9-97cb-2891b3a596bd`, on `eaf3fae5`.
+- 1.1.3 (27, `d4a72525`): `ota/8399070b-02e0-43f8-97db-3730b049e954`, on `0519877e`.
+- 1.1.2 (25, `e762540b`): `ota/2a809bd3-c8fe-49d2-85d6-9829c614a8d7`, on `185787c4`.
+
+**Issues**: `picks/[id].tsx` did not apply: the phones' line has no Android menu there. Only the alert's title was changed in it.
+**Checks**: nothing on the server to wait for. All five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 1,999 / 1,992 / 1,992 / 1,991 / 1,991 tests passed, the last two with the known `question-frames` failure. In a muted simulator, removed since, with a stand-in for the server: 1.3.0's tree with a client and 1.1.2's with another agent, from the ＋ through One community to its card in the conversation, and the list's "…". Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it.
+**Not checked**: a real phone; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Not in it**: phase1676, which its own session publishes on top of these.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/one-community-ota-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/`).
+
 ## 2027-01-02 04:31 UTC — phase1676: wherever an agent chooses, a tap opens the place and the circle picks it
 
 **Objective**: the owner: 「选择之前应该能点击home看看」, 「这里点击直接去 Explore Page，不要去 Feed 页面。」, of the communities 「这两个还是最好统一一下」; then 「好」 to `/demos/look-then-pick-v1` (phase1675) for Homes for sale and Community Picks, with the Pending mark, and to the two newer pages taking the same rule.
