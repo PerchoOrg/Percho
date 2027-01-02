@@ -9,6 +9,7 @@
  */
 import type { CityFundamentals } from '@percho/shared/city';
 import { drivesTo } from '../communities/osrm';
+import { haversineMiles } from '../geo/distance';
 import { anchorsAway } from './auto-profile';
 
 /**
@@ -34,6 +35,8 @@ export const ANCHORS: Record<string, Array<{ name: string; lat: number; lng: num
 
 /** A place to work further than this is none: a city there has the drive downtown and to the airport. */
 const FAR_MINUTES = 90;
+/** Nearer than this the city is there: East Point has its drive to the airport, 2.9 miles off. */
+const THERE_MILES = 1;
 /** And those are left out past this: what a profile's schema takes, and a day's drive there and back. */
 const MOST_MINUTES = 240;
 
@@ -43,7 +46,7 @@ export async function cityDrives(city: {
   lng: number;
 }): Promise<CityFundamentals['gettingAround']> {
   const all = ANCHORS[city.state] ?? [];
-  const anchors = anchorsAway(city, all);
+  const anchors = anchorsAway(city, all, THERE_MILES);
   const found = await drivesTo(city, anchors);
   return anchors.flatMap((a, i) => {
     const d = found[i];
@@ -57,4 +60,55 @@ export async function cityDrives(city: {
       },
     ];
   });
+}
+
+/** A station further than this is no part of a city's getting around. */
+const STATION_MINUTES = 40;
+/** The nearest by straight line is often not the nearest by road. */
+const ASKED = 3;
+/** On-ramps asked about, for the same reason. */
+const RAMPS_ASKED = 30;
+
+type Near = { lat: number; lng: number };
+const nearest = <P extends Near>(from: Near, places: readonly P[], n: number): P[] =>
+  places
+    .map((p) => ({ p, miles: haversineMiles(from, p) }))
+    .sort((a, b) => a.miles - b.miles)
+    .slice(0, n)
+    .map(({ p }) => p);
+
+/** The quickest of these to drive to. */
+async function quickest<P extends Near>(from: Near, places: readonly P[]) {
+  const found = await drivesTo(from, places);
+  return (
+    places
+      .flatMap((p, i) => (found[i] ? [{ ...p, ...found[i] }] : []))
+      .sort((a, b) => a.minutes - b.minutes)[0] ?? null
+  );
+}
+
+/** The drive to the nearest rail station and to the nearest highway's ramp (phase1686). */
+export async function cityConnections(
+  city: Near,
+  rail: ReadonlyArray<Near & { system: string; name: string }>,
+  ramps: ReadonlyArray<Near & { road: string }>,
+): Promise<CityFundamentals['gettingAround']> {
+  const [station, ramp] = await Promise.all([
+    quickest(city, nearest(city, rail, ASKED)),
+    quickest(city, nearest(city, ramps, RAMPS_ASKED)),
+  ]);
+  return [
+    ...(station && station.minutes <= STATION_MINUTES
+      ? [
+          {
+            label: `${station.system} ${station.name} · ${station.miles} mi`.slice(0, 48),
+            value: `~${Math.max(1, station.minutes)} min`,
+            minutes: { min: Math.max(1, station.minutes), max: Math.max(1, station.minutes) },
+          },
+        ]
+      : []),
+    ...(ramp
+      ? [{ label: ramp.road, value: `${Math.max(1, ramp.minutes)} min to the nearest on-ramp` }]
+      : []),
+  ];
 }

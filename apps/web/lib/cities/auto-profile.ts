@@ -136,8 +136,9 @@ export function locationNote(
 export function anchorsAway<A extends { lat: number; lng: number }>(
   city: { lat: number; lng: number },
   anchors: readonly A[],
+  least = 3,
 ): A[] {
-  return anchors.filter((a) => haversineMiles(city, a) >= 3);
+  return anchors.filter((a) => haversineMiles(city, a) >= least);
 }
 
 /** A ranking is news for two years: this year's list or last year's. */

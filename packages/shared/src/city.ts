@@ -125,8 +125,8 @@ export interface CityWork {
     /** "U.S. Census Bureau, ACS 2020–2024" */
     source: string;
   };
-  /** Jobs located in the city. */
-  jobs?: { count: number; year?: number };
+  /** Jobs located in the city. `source`: "U.S. Census Bureau, LEHD"; without one, a page on the web. */
+  jobs?: { count: number; year?: number; source?: string };
   /** The largest employers by head count, largest first. */
   employers?: { rows: Array<{ name: string; people: number }>; year?: number };
 }
@@ -258,6 +258,10 @@ export interface CityDetailDTO extends CityFundamentals {
     /** "Duluth Police Department" */
     agency: string;
     source: CitySource;
+    /** A city with no police of its own shows its county's, by its name (phase1686). */
+    level?: 'city' | 'county';
+    /** "DeKalb County" */
+    place?: string;
   };
   /**
    * Everyday places around the city's centre, by kind — groceries, a
@@ -329,6 +333,11 @@ export interface CityDetailDTO extends CityFundamentals {
     count: number;
     rows: Array<{ slug: string; name: string; photo: string; mid?: number }>;
   };
+  /**
+   * Communities of a city with no film that have none either, the most homes
+   * sold first: they follow the filmed ones in its row (phase1686).
+   */
+  moreCommunities?: Array<{ slug: string; name: string; photo: string; mid?: number }>;
   work?: CityWork;
   /**
    * Every scored public school in and around the city, best standing first

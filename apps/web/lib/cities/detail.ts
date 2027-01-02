@@ -22,6 +22,7 @@
  */
 
 import { basicPlace, coverPhoto, readStills } from '@/lib/basic-cards/stills';
+import { moreCommunities } from '@/lib/basic-cards/within';
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
 import { filmSubtitles } from '@/lib/feed/film-subtitles';
@@ -38,6 +39,7 @@ import { cardCityProfileSchema, parseCityProfile } from '@/lib/zod/city-profile'
 import type { CityDetailDTO, CityFilmCredits, CityFundamentals } from '@percho/shared/city';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { readFoundLinks } from '../communities/found-links';
+import { countyForce, policeCrimeOf } from '../communities/police';
 import { fetchCityReviews } from '../communities/reviews';
 import { parseCommunityProfile } from '../zod/community-profile';
 import { basicFundamentals } from './basics';
@@ -381,10 +383,19 @@ export async function fetchCityDetail(
       console.warn('[city] peers unavailable', err);
       return {};
     }),
-    fetchCityCommunities(service, city).catch((err) => {
-      console.warn('[city] communities unavailable', err);
-      return undefined;
-    }),
+    fetchCityCommunities(service, city)
+      .then(async (communities) => {
+        // A city with no film has few filmed communities, or none: the rest of its row.
+        const more = basic ? await moreCommunities(service, city, communities) : undefined;
+        return {
+          ...(communities ? { communities } : {}),
+          ...(more?.length ? { moreCommunities: more } : {}),
+        };
+      })
+      .catch((err) => {
+        console.warn('[city] communities unavailable', err);
+        return {};
+      }),
     // Read with the anon client on purpose: RLS hands it approved rows only.
     fetchCityReviews(anon, city.id).catch((err) => {
       console.warn('[city] reviews unavailable', err);
@@ -479,7 +490,7 @@ export async function fetchCityDetail(
   const forecast = cityForecast(city.county);
   const hazards = cityHazards(city.slug, city.page_data);
   const crime = cityCrime(city.slug);
-  const violentCrime = cityViolentCrime(city.slug);
+  const violentCrime = cityViolentCrime(city.slug) ?? policeCrimeOf(countyForce(city.page_data));
   const work = readCityWork(city.page_data);
   const allSchools = citySchools(city.slug, city.page_data);
   const everyday = cityEveryday(city.slug, city.page_data);
@@ -526,7 +537,7 @@ export async function fetchCityDetail(
     ...(propertyTaxPct ? { propertyTaxPct } : {}),
     ...(allSchools ? { allSchools } : {}),
     ...among,
-    ...(communities ? { communities } : {}),
+    ...communities,
     ...(work ? { work } : {}),
     links: [
       ...cityLinks(

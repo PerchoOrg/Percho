@@ -17,6 +17,7 @@
 import type { CityDetailDTO } from "@percho/shared/city";
 import { useMemo } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
+import { wholePool } from "../../hooks/use-feed-pool";
 import { hazardLevel } from "../../lib/city/page";
 import {
 	type CityConvenienceView,
@@ -38,6 +39,8 @@ import {
 	citySchools,
 	cityWork,
 } from "../../lib/city/sections";
+import { EMPTY_POOL } from "../../lib/feed/generate-feed";
+import { openBasicCommunities } from "../../lib/place/basic-deck";
 import { openPlace } from "../../lib/place/open-card";
 import { colors, explore } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -57,7 +60,22 @@ import {
 import { SectionGlyph } from "../community/SectionGlyph";
 import { PlanList } from "./CityCharts";
 
-function CommunitiesSection({ view }: { view: CommunitiesView }) {
+function CommunitiesSection({
+	view,
+	city,
+}: {
+	view: CommunitiesView;
+	/** The city's slug. */
+	city: string;
+}) {
+	const open = (slug: string) =>
+		view.basic
+			? openBasicCommunities(city, wholePool() ?? EMPTY_POOL, "feed", slug)
+			: openPlace(
+					view.rows.map((r) => `/community/${r.slug}`),
+					`/community/${slug}`,
+					"feed",
+				);
 	return (
 		<Card icon="home" title="Communities" corner={view.corner}>
 			<Strip>
@@ -65,13 +83,7 @@ function CommunitiesSection({ view }: { view: CommunitiesView }) {
 					<Pressable
 						key={c.slug}
 						style={({ pressed }) => [shared.photo, pressed && styles.pressed]}
-						onPress={() =>
-							void openPlace(
-								view.rows.map((r) => `/community/${r.slug}`),
-								`/community/${c.slug}`,
-								"feed",
-							)
-						}
+						onPress={() => void open(c.slug)}
 						accessibilityRole="link"
 					>
 						<Image source={{ uri: c.photo }} style={shared.photoImage} />
@@ -298,7 +310,12 @@ function PeopleSection({ view }: { view: PeopleView }) {
 			{view.rows.map((r) => (
 				<View key={r.label}>
 					<Caption>{r.label}</Caption>
-					<BarRows rows={r.bars} figure={66} />
+					<BarRows
+						rows={r.bars}
+						figure={66}
+						// "Peachtree City" is longer than the column of "Alpharetta".
+						name={r.bars.some((b) => b.who.length > 11) ? 112 : 84}
+					/>
 				</View>
 			))}
 			{!!view.source && <Text style={shared.source}>{view.source}</Text>}
@@ -356,7 +373,9 @@ export function CitySections({
 	return (
 		<View style={shared.sections}>
 			{price && <PriceSection view={price} />}
-			{communities && <CommunitiesSection view={communities} />}
+			{communities && (
+				<CommunitiesSection view={communities} city={data.slug} />
+			)}
 			{life && <LifeSection view={life} />}
 			{schools && <SchoolsSection view={schools} onAll={onSchools} />}
 			{convenience && <ConvenienceSection view={convenience} />}

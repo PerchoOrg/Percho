@@ -110,17 +110,22 @@ export function cityPrice(d: City): PriceView | null {
 // ─── communities ────────────────────────────────────────────────────────────
 
 export interface CommunitiesView {
-	/** "38 with a video tour" */
-	corner: string;
+	/** "38 with a video tour"; nothing where none has one. */
+	corner?: string;
 	rows: { slug: string; name: string; photo: string; price?: string }[];
+	/** Some of them have no film: a tap opens the city's own deck, which has those too. */
+	basic: boolean;
 }
 
 export function cityCommunities(d: City): CommunitiesView | null {
-	const all = d.communities;
-	if (!all || all.rows.length === 0) return null;
+	const filmed = d.communities;
+	const more = d.moreCommunities ?? [];
+	const rows = [...(filmed?.rows ?? []), ...more];
+	if (rows.length === 0) return null;
 	return {
-		corner: `${all.count} with a video tour`,
-		rows: all.rows.map((r) => ({
+		...(filmed?.count ? { corner: `${filmed.count} with a video tour` } : {}),
+		basic: more.length > 0,
+		rows: rows.map((r) => ({
 			slug: r.slug,
 			name: r.name,
 			photo: r.photo,
@@ -391,7 +396,17 @@ export function cityWork(d: City): CityWorkView | null {
 				}
 			: {}),
 		source: [
-			employers || jobs ? "Employers and jobs: from public web pages" : null,
+			// The count of jobs is the Census Bureau's own where it says so (phase1686).
+			employers && jobs && !jobs.source
+				? "Employers and jobs: from public web pages"
+				: employers
+					? "Employers: from public web pages"
+					: jobs && !jobs.source
+						? "Jobs: from public web pages"
+						: null,
+			jobs?.source
+				? `Jobs: ${[jobs.source, jobs.year].filter(Boolean).join(" ")}`
+				: null,
 			residents?.source,
 		]
 			.filter(Boolean)
@@ -454,11 +469,16 @@ export function cityRoute(d: City): CityRouteView | null {
 
 // ─── crime ──────────────────────────────────────────────────────────────────
 
-/** The community's card, said of the city itself: the year, and who reported. */
+/**
+ * The community's card, said of the city itself: the year, and who reported.
+ * A city with no police of its own has its county's, said as the community's
+ * card says it (phase1686).
+ */
 export function cityCrime(d: City): CrimeView | null {
 	const crime = d.violentCrime;
 	const view = crimeSection(crime, d.name, d.name);
 	if (!crime || !view) return null;
+	if (crime.level === "county") return view;
 	return {
 		...view,
 		scope: String(crime.year),

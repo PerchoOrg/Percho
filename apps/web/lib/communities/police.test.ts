@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { forceAt, policeCrimeOf } from './police';
+import { countyForce, forceAt, policeCrimeOf } from './police';
 
 const forces = {
   cities: new Set(['suwanee-ga', 'alpharetta-ga']),
@@ -49,5 +49,15 @@ describe('policeCrimeOf', () => {
   it('says nothing for a small city with police of its own: no county stands in for it', () => {
     expect(policeCrimeOf({ level: 'city', name: 'Hoschton', state: 'GA' })).toBeUndefined();
     expect(policeCrimeOf(null)).toBeUndefined();
+  });
+});
+
+describe('countyForce', () => {
+  it('is the county’s for a city with no police of its own, and nothing for one that has', () => {
+    const county = { level: 'county', name: 'DeKalb', state: 'GA' };
+    expect(countyForce({ police: county })).toEqual(county);
+    expect(policeCrimeOf(countyForce({ police: county }))?.place).toBe('DeKalb County');
+    expect(countyForce({ police: { ...county, level: 'city', name: 'Hapeville' } })).toBeNull();
+    expect(countyForce(null)).toBeNull();
   });
 });

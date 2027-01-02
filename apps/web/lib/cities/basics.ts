@@ -1,8 +1,9 @@
 /**
  * What the page of a city with no film says of the city itself (phase1682):
  * the same sections a researched city's has, from the same sources, without
- * the research. Its people, rent and prices are the Census Bureau's, its
- * drives OpenStreetMap's, and what is next for it one search by Codex. Owner,
+ * the research. Its people, rent and prices are the Census Bureau's, who
+ * finishes high school Georgia's own count (phase1686), its drives
+ * OpenStreetMap's, and what is next for it one search by Codex. Owner,
  * 2027-01-01: a basic card's page has everything a filmed one's has but the
  * film.
  *
@@ -20,6 +21,7 @@ export const cityBasicsSchema = cityProfileSchema
     stats: true,
     compare: true,
     growth: true,
+    education: true,
     gettingAround: true,
     planning: true,
     sources: true,

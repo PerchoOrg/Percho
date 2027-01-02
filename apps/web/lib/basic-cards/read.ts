@@ -14,18 +14,20 @@
  */
 import { areaUnitId } from '@/lib/cities/area-detail';
 import { areaFigureCells, readAreaCard } from '@/lib/cities/area-figures';
+import { basicFundamentals } from '@/lib/cities/basics';
 import { cityPriceById } from '@/lib/cities/detail';
+import { citySchools } from '@/lib/cities/links';
 import { areaOfCity } from '@/lib/cities/peers';
-import { cityPeople } from '@/lib/cities/population';
+import { cityPeople, limitsPeople } from '@/lib/cities/population';
 import { type PoolCommunityDTO, fetchHomesForSale } from '@/lib/feed/community-pool';
 import type { GeoUnitDTO } from '@/lib/feed/geo-units';
 import { cityGlance, communityGlance } from '@/lib/feed/glance';
 import { cityUnitId } from '@/lib/feed/pool-focus';
 import type { TypedClient } from '@/lib/supabase/server';
 import { parseCommunityProfile } from '@/lib/zod/community-profile';
-import { NO_FUNDAMENTALS, coverCard, withSold } from './card';
-import { oneACommunity } from './found';
+import { coverCard, withSold } from './card';
 import { type BasicLevel, basicPlace, readSold, readStills } from './stills';
+import { basicWithin } from './within';
 
 /** A card with no film: a film's card with its cover in `stills` where the film would be. */
 export type BasicCommunity = PoolCommunityDTO & { stills: string[] };
@@ -85,36 +87,13 @@ async function communityCards(sb: TypedClient, ids: readonly string[]): Promise<
   });
 }
 
-/** Most communities one city's deck holds: those with the most sales. */
-const DECK = 20;
-
-/** The communities of a city that have a basic card, the most sales first, each community once. */
-async function communitiesOf(
-  sb: TypedClient,
-  city: { name: string; state: string },
-): Promise<string[]> {
-  const { data, error } = await sb
-    .from('basic_card_places')
-    .select('place_id, name, city, lat, lng')
-    .eq('level', 'community')
-    .eq('city', city.name)
-    .eq('state', city.state)
-    .order('size', { ascending: false, nullsFirst: false })
-    .limit(DECK * 3);
-  if (error) throw new Error(`basic card places: ${error.message}`);
-  return oneACommunity(
-    (data ?? []).flatMap((r) =>
-      r.place_id && r.name ? [{ ...r, id: r.place_id, name: r.name }] : [],
-    ),
-    [],
-  )
-    .slice(0, DECK)
-    .map((r) => r.id);
-}
-
 async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> {
   const [row, stills, prices, areas] = await Promise.all([
-    sb.from('cities').select('id, slug, name, state, county, lat, lng').eq('id', id).single(),
+    sb
+      .from('cities')
+      .select('id, slug, name, state, county, lat, lng, page_data')
+      .eq('id', id)
+      .single(),
     readStills(sb, 'city', [id]),
     cityPriceById(sb, id),
     sb.from('metro_areas').select('name, states, page_data').eq('status', 'active'),
@@ -123,7 +102,7 @@ async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
   const c = row.data;
   const cover = stills.get(id)?.[0];
   if (!cover || c.lat === null || c.lng === null) return null;
-  const within = await communitiesOf(sb, c);
+  const within = await basicWithin(sb, c);
   const area = areaOfCity(
     c,
     (areas.data ?? []).map((a) => ({
@@ -131,11 +110,14 @@ async function cityCard(sb: TypedClient, id: string): Promise<BasicUnit | null> 
       counties: readAreaCard(a.page_data)?.counties ?? [],
     })),
   );
+  // What its page says of it (phase1686), so the card has the four figures too.
+  const profile = basicFundamentals(c.page_data);
   const glance = cityGlance({
     ...c,
-    profile: NO_FUNDAMENTALS,
+    profile,
+    schools: citySchools(c.slug, c.page_data),
     price: prices.get(id),
-    people: cityPeople(c.slug)?.people,
+    people: cityPeople(c.slug)?.people ?? limitsPeople(profile.stats, c.name),
   });
   return {
     id: `city:${c.slug}`,
@@ -207,6 +189,6 @@ export async function fetchBasicWithin(sb: TypedClient, citySlug: string): Promi
     .maybeSingle();
   if (error) throw new Error(`basic city: ${error.message}`);
   if (!data) return NO_BASIC;
-  const ids = await communitiesOf(sb, data);
+  const ids = await basicWithin(sb, data);
   return { ...NO_BASIC, communities: ids.length > 0 ? await communityCards(sb, ids) : [] };
 }

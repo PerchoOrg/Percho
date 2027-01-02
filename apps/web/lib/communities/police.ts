@@ -74,3 +74,13 @@ export async function fetchPolice(communityId: string): Promise<PoliceFacts | nu
   const parsed = policeSchema.safeParse(data?.data);
   return parsed.success ? parsed.data : null;
 }
+
+/**
+ * The county force that serves a city with no police of its own, kept on its
+ * row by `city:basics` (phase1686). A city that has its own and no figure
+ * shows none: the county's would be of somewhere else. PURE.
+ */
+export function countyForce(pageData: unknown): PoliceFacts | null {
+  const kept = policeSchema.safeParse((pageData as { police?: unknown } | null)?.police);
+  return kept.success && kept.data.level === 'county' ? kept.data : null;
+}

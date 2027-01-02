@@ -79,6 +79,7 @@
     "city:around": "tsx ../../scripts/admin/city-around.ts",
     "city:drives": "tsx ../../scripts/admin/city-drives.ts",
     "county:tax": "tsx ../../scripts/admin/import-county-tax.ts",
+    "city:official": "tsx ../../scripts/admin/build-city-official.ts",
     "city:basics": "tsx ../../scripts/admin/city-basics.ts",
     "city:commute": "tsx ../../scripts/admin/city-commute.ts"
   },

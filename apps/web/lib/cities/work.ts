@@ -49,7 +49,11 @@ export const cityWorkSchema = z.object({
     })
     .optional(),
   jobs: z
-    .object({ count: z.number().int().positive(), year: z.number().int().optional() })
+    .object({
+      count: z.number().int().positive(),
+      year: z.number().int().optional(),
+      source: z.string().min(1).optional(),
+    })
     .optional(),
   employers: employersSchema.optional(),
 });

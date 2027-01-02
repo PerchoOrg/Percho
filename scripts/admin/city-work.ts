@@ -1,8 +1,10 @@
 /**
  * Keeps a city's Work figures in its row (`page_data.work`), for the Work
  * section of its page (phase1551): what its residents do, from the Census
- * Bureau's survey; its largest employers and its count of jobs, copied out of
- * its own Facts by one Codex run with nothing searched (`lib/cities/work.ts`).
+ * Bureau's survey; its count of jobs, from the Bureau's own count of every
+ * city's (phase1686, `data/city-official.json`), and from its Facts where that
+ * has none; its largest employers, copied out of its Facts by one Codex run
+ * with nothing searched (`lib/cities/work.ts`).
  * Where the Facts name no employer and none is kept, one run looks them up
  * (phase1682).
  *
@@ -13,8 +15,10 @@
  * nothing this time leaves what was kept from it. Free: the survey is public
  * and the run is on the Codex plan. Run it on the Mac, where Codex is.
  */
+import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { askJson } from '../../apps/web/lib/cities/ask';
+import { type CityOfficial, placeKey } from '../../apps/web/lib/cities/official';
 import {
   askWorkFigures,
   cityWorkSchema,
@@ -29,6 +33,10 @@ import {
 } from '../../apps/web/lib/communities/facts-store';
 import { stamp } from '../../apps/web/lib/content/stamps';
 import { RESEARCH_CODEX_MODEL } from '../../apps/web/lib/insights/codex';
+
+const OFFICIAL = JSON.parse(
+  readFileSync(new URL('./data/city-official.json', import.meta.url), 'utf8'),
+) as CityOfficial;
 
 const argv = process.argv.slice(2);
 const dry = argv.includes('--dry');
@@ -82,11 +90,15 @@ async function main() {
         })
       : null;
     if (found && !found.ok) say(`  employers: ${found.error}`);
+    const count = OFFICIAL.jobs.places[city.state ?? '']?.[placeKey(city.name)];
+    const jobs = count
+      ? { count, year: OFFICIAL.jobs.year, source: 'U.S. Census Bureau, LEHD' }
+      : told.jobs;
     const searched = found?.ok ? employersIn(found.value) : undefined;
     const work = {
       ...kept,
       ...(residents ? { residents } : {}),
-      ...(told.jobs ? { jobs: told.jobs } : {}),
+      ...(jobs ? { jobs } : {}),
       ...(told.employers ? { employers: told.employers } : {}),
       ...(searched ? { employers: searched } : {}),
     };

@@ -14,7 +14,9 @@
  * "A city's schools" means the schools whose mailing city is the city, plus
  * any within `AROUND_MILES` of its centre — Johns Creek has two schools with
  * a Johns Creek address and a dozen inside it with an Alpharetta or Duluth
- * one. Nearby schools, as everywhere on these pages; not an attendance zone.
+ * one — and, since phase1682, any inside its limits: South Fulton is 20 miles
+ * long and its schools' addresses say Atlanta, College Park and Fairburn.
+ * Nearby schools, as everywhere on these pages; not an attendance zone.
  *
  *   pnpm --filter @percho/web city:schools
  *
@@ -29,6 +31,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { milesBetween } from '../../apps/web/lib/communities/profile-build.js';
+import {
+  type GeoJsonPolygonLike,
+  pointInPolygon,
+} from '../../apps/web/lib/geo/point-in-polygon.js';
 import { milestones } from '../../apps/web/lib/listings/schools.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -92,7 +98,7 @@ async function main() {
     const i = process.argv.indexOf('--city');
     return i >= 0 ? process.argv[i + 1] : undefined;
   })();
-  const cityQuery = sb.from('cities').select('slug, name, lat, lng, page_data');
+  const cityQuery = sb.from('cities').select('slug, name, lat, lng, boundary, page_data');
   const { data: cities, error } = await (only
     ? cityQuery.eq('slug', only)
     : cityQuery.eq('status', 'active'));
@@ -105,14 +111,12 @@ async function main() {
   for (const c of (cities ?? []).sort((a, b) => a.slug.localeCompare(b.slug))) {
     const centre =
       typeof c.lat === 'number' && typeof c.lng === 'number' ? { lat: c.lat, lng: c.lng } : null;
+    const limits = c.boundary as GeoJsonPolygonLike | null;
     const mine = scored.filter((s) => {
       if ((s.city ?? '').trim().toLowerCase() === c.name.trim().toLowerCase()) return true;
-      return (
-        centre !== null &&
-        typeof s.lat === 'number' &&
-        typeof s.lng === 'number' &&
-        milesBetween(centre.lat, centre.lng, s.lat, s.lng) <= AROUND_MILES
-      );
+      if (typeof s.lat !== 'number' || typeof s.lng !== 'number') return false;
+      if (limits && pointInPolygon(s.lng, s.lat, limits)) return true;
+      return centre !== null && milesBetween(centre.lat, centre.lng, s.lat, s.lng) <= AROUND_MILES;
     });
     out[c.slug] = mine
       .map((s) => {

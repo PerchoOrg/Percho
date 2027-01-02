@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 08:17 UTC — phase1686: the page of a city with no film is filled as a filmed one's is; six Atlanta cities done for the owner to look at
+
+**Objective**: owner, 2027-01-02: fill every basic card, 「顺序就是亚特兰大地区的 city，还有大都市区，还有剩余的这些 community」, each until its Explore page 「有尽量完全的数据」, and first 「你先做几个给我 review」. Six cities were run with the steps of phase1682 and laid beside Alpharetta's page; this is what was still missing, and where each now comes from.
+**Actions**:
+- `scripts/admin/build-city-official.ts` (`pnpm --filter @percho/web city:official`) reads the public files that speak of every city at once into `scripts/admin/data/city-official.json`, rules in `lib/cities/official.ts`: people year by year 2000-2025 (Census, Population Estimates), jobs in each city 2024 (Census, LEHD/LODES by block), four-year graduation for the class of 2025 by school and district (Georgia's GOSA), MARTA's stations (OpenStreetMap).
+- `city:basics` puts them on a city's row: the newest count of people and its line, its high schools beside their district (the district beside Georgia where it has none), the drive to the nearest rail station (40 min at most) and to the nearest highway's ramp, the airport for a city from 1 mile off (3 before: East Point had no airport), and which police serve it (`page_data.police`). `--figures` is all of it but the search. `city:work` takes the count of jobs from the Census first, the city's Facts where that has none.
+- `city:schools`: a city's schools are also those inside its limits (South Fulton 7 → 24, Stonecrest 4 → 14).
+- The page: a city with no police of its own shows its county force's figure, named as the county's; the communities with no film follow the filmed ones in its row, up to twelve (`lib/basic-cards/within.ts`). The card of such a city has the four figures its page has; it had the price alone.
+- App (NOT on phones, no OTA): that row and its deck, where the count of jobs is from, the county's crime said as a community's page says it, and a name as long as "Peachtree City" whole in the People bars.
+- Written: `peachtree-city-ga`, `south-fulton-ga`, `east-point-ga`, `chamblee-ga`, `stonecrest-ga`, `fayetteville-ga`.
+**Decisions**:
+- The line of people begins in 2010 where the two decades do not join (more than 10% between 2009 and 2010): the Census counts each decade on its own limits, and Chamblee's 9,856 → 27,000 is land taken in, not people arriving.
+- At most three high schools, the largest classes first, not the best three.
+- A city that has police and no figure (too small, or not reported) still shows none: the county's would be of somewhere else. His 2026-12-28 ruling (none under 10,000 people) stands.
+- The Life row stays out: it needs several photographs and a basic card has one, by his rule.
+**Issues**: my own, found by reading the six pages before the merge: a careless replace spread the filmed communities over the page instead of sending them.
+**Resolution**: `pnpm check` and `pnpm build` pass.
+**Next steps**: he looks at the six; then the other Atlanta cities, the 105 metro areas, the communities. Once a year `city:official` with the new addresses in it.
+
 ## 2027-01-02 08:01 UTC — phase1685: a tap turns a film to its next picture, a hold pauses it, and how films are gone through is counted (NOT on phones; awaits his 「ota」)
 
 **Objective**: the owner, on `/demos/film-skim-v1`: 「做 A，然后把点了翻页和拖了进度条这些 metric 也做起来。」 Follows "phase1683: nobody watches a film to its end" below.

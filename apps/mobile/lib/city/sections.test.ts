@@ -276,12 +276,43 @@ describe("a city's sections", () => {
 	it("Communities: how many have a film, and the ones shown", () => {
 		expect(cityCommunities(city)).toEqual({
 			corner: "38 with a video tour",
+			basic: false,
 			rows: [
 				{ slug: "windward", name: "Windward", photo: "w.jpg", price: "$890K" },
 				{ slug: "avalon", name: "Avalon", photo: "a.jpg" },
 			],
 		});
 		expect(cityCommunities({ ...city, communities: undefined })).toBeNull();
+	});
+
+	it("Communities: those with no film follow, and a city of none has the row too", () => {
+		const moreCommunities = [
+			{ slug: "kedron", name: "Kedron Hills", photo: "k.jpg", mid: 512000 },
+		];
+		const both = cityCommunities({ ...city, moreCommunities });
+		expect(both?.corner).toBe("38 with a video tour");
+		expect(both?.basic).toBe(true);
+		expect(both?.rows.map((r) => r.slug)).toEqual([
+			"windward",
+			"avalon",
+			"kedron",
+		]);
+		const none = cityCommunities({
+			...city,
+			communities: undefined,
+			moreCommunities,
+		});
+		expect(none).toEqual({
+			basic: true,
+			rows: [
+				{
+					slug: "kedron",
+					name: "Kedron Hills",
+					photo: "k.jpg",
+					price: "$512K",
+				},
+			],
+		});
 	});
 
 	it("Life: the film's own places, each once, and one ranking that is not a school's", () => {
@@ -370,7 +401,19 @@ describe("a city's sections", () => {
 			rest: 43,
 		});
 		expect(work?.source).toBe(
-			"Employers and jobs: from public web pages · U.S. Census Bureau, ACS 2020–2024",
+			"Employers: from public web pages · U.S. Census Bureau, ACS 2020–2024",
+		);
+		const sourced = (source?: string) =>
+			cityWork({
+				...city,
+				work: {
+					...city.work,
+					jobs: { count: 24081, year: 2024, ...(source ? { source } : {}) },
+				},
+			})?.source;
+		expect(sourced()).toContain("Employers and jobs: from public web pages");
+		expect(sourced("U.S. Census Bureau, LEHD")).toBe(
+			"Employers: from public web pages · Jobs: U.S. Census Bureau, LEHD 2024 · U.S. Census Bureau, ACS 2020–2024",
 		);
 	});
 
@@ -410,6 +453,22 @@ describe("a city's sections", () => {
 			"Reported by the Alpharetta Police Department · source: FBI",
 		);
 		expect(cityCrime({ ...city, violentCrime: undefined })).toBeNull();
+	});
+
+	it("Crime: a city with no police of its own has its county's, said as that", () => {
+		const crime = cityCrime({
+			...city,
+			violentCrime: city.violentCrime && {
+				...city.violentCrime,
+				agency: "DeKalb County Police Department",
+				level: "county",
+				place: "DeKalb County",
+			},
+		});
+		expect(crime?.rows[0]).toMatchObject({ who: "DeKalb County", own: true });
+		expect(crime?.note).toBe(
+			"The area the DeKalb County Police Department serves, not Alpharetta alone · source: FBI",
+		);
 	});
 
 	it("People: who has the address, who is inside the limits, and the state beside", () => {
