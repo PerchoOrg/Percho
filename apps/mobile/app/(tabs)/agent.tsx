@@ -43,9 +43,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Hint } from "../../components/Hint";
+import { InLanguage } from "../../components/Text";
 import { AgentInbox } from "../../components/agent/AgentInbox";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { PlusMenu } from "../../components/agent/PlusMenu";
+import { NoticesOff } from "../../components/messages/NoticesOff";
 import { closeSwiped } from "../../components/messages/SwipeRow";
 import { agentInbox, homesWaiting } from "../../lib/agent/inbox";
 import { PICKS, SPOTLIGHT } from "../../lib/agent/words";
@@ -199,6 +201,14 @@ export default function AgentScreen() {
 
 				<View>
 					<Text style={styles.head}>Messages</Text>
+					{shown.length > 0 ? (
+						<InLanguage lang="en">
+							<NoticesOff
+								line="Notifications are off. You won't hear when clients write."
+								inList
+							/>
+						</InLanguage>
+					) : null}
 					{shown.length + archived.length > 0 ? (
 						<AgentInbox
 							rows={shown.slice(0, limit)}

@@ -1,7 +1,8 @@
 /**
  * One open conversation (phase1137), the buyer's or the agent's: read when the
  * screen is shown and every ten seconds while it stays up, with the message on
- * its way drawn before the server has it.
+ * its way drawn before the server has it. What the other side sends is not
+ * waited for so long: `use-thread-moves.ts`.
  */
 import type { ThreadItem } from "@percho/shared/messages";
 import { useFocusEffect } from "expo-router";
