@@ -57,6 +57,11 @@
       "label": "Railcars at the museum",
       "value": "90+",
       "note": "Southeastern Railway Museum"
+    },
+    {
+      "label": "Average trip to work",
+      "value": "30 min",
+      "note": "ACS 2020–2024"
     }
   ],
   "compare": {

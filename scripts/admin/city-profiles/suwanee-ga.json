@@ -74,6 +74,11 @@
       "label": "Median rent",
       "value": "$1,885",
       "note": "a month · ACS 2020–24"
+    },
+    {
+      "label": "Average trip to work",
+      "value": "30 min",
+      "note": "ACS 2020–2024"
     }
   ],
   "compare": {

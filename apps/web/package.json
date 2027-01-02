@@ -76,7 +76,8 @@
     "city:crime": "tsx ../../scripts/admin/import-city-crime.ts",
     "city:photos": "tsx ../../scripts/admin/city-photos.ts",
     "city:around": "tsx ../../scripts/admin/city-around.ts",
-    "city:drives": "tsx ../../scripts/admin/city-drives.ts"
+    "city:drives": "tsx ../../scripts/admin/city-drives.ts",
+    "city:commute": "tsx ../../scripts/admin/city-commute.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
