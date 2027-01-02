@@ -649,15 +649,6 @@ export const actOnClient = (
 		| { action: "part" },
 ) => call<ClientDetail>(`/clients/${key}`, { method: "PATCH", body: act });
 
-export const previewPicks = (filters: FinderFilters, kind: FinderKind) =>
-	call<{ places: PickTile[]; cities?: PickTile[]; title: string }>(
-		"/picks/preview",
-		{
-			method: "POST",
-			body: { filters, kind },
-		},
-	);
-
 /** One list per client from the same picks, which are saved (phase893). */
 export const sendPicks = (input: PicksToSend) =>
 	call<{ saved: SavedPicks; picks: PickDetail[]; link?: PickDetail }>(
