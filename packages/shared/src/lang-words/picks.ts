@@ -62,7 +62,7 @@ export const PICKS: Readonly<Record<string, Said>> = {
   'HOA at most {n} a month': ['HOA 每月不超过 {n}', 'HOA 월 {n} 이하', 'HOA de hasta {n} al mes', 'HOA tối đa {n}/tháng'],
   '{w} schools or better': ['学校评级{w}及以上', '학교 등급 {w} 이상', 'Escuelas: {w} o mejor', 'Trường: {w} trở lên'],
   '{n} min or less to a highway': ['到高速 {n} 分钟以内', '고속도로까지 {n}분 이내', 'A {n} min o menos de una autopista', 'Đến cao tốc trong {n} phút'],
-  '{n} min or less to {t} at rush hour': ['高峰期到 {t} {n} 分钟以内', '출퇴근 시간 {t}까지 {n}분 이내', 'A {n} min o menos de {t} en hora pico', 'Đến {t} trong {n} phút giờ cao điểm'],
+  '{n} min or less to {t}': ['到 {t} {n} 分钟以内', '{t}까지 {n}분 이내', 'A {n} min o menos de {t}', 'Đến {t} trong {n} phút'],
 
   // Why a place is there
   'Built {y1}–{y2}': ['{y1}–{y2} 年建', '{y1}–{y2}년 준공', 'Construida entre {y1} y {y2}', 'Xây {y1}–{y2}'],

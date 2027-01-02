@@ -114,7 +114,7 @@ export interface AroundAnchor {
 	lat: number;
 	lng: number;
 	miles?: number;
-	/** The drive, in minutes: on clear roads, then at rush hour. */
+	/** The drive, in minutes: both figures the same since phase1682. */
 	minutes?: { min: number; max: number };
 }
 

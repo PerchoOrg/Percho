@@ -223,6 +223,7 @@ export function PaymentCalculator({
 					calc.hoaMonthlyUsd > 0
 						? "30-year loan, tax, insurance, HOA."
 						: "30-year loan, tax, insurance.",
+					"Rate: Freddie Mac.",
 					source ? `Trend: ${source}.` : null,
 				]
 					.filter(Boolean)
