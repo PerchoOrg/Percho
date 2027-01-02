@@ -117,28 +117,37 @@ export function PickRow({
 					{more > 0 ? <Text style={styles.more}>+{more}</Text> : null}
 				</View>
 			) : null}
-			<Text style={styles.summary} numberOfLines={1}>
-				{/* The hearts red, as everywhere in the app (phase914; owner:
-				    「agent community picks preview的爱心是黑色的」). */}
-				{(pick.shared ? peopleSummary(pick) : pickSummary(pick))
-					.split(/(♥)/)
-					.map((part, i) =>
-						part === "♥" ? (
-							// biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one fixed line
-							<Text key={i} style={styles.heart}>
-								♥
-							</Text>
-						) : (
-							part
-						),
-					)}
-			</Text>
+			<View style={styles.foot}>
+				<PickSummary pick={pick} />
+			</View>
 		</Pressable>
 	);
 	return (
 		<View style={styles.frame}>
 			{actions ? <SwipeRow actions={actions}>{card}</SwipeRow> : card}
 		</View>
+	);
+}
+
+/** "♥ 2 · ✕ 1 · watched 4 of 6": what the client did with a list. */
+export function PickSummary({ pick }: { pick: PickListItem }) {
+	return (
+		<Text style={styles.summary} numberOfLines={1}>
+			{/* The hearts red, as everywhere in the app (phase914; owner:
+			    「agent community picks preview的爱心是黑色的」). */}
+			{(pick.shared ? peopleSummary(pick) : pickSummary(pick))
+				.split(/(♥)/)
+				.map((part, i) =>
+					part === "♥" ? (
+						// biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one fixed line
+						<Text key={i} style={styles.heart}>
+							♥
+						</Text>
+					) : (
+						part
+					),
+				)}
+		</Text>
 	);
 }
 
@@ -232,10 +241,6 @@ const styles = StyleSheet.create({
 	},
 	more: { ...textStyles.footnote, color: colors.ink3, marginLeft: 2 },
 	heart: { color: redline.saved },
-	summary: {
-		...textStyles.footnote,
-		color: colors.ink2,
-		marginLeft: INSET,
-		marginTop: 8,
-	},
+	foot: { marginLeft: INSET, marginTop: 8 },
+	summary: { ...textStyles.footnote, color: colors.ink2 },
 });

@@ -1,7 +1,8 @@
 /**
- * The "…" of a conversation (phase1137), the buyer's and the agent's: the
- * other ways to reach the person, Report, and Block. `say` puts a line in the
- * reader's language — an agent's screens leave it as it is.
+ * Report and Block, at the foot of the page of the person behind a
+ * conversation (`PersonPage`, phase1662; in a "…" over it since phase1137),
+ * and a short menu of choices. `say` puts a line in the reader's language — an
+ * agent's screens leave it as it is.
  */
 import { ActionSheetIOS, Alert, Platform } from "react-native";
 import { useMenu } from "../../state/menu";

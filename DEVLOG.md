@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 02:25 UTC — phase1662.1: a conversation's name opens the person's page, and its ＋ says Community Picks and Homes for sale
+
+**Objective**: the owner chose 「a」 of `/demos/chat-menus-v1`. His words on the old page: the ＋'s names must be those of the rest of the app, and a "…" with Same person as / Report / Block is something he has never seen in a chat.
+**Actions**:
+- The agent's ＋ over a client's conversation: Community Picks, Homes for sale, Photos and videos. The page "Homes for sale" opens is titled so too (it was "Homes").
+- The "…" is gone on both sides. The name, with a "›", is a button to the person's page. An agent's upper right is empty; a buyer's keeps the phone.
+- `app/agent/clients/about/[id].tsx` (new), a client's page: since when, their Community Picks lists, "Merge with another client" (was "Same person as…", in the "…") where there is someone to merge with, and Report and Block at the foot.
+- `app/messages/about/[id].tsx` (new), an agent's page for a buyer: Call, Email, Report, Block.
+- Shared by the two: `components/messages/PersonPage.tsx` and `hooks/use-person.ts`, which draws the page at once from the conversation last read and reads it again.
+
+**Decisions**:
+- Report and Block moved and were not removed: App Store guideline 1.2 asks an app with people's own content for both, and does not say where. Apple's Messages has Block behind the name at the top as well.
+- Between two agents the ＋ keeps "Communities": it sends cards of communities there, not a Community Picks list.
+- A client who has not signed in has no Report or Block: there is no account to do it to. As before.
+- App code only: the page reads the route the conversation reads, no change on the server.
+
+**Checks**: the four parts of `pnpm check`. A muted simulator of my own with made-up people and a stand-in server: both ＋ menus, both pages, block and unblock, report, merge, a client with no account, and the buyer's side and the agent-to-agent ＋ in Chinese.
+**Not checked**: a real phone; Android; a list opened from the client's page with its real contents (the stand-in had none); the trees of 1.1.2 to 1.3.0.
+**Next steps**: 「ota」.
+
 ## 2027-01-02 02:24 UTC — phase1661.2: one piece of code moves all three maps to the card
 
 **Objective**: the owner, of phase1661.1: 「buyer的地图和agent的地图难道不是一个东西吗 为啥单独坐？」. Search is one page for both; the other two are where an agent ticks what to send. But the rule of a swipe was written twice, and he said yes to making it one.

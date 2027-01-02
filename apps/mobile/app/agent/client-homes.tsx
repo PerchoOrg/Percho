@@ -236,7 +236,7 @@ export default function ClientHomesScreen() {
 
 	return (
 		<View style={styles.screen}>
-			<PageBar onBack={() => router.back()} title="Homes" collapsed />
+			<PageBar onBack={() => router.back()} title="Homes for sale" collapsed />
 			<View style={styles.top}>
 				<View style={styles.bar}>
 					<TextInput
