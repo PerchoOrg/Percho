@@ -220,10 +220,9 @@ function around(p: CommunityProfile): PlaceCard | null {
     ...drives.map((d) => ({
       label: WORK[d.place],
       figure: `${d.offPeak} min`,
-      note: `${d.rush} min at rush hour`,
     })),
   ];
-  return rows.length > 0 ? { name: 'Getting around', title: 'By car on a weekday', rows } : null;
+  return rows.length > 0 ? { name: 'Getting around', title: 'By car', rows } : null;
 }
 
 /** The cards a neighborhood has something for, in the app's order. PURE. */

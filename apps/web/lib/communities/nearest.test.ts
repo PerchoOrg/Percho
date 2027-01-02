@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type NearRow, nearestOf } from './nearest';
+import { type NearRow, nearestOf, withMapped } from './nearest';
 
 const row = (name: string, primaryType: string | null, distanceM: number | null, more = {}) =>
   ({
@@ -53,5 +53,30 @@ describe('nearestOf', () => {
         row('Far Market', 'supermarket', 20000),
       ]),
     ).toEqual([]);
+  });
+});
+
+describe('withMapped', () => {
+  const at = { lat: 34, lng: -84 };
+  /** About `miles` north of the community. */
+  const north = (name: string, miles: number) => ({ name, lat: 34 + miles / 69.1, lng: -84 });
+  const map = [
+    { kind: 'Groceries', places: [north('Kroger', 2), north('Publix', 1)] },
+    { kind: 'Pharmacy', places: [north('CVS Pharmacy', 3)] },
+    { kind: 'Park', places: [north('Entrance Green', 0.05), north('Town Park', 4)] },
+    { kind: 'Library', places: [north('County Library', 12)] },
+  ];
+
+  it('takes the nearest on the map of each kind, not its own ground nor one too far', () => {
+    expect(withMapped([], map, at)).toEqual([
+      { kind: 'groceries', name: 'Publix', miles: 1 },
+      { kind: 'pharmacy', name: 'CVS Pharmacy', miles: 3 },
+      { kind: 'park', name: 'Town Park', miles: 4 },
+    ]);
+  });
+
+  it('keeps what research found', () => {
+    const found = [{ kind: 'park' as const, name: 'Webb Bridge Park', miles: 1.1 }];
+    expect(withMapped(found, map, at)[2]).toEqual(found[0]);
   });
 });

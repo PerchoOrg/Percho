@@ -8,9 +8,8 @@
  * narrow on purpose:
  *
  *   figures    the Census Bureau's services, read by code (`lib/cities/census`)
- *   drives     Google's Routes service, off-peak and at rush (phase865,
- *              `lib/cities/drive-times`); OSRM's free-flow minutes only when
- *              Google does not answer — never a guessed rush hour
+ *   drives     OpenStreetMap's roads with no traffic on them, one figure each
+ *              (phase1682, `lib/cities/city-drives`)
  *   research   rankings, history, plans, ranked schools, graduation rates: the
  *              model searches and cites. Taken as right since phase909 —
  *              dropped only when obviously wrong: a ranking with no number
@@ -33,46 +32,15 @@ import {
   withoutRefused,
 } from '@/lib/cities/auto-profile';
 import { fetchCityCensus } from '@/lib/cities/census';
-import { driveTimes, driveValue } from '@/lib/cities/drive-times';
+import { ANCHORS, cityDrives } from '@/lib/cities/city-drives';
 import { cityLinks } from '@/lib/cities/links';
 import { cityPageGaps } from '@/lib/cities/page-check';
 import { type ScoredSchool, bestByLevel, cityScoredSchools } from '@/lib/cities/school-standing';
 import { ensurePlaceLinks } from '@/lib/communities/find-links';
-import { driveTable } from '@/lib/communities/osrm';
 import { cityProfileSchema } from '@/lib/zod/city-profile';
 import { type RunRow, type TourDb, saveStep } from './shared';
 
 export const cityFundamentalsSchema = cityProfileSchema.omit({ film: true });
-
-/**
- * Where a metro's drives are measured to, and the clock its rush hour keeps.
- * Georgia's cities are Atlanta's; Washington's are Seattle's (phase1454), until
- * one east of the mountains is made. The first is the metro's downtown: a
- * city's page says where it sits by it.
- */
-export const ANCHORS: Record<
-  string,
-  { zone: string; places: Array<{ name: string; lat: number; lng: number }> }
-> = {
-  GA: {
-    zone: 'America/New_York',
-    places: [
-      { name: 'Downtown Atlanta', lat: 33.749, lng: -84.388 },
-      { name: 'Hartsfield-Jackson', lat: 33.6407, lng: -84.4277 },
-      { name: 'Buckhead', lat: 33.847, lng: -84.362 },
-      { name: 'Perimeter Center', lat: 33.9235, lng: -84.341 },
-    ],
-  },
-  WA: {
-    zone: 'America/Los_Angeles',
-    places: [
-      { name: 'Downtown Seattle', lat: 47.6062, lng: -122.3321 },
-      { name: 'Sea-Tac Airport', lat: 47.4435, lng: -122.3016 },
-      { name: 'Downtown Bellevue', lat: 47.6154, lng: -122.1966 },
-      { name: 'Redmond', lat: 47.6423, lng: -122.1391 },
-    ],
-  },
-};
 
 interface Cited {
   url?: string;
@@ -259,47 +227,13 @@ export async function buildCityFundamentals(
   }
   const blocks = censusBlocks(census);
 
-  // Drives, off-peak and at rush. The feed card prints their mean; a city
-  // without them had a card one figure short (Roswell, phase865).
-  const metro = ANCHORS[city.state];
-  const anchors = anchorsAway(city, metro?.places ?? []);
-  const gettingAround: Array<{
-    label: string;
-    value: string;
-    minutes?: { min: number; max: number };
-  }> = [];
-  if (metro) {
-    try {
-      for (const a of anchors) {
-        const d = await driveTimes(city, a, metro.zone);
-        gettingAround.push({
-          label: `${a.name} · ${d.miles} mi`,
-          value: driveValue(d),
-          minutes: { min: d.min, max: d.max },
-        });
-      }
-    } catch (err) {
-      gettingAround.length = 0;
-      warnings.push(`drive times with traffic not read: ${(err as Error).message}`);
-    }
-  }
-  if (anchors.length > 0 && gettingAround.length === 0) {
-    try {
-      const points = [city, ...anchors].map((p) => `${p.lng},${p.lat}`).join(';');
-      const body = await driveTable(`${points}?sources=0&annotations=duration,distance`);
-      anchors.forEach((a, i) => {
-        const seconds = body.durations?.[0]?.[i + 1];
-        const metres = body.distances?.[0]?.[i + 1];
-        if (!seconds || !metres) return;
-        gettingAround.push({
-          label: `${a.name} · ${Math.round(metres / 1609.344)} mi`,
-          value: `about ${Math.round(seconds / 60)} min without traffic`,
-        });
-      });
-    } catch (err) {
-      warnings.push(`drive times not read: ${(err as Error).message}`);
-    }
-  }
+  // The feed card prints the first; a city without them had a card one figure
+  // short (Roswell, phase865).
+  const places = ANCHORS[city.state] ?? [];
+  const gettingAround = await cityDrives(city).catch((err: Error) => {
+    warnings.push(`drive times not read: ${err.message}`);
+    return [] as Awaited<ReturnType<typeof cityDrives>>;
+  });
   gettingAround.push({
     label: 'Average trip to work',
     value: `${Math.round(census.city.commuteMin)} min · ${census.acs}`,
@@ -401,7 +335,7 @@ export async function buildCityFundamentals(
   const words = written.value as { tagline?: string; summary?: string; schoolsNote?: string };
 
   // "N mi … of downtown Atlanta" only: a city on downtown says its county.
-  const anchor = anchors[0] === metro?.places[0] ? anchors[0] : undefined;
+  const [anchor] = anchorsAway(city, places.slice(0, 1));
   const draft = {
     tagline: words.tagline ?? '',
     summary: words.summary ?? '',

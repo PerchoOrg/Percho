@@ -217,7 +217,7 @@ describe('criteriaWords', () => {
       'New construction',
       'HOA at most $200 a month',
       'Forsyth County Schools',
-      '45 min or less to Perimeter at rush hour',
+      '45 min or less to Perimeter',
     ]);
     // A place of work with no most, and a range open at both ends, asked nothing.
     expect(

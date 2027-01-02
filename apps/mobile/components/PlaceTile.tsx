@@ -63,7 +63,7 @@ export function PhotoTile({
 	price?: string;
 	/** After the price on a small tile: "Suwanee", or "45 min". */
 	small: string;
-	/** Under the name on a big tile: "Suwanee, GA · 45 min at rush hour". */
+	/** Under the name on a big tile: "Suwanee, GA · 45 min drive". */
 	big: string;
 	/** A last small line — a home's FMLS number. */
 	foot?: string;

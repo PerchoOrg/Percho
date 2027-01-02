@@ -742,13 +742,25 @@
       "ori": "GA0330500",
       "agency": "Acworth Police Department"
     },
+    "city:albany-ga": {
+      "ori": "GA0470100",
+      "agency": "Albany Police Department"
+    },
     "city:alpharetta-ga": {
       "ori": "GA0600400",
       "agency": "Alpharetta Police Department"
     },
+    "city:americus-ga": {
+      "ori": "GA1290100",
+      "agency": "Americus Police Department"
+    },
     "city:atlanta-ga": {
       "ori": "GAAPD0000",
       "agency": "Atlanta Police Department"
+    },
+    "city:bainbridge-ga": {
+      "ori": "GA0430100",
+      "agency": "Bainbridge Police Department"
     },
     "city:bellevue-wa": {
       "ori": "WA0170200",
@@ -765,6 +777,14 @@
     "city:brookhaven-ga": {
       "ori": "GA0447200",
       "agency": "Brookhaven Police Department"
+    },
+    "city:brunswick-ga": {
+      "ori": "GA0630100",
+      "agency": "Brunswick Police Department"
+    },
+    "city:cairo-ga": {
+      "ori": "GA0650100",
+      "agency": "Cairo Police Department"
     },
     "city:calhoun-ga": {
       "ori": "GA0640100",
@@ -798,9 +818,17 @@
       "ori": "GA0600100",
       "agency": "College Park Police Department"
     },
+    "city:columbus-ga": {
+      "ori": "GA1060100",
+      "agency": "Columbus Police Department"
+    },
     "city:conyers-ga": {
       "ori": "GA1220100",
       "agency": "Conyers Police Department"
+    },
+    "city:cordele-ga": {
+      "ori": "GA0400100",
+      "agency": "Cordele Police Department"
     },
     "city:covington-ga": {
       "ori": "GA1070100",
@@ -810,13 +838,29 @@
       "ori": "GA1100100",
       "agency": "Dallas Police Department"
     },
+    "city:dalton-ga": {
+      "ori": "GA1550100",
+      "agency": "Dalton Police Department"
+    },
     "city:decatur-ga": {
       "ori": "GA0440100",
       "agency": "Decatur Police Department"
     },
+    "city:doraville-ga": {
+      "ori": "GA0440600",
+      "agency": "Doraville Police Department"
+    },
+    "city:douglas-ga": {
+      "ori": "GA0340100",
+      "agency": "Douglas Police Department"
+    },
     "city:douglasville-ga": {
       "ori": "GA0480100",
       "agency": "Douglasville Police Department"
+    },
+    "city:dublin-ga": {
+      "ori": "GA0870100",
+      "agency": "Dublin Police Department"
     },
     "city:duluth-ga": {
       "ori": "GA0670500",
@@ -838,9 +882,37 @@
       "ori": "GA0600700",
       "agency": "Fairburn Police Department"
     },
+    "city:fayetteville-ga": {
+      "ori": "GA0560100",
+      "agency": "Fayetteville Police Department"
+    },
+    "city:forest-park-ga": {
+      "ori": "GA0310200",
+      "agency": "Forest Park Police Department"
+    },
+    "city:fort-oglethorpe-ga": {
+      "ori": "GA0230100",
+      "agency": "Fort Oglethorpe Police Department"
+    },
     "city:gainesville-ga": {
       "ori": "GA0690100",
       "agency": "Gainesville Police Department"
+    },
+    "city:garden-city-ga": {
+      "ori": "GA0250200",
+      "agency": "Garden City Police Department"
+    },
+    "city:griffin-ga": {
+      "ori": "GA1260100",
+      "agency": "Griffin Police Department"
+    },
+    "city:grovetown-ga": {
+      "ori": "GA0360100",
+      "agency": "Grovetown Police Department"
+    },
+    "city:hinesville-ga": {
+      "ori": "GA0890100",
+      "agency": "Hinesville Police Department"
     },
     "city:holly-springs-ga": {
       "ori": "GA0280300",
@@ -862,9 +934,17 @@
       "ori": "GA0330600",
       "agency": "Kennesaw Police Department"
     },
+    "city:kingsland-ga": {
+      "ori": "GA0200100",
+      "agency": "Kingsland Police Department"
+    },
     "city:kirkland-wa": {
       "ori": "WA0170800",
       "agency": "Kirkland Police Department"
+    },
+    "city:lagrange-ga": {
+      "ori": "GA1410200",
+      "agency": "LaGrange Police Department"
     },
     "city:lawrenceville-ga": {
       "ori": "GA0670300",
@@ -877,6 +957,10 @@
     "city:loganville-ga": {
       "ori": "GA1470200",
       "agency": "Loganville Police Department"
+    },
+    "city:lovejoy-ga": {
+      "ori": "GA0311400",
+      "agency": "Lovejoy Police Department"
     },
     "city:lynnwood-wa": {
       "ori": "WA0310400",
@@ -894,6 +978,10 @@
       "ori": "WA0170900",
       "agency": "Mercer Island Police Department"
     },
+    "city:milledgeville-ga": {
+      "ori": "GA0050100",
+      "agency": "Milledgeville Police Department"
+    },
     "city:milton-ga": {
       "ori": "GA0605700",
       "agency": "Milton Police Department"
@@ -902,6 +990,10 @@
       "ori": "GA1470100",
       "agency": "Monroe Police Department"
     },
+    "city:moultrie-ga": {
+      "ori": "GA0350100",
+      "agency": "Moultrie Police Department"
+    },
     "city:newnan-ga": {
       "ori": "GA0380100",
       "agency": "Newnan Police Department"
@@ -909,6 +1001,22 @@
     "city:norcross-ga": {
       "ori": "GA0670700",
       "agency": "Norcross Police Department"
+    },
+    "city:peachtree-city-ga": {
+      "ori": "GA0560200",
+      "agency": "Peachtree City Police Department"
+    },
+    "city:perry-ga": {
+      "ori": "GA0760100",
+      "agency": "Perry Police Department"
+    },
+    "city:pooler-ga": {
+      "ori": "GA0250400",
+      "agency": "Pooler Police Department"
+    },
+    "city:port-wentworth-ga": {
+      "ori": "GA0250500",
+      "agency": "Port Wentworth Police Department"
     },
     "city:powder-springs-ga": {
       "ori": "GA0330800",
@@ -921,6 +1029,14 @@
     "city:renton-wa": {
       "ori": "WA0171300",
       "agency": "Renton Police Department"
+    },
+    "city:richmond-hill-ga": {
+      "ori": "GA0150200",
+      "agency": "Richmond Hill Police Department"
+    },
+    "city:rincon-ga": {
+      "ori": "GA0510200",
+      "agency": "Rincon Police Department"
     },
     "city:riverdale-ga": {
       "ori": "GA0310500",
@@ -942,6 +1058,10 @@
       "ori": "GA0605600",
       "agency": "Sandy Springs Police Department"
     },
+    "city:savannah-ga": {
+      "ori": "GA0250300",
+      "agency": "Savannah Police Department"
+    },
     "city:seattle-wa": {
       "ori": "WASPD0000",
       "agency": "Seattle Police Department"
@@ -962,6 +1082,14 @@
       "ori": "GA0607200",
       "agency": "South Fulton Police Department"
     },
+    "city:st-marys-ga": {
+      "ori": "GA0200200",
+      "agency": "St. Marys Police Department"
+    },
+    "city:statesboro-ga": {
+      "ori": "GA0160100",
+      "agency": "Statesboro Police Department"
+    },
     "city:stockbridge-ga": {
       "ori": "GA0750200",
       "agency": "Stockbridge Police Department"
@@ -970,9 +1098,25 @@
       "ori": "GA0670900",
       "agency": "Suwanee Police Department"
     },
+    "city:thomasville-ga": {
+      "ori": "GA1360100",
+      "agency": "Thomasville Police Department"
+    },
+    "city:tifton-ga": {
+      "ori": "GA1370100",
+      "agency": "Tifton Police Department"
+    },
     "city:union-city-ga": {
       "ori": "GA0600600",
       "agency": "Union City Police Department"
+    },
+    "city:valdosta-ga": {
+      "ori": "GA0920100",
+      "agency": "Valdosta Police Department"
+    },
+    "city:vidalia-ga": {
+      "ori": "GA1380200",
+      "agency": "Vidalia Police Department"
     },
     "city:villa-rica-ga": {
       "ori": "GA0220200",
@@ -981,6 +1125,10 @@
     "city:warner-robins-ga": {
       "ori": "GA0760200",
       "agency": "Warner Robins Police Department"
+    },
+    "city:waycross-ga": {
+      "ori": "GA1480100",
+      "agency": "Waycross Police Department"
     },
     "city:winder-ga": {
       "ori": "GA0070100",
@@ -994,6 +1142,26 @@
       "ori": "GA0280500",
       "agency": "Woodstock Police Department"
     },
+    "county:appling-ga": {
+      "ori": "GA0010000",
+      "agency": "Appling County Sheriff's Office"
+    },
+    "county:atkinson-ga": {
+      "ori": "GA0020000",
+      "agency": "Atkinson County Sheriff's Office"
+    },
+    "county:bacon-ga": {
+      "ori": "GA0030000",
+      "agency": "Bacon County Sheriff's Office"
+    },
+    "county:baker-ga": {
+      "ori": "GA0040000",
+      "agency": "Baker County Sheriff's Office"
+    },
+    "county:baldwin-ga": {
+      "ori": "GA0050000",
+      "agency": "Baldwin County Sheriff's Office"
+    },
     "county:banks-ga": {
       "ori": "GA0060000",
       "agency": "Banks County Sheriff's Office"
@@ -1006,41 +1174,209 @@
       "ori": "GA0080000",
       "agency": "Bartow County Sheriff's Office"
     },
+    "county:ben-hill-ga": {
+      "ori": "GA0090000",
+      "agency": "Ben Hill County Sheriff's Office"
+    },
+    "county:berrien-ga": {
+      "ori": "GA0100000",
+      "agency": "Berrien County Sheriff's Office"
+    },
+    "county:bibb-ga": {
+      "ori": "GA0110000",
+      "agency": "Bibb County Sheriff's Office"
+    },
+    "county:bleckley-ga": {
+      "ori": "GA0120000",
+      "agency": "Bleckley County Sheriff's Office"
+    },
+    "county:brantley-ga": {
+      "ori": "GA0130000",
+      "agency": "Brantley County Sheriff's Office"
+    },
+    "county:brooks-ga": {
+      "ori": "GA0140000",
+      "agency": "Brooks County Sheriff's Office"
+    },
+    "county:bryan-ga": {
+      "ori": "GA0150000",
+      "agency": "Bryan County Sheriff's Office"
+    },
+    "county:bulloch-ga": {
+      "ori": "GA0160000",
+      "agency": "Bulloch County Sheriff's Office"
+    },
+    "county:burke-ga": {
+      "ori": "GA0170000",
+      "agency": "Burke County Sheriff's Office"
+    },
+    "county:butts-ga": {
+      "ori": "GA0180000",
+      "agency": "Butts County Sheriff's Office"
+    },
+    "county:calhoun-ga": {
+      "ori": "GA0190000",
+      "agency": "Calhoun County Sheriff's Office"
+    },
+    "county:camden-ga": {
+      "ori": "GA0200000",
+      "agency": "Camden County Sheriff's Office"
+    },
+    "county:candler-ga": {
+      "ori": "GA0210000",
+      "agency": "Candler County Sheriff's Office"
+    },
     "county:carroll-ga": {
       "ori": "GA0220000",
       "agency": "Carroll County Sheriff's Office"
+    },
+    "county:catoosa-ga": {
+      "ori": "GA0230000",
+      "agency": "Catoosa County Sheriff's Office"
+    },
+    "county:charlton-ga": {
+      "ori": "GA0240000",
+      "agency": "Charlton County Sheriff's Office"
+    },
+    "county:chatham-ga": {
+      "ori": "GA0250100",
+      "agency": "Chatham County Police Department"
+    },
+    "county:chattahoochee-ga": {
+      "ori": "GA0260000",
+      "agency": "Chattahoochee County Sheriff's Office"
+    },
+    "county:chattooga-ga": {
+      "ori": "GA0270000",
+      "agency": "Chattooga County Sheriff's Office"
     },
     "county:cherokee-ga": {
       "ori": "GA0280000",
       "agency": "Cherokee County Sheriff's Office"
     },
+    "county:clarke-ga": {
+      "ori": "GA0290100",
+      "agency": "Athens-Clarke County Police Department"
+    },
+    "county:clay-ga": {
+      "ori": "GA0300000",
+      "agency": "Clay County Sheriff's Office"
+    },
     "county:clayton-ga": {
       "ori": "GA0310100",
       "agency": "Clayton County Police Department"
+    },
+    "county:clinch-ga": {
+      "ori": "GA0320000",
+      "agency": "Clinch County Sheriff's Office"
     },
     "county:cobb-ga": {
       "ori": "GA0330200",
       "agency": "Cobb County Police Department"
     },
+    "county:coffee-ga": {
+      "ori": "GA0340000",
+      "agency": "Coffee County Sheriff's Office"
+    },
+    "county:colquitt-ga": {
+      "ori": "GA0350000",
+      "agency": "Colquitt County Sheriff's Office"
+    },
+    "county:columbia-ga": {
+      "ori": "GA0360000",
+      "agency": "Columbia County Sheriff's Office"
+    },
+    "county:cook-ga": {
+      "ori": "GA0370000",
+      "agency": "Cook County Sheriff's Office"
+    },
     "county:coweta-ga": {
       "ori": "GA0380000",
       "agency": "Coweta County Sheriff's Office"
+    },
+    "county:crawford-ga": {
+      "ori": "GA0390000",
+      "agency": "Crawford County Sheriff's Office"
+    },
+    "county:crisp-ga": {
+      "ori": "GA0400000",
+      "agency": "Crisp County Sheriff's Office"
+    },
+    "county:dade-ga": {
+      "ori": "GA0410000",
+      "agency": "Dade County Sheriff's Office"
     },
     "county:dawson-ga": {
       "ori": "GA0420000",
       "agency": "Dawson County Sheriff's Office"
     },
+    "county:decatur-ga": {
+      "ori": "GA0430000",
+      "agency": "Decatur County Sheriff's Office"
+    },
     "county:dekalb-ga": {
       "ori": "GA0440200",
       "agency": "DeKalb County Police Department"
+    },
+    "county:dodge-ga": {
+      "ori": "GA0450000",
+      "agency": "Dodge County Sheriff's Office"
+    },
+    "county:dooly-ga": {
+      "ori": "GA0460000",
+      "agency": "Dooly County Sheriff's Office"
+    },
+    "county:dougherty-ga": {
+      "ori": "GA0470200",
+      "agency": "Dougherty County Police Department"
+    },
+    "county:douglas-ga": {
+      "ori": "GA0480000",
+      "agency": "Douglas County Sheriff's Office"
+    },
+    "county:early-ga": {
+      "ori": "GA0490000",
+      "agency": "Early County Sheriff's Office"
+    },
+    "county:echols-ga": {
+      "ori": "GA0500000",
+      "agency": "Echols County Sheriff's Office"
+    },
+    "county:effingham-ga": {
+      "ori": "GA0510000",
+      "agency": "Effingham County Sheriff's Office"
+    },
+    "county:elbert-ga": {
+      "ori": "GA0520000",
+      "agency": "Elbert County Sheriff's Office"
+    },
+    "county:emanuel-ga": {
+      "ori": "GA0530000",
+      "agency": "Emanuel County Sheriff's Office"
+    },
+    "county:evans-ga": {
+      "ori": "GA0540000",
+      "agency": "Evans County Sheriff's Office"
+    },
+    "county:fannin-ga": {
+      "ori": "GA0550000",
+      "agency": "Fannin County Sheriff's Office"
     },
     "county:fayette-ga": {
       "ori": "GA0560000",
       "agency": "Fayette County Sheriff's Office"
     },
+    "county:floyd-ga": {
+      "ori": "GA0570100",
+      "agency": "Floyd County Police Department"
+    },
     "county:forsyth-ga": {
       "ori": "GA0580000",
       "agency": "Forsyth County Sheriff's Office"
+    },
+    "county:franklin-ga": {
+      "ori": "GA0590000",
+      "agency": "Franklin County Sheriff's Office"
     },
     "county:fulton-ga": {
       "ori": "GA0601300",
@@ -1049,6 +1385,26 @@
     "county:gilmer-ga": {
       "ori": "GA0610000",
       "agency": "Gilmer County Sheriff's Office"
+    },
+    "county:glascock-ga": {
+      "ori": "GA0620000",
+      "agency": "Glascock County Sheriff's Office"
+    },
+    "county:glynn-ga": {
+      "ori": "GA0630200",
+      "agency": "Glynn County Police Department"
+    },
+    "county:gordon-ga": {
+      "ori": "GA0640000",
+      "agency": "Gordon County Sheriff's Office"
+    },
+    "county:grady-ga": {
+      "ori": "GA0650000",
+      "agency": "Grady County Sheriff's Office"
+    },
+    "county:greene-ga": {
+      "ori": "GA0660000",
+      "agency": "Greene County Sheriff's Office"
     },
     "county:gwinnett-ga": {
       "ori": "GA0670200",
@@ -1062,17 +1418,153 @@
       "ori": "GA0690000",
       "agency": "Hall County Sheriff's Office"
     },
+    "county:hancock-ga": {
+      "ori": "GA0700000",
+      "agency": "Hancock County Sheriff's Office"
+    },
+    "county:haralson-ga": {
+      "ori": "GA0710000",
+      "agency": "Haralson County Sheriff's Office"
+    },
+    "county:harris-ga": {
+      "ori": "GA0720000",
+      "agency": "Harris County Sheriff's Office"
+    },
+    "county:hart-ga": {
+      "ori": "GA0730000",
+      "agency": "Hart County Sheriff's Office"
+    },
+    "county:heard-ga": {
+      "ori": "GA0740000",
+      "agency": "Heard County Sheriff's Office"
+    },
     "county:henry-ga": {
       "ori": "GA0750500",
       "agency": "Henry County Police Department"
+    },
+    "county:houston-ga": {
+      "ori": "GA0760000",
+      "agency": "Houston County Sheriff's Office"
+    },
+    "county:irwin-ga": {
+      "ori": "GA0770000",
+      "agency": "Irwin County Sheriff's Office"
     },
     "county:jackson-ga": {
       "ori": "GA0780000",
       "agency": "Jackson County Sheriff's Office"
     },
+    "county:jasper-ga": {
+      "ori": "GA0790000",
+      "agency": "Jasper County Sheriff's Office"
+    },
+    "county:jeff-davis-ga": {
+      "ori": "GA0800000",
+      "agency": "Jeff Davis County Sheriff's Office"
+    },
+    "county:jefferson-ga": {
+      "ori": "GA0810000",
+      "agency": "Jefferson County Sheriff's Office"
+    },
+    "county:jenkins-ga": {
+      "ori": "GA0820000",
+      "agency": "Jenkins County Sheriff's Office"
+    },
+    "county:johnson-ga": {
+      "ori": "GA0830000",
+      "agency": "Johnson County Sheriff's Office"
+    },
+    "county:jones-ga": {
+      "ori": "GA0840000",
+      "agency": "Jones County Sheriff's Office"
+    },
+    "county:lamar-ga": {
+      "ori": "GA0850000",
+      "agency": "Lamar County Sheriff's Office"
+    },
+    "county:lanier-ga": {
+      "ori": "GA0860000",
+      "agency": "Lanier County Sheriff's Office"
+    },
+    "county:laurens-ga": {
+      "ori": "GA0870000",
+      "agency": "Laurens County Sheriff's Office"
+    },
+    "county:lee-ga": {
+      "ori": "GA0880000",
+      "agency": "Lee County Sheriff's Office"
+    },
+    "county:liberty-ga": {
+      "ori": "GA0890000",
+      "agency": "Liberty County Sheriff's Office"
+    },
+    "county:lincoln-ga": {
+      "ori": "GA0900000",
+      "agency": "Lincoln County Sheriff's Office"
+    },
+    "county:long-ga": {
+      "ori": "GA0910000",
+      "agency": "Long County Sheriff's Office"
+    },
+    "county:lowndes-ga": {
+      "ori": "GA0920000",
+      "agency": "Lowndes County Sheriff's Office"
+    },
     "county:lumpkin-ga": {
       "ori": "GA0930000",
       "agency": "Lumpkin County Sheriff's Office"
+    },
+    "county:macon-ga": {
+      "ori": "GA0960000",
+      "agency": "Macon County Sheriff's Office"
+    },
+    "county:madison-ga": {
+      "ori": "GA0970000",
+      "agency": "Madison County Sheriff's Office"
+    },
+    "county:marion-ga": {
+      "ori": "GA0980000",
+      "agency": "Marion County Sheriff's Office"
+    },
+    "county:mcduffie-ga": {
+      "ori": "GA0940000",
+      "agency": "McDuffie County Sheriff's Office"
+    },
+    "county:mcintosh-ga": {
+      "ori": "GA0950000",
+      "agency": "McIntosh County Sheriff's Office"
+    },
+    "county:meriwether-ga": {
+      "ori": "GA0990000",
+      "agency": "Meriwether County Sheriff's Office"
+    },
+    "county:miller-ga": {
+      "ori": "GA1000000",
+      "agency": "Miller County Sheriff's Office"
+    },
+    "county:mitchell-ga": {
+      "ori": "GA1010000",
+      "agency": "Mitchell County Sheriff's Office"
+    },
+    "county:monroe-ga": {
+      "ori": "GA1020000",
+      "agency": "Monroe County Sheriff's Office"
+    },
+    "county:montgomery-ga": {
+      "ori": "GA1030000",
+      "agency": "Montgomery County Sheriff's Office"
+    },
+    "county:morgan-ga": {
+      "ori": "GA1040000",
+      "agency": "Morgan County Sheriff's Office"
+    },
+    "county:murray-ga": {
+      "ori": "GA1050000",
+      "agency": "Murray County Sheriff's Office"
+    },
+    "county:muscogee-ga": {
+      "ori": "GA1060000",
+      "agency": "Muscogee County Sheriff's Office"
     },
     "county:newton-ga": {
       "ori": "GA1070000",
@@ -1082,25 +1574,205 @@
       "ori": "GA1080000",
       "agency": "Oconee County Sheriff's Office"
     },
+    "county:oglethorpe-ga": {
+      "ori": "GA1090000",
+      "agency": "Oglethorpe County Sheriff's Office"
+    },
     "county:paulding-ga": {
       "ori": "GA1100000",
       "agency": "Paulding County Sheriff's Office"
+    },
+    "county:peach-ga": {
+      "ori": "GA1110000",
+      "agency": "Peach County Sheriff's Office"
     },
     "county:pickens-ga": {
       "ori": "GA1120000",
       "agency": "Pickens County Sheriff's Office"
     },
+    "county:pierce-ga": {
+      "ori": "GA1130000",
+      "agency": "Pierce County Sheriff's Office"
+    },
+    "county:pike-ga": {
+      "ori": "GA1140000",
+      "agency": "Pike County Sheriff's Office"
+    },
+    "county:polk-ga": {
+      "ori": "GA1150300",
+      "agency": "Polk County Police Department"
+    },
+    "county:pulaski-ga": {
+      "ori": "GA1160000",
+      "agency": "Pulaski County Sheriff's Office"
+    },
+    "county:putnam-ga": {
+      "ori": "GA1170000",
+      "agency": "Putnam County Sheriff's Office"
+    },
+    "county:quitman-ga": {
+      "ori": "GA1180000",
+      "agency": "Quitman County Sheriff's Office"
+    },
+    "county:rabun-ga": {
+      "ori": "GA1190000",
+      "agency": "Rabun County Sheriff's Office"
+    },
+    "county:randolph-ga": {
+      "ori": "GA1200000",
+      "agency": "Randolph County Sheriff's Office"
+    },
     "county:rockdale-ga": {
       "ori": "GA1220000",
       "agency": "Rockdale County Sheriff's Office"
+    },
+    "county:schley-ga": {
+      "ori": "GA1230000",
+      "agency": "Schley County Sheriff's Office"
+    },
+    "county:screven-ga": {
+      "ori": "GA1240000",
+      "agency": "Screven County Sheriff's Office"
+    },
+    "county:seminole-ga": {
+      "ori": "GA1250000",
+      "agency": "Seminole County Sheriff's Office"
     },
     "county:spalding-ga": {
       "ori": "GA1260000",
       "agency": "Spalding County Sheriff's Office"
     },
+    "county:stephens-ga": {
+      "ori": "GA1270000",
+      "agency": "Stephens County Sheriff's Office"
+    },
+    "county:stewart-ga": {
+      "ori": "GA1280000",
+      "agency": "Stewart County Sheriff's Office"
+    },
+    "county:sumter-ga": {
+      "ori": "GA1290000",
+      "agency": "Sumter County Sheriff's Office"
+    },
+    "county:talbot-ga": {
+      "ori": "GA1300000",
+      "agency": "Talbot County Sheriff's Office"
+    },
+    "county:taliaferro-ga": {
+      "ori": "GA1310000",
+      "agency": "Taliaferro County Sheriff's Office"
+    },
+    "county:tattnall-ga": {
+      "ori": "GA1320000",
+      "agency": "Tattnall County Sheriff's Office"
+    },
+    "county:taylor-ga": {
+      "ori": "GA1330000",
+      "agency": "Taylor County Sheriff's Office"
+    },
+    "county:telfair-ga": {
+      "ori": "GA1340000",
+      "agency": "Telfair County Sheriff's Office"
+    },
+    "county:terrell-ga": {
+      "ori": "GA1350000",
+      "agency": "Terrell County Sheriff's Office"
+    },
+    "county:thomas-ga": {
+      "ori": "GA1360000",
+      "agency": "Thomas County Sheriff's Office"
+    },
+    "county:tift-ga": {
+      "ori": "GA1370000",
+      "agency": "Tift County Sheriff's Office"
+    },
+    "county:toombs-ga": {
+      "ori": "GA1380000",
+      "agency": "Toombs County Sheriff's Office"
+    },
+    "county:towns-ga": {
+      "ori": "GA1390000",
+      "agency": "Towns County Sheriff's Office"
+    },
+    "county:treutlen-ga": {
+      "ori": "GA1400000",
+      "agency": "Treutlen County Sheriff's Office"
+    },
+    "county:troup-ga": {
+      "ori": "GA1410000",
+      "agency": "Troup County Sheriff's Office"
+    },
+    "county:turner-ga": {
+      "ori": "GA1420000",
+      "agency": "Turner County Sheriff's Office"
+    },
+    "county:twiggs-ga": {
+      "ori": "GA1430000",
+      "agency": "Twiggs County Sheriff's Office"
+    },
+    "county:union-ga": {
+      "ori": "GA1440000",
+      "agency": "Union County Sheriff's Office"
+    },
+    "county:upson-ga": {
+      "ori": "GA1450000",
+      "agency": "Upson County Sheriff's Office"
+    },
+    "county:walker-ga": {
+      "ori": "GA1460000",
+      "agency": "Walker County Sheriff's Office"
+    },
     "county:walton-ga": {
       "ori": "GA1470000",
       "agency": "Walton County Sheriff's Office"
+    },
+    "county:ware-ga": {
+      "ori": "GA1480000",
+      "agency": "Ware County Sheriff's Office"
+    },
+    "county:warren-ga": {
+      "ori": "GA1490000",
+      "agency": "Warren County Sheriff's Office"
+    },
+    "county:washington-ga": {
+      "ori": "GA1500000",
+      "agency": "Washington County Sheriff's Office"
+    },
+    "county:wayne-ga": {
+      "ori": "GA1510000",
+      "agency": "Wayne County Sheriff's Office"
+    },
+    "county:webster-ga": {
+      "ori": "GA1520000",
+      "agency": "Webster County Sheriff's Office"
+    },
+    "county:wheeler-ga": {
+      "ori": "GA1530000",
+      "agency": "Wheeler County Sheriff's Office"
+    },
+    "county:white-ga": {
+      "ori": "GA1540000",
+      "agency": "White County Sheriff's Office"
+    },
+    "county:whitfield-ga": {
+      "ori": "GA1550000",
+      "agency": "Whitfield County Sheriff's Office"
+    },
+    "county:wilcox-ga": {
+      "ori": "GA1560000",
+      "agency": "Wilcox County Sheriff's Office"
+    },
+    "county:wilkes-ga": {
+      "ori": "GA1570000",
+      "agency": "Wilkes County Sheriff's Office"
+    },
+    "county:wilkinson-ga": {
+      "ori": "GA1580000",
+      "agency": "Wilkinson County Sheriff's Office"
+    },
+    "county:worth-ga": {
+      "ori": "GA1590000",
+      "agency": "Worth County Sheriff's Office"
     }
   }
 }

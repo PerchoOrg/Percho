@@ -2,8 +2,7 @@
  * Seed `area_metrics` so the lens map has something to draw on day one.
  *
  * **Everything this writes is `estimated: true`.** These are the demo's
- * order-of-magnitude figures, not sourced numbers: the tax rates are typical
- * effective rates rather than a county's adopted millage, the utility figures
+ * order-of-magnitude figures, not sourced numbers: the utility figures
  * are a typical bill for the dominant provider rather than a rate card, and
  * the proficiency numbers are approximate district averages. They exist so the
  * UI can be built and reviewed against a realistic distribution, and they
@@ -26,7 +25,7 @@ import { createClient } from '@supabase/supabase-js';
 const APPLY = process.argv.includes('--apply');
 
 /**
- * Per county: effective property tax rate (%), district proficiency (%),
+ * Per county: district proficiency (%),
  * typical monthly electric / water / trash (USD), and who provides them.
  *
  * `electricProvider` and `trashArrangement` are carried in `detail` because
@@ -37,7 +36,6 @@ const APPLY = process.argv.includes('--apply');
 const SEED = [
   {
     name: 'Barrow',
-    tax: 0.9,
     school: 38,
     electric: 150,
     water: 60,
@@ -47,7 +45,6 @@ const SEED = [
   },
   {
     name: 'Bartow',
-    tax: 0.74,
     school: 38,
     electric: 160,
     water: 58,
@@ -57,7 +54,6 @@ const SEED = [
   },
   {
     name: 'Carroll',
-    tax: 0.85,
     school: 36,
     electric: 152,
     water: 60,
@@ -67,7 +63,6 @@ const SEED = [
   },
   {
     name: 'Cherokee',
-    tax: 0.72,
     school: 50,
     electric: 150,
     water: 70,
@@ -77,7 +72,6 @@ const SEED = [
   },
   {
     name: 'Clayton',
-    tax: 1.03,
     school: 25,
     electric: 165,
     water: 68,
@@ -87,7 +81,6 @@ const SEED = [
   },
   {
     name: 'Cobb',
-    tax: 0.72,
     school: 50,
     electric: 148,
     water: 58,
@@ -97,7 +90,6 @@ const SEED = [
   },
   {
     name: 'Coweta',
-    tax: 0.81,
     school: 46,
     electric: 148,
     water: 64,
@@ -107,7 +99,6 @@ const SEED = [
   },
   {
     name: 'Dawson',
-    tax: 0.7,
     school: 44,
     electric: 145,
     water: 58,
@@ -117,7 +108,6 @@ const SEED = [
   },
   {
     name: 'DeKalb',
-    tax: 1.04,
     school: 33,
     electric: 165,
     water: 92,
@@ -127,7 +117,6 @@ const SEED = [
   },
   {
     name: 'Douglas',
-    tax: 0.96,
     school: 32,
     electric: 149,
     water: 70,
@@ -137,7 +126,6 @@ const SEED = [
   },
   {
     name: 'Fayette',
-    tax: 0.88,
     school: 57,
     electric: 148,
     water: 66,
@@ -147,7 +135,6 @@ const SEED = [
   },
   {
     name: 'Forsyth',
-    tax: 0.77,
     school: 62,
     electric: 142,
     water: 65,
@@ -157,7 +144,6 @@ const SEED = [
   },
   {
     name: 'Fulton',
-    tax: 1.02,
     school: 42,
     electric: 165,
     water: 78,
@@ -167,7 +153,6 @@ const SEED = [
   },
   {
     name: 'Gwinnett',
-    tax: 0.98,
     school: 45,
     electric: 152,
     water: 72,
@@ -177,7 +162,6 @@ const SEED = [
   },
   {
     name: 'Hall',
-    tax: 0.73,
     school: 40,
     electric: 150,
     water: 62,
@@ -187,7 +171,6 @@ const SEED = [
   },
   {
     name: 'Haralson',
-    tax: 0.82,
     school: 34,
     electric: 152,
     water: 58,
@@ -197,7 +180,6 @@ const SEED = [
   },
   {
     name: 'Heard',
-    tax: 0.8,
     school: 32,
     electric: 152,
     water: 56,
@@ -207,7 +189,6 @@ const SEED = [
   },
   {
     name: 'Henry',
-    tax: 0.92,
     school: 35,
     electric: 150,
     water: 72,
@@ -217,7 +198,6 @@ const SEED = [
   },
   {
     name: 'Jackson',
-    tax: 0.85,
     school: 44,
     electric: 148,
     water: 58,
@@ -227,7 +207,6 @@ const SEED = [
   },
   {
     name: 'Lamar',
-    tax: 0.88,
     school: 30,
     electric: 155,
     water: 58,
@@ -237,7 +216,6 @@ const SEED = [
   },
   {
     name: 'Meriwether',
-    tax: 0.86,
     school: 28,
     electric: 155,
     water: 56,
@@ -247,7 +225,6 @@ const SEED = [
   },
   {
     name: 'Morgan',
-    tax: 0.78,
     school: 42,
     electric: 150,
     water: 58,
@@ -257,7 +234,6 @@ const SEED = [
   },
   {
     name: 'Newton',
-    tax: 0.98,
     school: 30,
     electric: 150,
     water: 66,
@@ -267,7 +243,6 @@ const SEED = [
   },
   {
     name: 'Paulding',
-    tax: 0.87,
     school: 38,
     electric: 149,
     water: 68,
@@ -277,7 +252,6 @@ const SEED = [
   },
   {
     name: 'Pickens',
-    tax: 0.71,
     school: 44,
     electric: 145,
     water: 56,
@@ -287,7 +261,6 @@ const SEED = [
   },
   {
     name: 'Pike',
-    tax: 0.83,
     school: 40,
     electric: 152,
     water: 56,
@@ -297,7 +270,6 @@ const SEED = [
   },
   {
     name: 'Rockdale',
-    tax: 1.06,
     school: 28,
     electric: 150,
     water: 70,
@@ -307,7 +279,6 @@ const SEED = [
   },
   {
     name: 'Spalding',
-    tax: 0.95,
     school: 28,
     electric: 155,
     water: 62,
@@ -317,7 +288,6 @@ const SEED = [
   },
   {
     name: 'Walton',
-    tax: 0.79,
     school: 42,
     electric: 145,
     water: 60,
@@ -359,7 +329,6 @@ for (const c of SEED) {
     estimated: true,
   } as const;
   rows.push(
-    { ...base, metric: 'property_tax_rate_pct', value: c.tax, unit: 'percent', detail: null },
     { ...base, metric: 'school_proficiency_pct', value: c.school, unit: 'percent', detail: null },
     {
       ...base,

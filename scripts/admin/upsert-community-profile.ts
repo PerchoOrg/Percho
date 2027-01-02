@@ -49,7 +49,8 @@ import { type SupabaseClient, createClient } from '@supabase/supabase-js';
 import { factsAskedAmong, wordRows } from '../../apps/web/lib/communities/facts-ask.js';
 import { type FactRow, factsOfPage } from '../../apps/web/lib/communities/facts-store.js';
 import { readAllFoundLinks } from '../../apps/web/lib/communities/found-links.js';
-import { type NearRow, nearestOf } from '../../apps/web/lib/communities/nearest.js';
+import { type NearRow, nearestOf, withMapped } from '../../apps/web/lib/communities/nearest.js';
+import type { OsmRegion } from '../../apps/web/lib/communities/osm-region.js';
 import { openPageData } from '../../apps/web/lib/communities/page-data.js';
 import {
   type AgeFacts,
@@ -141,15 +142,17 @@ async function readCosts(sb: SupabaseClient): Promise<Map<string, CountyCosts>> 
     trash_monthly_usd: 'trash',
   } as const;
   const rows = await pageAll<{
-    area_key: string;
+    area_name: string;
     metric: string;
     value: number;
     estimated: boolean;
   }>((from, to) =>
     sb
       .from('area_metrics')
-      .select('area_key, metric, value, estimated')
+      .select('area_name, metric, value, estimated')
       .eq('area_kind', 'county')
+      // By name alone below, and Washington has a Jefferson and a Douglas too.
+      .eq('state', 'GA')
       .in('metric', Object.keys(metrics))
       .order('id')
       .range(from, to),
@@ -158,9 +161,10 @@ async function readCosts(sb: SupabaseClient): Promise<Map<string, CountyCosts>> 
   for (const r of rows) {
     const field = metrics[r.metric as keyof typeof metrics];
     if (!field) continue;
-    const entry = costs.get(r.area_key) ?? {};
+    const county = r.area_name.toLowerCase();
+    const entry = costs.get(county) ?? {};
     entry[field] = { value: r.value, estimated: r.estimated };
-    costs.set(r.area_key, entry);
+    costs.set(county, entry);
   }
   return costs;
 }
@@ -439,8 +443,10 @@ async function main() {
     if (page && page.good.length + page.watch.length > 0) facts.set(c.slug, page);
   }
 
-  // The nearest grocery and park among each community's researched places (phase1210).
+  // The nearest grocery and park among each community's researched places
+  // (phase1210), and of each kind nobody looked for the map's (phase1682).
   const nearest = new Map<string, NearestFacts>();
+  const { everyday } = json<OsmRegion>('data/osm-region.json');
   for (let i = 0; i < wanted.length; i += 100) {
     const ids = wanted.slice(i, i + 100).map((c) => c.id);
     type Near = {
@@ -482,10 +488,13 @@ async function main() {
       });
       byCommunity.set(p.community_id, list);
     }
-    for (const [id, list] of byCommunity) {
-      const slug = slugOf.get(id);
-      const found = nearestOf(list);
-      if (slug && found.length > 0) nearest.set(slug, found);
+    for (const c of wanted.slice(i, i + 100)) {
+      const found = nearestOf(byCommunity.get(c.id) ?? []);
+      const near =
+        c.lat === null || c.lng === null
+          ? found
+          : withMapped(found, everyday, { lat: c.lat, lng: c.lng });
+      if (near.length > 0) nearest.set(c.slug, near);
     }
   }
 

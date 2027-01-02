@@ -20,7 +20,7 @@
  * Two importers at once no longer take turns: each writes its own rows.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { BATCH_IDS, readAllPages } from '../supabase/paginate';
+import { BATCH_IDS, readAllPages, readByIds } from '../supabase/paginate';
 
 // biome-ignore lint/suspicious/noExplicitAny: used by the scripts' untyped client
 type Db = SupabaseClient<any>;
@@ -107,9 +107,9 @@ export async function openPageData<T>(sb: Db, kind: PageDataKind): Promise<PageD
         return community_id ? [{ community_id, kind, data: communities[slug], as_of: at }] : [];
       });
       for (let i = 0; i < upserts.length; i += 500) {
-        const { error } = await sb
-          .from('community_page_data')
-          .upsert(upserts.slice(i, i + 500), { onConflict: 'community_id,kind' });
+        const { error } = await sb.from('community_page_data').upsert(upserts.slice(i, i + 500), {
+          onConflict: 'community_id,kind',
+        });
         if (error) throw new Error(`community_page_data: ${error.message}`);
       }
       const gone = remove.flatMap((slug) => ids.get(slug) ?? []);
@@ -131,4 +131,46 @@ export async function openPageData<T>(sb: Db, kind: PageDataKind): Promise<PageD
       return { written: upserts.length, removed: gone.length };
     },
   };
+}
+
+/** A community as an importer needs it: where it is. */
+export interface PlacedCommunity {
+  slug: string;
+  state: string;
+  lat: number;
+  lng: number;
+}
+
+/**
+ * The communities an importer was asked for, in their order; every one on
+ * Percho for `null` (phase1682). One with no point is said and left out.
+ */
+export async function readPlaced(
+  sb: Db,
+  slugs: readonly string[] | null,
+): Promise<PlacedCommunity[]> {
+  const columns = 'slug, state, lat, lng';
+  const rows = (await (slugs
+    ? readByIds(slugs, (batch, from, to) =>
+        sb.from('communities').select(columns).in('slug', batch).order('id').range(from, to),
+      )
+    : readAllPages((from, to) =>
+        sb.from('communities').select(columns).eq('status', 'active').order('id').range(from, to),
+      ))) as Array<{
+    slug: string;
+    state: string;
+    lat: number | null;
+    lng: number | null;
+  }>;
+  const placed = new Map(
+    rows.flatMap(({ slug, state, lat, lng }) =>
+      typeof lat === 'number' && typeof lng === 'number' ? [[slug, { slug, state, lat, lng }]] : [],
+    ),
+  );
+  const wanted = slugs ?? rows.map((r) => r.slug);
+  return wanted.flatMap((slug) => {
+    const c = placed.get(slug);
+    if (!c) console.warn(`  ${slug}: no such community, or it has no point — skipped`);
+    return c ?? [];
+  });
 }

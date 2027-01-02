@@ -1,5 +1,7 @@
-import type { NearestKind } from '@percho/shared/community-profile';
+import { NEAREST_KINDS, type NearestKind } from '@percho/shared/community-profile';
+import { haversineMiles } from '../geo/distance';
 import { isGrocer } from '../poi/chains';
+import type { OsmRegion } from './osm-region';
 
 /**
  * The nearest grocery and the nearest park among the places researched around
@@ -46,10 +48,10 @@ const KINDS: ReadonlyArray<{ kind: NearestKind; is: (r: NearRow) => boolean }> =
   { kind: 'park', is: (r) => r.primaryType !== null && PARKS.has(r.primaryType) },
 ];
 
+export type Nearest = { kind: NearestKind; name: string; miles: number };
+
 /** The nearest of each kind, groceries first; a kind with no place is left out. PURE. */
-export function nearestOf(
-  rows: readonly NearRow[],
-): Array<{ kind: NearestKind; name: string; miles: number }> {
+export function nearestOf(rows: readonly NearRow[]): Nearest[] {
   const open = rows.filter(
     (r) =>
       r.status !== 'rejected' &&
@@ -67,6 +69,48 @@ export function nearestOf(
             kind,
             name: first.name.slice(0, 80),
             miles: Math.round(((first.distanceM ?? 0) / METRES_A_MILE) * 10) / 10,
+          },
+        ]
+      : [];
+  });
+}
+
+/** OpenStreetMap's everyday kinds (`EVERYDAY` in `osm-region.ts`) by the profile's own. */
+const MAPPED: Readonly<Record<NearestKind, string>> = {
+  groceries: 'Groceries',
+  pharmacy: 'Pharmacy',
+  park: 'Park',
+  library: 'Library',
+};
+
+/**
+ * What research found, and the nearest on OpenStreetMap of each kind it did not
+ * (phase1682): nobody has looked around the 17,000 communities with no film,
+ * and the map has been for all of them. In the kinds' order. PURE.
+ */
+export function withMapped(
+  found: readonly Nearest[],
+  everyday: OsmRegion['everyday'],
+  at: { lat: number; lng: number },
+): Nearest[] {
+  return NEAREST_KINDS.flatMap((kind) => {
+    const known = found.find((n) => n.kind === kind);
+    if (known) return known;
+    let best: { name: string; metres: number } | undefined;
+    for (const p of everyday.find((k) => k.kind === MAPPED[kind])?.places ?? []) {
+      // A degree of latitude is 69 miles: what is further than this is not worth measuring.
+      if (Math.abs(p.lat - at.lat) > 0.16) continue;
+      const metres = haversineMiles(at, p) * METRES_A_MILE;
+      if (metres < OWN_GROUND_M || metres > TOO_FAR_M || metres >= (best?.metres ?? TOO_FAR_M))
+        continue;
+      best = { name: p.name, metres };
+    }
+    return best
+      ? [
+          {
+            kind,
+            name: best.name.slice(0, 80),
+            miles: Math.round((best.metres / METRES_A_MILE) * 10) / 10,
           },
         ]
       : [];

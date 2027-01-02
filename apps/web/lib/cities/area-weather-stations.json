@@ -1,0 +1,537 @@
+{
+  "10420": {
+    "area": "Akron, OH",
+    "station": "USW00014895",
+    "name": "AKRON CANTON AP"
+  },
+  "10580": {
+    "area": "Albany-Schenectady-Troy, NY",
+    "station": "USW00014735",
+    "name": "ALBANY INTL AP"
+  },
+  "10740": {
+    "area": "Albuquerque, NM",
+    "station": "USW00023050",
+    "name": "ALBUQUERQUE INTL AP"
+  },
+  "10900": {
+    "area": "Allentown-Bethlehem-Easton, PA-NJ",
+    "station": "USW00014737",
+    "name": "ALLENTOWN LEHIGH VLY INTL AP"
+  },
+  "11260": {
+    "area": "Anchorage, AK",
+    "station": "USW00026451",
+    "name": "ANCHORAGE TED STEVENS INTL AP"
+  },
+  "12060": {
+    "area": "Atlanta-Sandy Springs-Roswell, GA",
+    "station": "USW00013874",
+    "name": "ATLANTA HARTSFIELD-JACKSON INT"
+  },
+  "12260": {
+    "area": "Augusta-Richmond County, GA-SC",
+    "station": "USW00003820",
+    "name": "AUGUSTA BUSH FLD AP"
+  },
+  "12420": {
+    "area": "Austin-Round Rock-San Marcos, TX",
+    "station": "USW00013904",
+    "name": "AUSTIN BERGSTROM INTL AP"
+  },
+  "12540": {
+    "area": "Bakersfield-Delano, CA",
+    "station": "USW00023155",
+    "name": "BAKERSFIELD AP"
+  },
+  "12580": {
+    "area": "Baltimore-Columbia-Towson, MD",
+    "station": "USW00093721",
+    "name": "BALTIMORE-WASHINGTON INTL AP"
+  },
+  "12940": {
+    "area": "Baton Rouge, LA",
+    "station": "USW00013970",
+    "name": "BATON ROUGE METRO AP"
+  },
+  "13740": {
+    "area": "Billings, MT",
+    "station": "USW00024033",
+    "name": "BILLINGS INTL AP"
+  },
+  "13820": {
+    "area": "Birmingham, AL",
+    "station": "USW00013876",
+    "name": "BIRMINGHAM AP"
+  },
+  "14260": {
+    "area": "Boise City, ID",
+    "station": "USW00024131",
+    "name": "BOISE AIR TERMINAL"
+  },
+  "14460": {
+    "area": "Boston-Cambridge-Newton, MA-NH",
+    "station": "USW00014739",
+    "name": "BOSTON"
+  },
+  "14860": {
+    "area": "Bridgeport-Stamford-Danbury, CT",
+    "station": "USW00094702",
+    "name": "IGOR I SIKORSKY MEM AP"
+  },
+  "15380": {
+    "area": "Buffalo-Cheektowaga, NY",
+    "station": "USW00014733",
+    "name": "BUFFALO"
+  },
+  "15540": {
+    "area": "Burlington-South Burlington, VT",
+    "station": "USW00014742",
+    "name": "BURLINGTON INTL AP"
+  },
+  "15980": {
+    "area": "Cape Coral-Fort Myers, FL",
+    "station": "USW00012894",
+    "name": "FT MYERS SW FLORIDA RGNL AP"
+  },
+  "16700": {
+    "area": "Charleston-North Charleston, SC",
+    "station": "USW00013880",
+    "name": "CHARLESTON INTL AP"
+  },
+  "16740": {
+    "area": "Charlotte-Concord-Gastonia, NC-SC",
+    "station": "USW00013881",
+    "name": "CHARLOTTE DOUGLAS AP"
+  },
+  "16860": {
+    "area": "Chattanooga, TN-GA",
+    "station": "USW00013882",
+    "name": "CHATTANOOGA AP"
+  },
+  "16940": {
+    "area": "Cheyenne, WY",
+    "station": "USW00024018",
+    "name": "CHEYENNE"
+  },
+  "16980": {
+    "area": "Chicago-Naperville-Elgin, IL-IN",
+    "station": "USW00094846",
+    "name": "CHICAGO OHARE INTL AP"
+  },
+  "17140": {
+    "area": "Cincinnati, OH-KY-IN",
+    "station": "USW00093814",
+    "name": "CINCINNATI/NORTHERN KENTUCKY I"
+  },
+  "17410": {
+    "area": "Cleveland, OH",
+    "station": "USW00014820",
+    "name": "CLEVELAND"
+  },
+  "17820": {
+    "area": "Colorado Springs, CO",
+    "station": "USW00093037",
+    "name": "COLORADO SPRINGS MUNI AP"
+  },
+  "17900": {
+    "area": "Columbia, SC",
+    "station": "USW00013883",
+    "name": "COLUMBIA"
+  },
+  "18140": {
+    "area": "Columbus, OH",
+    "station": "USW00014821",
+    "name": "JOHN GLENN INTL AP"
+  },
+  "19100": {
+    "area": "Dallas-Fort Worth-Arlington, TX",
+    "station": "USW00003927",
+    "name": "DAL-FTW WSCMO AP"
+  },
+  "19430": {
+    "area": "Dayton-Kettering-Beavercreek, OH",
+    "station": "USW00093815",
+    "name": "DAYTON INTL AP"
+  },
+  "19660": {
+    "area": "Deltona-Daytona Beach-Ormond Beach, FL",
+    "station": "USW00012834",
+    "name": "DAYTONA BEACH INTL AP"
+  },
+  "19740": {
+    "area": "Denver-Aurora-Centennial, CO",
+    "station": "USW00003017",
+    "name": "DENVER INTL AP"
+  },
+  "19780": {
+    "area": "Des Moines-West Des Moines, IA",
+    "station": "USW00014933",
+    "name": "DES MOINES INTL AP"
+  },
+  "19820": {
+    "area": "Detroit-Warren-Dearborn, MI",
+    "station": "USW00094847",
+    "name": "DETROIT METRO AP"
+  },
+  "20500": {
+    "area": "Durham-Chapel Hill, NC",
+    "station": "USW00013722",
+    "name": "RALEIGH AP"
+  },
+  "21340": {
+    "area": "El Paso, TX",
+    "station": "USW00023044",
+    "name": "EL PASO INTL AP"
+  },
+  "22020": {
+    "area": "Fargo, ND-MN",
+    "station": "USW00014914",
+    "name": "FARGO HECTOR INTL AP"
+  },
+  "22220": {
+    "area": "Fayetteville-Springdale-Rogers, AR",
+    "station": "USW00053922",
+    "name": "FAYETTEVILLE SPRINGDALE NW AR"
+  },
+  "23420": {
+    "area": "Fresno, CA",
+    "station": "USW00093193",
+    "name": "FRESNO YOSEMITE INTL"
+  },
+  "24340": {
+    "area": "Grand Rapids-Wyoming-Kentwood, MI",
+    "station": "USW00094860",
+    "name": "GRAND RAPIDS"
+  },
+  "24660": {
+    "area": "Greensboro-High Point, NC",
+    "station": "USW00013723",
+    "name": "GREENSBORO AP"
+  },
+  "24860": {
+    "area": "Greenville-Anderson-Greer, SC",
+    "station": "USW00003870",
+    "name": "GREER"
+  },
+  "25420": {
+    "area": "Harrisburg-Carlisle, PA",
+    "station": "USW00014711",
+    "name": "MIDDLETOWN HARRISBURG INTL AP"
+  },
+  "25540": {
+    "area": "Hartford-West Hartford-East Hartford, CT",
+    "station": "USW00014740",
+    "name": "HARTFORD-BRADLEY INTL AP"
+  },
+  "26420": {
+    "area": "Houston-Pasadena-The Woodlands, TX",
+    "station": "USW00012960",
+    "name": "HOUSTON INTERCONTINENTAL AP"
+  },
+  "26900": {
+    "area": "Indianapolis-Carmel-Greenwood, IN",
+    "station": "USW00093819",
+    "name": "INDIANAPOLIS"
+  },
+  "27140": {
+    "area": "Jackson, MS",
+    "station": "USW00003940",
+    "name": "JACKSON INTL AP"
+  },
+  "27260": {
+    "area": "Jacksonville, FL",
+    "station": "USW00013889",
+    "name": "JACKSONVILLE"
+  },
+  "28140": {
+    "area": "Kansas City, MO-KS",
+    "station": "USW00003947",
+    "name": "KANSAS CITY INTL AP"
+  },
+  "28880": {
+    "area": "Kiryas Joel-Poughkeepsie-Newburgh, NY",
+    "station": "USW00004789",
+    "name": "MONTGOMERY ORANGE CO AP"
+  },
+  "28940": {
+    "area": "Knoxville, TN",
+    "station": "USW00013891",
+    "name": "KNOXVILLE AP"
+  },
+  "29460": {
+    "area": "Lakeland-Winter Haven, FL",
+    "station": "USW00012842",
+    "name": "TAMPA INTL AP"
+  },
+  "29820": {
+    "area": "Las Vegas-Henderson-North Las Vegas, NV",
+    "station": "USW00023169",
+    "name": "MCCARRAN INTL AP"
+  },
+  "30780": {
+    "area": "Little Rock-North Little Rock-Conway, AR",
+    "station": "USW00013963",
+    "name": "LITTLE ROCK AP ADAMS FLD"
+  },
+  "31080": {
+    "area": "Los Angeles-Long Beach-Anaheim, CA",
+    "station": "USW00023174",
+    "name": "LOS ANGELES INTL AP"
+  },
+  "31140": {
+    "area": "Louisville/Jefferson County, KY-IN",
+    "station": "USW00093821",
+    "name": "LOUISVILLE INTL AP"
+  },
+  "31540": {
+    "area": "Madison, WI",
+    "station": "USW00014837",
+    "name": "MADISON DANE CO RGNL AP"
+  },
+  "32580": {
+    "area": "McAllen-Edinburg-Mission, TX",
+    "station": "USW00012959",
+    "name": "MCALLEN MILLER INTL AP"
+  },
+  "32820": {
+    "area": "Memphis, TN-MS-AR",
+    "station": "USW00013893",
+    "name": "MEMPHIS INTL AP"
+  },
+  "33100": {
+    "area": "Miami-Fort Lauderdale-West Palm Beach, FL",
+    "station": "USW00012839",
+    "name": "MIAMI INTL AP"
+  },
+  "33340": {
+    "area": "Milwaukee-Waukesha, WI",
+    "station": "USW00014839",
+    "name": "MILWAUKEE MITCHELL AP"
+  },
+  "33460": {
+    "area": "Minneapolis-St. Paul-Bloomington, MN-WI",
+    "station": "USW00014922",
+    "name": "MINNEAPOLIS-ST PAUL INTL AP"
+  },
+  "34980": {
+    "area": "Nashville-Davidson--Murfreesboro--Franklin, TN",
+    "station": "USW00013897",
+    "name": "NASHVILLE INTL AP"
+  },
+  "35300": {
+    "area": "New Haven, CT",
+    "station": "USW00014758",
+    "name": "NEW HAVEN TWEED AP"
+  },
+  "35380": {
+    "area": "New Orleans-Metairie, LA",
+    "station": "USW00012916",
+    "name": "NEW ORLEANS AP"
+  },
+  "35620": {
+    "area": "New York-Newark-Jersey City, NY-NJ",
+    "station": "USW00094789",
+    "name": "JFK INTL AP"
+  },
+  "35840": {
+    "area": "North Port-Bradenton-Sarasota, FL",
+    "station": "USW00012871",
+    "name": "SARASOTA BRADENTON AP"
+  },
+  "36260": {
+    "area": "Ogden, UT",
+    "station": "USW00024126",
+    "name": "OGDEN HINKLEY AP"
+  },
+  "36420": {
+    "area": "Oklahoma City, OK",
+    "station": "USW00013967",
+    "name": "OKLAHOMA CY WILL ROGERS WORLD"
+  },
+  "36540": {
+    "area": "Omaha, NE-IA",
+    "station": "USW00014942",
+    "name": "OMAHA EPPLEY AIRFIELD"
+  },
+  "36740": {
+    "area": "Orlando-Kissimmee-Sanford, FL",
+    "station": "USW00012815",
+    "name": "ORLANDO INTL AP"
+  },
+  "37100": {
+    "area": "Oxnard-Thousand Oaks-Ventura, CA",
+    "station": "USW00093111",
+    "name": "PT MUGU NF"
+  },
+  "37340": {
+    "area": "Palm Bay-Melbourne-Titusville, FL",
+    "station": "USW00012838",
+    "name": "MELBOURNE INTL AP"
+  },
+  "37980": {
+    "area": "Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",
+    "station": "USW00013739",
+    "name": "PHILA INTL AP"
+  },
+  "38060": {
+    "area": "Phoenix-Mesa-Chandler, AZ",
+    "station": "USW00023183",
+    "name": "PHOENIX AP"
+  },
+  "38300": {
+    "area": "Pittsburgh, PA",
+    "station": "USW00094823",
+    "name": "PITTSBURGH ASOS"
+  },
+  "38860": {
+    "area": "Portland-South Portland, ME",
+    "station": "USW00014764",
+    "name": "PORTLAND JETPORT"
+  },
+  "38900": {
+    "area": "Portland-Vancouver-Hillsboro, OR-WA",
+    "station": "USW00024229",
+    "name": "PORTLAND INTL AP"
+  },
+  "39300": {
+    "area": "Providence-Warwick, RI-MA",
+    "station": "USW00014765",
+    "name": "PROVIDENCE"
+  },
+  "39340": {
+    "area": "Provo-Orem-Lehi, UT",
+    "station": "USW00024127",
+    "name": "SALT LAKE CITY INTL AP"
+  },
+  "39580": {
+    "area": "Raleigh-Cary, NC",
+    "station": "USW00013722",
+    "name": "RALEIGH AP"
+  },
+  "40060": {
+    "area": "Richmond, VA",
+    "station": "USW00013740",
+    "name": "RICHMOND INTL AP"
+  },
+  "40140": {
+    "area": "Riverside-San Bernardino-Ontario, CA",
+    "station": "USW00003102",
+    "name": "ONTARIO INTL AP"
+  },
+  "40380": {
+    "area": "Rochester, NY",
+    "station": "USW00014768",
+    "name": "ROCHESTER GTR INTL"
+  },
+  "40900": {
+    "area": "Sacramento-Roseville-Folsom, CA",
+    "station": "USW00023232",
+    "name": "SACRAMENTO AP ASOS"
+  },
+  "41620": {
+    "area": "Salt Lake City-Murray, UT",
+    "station": "USW00024127",
+    "name": "SALT LAKE CITY INTL AP"
+  },
+  "41700": {
+    "area": "San Antonio-New Braunfels, TX",
+    "station": "USW00012921",
+    "name": "SAN ANTONIO INTL AP"
+  },
+  "41740": {
+    "area": "San Diego-Chula Vista-Carlsbad, CA",
+    "station": "USW00023188",
+    "name": "SAN DIEGO INTL AP"
+  },
+  "41860": {
+    "area": "San Francisco-Oakland-Fremont, CA",
+    "station": "USW00023234",
+    "name": "SAN FRANCISCO INTL AP"
+  },
+  "41940": {
+    "area": "San Jose-Sunnyvale-Santa Clara, CA",
+    "station": "USW00023293",
+    "name": "SAN JOSE"
+  },
+  "42660": {
+    "area": "Seattle-Tacoma-Bellevue, WA",
+    "station": "USW00024233",
+    "name": "SEATTLE TACOMA AP"
+  },
+  "43620": {
+    "area": "Sioux Falls, SD-MN",
+    "station": "USW00014944",
+    "name": "SIOUX FALLS"
+  },
+  "44060": {
+    "area": "Spokane-Spokane Valley, WA",
+    "station": "USW00024157",
+    "name": "SPOKANE INTL AP"
+  },
+  "41180": {
+    "area": "St. Louis, MO-IL",
+    "station": "USW00013994",
+    "name": "ST LOUIS LAMBERT INTL AP"
+  },
+  "44700": {
+    "area": "Stockton-Lodi, CA",
+    "station": "USW00023237",
+    "name": "STOCKTON AP"
+  },
+  "45060": {
+    "area": "Syracuse, NY",
+    "station": "USW00014771",
+    "name": "SYRACUSE HANCOCK INTL AP"
+  },
+  "45300": {
+    "area": "Tampa-St. Petersburg-Clearwater, FL",
+    "station": "USW00012842",
+    "name": "TAMPA INTL AP"
+  },
+  "45780": {
+    "area": "Toledo, OH",
+    "station": "USW00094830",
+    "name": "TOLEDO EXPRESS AP"
+  },
+  "46060": {
+    "area": "Tucson, AZ",
+    "station": "USW00023160",
+    "name": "TUCSON INTL AP"
+  },
+  "46140": {
+    "area": "Tulsa, OK",
+    "station": "USW00013968",
+    "name": "TULSA INTL AP"
+  },
+  "46520": {
+    "area": "Urban Honolulu, HI",
+    "station": "USW00022521",
+    "name": "HONOLULU INTL AP"
+  },
+  "47260": {
+    "area": "Virginia Beach-Chesapeake-Norfolk, VA-NC",
+    "station": "USW00013737",
+    "name": "NORFOLK INTL AP"
+  },
+  "47900": {
+    "area": "Washington-Arlington-Alexandria, DC-VA-MD-WV",
+    "station": "USW00013743",
+    "name": "WASHINGTON REAGAN NATL AP"
+  },
+  "48620": {
+    "area": "Wichita, KS",
+    "station": "USW00003928",
+    "name": "WICHITA"
+  },
+  "49180": {
+    "area": "Winston-Salem, NC",
+    "station": "USW00093807",
+    "name": "WINSTON SALEM REYNOLDS AP"
+  },
+  "49340": {
+    "area": "Worcester, MA",
+    "station": "USW00094746",
+    "name": "WORCESTER"
+  }
+}

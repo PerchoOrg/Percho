@@ -21,7 +21,6 @@
  * notes, of no use to a reader.
  */
 
-import { NO_FUNDAMENTALS } from '@/lib/basic-cards/card';
 import { basicPlace, coverPhoto, readStills } from '@/lib/basic-cards/stills';
 import { clipPhotoIds, googleAuthorNames } from '@/lib/communities/film-credits';
 import { fetchCityFilmPhotos } from '@/lib/communities/photos';
@@ -41,6 +40,7 @@ import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { readFoundLinks } from '../communities/found-links';
 import { fetchCityReviews } from '../communities/reviews';
 import { parseCommunityProfile } from '../zod/community-profile';
+import { basicFundamentals } from './basics';
 import { bySection } from './chapters';
 import { fetchCityFacts } from './facts';
 import { cityForecast } from './forecasts';
@@ -307,6 +307,25 @@ async function cityHolding(
   return undefined;
 }
 
+/** What the city's county taxes a home at, in percent; nothing where no sourced rate is kept. */
+async function countyTax(
+  anon: ReturnType<typeof createUncachedAnonClient>,
+  city: { state: string; county: string | null },
+): Promise<number | undefined> {
+  if (!city.county) return undefined;
+  const { data, error } = await anon
+    .from('area_metrics')
+    .select('value')
+    .eq('area_kind', 'county')
+    .eq('state', city.state)
+    .eq('area_name', city.county)
+    .eq('metric', 'property_tax_rate_pct')
+    .eq('estimated', false)
+    .maybeSingle();
+  if (error) throw new Error(`property tax read failed: ${error.message}`);
+  return data?.value;
+}
+
 export async function fetchCityDetail(
   slug: string,
   /** A city whose first film is not on show yet too, for the pipeline alone (phase1218). */
@@ -336,7 +355,8 @@ export async function fetchCityDetail(
       ? await basicPlace(createUncachedServiceClient(), 'city', slug)
       : null;
   const city = onShow ?? (basic ? await read(true) : null);
-  const profile = researched ?? (basic ? { ...NO_FUNDAMENTALS, film: undefined } : null);
+  const profile =
+    researched ?? (basic ? { ...basicFundamentals(city?.page_data), film: undefined } : null);
   if (!city || !profile) return null;
 
   // Everything but the script. Typed as the shared shape, so a profile field
@@ -372,6 +392,10 @@ export async function fetchCityDetail(
     }),
     cityHolding(anon, city.name).catch((err) => {
       console.warn('[city] holding cost unavailable', err);
+      return undefined;
+    }),
+    countyTax(anon, city).catch((err) => {
+      console.warn('[city] property tax unavailable', err);
       return undefined;
     }),
     fetchCityFacts(service, city.id).catch((err) => {
@@ -449,7 +473,8 @@ export async function fetchCityDetail(
     console.warn('[city] film unavailable', err);
   }
 
-  const [prices, among, communities, reviews, holding, facts, found, priceTrend] = await reading;
+  const [prices, among, communities, reviews, holding, propertyTaxPct, facts, found, priceTrend] =
+    await reading;
   const price = prices.get(city.id);
   const forecast = cityForecast(city.county);
   const hazards = cityHazards(city.slug, city.page_data);
@@ -474,6 +499,14 @@ export async function fetchCityDetail(
     ...bodyCut,
     ...(stills && stills.length > 0 ? { photos: stills } : {}),
     ...shared,
+    // What the page draws from beside the profile; the map's licence asks to be named.
+    sources: [
+      ...shared.sources,
+      ...(priceTrend?.area ? [{ name: 'Zillow Home Value Index' }] : []),
+      ...(everyday || shared.gettingAround.length > 0
+        ? [{ name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' }]
+        : []),
+    ],
     education: {
       ...shared.education,
       schools: shared.education.schools.map((s) => {
@@ -490,6 +523,7 @@ export async function fetchCityDetail(
     ...(reviews ? { reviews } : {}),
     ...(forecast ? { forecast } : {}),
     ...(holding ? { holding } : {}),
+    ...(propertyTaxPct ? { propertyTaxPct } : {}),
     ...(allSchools ? { allSchools } : {}),
     ...among,
     ...(communities ? { communities } : {}),

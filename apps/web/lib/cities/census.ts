@@ -42,10 +42,16 @@ export interface CityCensus {
   stateName: string;
 }
 
-/** TIGERweb answers in a second or not at all: three tries. */
+/** How long to stand off when told we ask too much, unless the answer says how long. */
+const TOO_MANY_MS = 20_000;
+
+/**
+ * TIGERweb answers in a second or not at all: three tries. Census Reporter
+ * turns a list of cities away after a dozen: it is waited for (phase1682).
+ */
 export async function getJson(url: string): Promise<unknown> {
   let last: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0, waits = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(url, {
         // Census Reporter refuses a request with no client named.
@@ -55,6 +61,14 @@ export async function getJson(url: string): Promise<unknown> {
         },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
+      if (res.status === 429 && waits++ < 6) {
+        attempt--;
+        const told = Number(res.headers.get('retry-after')) * 1000;
+        await new Promise((wait) =>
+          setTimeout(wait, told > 0 ? Math.min(told, 90_000) : TOO_MANY_MS),
+        );
+        continue;
+      }
       if (!res.ok) throw new Error(`${new URL(url).hostname} returned ${res.status}`);
       return await res.json();
     } catch (err) {

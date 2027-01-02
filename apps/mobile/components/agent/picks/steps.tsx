@@ -400,11 +400,11 @@ export function CommunitiesFound({
 		const asking = askingRange(homes?.get(tile.id)?.homes ?? []);
 		const foot = homesSaid(among, place, filters);
 		const work = filters.commute?.to;
-		const rush = work && place.features.rush?.[work];
+		const drive = work && place.features.rush?.[work];
 		return {
 			...(asking ? { price: rangeShort(asking) } : {}),
 			...(foot ? { foot } : {}),
-			...(rush !== undefined ? { minutes: `${rush} min` } : {}),
+			...(drive !== undefined ? { minutes: `${drive} min` } : {}),
 		};
 	};
 

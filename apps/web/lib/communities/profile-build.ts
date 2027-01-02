@@ -796,7 +796,7 @@ function homeValue(c: BuildCommunity, ctx: BuildContext): Profile['homeValue'] {
     baseline: ctx.inputs.zhvi.metro.name,
     series,
     // Tax is most of it; without the tax row the total would mislead.
-    ...(costs?.taxRatePct && rows.length > 1
+    ...(costs?.taxRatePct
       ? {
           holding: {
             display: `≈ $${count(Math.round(total / 10) * 10)}`,
@@ -1307,11 +1307,12 @@ export function buildProfile(c: BuildCommunity, ctx: BuildContext): Profile | nu
   if (said || c.nextdoor_url || number(c.residents_count) !== null)
     sources.push({ name: 'Nextdoor' });
   if (value || homes.length > 0) sources.push({ name: 'Zillow Home Value Index' });
-  if (value?.holding) sources.push({ name: 'Percho county estimates' });
+  if (value?.holding) sources.push({ name: 'U.S. Census Bureau, property tax' });
+  if (value?.holding?.rows.some((r) => r.note?.startsWith('est.')))
+    sources.push({ name: 'Percho county estimates' });
   if (cityEvents) sources.push({ name: cityEvents.source });
   if (safe) sources.push({ name: 'FEMA National Flood Hazard Layer' });
   if (safe || ramp || drives) sources.push({ name: 'OpenStreetMap' });
-  if (drives) sources.push({ name: 'Google Maps traffic, measured for nearby cities' });
   if (found) sources.push({ name: "The association's own pages and Percho research" });
   if (worth)
     sources.push({ name: `${ctx.inputs.values?.get(c.slug)?.county} County tax assessor` });

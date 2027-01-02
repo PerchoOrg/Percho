@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { driveValue, nextWeekdayAt } from './drive-times';
+import { nextWeekdayAt } from './drive-times';
 
 const NY = 'America/New_York';
 const TUESDAY = 2;
@@ -21,11 +21,5 @@ describe('nextWeekdayAt', () => {
     // Saturday 2027-03-13; Sunday the clocks go forward → Tuesday 08:00 EDT.
     const at = nextWeekdayAt(new Date('2027-03-13T12:00:00Z'), NY, TUESDAY, 8);
     expect(at.toISOString()).toBe('2027-03-16T12:00:00.000Z');
-  });
-});
-
-describe('driveValue', () => {
-  it('words off-peak then rush as the hand-made cities do', () => {
-    expect(driveValue({ min: 37, max: 55 })).toBe('~37 min · 55 at rush');
   });
 });

@@ -5,7 +5,7 @@
  * its own Facts by one Codex run with nothing searched (`lib/cities/work.ts`).
  *
  *   pnpm --filter @percho/web city:work <city-slug…> [--dry]
- *   pnpm --filter @percho/web city:work --all [--missing] [--dry]
+ *   pnpm --filter @percho/web city:work --all [--missing] [--dry]   # cities with no film too
  *
  * `--missing` leaves alone a city that has figures kept. A source that gives
  * nothing this time leaves what was kept from it. Free: the survey is public
@@ -26,6 +26,8 @@ const dry = argv.includes('--dry');
 const all = argv.includes('--all');
 const missing = argv.includes('--missing');
 const slugs = argv.filter((a) => !a.startsWith('--'));
+/** Cities at once: Census Reporter turns more away. */
+const AT_ONCE = 3;
 
 /** The facts a page prints, in its words. */
 const printed = (rows: readonly AnyFactRow[]) =>
@@ -43,21 +45,21 @@ async function main() {
   if (slugs.length === 0 && !all)
     throw new Error('Usage: pnpm city:work <city-slug…> | --all [--missing] [--dry]');
   const sb = createClient(url, key);
-  const read = sb.from('cities').select('id, slug, name, state, page_data').eq('status', 'active');
+  const read = sb.from('cities').select('id, slug, name, state, page_data');
   const { data: cities, error } = await (all ? read : read.in('slug', slugs)).order('slug');
   if (error) throw new Error(error.message);
   for (const slug of slugs) {
-    if (!cities?.some((c) => c.slug === slug)) throw new Error(`${slug}: no such city on show`);
+    if (!cities?.some((c) => c.slug === slug)) throw new Error(`${slug}: no such city`);
   }
 
-  for (const city of cities ?? []) {
+  const one = async (city: NonNullable<typeof cities>[number], say: (line: string) => void) => {
     const pageData = (city.page_data ?? {}) as Record<string, unknown>;
     const before = cityWorkSchema.safeParse(pageData.work);
     const kept = before.success ? before.data : {};
-    if (missing && (kept.residents || kept.employers || kept.jobs)) continue;
+    if (missing && (kept.residents || kept.employers || kept.jobs)) return;
 
     const residents = await fetchResidentsWork(city.name, city.state).catch((err) => {
-      console.log(`${city.slug}: census — ${err instanceof Error ? err.message : err}`);
+      say(`  census — ${err instanceof Error ? err.message : err}`);
       return null;
     });
     const facts = printed(await readFactsOf(sb, 'city', city.id));
@@ -68,27 +70,32 @@ async function main() {
       ...(told.jobs ? { jobs: told.jobs } : {}),
       ...(told.employers ? { employers: told.employers } : {}),
     };
-    console.log(`${city.slug} — ${city.name}, ${city.state} (${facts.length} facts read)`);
+    say(`${city.slug} — ${city.name}, ${city.state} (${facts.length} facts read)`);
     if (work.residents) {
       const r = work.residents;
-      console.log(
+      say(
         `  residents: ${r.fields.map((f) => `${f.name} ${f.pct}%`).join(' · ')} · at home ${r.home}% (${r.against} ${r.stateHome}%)`,
       );
-    } else console.log('  residents: nothing');
-    console.log(
-      `  jobs: ${work.jobs ? `${work.jobs.count} (${work.jobs.year ?? 'no year'})` : 'nothing'}`,
-    );
-    console.log(
+    } else say('  residents: nothing');
+    say(`  jobs: ${work.jobs ? `${work.jobs.count} (${work.jobs.year ?? 'no year'})` : 'nothing'}`);
+    say(
       `  employers: ${work.employers ? `${work.employers.rows.map((e) => `${e.name} ${e.people}`).join(' · ')} (${work.employers.year ?? 'no year'})` : 'nothing'}`,
     );
-    if (!work.residents && !work.jobs && !work.employers) continue;
+    if (!work.residents && !work.jobs && !work.employers) return;
     if (dry) {
-      console.log('  --dry: nothing written');
-      continue;
+      say('  --dry: nothing written');
+      return;
     }
+    // Read again: another job may have written its own part meanwhile.
+    const { data: now, error: reread } = await sb
+      .from('cities')
+      .select('page_data')
+      .eq('id', city.id)
+      .single();
+    if (reread) throw new Error(`${city.slug}: ${reread.message}`);
     const { error: failed } = await sb
       .from('cities')
-      .update({ page_data: { ...pageData, work } })
+      .update({ page_data: { ...((now.page_data ?? {}) as object), work } })
       .eq('id', city.id);
     if (failed) throw new Error(`${city.slug}: ${failed.message}`);
     // Only where the run was made: a place with no facts was asked nothing.
@@ -97,8 +104,20 @@ async function main() {
         'work.figures',
       ]);
     }
-    console.log('  kept in page_data.work');
-  }
+    say('  kept in page_data.work');
+  };
+
+  const queue = [...(cities ?? [])];
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let city = queue.shift(); city; city = queue.shift()) {
+        const lines: string[] = [];
+        await one(city, (line) => lines.push(line)).finally(() => {
+          if (lines.length > 0) console.log(lines.join('\n'));
+        });
+      }
+    }),
+  );
 }
 
 main().catch((err) => {

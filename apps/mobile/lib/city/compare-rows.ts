@@ -280,11 +280,6 @@ export function cityNumberSections(
 				values: drive.minutes.map(middle),
 				show: String,
 				best: { end: "lo", gap: () => 8 },
-				notes: (i) => {
-					const m = drive.minutes[i];
-					if (!m) return undefined;
-					return [m.min === m.max ? "all day" : `${m.min}–${m.max}`];
-				},
 			})
 		: null;
 	const around = kept([

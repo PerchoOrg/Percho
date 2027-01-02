@@ -216,7 +216,12 @@ export async function fetchAreas(): Promise<AreasDTO> {
     .select(
       'area_kind, state, area_key, area_name, metric, value, unit, source, source_url, as_of, estimated, detail',
     )
-    .eq('state', shapes.state);
+    .eq('state', shapes.state)
+    // A rate is kept for every county of the state (phase1682); the map draws these.
+    .in(
+      'area_key',
+      shapes.counties.map((c) => c.key),
+    );
   if (error) throw new Error(`area_metrics: ${error.message}`);
 
   return {

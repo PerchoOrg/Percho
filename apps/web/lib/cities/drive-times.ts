@@ -120,8 +120,3 @@ export async function driveTimes(
     miles: Math.round(quiet.metres / 1609.344),
   };
 }
-
-/** "~37 min · 55 at rush" — the hand-made cities' wording. PURE. */
-export function driveValue(d: Pick<DriveTimes, 'min' | 'max'>): string {
-  return `~${d.min} min · ${d.max} at rush`;
-}

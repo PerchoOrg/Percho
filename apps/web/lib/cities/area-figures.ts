@@ -9,12 +9,14 @@
  * and can be held side by side. Nothing here is researched or written by a
  * model:
  *
- *   - median listing price: Realtor.com's monthly series, as FRED publishes it
- *     (`MEDLISPRI<cbsa>`), the newest month;
- *   - average commute: the Census Bureau's ACS 1-year subject table S0801,
- *     mean travel time to work, the newest year that answers — or, where the
- *     Bureau's API asks for a key, the same mean from Census Reporter's copy
- *     of the same survey's tables;
+ *   - median price: Zillow's typical home value, the newest month of the same
+ *     public file the page's price line is drawn from (phase1682; Realtor.com's
+ *     median listing price on FRED before, which may not be printed without
+ *     its leave). Zillow asks to be named with it, and is;
+ *   - average commute: the Census Bureau's ACS 1-year survey, the minutes all
+ *     workers travel (B08013) over the workers who travel (B08303), from the
+ *     files it puts out of each table whole (phase1682: its API asks for a key,
+ *     and Census Reporter stops answering after a dozen areas);
  *   - days at 90°F or over, and days with rain or snow: NOAA's 1991–2020
  *     climate normals at the airport's station.
  *
@@ -27,34 +29,36 @@
  * with the card and fetched by the same script — the same three sources, one
  * step finer, so it is nothing the area's Facts say:
  *
- *   - the median listing price of each COUNTY of the area (`MEDLISPRI<county
- *     FIPS>` on FRED), the counties of the newest month, dearest first;
+ *   - the same price of each COUNTY of the area, from Zillow's county file,
+ *     dearest first;
  *   - the mean travel time to work of each county the ACS 1-year covers (a
- *     county of 65,000 people or more), from Census Reporter's copy of B08013
- *     and B08303, longest first;
+ *     county of 65,000 people or more), from the same files, longest first;
  *   - the airport station's twelve MONTHS: the normal high, low and days with
  *     rain or snow.
  *
  * `metro_areas.counties` holds each county's five-digit FIPS code; its name is
- * the Census Bureau's, read from Census Reporter.
+ * the Census Bureau's, read from its map (TIGERweb).
  */
 import type { AreaDetailDTO } from '@percho/shared/area';
 import { PRICE_LABEL } from '@percho/shared/community-profile';
 import type { GlanceCell } from '@percho/shared/glance';
 import { usdShort } from '@percho/shared/money';
 import { z } from 'zod';
+import stations from './area-weather-stations.json';
+import { csvCells, metroKey } from './home-values';
+import { STATE_FIPS } from './work';
 
 const figureSchema = z.object({
   value: z.number().finite().nonnegative(),
   /** The figure's date as its source gives it: a month's first day, a year, or a span of years. */
   asOf: z.string().min(1),
-  /** Who says it, as a reader is told: "Realtor.com, November 2026". */
+  /** Who says it, as a reader is told: "Zillow, November 2026". */
   source: z.string().min(1),
 });
 
 const sourced = { asOf: z.string().min(1), source: z.string().min(1) };
 
-/** Each county's median listing price, dearest first. */
+/** Each county's median price, dearest first. */
 const countyPricesSchema = z.object({
   rows: z
     .array(z.object({ name: z.string().min(1), value: z.number().finite().positive() }))
@@ -85,7 +89,7 @@ const monthsSchema = z.object({
 
 /** `metro_areas.page_data.card`. */
 export const areaCardSchema = z.object({
-  /** Median listing price, dollars. */
+  /** Median price, dollars. */
   price: figureSchema.optional(),
   /** Mean travel time to work, minutes. */
   commute: figureSchema.optional(),
@@ -110,16 +114,12 @@ export type AreaCardFigures = z.infer<typeof areaCardSchema>;
 type AreaFigure = z.infer<typeof figureSchema>;
 
 /**
- * The station of each area's busiest airport, by CBSA code — where NOAA's
- * normals are read. An area not listed here gets no weather figures until its
- * station is added.
+ * The station of each area's main airport, by CBSA code — where NOAA's normals
+ * are read: all 107 areas' since phase1682, each tried for every figure the
+ * page needs. An area not in the file gets no weather until its station is
+ * added.
  */
-export const AREA_WEATHER_STATION: Readonly<Record<string, string>> = {
-  // Hartsfield-Jackson Atlanta International.
-  '12060': 'USW00013874',
-  // Seattle-Tacoma International.
-  '42660': 'USW00024233',
-};
+const AREA_WEATHER_STATION: Readonly<Record<string, { station: string }>> = stations;
 
 /** The card kept in an area's `page_data`; null when none is, or it holds no figure. PURE. */
 export function readAreaCard(pageData: unknown): AreaCardFigures | null {
@@ -187,62 +187,72 @@ function figureOf(raw: unknown): number | null {
   return Number(text);
 }
 
-/**
- * The newest month of a FRED series that has a value, from its CSV
- * (`observation_date,<SERIES>` then a row a month; a month FRED has no value
- * for is "." or empty). Null for anything else — FRED answers an unknown
- * series with a page of HTML. PURE.
- */
-export function parseFredSeries(csv: string): AreaFigure | null {
-  const rows = csv.trim().split(/\r?\n/);
-  if (!/^(observation_date|DATE),/i.test(rows[0] ?? '')) return null;
-  for (const row of rows.slice(1).reverse()) {
-    const [date, raw] = row.split(',');
-    const value = figureOf(raw);
-    const at = /^(\d{4})-(\d{2})-\d{2}$/.exec(date ?? '');
-    const month = at ? MONTHS[Number(at[2]) - 1] : undefined;
-    if (value === null || !at || !month || !date) continue;
-    return { value, asOf: date, source: `Realtor.com, ${month} ${at[1]}` };
-  }
-  return null;
-}
+/** Zillow's values for the newest month of its file: an area by `metroKey`, a county by its FIPS code. */
+export type HomeValues = ReadonlyMap<string, AreaFigure>;
 
 /**
- * The mean travel time to work, in minutes, from the Census API's answer: a
- * header row and one row for the area. Null when the variable is not in it or
- * has no value. PURE.
+ * The newest month of one of Zillow's public files (`Metro_zhvi…`,
+ * `County_zhvi…`): a row a place, a column a month. A place with no value for
+ * that month is left out: a line that stopped is not what homes cost now.
+ * PURE.
  */
-export function parseAcsCommute(json: unknown, year: number): AreaFigure | null {
-  if (!Array.isArray(json) || !Array.isArray(json[0]) || !Array.isArray(json[1])) return null;
-  const at = json[0].indexOf('S0801_C01_046E');
-  const value = at < 0 ? null : figureOf(json[1][at]);
-  // A metro area's mean commute is tens of minutes; nothing is a missing value's zero.
-  if (value === null || value <= 0) return null;
-  return { value, asOf: String(year), source: `U.S. Census Bureau, ACS ${year}` };
+export function zillowValues(csv: string): HomeValues {
+  const [first = '', ...lines] = csv.split(/\r?\n/);
+  const header = csvCells(first);
+  const newest = header.at(-1) ?? '';
+  const at = /^(\d{4})-(\d{2})-\d{2}$/.exec(newest);
+  const month = at ? MONTHS[Number(at[2]) - 1] : undefined;
+  if (!at || !month) throw new Error("Zillow's file has no months");
+  const source = `Zillow, ${month} ${at[1]}`;
+  const column = (name: string) => header.indexOf(name);
+  const [name, state, county] = ['RegionName', 'StateCodeFIPS', 'MunicipalCodeFIPS'].map(column);
+  return new Map(
+    lines.flatMap((line) => {
+      const cells = csvCells(line);
+      const value = figureOf(cells[header.length - 1]);
+      const key =
+        county === -1
+          ? metroKey(cells[name ?? -1] ?? '')
+          : `${cells[state ?? -1]?.padStart(2, '0')}${cells[county ?? -1]?.padStart(3, '0')}`;
+      return value && key
+        ? [[key, { value: Math.round(value), asOf: newest, source }] as const]
+        : [];
+    }),
+  );
 }
 
+/** Mean minutes to work, by `areaGeo` and `countyGeo`. */
+export type Commutes = ReadonlyMap<string, AreaFigure>;
+const areaGeo = (cbsa: string) => `31:${cbsa}`;
+const countyGeo = (fips: string) => `05:${fips}`;
+
 /**
- * The same mean from Census Reporter's copy of the ACS 1-year tables, for when
- * the Census Bureau's own API will not answer without a key (it sends an
- * address past its daily allowance to a page asking for one — this Mac's, on
- * 2026-12-29): the minutes all workers travel (B08013) over the workers who
- * travel (B08303), which is how S0801's mean is made. PURE.
+ * The mean travel time to work of every metro area and county of an ACS 1-year
+ * survey, from its two tables as the Bureau puts them out (`GEO_ID|B08013_E001
+ * |…`, a row a place): the minutes all workers travel over the workers who
+ * travel. PURE.
  */
-export function parseReporterCommute(json: unknown, cbsa: string): AreaFigure | null {
-  const body = json as {
-    release?: { years?: unknown };
-    data?: Record<string, Record<string, { estimate?: Record<string, unknown> }>>;
-  } | null;
-  const row = body?.data?.[`31000US${cbsa}`];
-  const minutes = figureOf(row?.B08013?.estimate?.B08013001);
-  const workers = figureOf(row?.B08303?.estimate?.B08303001);
-  const year = typeof body?.release?.years === 'string' ? body.release.years : '';
-  if (minutes === null || workers === null || workers <= 0 || !/^\d{4}$/.test(year)) return null;
-  return {
-    value: Math.round((minutes / workers) * 10) / 10,
-    asOf: year,
-    source: `U.S. Census Bureau, ACS ${year}`,
-  };
+export function acsCommutes(minutes: string, workers: string, year: number): Commutes {
+  const total = (table: string) =>
+    new Map(
+      table.split(/\r?\n/).flatMap((line) => {
+        const [id = '', estimate] = line.split('|', 2);
+        const place = /^(31|05)0[0-9A-Z]{4}US(\d{5})$/.exec(id);
+        const value = figureOf(estimate);
+        return place && value ? [[`${place[1]}:${place[2]}`, value] as const] : [];
+      }),
+    );
+  const travelling = total(workers);
+  return new Map(
+    [...total(minutes)].flatMap(([geo, sum]) => {
+      const people = travelling.get(geo);
+      if (!people) return [];
+      const value = Math.round((sum / people) * 10) / 10;
+      return [
+        [geo, { value, asOf: String(year), source: `U.S. Census Bureau, ACS ${year}` }] as const,
+      ];
+    }),
+  );
 }
 
 /**
@@ -293,70 +303,28 @@ export function parseNoaaMonths(json: unknown): AreaCardFigures['months'] {
   return { rows, asOf: '1991–2020', source: 'NOAA, 1991–2020 climate normals' };
 }
 
-/** A county as Census Reporter names it: "05000US13121". */
-const countyGeo = (fips: string) => `05000US${fips}`;
-
 /**
- * The counties' names from any answer of Census Reporter's (`geography`), by
- * FIPS code. The state is left on ("Bergen County, NJ") only where the
- * counties asked for are in more than one. PURE.
+ * The counties' names from the Census Bureau's map, by FIPS code. The state is
+ * put on ("Bergen County, NJ") only where the counties asked for are in more
+ * than one. PURE.
  */
-export function parseReporterCountyNames(json: unknown): Map<string, string> {
-  const geography = (json as { geography?: Record<string, { name?: unknown }> } | null)?.geography;
-  const named = Object.entries(geography ?? {}).flatMap(([geo, g]) => {
-    const fips = /^05000US(\d{5})$/.exec(geo)?.[1];
-    return fips && typeof g?.name === 'string' && g.name.trim()
-      ? [[fips, g.name.trim()] as const]
-      : [];
-  });
+export function parseCountyNames(json: unknown): Map<string, string> {
+  const features =
+    (json as { features?: Array<{ attributes?: { GEOID?: string; NAME?: string } }> } | null)
+      ?.features ?? [];
+  const named = features.flatMap(({ attributes: a }) =>
+    a?.GEOID && a.NAME ? [[a.GEOID, a.NAME.trim()] as const] : [],
+  );
+  const state = (fips: string) =>
+    Object.keys(STATE_FIPS).find((abbr) => STATE_FIPS[abbr] === fips.slice(0, 2));
   const oneState = new Set(named.map(([fips]) => fips.slice(0, 2))).size <= 1;
   return new Map(
-    named.map(([fips, name]) => [fips, oneState ? name.replace(/,\s*[A-Z]{2}$/, '') : name]),
+    named.map(([fips, name]) => [fips, oneState ? name : `${name}, ${state(fips) ?? ''}`]),
   );
 }
 
 /**
- * The counties Census Reporter says a release does not have, from its refusal
- * ("The ACS 2024 1-year release doesn't include GeoID(s) 05000US13085,…") —
- * the 1-year survey leaves out a county of fewer than 65,000 people. PURE.
- */
-export function reporterLeftOut(json: unknown): string[] {
-  const error = (json as { error?: unknown } | null)?.error;
-  if (typeof error !== 'string' || !/include GeoID/i.test(error)) return [];
-  return [...error.matchAll(/05000US(\d{5})/g)].flatMap((m) => (m[1] ? [m[1]] : []));
-}
-
-/**
- * Each county's mean travel time to work from Census Reporter's answer for an
- * ACS 1-year release — minutes travelled (B08013) over the workers who travel
- * (B08303), as the area's own is made — longest first. Nothing from a release
- * of another kind: the 5-year figure is another survey's, not this one's.
- * PURE.
- */
-export function parseReporterCountyCommutes(
-  json: unknown,
-  names: ReadonlyMap<string, string>,
-): AreaCardFigures['commuteByCounty'] {
-  const body = json as {
-    release?: { id?: unknown; years?: unknown };
-    data?: Record<string, Record<string, { estimate?: Record<string, unknown> }>>;
-  } | null;
-  const year = typeof body?.release?.years === 'string' ? body.release.years : '';
-  if (!/_1yr$/.test(String(body?.release?.id ?? '')) || !/^\d{4}$/.test(year)) return undefined;
-  const rows = Object.entries(body?.data ?? {}).flatMap(([geo, tables]) => {
-    const name = names.get(/^05000US(\d{5})$/.exec(geo)?.[1] ?? '');
-    const minutes = figureOf(tables?.B08013?.estimate?.B08013001);
-    const workers = figureOf(tables?.B08303?.estimate?.B08303001);
-    if (!name || minutes === null || workers === null || workers <= 0 || minutes <= 0) return [];
-    return [{ name, minutes: Math.round((minutes / workers) * 10) / 10 }];
-  });
-  if (rows.length === 0) return undefined;
-  rows.sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name));
-  return { rows, asOf: year, source: `U.S. Census Bureau, ACS ${year}` };
-}
-
-/**
- * The counties' median listing prices as the page lists them: those of the
+ * The counties' median prices as the page lists them: those of the
  * newest month any of them has — so one line says the month of them all —
  * dearest first. PURE.
  */
@@ -377,29 +345,16 @@ export function countyPrices(
 type Fetch = typeof fetch;
 /** No source here is slow when it answers; one that hangs is not waited on. */
 const TIMEOUT_MS = 30_000;
-/** How many years back the commute is looked for: the newest ACS year is out the September after it. */
-const ACS_YEARS_BACK = 4;
+const COUNTIES =
+  'https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1';
 
 async function ask(fetcher: Fetch, url: string): Promise<Response | null> {
   try {
     const res = await fetcher(url, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      // Census Reporter refuses a caller that does not say who it is.
       headers: { 'User-Agent': 'Percho/1.0 (+https://percho.co)' },
     });
     return res.ok ? res : null;
-  } catch {
-    return null;
-  }
-}
-
-/** An answer whatever its status: Census Reporter says which counties a release lacks in a 400. */
-async function askAnyStatus(fetcher: Fetch, url: string): Promise<Response | null> {
-  try {
-    return await fetcher(url, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { 'User-Agent': 'Percho/1.0 (+https://percho.co)' },
-    });
   } catch {
     return null;
   }
@@ -428,18 +383,15 @@ export interface AreaFiguresFound {
 export async function fetchAreaFigures(
   area: {
     cbsa_code: string | null;
+    /** The Census Bureau's name for it: what its row in Zillow's file is found by. */
+    census_name: string | null;
     /** The five-digit FIPS code of each county of the area; without them, nothing by county. */
     counties?: readonly string[] | null;
   },
+  /** What is read once for every area: Zillow's two files, and the survey of commutes. */
+  tables: { metro: HomeValues; county: HomeValues; commutes: Commutes },
   opts: {
     fetcher?: Fetch;
-    thisYear?: number;
-    /**
-     * A Census API key. The API answers a few hundred keyless calls a day
-     * from one address and sends every one after that to a page that asks for
-     * a key; with one it answers.
-     */
-    censusKey?: string;
   } = {},
 ): Promise<AreaFiguresFound> {
   const fetcher = opts.fetcher ?? fetch;
@@ -449,42 +401,17 @@ export async function fetchAreaFigures(
   }
   const missing: string[] = [];
 
-  const fred = await ask(
-    fetcher,
-    `https://fred.stlouisfed.org/graph/fredgraph.csv?id=MEDLISPRI${cbsa}`,
-  );
-  const price = fred ? parseFredSeries(await fred.text()) : null;
-  if (!price) missing.push(`median price: FRED has no series MEDLISPRI${cbsa}`);
+  const price = tables.metro.get(metroKey(area.census_name ?? '') ?? '');
+  if (!price) missing.push(`median price: Zillow has no row for ${area.census_name}`);
 
-  const thisYear = opts.thisYear ?? new Date().getUTCFullYear();
-  let commute: AreaFigure | null = null;
-  for (let year = thisYear - 1; !commute && year >= thisYear - ACS_YEARS_BACK; year--) {
-    const res = await ask(
-      fetcher,
-      `https://api.census.gov/data/${year}/acs/acs1/subject?get=NAME,S0801_C01_046E&for=metropolitan%20statistical%20area/micropolitan%20statistical%20area:${cbsa}${
-        opts.censusKey ? `&key=${encodeURIComponent(opts.censusKey)}` : ''
-      }`,
-    );
-    commute = parseAcsCommute(await jsonOf(res), year);
-  }
-  if (!commute) {
-    const res = await ask(
-      fetcher,
-      `https://api.censusreporter.org/1.0/data/show/latest?table_ids=B08013,B08303&geo_ids=31000US${cbsa}`,
-    );
-    commute = parseReporterCommute(await jsonOf(res), cbsa);
-  }
-  if (!commute) {
-    missing.push(
-      `avg commute: neither the Census API (S0801, ${thisYear - ACS_YEARS_BACK}–${thisYear - 1}) nor Census Reporter (B08013 / B08303) answered for ${cbsa}`,
-    );
-  }
+  const commute = tables.commutes.get(areaGeo(cbsa));
+  if (!commute) missing.push(`avg commute: the survey has no row for ${cbsa}`);
 
-  const station = AREA_WEATHER_STATION[cbsa];
+  const station = AREA_WEATHER_STATION[cbsa]?.station;
   let normals: Pick<AreaCardFigures, 'hotDays' | 'wetDays'> = {};
   if (!station) {
     missing.push(
-      `days at 90°F and wet days: no weather station is listed for ${cbsa} (AREA_WEATHER_STATION)`,
+      `days at 90°F and wet days: no weather station is listed for ${cbsa} (area-weather-stations.json)`,
     );
   } else {
     const res = await ask(
@@ -514,52 +441,45 @@ export async function fetchAreaFigures(
   if (counties.length === 0) {
     missing.push('prices and commutes by county: the area has no counties listed');
   } else {
-    const geos = (list: readonly string[]) => list.map(countyGeo).join(',');
-    // Any table answers with the counties' names; the population is the smallest.
-    const names = parseReporterCountyNames(
+    const names = parseCountyNames(
       await jsonOf(
         await ask(
           fetcher,
-          `https://api.censusreporter.org/1.0/data/show/latest?table_ids=B01003&geo_ids=${geos(counties)}`,
+          `${COUNTIES}/query?where=${encodeURIComponent(
+            `GEOID IN (${counties.map((c) => `'${c}'`).join(',')})`,
+          )}&outFields=GEOID,NAME&returnGeometry=false&f=json`,
         ),
       ),
     );
     countyNames = [...names.values()];
     if (names.size === 0) {
-      missing.push('prices and commutes by county: Census Reporter did not name the counties');
+      missing.push('prices and commutes by county: the Census Bureau did not name the counties');
     } else {
-      const priced: Array<{ name: string; figure: AreaFigure }> = [];
-      for (const fips of counties) {
-        const name = names.get(fips);
-        if (!name) continue;
-        // A county Realtor.com has too few listings in has no series: FRED answers 404.
-        const res = await ask(
-          fetcher,
-          `https://fred.stlouisfed.org/graph/fredgraph.csv?id=MEDLISPRI${fips}`,
-        );
-        const figure = res ? parseFredSeries(await res.text()) : null;
-        if (figure) priced.push({ name, figure });
-      }
-      priceByCounty = countyPrices(priced);
-      if (!priceByCounty) missing.push('prices by county: FRED has a series for none of them');
+      priceByCounty = countyPrices(
+        counties.flatMap((fips) => {
+          const name = names.get(fips);
+          const figure = tables.county.get(fips);
+          return name && figure ? [{ name, figure }] : [];
+        }),
+      );
+      if (!priceByCounty) missing.push('prices by county: Zillow has a row for none of them');
 
-      for (let year = thisYear - 1; !commuteByCounty && year >= thisYear - ACS_YEARS_BACK; year--) {
-        const url = (list: readonly string[]) =>
-          `https://api.censusreporter.org/1.0/data/show/acs${year}_1yr?table_ids=B08013,B08303&geo_ids=${geos(list)}`;
-        let body = await jsonOf(await askAnyStatus(fetcher, url(counties)));
-        const leftOut = new Set(reporterLeftOut(body));
-        const covered = counties.filter((c) => !leftOut.has(c));
-        // Asked again without the counties the 1-year survey does not cover.
-        if (leftOut.size > 0 && covered.length > 0) {
-          body = await jsonOf(await askAnyStatus(fetcher, url(covered)));
-        }
-        commuteByCounty = parseReporterCountyCommutes(body, names);
-      }
-      if (!commuteByCounty) {
-        missing.push(
-          `commutes by county: Census Reporter has no ACS 1-year answer (${thisYear - ACS_YEARS_BACK}–${thisYear - 1})`,
-        );
-      }
+      const travelled = counties.flatMap((fips) => {
+        const name = names.get(fips);
+        const figure = tables.commutes.get(countyGeo(fips));
+        return name && figure ? [{ name, figure }] : [];
+      });
+      const [first] = travelled;
+      if (first) {
+        const { asOf, source } = first.figure;
+        commuteByCounty = {
+          rows: travelled
+            .map((t) => ({ name: t.name, minutes: t.figure.value }))
+            .sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name)),
+          asOf,
+          source,
+        };
+      } else missing.push('commutes by county: the survey covers none of them');
     }
   }
 

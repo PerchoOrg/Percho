@@ -84,7 +84,7 @@ describe('placeCards', () => {
     });
   });
 
-  it('puts the drives nearest first after the on-ramp, each with its rush hour', () => {
+  it('puts the drives nearest first after the on-ramp', () => {
     const c = card(
       {
         highway: { display: '3 min', label: 'to GA-400', basis: '' },
@@ -97,8 +97,8 @@ describe('placeCards', () => {
     );
     expect(c?.rows).toEqual([
       { label: 'GA-400', under: 'nearest on-ramp', figure: '3 min' },
-      { label: 'Perimeter Center', figure: '28 min', note: '46 min at rush hour' },
-      { label: 'Downtown Atlanta', figure: '48 min', note: '69 min at rush hour' },
+      { label: 'Perimeter Center', figure: '28 min' },
+      { label: 'Downtown Atlanta', figure: '48 min' },
     ]);
   });
 

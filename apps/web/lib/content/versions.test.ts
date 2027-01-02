@@ -63,6 +63,8 @@ const ASKS: Record<string, readonly TrackKey[]> = {
   'lib/poi/tour-steps/plan.ts': ['pictures.pick', 'lines.retell', 'lines.where'],
   'lib/poi/tour-steps/research.ts': ['research', 'city.research', 'area.research'],
   '../../scripts/admin/city-around.ts': ['city.known'],
+  // One of the topics a city's profile looks up, asked alone for a city with no film.
+  '../../scripts/admin/city-basics.ts': ['city.profile'],
   '../../scripts/admin/board-chinese.ts': ['translation'],
   '../../scripts/admin/translate-app.ts': ['translation'],
 };

@@ -99,7 +99,7 @@ export interface CityFundamentals {
   gettingAround: Array<{
     label: string;
     value: string;
-    /** Off-peak to rush, in minutes. */
+    /** Both the same figure since phase1682: the drive on open roads (`lib/cities/city-drives.ts`). */
     minutes?: { min: number; max: number };
   }>;
   planning: Array<{ title: string; text: string }>;
@@ -304,6 +304,12 @@ export interface CityDetailDTO extends CityFundamentals {
     basis: string;
     rows: Array<{ label: string; usd: number; note?: string }>;
   };
+  /**
+   * What the city's county taxes a home at, in percent of its value: the
+   * Census Bureau's tax paid over its home value (phase1682). What a month is
+   * priced with; absent where no rate is kept.
+   */
+  propertyTaxPct?: number;
   /** Places to go on from the page, each under a heading. */
   links?: Array<{ label: string; url: string; group?: string }>;
   /**

@@ -212,9 +212,7 @@ export function criteriaWords(filters: Partial<FinderFilters> | null): string[] 
   if (typeof filters?.minutes === 'number')
     words.push(`${filters.minutes} min or less to a highway`);
   if (filters?.commute?.max != null)
-    words.push(
-      `${filters.commute.max} min or less to ${WORK_LABEL[filters.commute.to]} at rush hour`,
-    );
+    words.push(`${filters.commute.max} min or less to ${WORK_LABEL[filters.commute.to]}`);
   return words;
 }
 

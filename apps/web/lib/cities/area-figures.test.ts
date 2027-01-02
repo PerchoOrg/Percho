@@ -1,30 +1,44 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  acsCommutes,
   areaFigureCells,
   areaFigureDetail,
   countyPrices,
   fetchAreaFigures,
-  parseAcsCommute,
-  parseFredSeries,
+  parseCountyNames,
   parseNoaaMonths,
   parseNoaaNormals,
-  parseReporterCommute,
-  parseReporterCountyCommutes,
-  parseReporterCountyNames,
   readAreaCard,
-  reporterLeftOut,
+  zillowValues,
 } from './area-figures';
 
-const FRED = `observation_date,MEDLISPRI12060
-2026-09-01,415000
-2026-10-01,412000
-2026-11-01,402500
-2026-12-01,.
+const METRO = `RegionID,SizeRank,RegionName,RegionType,StateName,2026-10-31,2026-11-30
+394347,9,"Atlanta, GA",msa,GA,401000.2,402500.4
+394300,900,"Stopped, GA",msa,GA,100000,
 `;
-const ACS = [
-  ['NAME', 'S0801_C01_046E', 'metropolitan statistical area/micropolitan statistical area'],
-  ['Atlanta-Sandy Springs-Roswell, GA Metro Area', '32.4', '12060'],
-];
+const COUNTY = `RegionID,SizeRank,RegionName,RegionType,StateName,State,Metro,StateCodeFIPS,MunicipalCodeFIPS,2026-11-30
+1,1,Fulton County,county,GA,GA,"Atlanta-Sandy Springs-Alpharetta, GA",13,121,379950
+2,2,Forsyth County,county,GA,GA,"Atlanta-Sandy Springs-Alpharetta, GA",13,117,615000
+3,3,Autauga County,county,AL,AL,"Montgomery, AL",1,1,220000
+`;
+const ATLANTA = 'Atlanta-Sandy Springs-Roswell, GA';
+const MINUTES = `GEO_ID|B08013_E001|B08013_M001
+0100000US|4000000000|1
+310M700US12060|85814413|1054266
+0500000US13121|12221780|420055
+0500000US13117|3300000|9
+0500000US13119||
+`;
+const WORKERS = `GEO_ID|B08303_E001|B08303_M001
+310M700US12060|2648593|23087
+0500000US13121|441221|10171
+0500000US13117|100000|9
+`;
+const TABLES = {
+  metro: zillowValues(METRO),
+  county: zillowValues(COUNTY),
+  commutes: acsCommutes(MINUTES, WORKERS, 2025),
+};
 const NOAA = [
   {
     STATION: 'USW00013874',
@@ -33,34 +47,29 @@ const NOAA = [
   },
 ];
 
-describe("FRED's series", () => {
-  it('gives its newest month that has a value, with the month in words', () => {
-    expect(parseFredSeries(FRED)).toEqual({
-      value: 402500,
-      asOf: '2026-11-01',
-      source: 'Realtor.com, November 2026',
-    });
+describe("Zillow's files", () => {
+  it('give the newest month of an area by its first city, and no area whose line stopped', () => {
+    expect([...TABLES.metro]).toEqual([
+      ['atlanta|GA', { value: 402500, asOf: '2026-11-30', source: 'Zillow, November 2026' }],
+    ]);
   });
 
-  it('is nothing when the answer is a page, or has no value at all', () => {
-    expect(parseFredSeries('<!DOCTYPE html><title>Error - St. Louis Fed</title>')).toBeNull();
-    expect(parseFredSeries('observation_date,MEDLISPRI1\n2026-11-01,.\n')).toBeNull();
+  it('give a county by its code, whole', () => {
+    expect([...TABLES.county.keys()]).toEqual(['13121', '13117', '01001']);
+  });
+
+  it('are refused without their months', () => {
+    expect(() => zillowValues('<!DOCTYPE html>')).toThrow();
   });
 });
 
 describe("the Census Bureau's commute", () => {
-  it('is read by its variable, wherever the column stands', () => {
-    expect(parseAcsCommute(ACS, 2024)).toEqual({
-      value: 32.4,
-      asOf: '2024',
-      source: 'U.S. Census Bureau, ACS 2024',
-    });
-  });
-
-  it('is nothing for a missing value, another table or no answer', () => {
-    expect(parseAcsCommute([ACS[0], ['x', '-666666666', '12060']], 2024)).toBeNull();
-    expect(parseAcsCommute([['NAME'], ['x']], 2024)).toBeNull();
-    expect(parseAcsCommute(null, 2024)).toBeNull();
+  it('is the minutes over the people, of an area and of a county', () => {
+    expect([...TABLES.commutes]).toEqual([
+      ['31:12060', { value: 32.4, asOf: '2025', source: 'U.S. Census Bureau, ACS 2025' }],
+      ['05:13121', { value: 27.7, asOf: '2025', source: 'U.S. Census Bureau, ACS 2025' }],
+      ['05:13117', { value: 33, asOf: '2025', source: 'U.S. Census Bureau, ACS 2025' }],
+    ]);
   });
 });
 
@@ -80,8 +89,8 @@ describe("NOAA's normals", () => {
 
 describe("the card's cells", () => {
   const card = {
-    price: parseFredSeries(FRED) ?? undefined,
-    commute: parseAcsCommute(ACS, 2024) ?? undefined,
+    price: TABLES.metro.get('atlanta|GA'),
+    commute: TABLES.commutes.get('31:12060'),
     ...parseNoaaNormals(NOAA),
   };
 
@@ -91,13 +100,13 @@ describe("the card's cells", () => {
         value: '$403K',
         label: 'median price',
         topic: 'cost',
-        source: 'Realtor.com, November 2026',
+        source: 'Zillow, November 2026',
       },
       {
         value: '32 min',
         label: 'avg commute',
         topic: 'convenience',
-        source: 'U.S. Census Bureau, ACS 2024',
+        source: 'U.S. Census Bureau, ACS 2025',
       },
       { value: '47', label: 'days at 90°F', source: 'NOAA, 1991–2020 climate normals' },
       { value: '116', label: 'wet days a year', source: 'NOAA, 1991–2020 climate normals' },
@@ -132,29 +141,11 @@ const MONTHLY = Array.from({ length: 12 }, (_, i) => ({
   'MLY-PRCP-AVGNDS-GE001HI': '    11.1',
 }));
 const NAMES = {
-  release: { id: 'acs2024_5yr', years: '2020-2024' },
-  geography: {
-    '05000US13121': { name: 'Fulton County, GA' },
-    '05000US13117': { name: 'Forsyth County, GA' },
-    '05000US13085': { name: 'Dawson County, GA' },
-  },
-};
-const LEFT_OUT = {
-  error:
-    "None of the releases had all the requested geo_ids: The ACS 2024 1-year release doesn't include GeoID(s) 05000US13085.",
-};
-const COUNTY_COMMUTES = {
-  release: { id: 'acs2024_1yr', years: '2024' },
-  data: {
-    '05000US13121': {
-      B08013: { estimate: { B08013001: 11116395 } },
-      B08303: { estimate: { B08303001: 401789 } },
-    },
-    '05000US13117': {
-      B08013: { estimate: { B08013001: 3300000 } },
-      B08303: { estimate: { B08303001: 100000 } },
-    },
-  },
+  features: [
+    { attributes: { GEOID: '13121', NAME: 'Fulton County' } },
+    { attributes: { GEOID: '13117', NAME: 'Forsyth County' } },
+    { attributes: { GEOID: '13085', NAME: 'Dawson County' } },
+  ],
 };
 
 describe("NOAA's twelve months", () => {
@@ -178,48 +169,25 @@ describe("NOAA's twelve months", () => {
 
 describe('the counties of an area', () => {
   it('are named without their state where all are in one, with it where not', () => {
-    expect(parseReporterCountyNames(NAMES).get('13121')).toBe('Fulton County');
+    expect(parseCountyNames(NAMES).get('13121')).toBe('Fulton County');
     const two = {
-      geography: {
-        '05000US36061': { name: 'New York County, NY' },
-        '05000US34003': { name: 'Bergen County, NJ' },
-        '31000US35620': { name: 'New York Metro Area' },
-      },
+      features: [
+        { attributes: { GEOID: '36061', NAME: 'New York County' } },
+        { attributes: { GEOID: '34003', NAME: 'Bergen County' } },
+      ],
     };
-    expect([...parseReporterCountyNames(two)]).toEqual([
+    expect([...parseCountyNames(two)]).toEqual([
       ['36061', 'New York County, NY'],
       ['34003', 'Bergen County, NJ'],
     ]);
-    expect(parseReporterCountyNames(null).size).toBe(0);
-  });
-
-  it('are read out of the refusal that names the ones a release lacks', () => {
-    expect(reporterLeftOut(LEFT_OUT)).toEqual(['13085']);
-    expect(reporterLeftOut({ error: "The acs2029_1yr release isn't supported." })).toEqual([]);
-    expect(reporterLeftOut(COUNTY_COMMUTES)).toEqual([]);
-  });
-
-  it('have their commute from a 1-year release only, longest first', () => {
-    const names = parseReporterCountyNames(NAMES);
-    expect(parseReporterCountyCommutes(COUNTY_COMMUTES, names)).toEqual({
-      rows: [
-        { name: 'Forsyth County', minutes: 33 },
-        { name: 'Fulton County', minutes: 27.7 },
-      ],
-      asOf: '2024',
-      source: 'U.S. Census Bureau, ACS 2024',
-    });
-    expect(
-      parseReporterCountyCommutes({ ...COUNTY_COMMUTES, release: NAMES.release }, names),
-    ).toBeUndefined();
-    expect(parseReporterCountyCommutes(LEFT_OUT, names)).toBeUndefined();
+    expect(parseCountyNames(null).size).toBe(0);
   });
 
   it('are priced dearest first, and only those of the newest month', () => {
     const at = (asOf: string, value: number) => ({
       value,
       asOf,
-      source: `Realtor.com, ${asOf === '2026-11-01' ? 'November' : 'June'} 2026`,
+      source: `Zillow, ${asOf === '2026-11-01' ? 'November' : 'June'} 2026`,
     });
     expect(
       countyPrices([
@@ -233,7 +201,7 @@ describe('the counties of an area', () => {
         { name: 'Fulton County', value: 379950 },
       ],
       asOf: '2026-11-01',
-      source: 'Realtor.com, November 2026',
+      source: 'Zillow, November 2026',
     });
     expect(countyPrices([])).toBeUndefined();
   });
@@ -241,31 +209,18 @@ describe('the counties of an area', () => {
 
 describe('asking the sources', () => {
   const answer = (url: string): Response => {
-    // Dawson County has too few listings for a series.
-    if (url.includes('MEDLISPRI13085')) return new Response('<html>', { status: 404 });
-    if (url.includes('fred.stlouisfed.org')) return new Response(FRED);
     if (url.includes('normals-monthly')) return new Response(JSON.stringify(MONTHLY));
-    if (url.includes('table_ids=B01003')) return new Response(JSON.stringify(NAMES));
-    if (url.includes('acs2025_1yr'))
-      return new Response(JSON.stringify({ error: "The acs2025_1yr release isn't supported." }), {
-        status: 400,
-      });
-    if (url.includes('acs2024_1yr'))
-      return url.includes('05000US13085')
-        ? new Response(JSON.stringify(LEFT_OUT), { status: 400 })
-        : new Response(JSON.stringify(COUNTY_COMMUTES));
-    // The newest year is not out yet: the Census API sends a page.
-    if (url.includes('/data/2025/')) return new Response('<html>', { status: 404 });
-    if (url.includes('/data/2024/')) return new Response(JSON.stringify(ACS));
+    if (url.includes('tigerweb')) return new Response(JSON.stringify(NAMES));
     if (url.includes('ncei.noaa.gov')) return new Response(JSON.stringify(NOAA));
     return new Response('', { status: 500 });
   };
 
-  it('finds all four, the commute from the newest year that answers', async () => {
+  it('finds all four, and what is behind them', async () => {
     const fetcher = vi.fn(async (url: string | URL | Request) => answer(String(url)));
     const found = await fetchAreaFigures(
-      { cbsa_code: '12060', counties: ['13121', '13117', '13085'] },
-      { fetcher, thisYear: 2026 },
+      { cbsa_code: '12060', census_name: ATLANTA, counties: ['13121', '13117', '13085'] },
+      TABLES,
+      { fetcher },
     );
     expect(found.missing).toEqual([]);
     expect(areaFigureCells(found.card).map((c) => c.value)).toEqual([
@@ -274,9 +229,8 @@ describe('asking the sources', () => {
       '47',
       '116',
     ]);
-    expect(found.card.commute?.asOf).toBe('2024');
-    // Behind them: the counties that have a series, the counties the 1-year
-    // survey covers (asked again without Dawson), and the twelve months.
+    // Behind them: the counties with a price, the counties the survey covers
+    // (not Dawson, of fewer than 65,000 people), and the twelve months.
     expect(found.card.priceByCounty?.rows.map((r) => r.name)).toEqual([
       'Forsyth County',
       'Fulton County',
@@ -289,60 +243,33 @@ describe('asking the sources', () => {
     expect(areaFigureDetail(found.card)).toEqual({
       priceByCounty: {
         rows: found.card.priceByCounty?.rows,
-        source: 'Realtor.com, November 2026',
+        source: 'Zillow, November 2026',
       },
       commuteByCounty: {
         rows: found.card.commuteByCounty?.rows,
-        source: 'U.S. Census Bureau, ACS 2024',
+        source: 'U.S. Census Bureau, ACS 2025',
       },
       months: { rows: found.card.months?.rows, source: 'NOAA, 1991–2020 climate normals' },
     });
   });
 
   it('says which figures an area without a station, or a source that fails, goes without', async () => {
-    const fetcher = vi.fn(async (url: string | URL | Request) =>
-      String(url).includes('census') ? Promise.reject(new Error('down')) : answer(String(url)),
-    );
-    const found = await fetchAreaFigures({ cbsa_code: '38060' }, { fetcher, thisYear: 2026 });
+    const fetcher = vi.fn(async () => Promise.reject(new Error('down')));
+    const found = await fetchAreaFigures({ cbsa_code: '99999', census_name: ATLANTA }, TABLES, {
+      fetcher,
+    });
     expect(Object.keys(found.card)).toEqual(['price']);
-    // The commute, the station, and the counties it was given none of.
+    // Of a code the survey does not know: the commute, the station, and the counties it was given none of.
     expect(found.missing).toHaveLength(3);
-    expect(found.missing.join(' ')).toMatch(/no weather station is listed for 38060/);
+    expect(found.missing.join(' ')).toMatch(/no weather station is listed for 99999/);
   });
 
   it('asks nothing of an area with no code', async () => {
     const fetcher = vi.fn();
-    const found = await fetchAreaFigures({ cbsa_code: null }, { fetcher });
+    const found = await fetchAreaFigures({ cbsa_code: null, census_name: null }, TABLES, {
+      fetcher,
+    });
     expect(fetcher).not.toHaveBeenCalled();
     expect(found.card).toEqual({});
-  });
-});
-
-describe('parseReporterCommute', () => {
-  const body = {
-    release: { id: 'acs2024_1yr', years: '2024' },
-    data: {
-      '31000US12060': {
-        B08013: { estimate: { B08013001: 85690430 } },
-        B08303: { estimate: { B08303001: 2648593 } },
-      },
-    },
-  };
-
-  it('is the minutes travelled over the workers who travel, to a tenth, with its year', () => {
-    expect(parseReporterCommute(body, '12060')).toEqual({
-      value: 32.4,
-      asOf: '2024',
-      source: 'U.S. Census Bureau, ACS 2024',
-    });
-  });
-
-  it('is nothing for another area, a table short or no year', () => {
-    expect(parseReporterCommute(body, '42660')).toBeNull();
-    expect(parseReporterCommute({ ...body, release: {} }, '12060')).toBeNull();
-    expect(
-      parseReporterCommute({ release: body.release, data: { '31000US12060': {} } }, '12060'),
-    ).toBeNull();
-    expect(parseReporterCommute(null, '12060')).toBeNull();
   });
 });

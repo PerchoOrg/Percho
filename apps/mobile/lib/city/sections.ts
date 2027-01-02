@@ -20,6 +20,7 @@ import type { CityDetailDTO } from "@percho/shared/city";
 import { usdShort } from "@percho/shared/money";
 import {
 	type CrimeView,
+	type KindRow,
 	type PriceView,
 	type SectionIcon,
 	crimeSection,
@@ -73,16 +74,9 @@ const stat = (d: City, label: string) =>
 /** "$1,948" of "$1,948 · 2024": a stat's figure without what follows it. */
 const figureOf = (value: string) => value.split(" · ")[0]?.trim() ?? value;
 
-/**
- * The share of a home's value the county asks for a year, from the page's own
- * month of holding ("Property tax", "est. 1.02%"); without it the listing
- * page's flat rate.
- */
-function taxRate(d: City): number {
-	const note = d.holding?.rows.find((r) => r.label === "Property tax")?.note;
-	const pct = Number(/(\d+(?:\.\d+)?)\s*%/.exec(note ?? "")?.[1]);
-	return pct > 0 && pct < 10 ? pct / 100 : DEFAULT_TAX_RATE;
-}
+/** The share of a home's value the county asks for a year; without it the listing page's flat rate. */
+const taxRate = (d: City): number =>
+	d.propertyTaxPct ? d.propertyTaxPct / 100 : DEFAULT_TAX_RATE;
 
 /** The card's own figure, "median sale price · median rent $1,948 a month", its line and a payment. */
 export function cityPrice(d: City): PriceView | null {
@@ -275,7 +269,7 @@ export function citySchools(d: City): CitySchoolsView | null {
 // ─── convenience ────────────────────────────────────────────────────────────
 
 export interface CityConvenienceView {
-	rows: { kind: string; icon: SectionIcon; names: string }[];
+	rows: KindRow[];
 }
 
 const KIND_ICON: Record<string, SectionIcon> = {
@@ -412,11 +406,9 @@ export function cityWork(d: City): CityWorkView | null {
 export interface CityRouteView {
 	stops: {
 		icon: SectionIcon;
-		/** Between off-peak and rush: the figure the feed card prints. */
+		/** The figure the feed card prints. */
 		minutes: number;
 		name: string;
-		/** "45–65": off-peak to rush. */
-		range?: string;
 	}[];
 	/** "Georgia 400, the city's highway" */
 	notes: string[];
@@ -450,7 +442,6 @@ export function cityRoute(d: City): CityRouteView | null {
 				icon: STOP_ICON.find(([k]) => k.test(name))?.[1] ?? "work",
 				minutes: Math.round((min + max) / 2),
 				name,
-				...(max > min ? { range: `${min}–${max}` } : {}),
 			});
 		} else if (place !== "Average trip to work") {
 			notes.push(`${place}, ${r.value}`);

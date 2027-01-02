@@ -17,10 +17,11 @@
  * batch, one FEMA request per community. In Georgia no OpenStreetMap request
  * either since phase1145: its hospitals and fire stations are in
  * `data/osm-region.json`, and since phase1147 everything `--cities` reads from
- * the map. This is for the communities named on
- * the command line (the ones with a film), not a crawl of all 22,730.
+ * the map. So every community can be asked for (phase1682); what is found is
+ * kept as it goes, and a run that stops is started again.
  *
  *   pnpm --filter @percho/web community:safety sawnee-village windward
+ *   pnpm --filter @percho/web community:safety --missing     # every community with none kept
  *
  * Re-running a slug replaces its entry. Then rebuild those profiles:
  *   pnpm --filter @percho/web community:profile sawnee-village windward --apply
@@ -68,7 +69,7 @@ import {
   takesEmergencies,
   within,
 } from '../../apps/web/lib/communities/osm-region.js';
-import { openPageData } from '../../apps/web/lib/communities/page-data.js';
+import { openPageData, readPlaced } from '../../apps/web/lib/communities/page-data.js';
 import { type SafetyFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -78,11 +79,16 @@ const CITY_REGIONS = [REGION_FILE, join(here, 'data/osm-region-seattle.json')];
 const CITY_FILE = join(here, '../../apps/web/lib/cities/city-hazards.json');
 const CITY_PLACES_FILE = join(here, '../../apps/web/lib/cities/city-places.json');
 const CITIES = process.argv.includes('--cities');
+const MISSING = process.argv.includes('--missing');
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const AGENT = 'percho-admin/1.0 (hello@percho.co)';
 /** Metres. A hospital further than this is not this community's hospital. */
 const HOSPITAL_M = 30_000;
 const FIRE_M = 15_000;
+/** Communities asked of FEMA at once. */
+const AT_ONCE = 6;
+/** And kept after so many of them. */
+const KEEP_EVERY = 500;
 
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
@@ -113,11 +119,17 @@ async function flood(lat: number, lng: number): Promise<SafetyFacts['flood']> {
   }
   if (!res?.ok) throw new Error(`FEMA ${res?.status ?? 'unreachable'}`);
   const body = (await res.json()) as {
-    features?: Array<{ attributes: { FLD_ZONE?: string; ZONE_SUBTY?: string; SFHA_TF?: string } }>;
+    features?: Array<{
+      attributes: { FLD_ZONE?: string; ZONE_SUBTY?: string; SFHA_TF?: string };
+    }>;
   };
   const a = body.features?.[0]?.attributes;
   if (!a?.FLD_ZONE) return undefined;
-  return { zone: a.FLD_ZONE, subtype: a.ZONE_SUBTY ?? '', sfha: a.SFHA_TF === 'T' };
+  return {
+    zone: a.FLD_ZONE,
+    subtype: a.ZONE_SUBTY ?? '',
+    sfha: a.SFHA_TF === 'T',
+  };
 }
 
 interface Element {
@@ -143,7 +155,9 @@ async function overpass(query: string): Promise<Element[]> {
     if (!res?.ok) continue;
     // An instance whose database is down answers 200 with an error page
     // (phase652: both did, and The View at Shiloh Ridge's cut stopped on it).
-    const body = (await res.json().catch(() => null)) as { elements?: Element[] } | null;
+    const body = (await res.json().catch(() => null)) as {
+      elements?: Element[];
+    } | null;
     if (body?.elements) return body.elements;
     status = undefined;
   }
@@ -157,36 +171,31 @@ function placeOf(e: Element): NamedPoint | null {
   return at && namedPoint(e.tags ?? {}, at.lat, at.lon);
 }
 
-/** The box around every point, widened by `reachM`. */
-function boxAround(points: ReadonlyArray<{ lat: number; lng: number }>, reachM: number): Box {
+/** The box that reaches `reachM` from a point. */
+function boxAround({ lat, lng }: { lat: number; lng: number }, reachM: number): Box {
   const dLat = reachM / 111_000;
-  const lats = points.map((p) => p.lat);
-  const lngs = points.map((p) => p.lng);
-  const dLng = dLat / Math.cos((Math.max(...lats) * Math.PI) / 180);
-  return {
-    s: Math.min(...lats) - dLat,
-    w: Math.min(...lngs) - dLng,
-    n: Math.max(...lats) + dLat,
-    e: Math.max(...lngs) + dLng,
-  };
+  const dLng = dLat / Math.cos((lat * Math.PI) / 180);
+  return { s: lat - dLat, w: lng - dLng, n: lat + dLat, e: lng + dLng };
 }
 
-/**
- * Every hospital and fire station around the communities asked for, in ONE
- * request. The public Overpass instances throttle hard — a request per
- * community took three minutes each — and the answer for a metro is small.
- */
+/** Every hospital and fire station around a community: from the region's file, or asked for outside it. */
 async function places(
-  points: ReadonlyArray<{ lat: number; lng: number }>,
+  region: OsmRegion,
+  at: { lat: number; lng: number },
 ): Promise<{ hospitals: NamedPoint[]; fire: NamedPoint[] }> {
   // Widened by the furthest a hospital may be.
-  const around = boxAround(points, HOSPITAL_M);
-  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
+  const around = boxAround(at, HOSPITAL_M);
   if (covers(region.area, around))
-    return { hospitals: within(region.hospitals, around), fire: within(region.fire, around) };
+    return {
+      hospitals: within(region.hospitals, around),
+      fire: within(region.fire, around),
+    };
   const box = [around.s, around.w, around.n, around.e].map((n) => n.toFixed(4)).join(',');
   const query = `[out:json][timeout:90];(nwr["amenity"="hospital"](${box});nwr["amenity"="fire_station"](${box}););out center tags;`;
-  const out: { hospitals: NamedPoint[]; fire: NamedPoint[] } = { hospitals: [], fire: [] };
+  const out: { hospitals: NamedPoint[]; fire: NamedPoint[] } = {
+    hospitals: [],
+    fire: [],
+  };
   for (const e of await overpass(query)) {
     const place = placeOf(e);
     if (!place || !e.tags) continue;
@@ -256,7 +265,7 @@ const schoolKey = (name: string) =>
  * region is added.
  */
 function cityPlaces(regions: readonly OsmRegion[], city: { lat: number; lng: number }): OsmRegion {
-  const region = regions.find((r) => covers(r.area, boxAround([city], HOSPITAL_M)));
+  const region = regions.find((r) => covers(r.area, boxAround(city, HOSPITAL_M)));
   if (!region)
     throw new Error(
       'a city is outside every data/osm-region file: add its region to build-osm-region.ts, then pnpm osm:region <region>',
@@ -390,8 +399,8 @@ function schoolSites(
 }
 
 async function main() {
-  if (SLUGS.length === 0 && !CITIES) {
-    console.error('Usage: community:safety <slug> [<slug> …] | --cities');
+  if (SLUGS.length === 0 && !CITIES && !MISSING) {
+    console.error('Usage: community:safety <slug> [<slug> …] | --missing | --cities');
     process.exit(1);
   }
   const envPath = new URL('../../.env.local', import.meta.url);
@@ -429,7 +438,10 @@ async function main() {
     const out: Record<string, Hazards> = {};
     const nearby: Record<
       string,
-      { everyday: { kind: string; places: Near[] }[]; schoolSites: Record<string, string> }
+      {
+        everyday: { kind: string; places: Near[] }[];
+        schoolSites: Record<string, string>;
+      }
     > = {};
     for (const c of cities.sort((a, b) => a.slug.localeCompare(b.slug))) {
       const around = cityPlaces(regions, c);
@@ -443,7 +455,10 @@ async function main() {
         })),
         { kind: 'Hospital', places: hospitals },
       ].filter((k) => k.places.length > 0);
-      nearby[c.slug] = { everyday, schoolSites: schoolSites(c.lat, c.lng, around.schools) };
+      nearby[c.slug] = {
+        everyday,
+        schoolSites: schoolSites(c.lat, c.lng, around.schools),
+      };
       console.log(
         `  ${c.slug}: ${risk ? `${risk.overall} over ${risk.tracts} tracts · ${risk.rows.map((r) => `${r.label} ${r.rating}`).join(', ')}` : 'no risk rating'}`,
       );
@@ -474,39 +489,37 @@ async function main() {
     console.log(`Wrote ${Object.keys(out).length} cities to ${CITY_FILE}`);
     return;
   }
-  const { data, error } = await sb.from('communities').select('slug, lat, lng').in('slug', SLUGS);
-  if (error) throw new Error(`read failed: ${JSON.stringify(error)}`);
-
-  const stored = await openPageData<SafetyFacts>(sb, 'safety');
-  const found = SLUGS.flatMap((slug) => {
-    const c = data?.find((r) => r.slug === slug);
-    if (!c || typeof c.lat !== 'number' || typeof c.lng !== 'number') {
-      console.warn(`  ${slug}: no such community, or it has no point — skipped`);
-      return [];
-    }
-    return [{ slug, lat: c.lat as number, lng: c.lng as number }];
-  });
+  const [placed, stored] = await Promise.all([
+    readPlaced(sb, MISSING ? null : SLUGS),
+    openPageData<SafetyFacts>(sb, 'safety'),
+  ]);
+  const found = MISSING ? placed.filter((c) => !stored.communities[c.slug]) : placed;
   if (found.length === 0) return;
-  const around = await places(found);
-  console.log(
-    `  ${around.hospitals.length} hospitals, ${around.fire.length} fire stations in reach`,
-  );
-  for (const c of found) {
-    const zone = await flood(c.lat, c.lng);
-    const hospital = closest(c.lat, c.lng, around.hospitals, HOSPITAL_M);
-    const fire = closest(c.lat, c.lng, around.fire, FIRE_M);
-    const facts: SafetyFacts = {
-      ...(hospital ? { hospital } : {}),
-      ...(fire ? { fire } : {}),
-      ...(zone ? { flood: zone } : {}),
-    };
-    stored.communities[c.slug] = facts;
-    console.log(
-      `  ${c.slug}: ${hospital ? `${hospital.name} ${hospital.miles} mi` : 'no hospital'} · ${fire ? `${fire.name} ${fire.miles} mi` : 'no fire station'} · ${zone ? `zone ${zone.zone} (${zone.subtype || '—'})` : 'no flood zone'}`,
+  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
+  for (let i = 0; i < found.length; i += KEEP_EVERY) {
+    const queue = found.slice(i, i + KEEP_EVERY);
+    await Promise.all(
+      Array.from({ length: AT_ONCE }, async () => {
+        for (let c = queue.pop(); c; c = queue.pop()) {
+          const around = await places(region, c);
+          const zone = await flood(c.lat, c.lng);
+          const hospital = closest(c.lat, c.lng, around.hospitals, HOSPITAL_M);
+          const fire = closest(c.lat, c.lng, around.fire, FIRE_M);
+          stored.communities[c.slug] = {
+            ...(hospital ? { hospital } : {}),
+            ...(fire ? { fire } : {}),
+            ...(zone ? { flood: zone } : {}),
+          };
+          if (found.length > 20) continue;
+          console.log(
+            `  ${c.slug}: ${hospital ? `${hospital.name} ${hospital.miles} mi` : 'no hospital'} · ${fire ? `${fire.name} ${fire.miles} mi` : 'no fire station'} · ${zone ? `zone ${zone.zone} (${zone.subtype || '—'})` : 'no flood zone'}`,
+          );
+        }
+      }),
     );
-    // After every community, so a run that dies keeps what it found.
+    // As it goes, so a run that dies keeps what it found.
     await stored.save();
-    await pause(500);
+    console.log(`  ${Math.min(i + KEEP_EVERY, found.length)} of ${found.length}`);
   }
   console.log(`${Object.keys(stored.communities).length} communities kept`);
 }

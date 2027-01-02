@@ -23,13 +23,13 @@
  *     state route (GA-141) is not "the highway" to anyone.
  *     Asked only outside Georgia since phase1145: there the on-ramps are in
  *     `data/osm-region.json`, the same map kept in a file.
- *   · OSRM's public demo server — the drive, one table request per community
- *     to the `CANDIDATES` nearest on-ramps by straight line, the quickest
- *     kept. Free-flow time: no traffic, and the block says so. The server is
- *     for light use; this is one request per community named, run by hand —
- *     never call it from the app.
+ *   · OSRM — the drive, one table request per community to the `CANDIDATES`
+ *     nearest on-ramps by straight line, the quickest kept. No traffic, and
+ *     the block says so. The Mac's own server since phase1682
+ *     (`lib/communities/osrm.ts`): every community can be asked for.
  *
  *   pnpm --filter @percho/web community:highway edinburgh windward
+ *   pnpm --filter @percho/web community:highway --missing    # every community with none kept
  *
  * Re-running a slug replaces its entry. Then rebuild those profiles:
  *   pnpm --filter @percho/web community:profile edinburgh windward --apply
@@ -46,18 +46,21 @@ import {
   roadName,
 } from '../../apps/web/lib/communities/osm-region.js';
 import { driveTable } from '../../apps/web/lib/communities/osrm.js';
-import { openPageData } from '../../apps/web/lib/communities/page-data.js';
+import { openPageData, readPlaced } from '../../apps/web/lib/communities/page-data.js';
 import { type HighwayFacts, milesBetween } from '../../apps/web/lib/communities/profile-build.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REGION_FILE = join(here, 'data/osm-region.json');
 const SLUGS = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const MISSING = process.argv.includes('--missing');
 const AGENT = 'percho-admin/1.0 (hello@percho.co)';
 /** Degrees around the communities to look for on-ramps in — some 17 miles. */
 const MARGIN = 0.25;
 /** On-ramps routed per community: the nearest by straight line is often not the quickest. */
 const CANDIDATES = 30;
 const METRES_A_MILE = 1609.344;
+/** Communities routed at once. */
+const AT_ONCE = 8;
 
 const OVERPASS = [
   'https://overpass-api.de/api/interpreter',
@@ -79,14 +82,19 @@ async function overpass(query: string): Promise<Way[]> {
     if (attempt > 0) await pause(4000 * attempt);
     const res = await fetch(OVERPASS[attempt % OVERPASS.length] as string, {
       method: 'POST',
-      headers: { 'User-Agent': AGENT, 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: {
+        'User-Agent': AGENT,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
       body: new URLSearchParams({ data: query }),
     }).catch(() => undefined);
     status = res?.status;
     if (!res?.ok) continue;
     // An instance whose database is down answers 200 with an error page
     // (phase652: both did, and The View at Shiloh Ridge's cut stopped on it).
-    const body = (await res.json().catch(() => null)) as { elements?: Way[] } | null;
+    const body = (await res.json().catch(() => null)) as {
+      elements?: Way[];
+    } | null;
     if (body?.elements) return body.elements;
     status = undefined;
   }
@@ -94,8 +102,7 @@ async function overpass(query: string): Promise<Way[]> {
 }
 
 /** Every point where an on-ramp joins a highway, in the box at least. */
-async function onRamps(box: Box): Promise<Ramp[]> {
-  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
+async function onRamps(region: OsmRegion, box: Box): Promise<Ramp[]> {
   // All of them: Coosawattee River Resort's nearest is past the box.
   if (covers(region.area, box)) return region.ramps;
   const at = `(${box.s},${box.w},${box.n},${box.e})`;
@@ -135,8 +142,8 @@ async function drives(
 }
 
 async function main() {
-  if (SLUGS.length === 0) {
-    console.error('Usage: community:highway <slug> [<slug> …]');
+  if (SLUGS.length === 0 && !MISSING) {
+    console.error('Usage: community:highway <slug> [<slug> …] | --missing');
     process.exit(1);
   }
   const envPath = new URL('../../.env.local', import.meta.url);
@@ -155,56 +162,56 @@ async function main() {
     process.exit(1);
   }
   const sb = createClient(url, serviceKey);
-  const { data, error } = await sb.from('communities').select('slug, lat, lng').in('slug', SLUGS);
-  if (error) throw new Error(`read failed: ${JSON.stringify(error)}`);
+  const [placed, stored] = await Promise.all([
+    readPlaced(sb, MISSING ? null : SLUGS),
+    openPageData<HighwayFacts>(sb, 'highway'),
+  ]);
+  const found = MISSING ? placed.filter((c) => !stored.communities[c.slug]) : placed;
+  const region = JSON.parse(readFileSync(REGION_FILE, 'utf8')) as OsmRegion;
 
-  const found = SLUGS.flatMap((slug) => {
-    const c = data?.find((r) => r.slug === slug);
-    if (!c || typeof c.lat !== 'number' || typeof c.lng !== 'number') {
-      console.warn(`  ${slug}: no such community, or it has no point — skipped`);
-      return [];
-    }
-    return [{ slug, lat: c.lat as number, lng: c.lng as number }];
-  });
-  if (found.length === 0) return;
-
-  const ramps = await onRamps({
-    s: Math.min(...found.map((c) => c.lat)) - MARGIN,
-    w: Math.min(...found.map((c) => c.lng)) - MARGIN,
-    n: Math.max(...found.map((c) => c.lat)) + MARGIN,
-    e: Math.max(...found.map((c) => c.lng)) + MARGIN,
-  });
-  console.log(`${ramps.length} on-ramps around ${found.length} communities`);
-
-  const stored = await openPageData<HighwayFacts>(sb, 'highway');
-
-  for (const c of found) {
-    const near = ramps
-      .map((r) => ({ ramp: r, straight: milesBetween(c.lat, c.lng, r.lat, r.lng) }))
-      .sort((a, b) => a.straight - b.straight)
-      .slice(0, CANDIDATES)
-      .map((n) => n.ramp);
-    const routed = await drives(c, near);
-    let best = -1;
-    routed.forEach((d, i) => {
-      if (d.minutes < (routed[best]?.minutes ?? Number.POSITIVE_INFINITY)) best = i;
-    });
-    const drive = routed[best];
-    const ramp = near[best];
-    delete stored.communities[c.slug];
-    if (!drive || !ramp) {
-      console.warn(`  ${c.slug}: no on-ramp could be routed to — left out`);
-      continue;
-    }
-    const facts: HighwayFacts = {
-      road: ramp.road,
-      minutes: Math.round(drive.minutes * 10) / 10,
-      miles: Math.round(drive.miles * 10) / 10,
-    };
-    stored.communities[c.slug] = facts;
-    console.log(`  ${c.slug}: ${facts.minutes} min, ${facts.miles} mi to ${facts.road}`);
-    await pause(1100);
-  }
+  const queue = [...found];
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let c = queue.pop(); c; c = queue.pop()) {
+        const { slug, lat, lng } = c;
+        const ramps = await onRamps(region, {
+          s: lat - MARGIN,
+          w: lng - MARGIN,
+          n: lat + MARGIN,
+          e: lng + MARGIN,
+        });
+        const near = ramps
+          .map((r) => ({
+            ramp: r,
+            straight: milesBetween(lat, lng, r.lat, r.lng),
+          }))
+          .sort((a, b) => a.straight - b.straight)
+          .slice(0, CANDIDATES)
+          .map((n) => n.ramp);
+        const routed = near.length > 0 ? await drives(c, near) : [];
+        let best = -1;
+        routed.forEach((d, i) => {
+          if (d.minutes < (routed[best]?.minutes ?? Number.POSITIVE_INFINITY)) best = i;
+        });
+        const drive = routed[best];
+        const ramp = near[best];
+        delete stored.communities[slug];
+        if (!drive || !ramp) {
+          console.warn(`  ${slug}: no on-ramp could be routed to — left out`);
+          continue;
+        }
+        const facts: HighwayFacts = {
+          road: ramp.road,
+          minutes: Math.round(drive.minutes * 10) / 10,
+          miles: Math.round(drive.miles * 10) / 10,
+        };
+        stored.communities[slug] = facts;
+        if (found.length <= 20) {
+          console.log(`  ${slug}: ${facts.minutes} min, ${facts.miles} mi to ${facts.road}`);
+        }
+      }
+    }),
+  );
 
   const { written, removed } = await stored.save();
   console.log(

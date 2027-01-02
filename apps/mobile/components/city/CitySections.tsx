@@ -44,6 +44,7 @@ import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { Pips } from "../charts/Marks";
 import { BarRows, Caption, Figures } from "../charts/SectionMarks";
+import { KindRows } from "../community/ExploreParts";
 import {
 	Card,
 	Chips,
@@ -186,17 +187,7 @@ function SchoolsSection({
 function ConvenienceSection({ view }: { view: CityConvenienceView }) {
 	return (
 		<Card icon="pin" title="Convenience" corner="in and around town">
-			{view.rows.map((r) => (
-				<View key={r.kind} style={styles.kind}>
-					<View style={styles.kindMark}>
-						<SectionGlyph name={r.icon} size={15} />
-					</View>
-					<View style={styles.kindWords}>
-						<Text style={styles.kindName}>{r.kind}</Text>
-						<Text style={styles.kindPlaces}>{r.names}</Text>
-					</View>
-				</View>
-			))}
+			<KindRows rows={view.rows} />
 		</Card>
 	);
 }
@@ -259,7 +250,7 @@ function WorkSection({ view }: { view: CityWorkView }) {
 function RouteSection({ view }: { view: CityRouteView }) {
 	const half = `${50 / view.stops.length}%` as const;
 	return (
-		<Card icon="car" title="Getting around" corner="by car on a weekday">
+		<Card icon="car" title="Getting around" corner="by car">
 			<View style={shared.route}>
 				{view.stops.length > 1 && (
 					<View style={[shared.road, { left: half, right: half }]} />
@@ -276,11 +267,6 @@ function RouteSection({ view }: { view: CityRouteView }) {
 						<Text style={shared.stopName} numberOfLines={1}>
 							{s.name}
 						</Text>
-						{!!s.range && (
-							<Text style={shared.stopRush} numberOfLines={1}>
-								{s.range}
-							</Text>
-						)}
 					</View>
 				))}
 			</View>
@@ -478,36 +464,6 @@ const styles = StyleSheet.create({
 		fontVariant: ["tabular-nums"],
 	},
 	rankedWords: { flex: 1, minWidth: 0 },
-
-	kind: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 10,
-		paddingVertical: 6,
-	},
-	kindMark: {
-		width: 30,
-		height: 30,
-		borderRadius: 15,
-		backgroundColor: colors.surface2,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	kindWords: { flex: 1, minWidth: 0 },
-	kindName: {
-		...textStyles.note,
-		fontSize: 11.5,
-		fontWeight: "700",
-		letterSpacing: 0.5,
-		textTransform: "uppercase",
-		color: colors.ink3,
-	},
-	kindPlaces: {
-		...textStyles.footnote,
-		fontSize: 13.5,
-		lineHeight: 18,
-		color: colors.ink,
-	},
 
 	stack: {
 		flexDirection: "row",

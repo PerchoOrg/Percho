@@ -488,9 +488,7 @@ describe('buildProfile', () => {
       asOf: '2026-12-21',
       to: { downtown: { offPeak: 48, rush: 69 }, perimeter: { offPeak: 28, rush: 28 } },
     });
-    expect(measured?.sources.map((s) => s.name)).toContain(
-      'Google Maps traffic, measured for nearby cities',
-    );
+    expect(measured?.sources.map((s) => s.name)).toContain('OpenStreetMap');
     expect(communityProfileSchema.safeParse(measured).success).toBe(true);
     // Nothing that is a drive, no block.
     const none = buildProfile(
@@ -802,6 +800,7 @@ describe('buildProfile', () => {
       'Georgia Milestones',
       'Nextdoor',
       'Zillow Home Value Index',
+      'U.S. Census Bureau, property tax',
       'Percho county estimates',
       'Awesome Alpharetta',
     ]);
@@ -882,6 +881,7 @@ describe('mergeProfile', () => {
       'Nextdoor',
       'Georgia Milestones',
       'Zillow Home Value Index',
+      'U.S. Census Bureau, property tax',
       'Percho county estimates',
       'Awesome Alpharetta',
     ]);

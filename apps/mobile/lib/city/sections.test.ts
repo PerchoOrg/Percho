@@ -125,11 +125,7 @@ const city: CityDetailDTO = {
 	],
 	credits: { google: [], commons: [] },
 	price: { mid: 725000, sales: 900 },
-	holding: {
-		display: "$1,200",
-		basis: "",
-		rows: [{ label: "Property tax", usd: 616, note: "est. 1.02%" }],
-	},
+	propertyTaxPct: 1.02,
 	priceTrend: {
 		area: { name: "Alpharetta", from: "2026-10", k: [728, 731] },
 		base: { name: "Greater Atlanta", from: "2026-10", k: [390, 391] },
@@ -260,7 +256,7 @@ describe("a city's sections", () => {
 	});
 
 	it("Price: the Census's value for a city with no sales of its own, and says so", () => {
-		const { price, peers, holding, ...rest } = city;
+		const { price, peers, propertyTaxPct, ...rest } = city;
 		const view = cityPrice(rest);
 		expect(view?.amount).toBe("$649K");
 		expect(view?.line).toBe(
@@ -394,8 +390,8 @@ describe("a city's sections", () => {
 		expect(cityRoute(city)).toEqual({
 			stops: [
 				{ icon: "train", minutes: 24, name: "MARTA rail" },
-				{ icon: "city", minutes: 55, name: "Downtown", range: "45–65" },
-				{ icon: "plane", minutes: 60, name: "Airport", range: "50–70" },
+				{ icon: "city", minutes: 55, name: "Downtown" },
+				{ icon: "plane", minutes: 60, name: "Airport" },
 			],
 			notes: ["Georgia 400, the city's highway"],
 		});
