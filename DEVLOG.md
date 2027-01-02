@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:34 UTC — phase1671.1: OTA of the bar that goes once Review is tapped, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1671.
+**Published**, phase1671's seven files in the app, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/d23821e9-46d5-43cc-8085-f93c217f53c4`, on `0dac3841`.
+- 1.2.0 (36, `18e8bc6a`): `ota/04fb074f-49e5-4d7a-981c-05568ecbf0cb`, on `549f0a3f`.
+- 1.1.4 (33, `8aeb975e`): `ota/5e54248c-b78c-4e4b-947e-1dce72b187c4`, on `00d59422`.
+- 1.1.3 (27, `d4a72525`): `ota/12652d48-dfd7-4231-932d-8c4abc8effa8`, on `be7247d8`.
+- 1.1.2 (25, `e762540b`): `ota/73df2a9c-4c2e-4d55-accf-73efa6cc9e16`, on `1bcbc196`.
+
+**Checks**: the server's part was live first (`6f7ecf1d1`, Ready on Vercel). The patch went on all five with no conflict and is the same in each. All five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,995 / 1,988 / 1,988 / 1,987 / 1,987 tests, the last two with the known `question-frames` failure. In a muted simulator, removed since, with a stand-in for the server, the trees of 1.3.0 and 1.1.2: a cold start, Review and straight back with no bar, the Agent tab's row without it, another home listed and sent. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it.
+**Not checked**: a real phone; a real client's other list being written; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/review-clears-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/`: `put.sh`, `walk.sh`).
+
 ## 2027-01-02 03:27 UTC — phase1669.1: OTA of Community Picks between agents, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1669.
