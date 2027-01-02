@@ -37,7 +37,7 @@ type TabKey = "facts" | "numbers" | "life" | "cost";
 const PAY_BASIS = {
 	sold: "on the median price",
 	census: "on the median value",
-	each: "on each city's price",
+	each: "on each city’s price",
 } as const;
 
 export default function CompareCitiesScreen() {
