@@ -371,7 +371,50 @@ export function cityEveryday(
   pageData?: unknown,
 ): CityDetailDTO['everyday'] | undefined {
   const kinds = pageOf(pageData).places?.everyday ?? PLACES.cities[slug]?.everyday;
-  return kinds && kinds.length > 0 ? kinds : undefined;
+  const named = (kinds ?? [])
+    .map((k) => ({
+      ...k,
+      places: k.places
+        .filter((p) => k.kind !== 'Hospital' || !CLINICS.test(p.name))
+        .map((p) => ({ ...p, name: shortName(k.kind, p.name) })),
+    }))
+    .filter((k) => k.places.length > 0);
+  return named.length > 0 ? named : undefined;
+}
+
+/** Kaiser has no hospital in Georgia or Washington State: the map has its clinics as hospitals. */
+const CLINICS = /^Kaiser Permanente\b/;
+
+/** The phone leaves out a longer name (`NAME_MOST` in the app's `lib/city/sections.ts`). */
+const NAME_MOST = 30;
+
+/** What a long name can lose under the heading "Hospital" or "Library", in the order it is lost. */
+const LOSES: Record<string, readonly (readonly [RegExp, string])[]> = {
+  Hospital: [
+    [/ (?:The )?(?:Medical Center|Hospital)\b/, ''],
+    [/ Campus$/, ''],
+    [/ - /, ', '],
+  ],
+  Library: [
+    [/^.*\b(?:Library|GCPL)\W+(.+ (?:Branch|Library))$/, '$1'],
+    [/^(.+? Branch)\b.+$/, '$1'],
+    [/ (?:Memorial )?(?:Public )?Library\b(?! and )/, ''],
+    [/ Branch$/, ''],
+  ],
+};
+
+/**
+ * A hospital's or a library's name in the length the phone draws. Left long,
+ * the nearest hospital was not drawn and one 17 miles off stood alone
+ * (Griffin, 2027-01-02).
+ */
+function shortName(kind: string, name: string): string {
+  let short = name;
+  for (const [what, by] of LOSES[kind] ?? []) {
+    if (short.length <= NAME_MOST) break;
+    short = short.replace(what, by).trim();
+  }
+  return short.length <= NAME_MOST ? short : name;
 }
 
 /** A school's name as the importer keys its website (`schoolKey` there). */

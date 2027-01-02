@@ -422,6 +422,31 @@ describe('cityEveryday', () => {
     }
     expect(cityEveryday('nowhere-ga')).toBeUndefined();
   });
+
+  it("gives a hospital's and a library's name in the length the phone draws", () => {
+    const named = (kind: string, name: string) =>
+      cityEveryday('nowhere-ga', {
+        places: { everyday: [{ kind, places: [{ name, miles: 1 }] }], schoolSites: {} },
+      })?.[0]?.places[0]?.name;
+    expect(named('Hospital', 'WellStar Spalding Regional Hospital')).toBe(
+      'WellStar Spalding Regional',
+    );
+    expect(named('Hospital', 'Northeast Georgia Medical Center Barrow')).toBe(
+      'Northeast Georgia Barrow',
+    );
+    expect(named('Hospital', 'Tanner Medical Center/Villa Rica')).toBe('Tanner/Villa Rica');
+    expect(named('Library', 'Griffin-Spalding County Library')).toBe('Griffin-Spalding County');
+    expect(named('Library', 'Gwinnett County Public Library Norcross Branch')).toBe(
+      'Norcross Branch',
+    );
+    expect(named('Library', 'Ocee Branch - Fulton County Library')).toBe('Ocee Branch');
+    expect(named('Hospital', 'Kaiser Permanente Medical Center')).toBeUndefined();
+    // Short enough as it is, or of another kind: as it stands.
+    expect(named('Hospital', 'Emory Decatur Hospital')).toBe('Emory Decatur Hospital');
+    expect(named('Park', 'Rockmart Veterans Memorial Park')).toBe(
+      'Rockmart Veterans Memorial Park',
+    );
+  });
 });
 
 describe('schoolSite', () => {

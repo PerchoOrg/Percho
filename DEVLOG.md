@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 09:45 UTC — phase1691: the nearest hospital is named, and one sale is no median
+
+**Objective**: read the 67 filled cities and the metro areas as a phone draws them, and put right what shows wrong.
+**Actions**: `lib/cities/links.ts` (`cityEveryday`: `shortName`, `CLINICS`), `lib/cities/detail.ts` (`cityPriceById`: five sales at least), `apps/mobile/components/area/AreaSections.tsx` (a gap between two rates), `scripts/admin/wider-facts-ask.ts` (an empty answer is asked again).
+**Issues**:
+- The app leaves out a place's name over 30 letters (`NAME_MOST`). "WellStar Spalding Regional Hospital" has 35, so Griffin's own hospital was not drawn and one 17 miles off stood alone. 130 of the 164 cities with a list had at least one name left out this way, about 60 of them the nearest hospital.
+- OpenStreetMap has Kaiser Permanente's clinics as hospitals. Their names were too long to be drawn, which hid it.
+- Lovejoy's "median sale price" was one sale, Walnut Grove's two, Nelson's four (Cochran, outside the Atlanta area, two).
+- Charlotte's crime line: "U.S. 328" and "North Carolina 330" touched.
+- Social Circle and Woolsey had no facts: asked on 2026-12-30, the answer was empty, and a place asked before was never asked again. Asked again today: 12 and 11.
+**Resolution**: under "Hospital" and "Library" a long name loses the words the heading says already ("WellStar Spalding Regional", "Norcross Branch"); the filter in the app stays, because it also keeps "… Commercial Historic District" out of the parks. Read on the server, so every version has it now; the stored lists are as they were. Seventeen names are still too long and still left out. A city under five sales has the Census's home value, named as that. The gap is in the app and waits for the next OTA.
+**Learnings**: a rule that leaves something out by its form (its length) has to be checked for what it leaves standing in its place.
+**Next steps**: the rest of the two fills, then their blanks are counted.
+
 ## 2027-01-02 09:43 UTC — phase1689.1: OTA of the hold that stays and the Explore page's film, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「好」, asked whether to send phase1689 to every phone from 1.1.2 to 1.3.0.

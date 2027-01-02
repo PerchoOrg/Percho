@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cityFilmCredits } from './detail';
+import { cityFilmCredits, cityPriceById } from './detail';
 
 const google = (id: string, name: string) => ({
   id,
@@ -64,5 +64,17 @@ describe('cityFilmCredits', () => {
       },
     ];
     expect(cityFilmCredits(rows, ['a']).commons[0]?.author).toBe('Unknown author');
+  });
+});
+
+describe('cityPriceById', () => {
+  it('gives no middle where under five homes sold', async () => {
+    const rows = [
+      { city_id: 'griffin', sales: 449, price: { mid: 288_000 } },
+      { city_id: 'lovejoy', sales: 1, price: { mid: 269_900 } },
+    ];
+    const sb = { from: () => ({ select: async () => ({ data: rows, error: null }) }) };
+    const prices = await cityPriceById(sb as unknown as Parameters<typeof cityPriceById>[0]);
+    expect([...prices]).toEqual([['griffin', { mid: 288_000, sales: 449 }]]);
   });
 });

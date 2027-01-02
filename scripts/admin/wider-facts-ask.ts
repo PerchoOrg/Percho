@@ -102,14 +102,17 @@ async function main() {
   for (const { level, slug } of places) {
     try {
       const of = await placeOfSlug(sb, level, slug);
-      const before = DRY || AGAIN ? false : await factsAsked(sb, level, of.place.id);
-      let rows: AnyFactRow[];
+      // An answer with nothing in it is a search that failed, not a place with no facts: two cities
+      // stood without any for three days, and gave 12 and 11 when asked again (2027-01-02).
+      let rows: AnyFactRow[] =
+        DRY || AGAIN || !(await factsAsked(sb, level, of.place.id))
+          ? []
+          : await readFactsOf(sb, level, of.place.id);
+      const before = rows.length > 0;
       let askTokens: number | null = 0;
       let seconds = 0;
       let checked = '';
-      if (before) {
-        rows = await readFactsOf(sb, level, of.place.id);
-      } else {
+      if (!before) {
         const answer = await askFactsOf(sb, level, of.place, of.prompt, { keep: !DRY });
         askTokens = answer.tokens;
         seconds = answer.seconds;

@@ -490,6 +490,8 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "baseline",
 		gap: 4,
+		// Two rates a hair apart stand back to back at their lines (Charlotte: 328 and 330).
+		paddingHorizontal: 4,
 	},
 	markWho: { ...textStyles.note, fontSize: 12.5, color: colors.ink2 },
 	markRate: {

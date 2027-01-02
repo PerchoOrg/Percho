@@ -154,6 +154,9 @@ function bodyUid(row: AssemblyRow): string | null {
   return row.body_stream_uid ?? null;
 }
 
+/** Fewer homes sold in two years have no middle: one sale stood as Lovejoy's. As in `sold-line.ts`. */
+const MIN_SALES = 5;
+
 /**
  * Each city's middle sale (phase1101), by city id. Service role: the table
  * has no policies. Empty, never thrown, when it cannot be read — the card and
@@ -173,7 +176,9 @@ export async function cityPriceById(
   return new Map(
     (data ?? []).flatMap((r) => {
       const mid = (r.price as { mid?: unknown } | null)?.mid;
-      return typeof mid === 'number' ? [[r.city_id, { mid, sales: r.sales }] as const] : [];
+      return typeof mid === 'number' && r.sales >= MIN_SALES
+        ? [[r.city_id, { mid, sales: r.sales }] as const]
+        : [];
     }),
   );
 }
