@@ -74,6 +74,11 @@ export function sendText(message: string, url: string): string {
 	return said ? `${said}\n\n${url}` : url;
 }
 
+/** What goes by the share sheet for one community sent as a link (phase1673), as a home's does (`homesText`). */
+export function communityText(who: string, name: string, url: string): string {
+	return `${who}, a community I’d like you to see: ${name}\n${url}`;
+}
+
 /** "Hillbrooke", "Hillbrooke and Windward", "3 communities"; null for none. */
 function whereWords(places: readonly string[]): string | null {
 	const named = places.filter(Boolean);
