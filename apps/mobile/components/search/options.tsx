@@ -29,7 +29,7 @@ export function Segments({
 }) {
 	const anyLabel = any?.label ?? "Any";
 	// "Cualquiera" needs more than one part's share of the line.
-	const long = useTx()(anyLabel).length > 6;
+	const long = useTx()(anyLabel).length > 6 && any?.label === undefined;
 	return (
 		<View style={styles.line}>
 			{any && (

@@ -461,7 +461,12 @@ function HomeRow({
 						{w.where}
 					</Text>
 				) : null}
-				{w.courtesy ? <Text style={styles.courtesy}>{w.courtesy}</Text> : null}
+				{w.courtesy ? (
+					<Text style={styles.courtesy}>
+						{/* The number stays beside its "FMLS". */}
+						{w.courtesy.replace("FMLS #", "FMLS\u00a0#")}
+					</Text>
+				) : null}
 			</View>
 			<Tick on={on} blocked={off} />
 		</Pressable>
