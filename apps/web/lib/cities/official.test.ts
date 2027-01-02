@@ -62,6 +62,7 @@ describe('graduationOf', () => {
       'GA-656-0001': { pct: 95, pupils: 300 },
       'GA-656-0002': { pct: 94, pupils: 200 },
       'GA-656-0009': { pct: 100, pupils: 12 },
+      'GA-761-0003': { pct: 100, pupils: 900 },
     },
     districts: { 'GA-656': { name: 'Fayette County', pct: 95.3, pupils: 1712 } },
     state: { GA: { pct: 87.2, pupils: 142_070 } },
@@ -78,6 +79,8 @@ describe('graduationOf', () => {
         school('Fayette County High School', '0398'),
         school('McIntosh High School', '0182'),
         school('Open Campus', '0009'),
+        // Atlanta's, over the line.
+        { name: 'Therrell High School', id: 'GA-761-0003' },
       ],
       'GA-656',
     );

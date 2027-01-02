@@ -29,6 +29,17 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 08:24 UTC — phase1686.1: what the six cities' photographed pages showed wrong
+
+**Objective**: the six pages were photographed whole in the simulator; what was wrong on them, made right in the steps so the next sixty come out right.
+**Actions**:
+- A library is called what the federal list calls it where that is the town's own name and the map's has nothing of it (`libraryName`, `osm-region.ts`): Peachtree City Library was "M.T. Allen Memorial Library" on the map. "City Complex" is no park. Both map files mended the same way (15 Georgia-side names, 2 around Seattle, two parks out), and the six cities' places written again. The live cities' stored lists are not touched (owner, 2026-12-31 and again 2027-01-02: 「我觉得先不用管」).
+- Which schools are a city's is one rule for the list and for the graduation rows (`lib/cities/own-schools.ts`), so Fayetteville's three high schools are three in both; a school of another district is not held against this one's figure; "100%", not "100.0%".
+- A city Zillow has no line for (9 of 166: Stonecrest, South Fulton, Mulberry…) shows its ZIP's, by the ZIP's name, as a community does (`page_data.zip`, kept by `city:basics`).
+- One community under two names is one in the row: the same photograph is shown once ("Everton" in Peachtree City).
+- App (no OTA): a name's column grows to the longest name in it, so "Langston Hughes HS" and "Fayette County HS" are whole.
+**Next steps**: as phase1686.
+
 ## 2027-01-02 08:22 UTC — phase1685.1: OTA of the tap that turns a film's pictures, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1685, after the recordings on `/demos/film-turn-v1`.

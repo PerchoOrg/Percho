@@ -42,12 +42,12 @@ import { readFoundLinks } from '../communities/found-links';
 import { countyForce, policeCrimeOf } from '../communities/police';
 import { fetchCityReviews } from '../communities/reviews';
 import { parseCommunityProfile } from '../zod/community-profile';
-import { basicFundamentals } from './basics';
+import { basicFundamentals, basicZip } from './basics';
 import { bySection } from './chapters';
 import { fetchCityFacts } from './facts';
 import { cityForecast } from './forecasts';
 import { fetchPriceTrend } from './home-prices';
-import { cityPlace } from './home-values';
+import { cityPlace, zipPlace } from './home-values';
 import {
   articleLinks,
   cityCrime,
@@ -417,7 +417,11 @@ export async function fetchCityDetail(
       console.warn('[city] found links unavailable', err);
       return {};
     }),
-    fetchPriceTrend(service, [cityPlace(city.name, city.state)]),
+    fetchPriceTrend(service, [
+      cityPlace(city.name, city.state),
+      // Zillow has no line for a few cities: their ZIP's, by its name (phase1686).
+      ...basicZip(city.page_data).map(zipPlace),
+    ]),
   ]);
 
   let video: { videoUrl: string; posterUrl: string } | undefined;

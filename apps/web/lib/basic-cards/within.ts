@@ -52,7 +52,7 @@ export async function moreCommunities(
 ): Promise<CityDetailDTO['moreCommunities']> {
   const room = ROW - (filmed?.rows.length ?? 0);
   if (room <= 0) return undefined;
-  const ids = (await basicWithin(sb, city, filmed?.rows.map((r) => r.name) ?? [])).slice(0, room);
+  const ids = await basicWithin(sb, city, filmed?.rows.map((r) => r.name) ?? []);
   if (ids.length === 0) return undefined;
   const [rows, sold, stills] = await Promise.all([
     sb.from('communities').select('id, slug, name').in('id', ids),
@@ -61,12 +61,16 @@ export async function moreCommunities(
   ]);
   if (rows.error) throw new Error(`communities of a city: ${rows.error.message}`);
   const byId = new Map(rows.data.map((r) => [r.id, r]));
-  return ids.flatMap((id) => {
+  const shown = new Set<string>();
+  const more = ids.flatMap((id) => {
     const r = byId.get(id);
     const photo = stills.get(id)?.[0]?.url;
-    if (!r || !photo) return [];
+    // One community by two names has one photograph ("Everton" in Peachtree City).
+    if (!r || !photo || shown.has(photo)) return [];
+    shown.add(photo);
     const profile = withSold(null, sold.get(id) ?? null, r.name);
     const price = profile ? communityPrice(profile) : null;
     return [{ slug: r.slug, name: r.name, photo, ...(price ? { mid: price.mid } : {}) }];
   });
+  return more.slice(0, room);
 }

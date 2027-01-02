@@ -118,7 +118,7 @@ const districtName = (name: string) =>
 const row = (label: string, pct: number, baseline?: true) => ({
   label,
   pct,
-  display: `${pct.toFixed(1)}%`,
+  display: pct === 100 ? '100%' : `${pct.toFixed(1)}%`,
   ...(baseline ? { baseline } : {}),
 });
 
@@ -136,7 +136,8 @@ export function graduationOf(
 ): CityProfile['education'] | null {
   const own = high
     .flatMap((s) => {
-      const g = file.schools[s.id];
+      // Another district's school is not held against this one's figure.
+      const g = s.id.startsWith(`${district}-`) ? file.schools[s.id] : undefined;
       return g && g.pupils >= CLASS_LEAST ? [{ ...s, ...g }] : [];
     })
     .sort((a, b) => b.pupils - a.pupils)

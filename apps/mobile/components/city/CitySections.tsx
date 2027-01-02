@@ -46,7 +46,7 @@ import { colors, explore } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { Pips } from "../charts/Marks";
-import { BarRows, Caption, Figures } from "../charts/SectionMarks";
+import { BarRows, Caption, Figures, nameColumn } from "../charts/SectionMarks";
 import { KindRows } from "../community/ExploreParts";
 import {
 	Card,
@@ -189,7 +189,13 @@ function SchoolsSection({
 			{view.graduation && (
 				<>
 					<Caption>{view.graduation.measure}</Caption>
-					<BarRows rows={view.graduation.rows} name={112} />
+					<BarRows
+						rows={view.graduation.rows}
+						name={nameColumn(
+							view.graduation.rows.map((r) => r.who),
+							112,
+						)}
+					/>
 				</>
 			)}
 		</Card>
@@ -313,8 +319,10 @@ function PeopleSection({ view }: { view: PeopleView }) {
 					<BarRows
 						rows={r.bars}
 						figure={66}
-						// "Peachtree City" is longer than the column of "Alpharetta".
-						name={r.bars.some((b) => b.who.length > 11) ? 112 : 84}
+						name={nameColumn(
+							r.bars.map((b) => b.who),
+							84,
+						)}
 					/>
 				</View>
 			))}

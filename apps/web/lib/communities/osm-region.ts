@@ -80,6 +80,8 @@ export const EVERYDAY: ReadonlyArray<{ kind: string; is: (t: Tags) => boolean }>
 /** A branch on the federal list of public libraries (IMLS, Public Libraries Survey). */
 export interface LibraryBranch {
   name: string;
+  /** "PEACHTREE CITY", where it stands. */
+  town?: string;
   lat: number;
   lng: number;
 }
@@ -93,7 +95,7 @@ const NO_PARK =
 const ONE_THING = /^(?!.*\bpark (?:&|and)\b).*(?:\bpool|\bboat ramp)$/i;
 /** A building, by the last of its name: "Rome City Hall", "Engel Stadium", "Fire Station 11". */
 const A_BUILDING =
-  /(?:city hall|court ?house|chamber of commerce|stadium|high school|museum|depot|post office site|park office|building|\bclub|fire station(?: no\.?| number)? ?\d*)$/i;
+  /(?:city hall|court ?house|chamber of commerce|stadium|high school|museum|depot|post office site|park office|building|(?:city|county|municipal|government) complex|\bclub|fire station(?: no\.?| number)? ?\d*)$/i;
 /** Libraries for members, students or lawyers. College Park's branch is a public one. */
 const NO_LIBRARY =
   /law library|tool library|reading room|media center|high school|historical society|genealog|\bcollege\b(?! park)/i;
@@ -126,6 +128,38 @@ export function isOfItsKind(
     const miles = haversineMiles(p, b);
     return miles <= 0.2 || (miles <= 3 && firstWord(b.name) === firstWord(p.name));
   });
+}
+
+/** What half the libraries are called: no sign that two names are one library's. */
+const LIBRARY_WORDS =
+  /^(?:library|branch|public|memorial|county|regional|headquarters|central|the|of|and|at)$/;
+const ownWords = (name: string) =>
+  (name.toLowerCase().match(/[a-z]{2,}/g) ?? []).filter((w) => !LIBRARY_WORDS.test(w));
+/** "PEACHTREE CITY LIBRARY" → "Peachtree City Library". */
+const inCapitals = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/(^|[\s./(-])([a-z])/g, (_, before, letter) => before + letter.toUpperCase());
+/** A page prints no name longer than this. */
+const NAME_MOST = 30;
+
+/**
+ * A library by the name the federal list has for the branch it stands on,
+ * where that one is named for its town and the map's has nothing of it: the
+ * map's is then an old one, or its system's. Peachtree City Library was "M.T.
+ * Allen Memorial Library" there, Pooler's "West Chatham Branch Library"
+ * (phase1686). PURE.
+ */
+export function libraryName(p: NamedPoint, branches: readonly LibraryBranch[]): string {
+  const near = branches
+    .filter((b) => Math.abs(b.lat - p.lat) < 0.01 && haversineMiles(p, b) <= 0.2)
+    .sort((a, b) => haversineMiles(p, a) - haversineMiles(p, b))[0];
+  const theirs = near?.name.trim() ?? '';
+  const town = near?.town?.trim().toLowerCase();
+  if (!town || !theirs.toLowerCase().startsWith(town) || !/\blibrary$/i.test(theirs)) return p.name;
+  const own = ownWords(p.name);
+  if (theirs.length > NAME_MOST || ownWords(theirs).some((w) => own.includes(w))) return p.name;
+  return inCapitals(theirs);
 }
 
 /** Whether everything asked for around a place is inside the file's area. */

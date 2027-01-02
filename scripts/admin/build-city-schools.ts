@@ -11,12 +11,7 @@
  * Standing is the community page's: the share of Georgia's schools at that
  * level a school is within by Georgia Milestones proficiency, rounded UP so
  * the claim is never better than the rank ("Top 38%", never "bottom").
- * "A city's schools" means the schools whose mailing city is the city, plus
- * any within `AROUND_MILES` of its centre — Johns Creek has two schools with
- * a Johns Creek address and a dozen inside it with an Alpharetta or Duluth
- * one — and, since phase1682, any inside its limits: South Fulton is 20 miles
- * long and its schools' addresses say Atlanta, College Park and Fairburn.
- * Nearby schools, as everywhere on these pages; not an attendance zone.
+ * Which schools are a city's is `lib/cities/own-schools.ts`.
  *
  *   pnpm --filter @percho/web city:schools
  *
@@ -30,18 +25,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import { isOfCity } from '../../apps/web/lib/cities/own-schools.js';
 import { milesBetween } from '../../apps/web/lib/communities/profile-build.js';
-import {
-  type GeoJsonPolygonLike,
-  pointInPolygon,
-} from '../../apps/web/lib/geo/point-in-polygon.js';
+import type { GeoJsonPolygonLike } from '../../apps/web/lib/geo/point-in-polygon.js';
 import { milestones } from '../../apps/web/lib/listings/schools.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FILE = join(here, '../../apps/web/lib/cities/city-schools.json');
 const PAGE = 1000;
-/** A school this close to the city's centre is the city's, whatever its mailing address says. */
-const AROUND_MILES = 3.5;
 const LEVELS = ['elementary', 'middle', 'high'] as const;
 type Level = (typeof LEVELS)[number];
 
@@ -111,13 +102,8 @@ async function main() {
   for (const c of (cities ?? []).sort((a, b) => a.slug.localeCompare(b.slug))) {
     const centre =
       typeof c.lat === 'number' && typeof c.lng === 'number' ? { lat: c.lat, lng: c.lng } : null;
-    const limits = c.boundary as GeoJsonPolygonLike | null;
-    const mine = scored.filter((s) => {
-      if ((s.city ?? '').trim().toLowerCase() === c.name.trim().toLowerCase()) return true;
-      if (typeof s.lat !== 'number' || typeof s.lng !== 'number') return false;
-      if (limits && pointInPolygon(s.lng, s.lat, limits)) return true;
-      return centre !== null && milesBetween(centre.lat, centre.lng, s.lat, s.lng) <= AROUND_MILES;
-    });
+    const city = { ...c, boundary: c.boundary as GeoJsonPolygonLike | null };
+    const mine = scored.filter((s) => isOfCity(s, city));
     out[c.slug] = mine
       .map((s) => {
         const all = byLevel[s.level];

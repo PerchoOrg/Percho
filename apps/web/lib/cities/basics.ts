@@ -34,3 +34,9 @@ export function basicFundamentals(pageData: unknown): CityFundamentals {
   const kept = cityBasicsSchema.safeParse((pageData as { basics?: unknown } | null)?.basics);
   return { ...NO_FUNDAMENTALS, ...(kept.success ? kept.data : {}) } as CityFundamentals;
 }
+
+/** The ZIP most of a city's communities are in, kept beside its basics (`page_data.zip`). PURE. */
+export function basicZip(pageData: unknown): string[] {
+  const zip = (pageData as { zip?: unknown } | null)?.zip;
+  return typeof zip === 'string' && /^\d{5}$/.test(zip) ? [zip] : [];
+}

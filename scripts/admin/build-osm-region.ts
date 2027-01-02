@@ -33,6 +33,7 @@ import {
   type OsmRegion,
   type Tags,
   isOfItsKind,
+  libraryName,
   namedPoint,
   rampsOf,
   takesEmergencies,
@@ -89,9 +90,19 @@ async function libraryBranches(): Promise<LibraryBranch[]> {
     const csv = execFileSync('unzip', ['-p', zip, '*outlet*.csv'], { maxBuffer: 1 << 28 });
     const [head = [], ...rows] = csv.toString('latin1').split(/\r?\n/).map(csvCells);
     const col = (name: string) => head.findIndex((h) => h.trim() === name);
-    const [name, lat, lng] = [col('LIBNAME'), col('LATITUDE'), col('LONGITUD')];
+    const [name, town, lat, lng] = ['LIBNAME', 'CITY', 'LATITUDE', 'LONGITUD'].map(col) as [
+      number,
+      number,
+      number,
+      number,
+    ];
     const branches = rows.flatMap((r) => {
-      const b = { name: r[name] ?? '', lat: Number(r[lat]), lng: Number(r[lng]) };
+      const b = {
+        name: r[name] ?? '',
+        town: r[town] ?? '',
+        lat: Number(r[lat]),
+        lng: Number(r[lng]),
+      };
       return b.name && b.lat && b.lng ? [b] : [];
     });
     // A list read wrong would leave every page without a library.
@@ -187,7 +198,9 @@ async function main() {
     schools: named((t) => t.amenity === 'school'),
     everyday: EVERYDAY.map((k) => ({
       kind: k.kind,
-      places: named(k.is).filter((p) => isOfItsKind(k.kind, p, branches)),
+      places: named(k.is)
+        .filter((p) => isOfItsKind(k.kind, p, branches))
+        .map((p) => (k.kind === 'Library' ? { ...p, name: libraryName(p, branches) } : p)),
     })),
   };
   // One entry a line, so a re-run's diff is what changed on the map.

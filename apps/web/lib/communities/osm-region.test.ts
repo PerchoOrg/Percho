@@ -3,6 +3,7 @@ import {
   EVERYDAY,
   covers,
   isOfItsKind,
+  libraryName,
   namedPoint,
   rampsOf,
   roadName,
@@ -152,5 +153,31 @@ describe('isOfItsKind', () => {
   it('leaves out a chain that is gone', () => {
     expect(isOfItsKind('Pharmacy', p('Rite Aid'), [])).toBe(false);
     expect(isOfItsKind('Pharmacy', p('CVS Pharmacy'), [])).toBe(true);
+  });
+});
+
+describe('libraryName', () => {
+  const at = (name: string) => ({ name, lat: 33.4, lng: -84.58 });
+  const called = (map: string, federal: string, town: string) =>
+    libraryName(at(map), [{ ...at(federal), town }]);
+
+  it('is the federal list’s where that is the town’s own and the map has another', () => {
+    expect(called('M.T. Allen Memorial Library', 'PEACHTREE CITY LIBRARY', 'PEACHTREE CITY')).toBe(
+      'Peachtree City Library',
+    );
+    expect(called('West Chatham Branch Library', 'POOLER LIBRARY', 'POOLER')).toBe(
+      'Pooler Library',
+    );
+  });
+
+  it('is the map’s where the two are one name, or the list’s says less', () => {
+    expect(called('Tyrone Library', 'TYRONE PUBLIC LIBRARY', 'TYRONE')).toBe('Tyrone Library');
+    expect(called('Atlanta Central Library', 'CENTRAL LIBRARY', 'ATLANTA')).toBe(
+      'Atlanta Central Library',
+    );
+    expect(called('Jefferson Public Library', 'REGIONAL OFFICE', 'JEFFERSON')).toBe(
+      'Jefferson Public Library',
+    );
+    expect(libraryName(at('Senoia Library'), [])).toBe('Senoia Library');
   });
 });

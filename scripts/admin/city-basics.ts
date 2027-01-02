@@ -7,7 +7,9 @@
  * rules a filmed city's is asked (`researchPrompt`).
  *
  * Which police force serves it goes beside it (`page_data.police`, as a
- * community's has it): a city with none of its own shows its county's.
+ * community's has it): a city with none of its own shows its county's; and the
+ * ZIP most of its communities are in (`page_data.zip`), for the few cities
+ * Zillow has no line for.
  *
  *   pnpm --filter @percho/web city:basics <city-slug…> [--dry]
  *   pnpm --filter @percho/web city:basics --missing    # every basic card with none kept
@@ -30,9 +32,10 @@ import {
   placeKey,
   yearlyPeople,
 } from '../../apps/web/lib/cities/official';
+import { isOfCity } from '../../apps/web/lib/cities/own-schools';
 import type { OsmRegion } from '../../apps/web/lib/communities/osm-region';
 import { forceAt } from '../../apps/web/lib/communities/police';
-import { type GeoJsonPolygonLike, pointInPolygon } from '../../apps/web/lib/geo/point-in-polygon';
+import type { GeoJsonPolygonLike } from '../../apps/web/lib/geo/point-in-polygon';
 import { researchPrompt } from '../../apps/web/lib/poi/tour-steps/city-profile';
 
 const argv = process.argv.slice(2);
@@ -75,12 +78,7 @@ interface City {
 
 /** Who finishes high school in four years: the city's own schools' beside their district's. */
 function graduation(city: City, schools: readonly School[]): CityBasics['education'] {
-  const { boundary } = city;
-  const own = schools.filter((s) =>
-    boundary && s.lat !== null && s.lng !== null
-      ? pointInPolygon(s.lng, s.lat, boundary)
-      : s.city?.trim().toLowerCase() === city.name.toLowerCase(),
-  );
+  const own = schools.filter((s) => isOfCity(s, city));
   const districts = new Map<string, number>();
   for (const s of own) {
     const district = s.id?.split('-').slice(0, 2).join('-');
@@ -240,6 +238,16 @@ async function main() {
           ].join('\n'),
         );
         if (dry) continue;
+        const { data: homes } = await sb
+          .from('communities')
+          .select('zip')
+          .eq('city', city.name)
+          .eq('state', city.state)
+          .not('zip', 'is', null)
+          .limit(1000);
+        const zips = new Map<string, number>();
+        for (const h of homes ?? []) zips.set(h.zip, (zips.get(h.zip) ?? 0) + 1);
+        const zip = [...zips].sort((a, b) => b[1] - a[1])[0]?.[0];
         // Read again: another job may have written its own part meanwhile.
         const { data: now, error: reread } = await sb
           .from('cities')
@@ -254,6 +262,7 @@ async function main() {
               ...((now.page_data ?? {}) as object),
               basics,
               ...(police ? { police } : {}),
+              ...(zip ? { zip } : {}),
             },
           })
           .eq('id', city.id);
