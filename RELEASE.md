@@ -20,15 +20,15 @@ county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-02
 - App: the page of a city with no tour yet says much more. Six cities near Atlanta are filled so far (Peachtree City, South Fulton, East Point, Chamblee, Stonecrest, Fayetteville): how the population has changed year by year, how many finish high school in four years, the jobs in the city, the nearest MARTA station and highway, and violent crime, the county's where a city has no police of its own. Their cards show four figures instead of one. There now without an update
-- App: the page of a city with no tour yet lists its communities, with a photo and a price. With the next update
+- App: the page of a city with no tour yet lists its communities, with a photo and a price. On phones now in every version from 1.1.2 to 1.3.0
 - App: tap a tour to see its next photo. A tap on the right of the picture goes to the next one, a tap on the left goes back one, and the tour plays on from there. Hold to pause. The bar under the tour is a dash for each photo again, so you can see how many there are. Leave it alone and the tour plays as it always has. On phones now in every version from 1.1.2 to 1.3.0
 - Dashboard: under "Films people watched", how tours were gone through: how many were turned by hand and by how many photos, how often the bar was dragged, how often a tour was held, and how many were seen to the half and to the end. The numbers begin as phones take the update above
 
 ### 2027-01-01
 - App: a metro area is found with "metro area" or "metro" typed after its name ("Greater Boston metro area"). That found nothing before. There without an update
 - Admin: Buyers & agents has a Requests page: the places people asked us to film, each with its photo, who asked, and where its film stands, and the reviews waiting for approval, which were at the foot of the Dashboard. The number on its tab is how many are waiting
-- App and site: a drive is one figure, by car. The second figure for rush hour is gone, in Search's drive-to-work filter too. On the site now; on phones with the next update
-- App: a community with no tour yet lists its nearest grocery, pharmacy, park, library and hospital. With the next update, as each page is filled
+- App and site: a drive is one figure, by car. The second figure for rush hour is gone, in Search's drive-to-work filter too. On the site, and on phones now in every version from 1.1.2 to 1.3.0
+- App: a community with no tour yet lists its nearest grocery, pharmacy, park, library and hospital, as each page is filled. On phones now in every version from 1.1.2 to 1.3.0
 - App: on Saved, Compare is for communities, cities and metro areas. Homes are saved as before and are no longer compared. On phones now in every version from 1.1.2 to 1.3.0
 - App: comparing a city in Washington with one in Georgia shows a price for both, and says under each whether it is what homes sold for or the Census value. One of them could be blank, in the monthly payment too. On phones now in every version from 1.1.2 to 1.3.0
 - App: Alpharetta, Buford, Cumming, Duluth, Johns Creek, Peachtree Corners, Sugar Hill and Suwanee now show the average trip to work, on their pages and when compared. There now without an update

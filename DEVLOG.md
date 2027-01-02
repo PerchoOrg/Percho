@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 08:43 UTC — phase1686.2: OTA of the pages of places with no film, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to the list of what it would change on his phone (phase1682 to 1686.1's app side).
+**Published**, 28 files in the app and the shared package, ported onto the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/a7c2b710-bdab-4388-9615-557de35ccbbc`, on `6612961c`.
+- 1.2.0 (36, `18e8bc6a`): `ota/dd7009e6-5027-4067-9697-1558a37fd7bc`, on `3275cec7`.
+- 1.1.4 (33, `8aeb975e`): `ota/acc60850-f984-4c2f-a0ca-5ab80439534b`, on `df9dd87e`.
+- 1.1.3 (27, `d4a72525`): `ota/309be105-5950-4836-824a-7fc99213fdb0`, on `73e1fd0b`.
+- 1.1.2 (25, `e762540b`): `ota/d8cbf278-6bf9-44f5-ac21-57b15d3f840b`, on `6c2adb9d`.
+
+**What it carries**: one drive by car and no rush hour (place pages, Compare, the filter, the cards); Convenience on a community with no film; the rate's source (Freddie Mac); where jobs and employers come from; a city's Communities row with its communities that have no film; the county police note; names whole in the school and place columns.
+**Issues**: one file needed mending, a test's list of lines (`basic-card-lines.test.ts`): the phones' has lines main has since dropped, both are kept. The five got one and the same patch.
+**Checks**: all five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 2,009 / 2,002 / 2,002 / 2,001 / 2,001 tests (the last two with the known `question-frames` failure). In a muted simulator, as a new install, 1.3.0's and 1.1.2's own trees: the feed, Peachtree City whole, a tap on Centennial in its Communities row, Stonecrest's county note, Bright Water (no film) with Convenience and "by car", Compare of two cities, the drive filter. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it (`ask.log`).
+**Not checked**: a real phone; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Decisions**: the owner's words on what these pages are for, the same hour: 「假如说没有视频…这个 baseline 应该是利用各种可靠的数据来源，以及加上 AI，尤其是 AI…我们让用户可以把放心的把我们当做一个 resource hub」. Film is the vivid layer and cannot reach every place; the complete page can, and is owed to all of them.
+**Next steps**: his word on the six cities, then the other 67 of the Atlanta area. Kit: `~/.config/percho/session-notes/basic-card-pages-ota-2027-01-02/`.
+
 ## 2027-01-02 08:24 UTC — phase1686.1: what the six cities' photographed pages showed wrong
 
 **Objective**: the six pages were photographed whole in the simulator; what was wrong on them, made right in the steps so the next sixty come out right.
