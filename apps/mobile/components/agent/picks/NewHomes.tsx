@@ -3,9 +3,9 @@
  * 2027-01-01: 「这个页面再设计设计」, then 「做」 on `/demos/new-homes-v1`).
  *
  * `LoneHome`: the only new one is the page — its photographs across it, moved
- * by hand, and what it is. `HomeTick`: one of several, a row. In both the
- * photograph opens the home, which the agent could not look at from here
- * before; in the row the rest of it ticks.
+ * by hand, and what it is. `HomeTick`: one of several, a row. Both open the
+ * home; the row's circle ticks it, as wherever an agent chooses (phase1676,
+ * `lib/agent/look.ts`; for a day the photograph opened and the rest ticked).
  *
  * Every home has its brokerage and FMLS number beside it, as the IDX rules ask.
  */
@@ -24,7 +24,8 @@ import { ago, dollars, homeSpecs } from "../../../lib/agent/picks";
 import { colors, explore, radii, redline } from "../../../theme/tokens";
 import { textStyles } from "../../../theme/typography";
 import { homeWords } from "../../messages/HomeCard";
-import { Tick } from "./flow-ui";
+import { StatusTag } from "../StatusTag";
+import { TickButton } from "./flow-ui";
 
 type Verdict = "like" | "pass" | null;
 
@@ -110,7 +111,10 @@ export function LoneHome({
 			) : null}
 			<Pressable onPress={() => openHome(home.id)} accessibilityRole="button">
 				<View style={styles.priceLine}>
-					<Text style={styles.bigPrice}>{dollars(home.price)}</Text>
+					<View style={styles.marked}>
+						<Text style={styles.bigPrice}>{dollars(home.price)}</Text>
+						<StatusTag status={home.status} />
+					</View>
 					<Text style={styles.line}>Listed {ago(home.listedAt)}</Text>
 				</View>
 				<Text style={styles.specs}>{homeSpecs(home)}</Text>
@@ -170,12 +174,14 @@ export function HomeTick({
 	home,
 	on,
 	off,
+	onOpen,
 	onToggle,
 }: {
 	home: NewHome;
 	on: boolean;
 	/** As many are ticked as can be sent, and this is not one of them. */
 	off: boolean;
+	onOpen: () => void;
 	onToggle: () => void;
 }) {
 	const count = home.photoCount ?? 0;
@@ -183,33 +189,29 @@ export function HomeTick({
 		<View style={styles.home}>
 			<View style={styles.row}>
 				<Pressable
-					onPress={() => openHome(home.id)}
-					style={({ pressed }) => [styles.photo, pressed && styles.down]}
-					accessibilityRole="imagebutton"
-					accessibilityLabel={`See ${home.address ?? "the home"}`}
+					style={({ pressed }) => [styles.opens, pressed && styles.down]}
+					onPress={onOpen}
+					accessibilityRole="button"
 				>
-					{home.photo ? (
-						<Image
-							resizeMethod="resize"
-							source={{ uri: home.photo }}
-							style={StyleSheet.absoluteFill}
-						/>
-					) : null}
-					{count > 1 ? (
-						<View style={[styles.chip, styles.count]}>
-							<Text style={styles.chipTxt}>{count} photos</Text>
-						</View>
-					) : null}
-				</Pressable>
-				<Pressable
-					style={[styles.tickRow, off && styles.off]}
-					onPress={onToggle}
-					disabled={off}
-					accessibilityRole="checkbox"
-					accessibilityState={{ checked: on, disabled: off }}
-				>
+					<View style={styles.photo}>
+						{home.photo ? (
+							<Image
+								resizeMethod="resize"
+								source={{ uri: home.photo }}
+								style={StyleSheet.absoluteFill}
+							/>
+						) : null}
+						{count > 1 ? (
+							<View style={[styles.chip, styles.count]}>
+								<Text style={styles.chipTxt}>{count} photos</Text>
+							</View>
+						) : null}
+					</View>
 					<View style={styles.text}>
-						<Text style={styles.price}>{dollars(home.price)}</Text>
+						<View style={styles.marked}>
+							<Text style={styles.price}>{dollars(home.price)}</Text>
+							<StatusTag status={home.status} />
+						</View>
 						<Text style={styles.line} numberOfLines={1}>
 							{homeSpecs(home)}
 						</Text>
@@ -222,8 +224,13 @@ export function HomeTick({
 							Listed {ago(home.listedAt)}
 						</Text>
 					</View>
-					<Tick on={on} blocked={off} />
 				</Pressable>
+				<TickButton
+					on={on}
+					blocked={off}
+					label={home.address ?? "the home"}
+					onPress={onToggle}
+				/>
 			</View>
 			<Credit home={home} />
 		</View>
@@ -279,7 +286,14 @@ const styles = StyleSheet.create({
 		borderBottomWidth: StyleSheet.hairlineWidth,
 		borderBottomColor: colors.border,
 	},
-	row: { flexDirection: "row", alignItems: "center", gap: 12 },
+	row: { flexDirection: "row" },
+	opens: {
+		flex: 1,
+		minWidth: 0,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+	},
 	photo: {
 		width: 120,
 		height: 90,
@@ -288,15 +302,7 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.surface2,
 	},
 	down: { opacity: 0.8 },
-	tickRow: {
-		flex: 1,
-		minWidth: 0,
-		minHeight: 90,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-	},
-	off: { opacity: 0.35 },
+	marked: { flexDirection: "row", alignItems: "center", gap: 8 },
 	text: { flex: 1, minWidth: 0 },
 	price: { ...textStyles.headline, color: colors.ink },
 });

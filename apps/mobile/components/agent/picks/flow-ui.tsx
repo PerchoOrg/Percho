@@ -10,9 +10,11 @@ import {
 	Image,
 	type LayoutChangeEvent,
 	Pressable,
+	type StyleProp,
 	StyleSheet,
 	Text,
 	View,
+	type ViewStyle,
 } from "react-native";
 import { type TitleFit, titleFit } from "../../../lib/agent/title-fit";
 import { PAGE_BAR_ROW, PAGE_BAR_TOP_GAP } from "../../../lib/page-bar";
@@ -212,6 +214,40 @@ export function Tick({ on, blocked }: { on: boolean; blocked?: boolean }) {
 	);
 }
 
+/**
+ * The tick as a button of its own, beside what opens the home or the place
+ * (phase1676, `lib/agent/look.ts`): the circle, and round it the row's height
+ * and the page's margin for a thumb.
+ */
+export function TickButton({
+	on,
+	blocked = false,
+	label,
+	onPress,
+	style,
+}: {
+	on: boolean;
+	/** As many are picked as can be, and this is not one of them. */
+	blocked?: boolean;
+	/** What it picks: "Windward". */
+	label: string;
+	onPress: () => void;
+	style?: StyleProp<ViewStyle>;
+}) {
+	return (
+		<Pressable
+			style={[ui.tickButton, style]}
+			onPress={onPress}
+			disabled={blocked}
+			accessibilityRole="checkbox"
+			accessibilityState={{ checked: on, disabled: blocked }}
+			accessibilityLabel={`Select ${label}`}
+		>
+			<Tick on={on} blocked={blocked} />
+		</Pressable>
+	);
+}
+
 export function Foot({
 	label,
 	onPress,
@@ -254,36 +290,54 @@ export function Foot({
 	);
 }
 
-/** The photographs of what is chosen so far and how many of how many, over the button. */
+/**
+ * The photographs of what is chosen so far and how many of how many, over the
+ * button. A tap opens one: what is chosen may have gone from the list with the
+ * filters, and is taken out on its own page (phase1676).
+ */
 export function CoverTray({
 	covers,
 	count,
+	onOpen,
 }: {
-	covers: readonly { id: string; uri: string | null }[];
+	covers: readonly { id: string; name: string; uri: string | null }[];
 	count: string;
+	onOpen: (id: string) => void;
 }) {
 	return (
 		<View style={ui.tray}>
 			<View style={ui.trayCovers}>
-				{covers.map(({ id, uri }) =>
-					uri ? (
-						<Image
-							resizeMethod="resize"
-							key={id}
-							source={{ uri }}
-							style={ui.trayCover}
-						/>
-					) : (
-						<View key={id} style={ui.trayCover} />
-					),
-				)}
+				{covers.map(({ id, name, uri }) => (
+					<Pressable
+						key={id}
+						style={({ pressed }) => pressed && ui.pressed}
+						onPress={() => onOpen(id)}
+						hitSlop={TRAY_SLOP}
+						accessibilityRole="imagebutton"
+						accessibilityLabel={`See ${name}`}
+					>
+						{uri ? (
+							<Image
+								resizeMethod="resize"
+								source={{ uri }}
+								style={ui.trayCover}
+							/>
+						) : (
+							<View style={ui.trayCover} />
+						)}
+					</Pressable>
+				))}
 			</View>
 			<Text style={ui.trayCount}>{count}</Text>
 		</View>
 	);
 }
 
+/** As far as the next cover at the sides. */
+const TRAY_SLOP = { top: 8, bottom: 8, left: 3, right: 3 };
+
 export const ui = StyleSheet.create({
+	pressed: { opacity: 0.7 },
 	bar: { paddingBottom: 4 },
 	barRight: { flexDirection: "row", alignItems: "center", gap: 16 },
 	/** The shared page bar's row (`components/page-bar`): the disc alone. */
@@ -378,6 +432,14 @@ export const ui = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 	},
+	tickButton: {
+		alignSelf: "stretch",
+		width: 56,
+		marginRight: -20,
+		paddingRight: 20,
+		alignItems: "flex-end",
+		justifyContent: "center",
+	},
 	tickOff: {
 		backgroundColor: colors.bg,
 		borderWidth: 1.5,
@@ -432,14 +494,14 @@ export const ui = StyleSheet.create({
 	trayCovers: {
 		flex: 1,
 		flexDirection: "row",
-		gap: 5,
+		gap: 6,
 		alignItems: "center",
-		minHeight: 30,
+		minHeight: 38,
 	},
 	trayCover: {
-		width: 30,
-		height: 30,
-		borderRadius: 7,
+		width: 38,
+		height: 38,
+		borderRadius: 9,
 		backgroundColor: colors.surface2,
 	},
 	trayCount: { ...textStyles.headline, fontSize: 15, color: colors.accent },

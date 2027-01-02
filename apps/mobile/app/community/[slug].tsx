@@ -59,6 +59,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { UpRow } from "../../components/UpRow";
+import { PickFoot, useChoice } from "../../components/agent/picks/PickFoot";
 import { TourButtons } from "../../components/cards/TourButtons";
 import { RedlineIcon } from "../../components/cards/redline/RedlineChrome";
 import { AgeMark } from "../../components/community/AgeMark";
@@ -126,6 +127,8 @@ function ReasonRow({ reason }: { reason: CommunityReasonDTO }) {
 
 export default function CommunityWhyScreen() {
 	const { slug } = useLocalSearchParams<{ slug: string }>();
+	// Opened by an agent from where they choose: Select at the foot (phase1676).
+	const choice = useChoice();
 	const insets = useSafeAreaInsets();
 	// The page's lines come in it: a buyer who changes it is sent them again.
 	const lang = useLangStore((s) => s.lang);
@@ -549,6 +552,7 @@ export default function CommunityWhyScreen() {
 					/>
 				</View>
 			</ScrollView>
+			{choice && !filmFull && <PickFoot choice={choice} />}
 			{viewing !== null && (
 				<PhotoViewer
 					photos={photos}

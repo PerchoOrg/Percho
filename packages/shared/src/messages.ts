@@ -118,6 +118,8 @@ export type ClientHome = MessageHome & {
 	liked: boolean;
 	/** In a community of a list of theirs. */
 	picked: boolean;
+	/** FMLS's own word, "Pending" (phase1676; `fmlsStatusLabel`); absent from an older server. */
+	status?: string | null;
 };
 
 /** One place of a list in a thread: its cover and the buyer's answer. */
