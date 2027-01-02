@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 02:24 UTC — phase1661.2: one piece of code moves all three maps to the card
+
+**Objective**: the owner, of phase1661.1: 「buyer的地图和agent的地图难道不是一个东西吗 为啥单独坐？」. Search is one page for both; the other two are where an agent ticks what to send. But the rule of a swipe was written twice, and he said yes to making it one.
+**Actions**: `hooks/use-following-map.ts` (new) holds where the map is, the last touch of it, the row that is held, the move to a card and what to make of the map's reports. Search uses it, and `use-map-row.ts` (the agent's two maps) is built on it. `mapShape` in `map-places.ts`, with tests.
+**Decisions**:
+- What a row is made of, and what else ends it, stays each screen's own. The three screens are not made one: on Search a card opens, on the others it ticks, and cities and schools would be in the way of ticking.
+- Whether the map was made longer or shorter is told by its shape with the latitude taken out. By the two spans alone, a swipe from Atlanta to Seattle would have looked like one, and the map would have gone farther out with every such swipe.
+
+**Checks**: the four parts of `pnpm check`. A muted simulator of my own, signed out, by touch, on all three maps: swipes zoomed out and in, three quick ones, a pan after them, a mark on the row and off it, a card opened and back, a pick and swipes after it, the list and back.
+**Not checked**: a real phone; Android.
+**Next steps**: the OTA of phase1661, 1661.1 and this, which he ordered with it.
+
 ## 2027-01-02 01:53 UTC — phase1661.1: the agent's two maps come to the card they are swiped to
 
 **Objective**: the owner, asked whether Send picks' map and the agent's map of homes should do as Search does since phase1661: 「当然要改」.

@@ -272,6 +272,13 @@ export function regionCentredOn(
 }
 
 /**
+ * How wide the map is for its height, by what it says it shows: the same
+ * wherever it is, and another once the map itself was made longer or shorter.
+ */
+export const mapShape = (r: MapRegion): number =>
+	(r.longitudeDelta * Math.cos((r.latitude * Math.PI) / 180)) / r.latitudeDelta;
+
+/**
  * Found places as the map draws them (phase1500): each on its own where it has
  * room, and those that would lie over each other as one count. The one whose
  * card is up always stands alone.

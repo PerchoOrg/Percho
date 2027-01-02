@@ -252,7 +252,8 @@ import { hasLink } from "@percho/shared/lookup";
  *   · the row stays as it was while it is swiped along (`KeptRow`): the map
  *     did not move until now because the places coming into view would change
  *     the row under the finger. The buyer's own move of the map, other
- *     conditions, or a mark that has no card in it, and it is a new row.
+ *     conditions, or a mark that has no card in it, and it is a new row. The
+ *     move itself is `use-following-map.ts`, the agent's two maps' as well.
  *   · while the map shows counts, the cities in view come after the metro
  *     areas, a few of the north first (`lib/search/map-row.ts`); under the
  *     finder's conditions, the communities they leave. They are in the counts:
@@ -347,6 +348,7 @@ import {
 import { useAreas } from "../../hooks/use-areas";
 import { useBasicNames } from "../../hooks/use-basic-names";
 import { useFeedPool } from "../../hooks/use-feed-pool";
+import { useFollowingMap } from "../../hooks/use-following-map";
 import { useLiveHomes } from "../../hooks/use-live-homes";
 import { useLookupPreview } from "../../hooks/use-lookup-preview";
 import { useMapContent } from "../../hooks/use-map-content";
@@ -372,7 +374,6 @@ import {
 import { placeOfPath } from "../../lib/place/list-cards";
 import { openCards, openPlace } from "../../lib/place/open-card";
 import {
-	type MapRegion,
 	type SchoolPin,
 	proficiencyStep,
 	schoolNote,
@@ -415,7 +416,6 @@ import {
 	nameOver,
 	namesThatFit,
 	placesInView,
-	regionCentredOn,
 	regionHolding,
 	standingApart,
 	zoomRegionFor,
@@ -1034,27 +1034,24 @@ export default function SearchTab() {
 	// deliberately not surfaced: the tab's own job is searching, and it still
 	// works — the map is only without its county lines.
 	const { areas: areaData } = useAreas();
-	/** What the map is currently showing — the whole tab keys off it now:
-	 *  the zoom bands, the viewport feed, the school layer, the labels. Only
-	 *  `onRegionChangeComplete` writes it, which fires when a gesture ENDS,
-	 *  not through the pan, so this is a handful of renders and not a stream
-	 *  of them. */
-	const [region, settleOn] = useState<MapRegion>(METRO_REGION);
-	/** The last touch of the map before the row moved it: while there is none
-	 *  after it, the map is where the row took it. Undefined once it was moved
-	 *  some other way. */
-	const fingerBefore = useRef<{ x: number; y: number } | null | undefined>(
-		undefined,
-	);
-	/** The row being swiped along: it stays as it is while the map goes from one
-	 *  of its places to the next (phase1661). Any other move of the map is a new
-	 *  view, and a new row. */
-	const [keptRow, setKeptRow] = useState<KeptRow | null>(null);
-	const setRegion = useCallback((to: MapRegion) => {
-		fingerBefore.current = undefined;
-		setKeptRow(null);
-		settleOn(to);
-	}, []);
+	/** The map, and what it is currently showing (`region`) — the whole tab keys
+	 *  off it now: the zoom bands, the viewport feed, the school layer, the
+	 *  labels. It is written as a gesture ENDS, not through the pan, so this is
+	 *  a handful of renders and not a stream of them.
+	 *
+	 *  The row being swiped along (`keptRow`) stays as it is while the map goes
+	 *  from one of its places to the next (phase1661). Any other move of the map
+	 *  (`setRegion`) is a new view, and a new row. */
+	const {
+		region,
+		setRegion,
+		held: keptRow,
+		hold: setKeptRow,
+		finger,
+		follow,
+		onTouchStart,
+		onRegionChangeComplete,
+	} = useFollowingMap<KeptRow>(mapRef, METRO_REGION);
 	const kept =
 		keptRow &&
 		!searching &&
@@ -1251,8 +1248,6 @@ export default function SearchTab() {
 		if (placeOfPath(path)) openAmong(cardPaths, path);
 		else router.push(path);
 	};
-	/** Where the finger last came down, in the map's own points; a new one each time. */
-	const finger = useRef<{ x: number; y: number } | null>(null);
 	/** The touch that brought the last card up. */
 	const raisedBy = useRef<{ x: number; y: number } | null>(null);
 	/**
@@ -2104,21 +2099,16 @@ export default function SearchTab() {
 		const at = railCards.find((c) => c.path === path)?.at;
 		if (!at) return;
 		if (basicPoints.some((p) => p.path === path)) setTappedBasic(path);
-		setKeptRow(
-			kept ?? {
-				cards: railCards,
-				basics: basicRead.result?.communities ?? [],
-				filters: finderFilters,
-				priced: liveHomes !== null,
-			},
-		);
-		fingerBefore.current = finger.current;
-		const target = regionCentredOn(at, region, mapSize, {
+		const row = kept ?? {
+			cards: railCards,
+			basics: basicRead.result?.communities ?? [],
+			filters: finderFilters,
+			priced: liveHomes !== null,
+		};
+		follow(at, row, mapSize, {
 			top: insets.top + TOP_GAP + topH,
 			bottom: SWITCH_FOOT + RAIL_CLEARANCE + VIEW_SWITCH_HEIGHT,
 		});
-		mapRef.current?.animateToRegion(target, 400);
-		settleOn(target);
 	};
 
 	/**
@@ -2587,13 +2577,8 @@ export default function SearchTab() {
 							h: e.nativeEvent.layout.height,
 						})
 					}
-					onTouchStart={(e) => {
-						// The map starts at the screen's corner: page points are its own.
-						finger.current = {
-							x: e.nativeEvent.pageX,
-							y: e.nativeEvent.pageY,
-						};
-					}}
+					// The map starts at the screen's corner: page points are its own.
+					onTouchStart={onTouchStart}
 				>
 					{/* The tap gesture wraps the MAP, not an overlay on top of it: an
 				    overlay would take the touches the map needs for pan and
@@ -2609,11 +2594,7 @@ export default function SearchTab() {
 							showsCompass={false}
 							initialRegion={METRO_REGION}
 							onMapReady={() => setMapReady(true)}
-							onRegionChangeComplete={(to) => {
-								// The row's own moves are known, and one cut short by the next
-								// swipe would say a place between the two.
-								if (finger.current !== fingerBefore.current) setRegion(to);
-							}}
+							onRegionChangeComplete={onRegionChangeComplete}
 							// Two more wires for a community tap, both funnelled through
 							// `openCommunity`'s dedupe: the marker-level event when the dot's
 							// own recognizer catches the tap, and the bare map press when

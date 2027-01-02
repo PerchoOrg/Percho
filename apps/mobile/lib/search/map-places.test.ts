@@ -5,6 +5,7 @@ import {
 	clusterAt,
 	clusterPlaces,
 	countsBeside,
+	mapShape,
 	nameOver,
 	namesThatFit,
 	nearestTo,
@@ -496,6 +497,22 @@ describe("regionCentredOn", () => {
 		const fromTop =
 			((to.latitude + to.latitudeDelta / 2 - at.lat) / to.latitudeDelta) * 800;
 		expect(fromTop).toBeCloseTo(350);
+	});
+});
+
+describe("mapShape", () => {
+	// As Apple's map reported them, 402 pt wide.
+	const at = (
+		latitude: number,
+		latitudeDelta: number,
+		longitudeDelta: number,
+	) => mapShape({ latitude, longitude: -84, latitudeDelta, longitudeDelta });
+	it("is the map's own, however close in it is", () => {
+		expect(at(34.0449, 0.63064, 0.51078)).toBeCloseTo(402 / 599.67, 2);
+		expect(at(34.0365, 0.0278, 0.02252)).toBeCloseTo(402 / 599.67, 2);
+	});
+	it("is another once the map is shorter", () => {
+		expect(at(33.9632, 0.14666, 0.12808)).toBeCloseTo(402 / 555.67, 2);
 	});
 });
 
