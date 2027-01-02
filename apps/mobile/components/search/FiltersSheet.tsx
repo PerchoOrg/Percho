@@ -10,6 +10,9 @@
  *
  * A choice applies at once; the button at the foot says how many communities
  * that leaves. A tag tapped opens the page where that was set.
+ *
+ * The agent's Homes for sale has the same page (phase1668), and one row more:
+ * how lately a home was listed.
  */
 import {
 	type HomeAmenity,
@@ -47,7 +50,12 @@ import {
 	View,
 	useWindowDimensions,
 } from "react-native";
-import { type Among, leavesNone, showWords } from "../../lib/search/among";
+import {
+	type Among,
+	type Asked,
+	leavesNone,
+	showWords,
+} from "../../lib/search/among";
 import { type FilterSection, filterTags } from "../../lib/search/filter-tags";
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
@@ -58,7 +66,7 @@ import { SheetFoot } from "./SheetFoot";
 import { Pill, Pills, Segments } from "./options";
 
 type Budget = FinderFilters["budget"];
-type Patch = Partial<FinderFilters>;
+type Patch = Partial<Asked>;
 /** A group that holds one number. */
 type One =
 	| "bedsMin"
@@ -71,6 +79,8 @@ type One =
 
 /** The drive asked for when a place of work is tapped. */
 const DRIVE_MIN = 45;
+/** Listed within so many days. */
+const LISTED_DAYS = [7, 30];
 const DRIVE_LONGEST = RUSH_MAX_OPTIONS[RUSH_MAX_OPTIONS.length - 1]?.value ?? 0;
 
 export function FiltersSheet({
@@ -83,7 +93,7 @@ export function FiltersSheet({
 	/** Null while it is away; `at`, the part to begin at. */
 	open: { at: FilterSection | null } | null;
 	among: Among;
-	filters: FinderFilters;
+	filters: Asked;
 	onChange: (patch: Patch) => void;
 	onClose: () => void;
 }) {
@@ -111,7 +121,7 @@ function Sheet({
 }: {
 	at: FilterSection | null;
 	among: Among;
-	filters: FinderFilters;
+	filters: Asked;
 	onChange: (patch: Patch) => void;
 	onClose: () => void;
 }) {
@@ -195,7 +205,7 @@ function Sheet({
 			{body}
 		</View>
 	);
-	const { commute } = filters;
+	const { commute, listedDays } = filters;
 
 	return (
 		<KeyboardAvoidingView
@@ -237,6 +247,25 @@ function Sheet({
 					</>,
 				)}
 				{section("kind", "Home type", several("kinds", KIND_OPTIONS, false))}
+				{listedDays !== undefined &&
+					section(
+						"listed",
+						"Listed",
+						<Segments
+							any={{
+								label: "Any time",
+								on: listedDays === null,
+								onPress: () => onChange({ listedDays: null }),
+							}}
+							options={LISTED_DAYS.map((days) => ({
+								key: String(days),
+								label: `Last ${days} days`,
+								on: listedDays === days,
+								none: none({ listedDays: days }),
+								onPress: () => onChange({ listedDays: days }),
+							}))}
+						/>,
+					)}
 				{section(
 					"size",
 					"Size and age",
@@ -311,7 +340,11 @@ function Sheet({
 				clear="Clear all"
 				onClear={() => {
 					setAsked(null);
-					onChange({ ...NO_FILTERS, where: filters.where });
+					onChange({
+						...NO_FILTERS,
+						...(listedDays === undefined ? {} : { listedDays: null }),
+						where: filters.where,
+					});
 				}}
 				canClear={filterTags(shown).length > 0}
 				show={showWords(among, shown)}
