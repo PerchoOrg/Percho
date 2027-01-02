@@ -57,6 +57,21 @@ export const homesToSend = (n: number) =>
 export const listsWithHomes = (lists: readonly PickListItem[]) =>
 	lists.filter((p) => !p.closed && p.newHomes > 0);
 
+/**
+ * The first of these lists with new homes not in `looked`, and those homes:
+ * what the bar over the message field offers to review (phase1671).
+ */
+export function homesToReview(
+	lists: readonly PickListItem[],
+	looked: ReadonlySet<string>,
+): { id: string; homes: string[] } | null {
+	for (const p of listsWithHomes(lists)) {
+		const homes = p.freshIds.filter((h) => !looked.has(h));
+		if (homes.length > 0) return { id: p.id, homes };
+	}
+	return null;
+}
+
 /** The list a client without an account is sent the link of: the latest open one. */
 export const linkToShare = (lists: readonly PickListItem[]) =>
 	lists
