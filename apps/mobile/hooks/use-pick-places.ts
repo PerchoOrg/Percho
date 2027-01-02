@@ -2,13 +2,16 @@
  * `usePickPlaces` — what an agent chooses communities from, in Send picks and
  * in a conversation (phase1653): every filmed community, as the tile a list
  * keeps and as what Filters ask of it, the filmed cities, and the homes for
- * sale. The phone finds among them by Search's own rule and asks the server
- * nothing as the conditions change.
+ * sale. All of it is what Search has already read (`pickTiles`), so the page
+ * opens with its places on it, and the phone finds among them by Search's own
+ * rule and asks the server nothing as the conditions change.
  */
-import { NO_FILTERS, whereHas } from "@percho/shared/finder";
+import { whereHas } from "@percho/shared/finder";
 import { type LiveHomes, withParts } from "@percho/shared/finder-homes";
-import { useEffect, useMemo, useState } from "react";
-import { type PickTile, previewPicks } from "../lib/agent/api";
+import { useMemo } from "react";
+import type { PickTile } from "../lib/agent/api";
+import { pickTiles } from "../lib/agent/pick-tiles";
+import { firstThose, hasHomes } from "../lib/feed/for-sale";
 import {
 	type NamedPlace,
 	type WherePlaces,
@@ -23,7 +26,7 @@ import { useLiveHomes } from "./use-live-homes";
 const NO_MORE = { cities: [], areas: [] };
 
 export interface PickPlaces {
-	/** Every one with a film, by its id; null until the server has answered. */
+	/** Every one with a film, by its id; null until the pool is in. */
 	tiles: ReadonlyMap<string, PickTile> | null;
 	/** The filmed cities, then the communities, as Filters read them. */
 	places: readonly NamedPlace[];
@@ -46,32 +49,18 @@ export function usePickPlaces({ cities }: { cities: boolean }): PickPlaces {
 		likedCommunityIds: [],
 		enabled: true,
 	});
-	const { pool } = feed;
+	const { pool, offline } = feed;
 	const { homes, failed } = useLiveHomes();
-	const [tiles, setTiles] = useState<Map<string, PickTile> | null>(null);
-	const [missed, setMissed] = useState(false);
-	const [tries, setTries] = useState(0);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `tries` asks again
-	useEffect(() => {
-		let live = true;
-		setMissed(false);
-		void previewPicks(NO_FILTERS, "all").then((r) => {
-			if (!live) return;
-			if (!r.ok) return setMissed(true);
-			const all = [...(r.data.cities ?? []), ...r.data.places];
-			setTiles(new Map(all.map((t) => [t.id, t])));
-		});
-		return () => {
-			live = false;
-		};
-	}, [tries]);
+	const none = pool.communities.length === 0;
+	const tiles = useMemo(
+		() => (none ? null : new Map(pickTiles(pool).map((t) => [t.id, t]))),
+		[pool, none],
+	);
 
 	const found = useMemo(() => {
-		const byId = new Map(pool.communities.map((c) => [c.id, c]));
-		// In the server's order: the most homes sold first.
+		// Those with a home for sale first, and in each part the most homes sold.
 		const communities = namedPlaces(
-			[...(tiles?.keys() ?? [])].flatMap((id) => byId.get(id) ?? []),
+			firstThose(pool.communities, hasHomes),
 			pool.areas,
 		);
 		const offers = wherePlaces(pool, NO_MORE);
@@ -94,9 +83,9 @@ export function usePickPlaces({ cities }: { cities: boolean }): PickPlaces {
 		tiles,
 		...found,
 		homes,
-		failed: failed || missed,
+		failed: failed || (offline && none),
 		retry: () => {
-			if (missed) setTries((n) => n + 1);
+			if (none) feed.retry();
 			void loadLiveHomes();
 		},
 		feed,
