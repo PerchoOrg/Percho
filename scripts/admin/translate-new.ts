@@ -3,8 +3,8 @@
  * new lines, in the app's other four languages, there and then. A film's own
  * words are the render worker's to ask for (`translate_film` in `worker.py`).
  *
- * A place without a film is passed over by `app:translate` itself, so a caller
- * hands on every slug it wrote. A failure leaves the lines in English and does
+ * A place with neither a film nor a basic card is passed over by `app:translate`
+ * itself, so a caller hands on every slug it wrote. A failure leaves the lines in English and does
  * not fail the caller.
  */
 import { spawnSync } from 'node:child_process';

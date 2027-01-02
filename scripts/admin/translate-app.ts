@@ -40,7 +40,7 @@
  *   pnpm app:translate --apply --films --limit 5
  *   pnpm app:translate --apply --again       # and what another model wrote, in its place
  *   pnpm app:translate --apply --film <assembly id>        # one cut, on show or not, and its place's page
- *   pnpm app:translate --apply --lines <slug…> [--city | --area]    # these places' pages; one without a film is passed over
+ *   pnpm app:translate --apply --lines <slug…> [--city | --area]    # these places' pages; one with neither a film nor a basic card is passed over
  *
  * Runs as service role from scripts/admin/ (CLAUDE.md §3).
  */
@@ -262,7 +262,29 @@ async function cutOf(sb: TypedClient, id: string) {
   };
 }
 
-/** Of these places, the ones that have a film: a page nobody can open yet is not translated. */
+const LEVEL: Level = CITY ? 'city' : AREA ? 'area' : 'community';
+
+/**
+ * Of these places, the ones with a basic card: no film, and a page Search opens
+ * (phase1698). Passed over until then, so the facts of 3,100 communities were
+ * read in English in every language.
+ */
+async function basicOf(sb: TypedClient, slugs: readonly string[]) {
+  const out: { id: string; slug: string }[] = [];
+  for (let i = 0; i < slugs.length; i += 100) {
+    const { data, error } = await sb
+      .from('basic_card_places')
+      .select('place_id, slug')
+      .eq('level', LEVEL)
+      .in('slug', slugs.slice(i, i + 100));
+    if (error) throw new Error(error.message);
+    for (const p of data ?? [])
+      if (p.place_id && p.slug) out.push({ id: p.place_id, slug: p.slug });
+  }
+  return out;
+}
+
+/** Of these places, the ones that have a film. A page nobody can open yet is not translated. */
 async function filmedOf(sb: TypedClient, slugs: readonly string[]) {
   const out: { id: string; slug: string }[] = [];
   for (let i = 0; i < slugs.length; i += 100) {
@@ -499,15 +521,22 @@ async function main() {
     let cities: string[];
     let areas: string[];
     let filmed: string[];
+    /** With a basic card: read by their own door, and with nothing said of the places around them. */
+    const basic = new Map<string, string>();
     if (cut) {
       cities = 'city' in cut ? [cut.city] : [];
       areas = 'area' in cut ? [cut.area] : [];
       filmed = 'community' in cut ? [cut.community] : [];
     } else if (SLUGS.length > 0) {
       const places = await filmedOf(sb, SLUGS);
-      console.log(`${places.length} of ${SLUGS.length} place(s) have a film`);
-      cities = CITY ? places.map((p) => p.slug) : [];
-      areas = AREA ? places.map((p) => p.slug) : [];
+      for (const p of await basicOf(sb, SLUGS)) basic.set(p.slug, p.id);
+      console.log(
+        `${SLUGS.length} place(s): ${places.length} with a film, ${basic.size} with a basic card`,
+      );
+      for (const p of places) basic.delete(p.slug);
+      const slugs = [...places.map((p) => p.slug), ...basic.keys()];
+      cities = CITY ? slugs : [];
+      areas = AREA ? slugs : [];
       filmed = CITY || AREA ? [] : places.map((p) => p.id);
     } else {
       const [city, area] = await Promise.all([
@@ -522,29 +551,36 @@ async function main() {
     }
     await each(cities, async (slug) => {
       // A new city is not `active` until its first film is put on show.
-      const city: CityDetailDTO | null = await fetchCityDetail(slug, { offShow: cut !== null });
-      if (!city?.videoUrl) return;
+      const city: CityDetailDTO | null = await fetchCityDetail(
+        slug,
+        basic.has(slug) ? { basic: true } : { offShow: cut !== null },
+      );
+      if (!city || !(city.videoUrl || basic.has(slug))) return;
       add(pages, cityLines(city));
       its('city', city.id, cityLines(city));
       // Its places, as a community's below; none until the city is on show,
       // and then `film:review live` asks for them (phase1520).
-      const around = await fetchCityAround(slug).catch(() => null);
+      const around = basic.has(slug) ? null : await fetchCityAround(slug).catch(() => null);
       if (around) {
         add(notes, aroundLines(around));
         its('city', city.id, aroundLines(around));
       }
     });
     await each(areas, async (slug) => {
-      const area = await fetchAreaDetail(slug, { offShow: cut !== null });
+      const area = await fetchAreaDetail(
+        slug,
+        basic.has(slug) ? { basic: true } : { offShow: cut !== null },
+      );
       if (!area?.id) return;
       add(pages, areaLines(area));
       its('area', area.id, areaLines(area));
     });
-    for (let i = 0; i < filmed.length; i += 100) {
+    const communities = [...filmed, ...(CITY || AREA ? [] : basic.values())];
+    for (let i = 0; i < communities.length; i += 100) {
       const { data, error: failed } = await sb
         .from('communities')
         .select('id, profile')
-        .in('id', filmed.slice(i, i + 100));
+        .in('id', communities.slice(i, i + 100));
       if (failed) throw new Error(failed.message);
       for (const row of data ?? []) {
         const profile = parseCommunityProfile(row.profile);

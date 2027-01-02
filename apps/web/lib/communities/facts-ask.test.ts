@@ -224,6 +224,17 @@ describe('askFactsOf', () => {
     expect(rowsOf('community_facts').map((r) => r.community_id)).toEqual(['other']);
   });
 
+  it('keeps a place’s second answer only where its page gets more facts by it', async () => {
+    const lines = () => rowsOf('community_facts').map((r) => r.plain_line);
+    await askFactsOf(factsTestDb(t), 'community', lake, 'the ask');
+    codex.answer = found('A pool', 'A lake');
+    await askFactsOf(factsTestDb(t), 'community', lake, 'the ask', { moreThan: 2 });
+    expect(lines()).toEqual(['No city property tax', 'Own school district']);
+    codex.answer = found('A pool', 'A lake', 'A trail');
+    await askFactsOf(factsTestDb(t), 'community', lake, 'the ask', { moreThan: 2 });
+    expect(lines()).toEqual(['A pool', 'A lake', 'A trail']);
+  });
+
   it('keeps nothing of an ask whose check gave no verdict: the place stays unasked', async () => {
     codex.held = { f1: { id: 'x' }, f2: { id: 'y' } };
     await expect(askFactsOf(factsTestDb(t), 'community', lake, 'the ask')).rejects.toThrow(

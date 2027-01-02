@@ -29,6 +29,18 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 17:02 UTC — phase1698: pages with a basic card are translated too; the thin ones asked again
+
+**Objective**: the owner, 「翻译 再重问少的 别的先不做」, of three ways to go on from half the Codex week: translate the facts of the communities with no film, and ask again at high effort the 351 that had two or fewer. Nothing else: no new communities, and the three changes put to him in phase1695 wait.
+**Found**: a page's new lines are translated by what writes them (phase1218), but `app:translate` passed over every place without a film, as a page nobody could open. Since basic cards they open from Search. Cities and metro areas with no film have the same gap; not in his order, put to him.
+**Actions**:
+- `scripts/admin/translate-app.ts` (`basicOf`): a place named with `--lines` is taken with a film or with a basic card, at all three levels. So a page built from now on is translated as it is built. A look over everything (no slug) is still of what is on show.
+- `lib/communities/facts-ask.ts`: an ask takes its effort, and `moreThan`: a second answer is kept only where the page gets more facts by it.
+- Running: 14,369 lines of 1,420 communities; and the 351, in a pool of their own, stopped at 80% of the week at the latest. The thin ones are translated after their second answer, when their pages are built.
+**Tried first**: fifteen communities, 224 lines, 39k tokens; read in all four languages.
+**Checks**: 4,029 web tests, types, lint. The one answer with every translation in it (apps from before phase1593) has not been asked for since 2026-12-31 23:52 UTC, so its growth slows nobody.
+**Next steps**: count what both did; RELEASE's line to done.
+
 ## 2027-01-02 14:28 UTC — phase1697: Facts for communities with no film, stopped at half the Codex week as ordered
 
 **Objective**: the owner, 2027-01-01: Facts (no research) for every community with no film, by sales, until half of the Codex week is used, then stop and ask him.

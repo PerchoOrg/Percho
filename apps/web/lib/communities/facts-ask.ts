@@ -109,7 +109,18 @@ export async function askFactsOf(
   level: FactsLevel,
   place: { id: string; name: string; city?: string | null; state?: string | null },
   prompt: string,
-  { keep = true, sections = true } = {},
+  {
+    keep: toKeep = true,
+    sections = true,
+    reasoning,
+    moreThan,
+  }: {
+    keep?: boolean;
+    sections?: boolean;
+    reasoning?: 'medium' | 'high';
+    /** A place asked again, whose page has this many: an answer with no more of them is not kept (phase1698). */
+    moreThan?: number;
+  } = {},
 ): Promise<{
   rows: AnyFactRow[];
   seconds: number;
@@ -122,6 +133,7 @@ export async function askFactsOf(
     label: `${LABEL[level]} ${place.id}`,
     place: place.name,
     listed: false,
+    ...(reasoning ? { reasoning } : {}),
   });
   const start = run.text.indexOf('{');
   const end = run.text.lastIndexOf('}');
@@ -170,6 +182,8 @@ export async function askFactsOf(
     seconds += check.seconds;
     tokens = tokens === null || check.tokens === null ? null : tokens + check.tokens;
   }
+  const printed = rows.filter((r) => r.left_out === null && r.plain_line).length;
+  const keep = toKeep && (moreThan === undefined || printed > moreThan);
   // A community's facts are each given the section of its page they go under
   // (`fact-sections.ts`, phase1530): a small run, nothing searched. An ask it
   // fails for is kept all the same, its facts without a section and its place
@@ -236,7 +250,7 @@ export async function askFactsOf(
 export async function askForFacts(
   sb: Db,
   place: FactsPlace,
-  opts: { keep?: boolean; sections?: boolean } = {},
+  opts: Parameters<typeof askFactsOf>[4] = {},
 ): Promise<{
   rows: FactRow[];
   seconds: number;
