@@ -29,6 +29,23 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:05 UTC — phase1668: the agent's Homes for sale, searched as Communities is
+
+**Objective**: the owner, of the page an agent picks homes to send from: 「怎么 Search Bar 里边还有 Community 和 City 的这个提示 … 这个 Filtering 感觉 … 和 Community 那边的 Filtering 应该大体上是一致的」. He said 「做」 to `/demos/share-homes-v1` (phase1666); this is that page in the app.
+**Actions**:
+- The page (`app/agent/client-homes.tsx`) is under Communities' own box, Filters and green tags (`FilterBar`, `PlaceField`, `PlacePage`, `FiltersSheet`). The box says "Address or FMLS #". It opens the page of places, with the communities this client put a heart on first; typed there, an address or an FMLS number brings the home itself, to tick where it stands. Where is out of Filters. Filters has one row Search has not, Listed: any time, last 7 days, last 30.
+- The brokerage and the FMLS number are written whole. What is ticked stands over the button as photographs with "2 of 5", and at five the rest are greyed.
+- `HomeFiltersSheet.tsx` and the page's own six filters are gone. Its rule is now phase1653's (`packages/shared/src/finder-homes.ts`), with `listedWithin` and `listedDays` beside it in `lib/search/among.ts`. Where can name one community (`communityKey`), which no list that is sent ever holds.
+- Server: `/api/mobile/finder/homes?ids=1` is the same answer with each listing's id after its numbers. Without it the body is as it was.
+**Decisions**:
+- The list does not wait for the filters. Its two routes are untouched and the page shows their homes at once, as before; what Filters ask of each comes beside them in the answer Search already has, joined by id (`hooks/use-send-homes.ts`, `homesAmong`). Measured first: the same conditions read from the database with the homes took the list from 0.7–0.84 s to 1.85–2.1 s.
+- No home is lost in the join: one that Search's answer does not have yet goes by the figures it is drawn with, in its own community. Price, beds, baths and size are always those of the listing as drawn.
+- A look-up of an address or a link, which may cost a geocode, is asked only when the words name nothing here, and after a pause in typing (`useLookupPreview`, Search's own). It was asked on the keyboard's Search.
+- A community named beside the city or the part it is in takes its place, and the other way round (`whereToggled`).
+**Checks**: in a muted iPhone 17 simulator, with a stand-in for the server on this Mac (the public homes, a made-up client, nothing written to production): the box, an FMLS number, an address, a Zillow link, a community, a high school, an address nobody has; Filters, Listed, tags; 131 homes in Alpharetta, as counted for the demo; five ticked; the map; the filters' answer failing and Try again; the send, up to the stand-in. Two things were seen there and put right: Listed's three parts were uneven, and "FMLS" could part from its number at the end of a line.
+**Not checked**: a real phone; a signed-in agent with a real client; the whole way back after a send (the page had been opened by a link, so there was nothing to go back to; that code did not change).
+**Next steps**: the app's part goes to phones with an OTA, on his word. The server's part has to be live before it.
+
 ## 2027-01-02 02:52 UTC — phase1662.2: OTA of the person's page behind the name and the ＋'s names, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1662.1.
