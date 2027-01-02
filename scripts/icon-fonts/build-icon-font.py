@@ -126,6 +126,8 @@ GLYPHS = {
     "thumbsDown": "thumbs-down-fill",
     # phase1137: calling the agent, over their messages.
     "phone": "phone-fill",
+    # phase1660: the archived conversations, on the line of the list's heading.
+    "archive": "archive-fill",
 }
 
 

@@ -21,8 +21,9 @@
  *     message 可以合并吗」, then 「做」 on `/demos/messages-tab-v6`): "Clients"
  *     and "Your agent" were two lists until then. Seven rows, then "Show
  *     more", ten at a time. A row pulled left shows Unread and Archive; an
- *     archived one is found again behind "Archived" (`lib/messages/marks.ts`),
- *     a word with no count (owner 2026-12-23: 「Archived 不要显示数字」).
+ *     archived one is found again behind the box at the heading's right
+ *     (`ArchivedButton`, phase1660), with no count (owner 2026-12-23:
+ *     「Archived 不要显示数字」).
  *
  * An agent who has made nothing yet is pointed at the ＋ ("Start here"), until
  * the first tap on it (phase1526; owner 2026-12-30, on `/demos/hints-v1`:
@@ -47,6 +48,7 @@ import { InLanguage } from "../../components/Text";
 import { AgentInbox } from "../../components/agent/AgentInbox";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
 import { PlusMenu } from "../../components/agent/PlusMenu";
+import { ArchivedButton } from "../../components/messages/ArchivedButton";
 import { NoticesOff } from "../../components/messages/NoticesOff";
 import { closeSwiped } from "../../components/messages/SwipeRow";
 import { agentInbox, homesWaiting } from "../../lib/agent/inbox";
@@ -200,7 +202,14 @@ export default function AgentScreen() {
 				</View>
 
 				<View>
-					<Text style={styles.head}>Messages</Text>
+					<View style={styles.headLine}>
+						<Text style={styles.head}>Messages</Text>
+						{archived.length > 0 ? (
+							<View style={styles.archived}>
+								<ArchivedButton />
+							</View>
+						) : null}
+					</View>
 					{shown.length > 0 ? (
 						<InLanguage lang="en">
 							<NoticesOff
@@ -209,7 +218,7 @@ export default function AgentScreen() {
 							/>
 						</InLanguage>
 					) : null}
-					{shown.length + archived.length > 0 ? (
+					{shown.length > 0 ? (
 						<AgentInbox
 							rows={shown.slice(0, limit)}
 							onArchive={(r, on) => setRowArchived(session.user.id, r.mark, on)}
@@ -222,31 +231,17 @@ export default function AgentScreen() {
 								)
 							}
 							foot={
-								more > 0 || archived.length > 0 ? (
-									<View
-										style={[styles.foot, shown.length > 0 && styles.footRule]}
+								more > 0 ? (
+									<Pressable
+										style={({ pressed }) => [
+											styles.foot,
+											pressed && styles.down,
+										]}
+										onPress={() => setLimit(limit + MORE)}
+										accessibilityRole="button"
 									>
-										{more > 0 ? (
-											<Pressable
-												onPress={() => setLimit(limit + MORE)}
-												hitSlop={10}
-												accessibilityRole="button"
-											>
-												<Text style={styles.showMore}>Show more</Text>
-											</Pressable>
-										) : (
-											<View />
-										)}
-										{archived.length > 0 ? (
-											<Pressable
-												onPress={() => router.push("/messages/archived")}
-												hitSlop={10}
-												accessibilityRole="button"
-											>
-												<Text style={styles.archived}>Archived ›</Text>
-											</Pressable>
-										) : null}
-									</View>
+										<Text style={styles.showMore}>Show more</Text>
+									</Pressable>
 								) : null
 							}
 						/>
@@ -297,24 +292,23 @@ const styles = StyleSheet.create({
 	},
 	wayTxt: { ...textStyles.headline, color: colors.ink },
 	down: { opacity: 0.8 },
-	head: {
-		...textStyles.sectionHead,
-		color: colors.ink,
-		marginTop: 26,
-		marginBottom: 10,
-	},
-	empty: { ...textStyles.footnote, color: colors.ink2 },
-	foot: {
+	headLine: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		minHeight: 46,
-		paddingHorizontal: 14,
+		marginTop: 26,
+		marginBottom: 10,
 	},
-	footRule: {
+	head: { ...textStyles.sectionHead, color: colors.ink },
+	/** Taller than the word beside it: the line stays the word's height. */
+	archived: { marginVertical: -8 },
+	empty: { ...textStyles.footnote, color: colors.ink2 },
+	foot: {
+		alignItems: "center",
+		justifyContent: "center",
+		minHeight: 46,
 		borderTopWidth: StyleSheet.hairlineWidth,
 		borderTopColor: colors.border,
 	},
 	showMore: { ...textStyles.footnote, fontWeight: "600", color: colors.accent },
-	archived: { ...textStyles.footnote, color: colors.ink2 },
 });

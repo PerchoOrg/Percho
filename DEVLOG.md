@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 00:48 UTC — phase1660.1: the archived conversations are behind a box on the heading's line
+
+**Objective**: the owner: 「A」, off `/demos/archived-v1`.
+**Actions**:
+- `components/messages/ArchivedButton.tsx`: a box, bare at the right of "Messages" on the Agent tab, centred under the ＋; a grey disc beside the ＋ on a buyer's Messages. There only when something is archived, with no count, and it opens the same page.
+- "Archived ›" is gone from the foot of an agent's list and from under a buyer's. "Show more" has the foot to itself, centered, and the whole line is the button.
+- `archive` in both icon fonts (Phosphor's own, by `scripts/icon-fonts/build-icon-font.py`). The script run unchanged gives the committed files byte for byte; with the one name added, no other glyph, width or metric differs.
+
+**Decisions**: the box is taller than the word beside it and takes no height of its own, so the list does not move when the first conversation is archived. An agent who has archived everyone sees the empty tab's own line and the box; until now it was a card with "Archived ›" alone in it.
+**Checks**: types, lint, tests and the unreachable scan of the whole repo. In a muted simulator of my own, signed in as made-up people: an agent with ten clients and one with one, a buyer with two; a row pulled left and archived, the box appears, the page behind it, everything archived.
+**Not checked**: a real phone; Android.
+**Next steps**: 「ota」. Bases: phase1657.5's five tags. The two `.ttf` go with it, so the patch is `git diff --binary`.
+
 ## 2027-01-02 00:31 UTC — phase1660: a demo of where "Archived" could stand
 
 **Objective**: the owner: 「agent archived那个按钮有没有别的样式 或者别的位置 不太好看 你看看别人怎么做的」. A page to choose from; no app code.
