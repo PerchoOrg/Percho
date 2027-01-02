@@ -361,10 +361,13 @@ export default function BuyerPicksScreen() {
 	const navigation = useNavigation();
 	/** Their conversation: the page under this one when the list was opened from it. */
 	const openThread = (id: string) => {
+		// An agent's, with the one who sent it writing to them: a client's page (phase1669).
+		const mine = useAgentStore.getState().clients.some((c) => c.key === id);
+		const page = mine ? "agent/clients/[id]" : "messages/[id]";
 		const under = navigation.getState()?.routes.at(-2);
-		const from = under?.name === "messages/[id]" ? under.params : undefined;
+		const from = under?.name === page ? under.params : undefined;
 		if ((from as { id?: string } | undefined)?.id === id) router.back();
-		else router.push({ pathname: "/messages/[id]", params: { id } });
+		else router.push({ pathname: `/${page}`, params: { id } });
 	};
 
 	const open = page && !page.closed ? page : null;
