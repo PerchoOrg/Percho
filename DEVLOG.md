@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 02:31 UTC — phase1661.3: OTA of the maps that come to their cards, to 1.1.2 through 1.3.0
+
+**Objective**: the owner's yes to phase1661, 1661.1 and 1661.2 going to phones together.
+**Published**, ten files in the app, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/ba73c5b9-8922-461c-a4e5-f4710adef679`, on `f655d5f7`.
+- 1.2.0 (36, `18e8bc6a`): `ota/2e1668a9-1ab1-47ba-a3de-b69dfa1e8842`, on `7a1e5969`.
+- 1.1.4 (33, `8aeb975e`): `ota/e8b8a0c8-30e3-4703-8a26-368756dd7844`, on `3c462ba4`.
+- 1.1.3 (27, `d4a72525`): `ota/5cecc174-0a88-4e4d-bd88-61ea8e56bd22`, on `b981c9c0`.
+- 1.1.2 (25, `e762540b`): `ota/ab4955b9-8424-4957-9b6c-6bd0ecb7ae97`, on `7ee84d55`.
+
+**Decisions**: the patch is main's without the lines main has for Android alone (`components/map/android`, `elevation`), which these trees have never had.
+**Checks**: all five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,980 / 1,973 / 1,973 / 1,972 / 1,972 tests, the last two with the known `question-frames` failure. In a muted simulator, removed since: Search on 1.3.0 and on 1.1.2, the agent's two maps on 1.1.4 with made-up homes. Afterwards the update server, asked as a phone of each version, handed out the new files, the same bytes as were built.
+**Not checked**: a real phone; 1.2.0 and 1.1.3 in a simulator.
+**Not in it**: phase1662.1, on main since before this was published.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/maps-ota-2027-01-01/`.
+
 ## 2027-01-02 02:28 UTC — phase1666: a demo of the agent's Homes page with the box and the Filters of Communities
 
 **Objective**: the owner, over two screenshots of the page an agent picks homes to send from: why does the search box still say community and city, 「你再重新 review 一下这部分」, and its filtering 「和 Community 那边的 Filtering 应该大体上是一致的。你再出个方案给我看看」. A page to look at; no app code.
