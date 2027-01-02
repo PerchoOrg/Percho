@@ -68,6 +68,11 @@
       "label": "Median rent",
       "value": "$2,090",
       "note": "a month · county · ACS 2020–24"
+    },
+    {
+      "label": "Average trip to work",
+      "value": "28 min",
+      "note": "inside the city · ACS 2020–2024"
     }
   ],
   "compare": {

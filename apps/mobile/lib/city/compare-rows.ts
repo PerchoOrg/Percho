@@ -14,7 +14,8 @@
  *
  * It replaces phase402's five cards. A row is on one basis for every lane:
  * the middle sale where every city has one, else the Census value for all of
- * them; the people in a city's ZIP codes, else those inside its limits. So a
+ * them (where neither covers them all, each city's own, said so: `priceBasis`);
+ * the people in a city's ZIP codes, else those inside its limits. So a
  * city in Georgia stands beside one in Washington, whose sales are not on
  * file, by the same measure.
  */
@@ -62,22 +63,37 @@ const numberOf = (value: string | undefined): number | undefined => {
 
 // ── what a home costs, on one basis for every lane ──────────────────────────
 
-/** The price every lane is told in: the middle sale, or the Census value. */
+/**
+ * The price every lane is told in: the middle sale, or the Census value. A
+ * city with no film has sales and no Census value, and one in Washington the
+ * other way round: side by side they have no basis in common, and each is told
+ * in its own ("each"), with no lane marked, since a sale and a value are not
+ * the same measure. Until phase1681 the first one's lane stood empty there.
+ * A city with neither figure is left out of the choice.
+ */
 export function priceBasis(cities: readonly City[]): {
-	sold: boolean;
+	basis: "sold" | "census" | "each";
 	prices: (number | undefined)[];
 } {
-	const sold = cities.every((c) => c.price !== undefined);
-	return {
-		sold,
-		prices: cities.map((c) =>
-			sold
-				? c.price?.mid
-				: c.compare.rows.find((r) => /median home value/i.test(r.label))?.city
-						.value,
-		),
-	};
+	const sold = cities.map((c) => c.price?.mid);
+	const census = cities.map(
+		(c) =>
+			c.compare.rows.find((r) => /median home value/i.test(r.label))?.city
+				.value,
+	);
+	const each = cities.map((_, i) => sold[i] ?? census[i]);
+	const covers = (prices: readonly (number | undefined)[]) =>
+		each.every((v, i) => v === undefined || prices[i] !== undefined);
+	if (covers(sold)) return { basis: "sold", prices: sold };
+	if (covers(census)) return { basis: "census", prices: census };
+	return { basis: "each", prices: each };
 }
+
+const PRICE_UNIT = {
+	sold: "median sold",
+	census: "median value, Census",
+	each: "median sold, or Census value",
+} as const;
 
 /** What the payment is worked on: the price above, the county's tax, no HOA. */
 export function cityPayPlaces(
@@ -228,14 +244,16 @@ export function cityNumberSections(
 		work?: WorkPlace | null;
 	} = {},
 ): CompareSection<string>[] {
-	const { sold, prices } = priceBasis(cities);
+	const { basis, prices } = priceBasis(cities);
 	const homes = kept([
 		bars({
 			label: "Price",
-			unit: sold ? "median sold" : "median value, Census",
+			unit: PRICE_UNIT[basis],
 			values: prices,
 			show: usdShort,
-			best: { end: "lo", gap: (v) => v * 0.05 },
+			...(basis === "each"
+				? { notes: (i) => [cities[i]?.price ? "sold" : "Census value"] }
+				: { best: { end: "lo", gap: (v) => v * 0.05 } }),
 			need: NEED,
 		}),
 		bars({

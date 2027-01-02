@@ -35,11 +35,14 @@ const tens = (usd: number) => formatUsd(Math.round(usd / 10) * 10);
 export function PayCard({
 	places,
 	basis,
+	marked = true,
 }: {
 	/** A lane each; undefined where a place has no price on file. */
 	places: readonly (PayPlace | undefined)[];
 	/** What the lanes' homes cost: "on the median price". */
 	basis: string;
+	/** False where the prices are not all one measure: no lane is the green one. */
+	marked?: boolean;
 }) {
 	const fit = fitFor(places.length);
 	const week = useRates();
@@ -54,7 +57,11 @@ export function PayCard({
 		text: string;
 	} | null>(null);
 
-	const { lanes, best } = payLanes(places, { downPct: down, ratePct: rate });
+	const { lanes, best: least } = payLanes(places, {
+		downPct: down,
+		ratePct: rate,
+	});
+	const best = marked ? least : null;
 	const top = Math.max(1, ...lanes.map((l) => l?.totalUsd ?? 0));
 	const withHoa = lanes.some((l) => l && l.hoaUsd > 0);
 	const value = { fontSize: fit.value, lineHeight: fit.value + 3 };

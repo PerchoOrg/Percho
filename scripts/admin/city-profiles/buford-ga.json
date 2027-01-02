@@ -67,6 +67,11 @@
       "label": "Students in the city's schools",
       "value": "~6,000",
       "note": "five schools · Buford City Schools"
+    },
+    {
+      "label": "Average trip to work",
+      "value": "28 min",
+      "note": "ACS 2020–2024"
     }
   ],
   "compare": {

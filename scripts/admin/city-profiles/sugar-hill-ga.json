@@ -56,6 +56,11 @@
       "label": "Rounds at the city's golf course",
       "value": "33,000",
       "note": "a year · City of Sugar Hill"
+    },
+    {
+      "label": "Average trip to work",
+      "value": "33 min",
+      "note": "ACS 2020–2024"
     }
   ],
   "compare": {
