@@ -27,7 +27,7 @@ export type NewMessage = {
 	media?: SentMedia[];
 };
 
-/** What either side does to a conversation from its "…" menu. */
+/** What either side does to a conversation from the page of the other (phase1662). */
 export type ThreadAction = "block" | "unblock" | "report";
 
 export async function threadAct(action: ThreadAction) {
