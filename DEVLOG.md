@@ -29,6 +29,13 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 09:16 UTC — phase1688: three ways to pause a film with no button, to try
+
+**Objective**: the owner, on phase1687's pause button: 「不想要多一个button 给我别的方案看看demo」.
+**Actions**: `/demos/film-pause-v1`, three phones that can be pressed, on Seven Oaks' film (`/demos/film-skim-v1`'s files and engine). A (recommended): the middle 35% stops and plays, left 25% back, right 40% on. B: a turn also stops the film; the middle plays. C: a hold stops it and it stays stopped; a tap turns as today. In all three a stopped film is still turned, and the sign in the middle shows for half a second.
+**State**: phase1687's button is on main and was never on a phone. NO OTA of it. It goes when he has chosen; the rest of phase1687 (the Explore page's film, its bar dragged both ways, the counts) stays.
+**Next steps**: his letter, then the card and the pages changed together.
+
 ## 2027-01-02 09:04 UTC — phase1687: a pause button on the film, and the Explore page's film is gone through as the card's is
 
 **Objective**: the owner, on his phone after phase1685.1: 「不错 / 但是没法暂停 / explore 里的那个视频也得有这个功能」.
