@@ -3,7 +3,8 @@
  * 「要有往回滑的提示」): how to go on, over a new phone's first film, and how to
  * come back, over the one after it. `components/feed/SwipeHint.tsx` draws them.
  *
- * And a third since phase1685: that a tap turns to a film's next picture,
+ * And a third since phase1685: that a tap turns to a film's next picture, and
+ * (phase1689) that a hold stops it,
  * once the two about the swipe are done with.
  */
 import type { PageStep } from "../gesture/page-layer";
@@ -22,7 +23,7 @@ export const SWIPE_HINTS: Record<
 > = {
 	on: { line: "Swipe for the next place", afterMs: 4000, step: 1 },
 	back: { line: "Swipe right to go back", afterMs: 2000, step: -1 },
-	turn: { line: "Tap for the next photo", afterMs: 2000 },
+	turn: { line: "Tap for next photo, hold to pause", afterMs: 2000 },
 };
 
 /** The way back and the tap go by themselves; the way on stays until it is done. */
