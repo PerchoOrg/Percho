@@ -10,11 +10,12 @@
  * Zillow and Redfin have it.
  *
  * `FilterBar` stands over the list or the map; `PlaceField` takes its place
- * while the box is in use (`PlacePage` is under it). The agent's Homes for
- * sale has both since phase1668, its box asking for an address.
+ * while the box is in use (`PlacePage` is under it). The agent's page of
+ * communities and homes has both (phase1668, phase1678), its box asking for an
+ * address too.
  */
 import { whereLabel } from "@percho/shared/finder";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
 	ActivityIndicator,
 	Pressable,
@@ -45,6 +46,7 @@ export function FilterBar({
 	onPlace,
 	onDone,
 	placeholder = PLACEHOLDER,
+	under,
 	lifted = false,
 }: {
 	among: Among;
@@ -56,6 +58,8 @@ export function FilterBar({
 	onDone?: () => void;
 	/** What the empty box says. */
 	placeholder?: string;
+	/** Between the box and the tags, which come and go. */
+	under?: ReactNode;
 	/** Over the map: each part is a white one of its own. */
 	lifted?: boolean;
 }) {
@@ -113,6 +117,7 @@ export function FilterBar({
 					</Text>
 				</Pressable>
 			</View>
+			{under}
 			{tags.length > 0 && (
 				<ScrollView
 					horizontal
