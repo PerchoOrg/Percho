@@ -4,11 +4,12 @@
  * first and chooses: every new home ticked, untick what does not fit, write a
  * line, send. It goes by the share sheet with the list's link — or, to a
  * client with a conversation, into it (phase1137); on the client's page the
- * sent homes are marked NEW. Unticked homes are passed over
- * and not offered again. Backing out changes nothing. "Don't send these"
- * passes over all of them (phase1168; owner: 「不知道怎么消除这个updates」 — it
- * was "Not now", which only went back, and Send needs one ticked): the
- * client's page has them all the same, among the homes for sale.
+ * sent homes are marked NEW. Opened, all of them are passed over and not
+ * offered again, in this list or another of the same client's, sent or not
+ * (phase1671; owner, 2027-01-01: 「点了review之后不管发不发都取消这个提示」 —
+ * until then backing out changed nothing, and only "Don't send these",
+ * phase1168, passed them over). The client's page has them all the same,
+ * among the homes for sale, and so has ＋ › Homes for sale.
  *
  * The homes stand under their community (phase947; owner: 「和community要关联
  * 一下」): its cover, name, figures and what the client said of it (liked /
@@ -88,9 +89,20 @@ export default function SendHomesScreen() {
 				router.back();
 				return;
 			}
-			setPick(r.data.pick);
+			const { pick } = r.data;
+			setPick(pick);
+			// Looked at. What is ticked is still sent from here; not saved, they
+			// are offered again.
+			if (pick.fresh.length > 0)
+				void sendPickHomes(
+					id,
+					[],
+					pick.fresh.map((h) => h.id),
+				).then((saved) => {
+					if (saved.ok) void loadPicks();
+				});
 		});
-	}, [id]);
+	}, [id, loadPicks]);
 
 	if (!pick) {
 		return (
@@ -179,7 +191,7 @@ export default function SendHomesScreen() {
 		if (!r.ok) {
 			Alert.alert(
 				"Sent, but not marked",
-				"The homes may show as new here again.",
+				`They may not show as NEW on ${firstName}’s page.`,
 			);
 		}
 		void loadPicks();
@@ -312,42 +324,45 @@ export default function SendHomesScreen() {
 						})}
 					</View>
 				))}
-				<View style={styles.field}>
-					<Text style={styles.fieldLabel}>Your message to {firstName}</Text>
-					<TextInput
-						style={styles.fieldInput}
-						value={said}
-						onChangeText={(t) => {
-							setEdited(true);
-							setMessage(t);
-						}}
-						multiline
-						maxLength={1000}
-					/>
-					{/* What goes under it, as the client will see it. */}
-					{pick.threadId ? null : (
-						<Text style={styles.link} numberOfLines={1}>
-							{url.replace(/^https?:\/\/(www\.)?/, "")}
-						</Text>
-					)}
-				</View>
-			</ScrollView>
-			<View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
-				<Pressable
-					style={[styles.cta, (sent.length === 0 || busy) && styles.ctaOff]}
-					onPress={send}
-					disabled={sent.length === 0 || busy}
-					accessibilityRole="button"
-				>
-					{busy ? (
-						<ActivityIndicator color={colors.onCard} />
-					) : (
-						<Text style={styles.ctaTxt}>
-							Send {sent.length} {sent.length === 1 ? "home" : "homes"}
-						</Text>
-					)}
-				</Pressable>
 				{pick.fresh.length > 0 ? (
+					<View style={styles.field}>
+						<Text style={styles.fieldLabel}>Your message to {firstName}</Text>
+						<TextInput
+							style={styles.fieldInput}
+							value={said}
+							onChangeText={(t) => {
+								setEdited(true);
+								setMessage(t);
+							}}
+							multiline
+							maxLength={1000}
+						/>
+						{/* What goes under it, as the client will see it. */}
+						{pick.threadId ? null : (
+							<Text style={styles.link} numberOfLines={1}>
+								{url.replace(/^https?:\/\/(www\.)?/, "")}
+							</Text>
+						)}
+					</View>
+				) : null}
+			</ScrollView>
+			{/* Opened again from an old notice: nothing to write or send. */}
+			{pick.fresh.length > 0 ? (
+				<View style={[styles.foot, { paddingBottom: insets.bottom + 12 }]}>
+					<Pressable
+						style={[styles.cta, (sent.length === 0 || busy) && styles.ctaOff]}
+						onPress={send}
+						disabled={sent.length === 0 || busy}
+						accessibilityRole="button"
+					>
+						{busy ? (
+							<ActivityIndicator color={colors.onCard} />
+						) : (
+							<Text style={styles.ctaTxt}>
+								Send {sent.length} {sent.length === 1 ? "home" : "homes"}
+							</Text>
+						)}
+					</Pressable>
 					<Pressable
 						onPress={() => void passOver()}
 						disabled={busy}
@@ -360,8 +375,8 @@ export default function SendHomesScreen() {
 								: "Don’t send these"}
 						</Text>
 					</Pressable>
-				) : null}
-			</View>
+				</View>
+			) : null}
 		</KeyboardAvoidingView>
 	);
 }

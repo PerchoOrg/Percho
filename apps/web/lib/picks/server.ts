@@ -1481,11 +1481,13 @@ export async function sendHomes(
   const row = await ownRow(agentId, id);
   if (!row) return null;
   const update: Database['public']['Tables']['community_picks']['Update'] = {
-    homes_sent: withAdded(row.homes_sent, sent),
     homes_skipped: withAdded(row.homes_skipped, skipped),
     updated_at: new Date().toISOString(),
   };
+  // Only when some are: passing over, which the app does as its page opens
+  // (phase1671), must not write back what was sent before a send it overlaps.
   if (sent.length > 0) {
+    update.homes_sent = withAdded(row.homes_sent, sent);
     update.homes_new = [...sent];
     update.sent_at = new Date().toISOString();
   }
@@ -1507,6 +1509,36 @@ export async function sendHomes(
     });
   }
   return pickDetail(agentId, id);
+}
+
+/**
+ * These homes are not new in these lists any more: the agent has looked at
+ * them for the same client in another list of theirs (phase1671). Two lists
+ * of the same communities offered each home twice.
+ */
+export async function passOver(
+  agentId: string,
+  ids: readonly string[],
+  homes: readonly string[],
+): Promise<void> {
+  if (ids.length === 0 || homes.length === 0) return;
+  const db = createUncachedServiceClient();
+  const { data, error } = await db
+    .from('community_picks')
+    .select('id, homes_skipped')
+    .eq('agent_id', agentId)
+    .in('id', [...ids]);
+  if (error) throw new Error(`community_picks pass over: ${error.message}`);
+  await Promise.all(
+    (data ?? []).map(async (row) => {
+      const { error: failed } = await db
+        .from('community_picks')
+        .update({ homes_skipped: withAdded(row.homes_skipped, homes) })
+        .eq('id', row.id)
+        .eq('agent_id', agentId);
+      if (failed) throw new Error(`community_picks pass over: ${failed.message}`);
+    }),
+  );
 }
 
 // ─── The client's page ───────────────────────────────────────────────────────

@@ -16,7 +16,7 @@
 import type { Client } from "@percho/shared/messages";
 import { greetingName } from "@percho/shared/picks";
 import { router, useLocalSearchParams } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Alert, Pressable, Share, StyleSheet, Text } from "react-native";
 import { ThreadBar } from "../../../components/messages/ThreadBar";
 import {
@@ -38,10 +38,10 @@ import {
 	updatePick,
 } from "../../../lib/agent/api";
 import {
+	homesToReview,
 	homesToSend,
 	inviteText,
 	linkToShare,
-	listsWithHomes,
 } from "../../../lib/agent/clients";
 import { sendPicksTo } from "../../../lib/agent/picks-to";
 import { CLIENTS, PICKS } from "../../../lib/agent/words";
@@ -248,19 +248,26 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 	);
 }
 
-/** "3 new homes to send · Review ›", a list at a time. */
+/**
+ * "3 new homes to send · Review ›", a list at a time. Tapped, it is gone,
+ * whether they are sent or not (phase1671; owner, 2027-01-01:
+ * 「点了review之后不管发不发都取消这个提示」): at once here, and for good by the
+ * page it opens, which tells the server they were looked at.
+ */
 function NewHomes({ lists }: { lists: readonly PickListItem[] }) {
-	const list = listsWithHomes(lists)[0];
-	if (!list) return null;
+	const [looked, setLooked] = useState<ReadonlySet<string>>(new Set());
+	const next = homesToReview(lists, looked);
+	if (!next) return null;
 	return (
 		<Pressable
 			style={({ pressed }) => [styles.homes, pressed && styles.down]}
-			onPress={() =>
-				router.push({ pathname: "/agent/picks/send", params: { id: list.id } })
-			}
+			onPress={() => {
+				setLooked(new Set([...looked, ...next.homes]));
+				router.push({ pathname: "/agent/picks/send", params: { id: next.id } });
+			}}
 			accessibilityRole="button"
 		>
-			<Text style={styles.homesTxt}>{homesToSend(list.newHomes)}</Text>
+			<Text style={styles.homesTxt}>{homesToSend(next.homes.length)}</Text>
 			<Text style={styles.homesTxt}>Review ›</Text>
 		</Pressable>
 	);

@@ -206,7 +206,8 @@ export const pickPatchSchema = z
 /** The agent sends some new homes and passes over the rest. */
 export const pickSendSchema = z.object({
   sent: z.array(z.string().uuid()).max(200),
-  skipped: z.array(z.string().uuid()).max(200),
+  // All there are, as the page opens (phase1671).
+  skipped: z.array(z.string().uuid()).max(1000),
   notify: z.literal(true).optional(),
 });
 
