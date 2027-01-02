@@ -83,34 +83,24 @@ function whereWords(places: readonly string[]): string | null {
 	return `${named.length} communities`;
 }
 
-/**
- * What the send screen says under its title (phase1047; owner, of "In t5, 4
- * communities I'd love to show you · since you last sent": 「4 community哪来的
- * 只看到一个」): the new homes and where, and that the rest of the list has
- * none — "1 new home in Reunion since you last sent the list. The other 3 on
- * it have nothing new."
- */
-export function newHomesSummary(
-	homes: number,
-	places: readonly string[],
-	onList: number,
-): string {
-	if (homes === 0) return "Nothing new since you last looked.";
-	const what = homes === 1 ? "1 new home" : `${homes} new homes`;
-	const where = whereWords(places);
-	const head = `${what}${where ? ` in ${where}` : ""} since you last sent the list.`;
-	const rest = onList - places.filter(Boolean).length;
-	return rest > 0
-		? `${head} The other ${rest} on it ${rest === 1 ? "has" : "have"} nothing new.`
-		: head;
+/** "New home for Tia", "3 new homes for Tia": the page that sends them (phase1672). */
+export function newHomesTitle(clientName: string, homes: number): string {
+	if (homes === 1) return `New home for ${clientName}`;
+	return `${homes > 1 ? `${homes} new` : "New"} homes for ${clientName}`;
 }
+
+/** Said over the buttons while some are not ticked: they are passed over. */
+export const leftOutLine = (out: number) =>
+	`The ${out === 1 ? "one" : out} you leave out won’t come up here again.`;
 
 /**
  * The message new homes go with, drafted in the agent's voice (phase947,
- * phase1047): the client greeted, where the homes are, what they are, where
- * to find them, a question back — "Hi Marcus, a new home just listed in
- * Reunion: 4 bd, 3 ba, $523,990.\nIt's marked NEW on your list below. Want
- * to go see it?"
+ * phase1047). In the app the homes stand under it as cards, so it says where
+ * they are and asks (phase1672): "Hi Marcus, here's a new one in Reunion. Want
+ * to go see it?" With a link it says what they are and where on the list to
+ * look: "Hi Marcus, there's a new home in Reunion: 4 bd, 3 ba, $523,990.\nIt's
+ * marked NEW on your list below. Want to go see it?" Neither says "just
+ * listed": a home new to the list may have been for sale for weeks.
  */
 export function newHomesMessage(
 	clientName: string,
@@ -120,9 +110,17 @@ export function newHomesMessage(
 		baths: number | null;
 	}[],
 	places: readonly string[],
+	byLink: boolean,
 ): string {
+	if (homes.length === 0) return "";
+	const hi = `Hi ${greetingName(clientName)},`;
 	const one = homes.length === 1 ? homes[0] : undefined;
 	const where = whereWords(places) ?? "your communities";
+	const ask = one ? "Want to go see it?" : "Which ones would you like to see?";
+	if (!byLink) {
+		const what = one ? "here's a new one" : `here are ${homes.length} new ones`;
+		return `${hi} ${what} in ${where}. ${ask}`;
+	}
 	const prices = homes
 		.map((h) => h.price)
 		.filter((n): n is number => n !== null)
@@ -142,14 +140,13 @@ export function newHomesMessage(
 			: low === high
 				? usdShort(low)
 				: `${usdShort(low)} to ${usdShort(high)}`;
-	const what = one ? "a new home" : `${homes.length} new homes`;
-	const lead = `Hi ${greetingName(clientName)}, ${what} just listed in ${where}${
+	const what = one
+		? "there's a new home"
+		: `there are ${homes.length} new homes`;
+	const lead = `${hi} ${what} in ${where}${
 		detail ? `${one ? ":" : ","} ${detail}` : ""
 	}.`;
-	const ask = one
-		? "It's marked NEW on your list below. Want to go see it?"
-		: "They're marked NEW on your list below. Which ones would you like to see?";
-	return `${lead}\n${ask}`;
+	return `${lead}\n${one ? "It's" : "They're"} marked NEW on your list below. ${ask}`;
 }
 
 /**

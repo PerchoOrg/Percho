@@ -15,6 +15,8 @@
 export const MESSAGE_MAX = 2000;
 /** The photos and videos of one message, at most (phase1174). */
 export const MEDIA_MAX = 6;
+/** Homes an agent sends at once, at most: each is a card of its own in the conversation. */
+export const HOMES_MAX = 5;
 /** A video in a message, at most, in seconds. */
 export const VIDEO_MAX_S = 60;
 /** One file of a message, at most: the bucket's own limit. */
