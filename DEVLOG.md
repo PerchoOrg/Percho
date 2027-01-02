@@ -29,6 +29,26 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 02:28 UTC — phase1666: a demo of the agent's Homes page with the box and the Filters of Communities
+
+**Objective**: the owner, over two screenshots of the page an agent picks homes to send from: why does the search box still say community and city, 「你再重新 review 一下这部分」, and its filtering 「和 Community 那边的 Filtering 应该大体上是一致的。你再出个方案给我看看」. A page to look at; no app code.
+**Actions**: `/demos/share-homes-v1`: one phone that answers, over the 4,419 homes active at 02:20 UTC (read once with the public key; each home's conditions from `/api/mobile/finder/homes`, its community's from the data of `/demos/search-live-v2`). The client is made up.
+**Found**, in `app/agent/client-homes.tsx`, `HomeFiltersSheet.tsx` and `lib/agent/home-search.ts`, which phase1653 did not touch:
+- The box is a filter by words over address, community and city, so its hint had to name all three. It does not find an FMLS number or a high school.
+- Where in Filters offers only the cities of the communities in lists already sent to that client (`whereOptions`, `picked`): three in the screenshot. The homes are in 81 cities.
+- Filters lack the kind of home, lot, year built, what the home and its community have, HOA, schools and the drive; the price cannot be typed.
+- The brokerage and the FMLS number are on one line and cut in five of the six rows of the screenshot.
+- A sixth home tapped does nothing and says nothing (`HOMES_MAX`).
+**Decisions, put to him**:
+- The box says "Address or FMLS #" and opens the page Communities has for a place (`PlacePage`), with the communities the client liked on top; a community can be chosen as a place. Where leaves Filters.
+- Filters are Communities' own page, in its order, with one more row, Listed, after Home type. Green tags under the box.
+- The credit wraps; the homes ticked stand over the button with "2 of 5", and at five the others are greyed.
+- Active homes only, as now: Communities count pending ones too.
+- The title is "Homes for sale", as phase1662.1 has it since.
+**Checks**: the counts of four mixes against a second count from the raw rows; Hoschton, 5+ beds, 4+ baths is 25, as on his phone. Walked in headless Chrome at 960 and as an iPhone 14.
+**To build it, on his word**: `homesToSearch` has to send each home's conditions too (kind, lot, year, HOA, traits, high school, its community's id), so a server change first and then an OTA; older apps ignore the new fields. About 2 MB before compression today, so measure it before and after.
+**Next steps**: his answer.
+
 ## 2027-01-02 02:25 UTC — phase1662.1: a conversation's name opens the person's page, and its ＋ says Community Picks and Homes for sale
 
 **Objective**: the owner chose 「a」 of `/demos/chat-menus-v1`. His words on the old page: the ＋'s names must be those of the rest of the app, and a "…" with Same person as / Report / Block is something he has never seen in a chat.
