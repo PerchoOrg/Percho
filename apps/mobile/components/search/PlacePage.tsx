@@ -30,6 +30,7 @@ import {
 import { colors } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
+import { TickButton } from "../agent/picks/flow-ui";
 import { SheetFoot } from "./SheetFoot";
 import { Pill, Pills } from "./options";
 
@@ -40,8 +41,7 @@ export function PlacePage({
 	filters,
 	onChange,
 	onCommunity,
-	isOn,
-	full = false,
+	pick,
 	onDone,
 	first,
 	nothing = "Nothing by that name yet.",
@@ -58,10 +58,13 @@ export function PlacePage({
 	onChange: (where: string[]) => void;
 	/** A row with no key of its own; where every row has one, there is none. */
 	onCommunity?: (row: WhereRow) => void;
-	/** Whether a community is picked, where they are. */
-	isOn?: (id: string) => boolean;
-	/** As many are picked as can be: another is greyed. */
-	full?: boolean;
+	/** Where communities are picked: the circle beside each (phase1676). */
+	pick?: {
+		isOn: (id: string) => boolean;
+		/** As many are picked as can be. */
+		full: boolean;
+		onPick: (id: string) => void;
+	};
 	onDone: () => void;
 	/** A group over the parts of Atlanta, with nothing typed. */
 	first?: { title: string; chips: readonly WhereChip[] };
@@ -112,10 +115,40 @@ export function PlacePage({
 				{typed.trim() ? (
 					<>
 						{rows.map((row) => {
-							const on = row.key
-								? where.includes(row.key)
-								: (isOn?.(row.id) ?? false);
-							const off = full && !on && !row.key;
+							const words = (
+								<>
+									<Text style={styles.name} numberOfLines={1}>
+										{row.name}
+									</Text>
+									<Text style={styles.sub} numberOfLines={1}>
+										{row.sub}
+									</Text>
+								</>
+							);
+							if (pick && !row.key) {
+								const on = pick.isOn(row.id);
+								return (
+									<View key={row.id} style={styles.row}>
+										<Pressable
+											style={({ pressed }) => [
+												styles.opens,
+												pressed && styles.pressed,
+											]}
+											onPress={() => onCommunity?.(row)}
+											accessibilityRole="button"
+										>
+											{words}
+										</Pressable>
+										<TickButton
+											on={on}
+											blocked={pick.full && !on}
+											label={row.name}
+											onPress={() => pick.onPick(row.id)}
+										/>
+									</View>
+								);
+							}
+							const on = row.key !== undefined && where.includes(row.key);
 							return (
 								<Pressable
 									key={row.id}
@@ -123,18 +156,10 @@ export function PlacePage({
 									onPress={() =>
 										row.key ? toggle(row.key) : onCommunity?.(row)
 									}
-									disabled={off}
 									accessibilityRole="button"
-									accessibilityState={{ selected: on, disabled: off }}
+									accessibilityState={{ selected: on }}
 								>
-									<View style={[styles.words, off && styles.off]}>
-										<Text style={styles.name} numberOfLines={1}>
-											{row.name}
-										</Text>
-										<Text style={styles.sub} numberOfLines={1}>
-											{row.sub}
-										</Text>
-									</View>
+									<View style={styles.words}>{words}</View>
 									{on && <Text style={styles.tick}>✓</Text>}
 								</Pressable>
 							);
@@ -195,7 +220,13 @@ const styles = StyleSheet.create({
 		borderBottomColor: colors.border,
 	},
 	words: { flex: 1, minWidth: 0 },
-	off: { opacity: 0.35 },
+	opens: {
+		flex: 1,
+		minWidth: 0,
+		alignSelf: "stretch",
+		justifyContent: "center",
+	},
+	pressed: { opacity: 0.6 },
 	name: { ...textStyles.headline, fontSize: 16, color: colors.ink },
 	sub: { ...textStyles.footnote, fontSize: 14, color: colors.ink2 },
 	tick: { fontSize: 18, fontWeight: "700", color: colors.accent },
