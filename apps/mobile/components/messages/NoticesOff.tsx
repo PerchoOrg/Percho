@@ -6,19 +6,47 @@
  * app said so. Both sides have it: the agent is told of a shortlist the same
  * way. Gone as soon as they are on; a build that cannot be pushed to shows
  * nothing.
+ *
+ * phase1657 (owner 2027-01-01, 「做」 on `/demos/notices-on-v1`; that day three
+ * messages rang no phone): it stands over the list of messages too, so it is
+ * seen with no conversation opened. And with a message of theirs on the screen
+ * the phone asks by itself, if it never has: that is when it is plain what the
+ * question is for, and iOS asks once.
  */
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { AppState, Linking, Pressable, StyleSheet, View } from "react-native";
-import { type PushState, askForPush, pushState } from "../../lib/push/device";
+import {
+	type PushState,
+	askForPush,
+	askForPushOnce,
+	pushState,
+} from "../../lib/push/device";
 import { colors, radii } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 
-export function NoticesOff({ name }: { name: string }) {
+export function NoticesOff({
+	line,
+	ask = false,
+	inList = false,
+}: {
+	/** "Notifications are off. You won't hear when Grace writes." */
+	line: string;
+	/** A message of theirs is on the screen: ask, if this phone never has. */
+	ask?: boolean;
+	/** Over a list, on its page's own margins. */
+	inList?: boolean;
+}) {
 	const [state, setState] = useState<PushState | null>(null);
 	const read = useCallback(() => void pushState().then(setState), []);
-	useFocusEffect(read);
+	useFocusEffect(
+		useCallback(() => {
+			// Read once the question is answered: the line is not behind it.
+			if (ask) void askForPushOnce().then(read);
+			else read();
+		}, [ask, read]),
+	);
 	// Back from Settings, where they may have been turned on.
 	useEffect(() => {
 		const sub = AppState.addEventListener("change", (s) => {
@@ -34,10 +62,8 @@ export function NoticesOff({ name }: { name: string }) {
 		read();
 	};
 	return (
-		<View style={styles.band}>
-			<Text
-				style={styles.line}
-			>{`Notifications are off. You won't hear when ${name} writes.`}</Text>
+		<View style={[styles.band, inList && styles.inList]}>
+			<Text style={styles.line}>{line}</Text>
 			<Pressable
 				onPress={() => void turnOn()}
 				hitSlop={12}
@@ -61,6 +87,7 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 14,
 		paddingVertical: 11,
 	},
+	inList: { marginHorizontal: 0, marginTop: 0, marginBottom: 10 },
 	line: { ...textStyles.footnote, color: colors.ink2, flex: 1 },
 	on: { ...textStyles.footnote, fontWeight: "700", color: colors.accent },
 });

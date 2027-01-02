@@ -26,6 +26,7 @@ import {
 } from "../../../components/messages/ThreadPage";
 import { PageBar } from "../../../components/page-bar/PageBar";
 import { useConversation } from "../../../hooks/use-conversation";
+import { useThreadMoves } from "../../../hooks/use-thread-moves";
 import {
 	type ClientDetail,
 	type PickListItem,
@@ -101,6 +102,7 @@ function ClientThread({ id, userId }: { id: string; userId: string }) {
 	});
 	const page = c.page;
 	const client: Client | null = page?.client ?? kept ?? null;
+	useThreadMoves(client?.threadId ?? null, c.reload);
 	const who = client ? greetingName(client.name) : "";
 
 	/** The invitation and their list's link, by the share sheet; a list not yet shared is, by this. */

@@ -9,6 +9,8 @@ export type PushState = "on" | "ask" | "off";
 
 export async function askForPush(): Promise<void> {}
 
+export async function askForPushOnce(): Promise<void> {}
+
 export async function pushState(): Promise<PushState | null> {
 	return null;
 }

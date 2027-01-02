@@ -22,6 +22,15 @@ export const MEDIA_MAX_BYTES = 50 * 1024 * 1024;
 /** A buyer's name, at most. */
 export const BUYER_NAME_MAX = 80;
 
+/**
+ * Where the server calls that a conversation has something new, and a phone
+ * with it on the screen listens (phase1659). The call says that and nothing
+ * else: no words and no names are in it, and the phone reads the conversation
+ * by its own route, as ever.
+ */
+export const threadTopic = (threadId: string) => `thread:${threadId}`;
+export const THREAD_MOVED = "moved";
+
 export const QUESTION_KEYS = [
 	"visit",
 	"unseen",
