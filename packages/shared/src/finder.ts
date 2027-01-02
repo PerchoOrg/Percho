@@ -129,7 +129,9 @@ export interface FinderFilters {
 	 * a whole part of the metro ("|north"), a city with its state
 	 * ("Seattle|WA"), a metro area ("Greater Seattle|greater-seattle-wa"), and
 	 * since phase1653 a school district ("Forsyth County Schools|district") or a
-	 * high school with its county ("Walton High School|high:Cobb").
+	 * high school with its county ("Walton High School|high:Cobb"). Where homes
+	 * themselves are chosen (phase1668), one community too
+	 * ("Windward|community:<id>").
 	 * What stands before the bar is what a button says, in every build.
 	 */
 	where: readonly string[];
@@ -229,6 +231,11 @@ export const districtKey = (district: string): string =>
 export const highKey = (name: string, county: string): string =>
 	`${name}|high:${county}`;
 export const isHighKey = (key: string): boolean => key.includes("|high:");
+/** A Where key for one community, by its id (phase1668). */
+export const communityKey = (name: string, id: string): string =>
+	`${name}|community:${id}`;
+export const isCommunityKey = (key: string): boolean =>
+	key.includes("|community:");
 
 /** A Where key taken apart: its name, and what it says of where that is. */
 interface WhereKey {
@@ -237,6 +244,8 @@ interface WhereKey {
 	state?: string;
 	area?: string;
 	district?: true;
+	/** A community's id. */
+	community?: string;
 }
 /** A sheet asks a key of every place, for every option it draws. */
 const apart = new Map<string, WhereKey>();
@@ -255,7 +264,9 @@ function whereKey(key: string): WhereKey {
 					? { state: at }
 					: at === "district"
 						? { district: true as const }
-						: { area: at }),
+						: at.startsWith("community:")
+							? { community: at.slice("community:".length) }
+							: { area: at }),
 	};
 	apart.set(key, read);
 	return read;
@@ -270,7 +281,8 @@ const sameCity = (a: string, b: string): boolean =>
  * homes (`finder-homes.ts`), and is never true here.
  */
 export function whereHas(p: FinderPlace, key: string): boolean {
-	const { name, part, state, area, district } = whereKey(key);
+	const { name, part, state, area, district, community } = whereKey(key);
+	if (community) return p.id === community;
 	if (district) {
 		return (
 			p.features.district !== undefined &&
