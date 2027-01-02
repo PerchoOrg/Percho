@@ -8,8 +8,8 @@
  * Saved (phase1172; `app/messages/saved.tsx`) — or, when the reader is an agent
  * themselves, Community Picks and homes as their own clients' page does
  * (phase1179; owner: 「如果我是agent 身份 那就可以发communities / homes. 不论对方是
- * 什么身份」; a list since phase1669, and one community by itself again beside
- * it since phase1673).
+ * 什么身份」; a list since phase1669, and communities by themselves again, on one
+ * page with the homes, since phase1678).
  */
 import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
@@ -28,7 +28,7 @@ import { openedThreads } from "../../hooks/use-person";
 import { useThreadMoves } from "../../hooks/use-thread-moves";
 import type { Result } from "../../lib/agent/api";
 import { sendPicksTo } from "../../lib/agent/picks-to";
-import { ONE_COMMUNITY, PICKS } from "../../lib/agent/words";
+import { CARDS, PICKS } from "../../lib/agent/words";
 import { actOnThread, getThread, sendMessage } from "../../lib/messages/api";
 import { agentMark } from "../../lib/messages/marks";
 import { sendMedia } from "../../lib/messages/send-media";
@@ -158,18 +158,10 @@ function Thread({ id, userId }: { id: string; userId: string }) {
 											sendPicksTo(userId, { name: agent.name, threadId: id }),
 									},
 									{
-										label: ONE_COMMUNITY,
+										label: CARDS,
 										onPress: () =>
 											router.push({
-												pathname: "/agent/client-community",
-												params: { agentId: agent.id, name: agent.name },
-											}),
-									},
-									{
-										label: "Homes for sale",
-										onPress: () =>
-											router.push({
-												pathname: "/agent/client-homes",
+												pathname: "/agent/client-places",
 												params: { agentId: agent.id, name: agent.name },
 											}),
 									},
