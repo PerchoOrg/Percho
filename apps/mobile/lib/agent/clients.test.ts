@@ -6,6 +6,7 @@ import {
 	clientLine,
 	homesToSend,
 	inviteText,
+	joinedLine,
 	linkToShare,
 	listsWithHomes,
 	threadOf,
@@ -234,5 +235,25 @@ describe("inviteText", () => {
 		expect(inviteText("Vivian", null)).toBe(
 			"Vivian, I sent you a message on Percho. Get the app to read it and reply: https://www.percho.co/app?s=invite",
 		);
+	});
+});
+
+describe("joinedLine", () => {
+	const joined = { at: at(21), by: "picks" as const, doubt: false };
+	it("says that they joined", () => {
+		expect(joinedLine("Lily Chen", { ...joined, name: "lily chen " })).toBe(
+			"Joined from your link",
+		);
+		expect(joinedLine("Lily Chen", { ...joined, name: null })).toBe(
+			"Joined from your link",
+		);
+	});
+	it("names the account where it goes by another name", () => {
+		expect(joinedLine("Wang", { ...joined, name: "Tia" })).toBe(
+			"Tia in the app · joined from your link",
+		);
+	});
+	it("is nothing with no account", () => {
+		expect(joinedLine("Lily Chen", null)).toBeNull();
 	});
 });

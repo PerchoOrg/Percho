@@ -7,7 +7,7 @@
  *   Daniel     Sat       You: Yes, see you at 2.
  *   Sarah      Thu       Watched 3 of 4 · 1 note
  */
-import type { Client, ThreadMark } from "@percho/shared/messages";
+import type { Client, ClientPage, ThreadMark } from "@percho/shared/messages";
 import { lastLine, rowTime } from "../messages/thread";
 import type { PickListItem } from "./api";
 
@@ -32,6 +32,22 @@ export const marksOf = (pick: PickListItem): ThreadMark[] =>
 		cover: m.cover,
 		answer: m.answer ?? m.verdict,
 	}));
+
+/**
+ * Under a client's name on their own page (phase1662): that their account
+ * joined by the agent's link, and what it calls itself where that is not what
+ * the agent does. Null with no account, or when they wrote first.
+ */
+export function joinedLine(
+	name: string,
+	joined: ClientPage["joined"],
+): string | null {
+	if (!joined) return null;
+	const own = joined.name?.trim();
+	return own && own.toLowerCase() !== name.trim().toLowerCase()
+		? `${own} in the app · joined from your link`
+		: "Joined from your link";
+}
 
 /** "3 new homes to send" */
 export const homesToSend = (n: number) =>

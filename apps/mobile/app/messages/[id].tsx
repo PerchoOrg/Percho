@@ -14,6 +14,7 @@ import type { BuyerThreadPage, MessageAgent } from "@percho/shared/messages";
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback } from "react";
 import { useTx } from "../../components/Text";
+import type { PlusItem } from "../../components/messages/ComposerPlus";
 import { ThreadBar } from "../../components/messages/ThreadBar";
 import {
 	MessageFoot,
@@ -22,12 +23,11 @@ import {
 } from "../../components/messages/ThreadPage";
 import { PageBar } from "../../components/page-bar/PageBar";
 import { useConversation } from "../../hooks/use-conversation";
+import { openedThreads } from "../../hooks/use-person";
 import { useThreadMoves } from "../../hooks/use-thread-moves";
 import type { Result } from "../../lib/agent/api";
-import { callAgent, emailAgent } from "../../lib/agent/contact";
 import { actOnThread, getThread, sendMessage } from "../../lib/messages/api";
 import { agentMark } from "../../lib/messages/marks";
-import { openMenu, safetyItems } from "../../lib/messages/menu";
 import { sendMedia } from "../../lib/messages/send-media";
 import { firstName } from "../../lib/messages/thread";
 import { useAgentStore } from "../../state/agent";
@@ -74,10 +74,9 @@ function Thread({ id }: { id: string }) {
 		(opened: BuyerThreadPage) => {
 			markRead(id);
 			const me = useAuthStore.getState().session?.user.id;
-			if (me)
-				useInboxMarks
-					.getState()
-					.setUnread(me, agentMark(opened.agent.id), false);
+			if (!me) return;
+			openedThreads.set(`${me}:${id}`, opened);
+			useInboxMarks.getState().setUnread(me, agentMark(opened.agent.id), false);
 		},
 		[markRead, id],
 	);
@@ -93,29 +92,17 @@ function Thread({ id }: { id: string }) {
 	const agent: MessageAgent | null = c.page?.agent ?? kept?.agent ?? null;
 	const page = c.page;
 
-	const more = () => {
-		if (!agent || !page) return;
-		const { phone, email } = agent;
-		openMenu(
-			[
-				...(phone
-					? [{ label: `Call ${phone}`, go: () => callAgent(phone) }]
-					: []),
-				{ label: `Email ${email}`, go: () => emailAgent(email) },
-				...safetyItems({
-					name: firstName(agent.name),
-					blockedByMe: page.blocked === "me",
-					act: async (action) => {
-						const r = await actOnThread(id, action);
-						if (r.ok && action !== "report") c.reload();
-						return r;
-					},
-					say,
-				}),
-			],
-			say,
-		);
-	};
+	/** The ＋'s photos and videos. */
+	const media = (agentId: string): PlusItem => ({
+		label: "Photos and videos",
+		onPress: () =>
+			void sendMedia(
+				c,
+				(messageId, files) =>
+					sendMessage({ id: messageId, agentId, body: "", media: files }),
+				say,
+			),
+	});
 
 	return (
 		<ThreadPage
@@ -127,7 +114,15 @@ function Thread({ id }: { id: string }) {
 						photoUrl={agent.photoUrl}
 						phone={agent.phone}
 						onBack={leave}
-						{...(page ? { onMore: more } : {})}
+						{...(page
+							? {
+									onPerson: () =>
+										router.push({
+											pathname: "/messages/about/[id]",
+											params: { id },
+										}),
+								}
+							: {})}
 					/>
 				) : (
 					<PageBar onBack={leave} title="Messages" collapsed />
@@ -157,25 +152,10 @@ function Thread({ id }: { id: string }) {
 						void actOnThread(id, "unblock").then(() => c.reload())
 					}
 					conversation={c}
-					plus={[
-						{
-							label: "Photos and videos",
-							onPress: () =>
-								void sendMedia(
-									c,
-									(messageId, media) =>
-										sendMessage({
-											id: messageId,
-											agentId: agent.id,
-											body: "",
-											media,
-										}),
-									say,
-								),
-						},
+					plus={
 						// An agent sends communities and homes whoever they write to
 						// (phase1179); anybody else, a place from their Saved.
-						...(iAmAgent
+						iAmAgent
 							? [
 									{
 										label: "Communities",
@@ -186,15 +166,17 @@ function Thread({ id }: { id: string }) {
 											}),
 									},
 									{
-										label: "Homes",
+										label: "Homes for sale",
 										onPress: () =>
 											router.push({
 												pathname: "/agent/client-homes",
 												params: { agentId: agent.id, name: agent.name },
 											}),
 									},
+									media(agent.id),
 								]
 							: [
+									media(agent.id),
 									{
 										label: "From Saved",
 										onPress: () =>
@@ -203,8 +185,8 @@ function Thread({ id }: { id: string }) {
 												params: { agentId: agent.id },
 											}),
 									},
-								]),
-					]}
+								]
+					}
 				/>
 			) : null}
 		</ThreadPage>
