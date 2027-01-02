@@ -6,7 +6,7 @@
  * Several can be chosen; what is stays at the top, and the button at the foot
  * says how many communities that leaves.
  */
-import { type FinderFilters, whereLabel } from "@percho/shared/finder";
+import { whereLabel } from "@percho/shared/finder";
 import { whereToggled } from "@percho/shared/finder-homes";
 import { type ReactNode, useMemo } from "react";
 import {
@@ -16,7 +16,12 @@ import {
 	StyleSheet,
 	View,
 } from "react-native";
-import { type Among, leavesNone, showWords } from "../../lib/search/among";
+import {
+	type Among,
+	type Asked,
+	leavesNone,
+	showWords,
+} from "../../lib/search/among";
 import {
 	type WhereChip,
 	type WhereRow,
@@ -38,6 +43,8 @@ export function PlacePage({
 	isOn,
 	full = false,
 	onDone,
+	first,
+	nothing = "Nothing by that name yet.",
 	after,
 	under,
 	bottom,
@@ -46,15 +53,20 @@ export function PlacePage({
 	/** What the words name (`whereNamed`). */
 	rows: readonly WhereRow[];
 	among: Among;
-	filters: FinderFilters;
+	filters: Asked;
 	/** A place was chosen or taken out: the words that found it are done with. */
 	onChange: (where: string[]) => void;
-	onCommunity: (row: WhereRow) => void;
+	/** A row with no key of its own; where every row has one, there is none. */
+	onCommunity?: (row: WhereRow) => void;
 	/** Whether a community is picked, where they are. */
 	isOn?: (id: string) => boolean;
 	/** As many are picked as can be: another is greyed. */
 	full?: boolean;
 	onDone: () => void;
+	/** A group over the parts of Atlanta, with nothing typed. */
+	first?: { title: string; chips: readonly WhereChip[] };
+	/** What is said when the words name no place; null when something else answers them. */
+	nothing?: string | null;
 	/** The last row under what is typed. */
 	after?: ReactNode;
 	/** Under the places, with nothing typed. */
@@ -68,7 +80,11 @@ export function PlacePage({
 	);
 	const toggle = (key: string) =>
 		onChange(whereToggled(among.places, where, key));
-	const seen = new Set([...chips.parts, ...chips.cities].map((c) => c.key));
+	const seen = new Set(
+		[...(first?.chips ?? []), ...chips.parts, ...chips.cities].map(
+			(c) => c.key,
+		),
+	);
 	const others = where
 		.filter((key) => !seen.has(key))
 		.map((key) => ({ key, label: whereLabel(key) }));
@@ -104,7 +120,9 @@ export function PlacePage({
 								<Pressable
 									key={row.id}
 									style={styles.row}
-									onPress={() => (row.key ? toggle(row.key) : onCommunity(row))}
+									onPress={() =>
+										row.key ? toggle(row.key) : onCommunity?.(row)
+									}
 									disabled={off}
 									accessibilityRole="button"
 									accessibilityState={{ selected: on, disabled: off }}
@@ -121,8 +139,8 @@ export function PlacePage({
 								</Pressable>
 							);
 						})}
-						{rows.length === 0 && (
-							<Text style={styles.none}>Nothing by that name yet.</Text>
+						{rows.length === 0 && nothing && (
+							<Text style={styles.none}>{nothing}</Text>
 						)}
 						{after}
 					</>
@@ -130,6 +148,12 @@ export function PlacePage({
 					<>
 						{others.length > 0 && (
 							<View style={styles.others}>{pills(others)}</View>
+						)}
+						{first && first.chips.length > 0 && (
+							<>
+								<Text style={styles.group}>{first.title}</Text>
+								{pills(first.chips)}
+							</>
 						)}
 						<Text style={styles.group}>Parts of Atlanta</Text>
 						{pills(chips.parts)}

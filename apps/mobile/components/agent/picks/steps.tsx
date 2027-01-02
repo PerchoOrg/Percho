@@ -67,7 +67,7 @@ import { PlacePage } from "../../search/PlacePage";
 import { VIEW_SWITCH_HEIGHT, ViewSwitch } from "../../search/ViewSwitch";
 import { ClientLanguage } from "./ClientLanguage";
 import { type KeptMap, PicksMap } from "./PicksMap";
-import { Question, type QuestionButton, Tick, ui } from "./flow-ui";
+import { CoverTray, Question, type QuestionButton, Tick, ui } from "./flow-ui";
 
 // ─── 1. Clients ─────────────────────────────────────────────────────────────
 
@@ -632,21 +632,12 @@ function SearchIcon() {
 export function Tray({ chosen }: { chosen: readonly PickTile[] }) {
 	const over = chosen.length - PICKS_MAX;
 	return (
-		<View style={s.tray}>
-			<View style={s.trayCovers}>
-				{chosen.slice(0, 7).map((p) => (
-					<Image
-						resizeMethod="resize"
-						key={p.id}
-						source={{ uri: coverWideUrl(p.cover) }}
-						style={s.trayCover}
-					/>
-				))}
-			</View>
-			<Text style={s.trayCount}>
-				{over > 0 ? `Take out ${over}` : `${chosen.length} of ${PICKS_MAX}`}
-			</Text>
-		</View>
+		<CoverTray
+			covers={chosen
+				.slice(0, 7)
+				.map((p) => ({ id: p.id, uri: coverWideUrl(p.cover) }))}
+			count={over > 0 ? `Take out ${over}` : `${chosen.length} of ${PICKS_MAX}`}
+		/>
 	);
 }
 
@@ -1041,21 +1032,6 @@ const s = StyleSheet.create({
 		paddingBottom: 10,
 	},
 	tile: { flex: 1, maxWidth: "50%" },
-	tray: { flexDirection: "row", alignItems: "center", gap: 10 },
-	trayCovers: {
-		flex: 1,
-		flexDirection: "row",
-		gap: 5,
-		alignItems: "center",
-		minHeight: 30,
-	},
-	trayCover: {
-		width: 30,
-		height: 30,
-		borderRadius: 7,
-		backgroundColor: colors.surface2,
-	},
-	trayCount: { ...textStyles.headline, fontSize: 15, color: colors.accent },
 	bigInput: {
 		...textStyles.title2,
 		fontSize: 20,

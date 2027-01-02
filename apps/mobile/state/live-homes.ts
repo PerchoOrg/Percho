@@ -56,16 +56,26 @@ async function readKept(): Promise<void> {
 		useLiveHomesStore.setState({ homes: kept.places, at: kept.at });
 }
 
-async function ask(): Promise<void> {
+/** The server's answer, or a throw; `ids`, with which listing each home is (the agent's Homes for sale). */
+export async function askHomes(ids = false) {
 	const abort = new AbortController();
 	const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
-	useLiveHomesStore.setState({ failed: false });
 	try {
-		const res = await fetch(liveHomesUrl(), { signal: abort.signal });
+		const res = await fetch(liveHomesUrl(ids), { signal: abort.signal });
 		if (!res.ok) throw new Error(`live homes ${res.status}`);
 		const text = await res.text();
 		const read = parseLiveHomes(JSON.parse(text));
 		if (!read) throw new Error("live homes unreadable");
+		return { text, read };
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+async function ask(): Promise<void> {
+	useLiveHomesStore.setState({ failed: false });
+	try {
+		const { text, read } = await askHomes();
 		asked = Date.now();
 		// The same answer again, off the edge: nothing is drawn again.
 		if (read.at === useLiveHomesStore.getState().at) return;
@@ -74,8 +84,6 @@ async function ask(): Promise<void> {
 	} catch (err) {
 		console.warn("[live homes] read failed", err);
 		useLiveHomesStore.setState({ failed: true });
-	} finally {
-		clearTimeout(timer);
 	}
 }
 

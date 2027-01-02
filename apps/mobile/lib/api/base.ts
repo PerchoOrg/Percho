@@ -56,9 +56,12 @@ export function savedPlacesUrl(
 	return `${apiBase()}/api/mobile/${path}?ids=${ids.join(",")}`;
 }
 
-/** `/api/mobile/finder/homes` — every home for sale or under contract, as Filters read them (phase1653). */
-export function liveHomesUrl(): string {
-	return `${apiBase()}/api/mobile/finder/homes`;
+/**
+ * `/api/mobile/finder/homes` — every home for sale or under contract, as
+ * Filters read them (phase1653); `ids`, with which listing each is (phase1668).
+ */
+export function liveHomesUrl(ids = false): string {
+	return `${apiBase()}/api/mobile/finder/homes${ids ? "?ids=1" : ""}`;
 }
 
 /**

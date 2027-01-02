@@ -25,10 +25,11 @@ export function Segments({
 	any,
 }: {
 	options: readonly Option[];
-	any?: { on: boolean; onPress: () => void };
+	any?: { on: boolean; onPress: () => void; label?: string };
 }) {
+	const anyLabel = any?.label ?? "Any";
 	// "Cualquiera" needs more than one part's share of the line.
-	const long = useTx()("Any").length > 6;
+	const long = useTx()(anyLabel).length > 6;
 	return (
 		<View style={styles.line}>
 			{any && (
@@ -44,7 +45,7 @@ export function Segments({
 						adjustsFontSizeToFit
 						minimumFontScale={0.8}
 					>
-						Any
+						{anyLabel}
 					</Text>
 				</Pressable>
 			)}

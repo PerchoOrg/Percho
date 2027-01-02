@@ -13,7 +13,8 @@ import { type LiveHomesDTO, toRow } from '@percho/shared/finder-homes';
 /** The widest: every filmed community, which is what Search and the agent's Picks find among. */
 const STAGE = 4;
 
-export async function readLiveHomes(): Promise<LiveHomesDTO> {
+/** `ids`: with which listing each home is, for the agent's Homes for sale (phase1668). */
+export async function readLiveHomes({ ids: named = false } = {}): Promise<LiveHomesDTO> {
   const at = new Date().toISOString();
   const { communities } = await loadCatalogue({ stage: STAGE, homes: false });
   const ids = communities.map((c) => c.id);
@@ -24,7 +25,7 @@ export async function readLiveHomes(): Promise<LiveHomesDTO> {
       db
         .from('listings')
         .select(
-          'community_id, status, price, beds, baths, sqft, lot_size, year_built, kind:home_details->kind, main_beds:home_details->levels->main->beds, stories:home_details->features->stories, basement:home_details->features->basement, garage:home_details->garageSpaces, private_pool:home_details->privatePool, pool:home_details->features->pool, shared:home_details->communityFeatures, condition:home_details->features->condition, hoa:home_details->hoa, high:home_details->schools->>high',
+          'id, community_id, status, price, beds, baths, sqft, lot_size, year_built, kind:home_details->kind, main_beds:home_details->levels->main->beds, stories:home_details->features->stories, basement:home_details->features->basement, garage:home_details->garageSpaces, private_pool:home_details->privatePool, pool:home_details->features->pool, shared:home_details->communityFeatures, condition:home_details->features->condition, hoa:home_details->hoa, high:home_details->schools->>high',
         )
         .in('community_id', batch)
         .in('status', ['active', 'pending'])
@@ -47,7 +48,10 @@ export async function readLiveHomes(): Promise<LiveHomesDTO> {
   const places: LiveHomesDTO['places'] = Object.fromEntries(
     ids.map((id) => [
       id,
-      { has: SEARCH_AMENITIES.filter((a) => has.get(id)?.includes(a)), homes: [] },
+      {
+        has: SEARCH_AMENITIES.filter((a) => has.get(id)?.includes(a)),
+        homes: [],
+      },
     ]),
   );
   const schoolAt = new Map<string, number>();
@@ -56,7 +60,8 @@ export async function readLiveHomes(): Promise<LiveHomesDTO> {
     const high = keyOf(r.high, countyOf(r));
     if (!home || !r.community_id) continue;
     if (high && !schoolAt.has(high)) schoolAt.set(high, schoolAt.size);
-    places[r.community_id]?.homes.push(toRow({ ...home, high }, schoolAt));
+    const row = toRow({ ...home, high }, schoolAt);
+    places[r.community_id]?.homes.push(named ? [...row, r.id] : row);
   }
   return { at, schools: [...schoolAt.keys()], places };
 }
