@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 04:19 UTC — phase1672.1: OTA of the new page for a client's new homes, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1672.
+**Published**, phase1672's seven files in the app and the shared package, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/77e68441-ffbd-41f0-877f-13120752cde7`, on `d23821e9`.
+- 1.2.0 (36, `18e8bc6a`): `ota/81987ee2-f8e5-43f0-8e3a-44ffdc4acf07`, on `04fb074f`.
+- 1.1.4 (33, `8aeb975e`): `ota/eaf3fae5-ce87-4e11-83ea-45cc5387fb6c`, on `5e54248c`.
+- 1.1.3 (27, `d4a72525`): `ota/0519877e-862d-4ff9-ac84-e09dcdddf3f9`, on `12652d48`.
+- 1.1.2 (25, `e762540b`): `ota/185787c4-04ed-49c2-a904-37cf2ad3e514`, on `73df2a9c`.
+
+**Issues**: `send.tsx` did not apply: main's had Android's picture and keyboard lines, which the phones' line has not. The page is written whole in phase1672, so the file was taken whole.
+**Checks**: the server's part was live first (`0e19f6c69`, Ready on Vercel). The patch is the same in all five. All five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,998 / 1,991 / 1,991 / 1,990 / 1,990 tests passed, the last two with the known `question-frames` failure. In a muted simulator, removed since, with a stand-in for the server, the trees of 1.3.0 and 1.1.2: one new home, three with one left out, sent and standing in the conversation as cards, the link for a client without the app, the photograph opening the home. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it.
+**Not checked**: a real phone; a send to a real client, and the one notice it makes; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Not in it**: phase1673 and phase1674, on main and waiting for their own word. `lib/agent/picks.ts` is changed by phase1673 as well as by this.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/new-homes-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/`: `tree.sh`, `put.sh`, `run.sh`).
+
 ## 2027-01-02 04:17 UTC — phase1677: a demo of communities and homes chosen on one page
 
 **Objective**: the owner, to phase1673's "One community" beside "Homes for sale": 「能把community和home合成一起吗？在同一个search里加filtering不就行了？」
