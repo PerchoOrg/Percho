@@ -13,20 +13,22 @@ describe("pickKindOf", () => {
 		expect(pickKindOf({ kind: "area" })).toBeNull();
 	});
 
-	it("is the save's own kind for a home and a community", () => {
-		expect(pickKindOf({ kind: "listing", href: "/listing/1" })).toBe("listing");
+	it("is null for a home: homes are saved, not compared", () => {
+		expect(pickKindOf({ kind: "listing", href: "/listing/1" })).toBeNull();
+	});
+
+	it("is the save's own kind for a community", () => {
 		// Its row may not have answered yet; it is picked by its id.
 		expect(pickKindOf({ kind: "community" })).toBe("community");
 	});
 });
 
 describe("compareRoute", () => {
-	it("opens homes and communities by id, in the order picked", () => {
+	it("opens communities by id, in the order picked", () => {
 		expect(compareRoute("community", [{ id: "b" }, { id: "a" }])).toEqual({
 			pathname: "/compare-communities",
 			params: { ids: "b,a" },
 		});
-		expect(compareRoute("listing", [{ id: "x" }]).pathname).toBe("/compare");
 	});
 
 	it("opens cities and metro areas by their pages", () => {
