@@ -148,6 +148,17 @@ export async function accountEmail(userId: string): Promise<string | null> {
   return data.user.email ?? null;
 }
 
+/** The list is among this buyer's Community Picks from now on. */
+export async function keepPick(pickId: string, buyerId: string): Promise<void> {
+  const { error } = await db()
+    .from('community_pick_buyers')
+    .upsert(
+      { pick_id: pickId, user_id: buyerId },
+      { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
+    );
+  if (error) throw new Error(`community_pick_buyers: ${error.message}`);
+}
+
 /**
  * The agent sent a list, or new homes in one, to a client who has the app: the
  * list is among the client's Community Picks from now on, and they are told.
@@ -195,13 +206,7 @@ export function tellOfPicks(p: {
       });
       return;
     }
-    const { error: keepError } = await db()
-      .from('community_pick_buyers')
-      .upsert(
-        { pick_id: p.pickId, user_id: buyerId },
-        { onConflict: 'pick_id,user_id', ignoreDuplicates: true },
-      );
-    if (keepError) throw new Error(`community_pick_buyers: ${keepError.message}`);
+    await keepPick(p.pickId, buyerId);
     await deliver({
       userId: buyerId,
       to: await accountEmail(buyerId),

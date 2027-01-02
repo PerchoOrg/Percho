@@ -118,6 +118,32 @@ export function picksToBuyer(p: {
   };
 }
 
+/**
+ * New homes of a list, sent into its conversation with the agent's line
+ * (phase1672): one notice for the line and the homes, where there had been one
+ * for each. The push opens the conversation, where the homes stand; the email
+ * the list, which has them without the app.
+ */
+export function homesToThem(
+  p: Parameters<typeof picksToBuyer>[0] & {
+    threadId: string;
+    /** The conversation, as the one who is told opens it. */
+    path: string;
+    line: string;
+  },
+): Notice {
+  const told = picksToBuyer({ ...p, title: p.line || p.title });
+  return {
+    push: {
+      title: p.line ? p.agentName : told.push.title,
+      body: told.push.body,
+      path: p.path,
+      thread: p.threadId,
+    },
+    mail: told.mail,
+  };
+}
+
 /** A letter of plain lines, from Percho itself. */
 export const plainMail = (p: { subject: string; text: string }): Mail => ({
   fromName: 'Percho',

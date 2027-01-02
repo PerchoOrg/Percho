@@ -20,6 +20,7 @@ import {
 import { siteOrigin } from '@/lib/share/app-links';
 import type { Database, Json } from '@/lib/supabase/database.types';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
+import type { HomesSaid } from '@/lib/zod/community-picks';
 import type { AgentMessage, BuyerMessage, ThreadAct } from '@/lib/zod/messages';
 import type {
   AgentToConnect,
@@ -34,8 +35,8 @@ import type {
 } from '@percho/shared/messages';
 import { homeExists, messageHomes } from './homes';
 import { mediaCount, ownPath, shownMedia } from './media';
-import { toAgent, toBuyer } from './notice';
-import { type Side, accountEmail, afterwards, deliver, tellOpen } from './notify';
+import { homesToThem, toAgent, toBuyer } from './notice';
+import { type Side, accountEmail, afterwards, deliver, keepPick, tellOpen } from './notify';
 import {
   type ClientGroup,
   type ThreadMessage,
@@ -706,6 +707,81 @@ export async function sendAsAgent(
       }),
     );
   }
+  return 'sent';
+}
+
+/**
+ * New homes of a list into the conversation it is in (phase1672; owner, 「做」 on
+ * `/demos/new-homes-v1`): the agent's line, then each home as a card of its
+ * own, as Homes for sale sends them, and one notice for it all. The line had
+ * gone alone and pointed at a list that stands over it.
+ *
+ * They are written in one piece, each a millisecond after the last, which is
+ * the order they are read in. Sent again after a failure, what is there already
+ * stays as it is and is not told of twice.
+ */
+export async function sayHomes(
+  agent: Pick<AgentRow, 'id' | 'name' | 'email'>,
+  pickId: string,
+  say: HomesSaid,
+): Promise<Sent> {
+  const { data: list, error } = await db()
+    .from('community_picks')
+    .select(`code, title, agent_threads(${THREAD_COLUMNS}, agents(user_id, email))`)
+    .eq('id', pickId)
+    .eq('agent_id', agent.id)
+    .maybeSingle();
+  if (error) throw new Error(`community_picks: ${error.message}`);
+  if (!list) return 'not_found';
+  const thread = list.agent_threads;
+  if (!thread) return 'no_thread';
+  // In a conversation with another agent the list's maker is the buyer (phase1669).
+  const side: Side = thread.agent_id === agent.id ? 'agent' : 'buyer';
+  if (blockedOf(side, thread)) return 'blocked';
+  const there = await Promise.all(say.homes.map((h) => homeExists(h.listingId)));
+  if (there.includes(false)) return 'not_found';
+
+  const now = Date.now();
+  const { data: written, error: saveError } = await db()
+    .from('agent_messages')
+    .upsert(
+      [
+        ...(say.body ? [{ id: say.id, body: say.body, listing_id: null }] : []),
+        ...say.homes.map((h) => ({ id: h.id, body: '', listing_id: h.listingId })),
+      ].map((m, i) => ({
+        ...m,
+        thread_id: thread.id,
+        sender: side,
+        created_at: new Date(now + i).toISOString(),
+      })),
+      { onConflict: 'id', ignoreDuplicates: true },
+    )
+    .select('id');
+  if (saveError) throw new Error(`agent_messages homes: ${saveError.message}`);
+  if (!written || written.length === 0) return 'sent';
+
+  tellOpen(thread.id);
+  afterwards('homes', async () => {
+    const userId = side === 'agent' ? thread.buyer_id : thread.agents?.user_id;
+    if (!userId) return;
+    if (side === 'agent') await keepPick(pickId, userId);
+    await deliver({
+      userId,
+      to: side === 'agent' ? await accountEmail(userId) : (thread.agents?.email ?? null),
+      notice: homesToThem({
+        origin: siteOrigin(),
+        pickId,
+        code: list.code,
+        title: list.title,
+        agentName: agent.name,
+        agentEmail: agent.email,
+        homes: say.homes.length,
+        line: say.body,
+        threadId: thread.id,
+        path: side === 'agent' ? `/messages/${thread.id}` : `/agent/clients/${thread.id}`,
+      }),
+    });
+  });
   return 'sent';
 }
 

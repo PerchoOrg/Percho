@@ -510,8 +510,10 @@ export type PickDetail = PickListItem & {
   watchNew: boolean;
   sentAt: string;
   places: (PickTile & { reaction: PickReaction | null })[];
+  /** What the list asks for, in words: "$650K – $950K", "3+ bedrooms" (phase1672). */
+  criteria: string[];
   /** The new homes, cheapest first. */
-  fresh: PickHome[];
+  fresh: FreshHome[];
   /** Clients following by email. */
   followers: number;
   /** Each person with a list from this link, and what they said (phase1636); those named first. */
@@ -916,6 +918,23 @@ async function ownRow(agentId: string, id: string): Promise<ListRow | null> {
   return (data as ListRow | null) ?? null;
 }
 
+/** A new home as the page that sends it shows it (phase1672). */
+export type FreshHome = PickHome & {
+  /** Its photographs in the listing's order, when it is the only new one; else none. */
+  photos: string[];
+  photoCount: number;
+};
+
+/** The listing's photographs of these homes, by id. */
+async function photosOf(ids: readonly string[]): Promise<Map<string, string[]>> {
+  if (ids.length === 0) return new Map();
+  const db = createUncachedServiceClient();
+  const rows = await readByIds(ids, (batch, from, to) =>
+    db.from('listings').select('id, remote_photos').in('id', batch).order('id').range(from, to),
+  );
+  return new Map(rows.map((r) => [r.id, remotePhotosOf(r.remote_photos).map((p) => p.url)]));
+}
+
 export async function pickDetail(agentId: string, id: string): Promise<PickDetail | null> {
   const row = await ownRow(agentId, id);
   if (!row) return null;
@@ -937,7 +956,11 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
     covers: new Map(tiles.map((t) => [t.id, t.cover])),
     names: new Map(tiles.map((t) => [t.id, t.name])),
   };
-  const savedNames = await savedNamesOf([row.saved_id]);
+  const [savedNames, photos] = await Promise.all([
+    savedNamesOf([row.saved_id]),
+    photosOf(fresh.map((h) => h.id)),
+  ]);
+  const list = listOf(row);
   return {
     ...listItem(
       row,
@@ -972,7 +995,16 @@ export async function pickDetail(agentId: string, id: string): Promise<PickDetai
           : null,
       };
     }),
-    fresh,
+    criteria: list.brief ? briefWords(list.brief) : criteriaWords(list.filters),
+    fresh: fresh.map((h) => {
+      const all = photos.get(h.id) ?? [];
+      return {
+        ...h,
+        // Every one of them where the page has one home to show.
+        photos: fresh.length === 1 ? all : [],
+        photoCount: all.length,
+      };
+    }),
     followers: follows.count ?? 0,
     persons,
   };

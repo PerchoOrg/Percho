@@ -426,6 +426,13 @@ export type PickHome = {
 	listedAt: string;
 };
 
+/** A new home as the page that sends it shows it (phase1672). */
+export type NewHome = PickHome & {
+	/** Its photographs, when it is the only new one; absent from an older server. */
+	photos?: string[];
+	photoCount?: number;
+};
+
 export type PickListItem = {
 	id: string;
 	code: string;
@@ -508,7 +515,9 @@ export type PickDetail = PickListItem & {
 	watchNew: boolean;
 	sentAt: string;
 	places: (PickTile & { reaction: PickReaction | null })[];
-	fresh: PickHome[];
+	/** What the list asks for, in words (phase1672); absent from an older server. */
+	criteria?: string[];
+	fresh: NewHome[];
 	followers: number;
 	/**
 	 * Everybody with a list from this one (phase1636): a link's people, or those
@@ -713,18 +722,23 @@ export const deletePick = (id: string) =>
 	call<{ deleted: true }>(`/picks/${id}`, { method: "DELETE" });
 
 /**
- * The agent sent `sent` of the new homes and passed over `skipped`. `notify`
- * tells the client (phase1137): the homes were sent in the app.
+ * The agent sent `sent` of the new homes and passed over `skipped`. `say` puts
+ * them into the conversation (phase1672): the line, then each home as a card,
+ * and the client is told once. A message's id is its own on every try.
  */
 export const sendPickHomes = (
 	id: string,
 	sent: string[],
 	skipped: string[],
-	notify = false,
+	say?: {
+		id: string;
+		body: string;
+		homes: { id: string; listingId: string }[];
+	},
 ) =>
 	call<{ pick: PickDetail }>(`/picks/${id}/send`, {
 		method: "POST",
-		body: { sent, skipped, ...(notify ? { notify } : {}) },
+		body: { sent, skipped, ...(say ? { say } : {}) },
 	});
 
 /** Places' ids split as the server keeps them: cities apart from communities (phase916). */

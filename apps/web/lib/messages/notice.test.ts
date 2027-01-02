@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { picksToBuyer, toAgent, toBuyer } from './notice';
+import { homesToThem, picksToBuyer, toAgent, toBuyer } from './notice';
 
 const origin = 'https://www.percho.co';
 
@@ -63,5 +63,44 @@ describe('picksToBuyer', () => {
     expect(of(1).title).toBe('Ana Lee sent you a new home');
     expect(of(3).title).toBe('Ana Lee sent you 3 new homes');
     expect(of(0).path).toBe('/picks/abc');
+  });
+});
+
+describe('homesToThem', () => {
+  const of = (line: string) =>
+    homesToThem({
+      origin,
+      pickId: 'p1',
+      code: 'abc',
+      title: 'Homes for Emily',
+      agentName: 'Ana Lee',
+      agentEmail: 'ana@example.com',
+      homes: 2,
+      threadId: 't1',
+      path: '/messages/t1',
+      line,
+    });
+
+  it('is the line, and opens the conversation the homes stand in', () => {
+    expect(of('Want to go see them?').push).toMatchObject({
+      title: 'Ana Lee',
+      body: 'Want to go see them?',
+      path: '/messages/t1',
+      thread: 't1',
+    });
+  });
+
+  it('says what came when nothing was written', () => {
+    expect(of('').push).toMatchObject({
+      title: 'Ana Lee sent you 2 new homes',
+      body: 'Homes for Emily',
+    });
+  });
+
+  it('opens the list from an email, where the homes are without the app', () => {
+    const { mail } = of('Want to go see them?');
+    expect(mail.text).toContain(`${origin}/p/abc`);
+    expect(mail.text).toContain('Want to go see them?');
+    expect(mail.replyTo).toBe('ana@example.com');
   });
 });

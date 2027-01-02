@@ -19,6 +19,7 @@ import {
 import { FINDER_KINDS, type FinderKind, PRICE_BANDS, type PriceBand } from '@percho/shared/finder';
 import { SCHOOL_GRADES } from '@percho/shared/glance';
 import { type Lang, isLang } from '@percho/shared/lang';
+import { HOMES_MAX, MESSAGE_MAX } from '@percho/shared/messages';
 import { PASS_REASONS, PICKS_HELD_MAX, PICKS_REASON_MAX } from '@percho/shared/picks';
 import { z } from 'zod';
 
@@ -209,7 +210,23 @@ export const pickSendSchema = z.object({
   // All there are, as the page opens (phase1671).
   skipped: z.array(z.string().uuid()).max(1000),
   notify: z.literal(true).optional(),
+  /**
+   * What goes into the conversation (phase1672): the agent's line, then each
+   * home as a card. Every message's id is made on the phone, so a second try
+   * sends nothing twice.
+   */
+  say: z
+    .object({
+      id: z.string().uuid(),
+      body: z.string().trim().max(MESSAGE_MAX),
+      homes: z
+        .array(z.object({ id: z.string().uuid(), listingId: z.string().uuid() }))
+        .min(1)
+        .max(HOMES_MAX),
+    })
+    .optional(),
 });
+export type HomesSaid = NonNullable<z.infer<typeof pickSendSchema>['say']>;
 
 // ─── The client's page ────────────────────────────────────────────────────────
 

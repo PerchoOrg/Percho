@@ -29,6 +29,25 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:41 UTC — phase1672: new homes for a client: the home is the page, and each goes as a card
+
+**Objective**: the owner, of the agent's "New homes for Tia" page with one home on it: 「这个页面再设计设计」; then 「做」 on `/demos/new-homes-v1` (phase1670). Built as drawn there.
+**Actions**, the app:
+- `app/agent/picks/send.tsx` written again, its homes in `components/agent/picks/NewHomes.tsx`. One new home: all its photographs across the page, a tap opens the home, then price, figures, address, when it was listed, what the client said of the community, brokerage and FMLS number. No tick, no NEW, no community card. Several: under their community's name, the photograph opens the home and the rest of the row ticks.
+- Under the title, what the list asks for, in place of "since you last sent the list".
+- The message stays over two buttons, Don't send and Send. Five homes at most go at once, as from Homes for sale (`HOMES_MAX` is now one number in the shared package); with more than five new, none is ticked at first.
+- FMLS's own lines are under the homes, as under every list of them.
+**Actions**, the server:
+- `POST /api/mobile/agent/picks/[id]/send` takes `say`: the agent's line and the homes, each message with an id made on the phone. `sayHomes` writes them into the conversation together and tells the client once (`homesToThem`). Until now the line went alone, saying the home was "on your list below", and the client was told twice. Sent again after a failure, nothing is doubled: the ids are the same.
+- Apps before this one send `notify` and then a message, and are answered as they were.
+- The list's detail says what it asks for in words, how many photographs each new home has, and all of them when there is one home.
+**Decisions**: phase1671 (opened is looked at) landed on the same page meanwhile and is kept whole. "Don't send" therefore does what going back does; it stays because it was drawn and says plainly that nothing goes. A client without the app is sent the link by the share sheet, as before.
+**Issues**: the message box was a line too short or too tall after a tick. React Native measures a multiline field by the text it had before when the text is changed for it; a new `key` did not help. The same text, unseen, now gives the box its height.
+**Checks**: `pnpm check` (mobile 2,010 tests, web 3,967), among them the route with `say` (sent once, nothing marked when blocked, one to five homes) and the notice. In a muted simulator with a stand-in server on this Mac: one, three and eight new homes, ticks that make the message longer and shorter, the keyboard up, a send that failed and was sent again with the same ids, the cards in the conversation, the link for a client without the app, a list with nothing new, and both photographs opening the home.
+**Not checked**: a real phone; the write on the real database and the notice on a client's phone, since that would send to a real client; how long the list's detail takes on production (one more read, of a row a home, beside one already made).
+**Left as it was**: on ＋ › Homes for sale the agent still cannot open a home to look at it before sending.
+**Next steps**: the app's part goes to phones by OTA on his word, once the server's is live. Kit: `~/.config/percho/session-notes/new-homes-2027-01-01/rig/`.
+
 ## 2027-01-02 03:34 UTC — phase1671.1: OTA of the bar that goes once Review is tapped, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1671.
