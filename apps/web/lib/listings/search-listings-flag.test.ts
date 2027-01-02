@@ -242,6 +242,13 @@ describe('searchEntities — places with a basic card (phase1554)', () => {
     expect(res.close).toBeUndefined();
   });
 
+  it('"metro area" after the name is not part of it (phase1684)', async () => {
+    const res = await searchEntities('macon metro area', { listings: false, basic: true });
+    expect(res.cities.map((c) => c.slug)).toEqual(['macon-ga']);
+    // The words as typed, which the log keeps.
+    expect(res.q).toBe('macon metro area');
+  });
+
   it('misspelt words still find the films closest to them', async () => {
     const res = await searchEntities('waldon park', { listings: false, basic: true });
     expect(res.close).toBe(true);

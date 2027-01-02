@@ -39,12 +39,14 @@
  * else the install's own — so a phone that reinstalls stays one person, and
  * one admin sign-in marks the phone, not the install that had it.
  *
+ * phase1684 (owner 2027-01-02): the places people asked for and the reviews to
+ * approve are on Buyers & agents, under Requests (`/admin/people/requests`).
+ *
  * requireAdmin() runs in the layout and again here; the service-role client
  * reads, since `mobile_events`, `link_clicks` and `host_*` have no policies.
  */
 
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { areaPlaceLink, areaPlaces } from '@/lib/cities/area-places';
 import { fetchCommunityListCards } from '@/lib/communities/list';
 import type { NamedPlace } from '@/lib/listings/place-match';
 import { resolveSearchPlace } from '@/lib/listings/search-place';
@@ -86,7 +88,6 @@ import { z } from 'zod';
 import { AppErrors } from './AppErrors';
 import { AutoRefresh } from './AutoRefresh';
 import { ReleaseGap } from './ReleaseGap';
-import { ReviewList, type ReviewListRow } from './ReviewList';
 import { SiteHealth } from './SiteHealth';
 import { BRAND_GREEN, SERIES_COLORS } from './chart-colors';
 import { ColumnChart, LineChart } from './charts';
@@ -163,16 +164,6 @@ function returned(r: { back: number; of: number } | null): string {
 }
 
 /** A film id as the app sends it, turned into something to read. */
-/** Where a request's pin was put (phase625): the community nearest it, else the point. */
-function requestPin(r: {
-  lat: number | null;
-  lng: number | null;
-  pin_near: string | null;
-}): string {
-  if (r.lat === null || r.lng === null) return '';
-  return ` · pin near ${r.pin_near ?? `${r.lat.toFixed(3)}, ${r.lng.toFixed(3)}`}`;
-}
-
 /** Where a search that found nothing stands today, and what the owner can do about it. */
 function searchCells(
   a: Exclude<SearchAnswer, { kind: 'found' | 'school' }>,
@@ -427,7 +418,8 @@ export default async function DashboardPage({
     buyers,
     filmedCommunities,
     cityNames,
-    requests,
+    areaNames,
+    areaCuts,
     films,
     cuts,
     assemblies,
@@ -437,7 +429,7 @@ export default async function DashboardPage({
     clipsFailed,
     host,
     incidents,
-    reviewsRead,
+    reviewsWaiting,
     timeline,
     boards,
     picks,
@@ -500,11 +492,17 @@ export default async function DashboardPage({
     sb.from('buyers').select('user_id, created_at').order('created_at', { ascending: true }),
     fetchCommunityListCards(),
     sb.from('cities').select('id, name, state'),
-    sb
-      .from('community_requests')
-      .select('q, place_name, community_id, lat, lng, pin_near, created_at')
-      .order('created_at', { ascending: false })
-      .limit(6),
+    sb.from('metro_areas').select('id, name, state'),
+    readAll(
+      (from, to) =>
+        sb
+          .from('metro_area_tour_assemblies')
+          .select('metro_area_id, created_at')
+          .eq('status', 'ready')
+          .order('id', { ascending: true })
+          .range(from, to),
+      'metro area cuts',
+    ),
     sb.from('agent_films').select('agent_id, status'),
     sb.from('share_cuts').select('id', { count: 'exact', head: true }).eq('status', 'ready'),
     // Every cut, paged: a place's film is its newest ready cut on show, and
@@ -542,11 +540,8 @@ export default async function DashboardPage({
     readHostAlerts().catch(() => []),
     sb
       .from('community_reviews')
-      .select(
-        'id, rating, dimensions, body, status, updated_at, communities ( name, city, slug ), cities ( name, slug )',
-      )
-      .order('updated_at', { ascending: false })
-      .limit(50),
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'pending'),
     install
       ? sb
           .from('mobile_events')
@@ -648,12 +643,12 @@ export default async function DashboardPage({
     ),
   ]);
   if (timeline?.error) throw new Error(`timeline read failed: ${timeline.error.message}`);
-  if (reviewsRead.error) throw new Error(`reviews read failed: ${reviewsRead.error.message}`);
   // A failed read must not draw as a zero.
   for (const [what, r] of Object.entries({
     buyers,
     cityNames,
-    requests,
+    areaNames,
+    reviewsWaiting,
     films,
     cuts,
     homes,
@@ -747,7 +742,13 @@ export default async function DashboardPage({
       .map((a) => a.city_id),
   );
   const cityRows = cityNames.data ?? [];
+  const areasOnShow = new Set(
+    areaCuts.rows.filter((a) => !isOffAir(a.created_at)).map((a) => a.metro_area_id),
+  );
   const filmedPlaces: NamedPlace[] = [
+    ...(areaNames.data ?? [])
+      .filter((a) => areasOnShow.has(a.id))
+      .map((a) => ({ ...a, city: null })),
     ...cityRows.filter((c) => citiesOnShow.has(c.id)).map((c) => ({ ...c, city: null })),
     ...filmedCommunities,
   ];
@@ -837,25 +838,17 @@ export default async function DashboardPage({
       unfilmedNames.set(c.id, c.city ? `${c.name} · ${c.city}` : c.name);
     }
   }
-  const askedFor = [
-    ...(requests.data ?? []).map((r) => ({
-      what: r.place_name ?? `"${r.q}"${requestPin(r)}`,
-      how: `Request${r.community_id ? ' · matched' : ''}`,
-      at: r.created_at,
-    })),
-    ...lookupRows.flatMap((l) =>
+  const unfilmedLookups = lookupRows
+    .flatMap((l) =>
       l.community_id && !l.filmed
         ? [
             {
               what: unfilmedNames.get(l.community_id) ?? l.community_id.slice(0, 8),
-              how: 'Home looked up, no film',
               at: l.created_at,
             },
           ]
         : [],
-    ),
-  ]
-    .sort((a, b) => b.at.localeCompare(a.at))
+    )
     .slice(0, 8);
 
   // ── answers, builds, taps ─────────────────────────────────────────────
@@ -938,19 +931,6 @@ export default async function DashboardPage({
   const monthLedger = sumOf(monthDays);
   const topItems = [...byItem.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
-  // Every review still waiting, however old, ahead of the newest 50: one
-  // nobody has read must not scroll out of the list.
-  const waitingRead = await sb
-    .from('community_reviews')
-    .select(
-      'id, rating, dimensions, body, status, updated_at, communities ( name, city, slug ), cities ( name, slug )',
-    )
-    .eq('status', 'pending')
-    .order('updated_at', { ascending: true })
-    .limit(100);
-  if (waitingRead.error) throw new Error(`reviews read failed: ${waitingRead.error.message}`);
-  const waitingReviews = (waitingRead.data ?? []).length;
-
   // The store app against main (phase671), as the Mac last checked it.
   const releaseRead = await sb
     .from('app_release_status')
@@ -959,39 +939,6 @@ export default async function DashboardPage({
     );
   if (releaseRead.error)
     throw new Error(`release status read failed: ${releaseRead.error.message}`);
-  const reviewRows = [
-    ...(waitingRead.data ?? []),
-    ...(reviewsRead.data ?? []).filter((r) => r.status !== 'pending'),
-  ];
-  // A review of a metro area (phase1467) names its area.
-  const reviewAreas = await areaPlaces(sb, 'community_reviews');
-
-  const reviews: ReviewListRow[] = reviewRows.map((r) => {
-    const c = r.communities as { name: string; city: string | null; slug: string } | null;
-    const city = r.cities as { name: string; slug: string } | null;
-    const area = reviewAreas.get(r.id);
-    return {
-      id: r.id,
-      rating: r.rating,
-      dimensions:
-        r.dimensions && typeof r.dimensions === 'object' && !Array.isArray(r.dimensions)
-          ? (r.dimensions as Record<string, unknown>)
-          : {},
-      body: r.body,
-      hidden: r.status === 'rejected',
-      waiting: r.status === 'pending',
-      dateLabel: dateFormat.format(new Date(r.updated_at)),
-      // A review is about one place: a community, a city (phase372) or a metro area (phase1467).
-      place: c
-        ? { name: c.name, detail: c.city ?? '', href: `/c/${c.slug}` }
-        : city
-          ? { name: city.name, detail: 'city page', href: `/watch/city/${city.slug}` }
-          : area
-            ? areaPlaceLink(area)
-            : null,
-    };
-  });
-
   const was = (n: number) => `was ${n} in the ${window} days before`;
   const labels = days.map(shortDay);
   const funnelTop = Math.max(1, steps[0]?.installs ?? 0);
@@ -1105,7 +1052,11 @@ export default async function DashboardPage({
           quiet
         />
         <Waiting href="/admin/feedback" n={feedbackWaiting.length} what="feedback not handled" />
-        <Waiting href="#reviews" n={waitingReviews} what="reviews to approve" />
+        <Waiting
+          href="/admin/people/requests#reviews"
+          n={reviewsWaiting.count ?? 0}
+          what="reviews to approve"
+        />
       </div>
 
       <div className="grid gap-3 xl:grid-cols-2">
@@ -1352,12 +1303,12 @@ export default async function DashboardPage({
           />
         </Card>
         <Card
-          title="Places people asked for"
-          note='Taps on "Request" after an empty search, and homes looked up in a community with no film'
+          title="Homes looked up where there is no film"
+          note={`The community each is in, from agents' "Look up a home", these ${window} days`}
         >
           <Table
-            head={['Asked for', 'How', 'When']}
-            rows={askedFor.map((r) => [r.what, r.how, dateFormat.format(new Date(r.at))])}
+            head={['Community', 'When']}
+            rows={unfilmedLookups.map((r) => [r.what, dateFormat.format(new Date(r.at))])}
           />
         </Card>
       </div>
@@ -1646,26 +1597,6 @@ export default async function DashboardPage({
       >
         <ReleaseGap rows={releaseRead.data ?? []} now={now.getTime()} />
       </Section>
-
-      <section id="reviews" className="space-y-2">
-        <h2 className="font-semibold text-base">Reviews</h2>
-        <p className="text-ink2 text-xs">
-          {waitingReviews} waiting. A review is shown to nobody until it is approved here. Hide
-          takes one off the page; the writer cannot bring it back.
-        </p>
-        {waitingReviews > 0 ? (
-          <ReviewList rows={reviews} />
-        ) : (
-          <details>
-            <summary className="cursor-pointer text-ink2 text-sm">
-              Nothing waiting — show the {reviews.length} approved or hidden
-            </summary>
-            <div className="mt-2">
-              <ReviewList rows={reviews} />
-            </div>
-          </details>
-        )}
-      </section>
 
       <Section
         title="Day by day"

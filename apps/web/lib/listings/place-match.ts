@@ -14,6 +14,15 @@ export function nameLike(q: string): string {
   return `%${q.split(' ').join('%')}%`;
 }
 
+/**
+ * The words without "metro area" or "metro" after them (phase1684): Greater
+ * Boston is the name, and "greater boston metro area" found nothing. Only at
+ * the end, after another word: Metro Acres is a community.
+ */
+export function withoutMetro(q: string): string {
+  return q.replace(/ metro( area)?$/, '');
+}
+
 export interface NamedPlace {
   name: string;
   /** Null for a city itself. */

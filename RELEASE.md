@@ -19,6 +19,8 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: a metro area is found with "metro area" or "metro" typed after its name ("Greater Boston metro area"). That found nothing before. There without an update
+- Admin: Buyers & agents has a Requests page: the places people asked us to film, each with its photo, who asked, and where its film stands, and the reviews waiting for approval, which were at the foot of the Dashboard. The number on its tab is how many are waiting
 - App and site: a drive is one figure, by car. The second figure for rush hour is gone, in Search's drive-to-work filter too. On the site now; on phones with the next update
 - App: a community with no tour yet lists its nearest grocery, pharmacy, park, library and hospital. With the next update, as each page is filled
 - App: on Saved, Compare is for communities, cities and metro areas. Homes are saved as before and are no longer compared. On phones now in every version from 1.1.2 to 1.3.0

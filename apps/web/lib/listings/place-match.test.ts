@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nameLike, namesPlace } from './place-match';
+import { nameLike, namesPlace, withoutMetro } from './place-match';
 
 const place = (name: string, city: string | null) => ({ name, city, state: 'GA' });
 
@@ -7,6 +7,18 @@ describe('nameLike', () => {
   it('lets anything stand between the words, so "st ives" finds "St. Ives"', () => {
     expect(nameLike('st ives')).toBe('%st%ives%');
     expect(nameLike('suwanee')).toBe('%suwanee%');
+  });
+});
+
+describe('withoutMetro', () => {
+  it('leaves the name of a metro area', () => {
+    expect(withoutMetro('greater boston metro area')).toBe('greater boston');
+    expect(withoutMetro('boston metro')).toBe('boston');
+  });
+
+  it('leaves a name that has the word in it', () => {
+    for (const q of ['metro', 'metro area', 'metro acres', 'metropolitan townhomes'])
+      expect(withoutMetro(q)).toBe(q);
   });
 });
 

@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 07:51 UTC — phase1684: Requests, a page of Buyers & agents: the places people asked for, and the reviews to approve; "metro area" after a name is not part of it
+
+**Objective**: the owner saw "greater cincinnati metro area" and "greater boston metro area" on the Dashboard as requests and asked whether the searches had found anything. They had: both are from the team, on Greater Boston's page and Greater Cincinnati's card, by "Ask us to make a video tour". Nobody typed those words: the app makes them of the place's name (`placeTour`). Then: 「好 这些是重要request 应该放到醒目的地方 你设计一下」. Drawn first at the top of the Dashboard; he moved it: 「不用放到这个 dashboard 里面，你放到那个 buyer agents tab 里边 … 再加一个新的 sub tab，叫做 request，把所有的跟 customer 那边相关的 request 都可以放在一起」, the reviews waiting for approval with them.
+**Actions**:
+- `/admin/people/requests`, a fifth tab beside Buyers and Agents, with a count of what waits. Places people asked for (`AskedPlaces.tsx`): a tile a place with no film on show, with its photograph (its basic card's), level and state, who asked and when, and where its film stands, the storyboard linked when it waits. A place leaves by itself once its film is on show and is named in the line below. Reviews to approve: the list from the foot of the Dashboard (`ReviewList.tsx`, moved), the approved and hidden folded under it.
+- `lib/usage/asked-places.ts` (pure, tested) and `asked-read.ts`: the requests, one row a place. A metro area and a city are read back from the button's words, cut at 40 characters as they are stored; old requests are read too.
+- The Dashboard: no requests and no reviews; "reviews to approve" under "Waiting on someone" opens the new page. The card that held requests and homes looked up is the homes' alone: "Homes looked up where there is no film". "Searches that found nothing" knows the metro areas with a film: a search for Greater Seattle counted as one that found nothing.
+- Search (`withoutMetro`, `place-match.ts`): "metro area" or "metro" at the end, after another word, is left out of what is looked for; the log keeps the words as typed. On the server, so phones have it with no update: the box sends the server whatever names nothing on the phone.
+**Decisions**: the team's requests are shown, marked "(team)": without them the page would hold none today. No "handled" mark, which would be a column: a request goes when its film is on show. No column for the metro area either, as the words say it and the stored ones would need a backfill. The count is drawn after the page (`Suspense`), so Buyers and Agents do not wait for it. Feedback keeps its own tab: he did not name it.
+**Checks**: the page and the Dashboard drawn on this Mac from production's data, read only, at 1440 and 390: three places waiting (Cincinnati, Boston, Spokane), seven on show, two reviews waiting. The real search: "greater boston metro area", "cincinnati metro area" and "atlanta metro" find their areas, "metro acres" its community. Not opened signed in on production; Approve and Hide not pressed (their code is unchanged).
+**Issues**: a requester is mailed when the film is ready for a community only (`notify-community-requests.ts`); a city or a metro area is not.
+**Next steps**: on `main` on his 「merge」. He was asked whether Feedback should come into Requests too.
+
 ## 2027-01-02 07:47 UTC — phase1682.3: the nearest library is a public one, and a park is a park
 
 **Objective**: the six sample places of phase1682.2 looked at in the app, in a muted simulator, before the owner sees them.
