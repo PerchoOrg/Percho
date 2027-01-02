@@ -3,6 +3,7 @@ import type { PickListItem } from "./api";
 import {
 	ago,
 	answeredLine,
+	communityText,
 	emailUrl,
 	figureParts,
 	figuresLine,
@@ -89,6 +90,11 @@ describe("homeSpecs / sendText / initials", () => {
 	it("puts the link under the message", () => {
 		expect(sendText(" Two new ones ", "u")).toBe("Two new ones\n\nu");
 		expect(sendText("", "u")).toBe("u");
+	});
+	it("names the one community over its link", () => {
+		expect(communityText("Lily", "Hillbrooke", "u")).toBe(
+			"Lily, a community I’d like you to see: Hillbrooke\nu",
+		);
 	});
 	it("takes two initials from words that start with a letter", () => {
 		expect(initials("Lily & Tom Chen")).toBe("LT");
