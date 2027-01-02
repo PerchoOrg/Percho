@@ -239,10 +239,10 @@ describe("priceSection", () => {
 			view?.line,
 			"1 home sold here in two years",
 			"1 home sold across Windward in two years",
-			"30-year loan, tax, insurance, HOA. Trend: FMLS, Zillow.",
-			"30-year loan, tax, insurance, HOA. Trend: Zillow.",
-			"30-year loan, tax, insurance. Trend: Zillow.",
-			"30-year loan, tax, insurance.",
+			"30-year loan, tax, insurance, HOA. Rate: Freddie Mac. Trend: FMLS, Zillow.",
+			"30-year loan, tax, insurance, HOA. Rate: Freddie Mac. Trend: Zillow.",
+			"30-year loan, tax, insurance. Rate: Freddie Mac. Trend: Zillow.",
+			"30-year loan, tax, insurance. Rate: Freddie Mac.",
 			"What homes here are asking",
 			"What homes across Windward sold for",
 			"What homes across St. Ives are asking",
@@ -453,6 +453,29 @@ describe("convenienceSection", () => {
 		);
 	});
 
+	it("names the nearest of each everyday kind where there is no film", () => {
+		const view = convenienceSection(
+			{
+				...windward,
+				nearest: [
+					{ kind: "groceries", name: "Publix", miles: 0.8 },
+					{ kind: "library", name: "Alpharetta Library", miles: 3.1 },
+					{ kind: "park", name: "Webb Bridge Park", miles: 2 },
+				],
+			},
+			[],
+			undefined,
+			"Windward",
+		);
+		expect(view?.rows?.map((r) => [r.kind, r.names])).toEqual([
+			["Groceries", "Publix, 0.8 mi"],
+			["Park", "Webb Bridge Park, 2 mi"],
+			["Library", "Alpharetta Library, 3.1 mi"],
+			["Hospital", "Emory Johns Creek Hospital, 4.2 mi"],
+		]);
+		expect(view?.line).toBeUndefined();
+	});
+
 	it("says here for a long name, and one place where it has one", () => {
 		const view = convenienceSection(
 			{ ...base, nearest: [{ kind: "groceries", name: "Publix", miles: 0.8 }] },
@@ -494,10 +517,10 @@ describe("routeSection", () => {
 		expect(routeSection(windward)).toEqual({
 			stops: [
 				{ icon: "road", minutes: 3, name: "GA-400" },
-				{ icon: "work", name: "Perimeter", minutes: 28, rush: 46 },
-				{ icon: "shop", name: "Buckhead", minutes: 35, rush: 55 },
-				{ icon: "city", name: "Downtown", minutes: 48, rush: 69 },
-				{ icon: "plane", name: "Airport", minutes: 53, rush: 74 },
+				{ icon: "work", name: "Perimeter", minutes: 28 },
+				{ icon: "shop", name: "Buckhead", minutes: 35 },
+				{ icon: "city", name: "Downtown", minutes: 48 },
+				{ icon: "plane", name: "Airport", minutes: 53 },
 			],
 		});
 	});

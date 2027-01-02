@@ -46,6 +46,13 @@ const LINES = [
 	"20.1M people, the largest metro area in the U.S.",
 	"6.4M people, the 6th largest metro area in the U.S.",
 	"82,400 people",
+	// A city with no film (phase1686), written by `city:basics`.
+	"I-85, 5 min to the nearest on-ramp",
+	"Jobs: U.S. Census Bureau, LEHD 2024",
+	"Employers: from public web pages",
+	"+29% since 2000",
+	"since 2000",
+	"residents inside the city limits, 2000–2025",
 ];
 
 describe("the lines of a card of photographs", () => {

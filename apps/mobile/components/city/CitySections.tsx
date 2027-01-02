@@ -17,6 +17,7 @@
 import type { CityDetailDTO } from "@percho/shared/city";
 import { useMemo } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
+import { wholePool } from "../../hooks/use-feed-pool";
 import { hazardLevel } from "../../lib/city/page";
 import {
 	type CityConvenienceView,
@@ -38,12 +39,15 @@ import {
 	citySchools,
 	cityWork,
 } from "../../lib/city/sections";
+import { EMPTY_POOL } from "../../lib/feed/generate-feed";
+import { openBasicCommunities } from "../../lib/place/basic-deck";
 import { openPlace } from "../../lib/place/open-card";
 import { colors, explore } from "../../theme/tokens";
 import { textStyles } from "../../theme/typography";
 import { Text } from "../Text";
 import { Pips } from "../charts/Marks";
-import { BarRows, Caption, Figures } from "../charts/SectionMarks";
+import { BarRows, Caption, Figures, nameColumn } from "../charts/SectionMarks";
+import { KindRows } from "../community/ExploreParts";
 import {
 	Card,
 	Chips,
@@ -56,7 +60,22 @@ import {
 import { SectionGlyph } from "../community/SectionGlyph";
 import { PlanList } from "./CityCharts";
 
-function CommunitiesSection({ view }: { view: CommunitiesView }) {
+function CommunitiesSection({
+	view,
+	city,
+}: {
+	view: CommunitiesView;
+	/** The city's slug. */
+	city: string;
+}) {
+	const open = (slug: string) =>
+		view.basic
+			? openBasicCommunities(city, wholePool() ?? EMPTY_POOL, "feed", slug)
+			: openPlace(
+					view.rows.map((r) => `/community/${r.slug}`),
+					`/community/${slug}`,
+					"feed",
+				);
 	return (
 		<Card icon="home" title="Communities" corner={view.corner}>
 			<Strip>
@@ -64,13 +83,7 @@ function CommunitiesSection({ view }: { view: CommunitiesView }) {
 					<Pressable
 						key={c.slug}
 						style={({ pressed }) => [shared.photo, pressed && styles.pressed]}
-						onPress={() =>
-							void openPlace(
-								view.rows.map((r) => `/community/${r.slug}`),
-								`/community/${c.slug}`,
-								"feed",
-							)
-						}
+						onPress={() => void open(c.slug)}
 						accessibilityRole="link"
 					>
 						<Image source={{ uri: c.photo }} style={shared.photoImage} />
@@ -176,7 +189,13 @@ function SchoolsSection({
 			{view.graduation && (
 				<>
 					<Caption>{view.graduation.measure}</Caption>
-					<BarRows rows={view.graduation.rows} name={112} />
+					<BarRows
+						rows={view.graduation.rows}
+						name={nameColumn(
+							view.graduation.rows.map((r) => r.who),
+							112,
+						)}
+					/>
 				</>
 			)}
 		</Card>
@@ -186,17 +205,7 @@ function SchoolsSection({
 function ConvenienceSection({ view }: { view: CityConvenienceView }) {
 	return (
 		<Card icon="pin" title="Convenience" corner="in and around town">
-			{view.rows.map((r) => (
-				<View key={r.kind} style={styles.kind}>
-					<View style={styles.kindMark}>
-						<SectionGlyph name={r.icon} size={15} />
-					</View>
-					<View style={styles.kindWords}>
-						<Text style={styles.kindName}>{r.kind}</Text>
-						<Text style={styles.kindPlaces}>{r.names}</Text>
-					</View>
-				</View>
-			))}
+			<KindRows rows={view.rows} />
 		</Card>
 	);
 }
@@ -259,7 +268,7 @@ function WorkSection({ view }: { view: CityWorkView }) {
 function RouteSection({ view }: { view: CityRouteView }) {
 	const half = `${50 / view.stops.length}%` as const;
 	return (
-		<Card icon="car" title="Getting around" corner="by car on a weekday">
+		<Card icon="car" title="Getting around" corner="by car">
 			<View style={shared.route}>
 				{view.stops.length > 1 && (
 					<View style={[shared.road, { left: half, right: half }]} />
@@ -276,11 +285,6 @@ function RouteSection({ view }: { view: CityRouteView }) {
 						<Text style={shared.stopName} numberOfLines={1}>
 							{s.name}
 						</Text>
-						{!!s.range && (
-							<Text style={shared.stopRush} numberOfLines={1}>
-								{s.range}
-							</Text>
-						)}
 					</View>
 				))}
 			</View>
@@ -312,7 +316,14 @@ function PeopleSection({ view }: { view: PeopleView }) {
 			{view.rows.map((r) => (
 				<View key={r.label}>
 					<Caption>{r.label}</Caption>
-					<BarRows rows={r.bars} figure={66} />
+					<BarRows
+						rows={r.bars}
+						figure={66}
+						name={nameColumn(
+							r.bars.map((b) => b.who),
+							84,
+						)}
+					/>
 				</View>
 			))}
 			{!!view.source && <Text style={shared.source}>{view.source}</Text>}
@@ -370,7 +381,9 @@ export function CitySections({
 	return (
 		<View style={shared.sections}>
 			{price && <PriceSection view={price} />}
-			{communities && <CommunitiesSection view={communities} />}
+			{communities && (
+				<CommunitiesSection view={communities} city={data.slug} />
+			)}
 			{life && <LifeSection view={life} />}
 			{schools && <SchoolsSection view={schools} onAll={onSchools} />}
 			{convenience && <ConvenienceSection view={convenience} />}
@@ -478,36 +491,6 @@ const styles = StyleSheet.create({
 		fontVariant: ["tabular-nums"],
 	},
 	rankedWords: { flex: 1, minWidth: 0 },
-
-	kind: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 10,
-		paddingVertical: 6,
-	},
-	kindMark: {
-		width: 30,
-		height: 30,
-		borderRadius: 15,
-		backgroundColor: colors.surface2,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	kindWords: { flex: 1, minWidth: 0 },
-	kindName: {
-		...textStyles.note,
-		fontSize: 11.5,
-		fontWeight: "700",
-		letterSpacing: 0.5,
-		textTransform: "uppercase",
-		color: colors.ink3,
-	},
-	kindPlaces: {
-		...textStyles.footnote,
-		fontSize: 13.5,
-		lineHeight: 18,
-		color: colors.ink,
-	},
 
 	stack: {
 		flexDirection: "row",

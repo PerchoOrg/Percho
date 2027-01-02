@@ -168,7 +168,10 @@ export interface ItemFeatures {
 	features?: readonly HomeFeature[];
 	/** Homes were still being built here in the window's last year or so (phase1095). */
 	newHomes?: boolean;
-	/** Rush-hour minutes by car to each place of work (phase1095). */
+	/**
+	 * Minutes by car to each place of work (phase1095). It was the rush hour's
+	 * until phase1682; installed apps read it by this name.
+	 */
 	rush?: Partial<Record<WorkPlace, number>>;
 	/** The school district its schools belong to (phase1096). */
 	district?: string;
@@ -337,11 +340,11 @@ function stillBuilding(homes: CommunityHomeFacts): boolean {
   return homes.built !== undefined && Number.isFinite(opened) && homes.built.hi >= opened + 1;
 }
 
-/** The rush-hour minutes, place by place. */
+/** The minutes, place by place. */
 function rushOf(commute: CommunityCommute): Partial<Record<WorkPlace, number>> {
   const out: Partial<Record<WorkPlace, number>> = {};
-  for (const [to, drive] of Object.entries(commute.to) as [WorkPlace, { rush: number }][]) {
-    out[to] = drive.rush;
+  for (const [to, drive] of Object.entries(commute.to) as [WorkPlace, { offPeak: number }][]) {
+    out[to] = drive.offPeak;
   }
   return out;
 }
