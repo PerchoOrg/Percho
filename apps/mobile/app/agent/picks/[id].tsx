@@ -149,11 +149,11 @@ export default function PickScreen() {
 					{ label: "Delete this list", destructive: true, go: remove },
 				],
 				"Cancel",
-				pick.clientName,
 			);
 			return;
 		}
-		Alert.alert(pick.clientName, undefined, [
+		// No title: the page under it already has the name at its head (phase1674).
+		Alert.alert("", undefined, [
 			pick.closed
 				? { text: "Open the link again", onPress: () => void setClosed(false) }
 				: {

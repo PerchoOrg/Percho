@@ -19,6 +19,7 @@ worth knowing, the parts of the area with their cities, prices and commutes
 county by county, the weather month by month, useful links, and reviews.
 
 ### 2027-01-01
+- App: for agents, the “…” on a client's Community Picks list opens without the client's name over its buttons; the page already says it. Comes with the next update of the app
 - App: for agents, the + in a conversation has "One community" beside Community Picks. Pick one and it goes into the conversation as a card that opens its page, with nothing to name or write. Someone without the app gets its link. Comes with the next update of the app
 - App: for agents, the page for sending new homes to a client is drawn again. One new home fills the page with all its photos, and a tap opens it. Several stand under their community, with ticks. The message stays above Don't send and Send. In the conversation each home now arrives as its own card under your message, and the client gets one notice where there were two. Comes with the next update of the app
 - App: for agents, "1 new home to send" over a client's conversation goes away once you tap Review, whether you send the home or not. It comes back only when another home is listed. On phones now in every version from 1.1.2 to 1.3.0

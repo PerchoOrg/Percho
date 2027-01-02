@@ -29,6 +29,15 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:46 UTC — phase1674: the "…" of a Community Picks list no longer says the client's name
+
+**Objective**: the owner, of the box behind "…" on a client's list: 「不要上面这个名字，这个名字跟外边界面里边那个名字重复了」.
+**Actions**: `app/agent/picks/[id].tsx`: the alert on iOS and the menu on Android open without a title.
+**Decisions**: the same box, less its title; not turned into the action sheet other menus use, which he did not ask for. What is asked after Close and Delete keeps its words. `contactAgent`'s menu, the only other one with a name over it, is left as it was: he did not ask for it.
+**Checks**: typecheck, lint, tests (mobile 2,011, web 3,967) and the unreachable scan. In a muted simulator (iOS 26.5) with a stand-in server: the box closes up with no gap where the name was; Close the link, Open the link again, Delete this list up to its question, and Cancel.
+**Not checked**: Android. Its menu without a title is the one "Merge with another client" opens already.
+**Next steps**: goes to phones by OTA on his word, with phase1672's and phase1673's app parts.
+
 ## 2027-01-02 03:43 UTC — phase1673: one community goes into a conversation by itself again, beside Community Picks
 
 **Objective**: the owner, after phase1669 had made the ＋'s communities a list everywhere: 「还是应该可以支持单独的 community 分享，不用成一个 pix，在这样可以 in app 去做这个分享。你看看怎么能把这个分开，然后同时支持。」
