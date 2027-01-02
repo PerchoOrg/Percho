@@ -14,8 +14,8 @@
  * there are rows the way in is the ＋ beside the title. Signing in is asked
  * at Send, as everywhere.
  *
- * A row pulled left is archived, and found again behind "Archived" under the
- * list (`lib/messages/marks.ts`).
+ * A row pulled left is archived, and found again behind the box beside the
+ * title (`ArchivedButton`, phase1660).
  *
  * With no account, the agents' lists this phone opened are here all the same
  * (phase1643, `state/phone-picks.ts`), with the way to keep them under them.
@@ -25,16 +25,11 @@
  */
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo } from "react";
-import {
-	Text as NativeText,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text } from "../../components/Text";
 import { PLUS_TAB, PlusButton } from "../../components/agent/PlusButton";
+import { ArchivedButton } from "../../components/messages/ArchivedButton";
 import { Inbox } from "../../components/messages/Inbox";
 import { NoticesOff } from "../../components/messages/NoticesOff";
 import { closeSwiped } from "../../components/messages/SwipeRow";
@@ -102,13 +97,16 @@ export default function MessagesTab() {
 		>
 			<View style={styles.top}>
 				<Text style={styles.title}>Messages</Text>
-				{shown.length > 0 || onPhone ? (
-					<PlusButton
-						size={PLUS_TAB}
-						onPress={() => router.push("/agents")}
-						accessibilityLabel="Agents on Percho"
-					/>
-				) : null}
+				<View style={styles.ways}>
+					{archived.length > 0 ? <ArchivedButton disc /> : null}
+					{shown.length > 0 || onPhone ? (
+						<PlusButton
+							size={PLUS_TAB}
+							onPress={() => router.push("/agents")}
+							accessibilityLabel="Agents on Percho"
+						/>
+					) : null}
+				</View>
 			</View>
 			{shown.length > 0 && userId ? (
 				<>
@@ -152,16 +150,6 @@ export default function MessagesTab() {
 					</Pressable>
 				</View>
 			)}
-			{archived.length > 0 ? (
-				<Pressable
-					style={({ pressed }) => [styles.archived, pressed && styles.down]}
-					onPress={() => router.push("/messages/archived")}
-					accessibilityRole="button"
-				>
-					<Text style={styles.archivedTxt}>Archived</Text>
-					<NativeText style={styles.archivedTxt}>›</NativeText>
-				</Pressable>
-			) : null}
 		</ScrollView>
 	);
 }
@@ -177,6 +165,7 @@ const styles = StyleSheet.create({
 		marginBottom: 12,
 	},
 	title: { ...textStyles.title1, color: colors.ink },
+	ways: { flexDirection: "row", alignItems: "center", gap: 10 },
 	none: { alignItems: "center", paddingTop: 54, paddingBottom: 4 },
 	noneHead: { ...textStyles.sectionHead, color: colors.ink },
 	noneLine: {
@@ -196,14 +185,5 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	findTxt: { ...textStyles.headline, color: colors.ink },
-	archived: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		alignItems: "center",
-		minHeight: 44,
-		marginTop: 14,
-		paddingHorizontal: 4,
-	},
-	archivedTxt: { ...textStyles.footnote, color: colors.ink2 },
 	down: { opacity: 0.7 },
 });

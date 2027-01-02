@@ -43,7 +43,7 @@ export function AgentInbox({
 	onUnread: (row: AgentRow, on: boolean) => void;
 	/** An archived row's Delete. */
 	onDelete?: (row: AgentRow) => void;
-	/** The card's last line: "Show more", "Archived". */
+	/** The card's last line: "Show more". */
 	foot?: ReactNode;
 }) {
 	return (
