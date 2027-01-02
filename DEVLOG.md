@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 04:49 UTC — phase1676.1: OTA of looking at a place before it is picked, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1676 with phase1673 and phase1674; those two went out just before, from their own session (phase1674.1), and this is on top of them.
+**Published**, phase1676's 23 files in the app and the shared package, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/ca2ac0be-297a-4037-a6e5-0f7d8b9b2877`, on `f37632aa`.
+- 1.2.0 (36, `18e8bc6a`): `ota/839fb855-9f4d-4690-8cb8-94fcc16cc7d8`, on `a1c0b370`.
+- 1.1.4 (33, `8aeb975e`): `ota/c468e4fd-adab-4575-bced-10d4cfbe53c6`, on `014ebc97`.
+- 1.1.3 (27, `d4a72525`): `ota/3e1749ae-f09d-44ac-ab75-52316bcbee05`, on `8399070b`.
+- 1.1.2 (25, `e762540b`): `ota/21f8c9f2-e1df-49b4-8e10-e9072b60f88d`, on `2a809bd3`.
+
+**Issues**: two sessions had his 「ota」 for phase1673 and phase1674 at once. The other's worktrees on the same bases showed it; this one waited for its tags, so neither was laid over the other. Three files did not apply, each by lines of Android's that the phones' line has not; they were left out.
+**Checks**: the server's part was live first (`89d5e152d`, Ready on Vercel). All five rehearsed, and checked again as they were published: nothing but the patch differs, fingerprints, `tsc`, 2,002 / 1,995 / 1,995 / 1,994 / 1,994 tests passed, the last two with the known `question-frames` failure. In a muted simulator with a stand-in for the server: 1.3.0's tree through Homes for sale, One community and a client's new homes, with five and a sixth, Remove, a typed name and the film at full screen; 1.1.2's through Homes for sale and One community. Afterwards the update server, asked as a phone of each version, handed out the bundle built here, with the earlier phases' work still in it.
+**Not checked**: a real phone; 1.2.0, 1.1.4 and 1.1.3 in a simulator; Community Picks' own second step in the phones' trees (walked on main's; it is the page One community is).
+**Next steps**: none. Kit: `~/.config/percho/session-notes/look-then-pick-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/`).
+
 ## 2027-01-02 04:45 UTC — phase1674.1: OTA of one community by itself and of the list's "…" without the name, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1672, phase1673 and phase1674; phase1672 had gone out already (phase1672.1).
