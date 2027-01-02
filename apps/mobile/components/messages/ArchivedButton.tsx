@@ -5,8 +5,9 @@
  * last line until then, with the line to itself when there was no "Show more"
  * (「不太好看」).
  *
- * Bare on the Agent tab, under the ＋ and centred on it; a grey disc on a
- * buyer's Messages, where the ＋ is beside it.
+ * A grey disc on both pages, as large as the ＋ (owner the same day, 「灰色圆钮」
+ * off `/demos/archived-v2`; phase1665): on the Agent tab the box stood bare
+ * until then.
  */
 import { router } from "expo-router";
 import { Pressable, StyleSheet } from "react-native";
@@ -15,37 +16,34 @@ import { colors } from "../../theme/tokens";
 import { PLUS_TAB } from "../agent/PlusButton";
 import { RedlineIcon } from "../cards/redline/RedlineChrome";
 
-export function ArchivedButton({ disc = false }: { disc?: boolean }) {
+export function ArchivedButton() {
 	return (
 		<Pressable
-			style={({ pressed }) => [
-				styles.box,
-				disc && styles.disc,
-				pressed && styles.down,
-			]}
+			style={({ pressed }) => [styles.disc, pressed && styles.down]}
 			onPress={() => router.push("/messages/archived")}
 			onPressIn={() => haptics.press()}
-			hitSlop={disc ? 4 : 8}
+			hitSlop={4}
 			accessibilityRole="button"
 			accessibilityLabel="Archived"
 		>
 			<RedlineIcon
 				name="archive"
 				weight="outline"
-				size={disc ? 22 : 24}
-				color={disc ? colors.ink : colors.ink2}
+				size={22}
+				color={colors.ink}
 			/>
 		</Pressable>
 	);
 }
 
 const styles = StyleSheet.create({
-	box: {
+	disc: {
 		width: PLUS_TAB,
 		height: PLUS_TAB,
+		borderRadius: PLUS_TAB / 2,
+		backgroundColor: colors.surface2,
 		alignItems: "center",
 		justifyContent: "center",
 	},
-	disc: { borderRadius: PLUS_TAB / 2, backgroundColor: colors.surface2 },
 	down: { opacity: 0.6 },
 });
