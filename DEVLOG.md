@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 02:52 UTC — phase1662.2: OTA of the person's page behind the name and the ＋'s names, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1662.1.
+**Published**, phase1662.1's thirteen files in the app, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/1418e8dc-20b5-40b7-8371-90dffc206f45`, on `b4a4af2e`.
+- 1.2.0 (36, `18e8bc6a`): `ota/76a91560-ba62-4f34-a6a3-655b7642d06c`, on `52b16e92`.
+- 1.1.4 (33, `8aeb975e`): `ota/8f8e1ead-66a5-4195-9fad-066dece10c45`, on `c1398489`.
+- 1.1.3 (27, `d4a72525`): `ota/7fff7a66-652e-4967-909a-64a0b965534a`, on `ee2fdba9`.
+- 1.1.2 (25, `e762540b`): `ota/651c7f18-e9a7-43ff-ade0-ef5bd38f8cd7`, on `b5f09064`.
+
+**Decisions**: it was held until phase1667.1's icon fonts were out and laid on those five: without them it would have been one more update that turns icons into question marks.
+**Checks**: all five rehearsed on phase1661.3's tags with the fonts' patch added, which is file for file what was then published on phase1667.1's: nothing else differs, fingerprints, `tsc`, 1,987 / 1,980 / 1,980 / 1,979 / 1,979 tests, the last two with the known `question-frames` failure. In a muted simulator, removed since, the trees of 1.3.0 and 1.1.4, an agent's side and a buyer's: the feed, the conversation, the ＋, the person's page and back. Afterwards the update server, asked as a phone of each version, handed out the bundle built here.
+**Not checked**: a real phone; 1.2.0, 1.1.3 and 1.1.2 in a simulator.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/chat-menus-2027-01-01/` (`ota/pub.sh <version>`, `ota/ask.py`, `rig/`).
+
 ## 2027-01-02 02:47 UTC — phase1667.1: OTA of the icon fonts under a name of their own, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1667.
