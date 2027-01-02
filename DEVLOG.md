@@ -29,6 +29,19 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 05:53 UTC — phase1680: the page an agent picks places on opens with them
+
+**Objective**: the owner, of Community Picks and "Communities and homes" from a conversation's ＋: 「大概花了两到三秒钟去 load 这个地图 … 和这个主 tab 里边的地图 … 时间相差太多 … 我还没开始搜索呢，你查一查」.
+**Cause**: both pages asked `POST /api/mobile/agent/picks/preview` each time they opened, and neither the list nor the map had a place on it until it answered. His three openings at 05:43 UTC took 5.8, 2.6 and 4.0 s in the function (two days: median 1.9 s, one in ten over 5.8 s). The server takes the communities from the very pool the phone already holds and has Search's map drawn from (889, all with a film and a point), then reads every home for sale in them with its details, only to count them. Nothing on either page read those counts: what a tile says of its homes comes from the phone's own copy (phase1653).
+**Actions**:
+- `apps/mobile/lib/agent/pick-tiles.ts`: the tiles, made from the pool; `hooks/use-pick-places.ts` uses it and asks the server nothing. Same order: those with a home for sale first, then the most homes sold. If the pool itself did not load, the page says so and Try again asks for it.
+- `tourFigures` moved from `apps/web/lib/site/data.ts` to `packages/shared/src/glance.ts`, for both.
+- `previewPicks` is out of the app. The route stays for the apps before this.
+**Checks**: `pnpm typecheck`, `pnpm lint`, 2,023 and 3,967 tests, the unreachable scan. In a muted simulator, removed since, with a stand-in answering as late as the live site did (4.0 s): before, the list and then the map stood empty for about 4 s; after, the photographs are there as the page slides in and the marks in the map's first frame. Two communities ticked and sent as cards, Homes and back, a city chosen in Community Picks.
+**Not checked**: a real phone; the app opened straight into a conversation from a notice, where the pool comes from the phone's storage.
+**Left**: the Homes half has a list of its own to ask for (0.8 to 2.2 s, begun as the page opens), so Homes tapped at once still waits for the rest of that.
+**Next steps**: the OTA, on his word, on the bases of phase1678.1. Kit: `~/.config/percho/session-notes/picks-open-at-once-2027-01-01/rig/`.
+
 ## 2027-01-02 05:20 UTC — phase1678.1: OTA of communities and homes on one page, to 1.1.2 through 1.3.0
 
 **Objective**: the owner: 「ota」, to phase1678.
