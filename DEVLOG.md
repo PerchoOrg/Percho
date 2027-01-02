@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 14:28 UTC — phase1697: Facts for communities with no film, stopped at half the Codex week as ordered
+
+**Objective**: the owner, 2027-01-01: Facts (no research) for every community with no film, by sales, until half of the Codex week is used, then stop and ask him.
+**Result**: stopped at 50% at 14:27 UTC, none failed. 3,100 of 17,412 such communities have Facts now, 42.7% of their sales (1,062 rows that are a second row of a community, or not active, are not counted). 1,714 answered by the run, 4.7 facts each on average: 17 have none, 334 one or two.
+**Measured**: 44 communities to one percent of the week; the ceiling is the plan's web searches, about 190 a minute, not the number of runs. The other half of the week would be about 2,200 more and 57% of sales; a whole week after it about 74%. The week starts again on 2027-01-07 at 20:43 PST.
+**Left**: the new lines are in English only (5 of 60 looked up were in Chinese, by chance the same words as an older line): the run does not translate. About 3.5k tokens a community against 37k for the ask, so about 4% of a week for these.
+**Next steps**: his word: go on, translate, or ask the thin ones again at high effort (on seven places 9.1 facts for 7.1, for about three times the tokens).
+
 ## 2027-01-02 10:44 UTC — phase1696: version 1.4.0 (46) is built and sent to App Review
 
 **Objective**: the owner: 「开始打包 更新 发布新的版本吧」, after his OK to the pictures (「截图没问题」) and to the words (「可以」).
