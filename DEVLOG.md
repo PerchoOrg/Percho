@@ -29,6 +29,14 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 01:21 UTC — phase1665: the way to the archived conversations is a grey disc on both pages
+
+**Objective**: the owner's choice off `/demos/archived-v2`: 「灰色圆钮」. He named no icon, so the box stays.
+**Actions**: `ArchivedButton.tsx` is one form, the grey disc as large as the ＋ that a buyer's Messages had since phase1660.1; its `disc` prop is gone. `(tabs)/agent.tsx`: the heading's line is as tall as the disc whether it is there or not, so archiving the first conversation does not move the list.
+**Decisions**: the list on the Agent tab stands 5 pt further from the heading than before, for everybody, so that the disc does not touch it. Hit area 4 pt around the disc on both pages (46 pt), because the ＋ is 10 pt away on a buyer's page.
+**Resolution**: types, lint, the unreachable scan, 1,982 mobile and 3,954 web tests pass. Walked in a simulator with made-up people: an agent with ten clients, and a buyer with two agents and then with none left in the list. Not looked at on a real phone.
+**Next steps**: it reaches phones by an OTA, on his word; the bases are phase1660.2's tags.
+
 ## 2027-01-02 01:15 UTC — phase1663: a demo of other styles for "Archived"
 
 **Objective**: the owner, on the box of phase1660.1: 「这个archived有别的样式吗 给我几个demo」.
