@@ -58,6 +58,20 @@ export interface PlaceGlance {
 export const isPriceCell = (cell: Pick<GlanceCell, 'label'>): boolean =>
   /\bprice\b/.test(cell.label);
 
+/** The card's figures as a tile prints them: the price apart, the rest as short phrases. */
+export function tourFigures(glance: PlaceGlance | undefined): {
+  price: string | null;
+  facts: string[];
+} {
+  let price: string | null = null;
+  const facts: string[] = [];
+  for (const cell of glance?.named ?? glance?.cells ?? []) {
+    if (price === null && isPriceCell(cell)) price = cell.value;
+    else facts.push(`${cell.value} ${cell.label}`);
+  }
+  return { price, facts };
+}
+
 /**
  * The most figures a phone keeps from a card's glance: four since phase1103.5,
  * when a community's row gained its HOA fee — at three the phone dropped it
