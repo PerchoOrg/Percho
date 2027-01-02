@@ -581,19 +581,14 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 
 	/**
 	 * The buyer paused the top card with a bare tap (owner, 2026-08-25: "when
-	 * tapping on the card, we should pause and resume"). Belongs to one
+	 * tapping on the card, we should pause and resume"), or a film cut into
+	 * pictures, which a tap turns, with a hold (phase1689). Belongs to one
 	 * viewing: the next card always starts playing, so it resets with the
 	 * cursor rather than in the swipe handler — the deck also recomposes
 	 * `activeIndex` to 0 on its own (§ the 2026-08-23 entry), and that must
 	 * not inherit a pause either.
 	 */
 	const [paused, setPaused] = useState(false);
-	/**
-	 * A finger is held still on the card in front (phase1685): its film waits
-	 * until the finger lifts. On a film cut into pictures a tap turns to the
-	 * next one and no longer pauses, so this is how such a film is stopped.
-	 */
-	const [holding, setHolding] = useState(false);
 	/**
 	 * A home card's "more" (phase543): the sheet behind the three dots over
 	 * it — its map, its share, its community. `openMap` is absent for a home
@@ -611,7 +606,6 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: activeIndex is the trigger, not a read
 	useEffect(() => {
 		setPaused(false);
-		setHolding(false);
 		shownAt.current = Date.now();
 	}, [activeIndex]);
 
@@ -1698,7 +1692,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 				turnDone,
 			});
 	/** The film in front waits: something covers it, or the buyer stopped it. */
-	const held = !focused || paused || holding;
+	const held = !focused || paused;
 	const hintShown = hintOwed !== null && hintUp === hintOwed;
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `activeIndex` is a trigger — the wait is each film's own
 	useEffect(() => {
@@ -1932,11 +1926,16 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		(target: string, x?: number) => {
 			if (target === CARD_TAP_TARGET) {
 				const top = deckRef.current[activeIndex];
+				// A stopped film goes on, wherever the tap is (phase1689; owner,
+				// 2027-01-02: 「再点击接着播放（不用长按）」).
+				if (paused) {
+					setPaused(false);
+					return;
+				}
 				// A film cut into pictures turns: on from the right of the screen,
-				// back from its left (phase1685). A film that was stopped goes on.
+				// back from its left (phase1685).
 				if (top && topTurns && x !== undefined) {
 					useFilmTurnStore.getState().ask(top.id, turnStep(x, width));
-					setPaused(false);
 					if (!turnDone) finishTurn();
 					return;
 				}
@@ -1950,7 +1949,7 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							: top?.kind === "community"
 								? !!top.videoUrl
 								: false;
-				if (hasVideo) setPaused((p) => !p);
+				if (hasVideo) setPaused(true);
 				return;
 			}
 			if (target === CHAPTER_TAP_TARGET) {
@@ -2230,21 +2229,26 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 			markSkipped,
 			undoQuestion,
 			topTurns,
+			paused,
 			width,
 			turnDone,
 			finishTurn,
 		],
 	);
 
-	/** A finger held still on the card in front, and its lift (`holding`). */
-	const onHold = useCallback(
-		(on: boolean) => {
-			setHolding(on);
-			const top = deckRef.current[activeIndex];
-			if (on && top && cardFilm(top)) noteSkim(top.id, "holds");
-		},
-		[activeIndex],
-	);
+	/**
+	 * A finger held still on the card in front stops its film, and it stays
+	 * stopped when the finger lifts (phase1689; owner, 2027-01-02, of the hold
+	 * that let go with it: 「按住的时候停 松开就不停了」). A tap plays it on.
+	 */
+	const onHold = useCallback(() => {
+		const top = deckRef.current[activeIndex];
+		if (paused || !top || !cardFilm(top)) return;
+		noteSkim(top.id, "holds");
+		setPaused(true);
+		// The line that says so goes, and not over the sign that it worked.
+		if (!turnDone) finishTurn();
+	}, [activeIndex, paused, turnDone, finishTurn]);
 
 	// Destructured so the two handlers below narrow: TypeScript drops a
 	// property's narrowing inside a closure, but keeps a `const`'s.
@@ -2615,8 +2619,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 							 * Paused glyph, centred on the card. Drawn here rather than in the
 							 * faces: `suspended` also covers "an explore page is over us",
 							 * where nobody can see the card, and a glyph that appears for the
-							 * pop-back animation's duration would flash. Only a TAP pause
-							 * shows it. `pointerEvents="none"` so the next tap reaches the deck.
+							 * pop-back animation's duration would flash. Only the
+							 * buyer's own pause shows it. `pointerEvents="none"` so the next
+							 * tap reaches the deck.
 							 */}
 							{paused && (
 								<View style={styles.pausedWrap} pointerEvents="none">

@@ -190,7 +190,7 @@ import {
 } from "../../lib/gesture/tap-slot";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
 import type { TourPlace } from "../../lib/place/tour-ask";
-import { noteSkim } from "../../lib/usage/film-skim";
+import { noteReached, noteSkim } from "../../lib/usage/film-skim";
 import { useAroundStore } from "../../state/around";
 import { useFilmTurnStore } from "../../state/film-turn";
 import { type SavedKind, useSavedStore } from "../../state/saved";
@@ -967,7 +967,9 @@ export function CommunityFace({
 		if (!turn || !isTop) return;
 		turnMade();
 		if (bounds.length < 2 || showAround) return;
-		seekTo.value = turnTo(bounds, progress.value, turn.step, stopAt);
+		const to = turnTo(bounds, progress.value, turn.step, stopAt);
+		seekTo.value = to;
+		noteReached(card.id, to);
 		noteSkim(card.id, turn.step === 1 ? "turns" : "backs");
 	}, [turn]);
 
