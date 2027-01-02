@@ -29,6 +29,21 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 02:47 UTC — phase1667.1: OTA of the icon fonts under a name of their own, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1667.
+**Published**, the two icon fonts and their test, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/b4a4af2e-34fc-47c6-b727-bae79fe88317`, on `ba73c5b9`.
+- 1.2.0 (36, `18e8bc6a`): `ota/52b16e92-c0b4-4ca8-805f-244adefd6b9c`, on `2e1668a9`.
+- 1.1.4 (33, `8aeb975e`): `ota/c1398489-e03b-4fd6-b082-db337fceb750`, on `e8b8a0c8`.
+- 1.1.3 (27, `d4a72525`): `ota/ee2fdba9-0ea9-4322-abfc-420b271a5bcc`, on `5cecc174`.
+- 1.1.2 (25, `e762540b`): `ota/b5f09064-fc55-4ebb-a148-5f9f4b4af7b9`, on `ab4955b9`.
+
+**Checks**: all five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,984 / 1,977 / 1,977 / 1,976 / 1,976 tests, the last two with the known `question-frames` failure. Afterwards the update server, asked as a phone of each version, handed out the bundle built here and both fonts, byte for byte main's. That a phone already showing question marks is whole again once it takes this was seen in a simulator in phase1667, on phase1665's tree of 1.3.0.
+**Not checked**: a real phone; the other four versions in a simulator.
+**Not in it**: phase1662.1, on main and waiting for its own word.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/icon-font-ota-2027-01-01/` (`pub.sh <version>`, `ask.py`, `rig/`: two updates in place, in two simulators).
+
 ## 2027-01-02 02:33 UTC — phase1667: every icon was a question mark after two updates in one evening
 
 **Objective**: the owner, with the feed and Saved on his phone, every icon over a photo a question mark: 「全是问号」.
