@@ -2233,7 +2233,9 @@ export default function FeedScreen({ focus }: { focus?: DeckFocus } = {}) {
 		if (paused || !top || !cardFilm(top)) return;
 		noteSkim(top.id, "holds");
 		setPaused(true);
-	}, [activeIndex, paused]);
+		// The line that says so goes, and not over the sign that it worked.
+		if (!turnDone) finishTurn();
+	}, [activeIndex, paused, turnDone, finishTurn]);
 
 	// Destructured so the two handlers below narrow: TypeScript drops a
 	// property's narrowing inside a closure, but keeps a `const`'s.
