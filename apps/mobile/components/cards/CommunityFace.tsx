@@ -178,6 +178,7 @@ import { askPlace, contactAgent } from "../../lib/agent/contact";
 import { aroundStopAt } from "../../lib/community/around";
 import { awayDistance } from "../../lib/community/explore";
 import type { CommunityCardV3 } from "../../lib/feed/card-types";
+import { turnTo } from "../../lib/feed/film-turn";
 import { homesButtonWords } from "../../lib/feed/place-deck";
 import { SUBTITLE_SIZE } from "../../lib/feed/subtitles";
 import {
@@ -189,7 +190,9 @@ import {
 } from "../../lib/gesture/tap-slot";
 import { useSubtitles } from "../../lib/lang/use-subtitles";
 import type { TourPlace } from "../../lib/place/tour-ask";
+import { noteSkim } from "../../lib/usage/film-skim";
 import { useAroundStore } from "../../state/around";
+import { useFilmTurnStore } from "../../state/film-turn";
 import { type SavedKind, useSavedStore } from "../../state/saved";
 import { useSoundStore } from "../../state/sound";
 import { useSubtitlesStore } from "../../state/subtitles";
@@ -609,6 +612,7 @@ export function CommunityFace({
 	 * `onFinalize` never runs and `scrubbing` would be left stuck true — which
 	 * would freeze the bar for the rest of the card's life.
 	 */
+	const noteDrag = useCallback(() => noteSkim(card.id, "drags"), [card.id]);
 	const scrub = useMemo(() => {
 		const locate = (x: number) => {
 			"worklet";
@@ -665,6 +669,8 @@ export function CommunityFace({
 					tapSlot.value = { target: SCRUB_TAP_TARGET };
 				}
 				scrubbing.value = true;
+				// One touch on the bar, a tap or a drag, for the usage record.
+				runOnJS(noteDrag)();
 				track(e.x);
 				// Seek from touch-DOWN, not only from the release. This is the one
 				// callback a tap is guaranteed to reach — it is what draws the fill
@@ -697,6 +703,7 @@ export function CommunityFace({
 		scrubbing,
 		seekTo,
 		scrubIndex,
+		noteDrag,
 	]);
 
 	const onBarLayout = (e: LayoutChangeEvent) => {
@@ -781,6 +788,29 @@ export function CommunityFace({
 		setEnded(false);
 		seekTo.value = 0;
 	}, [replay, seekTo]);
+
+	/*
+	 * A tap on the picture turns to the next one, or to the one before
+	 * (phase1685, `lib/feed/film-turn.ts`): the feed hears the tap and asks
+	 * here, where the film's place is. The seek is exact in this expo-video —
+	 * `seekBy` goes through the player's `seekTolerance`, which is zero unless
+	 * set — and it has to be: the films have a keyframe every four seconds and
+	 * a picture lasts two to six, so the nearest keyframe is often in another
+	 * picture. On from the last picture is the page after the film, or the
+	 * film's end where there is none.
+	 */
+	const turn = useFilmTurnStore((s) =>
+		s.asked?.cardId === card.id ? s.asked : null,
+	);
+	const turnMade = useFilmTurnStore((s) => s.made);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: an ask is made once, as it comes — where the film is and how it is cut are read then
+	useEffect(() => {
+		if (!turn || !isTop) return;
+		turnMade();
+		if (bounds.length < 2 || showAround) return;
+		seekTo.value = turnTo(bounds, progress.value, turn.step, stopAt);
+		noteSkim(card.id, turn.step === 1 ? "turns" : "backs");
+	}, [turn]);
 
 	/** The agent whose Spotlight this film is, for the button under the heart. */
 	const spotlightBy = card.spotlightBy;
@@ -1157,10 +1187,12 @@ export function CommunityFace({
 				</View>
 			)}
 
-			{/* Tour progress — one continuous line (phase1084; owner, 2026-12-20:
-			    「下面的进度条连续线条会好看吗」; it was a dash per place from
-			    2026-08-23). Still draggable, and a touch still names the place
-			    under the finger. Only for a card that actually plays something. */}
+			{/* Tour progress — a dash a picture again (phase1685; owner, 2027-01-01,
+			    「做 A」 told that it takes back the one line of phase1084): a tap
+			    turns to the next picture, and the dashes say how many there are
+			    and which this is. One line for a film that came with no cut.
+			    Still draggable, and a touch still names the place under the
+			    finger. Only for a card that actually plays something. */}
 			{(plays || still) && !showAround && (
 				<FrameCredit
 					{...(still ? { line: credit?.text } : { author: credit?.text })}
@@ -1186,13 +1218,56 @@ export function CommunityFace({
 							</View>
 						)}
 						<View style={styles.progressRow} onLayout={onBarLayout}>
-							<View style={styles.dashTrack}>
-								<Animated.View style={[styles.dashFill, fill]} />
-							</View>
+							{segments.length > 1 ? (
+								segments.map((seg, i) => (
+									<ProgressDash
+										key={`${seg.name}-${seg.endFraction}`}
+										progress={progress}
+										start={i === 0 ? 0 : (segments[i - 1]?.endFraction ?? 0)}
+										end={seg.endFraction}
+									/>
+								))
+							) : (
+								<View style={styles.dashTrack}>
+									<Animated.View style={[styles.dashFill, fill]} />
+								</View>
+							)}
 						</View>
 					</View>
 				</GestureDetector>
 			)}
+		</View>
+	);
+}
+
+/**
+ * One dash of the film's progress bar — one picture of it.
+ *
+ * A component rather than a loop body because each dash needs its OWN
+ * `useAnimatedStyle`, and hooks cannot be called in a map.
+ *
+ * The dash is flexed by its SHARE of the film, so a picture the film lingers
+ * on gets a wider dash than one it passes through. Reading `progress` (0..1 of
+ * the whole film) against this dash's own span turns the shared value into a
+ * local 0..1 with no extra state and no second listener.
+ */
+function ProgressDash({
+	progress,
+	start,
+	end,
+}: {
+	progress: SharedValue<number>;
+	start: number;
+	end: number;
+}) {
+	const span = Math.max(end - start, 1e-6);
+	const style = useAnimatedStyle(() => {
+		const local = (progress.value - start) / span;
+		return { width: `${Math.min(Math.max(local, 0), 1) * 100}%` };
+	});
+	return (
+		<View style={[styles.dashTrack, { flexGrow: span }]}>
+			<Animated.View style={[styles.dashFill, style]} />
 		</View>
 	);
 }
@@ -1541,8 +1616,10 @@ const styles = StyleSheet.create({
 		color: "#181B18",
 	},
 	/**
-	 * The bar's track, the row's whole width; `overflow: hidden` so the fill
-	 * inside is clipped to the rounded end.
+	 * One dash, or the whole bar of a film with no cut. `flexGrow` is set per
+	 * dash from its share of the film; `flexBasis: 0` so that share is the ONLY
+	 * thing deciding its width, and `overflow: hidden` so the fill inside is
+	 * clipped to the rounded end.
 	 */
 	dashTrack: {
 		flexGrow: 1,

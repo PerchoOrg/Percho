@@ -34,6 +34,10 @@
  * phase1639: `ownNextDone` — swiped on once from a place opened by itself, so
  * the line that says what follows it has been read (`lib/place/onward.ts`).
  *
+ * phase1685: `turnDone` — a film's picture turned by a tap once, or told that
+ * a tap does (`lib/feed/film-turn.ts`). Everyone is told once: it is new to
+ * every phone.
+ *
  * The Search tab's walk-through (phase758) and its `searchDone` went in
  * phase1083 (owner, 2026-12-20: 「全部按照推荐的做」, on
  * `/demos/app-subtraction-v1`): its three steps said what the buttons already
@@ -58,6 +62,9 @@ interface TutorialState {
 	/** Swiped on from a place opened by itself (phase1639). */
 	ownNextDone: boolean;
 	finishOwnNext: () => void;
+	/** A film's picture turned by a tap once, or told how (phase1685). */
+	turnDone: boolean;
+	finishTurn: () => void;
 	/** The Agent tab's ＋ has been tapped, or its walk-through (phase989) ended. */
 	agentStepsDone: boolean;
 	finishAgent: () => void;
@@ -74,6 +81,8 @@ export const useTutorialStore = create<TutorialState>()(
 			finishBack: () => set({ backDone: true }),
 			ownNextDone: false,
 			finishOwnNext: () => set({ ownNextDone: true }),
+			turnDone: false,
+			finishTurn: () => set({ turnDone: true }),
 			agentStepsDone: false,
 			finishAgent: () => set({ agentStepsDone: true }),
 		}),
@@ -85,6 +94,7 @@ export const useTutorialStore = create<TutorialState>()(
 				stepsDone: s.stepsDone,
 				backDone: s.backDone,
 				ownNextDone: s.ownNextDone,
+				turnDone: s.turnDone,
 				agentStepsDone: s.agentStepsDone,
 			}),
 			onRehydrateStorage: () => () => {

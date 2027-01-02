@@ -33,6 +33,12 @@ describe("addTick", () => {
 		expect(t.playedS).toBeCloseTo(0.5);
 	});
 
+	it("keeps the furthest place heard, by playing or by a seek", () => {
+		expect(run([0, 0.25, 30, 30.25]).reachedS).toBe(30.25);
+		expect(run([30, 30.25, 5, 5.25]).reachedS).toBe(30.25);
+		expect(run([12]).reachedS).toBe(12);
+	});
+
 	it("never counts a loop before the duration is known", () => {
 		expect(run([59.75, 0.1], 0).loops).toBe(0);
 	});

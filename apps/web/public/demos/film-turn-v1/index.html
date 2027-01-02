@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>点一下翻到下一张：App 里做好了</title>
+<style>
+:root{--green:#0E4534;--ink:#111;--ink3:#737373;--page:#EDEDEA;--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:0 auto;padding:26px 14px 80px}
+h1{font-size:26px;line-height:1.35;margin:0 0 12px}
+h2{font-size:21px;line-height:1.4;margin:44px 0 8px}
+.lead{font-size:16px;line-height:1.75;color:#333;max-width:800px}
+.lead p{margin:0 0 8px}
+ol.list,ul.list{max-width:800px;margin:6px 0 0;padding-left:22px;font-size:16px;line-height:1.75;color:#333}
+.list li{margin:0 0 7px}
+.list b{color:var(--ink)}
+.clips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:16px}
+@media (max-width:860px){.clips{grid-template-columns:minmax(0,1fr);max-width:400px}}
+.clip video{display:block;width:100%;border-radius:22px;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.clip h3{font-size:17px;margin:14px 2px 6px}
+.clip ol{margin:0;padding-left:22px;font-size:15px;line-height:1.7;color:#333}
+.ask{margin-top:44px;background:#fff;border:1px solid #D6D6D2;border-radius:14px;padding:18px 20px;max-width:800px}
+.ask h2{font-size:19px;margin:0 0 8px}
+.ask p{font-size:16px;line-height:1.75;color:#333;margin:6px 0}
+.src{font-size:13px;line-height:1.7;color:var(--ink3);max-width:800px;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>点一下翻到下一张：App 里做好了</h1>
+<div class="lead">
+<p>方案 A 已经做进 App，代码在主干上，<b>还没有发到手机</b>，等你说「ota」。</p>
+<p>下面三段是 iPhone 模拟器里真实 App 的录屏，连的是线上数据。模拟器测试不放声音，所以没有声音；录屏里看不到手指，每段下面写了我按了哪里。</p>
+</div>
+
+<h2>手机上会变的</h2>
+<ol class="list">
+<li><b>点画面右边，翻到下一张图</b>；点左边（左起三成的宽度），回到上一张图的开头。</li>
+<li><b>按住，片子停住</b>；松手接着放。以前是点一下暂停，现在点一下是翻页，暂停改成按住。</li>
+<li><b>底部的进度条变回一张图一小段</b>，一眼能看出这部片子有多少张、现在在第几张。拖它照旧可以跳。</li>
+<li><b>提示语「Tap for the next photo」只出现一次</b>：新手机先看到原来两条滑动的提示，之后片子放两秒出现这一条，五秒后自己消失，点一下也消失。</li>
+<li>什么都不碰，片子照常自己放，和现在一样。</li>
+<li>没有动的：左右滑换地方、右上角的声音 / 收藏 / 分享、Homes 和 Explore、字幕开关、片尾那一页。社区、城市、都会区的片子都是这一套；只有一段视频、没有分图的片子（房子的视频）还是点一下暂停。</li>
+</ol>
+
+<h2>录屏</h2>
+<div class="clips">
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-turn-v1/hint-hold.jpg" src="/demos/film-turn-v1/hint-hold.mp4"></video>
+<h3>1. 提示语，翻页，按住</h3>
+<ol>
+<li>新手机上的第二部片子，提示语出现</li>
+<li>点右边：提示语消失，翻到泳池</li>
+<li>按住 4 秒：画面和进度条都停住</li>
+<li>松手，连点右边三下，再点左边一下</li>
+</ol>
+</div>
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-turn-v1/turn.jpg" src="/demos/film-turn-v1/turn.mp4"></video>
+<h3>2. 一张一张翻</h3>
+<ol>
+<li>点右边 6 下，每下隔一秒多</li>
+<li>再点左边 3 下</li>
+<li>每一下，画面和左上角的地名一起换，不卡</li>
+</ol>
+</div>
+<div class="clip">
+<video controls muted playsinline preload="metadata" poster="/demos/film-turn-v1/bar-end.jpg" src="/demos/film-turn-v1/bar-end.mp4"></video>
+<h3>3. 拖进度条，翻过最后一张</h3>
+<ol>
+<li>把进度条拖到快结尾</li>
+<li>在最后一张图上点右边</li>
+<li>进到片尾那一页（Highlights / Map）</li>
+</ol>
+</div>
+</div>
+
+<h2>数据也开始记了</h2>
+<ul class="list">
+<li>每看一次片子，多记五样：<b>往后翻了几张、往回翻了几张、拖了几次进度条、按住了几次、最远看到第几秒</b>。以前只记「放了多少秒」，所以拖进度条到底有没有人用，一直看不出来。</li>
+<li>后台 Dashboard 的「Films people watched」下面多了一块「How films were gone through」：多少次观看里有人翻页、翻页的人一般翻几张、多少人碰过进度条、多少人按住过、多少次看过一半、多少次看到结尾。</li>
+<li>模拟器和团队自己的手机不算在里面，和现在一样。</li>
+<li>这些数只有装了新版本的手机才会记，所以要等发到手机之后才开始有。</li>
+</ul>
+
+<div class="ask">
+<h2>等你一句话</h2>
+<p>看完录屏觉得可以，回「ota」，我就把它发到手机上。想改哪里（比如左边回退的宽度、提示语的字、要不要保留点一下暂停），直接说。</p>
+<p>提示语的另外四种语言是我自己翻的，没有人看过：中文「点一下看下一张」，韩文「탭하면 다음 사진」，西班牙文「Toca para ver la siguiente foto」，越南文「Chạm để xem ảnh tiếp theo」。</p>
+</div>
+<p class="src">录屏：iPhone 17e 模拟器，App 1.3.0 装上这一版的代码，2027-01-02。三部片子是 Chastain Park（Sandy Springs）和 Downtown Alpharetta。</p>
+</div>
+</body>
+</html>

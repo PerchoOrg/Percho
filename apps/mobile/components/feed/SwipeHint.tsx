@@ -63,11 +63,16 @@ export function SwipeHint({
 			style={[styles.wrap, { top }]}
 		>
 			<Animated.View style={[styles.line, withCard]}>
-				<Hint
-					line={line}
-					arrow={kind === "on" ? "left" : "right"}
-					on="picture"
-				/>
+				{/* The tap has no way to point. */}
+				{kind === "turn" ? (
+					<Hint line={line} on="picture" />
+				) : (
+					<Hint
+						line={line}
+						arrow={kind === "on" ? "left" : "right"}
+						on="picture"
+					/>
+				)}
 			</Animated.View>
 		</Animated.View>
 	);
