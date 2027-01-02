@@ -29,6 +29,20 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 01:32 UTC — phase1665.1: OTA of the grey disc for the archived conversations, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1665.
+**Published**, phase1665's three files in the app, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/f655d5f7-e958-4f79-a5bd-9db29ff7ae2f`, on `8c486b7b`.
+- 1.2.0 (36, `18e8bc6a`): `ota/7a1e5969-3da0-413a-a569-9d221cda11c2`, on `fb4d6dcb`.
+- 1.1.4 (33, `8aeb975e`): `ota/3c462ba4-8b6a-48a7-99f9-d122b80913db`, on `ca15765b`.
+- 1.1.3 (27, `d4a72525`): `ota/b981c9c0-2f8c-4eb8-a1fc-70a86ec94e7f`, on `12c9bc28`.
+- 1.1.2 (25, `e762540b`): `ota/7ee84d55-9175-41ce-b7a4-1d4be2cb0e4e`, on `62f211ea`.
+
+**Checks**: all five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,970 / 1,963 / 1,963 / 1,962 / 1,962 tests, the last two with the known `question-frames` failure. In a muted simulator, removed since: the feed and a buyer's side on 1.3.0, an agent's on 1.2.0 and on 1.1.4. Afterwards the update server, asked as a phone of each version, handed out the new files, the same bytes as were built. Not looked at: a real phone; 1.1.3 and 1.1.2 in a simulator.
+**Not in it**: phase1661 (the Search map), on main since before this was published and waiting for its own word.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/disc-ota-2027-01-01/`.
+
 ## 2027-01-02 01:23 UTC — phase1661: the Search map comes to the card it is swiped to, and its row has more than one
 
 **Objective**: the owner, with a picture of Search: 「列表里只有一个 Greater Atlanta，有没有可能后面多放一点？…City 或者是 Community」, and 「滑底下的列表，它会在地图里地图上 highlight，但是没有居中 … 先不说放大，就先居中 … 地图和列表一个互相辉映的关系」.
