@@ -29,6 +29,22 @@ rotation, not on the way in.
 
 ---
 
+## 2027-01-02 03:18 UTC — phase1668.3: OTA of the agent's Homes for sale, to 1.1.2 through 1.3.0
+
+**Objective**: the owner: 「ota」, to phase1668.
+**Published**, phase1668's 21 files in the app and the shared package, the same patch on the newest update of each runtime. These five are the bases of the next OTA:
+- 1.3.0 (44, `41f0fa0a`): `ota/daf1cbe7-a893-452c-9f8f-82937c9c535d`, on `1418e8dc`.
+- 1.2.0 (36, `18e8bc6a`): `ota/71b64ff5-67c8-43a8-b4cc-72b7f1ef4275`, on `76a91560`.
+- 1.1.4 (33, `8aeb975e`): `ota/79c6f58e-d5da-46af-9281-e5ae8d5358ec`, on `8f8e1ead`.
+- 1.1.3 (27, `d4a72525`): `ota/cc215ea0-e789-4e21-94e8-abe8bc23acba`, on `7fff7a66`.
+- 1.1.2 (25, `e762540b`): `ota/56af86c0-4cba-4fbc-aa4e-8b1270636a1d`, on `651c7f18`.
+
+**Issues**: one conflict, the same in all five: the live trees do not have Android's `resizeMethod` in the row of covers that moved to `flow-ui.tsx`. Main's side was taken; on iOS the two are the same.
+**Checks**: all five rehearsed: nothing but the patch differs, fingerprints, `tsc`, 1,992 / 1,985 / 1,985 / 1,984 / 1,984 tests, the last two with the known `question-frames` failure. In a muted simulator, the trees of 1.3.0 and 1.1.2: a cold start into the feed, Homes for sale with a made-up client and the live server's answer for the filters, and a buyer's Search and its Filters, which has no Listed. Before it, `/api/mobile/finder/homes?ids=1` on production: 5,086 homes, every one with its id, 4,418 of 4,419 homes to send found in it; 0.8 s when it is made, 0.06–0.14 s from the edge. Afterwards the update server, asked as a phone of each version, handed out the bundle built here.
+**Not checked**: a real phone; a signed-in agent with a real client; 1.2.0, 1.1.4 and 1.1.3 in a simulator.
+**Not in it**: phase1669, on main and waiting for its own word.
+**Next steps**: none. Kit: `~/.config/percho/session-notes/share-homes-ota-2027-01-01/` (`pub.sh <version>`, `ask.py`).
+
 ## 2027-01-02 03:14 UTC — phase1669: Community Picks in an agent's conversation with another agent
 
 **Objective**: the owner: 「message里选择communities应默认走community picks的流程」. In a client's conversation the ＋ has opened Send picks since phase1172. The one place left was a conversation between two agents, where "Communities" sent each community as a card of its own (phase1179). Send picks is the way there too now.
