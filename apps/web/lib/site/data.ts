@@ -18,7 +18,7 @@ import {
   streamManifestUrl,
   streamPosterUrl,
 } from '@/lib/feed/vertical-videos';
-import { type PlaceGlance, isPriceCell } from '@percho/shared/glance';
+import { tourFigures } from '@percho/shared/glance';
 import type { FilmSubtitle } from '@percho/shared/subtitles';
 import { unstable_cache } from 'next/cache';
 
@@ -54,20 +54,6 @@ export type SiteCityTour = { slug: string; name: string; videoUrl: string; poste
 export type SiteData = { tours: SiteTour[]; cityTours: SiteCityTour[] };
 
 export const EMPTY_SITE_DATA: SiteData = { tours: [], cityTours: [] };
-
-/** The card's figures as a tile prints them: the price apart, the rest as short phrases. */
-export function tourFigures(glance: PlaceGlance | undefined): {
-  price: string | null;
-  facts: string[];
-} {
-  let price: string | null = null;
-  const facts: string[] = [];
-  for (const cell of glance?.named ?? glance?.cells ?? []) {
-    if (price === null && isPriceCell(cell)) price = cell.value;
-    else facts.push(`${cell.value} ${cell.label}`);
-  }
-  return { price, facts };
-}
 
 type Films = Pick<
   HeroVideoIndex,

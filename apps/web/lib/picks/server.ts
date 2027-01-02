@@ -27,7 +27,7 @@ import { tellOfAnswers, tellOfPicks } from '@/lib/messages/notify';
 import { type ListName, type ThreadList, clientKey } from '@/lib/messages/rules';
 import { adoptWaiting, hasWaiting, waitingFor } from '@/lib/messages/waiting';
 import { siteOrigin } from '@/lib/share/app-links';
-import { fetchSiteData, tourFigures } from '@/lib/site/data';
+import { fetchSiteData } from '@/lib/site/data';
 import type { Database, Json } from '@/lib/supabase/database.types';
 import { readByIds } from '@/lib/supabase/paginate';
 import { createUncachedServiceClient } from '@/lib/supabase/server';
@@ -36,6 +36,7 @@ import { type BriefBlock, pickBriefOf } from '@/lib/zod/buyer-brief';
 import { type PickEvent, type PickFilters, storedFilters } from '@/lib/zod/community-picks';
 import type { FinderKind } from '@percho/shared/finder';
 import type { HomeCommunity, LiveHome } from '@percho/shared/finder-homes';
+import { tourFigures } from '@percho/shared/glance';
 import { type Lang, isLang } from '@percho/shared/lang';
 import {
   PASS_REASONS,

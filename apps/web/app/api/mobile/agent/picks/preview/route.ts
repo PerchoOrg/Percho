@@ -8,6 +8,9 @@
  * `cities` (phase916) are the filmed cities named in the conditions — every
  * one when none is named — for the agent to pick a city's own film.
  * `title` is what the list is called if the agent writes none.
+ *
+ * For the apps before phase1680. Since then the phone makes the tiles itself,
+ * from the pool it has (`apps/mobile/lib/agent/pick-tiles.ts`).
  */
 import { requireAgent } from '@/lib/agent-films/server';
 import { failed, readBody } from '@/lib/picks/http';
